@@ -152,7 +152,7 @@ class SelfTests(unittest.TestCase):
         self.assertIn('passed', self.check(SCRIPTS / 'file_lock.py'))
 
     def test_obsidian_memory_self_test(self):
-        self.assertIn('passed', self.check(SCRIPTS / 'obsidian_memory.py', 'self-test'))
+        self.assertIn('passed', self.check(SCRIPTS / 'vault_memory.py', 'self-test'))
 
 
 FRONT = re.compile(r'\A---\r?\n(.*?)\r?\n---\r?\n', re.S)
@@ -189,6 +189,24 @@ class Skills(unittest.TestCase):
 
 
 LINK = re.compile(r'(?<!!)\[[^\]]*\]\(([^)\s]+)\)')
+
+
+class ObsidianNeutral(unittest.TestCase):
+    def test_no_skill_mentions_obsidian_in_description(self):
+        for path in sorted((ROOT / 'skills').glob('*/SKILL.md')):
+            head = path.read_text(encoding='utf-8').split('\n---', 2)[0]
+            self.assertNotIn('obsidian', head.lower(), str(path))
+
+    def test_docs_use_no_obsidian_or_wikilink_prescription(self):
+        for folder in ('skills', 'references', 'docs', 'templates'):
+            for path in (ROOT / folder).rglob('*.md'):
+                text = path.read_text(encoding='utf-8')
+                self.assertNotIn('obsidian', text.lower(), str(path))
+                self.assertNotIn('[[保管庫', text.replace('既存の `[[保管庫相対パス]]` も読める', ''), str(path))
+
+    def test_old_script_name_still_works(self):
+        self.assertIn('passed', subprocess.run([sys.executable, '-X', 'utf8', str(SCRIPTS / 'obsidian_memory.py'), 'self-test'],
+                                               stdout=subprocess.PIPE, stderr=subprocess.PIPE, cwd=str(ROOT)).stdout.decode('utf-8'))
 
 
 class Links(unittest.TestCase):

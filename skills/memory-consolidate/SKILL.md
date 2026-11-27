@@ -1,13 +1,13 @@
 ---
 name: memory-consolidate
-description: Obsidianの履歴を横断して学びを抽出し、記憶全体の重複・矛盾・肥大化を整理して行動評価する。夜間のDreaming（実行時刻はスケジューラや設定で決める）と差分整理に使い、通常の記録保存はmemory-recordが扱う。
+description: 保管庫（Markdownのフォルダ）の履歴を横断して学びを抽出し、記憶全体の重複・矛盾・肥大化を整理して行動評価する。夜間のDreaming（実行時刻はスケジューラや設定で決める）と差分整理に使い、通常の記録保存はmemory-recordが扱う。
 ---
 
 # 学びの差分整理
 
 > **どちらを使うか**：記憶の読み書きの作法（正本・読む順・出どころと確かさ・矛盾は直さない）は `memory-conventions` が正。この手順書は、保管庫が**ローカルのフォルダ**で、同梱の `scripts/` を実行できる環境向けの実装（スクリプトで保存・検索・整合を確かめる）。クラウドドライブのコネクタ経由で保管庫を読み書きする環境では、`memory-conventions`・`memory-index`・`dreaming`（夜間の整理）を使う。両方使える環境では、作法は `memory-conventions`、保存・検索・整理の実行はこの手順書とスクリプトに任せる。
 
-[差分整理の手順](../../references/consolidation.md)を使う。既存の [整理コード](../../scripts/obsidian_memory.py) に走査と確認済み候補の確定を任せ、学びに残す内容はメインモデルが根拠から判断する。
+[差分整理の手順](../../references/consolidation.md)を使う。既存の [整理コード](../../scripts/vault_memory.py) に走査と確認済み候補の確定を任せ、学びに残す内容はメインモデルが根拠から判断する。
 
 scanが返すdreamingの計画に従い、[横断分析・全体整理・行動評価](../../references/dreaming.md)も行う。計画作成は意味的な分析の完了ではない。差分候補と全体点検の確定状態を分けて扱う。
 

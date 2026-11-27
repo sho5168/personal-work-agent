@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 
 from memory_quality import JST, lifecycle, within
-from obsidian_memory import digest, inventory, save
+from vault_memory import digest, inventory, save
 from datetime import datetime
 
 import work_config

@@ -49,7 +49,9 @@ def _finish(vault, request):
     note_link = '[[' + path.relative_to(vault).with_suffix('').as_posix() + ']]'
     for index in request.get('indexes', []):
         p = inside(vault, index['path'])
-        if p.name != '_索引.md' or note_link not in index['content']:
+        rel_note = path.relative_to(vault).as_posix()
+        linked = note_link in index['content'] or rel_note in index['content'] or '(' + path.name + ')' in index['content']
+        if p.name != '_索引.md' or not linked:
             raise ValueError('索引に対象ノートのリンクが必要です')
         outputs.append((p, index['content'].encode('utf-8'), index['expected']))
     if len({p for p, _, _ in outputs}) != len(outputs):

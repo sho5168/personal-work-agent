@@ -7,7 +7,7 @@ from datetime import datetime, timezone, timedelta
 from pathlib import Path
 from urllib.parse import unquote
 
-from obsidian_memory import save
+from vault_memory import save
 import work_config
 from file_lock import file_lock
 

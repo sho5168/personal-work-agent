@@ -1,6 +1,6 @@
 ---
 name: memory-recall
-description: 過去の決定・継続方針・作業の続きを確認するため、Obsidian保管庫のMarkdownから関連する記憶を検索・参照する。
+description: 過去の決定・継続方針・作業の続きを確認するため、保管庫（Markdownのフォルダ）から関連する記憶を検索・参照する。
 ---
 
 # 記憶の検索・参照

@@ -1,4 +1,4 @@
-"""実行環境（Codex／Claude Code）の会話の経過時間を取得し、案件を確認後にObsidianへ日別保存する。
+"""実行環境（Codex／Claude Code）の会話の経過時間を取得し、案件を確認後に保管庫へ日別保存する。
 
 読み取り元と指標名・日次ノートの呼び名は host（work_config.host()）で切り替える（work_host.py）。
 """
@@ -200,7 +200,7 @@ def save_capture(capture, vault=VAULT):
                     '\n- 単位: ターンの経過時間（待ち時間込み）。本人の工数ではない。\n'
                     '- 並列: 同一案件は統合し、異なる案件の重複区間は等分。\n\n'
                     '| 案件 | 調整後の分（概数） |\n|---|---:|\n' + rows +
-                    '\n\n- 根拠: [[' + DATA.as_posix() + '/index.json]]。実行なしは本人の活動ゼロを意味しない。\n')
+                    '\n\n- 根拠: [index.json](' + DATA.as_posix() + '/index.json)。実行なしは本人の活動ゼロを意味しない。\n')
             path = vault / NOTES / (str(day) + '_' + LABEL + '活動時間.md')
             previous = index['dates'].get(str(day))
             if previous and storage.digest(path) != previous['note_hash'] and path.read_bytes() != body.encode('utf-8'):
