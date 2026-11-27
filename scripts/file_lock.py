@@ -31,8 +31,9 @@ def file_lock(path, busy_message=None):
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open('a+b') as handle:
-        handle.seek(0)
-        if not handle.read(1):
+        # 先頭を読まずに大きさで判断する（Windows では他のプロセスがロック中の範囲を読むと失敗する）
+        handle.seek(0, os.SEEK_END)
+        if handle.tell() == 0:
             handle.write(b'0')
             handle.flush()
         handle.seek(0)
