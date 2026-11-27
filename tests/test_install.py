@@ -171,6 +171,27 @@ class ReadmeAndDocs(unittest.TestCase):
         # 端末なしの方法が、端末の方法より先
         self.assertLess(text.index('/plugin marketplace add'), text.index('curl -fsSL'))
 
+    def test_readme_state_section_lists_unverified_items(self):
+        text = (ROOT / 'README.md').read_text(encoding='utf-8')
+        state = text[text.index('## 状態'):]
+        for phrase in ('動くもの', 'まだ実機で確かめていない', 'install.ps1', 'Gemini CLI', '定期実行'):
+            self.assertIn(phrase, state)
+        self.assertNotIn('2026-11-21', state)
+        self.assertIn('## 保管庫の中身', text)
+
+    def test_architecture_page_is_self_contained_and_current(self):
+        text = (ROOT / 'docs' / 'architecture.html').read_text(encoding='utf-8')
+        self.assertIn('prefers-color-scheme: dark', text)
+        self.assertIn('name="viewport"', text)
+        self.assertIn('<svg', text)
+        self.assertNotIn('obsidian', text.lower())
+        for external in ('http://', 'https://', '<script', 'cdn.'):
+            self.assertNotIn(external, text)
+        for phrase in ('Claude Code', 'Codex', 'Gemini CLI', 'はじめる', '記憶のエンジン', '読む', '書く', '拾い直す', '育てる',
+                       'work-', 'study-', 'skill-', '保管庫', 'decisions.md', 'profile/', 'diary/', '.agent/', 'メール', 'チャット',
+                       '予定', '専門モジュール'):
+            self.assertIn(phrase, text)
+
     def test_cloud_doc_has_examples(self):
         text = (ROOT / 'docs' / 'cloud.md').read_text(encoding='utf-8')
         for phrase in ('extraKnownMarketplaces', 'enabledPlugins', '--connector', '--yes', 'marketplace add'):
