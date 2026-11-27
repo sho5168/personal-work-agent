@@ -5,6 +5,7 @@
     python -X utf8 scripts/setup.py --yes                 # 対話なし。おすすめの場所を使う
     python -X utf8 scripts/setup.py --connector "Google Drive の PersonalAgent/" --yes   # コネクタ経由の保管庫を設定に書く
     python -X utf8 scripts/setup.py --vault PATH --dry-run   # 何も書かず、作る予定だけを表示する
+    python -X utf8 scripts/setup.py --yes --chat google-chat --mail gmail --calendar google-calendar   # 接続先を設定に書く
     python -X utf8 scripts/setup.py self-test             # 一時フォルダでの自己点検
 
 - 保管庫の場所は利用者が決める。おすすめ（同期フォルダの PersonalAgent、無ければ ~/Documents/PersonalAgent）を候補として出し、
@@ -12,6 +13,8 @@
 - 設定ファイルは ~/.work-agent/config.json（環境変数 WORK_AGENT_CONFIG があればその場所）。examples/config.example.json をもとにする。
 - 保管庫に既に中身があるときは「既存の保管庫」として、設定ファイルの実名（起点ファイルの実名・テーマ別フォルダの構成）に従い、足りないものだけ作る。--dry-run で作る予定だけを見られる。
 - templates/ の雛形（直下のファイルと diary/・profile/・work/・research/・private/・archive/ の README）は、保管庫に無いものだけ作る。既存のファイルは上書きしない。
+- 接続先（チャット・メール・予定）は既定で未設定。--chat（slack・google-chat・teams）・--mail（gmail・outlook）・--calendar
+  （google-calendar・outlook）を付けると、設定ファイルの services に書く（複数はカンマ区切り。書いていない種類は今のまま。"" で未設定にもどす）。
 - クラウドドライブのコネクタだけで保管庫を扱う環境（フォルダを直接開けない）では、このスクリプトではなく setup 手順書に従う。
 """
 import argparse
@@ -196,6 +199,38 @@ def write_connector_config(path, hint, host, assume_yes=False, overwrite=False, 
     return '%s: %s' % (action, path)
 
 
+def parse_services(chat=None, mail=None, calendar=None):
+    """--chat・--mail・--calendar の値を {種類: [名前, …]} にする（指定した種類だけ）。選べない名前は SetupError。"""
+    result = {}
+    for kind, value in (('chat', chat), ('mail', mail), ('calendar', calendar)):
+        if value is None:
+            continue
+        names = [n.strip().lower().replace('_', '-').replace(' ', '-') for n in value.split(',') if n.strip()]
+        for name in names:
+            if name not in work_config.SERVICE_CHOICES[kind]:
+                raise SetupError('%s の接続先には %s のどれかを指定してください（指定値: %s）'
+                                 % (work_config.SERVICE_KINDS_JA[kind], '・'.join(work_config.SERVICE_CHOICES[kind]), name))
+        result[kind] = list(dict.fromkeys(names))
+    return result
+
+
+def write_services(path, services):
+    """設定ファイルの services に、指定した種類だけを書く（ほかの項目・種類は変えない）。結果の文字列を返す。"""
+    if not services:
+        return None
+    data = read_config(path)
+    if data is None:
+        data = json.loads(EXAMPLE_CONFIG.read_text(encoding='utf-8'))
+        data.pop('vault', None)
+    current = data.get('services') if isinstance(data.get('services'), dict) else {}
+    for kind, names in services.items():
+        current[kind] = names[0] if len(names) == 1 else (names if names else '')
+    data['services'] = current
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+    return '接続先を書きました: ' + '・'.join('%s=%s' % (work_config.SERVICE_KINDS_JA[k], '、'.join(v) or '未設定') for k, v in services.items())
+
+
 def _rename_text(text, names):
     """雛形の本文の既定名を、設定の実名に置き換える（目次の雛形用）。"""
     for default, key in (('review-notes.md', 'review'), ('decisions.md', 'decisions'), ('GOAL.md', 'goal'),
@@ -305,10 +340,11 @@ def has_content(vault):
 
 
 def run(vault_arg=None, host_arg=None, assume_yes=False, overwrite_config=False, input_fn=input, out=print, connector_arg=None,
-        dry_run=False):
+        dry_run=False, services_arg=None):
     config_file = work_config.config_path()
+    services_arg = services_arg or {}
     if connector_arg is not None:
-        return run_connector(connector_arg, host_arg, config_file, assume_yes, overwrite_config, input_fn, out)
+        return run_connector(connector_arg, host_arg, config_file, assume_yes, overwrite_config, input_fn, out, services_arg)
     if vault_arg:
         vault_text = vault_arg
     elif assume_yes:
@@ -346,6 +382,8 @@ def run(vault_arg=None, host_arg=None, assume_yes=False, overwrite_config=False,
             out('--dry-run のため、何も書いていません')
             return vault
         out('設定ファイル  ' + write_config(config_file, vault, host, assume_yes, overwrite_config, input_fn))
+        if services_arg:
+            out(write_services(config_file, services_arg))
         if planned and confirm('上のものを作ります。よいですか', assume_yes, input_fn):
             created, kept = copy_starters(vault, names)
             for name in created:
@@ -366,6 +404,8 @@ def run(vault_arg=None, host_arg=None, assume_yes=False, overwrite_config=False,
         if created_folder:
             out('フォルダを作りました: %s' % vault)
         out('設定ファイル  ' + write_config(config_file, vault, host, assume_yes, overwrite_config, input_fn))
+        if services_arg:
+            out(write_services(config_file, services_arg))
         created, kept = copy_starters(vault)
         for name in created:
             out('作成: %s' % name)
@@ -373,11 +413,13 @@ def run(vault_arg=None, host_arg=None, assume_yes=False, overwrite_config=False,
             out('既にあるので残しました: %s' % name)
     out('')
     out('初回設定が終わりました。保管庫: %s' % vault)
-    out('次は、エージェントに「初期設定をして」と話しかけると、呼び名・口調・権限・目標などを聞いて設定ファイルに書きます（setup 手順書）。')
+    out('次は、エージェントに「はじめる」（または「初期設定をして」）と話しかけると、呼び名・口調・権限・目標などを聞いて設定ファイルに書きます（setup 手順書）。')
+    if not work_config.services()['chat'] and not work_config.services()['mail'] and not work_config.services()['calendar']:
+        out('チャット・メール・予定の接続先は未設定です（使うときに選べます。例: --chat google-chat --mail gmail --calendar google-calendar）。')
     return vault
 
 
-def run_connector(hint, host_arg, config_file, assume_yes, overwrite_config, input_fn, out):
+def run_connector(hint, host_arg, config_file, assume_yes, overwrite_config, input_fn, out, services_arg=None):
     hint = (hint or '').strip()
     if not hint:
         raise SetupError('--connector には、保管庫の場所の説明（例: "Google Drive の PersonalAgent/"）を付けてください')
@@ -385,6 +427,8 @@ def run_connector(hint, host_arg, config_file, assume_yes, overwrite_config, inp
     if host not in work_config.HOSTS:
         raise SetupError('host には %s のどちらかを指定してください（指定値: %s）' % (' か '.join(work_config.HOSTS), host))
     out('設定ファイル  ' + write_connector_config(config_file, hint, host, assume_yes, overwrite_config, input_fn))
+    if services_arg:
+        out(write_services(config_file, services_arg))
     out('')
     out('保管庫はコネクタ経由です（%s）。最初のファイルは、setup 手順書がコネクタ経由で作ります。' % hint)
     return None
@@ -469,13 +513,18 @@ def main(argv=None):
     parser.add_argument('--connector', metavar='説明', help='保管庫がコネクタ経由のとき、その場所の説明（例: "Google Drive の PersonalAgent/"）を設定に書く')
     parser.add_argument('--yes', action='store_true', help='フォルダの作成などの確認に「はい」と答える（対話なし）')
     parser.add_argument('--dry-run', action='store_true', help='何も書かず、作る予定だけを表示する')
+    for kind in ('chat', 'mail', 'calendar'):
+        parser.add_argument('--' + kind, metavar='名前', help='%sの接続先を設定の services に書く（%s。複数はカンマ区切り）'
+                            % (work_config.SERVICE_KINDS_JA[kind], ' / '.join(work_config.SERVICE_CHOICES[kind])))
     parser.add_argument('--overwrite-config', action='store_true', help='既存の設定ファイルの保管庫を書き換える')
     args = parser.parse_args(argv)
     if args.command == 'self-test':
         self_test()
         return 0
     try:
-        run(args.vault, args.host, args.yes, args.overwrite_config, connector_arg=args.connector, dry_run=args.dry_run)
+        services_arg = parse_services(args.chat, args.mail, args.calendar)
+        run(args.vault, args.host, args.yes, args.overwrite_config, connector_arg=args.connector, dry_run=args.dry_run,
+            services_arg=services_arg)
     except SetupError as error:
         sys.stderr.write(str(error) + '\n')
         return 1

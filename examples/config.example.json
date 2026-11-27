@@ -2,9 +2,9 @@
   "vault": "/path/to/your/vault",
   "host": "claude-code",
   "services": {
-    "chat": "slack",
-    "mail": "outlook",
-    "calendar": "outlook"
+    "chat": "",
+    "mail": "",
+    "calendar": ""
   },
   "font": "",
   "paths": {

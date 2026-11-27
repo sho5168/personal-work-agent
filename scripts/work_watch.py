@@ -1,7 +1,7 @@
 """Validate paginated watch results and save candidates with their checkpoints.
 
-Source names come from the configured services (work_config.services(): chat / mail). The defaults, slack and outlook,
-are always accepted so that existing logs stay valid. A chat source X also has the personal sources X-mentions and X-dm.
+Source names come from the configured services (work_config.services(): chat / mail). With none configured the
+commands stop with a message asking the user to choose them (work_config.ServicesNotSet). A chat source X also has the personal sources X-mentions and X-dm.
 Messages from any chat service are normalised by the agent to the shape the Slack target used
 (channel, channel_type = public_channel | im, recipient, sender).
 """
@@ -301,6 +301,9 @@ def main():
             result = commit(args.state, config, request["until"], request["revision"], request["results"],
                             preview=args.operation == "preview", task_source=args.task_source)
         print(json.dumps(result, ensure_ascii=False))
+    except work_config.ServicesNotSet as error:
+        print(str(error), file=sys.stderr)
+        return 2
     except (OSError, ValueError, KeyError, TypeError) as error:
         print(str(error), file=sys.stderr)
         return 1

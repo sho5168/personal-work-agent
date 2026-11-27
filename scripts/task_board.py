@@ -235,11 +235,12 @@ def calendar_file(path):
 
 def calendar_label():
     """画面に出す予定の接続先の名前（記号などは除く）。"""
-    return re.sub(r'[^\w\s\-・]', '', work_config.display_name(work_config.services()['calendar'][0])) or '予定'
+    names = work_config.services()['calendar']
+    return (re.sub(r'[^\w\s\-・]', '', work_config.display_name(names[0])) if names else '') or '予定'
 
 
 def default_calendar_reader(source=None):
-    if work_host.name() == 'codex' and work_config.services()['calendar'][0] == 'outlook':
+    if work_host.name() == 'codex' and work_config.services()['calendar'][:1] == ['outlook']:
         return calendar_codex
     path = Path(source) if source else Path(VAULT) / work_config.rel('calendar_events', VAULT)
     return lambda: calendar_file(path)
@@ -328,6 +329,8 @@ def calendar_codex():
 
 
 def make_server(source=SOURCE, backups=BACKUPS, port=0, calendar_reader=None, watch_logs=(), calendar_source=None):
+    if calendar_reader is None and calendar_source is None:
+        work_config.require_service('calendar')  # 予定の接続先が未設定なら、案内を出して止まる
     calendar_reader = calendar_reader or default_calendar_reader(calendar_source)
     label, cal_url = calendar_label(), work_config.calendar_url()
     page_link = ('<a href="%s" target="_blank" rel="noopener noreferrer">%sを開く</a>' % (html.escape(cal_url, quote=True), html.escape(label))

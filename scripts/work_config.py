@@ -11,7 +11,8 @@
 - 実行環境（host）: 環境変数 WORK_AGENT_HOST、または設定の "host"（"claude-code" か "codex"。既定は claude-code）。
   会話の記録・経過時間・導入済みプラグインの場所・予定の取得は scripts/work_host.py がこの値で切り替える。
 - 接続先（services）: 設定の "services" に chat・mail・calendar を書く（例: {"chat": "slack", "mail": "outlook",
-  "calendar": "google-calendar"}）。値は名前の文字列か、その配列。既定は slack・outlook・outlook。
+  "calendar": "google-calendar"}）。値は名前の文字列か、その配列。既定は未設定（""）。未設定の接続先が要る道具は、
+  「接続先が未設定です。…」と案内して止まる（ServicesNotSet）。
 - 保管庫の中の置き場（paths）: 設定に書いたものが最優先。書いていないときは新しい既定（work/・tasks.md・.agent/）。
   ただし保管庫に旧い配置（業務/・添付/）が既にあって新しい配置がまだ無いときは、旧いほうを使う（rel() を参照）。
 """
@@ -61,8 +62,16 @@ UNDER_BUSINESS = {'activity_notes': '活動報告', 'exam_records': '資格/学�
 HOSTS = ('claude-code', 'codex')
 DEFAULT_HOST = 'claude-code'
 
-# 接続先の種類ごとの既定（名前は小文字・ハイフン区切り。例: slack・google-chat・outlook・gmail・google-calendar）。
-DEFAULT_SERVICES = {'chat': ['slack'], 'mail': ['outlook'], 'calendar': ['outlook']}
+# 接続先の種類ごとの既定は「未設定」（空）。名前は小文字・ハイフン区切り。
+DEFAULT_SERVICES = {'chat': [], 'mail': [], 'calendar': []}
+# 初回設定（setup.py --chat --mail --calendar）で選べる名前
+SERVICE_CHOICES = {
+    'chat': ('slack', 'google-chat', 'teams'),
+    'mail': ('gmail', 'outlook'),
+    'calendar': ('google-calendar', 'outlook'),
+}
+SERVICE_KINDS_JA = {'chat': 'チャット', 'mail': 'メール', 'calendar': '予定'}
+SERVICES_NOT_SET = '接続先が未設定です。初回設定（はじめる）か設定ファイルの services で選んでください'
 DISPLAY_NAMES = {
     'slack': 'Slack', 'teams': 'Teams', 'google-chat': 'Google Chat', 'outlook': 'Outlook', 'gmail': 'Gmail',
     'google-calendar': 'Google カレンダー', 'zoom': 'Zoom',
@@ -118,6 +127,14 @@ class VaultNotConfigured(RuntimeError):
         super().__init__(message)
 
 
+class ServicesNotSet(RuntimeError):
+    """チャット・メール・予定の接続先が未設定のとき。"""
+
+    def __init__(self, kind=None):
+        label = SERVICE_KINDS_JA.get(kind)
+        super().__init__(SERVICES_NOT_SET + ('（未設定: %s）' % label if label else ''))
+
+
 class UnsetPath(os.PathLike):
     """保管庫が未設定のときの代わりの値。読み込みだけなら通り、パスとして使った時点で VaultNotConfigured になる。"""
 
@@ -141,7 +158,7 @@ def friendly_errors():
     previous = sys.excepthook
 
     def hook(kind, value, trace):
-        if isinstance(value, VaultNotConfigured):
+        if isinstance(value, (VaultNotConfigured, ServicesNotSet)):
             sys.stderr.write(str(value) + '\n')
             raise SystemExit(2)
         previous(kind, value, trace)
@@ -255,7 +272,7 @@ def _service_name(value):
 
 
 def services():
-    """接続先 {'chat': [...], 'mail': [...], 'calendar': [...]}。設定が無い・不正な種類は既定値。"""
+    """接続先 {'chat': [...], 'mail': [...], 'calendar': [...]}。未設定の種類は空のリスト。"""
     configured = load().get('services')
     configured = configured if isinstance(configured, dict) else {}
     result = {}
@@ -266,16 +283,27 @@ def services():
     return result
 
 
+def require_service(kind):
+    """kind（chat・mail・calendar）の接続先の名前のリスト。未設定なら ServicesNotSet で案内して止まる。"""
+    if kind not in DEFAULT_SERVICES:
+        raise KeyError(kind)
+    names = services()[kind]
+    if not names:
+        raise ServicesNotSet(kind)
+    return names
+
+
 def display_name(name):
     name = _service_name(name)
     return DISPLAY_NAMES.get(name) or name
 
 
 def watch_sources():
-    """確認ログ・タスク画面が受け付ける source 名（設定の接続先。既存の slack・outlook は常に受け付ける）。"""
+    """確認ログ・タスク画面が受け付ける source 名（設定の接続先だけ）。チャットもメールも未設定なら ServicesNotSet。"""
     configured = services()
-    chat = list(dict.fromkeys([*configured['chat'], 'slack']))
-    mail = list(dict.fromkeys([*configured['mail'], 'outlook']))
+    if not configured['chat'] and not configured['mail']:
+        raise ServicesNotSet()
+    chat, mail = list(configured['chat']), list(configured['mail'])
     return {'chat': chat, 'mail': mail, 'all': [*chat, *mail]}
 
 
@@ -284,4 +312,5 @@ def calendar_url():
     url = load().get('calendar_url')
     if isinstance(url, str) and url.startswith(('http://', 'https://')):
         return url
-    return CALENDAR_URLS.get(services()['calendar'][0])
+    names = services()['calendar']
+    return CALENDAR_URLS.get(names[0]) if names else None
