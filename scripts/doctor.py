@@ -15,6 +15,7 @@ import subprocess
 import sys
 from pathlib import Path
 
+import vault_names
 import work_config
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -122,20 +123,22 @@ def check_starters():
         return item('starters', '最初のファイル', True, 'コネクタ経由のため、ここでは確認しない（会話の最初に読まれる）')
     if mode == 'none' or not vault.is_dir():
         return item('starters', '最初のファイル（目次・決定ログ・設定・日記）', False, '', '保管庫を決めてから、初回設定を行う: ' + SETUP_COMMAND)
+    names = vault_names.load(vault)
     missing = []
-    if not (vault / 'index.md').is_file():
-        missing.append('index.md')
-    if not (vault / 'decisions.md').is_file():
-        missing.append('decisions.md')
-    if not any((vault / name).is_file() for name in ('設定.md', 'settings.md')):
+    if not (vault / names['index']).is_file():
+        missing.append(names['index'])
+    if not (vault / names['decisions']).is_file():
+        missing.append(names['decisions'])
+    if names['settings_file'] is None:
         missing.append('設定.md（settings.md）')
-    diary = vault / 'diary'
-    if not diary.is_dir():
-        missing.append('diary/')
+    if not (vault / names['diary']).is_dir():
+        missing.append(names['diary'] + '/')
+    label = '最初のファイル（目次・決定ログ・設定・日記）'
     if missing:
-        return item('starters', '最初のファイル（目次・決定ログ・設定・日記）', False, '足りない: ' + '・'.join(missing),
-                    '無いものだけ作られる（既存は上書きしない）: ' + SETUP_COMMAND + ' --vault "%s" --yes' % vault)
-    return item('starters', '最初のファイル（目次・決定ログ・設定・日記）', True, 'index.md・decisions.md・設定・diary/')
+        return item('starters', label, False, '足りない: ' + '・'.join(missing),
+                    '無いものだけ、設定の実名で作られる（既存は上書きしない。先に --dry-run で確認できる）: '
+                    + SETUP_COMMAND + ' --vault "%s" --yes' % vault)
+    return item('starters', label, True, '・'.join([names['index'], names['decisions'], names['settings_file'].name, names['diary'] + '/']))
 
 
 def check_hooks():

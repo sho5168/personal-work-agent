@@ -19,6 +19,7 @@ import sys
 from datetime import date, datetime, time, timedelta
 from pathlib import Path
 
+import vault_names
 import work_config
 import work_host
 
@@ -110,7 +111,7 @@ def sessions_of_day(day, project=None, home_dir=None, host=None):
     return result, notes
 
 
-def build(day, project=None, home_dir=None, host=None, vault=None, diary_dir='diary'):
+def build(day, project=None, home_dir=None, host=None, vault=None, diary_dir=None):
     report = {'date': day.isoformat(), 'ok': True}
     try:
         report['host'] = host or work_host.name()
@@ -126,7 +127,7 @@ def build(day, project=None, home_dir=None, host=None, vault=None, diary_dir='di
         root = None
         report['notes'].append('保管庫がローカルのフォルダでないので、日記と照合していません（呼び出し側が日記のログ節と突き合わせてください）')
     if root is not None:
-        diary = root / diary_dir / (day.isoformat() + '.md')
+        diary = root / (diary_dir or vault_names.load(root)['diary']) / (day.isoformat() + '.md')
         report['diary'] = str(diary)
         report['diary_exists'] = diary.is_file()
         if diary.is_file():
@@ -156,7 +157,7 @@ def main(argv=None):
     parser.add_argument('date', nargs='?', default='yesterday', help='YYYY-MM-DD・today・yesterday（既定は yesterday）')
     parser.add_argument('--project', help='作業フォルダの名前に含まれる文字。合う会話だけにする')
     parser.add_argument('--vault', help='保管庫のフォルダ（省略すると設定から）')
-    parser.add_argument('--diary-dir', default='diary', help='保管庫の中の日記フォルダ名（既定 diary）')
+    parser.add_argument('--diary-dir', default=None, help='保管庫の中の日記フォルダ名（既定は設定ファイルの「日記フォルダ」、無ければ diary）')
     args = parser.parse_args(argv)
     try:
         day = parse_date(args.date)

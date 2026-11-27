@@ -4,11 +4,13 @@
     python -X utf8 scripts/setup.py --vault PATH --host claude-code --yes   # 対話なし
     python -X utf8 scripts/setup.py --yes                 # 対話なし。おすすめの場所を使う
     python -X utf8 scripts/setup.py --connector "Google Drive の PersonalAgent/" --yes   # コネクタ経由の保管庫を設定に書く
+    python -X utf8 scripts/setup.py --vault PATH --dry-run   # 何も書かず、作る予定だけを表示する
     python -X utf8 scripts/setup.py self-test             # 一時フォルダでの自己点検
 
 - 保管庫の場所は利用者が決める。おすすめ（同期フォルダの PersonalAgent、無ければ ~/Documents/PersonalAgent）を候補として出し、
   Enter でそれを選べる。任意のパスも入力できる。同期フォルダなら、スマホ・別の PC・クラウドのコネクタからも同じ記憶を使える。
 - 設定ファイルは ~/.work-agent/config.json（環境変数 WORK_AGENT_CONFIG があればその場所）。examples/config.example.json をもとにする。
+- 保管庫に既に中身があるときは「既存の保管庫」として、設定ファイルの実名（起点ファイルの実名・テーマ別フォルダの構成）に従い、足りないものだけ作る。--dry-run で作る予定だけを見られる。
 - templates/ の雛形（直下のファイルと diary/・profile/・work/・research/・private/・archive/ の README）は、保管庫に無いものだけ作る。既存のファイルは上書きしない。
 - クラウドドライブのコネクタだけで保管庫を扱う環境（フォルダを直接開けない）では、このスクリプトではなく setup 手順書に従う。
 """
@@ -21,6 +23,7 @@ import tempfile
 from datetime import date
 from pathlib import Path
 
+import vault_names
 import work_config
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -34,6 +37,7 @@ SETTINGS_NAMES = ('settings.md', '設定.md')
 
 # 保管庫の中に作るフォルダ（templates/folders/<名前>/README.md が雛形）
 STARTER_FOLDERS = ('diary', 'profile', 'work', 'research', 'private', 'archive')
+DEFAULT_THEMES = vault_names.DEFAULT_THEME_FOLDERS
 VAULT_FOLDER_NAME = 'PersonalAgent'
 RECOMMEND_REASON = '同期フォルダなら、スマホや別のPC、クラウドのコネクタからも同じ記憶が使えます。'
 
@@ -192,46 +196,116 @@ def write_connector_config(path, hint, host, assume_yes=False, overwrite=False, 
     return '%s: %s' % (action, path)
 
 
-def copy_starters(vault):
-    """雛形を、無いときだけ保管庫へ写す。(作ったもの, 既にあって残したもの) を返す。"""
+def _rename_text(text, names):
+    """雛形の本文の既定名を、設定の実名に置き換える（目次の雛形用）。"""
+    for default, key in (('review-notes.md', 'review'), ('decisions.md', 'decisions'), ('GOAL.md', 'goal'),
+                         ('index.md', 'index'), ('tasks.md', 'tasks')):
+        text = text.replace(default, names[key])
+    text = text.replace('| diary/ |', '| %s/ |' % names['diary']).replace('| archive/ |', '| %s/ |' % names['archive'])
+    text = text.replace('へ archive/', 'へ %s/' % names['archive'])
+    return text
+
+
+def _index_text(names, custom):
+    text = (TEMPLATES / 'index.md').read_text(encoding='utf-8')
+    if not custom:
+        return text
+    text = _rename_text(text, names)
+    if names['has_theme_table']:
+        rows = []
+        for line in text.splitlines():
+            if any(line.startswith('| %s/ |' % f) for f in STARTER_FOLDERS if f in DEFAULT_THEMES):
+                continue
+            rows.append(line)
+            if line.startswith('| %s/ |' % names['diary']):
+                for folder in names['themes']:
+                    rows.append('| %s/ | 設定の「テーマ別フォルダの構成」にあるフォルダ |' % folder)
+        text = '\n'.join(rows) + '\n'
+    return text
+
+
+def copy_starters(vault, names=None, dry_run=False):
+    """雛形を、無いときだけ保管庫へ写す。(作ったもの, 既にあって残したもの) を返す。dry_run なら何も書かず、作る予定を返す。
+
+    保管庫に設定ファイルがあれば、その「起点ファイルの実名」「テーマ別フォルダの構成」に従う（既定名のファイル・フォルダは作らない）。
+    """
+    names = names or vault_names.load(vault)
+    custom = names['settings_file'] is not None
     created, kept = [], []
-    for source_name, target_name in STARTER_FILES:
+
+    def write(target, text):
+        if not dry_run:
+            target.write_text(text, encoding='utf-8')
+
+    starters = [('index.md', names['index']), ('decisions.md', names['decisions']), ('review-notes.md', names['review']),
+                ('GOAL.md', names['goal']), ('settings.md', 'settings.md')]
+    for source_name, target_name in starters:
         target = vault / target_name
-        if source_name == 'settings.md' and any((vault / n).exists() for n in SETTINGS_NAMES):
-            kept.append(target_name)
+        if source_name == 'settings.md' and names['settings_file'] is not None:
+            kept.append(names['settings_file'].name)
             continue
         if target.exists():
             kept.append(target_name)
             continue
-        shutil.copyfile(str(TEMPLATES / source_name), str(target))
+        if not dry_run:
+            target.parent.mkdir(parents=True, exist_ok=True)
+        if source_name == 'index.md':
+            write(target, _index_text(names, custom))
+        elif custom and source_name in ('decisions.md', 'review-notes.md', 'GOAL.md'):
+            write(target, _rename_text((TEMPLATES / source_name).read_text(encoding='utf-8'), names))
+        elif not dry_run:
+            shutil.copyfile(str(TEMPLATES / source_name), str(target))
         created.append(target_name)
-    for folder in STARTER_FOLDERS:
-        target = vault / folder
+    # フォルダ: (実名, 雛形のフォルダ名, 既存のフォルダにも README を足すか)
+    folders = [(names['diary'], 'diary'), (names['archive'], 'archive')]
+    if names['has_theme_table']:
+        folders += [(f, f if f in DEFAULT_THEMES else None) for f in names['themes']]
+    else:
+        folders += [(f, f) for f in DEFAULT_THEMES]
+    for real, template in folders:
+        target = vault / real
         if target.exists() and not target.is_dir():
             raise SetupError('フォルダを作れません（同名のファイルがあります）: %s' % target)
-        if not target.is_dir():
-            target.mkdir(parents=True, exist_ok=True)
-            created.append(folder + '/')
+        is_new = not target.is_dir()
+        if is_new:
+            if not dry_run:
+                target.mkdir(parents=True, exist_ok=True)
+            created.append(real + '/')
+        source = TEMPLATES / 'folders' / template / 'README.md' if template else None
         readme = target / 'README.md'
-        source = TEMPLATES / 'folders' / folder / 'README.md'
+        if source is None or not source.is_file():
+            continue
+        if custom and not is_new:
+            continue
         if readme.exists():
-            kept.append(folder + '/README.md')
-        elif source.is_file():
-            shutil.copyfile(str(source), str(readme))
-            created.append(folder + '/README.md')
-    diary = vault / 'diary'
+            kept.append(real + '/README.md')
+        else:
+            if not dry_run:
+                shutil.copyfile(str(source), str(readme))
+            created.append(real + '/README.md')
+    diary = vault / names['diary']
     today = date.today().isoformat()
     example = diary / (today + '.md')
     if example.exists():
-        kept.append('diary/%s.md' % today)
-    else:
+        kept.append('%s/%s.md' % (names['diary'], today))
+    elif not custom or not diary.is_dir():
         text = (TEMPLATES / 'diary.md').read_text(encoding='utf-8').replace('YYYY-MM-DD', today, 1)
-        example.write_text(text, encoding='utf-8')
-        created.append('diary/%s.md' % today)
+        if not dry_run:
+            diary.mkdir(parents=True, exist_ok=True)
+            example.write_text(text, encoding='utf-8')
+        created.append('%s/%s.md' % (names['diary'], today))
     return created, kept
 
 
-def run(vault_arg=None, host_arg=None, assume_yes=False, overwrite_config=False, input_fn=input, out=print, connector_arg=None):
+def has_content(vault):
+    try:
+        return vault.is_dir() and any(True for _ in vault.iterdir())
+    except OSError:
+        return False
+
+
+def run(vault_arg=None, host_arg=None, assume_yes=False, overwrite_config=False, input_fn=input, out=print, connector_arg=None,
+        dry_run=False):
     config_file = work_config.config_path()
     if connector_arg is not None:
         return run_connector(connector_arg, host_arg, config_file, assume_yes, overwrite_config, input_fn, out)
@@ -257,15 +331,46 @@ def run(vault_arg=None, host_arg=None, assume_yes=False, overwrite_config=False,
         host = answer or work_config.DEFAULT_HOST
     if host not in work_config.HOSTS:
         raise SetupError('host には %s のどちらかを指定してください（指定値: %s）' % (' か '.join(work_config.HOSTS), host))
-    created_folder = prepare_vault(vault, assume_yes, input_fn)
-    if created_folder:
-        out('フォルダを作りました: %s' % vault)
-    out('設定ファイル  ' + write_config(config_file, vault, host, assume_yes, overwrite_config, input_fn))
-    created, kept = copy_starters(vault)
-    for name in created:
-        out('作成: %s' % name)
-    for name in kept:
-        out('既にあるので残しました: %s' % name)
+    existing = has_content(vault)
+    if existing:
+        names = vault_names.load(vault)
+        out('既存の保管庫を見つけました。設定の実名に従い、足りないものだけ作ります')
+        if names['settings_file'] is None:
+            out('（設定ファイルが無いので、既定の名前で足りないものを作ります）')
+        planned, kept = copy_starters(vault, names, dry_run=True)
+        for name in planned:
+            out('作る予定: %s' % name)
+        if not planned:
+            out('作るものはありません（足りないものはありませんでした）')
+        if dry_run:
+            out('--dry-run のため、何も書いていません')
+            return vault
+        out('設定ファイル  ' + write_config(config_file, vault, host, assume_yes, overwrite_config, input_fn))
+        if planned and confirm('上のものを作ります。よいですか', assume_yes, input_fn):
+            created, kept = copy_starters(vault, names)
+            for name in created:
+                out('作成: %s' % name)
+        elif planned:
+            out('作らずに終わりました')
+        for name in kept:
+            out('既にあるので残しました: %s' % name)
+    else:
+        if dry_run:
+            out('新しい保管庫として作る予定です: %s' % vault)
+            planned, _ = copy_starters(vault, vault_names.parse(''), dry_run=True) if vault.is_dir() else ([], [])
+            for name in planned or ['%s ほか既定の雛形' % ', '.join(n for _, n in STARTER_FILES)]:
+                out('作る予定: %s' % name)
+            out('--dry-run のため、何も書いていません')
+            return vault
+        created_folder = prepare_vault(vault, assume_yes, input_fn)
+        if created_folder:
+            out('フォルダを作りました: %s' % vault)
+        out('設定ファイル  ' + write_config(config_file, vault, host, assume_yes, overwrite_config, input_fn))
+        created, kept = copy_starters(vault)
+        for name in created:
+            out('作成: %s' % name)
+        for name in kept:
+            out('既にあるので残しました: %s' % name)
     out('')
     out('初回設定が終わりました。保管庫: %s' % vault)
     out('次は、エージェントに「初期設定をして」と話しかけると、呼び名・口調・権限・目標などを聞いて設定ファイルに書きます（setup 手順書）。')
@@ -363,13 +468,14 @@ def main(argv=None):
     parser.add_argument('--host', choices=work_config.HOSTS, help='使う環境（既定は claude-code）')
     parser.add_argument('--connector', metavar='説明', help='保管庫がコネクタ経由のとき、その場所の説明（例: "Google Drive の PersonalAgent/"）を設定に書く')
     parser.add_argument('--yes', action='store_true', help='フォルダの作成などの確認に「はい」と答える（対話なし）')
+    parser.add_argument('--dry-run', action='store_true', help='何も書かず、作る予定だけを表示する')
     parser.add_argument('--overwrite-config', action='store_true', help='既存の設定ファイルの保管庫を書き換える')
     args = parser.parse_args(argv)
     if args.command == 'self-test':
         self_test()
         return 0
     try:
-        run(args.vault, args.host, args.yes, args.overwrite_config, connector_arg=args.connector)
+        run(args.vault, args.host, args.yes, args.overwrite_config, connector_arg=args.connector, dry_run=args.dry_run)
     except SetupError as error:
         sys.stderr.write(str(error) + '\n')
         return 1
