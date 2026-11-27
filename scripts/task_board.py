@@ -241,7 +241,7 @@ def calendar_label():
 def default_calendar_reader(source=None):
     if work_host.name() == 'codex' and work_config.services()['calendar'][0] == 'outlook':
         return calendar_codex
-    path = Path(source) if source else Path(VAULT) / work_config.rel('calendar_events')
+    path = Path(source) if source else Path(VAULT) / work_config.rel('calendar_events', VAULT)
     return lambda: calendar_file(path)
 
 

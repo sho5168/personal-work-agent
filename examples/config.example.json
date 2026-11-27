@@ -8,17 +8,18 @@
   },
   "font": "",
   "paths": {
-    "business_root": "業務",
-    "task_list": "業務/タスク管理/タスク一覧.md",
-    "activity_notes": "業務/活動報告/共通/履歴",
-    "exam_records": "業務/資格試験/共通/履歴/学習データ",
-    "task_backups": "添付/タスク管理/バックアップ",
-    "memory_backups": "添付/記憶管理/バックアップ",
-    "memory_batch": "添付/記憶管理/一括保存",
-    "memory_review": "添付/記憶整理",
-    "memory_search": "添付/記憶検索",
-    "activity_data": "添付/活動報告/活動時間",
-    "calendar_events": "添付/タスク管理/予定.json"
+    "business_root": "work",
+    "task_list": "tasks.md",
+    "activity_notes": "work/活動報告",
+    "exam_records": "work/資格/学習データ",
+    "task_backups": ".agent/backups/tasks",
+    "memory_backups": ".agent/backups/memory",
+    "memory_batch": ".agent/batch",
+    "memory_review": ".agent/review",
+    "memory_search": ".agent/search",
+    "activity_data": ".agent/activity",
+    "calendar_events": ".agent/calendar.json",
+    "chat_queue": ".agent/chat-queue"
   },
   "activity_groups": [
     {

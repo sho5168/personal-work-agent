@@ -14,6 +14,7 @@ import sys
 if not Path(__file__).with_name("checked_storage.py").is_file():
     sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
 from checked_storage import lock, write_checked
+import work_config
 import work_host
 
 
@@ -46,7 +47,7 @@ def queue(config):
     vault = Path(config["vault"])
     if not vault.is_absolute() or not vault.is_dir():
         raise ValueError("記憶フォルダが見つかりません")
-    return vault / "添付" / "記憶管理" / "チャット差分"
+    return vault / work_config.rel("chat_queue", vault)
 
 
 def encode(data):

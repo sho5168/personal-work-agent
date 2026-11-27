@@ -1,6 +1,6 @@
 # 改善候補の運用
 
-記憶フォルダの `業務/エージェント運用/自己改善/改善提案.json` を改善一覧とする。旧版からの切替時は `migrate --previous <旧台帳の絶対パス> --ledger <新台帳の絶対パス>` で既存の候補と状態を引き継ぐ。下のコマンドは [improvement.py](../../../scripts/improvement.py) の絶対パスを使う。
+記憶フォルダの `work/エージェント運用/自己改善/改善提案.json` を改善一覧とする。旧版からの切替時は `migrate --previous <旧台帳の絶対パス> --ledger <新台帳の絶対パス>` で既存の候補と状態を引き継ぐ。下のコマンドは [improvement.py](../../../scripts/improvement.py) の絶対パスを使う。
 
 ## 作業中の観測
 

@@ -16,9 +16,9 @@ def digest(path):
 
 
 def inventory(vault):
-    business = vault / work_config.rel("business_root")
+    business = vault / work_config.rel("business_root", vault)
     if not business.is_dir():
-        raise ValueError("業務フォルダ（%s）がありません" % work_config.rel("business_root"))
+        raise ValueError("業務フォルダ（%s）がありません" % work_config.rel("business_root", vault))
     result = {}
     for path in sorted(business.rglob("*.md")):
         relative = path.relative_to(vault)
@@ -45,7 +45,7 @@ def save(path, value):
 
 
 def run(vault, action, reviewed=None):
-    state_dir = vault / "添付" / "記憶整理"
+    state_dir = vault / work_config.rel("memory_review", vault)
     state = state_dir / "状態.json"
     pending = state_dir / "候補.json"
     current = inventory(vault)
@@ -90,7 +90,7 @@ def run(vault, action, reviewed=None):
 def self_test():
     with tempfile.TemporaryDirectory() as folder:
         vault = Path(folder)
-        base = vault / work_config.rel("business_root") / "案件" / "共通"
+        base = vault / work_config.rel("business_root", vault) / "案件" / "共通"
         base.mkdir(parents=True)
         legacy = base / "2026-10-24_旧記録.md"
         legacy.write_text("既存", encoding="utf-8")
@@ -124,7 +124,7 @@ def self_test():
         other.write_text("未処理", encoding="utf-8")
         other_key = other.relative_to(vault).as_posix()
         run(vault, "scan")
-        state = vault / "添付" / "記憶整理" / "状態.json"
+        state = vault / work_config.rel("memory_review", vault) / "状態.json"
         before = digest(state)
         for invalid in (None, ["候補外.md"]):
             try:
@@ -164,11 +164,11 @@ if __name__ == "__main__":
         quality = audit(args.vault, result['changed'])
         result['integrity'] = dict(checked=len(quality['checked']), uninspected=quality['uninspected'],
                                  issue_notes=len(quality['issues']), new_or_changed=len(quality['new_or_changed']),
-                                 resolved=len(quality['resolved']), report=str(args.vault/work_config.rel('memory_review')/'整合結果.json'))
-        cases = args.vault/work_config.rel('memory_search')/'検索ケース.json'
+                                 resolved=len(quality['resolved']), report=str(args.vault/work_config.rel('memory_review', args.vault)/'整合結果.json'))
+        cases = args.vault/work_config.rel('memory_search', args.vault)/'検索ケース.json'
         if cases.exists():
             retrieval = retrieval_check(args.vault, json.loads(cases.read_text(encoding='utf-8-sig')))
-            save(args.vault/work_config.rel('memory_search')/'検索結果.json', retrieval)
+            save(args.vault/work_config.rel('memory_search', args.vault)/'検索結果.json', retrieval)
             result['retrieval'] = retrieval
         else:
             result['retrieval'] = dict(status='NOT_CONFIGURED')

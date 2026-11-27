@@ -17,8 +17,14 @@ from task_memory import VAULT, JST
 METRIC = work_host.metric()
 LABEL = work_host.label()
 DISPLAY = work_host.display()
-DATA = Path(work_config.rel('activity_data'))
-NOTES = Path(work_config.rel('activity_notes'))
+
+
+def data_dir(vault):
+    return Path(work_config.rel('activity_data', vault))
+
+
+def notes_dir(vault):
+    return Path(work_config.rel('activity_notes', vault))
 
 
 def allocate(intervals):
@@ -52,7 +58,7 @@ def days(first, last):
 
 
 def read_index(vault):
-    path = Path(vault) / DATA / 'index.json'
+    path = Path(vault) / data_dir(vault) / 'index.json'
     if not path.exists():
         return dict(metric=METRIC, turns={}, dates={}, pending=[], last_success_at=None)
     data = json.loads(path.read_text(encoding='utf-8'))
@@ -100,7 +106,7 @@ def collect(vault=VAULT, home=None, now=None):
                    project=previous['project'] if previous else None,
                    evidence=previous['evidence'] if previous else None, exclude_reason=None)
         candidates.append(row)
-    return dict(metric=METRIC, base_hash=storage.digest(Path(vault) / DATA / 'index.json'),
+    return dict(metric=METRIC, base_hash=storage.digest(Path(vault) / data_dir(vault) / 'index.json'),
                 captured_at=now.isoformat(), since=str(since), turns=candidates, pending=pending,
                 excluded=dict(excluded), sources=work_host.source_paths(home), notes=notes, host=work_host.name())
 
@@ -111,7 +117,7 @@ def validate(row, vault):
         raise ValueError('各ターンの案件を確認してください。不明は未分類です')
     if evidence == 'chat:' + row['thread_id']:
         pass
-    elif isinstance(evidence, str) and evidence.startswith(work_config.rel('business_root') + '/'):
+    elif isinstance(evidence, str) and evidence.startswith(work_config.rel('business_root', vault) + '/'):
         target = (Path(vault) / evidence).resolve()
         if not target.is_relative_to(Path(vault).resolve()) or not target.is_file():
             raise ValueError('案件分類の根拠ノートが存在しません')
@@ -138,18 +144,18 @@ def summary(first, last, vault=VAULT):
     partial = [str(d) for d in days(first, last) if index['dates'].get(str(d), {}).get('partial')]
     for d in days(first, last):
         entry = index['dates'].get(str(d))
-        if entry and storage.digest(Path(vault) / NOTES / (str(d) + '_' + LABEL + '活動時間.md')) != entry['note_hash']:
+        if entry and storage.digest(Path(vault) / notes_dir(vault) / (str(d) + '_' + LABEL + '活動時間.md')) != entry['note_hash']:
             raise ValueError('日次記録と内部状態が一致しません: ' + str(d))
     return dict(metric=METRIC, start=str(first), end=str(last), seconds_by_project=totals,
                 total_seconds=sum(totals.values()), missing_dates=missing, partial_dates=partial,
                 unclassified_seconds=totals.get('未分類', 0), last_capture=index['last_success_at'],
-                source_index=str(Path(vault) / DATA / 'index.json'))
+                source_index=str(Path(vault) / data_dir(vault) / 'index.json'))
 
 
 def save_capture(capture, vault=VAULT):
     vault = Path(vault)
-    index_path = vault / DATA / 'index.json'
-    with storage.lock(vault / DATA / '.lock'):
+    index_path = vault / data_dir(vault) / 'index.json'
+    with storage.lock(vault / data_dir(vault) / '.lock'):
         if storage.digest(index_path) != capture['base_hash'] or capture['metric'] != METRIC:
             raise ValueError('活動時間記録が更新されています。取得し直してください')
         index = read_index(vault)
@@ -176,7 +182,7 @@ def save_capture(capture, vault=VAULT):
         for row in capture['pending']:
             affected.update(days(datetime.fromtimestamp(row['start'], JST).date(), datetime.fromisoformat(capture['captured_at']).date()))
         stamp = datetime.now(JST).strftime('%Y%m%d_%H%M%S_%f')
-        backup = vault / DATA / 'バックアップ' / stamp
+        backup = vault / data_dir(vault) / 'バックアップ' / stamp
 
         def write(path, raw):
             if path.exists() and path.read_bytes() == raw:
@@ -200,8 +206,8 @@ def save_capture(capture, vault=VAULT):
                     '\n- 単位: ターンの経過時間（待ち時間込み）。本人の工数ではない。\n'
                     '- 並列: 同一案件は統合し、異なる案件の重複区間は等分。\n\n'
                     '| 案件 | 調整後の分（概数） |\n|---|---:|\n' + rows +
-                    '\n\n- 根拠: [index.json](' + DATA.as_posix() + '/index.json)。実行なしは本人の活動ゼロを意味しない。\n')
-            path = vault / NOTES / (str(day) + '_' + LABEL + '活動時間.md')
+                    '\n\n- 根拠: [index.json](' + data_dir(vault).as_posix() + '/index.json)。実行なしは本人の活動ゼロを意味しない。\n')
+            path = vault / notes_dir(vault) / (str(day) + '_' + LABEL + '活動時間.md')
             previous = index['dates'].get(str(day))
             if previous and storage.digest(path) != previous['note_hash'] and path.read_bytes() != body.encode('utf-8'):
                 raise ValueError('日次記録が手動更新されています: ' + str(day))

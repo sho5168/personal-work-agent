@@ -58,7 +58,7 @@ def apply(vault, change, approved):
     if change["kind"] == "note":
         return finish(vault, {"note": change["note"]})
     if change["kind"] == "task":
-        backups = inside(vault, work_config.rel("task_backups"))
+        backups = inside(vault, work_config.rel("task_backups", vault))
         return save_task(Path(change["path"]), backups, change["edit"])
     raise ValueError("未対応の変更です")
 

@@ -25,8 +25,8 @@ def vault_path(home):
 
 try:
     VAULT = vault_path(Path.home())
-    SOURCE = VAULT / work_config.rel('task_list')
-    BACKUPS = VAULT / work_config.rel('task_backups')
+    SOURCE = VAULT / work_config.rel('task_list', VAULT)
+    BACKUPS = VAULT / work_config.rel('task_backups', VAULT)
 except work_config.VaultNotConfigured as _error:
     # 未設定でも読み込みは通す。パスとして使った時点で、初回設定を案内して止まる。
     VAULT = SOURCE = BACKUPS = work_config.UnsetPath(_error)

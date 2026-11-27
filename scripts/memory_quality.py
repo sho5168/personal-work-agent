@@ -55,7 +55,7 @@ def lifecycle(text, today=None):
 
 def search(vault, query, scope=None, limit=10, include_inactive=False):
     vault = Path(vault).resolve()
-    root = within(vault, scope or work_config.rel('business_root'))
+    root = within(vault, scope or work_config.rel('business_root', vault))
     if not root.is_dir() or not query.strip() or not 1 <= limit <= 100:
         raise ValueError('検索範囲・語句・件数が不正です')
     terms = query.casefold().split()
@@ -130,7 +130,7 @@ def inspect_note(vault, path, catalog):
 
 def audit(vault, paths=()):
     vault = Path(vault).resolve()
-    folder = vault / work_config.rel('memory_review')
+    folder = vault / work_config.rel('memory_review', vault)
     folder.mkdir(parents=True, exist_ok=True)
     state_path = folder / '整合状態.json'
     # 既存のタスク保存と同じプロセス間ロックを使う。
@@ -139,7 +139,7 @@ def audit(vault, paths=()):
 
 
 def _audit(vault, paths, state_path):
-    files = {p.relative_to(vault).as_posix():sha(p) for p in (vault/work_config.rel('business_root')).rglob('*.md') if within(vault,p)}
+    files = {p.relative_to(vault).as_posix():sha(p) for p in (vault/work_config.rel('business_root', vault)).rglob('*.md') if within(vault,p)}
     old = json.loads(state_path.read_text(encoding='utf-8')) if state_path.exists() else None
     previous = old['files'] if old else files
     checks = dict(old.get('checks', {})) if old else {}
@@ -209,7 +209,7 @@ if __name__ == '__main__':
         result=audit(args.vault,args.path)
         print(json.dumps(dict(baseline=result['baseline'],checked=len(result['checked']),uninspected=result['uninspected'],
                               issue_notes=len(result['issues']),new_or_changed=list(result['new_or_changed'])[:20],
-                              resolved=result['resolved'][:20],report=str(args.vault/work_config.rel('memory_review')/'整合結果.json')),ensure_ascii=False))
+                              resolved=result['resolved'][:20],report=str(args.vault/work_config.rel('memory_review', args.vault)/'整合結果.json')),ensure_ascii=False))
     else:
         if not args.cases: p.error('--cases が必要です')
         result=retrieval_check(args.vault,json.loads(args.cases.read_text(encoding='utf-8-sig')))

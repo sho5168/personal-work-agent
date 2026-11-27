@@ -42,7 +42,7 @@ def plan(vault):
     vault = Path(vault).resolve()
     files = inventory(vault)
     meta = {}
-    for path in (vault / work_config.rel('business_root')).rglob('*.md'):
+    for path in (vault / work_config.rel('business_root', vault)).rglob('*.md'):
         within(vault, path)
         if '学び' in path.relative_to(vault).parts and path.name != '_索引.md':
             files[path.relative_to(vault).as_posix()] = digest(path)
@@ -50,7 +50,7 @@ def plan(vault):
         text = (vault / key).read_text(encoding='utf-8-sig')
         meta[key] = dict(kind='learning' if '学び' in Path(key).parts else 'history',
                          chars=len(text), status=lifecycle(text)['status'])
-    state_path = vault / work_config.rel('memory_review') / 'dreaming-state.json'
+    state_path = vault / work_config.rel('memory_review', vault) / 'dreaming-state.json'
     state = read(state_path) if state_path.exists() else {'reviews': {}}
     groups = {s: sorted(k for k in files if scope(k) == s) for s in {scope(k) for k in files}}
     tasks, complete = [], 0
@@ -82,7 +82,7 @@ def plan(vault):
 def review(vault, receipt):
     """Keep blocked or incomplete work pending; never edit source notes here."""
     vault = Path(vault).resolve()
-    folder = vault / work_config.rel('memory_review')
+    folder = vault / work_config.rel('memory_review', vault)
     with locked(folder):
         plan_path = folder / 'dreaming-plan.json'
         if receipt.get('plan_hash') != digest(plan_path):
@@ -149,7 +149,7 @@ def review(vault, receipt):
 
 def prepare(vault):
     vault = Path(vault).resolve()
-    folder = vault / work_config.rel('memory_review')
+    folder = vault / work_config.rel('memory_review', vault)
     with locked(folder):
         result = plan(vault)
         save(folder / 'dreaming-plan.json', result)

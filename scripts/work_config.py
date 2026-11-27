@@ -12,14 +12,36 @@
   会話の記録・経過時間・導入済みプラグインの場所・予定の取得は scripts/work_host.py がこの値で切り替える。
 - 接続先（services）: 設定の "services" に chat・mail・calendar を書く（例: {"chat": "slack", "mail": "outlook",
   "calendar": "google-calendar"}）。値は名前の文字列か、その配列。既定は slack・outlook・outlook。
+- 保管庫の中の置き場（paths）: 設定に書いたものが最優先。書いていないときは新しい既定（work/・tasks.md・.agent/）。
+  ただし保管庫に旧い配置（業務/・添付/）が既にあって新しい配置がまだ無いときは、旧いほうを使う（rel() を参照）。
 """
 import json
 import os
+import re
 import sys
 from pathlib import Path
 
+import vault_names
+
 # 既定値（キー名の意味は examples/config.example.json を参照）。保管庫からの相対パス。
+# 仕事のデータは保管庫の work/、道具が作る裏方のファイルは隠しフォルダ .agent/ に集める。
 DEFAULT_PATHS = {
+    'business_root': 'work',
+    'task_list': 'tasks.md',
+    'activity_notes': 'work/活動報告',
+    'exam_records': 'work/資格/学習データ',
+    'task_backups': '.agent/backups/tasks',
+    'memory_backups': '.agent/backups/memory',
+    'memory_batch': '.agent/batch',
+    'memory_review': '.agent/review',
+    'memory_search': '.agent/search',
+    'activity_data': '.agent/activity',
+    'calendar_events': '.agent/calendar.json',
+    'chat_queue': '.agent/chat-queue',
+}
+
+# 旧い配置（0.3.1 まで）。設定で書いていなくても、保管庫にこちらが既にあり、新しい配置がまだ無いときはこちらを使う。
+LEGACY_PATHS = {
     'business_root': '業務',
     'task_list': '業務/タスク管理/タスク一覧.md',
     'activity_notes': '業務/活動報告/共通/履歴',
@@ -31,7 +53,10 @@ DEFAULT_PATHS = {
     'memory_search': '添付/記憶検索',
     'activity_data': '添付/活動報告/活動時間',
     'calendar_events': '添付/タスク管理/予定.json',
+    'chat_queue': '添付/記憶管理/チャット差分',
 }
+# 既定の置き場が business_root の下にあるもの（business_root を変えたら一緒に動く）
+UNDER_BUSINESS = {'activity_notes': '活動報告', 'exam_records': '資格/学習データ'}
 
 HOSTS = ('claude-code', 'codex')
 DEFAULT_HOST = 'claude-code'
@@ -148,12 +173,56 @@ def vault_hint():
     return value.strip() if isinstance(value, str) else ''
 
 
-def rel(key):
-    """保管庫からの相対パス（文字列、/区切り）。"""
+def _in_use(path):
+    """ファイルがある、またはフォルダに README.md 以外の中身があるとき True（雛形だけのフォルダは使われていないとみなす）。"""
+    try:
+        if path.is_file():
+            return True
+        return path.is_dir() and any(child.name != 'README.md' for child in path.iterdir())
+    except OSError:
+        return False
+
+
+def _vault_or_none(vault=None):
+    if isinstance(vault, UnsetPath):
+        return None
+    if vault is not None:
+        return Path(vault)
+    try:
+        return vault_path()
+    except VaultNotConfigured:
+        return None
+
+
+def rel(key, vault=None):
+    """保管庫からの相対パス（文字列、/区切り）。
+
+    優先順位: 設定の paths > 保管庫の設定ファイル（タスク管理ファイルの実名・仕事のフォルダ）> 新しい既定。
+    ただし、設定に書いていなくても、保管庫に旧い配置（業務/・添付/）が既にあって、新しい配置がまだ使われていない
+    （無い・空・README だけ）ときは、旧い配置を返す。vault を省くと設定の保管庫を見る（決まらないときは新しい既定）。
+    """
     if key not in DEFAULT_PATHS:
         raise KeyError(key)
-    value = (load().get('paths') or {}).get(key)
-    return value if isinstance(value, str) and value.strip() else DEFAULT_PATHS[key]
+    explicit = (load().get('paths') or {}).get(key)
+    if isinstance(explicit, str) and explicit.strip():
+        return explicit
+    root = _vault_or_none(vault)
+    names = vault_names.load(root) if root is not None else None
+    if key in UNDER_BUSINESS:
+        new = rel('business_root', root) + '/' + UNDER_BUSINESS[key]
+    else:
+        new = DEFAULT_PATHS[key]
+        if names is not None and key == 'task_list' and 'tasks' in names['declared']:
+            new = names['tasks']
+        elif names is not None and key == 'business_root':
+            for label, folders in names.get('theme_rows') or []:
+                if re.search(r'仕事|業務|work', label, re.I):
+                    new = folders[0]
+                    break
+    legacy = LEGACY_PATHS[key]
+    if root is not None and _in_use(root / legacy) and (legacy.startswith(new.rstrip('/') + '/') or not _in_use(root / new)):
+        return legacy  # 旧い置き場が新しい置き場の中にあるとき（業務/活動報告/共通/履歴 など）も、旧いほうを使い続ける
+    return new
 
 
 def groups():
@@ -168,7 +237,8 @@ def groups():
 
 
 def exam_records(vault=None):
-    return Path(vault or vault_path()) / rel('exam_records')
+    vault = Path(vault or vault_path())
+    return vault / rel('exam_records', vault)
 
 
 def host():

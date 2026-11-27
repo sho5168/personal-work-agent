@@ -14,12 +14,12 @@ scanのdreaming.planは、保存済みの履歴と全ての学びを対象にし
 
 ## 整理前後で同じ課題を解く
 
-学びの新規作成・訂正・統合・分割を保存する前に、提案と評価入力を `添付/記憶整理/提案/<日時>/` へ保存する。before.jsonとafter.jsonは `{ "学びの保管庫相対パス.md": "本文全文" }`。初めて学びを作る場合のbeforeは空オブジェクトにできる。既存学びを置換する場合は同じパスの整理前後を入れ、関連する保持すべき学びも両方へ同じ本文で入れる。実際に保存するUTF-8本文と評価スナップショットを一致させる。
+学びの新規作成・訂正・統合・分割を保存する前に、提案と評価入力を `.agent/review/提案/<日時>/` へ保存する。before.jsonとafter.jsonは `{ "学びの保管庫相対パス.md": "本文全文" }`。初めて学びを作る場合のbeforeは空オブジェクトにできる。既存学びを置換する場合は同じパスの整理前後を入れ、関連する保持すべき学びも両方へ同じ本文で入れる。実際に保存するUTF-8本文と評価スナップショットを一致させる。
 
 suite.jsonは既存evalsの形式（version、name、cases）を使う。ケースには今回の学びが必要な具体的な作業質問と、保存前に根拠から固定したexpected JSONまたはrubricを置く。答えの暗記・ノート名の検索ではなく、別の対象にも適用条件や制約を正しく適用できる質問にする。変更前の条件を保つケースも含める。期待値をモデルへ渡さず、難易度を結果に合わせて下げない。
 
 ```powershell
-python <memory_effectiveness.py絶対パス> --evaluator <AI Agent絶対パス>/evals/agent_eval.py --suite <suite.json> --before <before.json> --after <after.json> --run <保管庫>/添付/記憶評価/<新規実行名> --model <現在の定期実行モデル>
+python <memory_effectiveness.py絶対パス> --evaluator <AI Agent絶対パス>/evals/agent_eval.py --suite <suite.json> --before <before.json> --after <after.json> --run <保管庫>/.agent/review/評価/<新規実行名> --model <現在の定期実行モデル>
 ```
 
 同じ固定ケース・モデル・環境で、整理前後の記憶だけを変えた独立CLIセッションを実行する。JSONは機械採点、意味的なrubricは別コンテキストで採点する。effectiveness.jsonに前後の合否・悪化・本文ハッシュを残す。整理後が全件合格、評価不能なし、既存合格ケースの悪化なしの場合だけ従来のバックアップ・版確認・保存へ進む。前後とも合格なら「改善を確認」とせず「悪化なし」と記す。
@@ -28,7 +28,7 @@ CLIや権限、時間不足で評価できなければ提案を保存して未�
 
 ## 点検の確定
 
-更新した学びと、必要な場合だけ変更した索引を従来の保存手順とauditで確認する。その後、以下のreceiptを保管庫の添付へ保存し、`python <memory_dreaming.py絶対パス> review --vault <保管庫> --receipt <receipt.json>` で1対象ずつ確定する。
+更新した学びと、必要な場合だけ変更した索引を従来の保存手順とauditで確認する。その後、以下のreceiptを保管庫の `.agent/review/` へ保存し、`python <memory_dreaming.py絶対パス> review --vault <保管庫> --receipt <receipt.json>` で1対象ずつ確定する。
 
 ```json
 {
@@ -39,7 +39,7 @@ CLIや権限、時間不足で評価できなければ提案を保存して未�
   "reason": "適用条件と採用理由",
   "findings": [{"kind":"pattern", "evidence":[{"path":"変更していない履歴の相対パス", "quote":"実在する引用"}]}],
   "outputs": {"保存した学びと索引の相対パス":"保存後のSHA-256"},
-  "evaluation": "添付/記憶評価/実行名/effectiveness.json"
+  "evaluation": ".agent/review/評価/実行名/effectiveness.json"
 }
 ```
 
