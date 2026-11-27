@@ -1,0 +1,383 @@
+"""初回設定: 保管庫（記憶と設定を置くフォルダ）の場所を利用者が選び、設定ファイルと最初のファイルを作る。
+
+    python -X utf8 scripts/setup.py                       # 対話で行う（おすすめの場所は Enter で選べる）
+    python -X utf8 scripts/setup.py --vault PATH --host claude-code --yes   # 対話なし
+    python -X utf8 scripts/setup.py --yes                 # 対話なし。おすすめの場所を使う
+    python -X utf8 scripts/setup.py --connector "Google Drive の PersonalAgent/" --yes   # コネクタ経由の保管庫を設定に書く
+    python -X utf8 scripts/setup.py self-test             # 一時フォルダでの自己点検
+
+- 保管庫の場所は利用者が決める。おすすめ（同期フォルダの PersonalAgent、無ければ ~/Documents/PersonalAgent）を候補として出し、
+  Enter でそれを選べる。任意のパスも入力できる。同期フォルダなら、スマホ・別の PC・クラウドのコネクタからも同じ記憶を使える。
+- 設定ファイルは ~/.work-agent/config.json（環境変数 WORK_AGENT_CONFIG があればその場所）。examples/config.example.json をもとにする。
+- templates/ の雛形（直下のファイルと diary/・profile/・work/・research/・private/・archive/ の README）は、保管庫に無いものだけ作る。既存のファイルは上書きしない。
+- クラウドドライブのコネクタだけで保管庫を扱う環境（フォルダを直接開けない）では、このスクリプトではなく setup 手順書に従う。
+"""
+import argparse
+import json
+import os
+import shutil
+import sys
+import tempfile
+from datetime import date
+from pathlib import Path
+
+import work_config
+
+ROOT = Path(__file__).resolve().parent.parent
+TEMPLATES = ROOT / 'templates'
+EXAMPLE_CONFIG = ROOT / 'examples' / 'config.example.json'
+
+# 保管庫の直下に置く雛形（雛形の名前, 保管庫での名前）。設定ファイルは設定.md が既にあれば作らない。
+STARTER_FILES = [('index.md', 'index.md'), ('decisions.md', 'decisions.md'), ('review-notes.md', 'review-notes.md'),
+                 ('GOAL.md', 'GOAL.md'), ('settings.md', 'settings.md')]
+SETTINGS_NAMES = ('settings.md', '設定.md')
+
+# 保管庫の中に作るフォルダ（templates/folders/<名前>/README.md が雛形）
+STARTER_FOLDERS = ('diary', 'profile', 'work', 'research', 'private', 'archive')
+VAULT_FOLDER_NAME = 'PersonalAgent'
+RECOMMEND_REASON = '同期フォルダなら、スマホや別のPC、クラウドのコネクタからも同じ記憶が使えます。'
+
+
+def _glob_dirs(base, pattern):
+    try:
+        return sorted(p for p in base.glob(pattern) if p.is_dir())
+    except OSError:
+        return []
+
+
+def sync_roots(home=None, windows_drives=None):
+    """見つかった同期フォルダ [(名前, フォルダ)]。Google Drive・iCloud Drive・OneDrive・Dropbox の順。"""
+    home = Path(home) if home else Path.home()
+    found = []
+    cloud = home / 'Library' / 'CloudStorage'
+    for drive in _glob_dirs(cloud, 'GoogleDrive-*'):
+        for sub in ('My Drive', 'マイドライブ'):
+            if (drive / sub).is_dir():
+                found.append(('Google Drive', drive / sub))
+    drives = windows_drives if windows_drives is not None else (['G:/My Drive', 'G:/マイドライブ'] if os.name == 'nt' else [])
+    for text in drives:
+        if Path(text).is_dir():
+            found.append(('Google Drive', Path(text)))
+    icloud = home / 'Library' / 'Mobile Documents' / 'com~apple~CloudDocs'
+    if icloud.is_dir():
+        found.append(('iCloud Drive', icloud))
+    for path in _glob_dirs(home, 'OneDrive*') + _glob_dirs(cloud, 'OneDrive-*'):
+        found.append(('OneDrive', path))
+    for path in _glob_dirs(home, 'Dropbox') + _glob_dirs(cloud, 'Dropbox*'):
+        found.append(('Dropbox', path))
+    return found
+
+
+def vault_candidates(home=None, windows_drives=None):
+    """保管庫の候補 [(説明, パス)]。先頭がおすすめ。同期フォルダの PersonalAgent を先に、最後にローカルのフォルダ。"""
+    home = Path(home) if home else Path.home()
+    candidates = [('%s の同期フォルダ' % name, root / VAULT_FOLDER_NAME) for name, root in sync_roots(home, windows_drives)]
+    documents = home / 'Documents'
+    local = documents / VAULT_FOLDER_NAME if documents.is_dir() else home / VAULT_FOLDER_NAME
+    candidates.append(('ローカルのフォルダ', local))
+    return candidates
+
+
+def recommended_vault(home=None, windows_drives=None):
+    return vault_candidates(home, windows_drives)[0][1]
+
+
+def choose_vault_text(input_fn=input, out=print, home=None):
+    """候補を見せて、番号・パス・Enter（おすすめ）のどれかで選んでもらう。選ばれたパスの文字列を返す。"""
+    candidates = vault_candidates(home)
+    out('保管庫は、記憶と設定を置くフォルダです。場所は利用者が決めます（あとで変えられます）。')
+    out('候補:')
+    for number, (label, path) in enumerate(candidates, 1):
+        out('  %d. %s  %s%s' % (number, path, label, '  ← おすすめ' if number == 1 else ''))
+    out('おすすめの理由: ' + (RECOMMEND_REASON if len(candidates) > 1 else
+                          '同期フォルダが見つからないので、ローカルのフォルダを提案します。Google Drive などの同期フォルダに置くと、スマホや別のPCからも使えます。'))
+    answer = ask('番号か、好きなフォルダのパス（Enter で 1 のおすすめ）: ', input_fn)
+    if not answer:
+        return str(candidates[0][1])
+    if answer.isdigit() and 1 <= int(answer) <= len(candidates):
+        return str(candidates[int(answer) - 1][1])
+    return answer
+
+
+class SetupError(ValueError):
+    pass
+
+
+def ask(question, input_fn=input):
+    return input_fn(question).strip()
+
+
+def confirm(question, assume_yes=False, input_fn=input):
+    if assume_yes:
+        return True
+    return ask(question + ' [y/N] ', input_fn).lower() in ('y', 'yes', 'はい', 'ｙ')
+
+
+def read_config(path):
+    if not path.is_file():
+        return None
+    try:
+        data = json.loads(path.read_text(encoding='utf-8-sig'))
+    except (OSError, ValueError):
+        raise SetupError('設定ファイルを読めません（壊れている可能性があります）: %s。直すか、別の場所を WORK_AGENT_CONFIG で指定してください' % path)
+    if not isinstance(data, dict):
+        raise SetupError('設定ファイルが JSON のオブジェクトではありません: %s' % path)
+    return data
+
+
+def prepare_vault(vault, assume_yes=False, input_fn=input):
+    """保管庫のフォルダを確認し、無ければ確認のうえ作る。作った・既にあったを返す。"""
+    if vault.exists() and not vault.is_dir():
+        raise SetupError('フォルダではありません: %s' % vault)
+    if vault.is_dir():
+        return False
+    if not confirm('フォルダが無いので作ります。よいですか: %s' % vault, assume_yes, input_fn):
+        raise SetupError('フォルダを作らないので、設定を中止しました')
+    vault.mkdir(parents=True, exist_ok=True)
+    return True
+
+
+def write_config(path, vault, host, assume_yes=False, overwrite=False, input_fn=input):
+    """設定ファイルを書く。既存の設定は、利用者の確認なしに消さない。結果の文字列を返す。"""
+    existing = read_config(path)
+    if existing is None:
+        data = json.loads(EXAMPLE_CONFIG.read_text(encoding='utf-8'))
+        data['vault'] = str(vault)
+        data['host'] = host
+        action = '作成'
+    else:
+        data = existing
+        current = data.get('vault')
+        if isinstance(current, str) and current.strip() and Path(current).expanduser() == vault and data.get('host', host) == host:
+            return '変更なし（既に同じ保管庫が設定されています）'
+        if current and Path(str(current)).expanduser() != vault:
+            question = '設定ファイルには別の保管庫（%s）があります。この場所に書き換えますか' % current
+            ok = overwrite or (not assume_yes and confirm(question, input_fn=input_fn))
+        else:
+            question = '既存の設定ファイルに保管庫の場所を書き足します。よいですか'
+            ok = overwrite or confirm(question, assume_yes, input_fn)
+        if not ok:
+            return '変更なし（既存の設定ファイルを残しました。直接 "vault" を書き換えるか、--overwrite-config を付けて再実行してください）'
+        data['vault'] = str(vault)
+        data.setdefault('host', host)
+        if data.get('vault_access') == 'connector':
+            data['vault_access'] = 'local'
+            data.pop('vault_hint', None)
+        action = '更新'
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+    return '%s: %s' % (action, path)
+
+
+def write_connector_config(path, hint, host, assume_yes=False, overwrite=False, input_fn=input):
+    """保管庫がコネクタ経由のとき、設定ファイルに vault_access と vault_hint を書く。結果の文字列を返す。"""
+    existing = read_config(path)
+    if existing is None:
+        data = json.loads(EXAMPLE_CONFIG.read_text(encoding='utf-8'))
+        data.pop('vault', None)
+        data['host'] = host
+        action = '作成'
+    else:
+        data = existing
+        if data.get('vault_access') == 'connector' and data.get('vault_hint') == hint:
+            return '変更なし（既に同じ設定です）'
+        if not (overwrite or confirm('既存の設定ファイルにコネクタ経由の保管庫（%s）を書き足します。よいですか' % hint, assume_yes, input_fn)):
+            return '変更なし（既存の設定ファイルを残しました）'
+        data.setdefault('host', host)
+        action = '更新'
+    data['vault_access'] = 'connector'
+    data['vault_hint'] = hint
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+    return '%s: %s' % (action, path)
+
+
+def copy_starters(vault):
+    """雛形を、無いときだけ保管庫へ写す。(作ったもの, 既にあって残したもの) を返す。"""
+    created, kept = [], []
+    for source_name, target_name in STARTER_FILES:
+        target = vault / target_name
+        if source_name == 'settings.md' and any((vault / n).exists() for n in SETTINGS_NAMES):
+            kept.append(target_name)
+            continue
+        if target.exists():
+            kept.append(target_name)
+            continue
+        shutil.copyfile(str(TEMPLATES / source_name), str(target))
+        created.append(target_name)
+    for folder in STARTER_FOLDERS:
+        target = vault / folder
+        if target.exists() and not target.is_dir():
+            raise SetupError('フォルダを作れません（同名のファイルがあります）: %s' % target)
+        if not target.is_dir():
+            target.mkdir(parents=True, exist_ok=True)
+            created.append(folder + '/')
+        readme = target / 'README.md'
+        source = TEMPLATES / 'folders' / folder / 'README.md'
+        if readme.exists():
+            kept.append(folder + '/README.md')
+        elif source.is_file():
+            shutil.copyfile(str(source), str(readme))
+            created.append(folder + '/README.md')
+    diary = vault / 'diary'
+    today = date.today().isoformat()
+    example = diary / (today + '.md')
+    if example.exists():
+        kept.append('diary/%s.md' % today)
+    else:
+        text = (TEMPLATES / 'diary.md').read_text(encoding='utf-8').replace('YYYY-MM-DD', today, 1)
+        example.write_text(text, encoding='utf-8')
+        created.append('diary/%s.md' % today)
+    return created, kept
+
+
+def run(vault_arg=None, host_arg=None, assume_yes=False, overwrite_config=False, input_fn=input, out=print, connector_arg=None):
+    config_file = work_config.config_path()
+    if connector_arg is not None:
+        return run_connector(connector_arg, host_arg, config_file, assume_yes, overwrite_config, input_fn, out)
+    if vault_arg:
+        vault_text = vault_arg
+    elif assume_yes:
+        vault_text = str(recommended_vault())
+        out('保管庫の場所の指定が無いので、おすすめの場所を使います: %s' % vault_text)
+    else:
+        vault_text = choose_vault_text(input_fn, out)
+    if not vault_text:
+        raise SetupError('保管庫の場所が空です。決めてからもう一度実行してください')
+    vault = Path(vault_text).expanduser()
+    if not vault.is_absolute():
+        vault = Path.cwd() / vault
+    vault = Path(os.path.abspath(str(vault)))
+    if host_arg:
+        host = host_arg
+    elif assume_yes:
+        host = work_config.DEFAULT_HOST
+    else:
+        answer = ask('使う環境（%s）[%s]: ' % (' / '.join(work_config.HOSTS), work_config.DEFAULT_HOST), input_fn)
+        host = answer or work_config.DEFAULT_HOST
+    if host not in work_config.HOSTS:
+        raise SetupError('host には %s のどちらかを指定してください（指定値: %s）' % (' か '.join(work_config.HOSTS), host))
+    created_folder = prepare_vault(vault, assume_yes, input_fn)
+    if created_folder:
+        out('フォルダを作りました: %s' % vault)
+    out('設定ファイル  ' + write_config(config_file, vault, host, assume_yes, overwrite_config, input_fn))
+    created, kept = copy_starters(vault)
+    for name in created:
+        out('作成: %s' % name)
+    for name in kept:
+        out('既にあるので残しました: %s' % name)
+    out('')
+    out('初回設定が終わりました。保管庫: %s' % vault)
+    out('次は、エージェントに「初期設定をして」と話しかけると、呼び名・口調・権限・目標などを聞いて設定ファイルに書きます（setup 手順書）。')
+    return vault
+
+
+def run_connector(hint, host_arg, config_file, assume_yes, overwrite_config, input_fn, out):
+    hint = (hint or '').strip()
+    if not hint:
+        raise SetupError('--connector には、保管庫の場所の説明（例: "Google Drive の PersonalAgent/"）を付けてください')
+    host = host_arg or work_config.DEFAULT_HOST
+    if host not in work_config.HOSTS:
+        raise SetupError('host には %s のどちらかを指定してください（指定値: %s）' % (' か '.join(work_config.HOSTS), host))
+    out('設定ファイル  ' + write_connector_config(config_file, hint, host, assume_yes, overwrite_config, input_fn))
+    out('')
+    out('保管庫はコネクタ経由です（%s）。最初のファイルは、setup 手順書がコネクタ経由で作ります。' % hint)
+    return None
+
+
+def self_test():
+    with tempfile.TemporaryDirectory() as folder:
+        base = Path(folder)
+        saved = {k: os.environ.get(k) for k in ('WORK_AGENT_CONFIG', 'WORK_AGENT_VAULT')}
+        os.environ['WORK_AGENT_CONFIG'] = str(base / 'cfg' / 'config.json')
+        os.environ.pop('WORK_AGENT_VAULT', None)
+        lines = []
+        try:
+            try:
+                work_config.vault_path()
+                raise AssertionError('未設定なのに保管庫が決まった')
+            except work_config.VaultNotConfigured:
+                pass
+            vault = base / 'my vault'
+            run(str(vault), 'claude-code', assume_yes=True, out=lines.append)
+            assert work_config.vault_path() == vault, work_config.vault_path()
+            for name in ('index.md', 'decisions.md', 'review-notes.md', 'GOAL.md', 'settings.md'):
+                assert (vault / name).is_file(), name
+            for name in STARTER_FOLDERS:
+                readme = (vault / name / 'README.md').read_text(encoding='utf-8')
+                assert '| パス | 何のファイルか |' in readme, name
+            assert '## ログ' in next((vault / 'diary').glob('2*.md')).read_text(encoding='utf-8')
+            assert list((vault / 'diary').glob('*.md'))
+            # 2回目: 既存のファイルは上書きしない
+            (vault / 'decisions.md').write_text('利用者が書いた内容\n', encoding='utf-8')
+            before = (base / 'cfg' / 'config.json').read_text(encoding='utf-8')
+            run(str(vault), 'claude-code', assume_yes=True, out=lines.append)
+            assert (vault / 'decisions.md').read_text(encoding='utf-8') == '利用者が書いた内容\n'
+            assert (base / 'cfg' / 'config.json').read_text(encoding='utf-8') == before
+            # 別の保管庫を --yes だけでは、既存の設定を書き換えない
+            other = base / 'other'
+            run(str(other), 'claude-code', assume_yes=True, out=lines.append)
+            assert work_config.vault_path() == vault
+            run(str(other), 'claude-code', assume_yes=True, overwrite_config=True, out=lines.append)
+            assert work_config.vault_path() == other
+            # 設定.md が既にあるときは settings.md を作らない
+            third = base / 'third'
+            third.mkdir()
+            (third / '設定.md').write_text('x', encoding='utf-8')
+            copy_starters(third)
+            assert not (third / 'settings.md').exists()
+            # おすすめの場所の検出（偽の HOME で）
+            fake = base / 'home'
+            (fake / 'Documents').mkdir(parents=True)
+            assert recommended_vault(fake, []) == fake / 'Documents' / VAULT_FOLDER_NAME
+            (fake / 'Dropbox').mkdir()
+            assert recommended_vault(fake, []) == fake / 'Dropbox' / VAULT_FOLDER_NAME
+            (fake / 'Library' / 'Mobile Documents' / 'com~apple~CloudDocs').mkdir(parents=True)
+            assert recommended_vault(fake, []) == fake / 'Library' / 'Mobile Documents' / 'com~apple~CloudDocs' / VAULT_FOLDER_NAME
+            (fake / 'Library' / 'CloudStorage' / 'GoogleDrive-x' / 'My Drive').mkdir(parents=True)
+            assert recommended_vault(fake, []) == fake / 'Library' / 'CloudStorage' / 'GoogleDrive-x' / 'My Drive' / VAULT_FOLDER_NAME
+            assert vault_candidates(fake, [])[-1][1] == fake / 'Documents' / VAULT_FOLDER_NAME
+            # 対話（入力を差し込む）
+            answers = iter([str(base / 'ask'), '', 'y'])
+            os.environ['WORK_AGENT_CONFIG'] = str(base / 'cfg2' / 'config.json')
+            run(input_fn=lambda _q: next(answers), out=lines.append)
+            assert work_config.vault_path() == base / 'ask'
+            try:
+                run(str(base / 'x'), 'gemini', assume_yes=True, out=lines.append)
+                raise AssertionError('不正な host が通った')
+            except SetupError:
+                pass
+        finally:
+            for key, value in saved.items():
+                if value is None:
+                    os.environ.pop(key, None)
+                else:
+                    os.environ[key] = value
+    print('ok')
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument('command', nargs='?', choices=['self-test'])
+    parser.add_argument('--vault', help='保管庫のフォルダ。省略すると対話で聞く')
+    parser.add_argument('--host', choices=work_config.HOSTS, help='使う環境（既定は claude-code）')
+    parser.add_argument('--connector', metavar='説明', help='保管庫がコネクタ経由のとき、その場所の説明（例: "Google Drive の PersonalAgent/"）を設定に書く')
+    parser.add_argument('--yes', action='store_true', help='フォルダの作成などの確認に「はい」と答える（対話なし）')
+    parser.add_argument('--overwrite-config', action='store_true', help='既存の設定ファイルの保管庫を書き換える')
+    args = parser.parse_args(argv)
+    if args.command == 'self-test':
+        self_test()
+        return 0
+    try:
+        run(args.vault, args.host, args.yes, args.overwrite_config, connector_arg=args.connector)
+    except SetupError as error:
+        sys.stderr.write(str(error) + '\n')
+        return 1
+    except (EOFError, KeyboardInterrupt):
+        sys.stderr.write('\n中止しました（何も書き換えていない場合があります）\n')
+        return 1
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())

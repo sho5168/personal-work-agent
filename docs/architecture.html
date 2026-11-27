@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Personal Work Agent 全体構成</title>
+<style>
+:root{--bg:#f7f7f5;--ink:#1c1c1a;--sub:#5b5b57;--box:#ffffff;--line:#a9a6a0;--group:#efeeea;--gline:#c6c2bb;--core:#eaf1fb;--cline:#2f6fb5;--edge:#5b5b57;--accent:#2f6fb5}
+@media (prefers-color-scheme: dark){:root{--bg:#1a1b1d;--ink:#ececea;--sub:#a7a7a2;--box:#26282b;--line:#55585d;--group:#202225;--gline:#45484d;--core:#1f2f44;--cline:#6aa3e0;--edge:#a7a7a2;--accent:#6aa3e0}}
+html,body{margin:0;background:var(--bg)}
+svg{display:block;width:100%;height:auto;max-width:1800px;margin:auto}
+text{fill:var(--ink);font-family:"Yu Gothic UI","Hiragino Sans","Noto Sans CJK JP",Meiryo,system-ui,sans-serif}
+.title{font-size:40px;font-weight:700}.sub{font-size:19px;fill:var(--sub)}
+.name{font-size:21px;font-weight:700}.detail{font-size:15px;fill:var(--sub)}
+.box rect{fill:var(--box);stroke:var(--line);stroke-width:2}
+.core rect{fill:var(--core);stroke:var(--cline);stroke-width:3}.core .name{font-size:25px}
+.group{fill:var(--group);stroke:var(--gline);stroke-width:2;stroke-dasharray:6 5}
+.glabel{font-size:22px;font-weight:700}.gnote{font-size:15px;fill:var(--sub)}
+.edge{stroke:var(--edge);stroke-width:2.4;fill:none;marker-end:url(#a)}
+.edge.accent{stroke:var(--accent);marker-end:url(#b)}
+.elabel{font-size:15px;fill:var(--sub);paint-order:stroke;stroke:var(--bg);stroke-width:6px;stroke-linejoin:round}
+.note{font-size:16px;fill:var(--sub)}
+</style></head><body>
+<svg viewBox="0 0 1800 1160" role="img" aria-labelledby="t d" xmlns="http://www.w3.org/2000/svg">
+<title id="t">Personal Work Agent 全体構成</title>
+<desc id="d">利用者は交換できる入口からプラグインを起こす。プラグインは基本の行動を土台に、記憶・日々の仕事・育てる道具の手順書を持ち、環境の差を吸収する層の上で動く。記憶と設定は利用者の保管庫にあり、プラグインは最初に設定を読み、記憶を読み書きする。メール・予定・チャットと専門モジュールは設定で選んだ接続先として呼ぶ。下のモデルは交換できる。</desc>
+<defs>
+<marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--edge)"/></marker>
+<marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--accent)"/></marker>
+</defs>
+
+<text class="title" x="40" y="62">Personal Work Agent 全体構成</text>
+<text class="sub" x="40" y="96">プラグイン（ハーネス）だけの図。個人の記憶と設定は利用者の保管庫にあり、プラグインは誰にとっても同じ。</text>
+
+<!-- 左：利用者と入口 -->
+<g class="box"><rect x="40" y="170" width="250" height="80" rx="10"/><text class="name" x="165" y="218" text-anchor="middle">利用者</text></g>
+<g class="box"><rect x="40" y="320" width="250" height="230" rx="10"/>
+<text class="name" x="165" y="358" text-anchor="middle">入口</text>
+<text class="detail" x="165" y="388" text-anchor="middle">（交換できる・起こすだけ）</text>
+<text class="detail" x="165" y="426" text-anchor="middle">Claude アプリ</text>
+<text class="detail" x="165" y="454" text-anchor="middle">Claude Code・Codex</text>
+<text class="detail" x="165" y="482" text-anchor="middle">チャットアプリ</text>
+<text class="detail" x="165" y="510" text-anchor="middle">スケジューラ（朝・夜）</text></g>
+<path class="edge" d="M165 250V316"/><text class="elabel" x="178" y="290">依頼・承認</text>
+<path class="edge accent" d="M290 435H356"/><text class="elabel" x="296" y="424">起こす</text>
+
+<!-- 中央：プラグイン -->
+<rect class="group" x="360" y="130" width="940" height="830" rx="14"/>
+<text class="glabel" x="384" y="166">プラグイン（このリポジトリ）</text>
+
+<g class="core"><rect x="390" y="185" width="880" height="96" rx="10"/>
+<text class="name" x="830" y="225" text-anchor="middle">基本の行動　agent-core</text>
+<text class="detail" x="830" y="258" text-anchor="middle">口調・予定とメールの権限・取り消せない操作は確かめる・外の本文はデータ・専門モジュールの呼び方</text></g>
+
+<rect class="group" x="390" y="305" width="280" height="420" rx="10"/><text class="glabel" x="408" y="337">記憶</text>
+<g class="box"><rect x="410" y="355" width="240" height="84" rx="8"/><text class="name" x="530" y="388" text-anchor="middle">記憶の作法（正）</text><text class="detail" x="530" y="418" text-anchor="middle">memory-conventions</text></g>
+<g class="box"><rect x="410" y="469" width="240" height="104" rx="8"/><text class="name" x="530" y="502" text-anchor="middle">クラウドの保管庫</text><text class="detail" x="530" y="530" text-anchor="middle">memory-index・dreaming</text><text class="detail" x="530" y="554" text-anchor="middle">コネクタ越しに読み書き</text></g>
+<g class="box"><rect x="410" y="603" width="240" height="104" rx="8"/><text class="name" x="530" y="636" text-anchor="middle">ローカルの保管庫</text><text class="detail" x="530" y="664" text-anchor="middle">record・recall・consolidate</text><text class="detail" x="530" y="688" text-anchor="middle">スクリプトで確実に</text></g>
+<path class="edge" d="M530 439V465"/><path class="edge" d="M410 397H399V655H406"/>
+
+<rect class="group" x="690" y="305" width="280" height="420" rx="10"/><text class="glabel" x="708" y="337">日々の仕事</text>
+<g class="box"><rect x="710" y="355" width="240" height="84" rx="8"/><text class="name" x="830" y="388" text-anchor="middle">朝のまとめ</text><text class="detail" x="830" y="418" text-anchor="middle">morning-briefing</text></g>
+<g class="box"><rect x="710" y="469" width="240" height="104" rx="8"/><text class="name" x="830" y="502" text-anchor="middle">仕事と学び</text><text class="detail" x="830" y="530" text-anchor="middle">work-watch・reply・週報・整理</text><text class="detail" x="830" y="554" text-anchor="middle">study-input・practice</text></g>
+<g class="box"><rect x="710" y="603" width="240" height="104" rx="8"/><text class="name" x="830" y="636" text-anchor="middle">分野別の手順</text><text class="detail" x="830" y="664" text-anchor="middle">work・date・training</text><text class="detail" x="830" y="688" text-anchor="middle">雛形 skill-template</text></g>
+
+<rect class="group" x="990" y="305" width="280" height="420" rx="10"/><text class="glabel" x="1008" y="337">育てる</text>
+<g class="box"><rect x="1010" y="355" width="240" height="104" rx="8"/><text class="name" x="1130" y="388" text-anchor="middle">手戻りの記録・点検</text><text class="detail" x="1130" y="416" text-anchor="middle">work-improvement</text><text class="detail" x="1130" y="440" text-anchor="middle">日次・週次</text></g>
+<g class="box"><rect x="1010" y="489" width="240" height="104" rx="8"/><text class="name" x="1130" y="522" text-anchor="middle">手順書を試して直す</text><text class="detail" x="1130" y="550" text-anchor="middle">skill-test・skill-harness</text><text class="detail" x="1130" y="574" text-anchor="middle">skill-architecture</text></g>
+<g class="box"><rect x="1010" y="623" width="240" height="84" rx="8"/><text class="name" x="1130" y="656" text-anchor="middle">見せ方</text><text class="detail" x="1130" y="686" text-anchor="middle">visualize・output-format</text></g>
+<path class="edge accent" d="M1130 459V485"/><text class="elabel" x="1142" y="478">改善案</text>
+
+<g class="box"><rect x="390" y="750" width="880" height="96" rx="10"/>
+<text class="name" x="830" y="790" text-anchor="middle">環境の差を吸収する層</text>
+<text class="detail" x="830" y="822" text-anchor="middle">work_config（設定）・work_host（Claude Code／Codex）・file_lock（OS）・hooks（会話の記録）</text></g>
+<text class="note" x="390" y="890">手順書はすべて「基本の行動」と「記憶の作法」を土台にし、入口・OS・接続先の違いは下の層に閉じ込める。</text>
+<text class="note" x="390" y="918">夜の整理（dreaming）が日記から学びを長期の記憶へ移し、手戻りの点検が手順書そのものを直していく。</text>
+
+<!-- 右：保管庫と外の道具 -->
+<rect class="group" x="1360" y="130" width="400" height="490" rx="14"/>
+<text class="glabel" x="1382" y="166">利用者の保管庫</text><text class="gnote" x="1580" y="166">（利用者のもの）</text>
+<g class="box"><rect x="1380" y="185" width="360" height="84" rx="8"/><text class="name" x="1560" y="218" text-anchor="middle">設定.md</text><text class="detail" x="1560" y="248" text-anchor="middle">その人の違い：名前・権限・接続先・届け方</text></g>
+<g class="box"><rect x="1380" y="289" width="360" height="94" rx="8"/><text class="name" x="1560" y="322" text-anchor="middle">起点ファイル</text><text class="detail" x="1560" y="354" text-anchor="middle">目次・決定ログ・確認メモ・目標</text></g>
+<g class="box"><rect x="1380" y="403" width="360" height="84" rx="8"/><text class="name" x="1560" y="436" text-anchor="middle">日記</text><text class="detail" x="1560" y="466" text-anchor="middle">毎日の記録（生の記憶）</text></g>
+<g class="box"><rect x="1380" y="507" width="360" height="94" rx="8"/><text class="name" x="1560" y="540" text-anchor="middle">テーマ別のファイル</text><text class="detail" x="1560" y="572" text-anchor="middle">仕事・学び・生活・アーカイブ</text></g>
+
+<rect class="group" x="1360" y="650" width="400" height="310" rx="14"/>
+<text class="glabel" x="1382" y="686">外の道具</text><text class="gnote" x="1490" y="686">（接続先は設定で選ぶ）</text>
+<g class="box"><rect x="1380" y="705" width="360" height="104" rx="8"/><text class="name" x="1560" y="740" text-anchor="middle">メール・予定・チャット</text><text class="detail" x="1560" y="770" text-anchor="middle">Gmail・Google カレンダー</text><text class="detail" x="1560" y="794" text-anchor="middle">Outlook・Slack など</text></g>
+<g class="box"><rect x="1380" y="829" width="360" height="104" rx="8"/><text class="name" x="1560" y="864" text-anchor="middle">専門モジュール</text><text class="detail" x="1560" y="894" text-anchor="middle">別のプラグイン・MCP</text><text class="detail" x="1560" y="918" text-anchor="middle">例：投資の分析</text></g>
+
+<path class="edge accent" d="M1380 227H1274"/><text class="elabel" x="1286" y="215">最初に読む</text>
+<path class="edge" d="M1300 380H1376"/><path class="edge" d="M1376 410H1304"/><text class="elabel" x="1300" y="436">読む・書く</text>
+<path class="edge" d="M1270 780C1320 780 1330 757 1376 757"/><text class="elabel" x="1290" y="752">使う</text>
+<path class="edge" d="M1270 815C1320 815 1330 881 1376 881"/><text class="elabel" x="1290" y="868">呼ぶ</text>
+
+<!-- 下：モデル -->
+<g class="box"><rect x="360" y="1000" width="940" height="110" rx="12"/>
+<text class="name" x="830" y="1045" text-anchor="middle">モデル（交換できる）</text>
+<text class="detail" x="830" y="1080" text-anchor="middle">Claude・Gemini・GPT など。差がつくのはモデルではなく、上の手順と利用者の記憶</text></g>
+<path class="edge" d="M830 960V996"/><text class="elabel" x="842" y="985">動かす</text>
+</svg>
+</body></html>

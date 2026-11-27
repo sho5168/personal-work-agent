@@ -1,0 +1,82 @@
+# 定期実行の配線（夜の整理・朝のまとめ）
+
+記憶のエンジンの「拾い直す」「育てる」は、夜間と朝に、入口から手順書を呼んで動かす。プラグインは時刻を持たない。起こす役（スケジューラ）は、環境のものを使う。
+
+## 起こす内容
+
+| いつ | 依頼文 | 動く手順書 |
+|---|---|---|
+| 夜（例: 毎日 3:00） | `dreaming の手順で夜間の整理をして` | `dreaming`（日記の拾い直し → 学びを `profile/` などへ移す → 掃除 → 目次の作り直し） |
+| 朝（例: 平日 7:30） | `朝のまとめをして` | `morning-briefing`（前日の日記の拾い直しを含む） |
+
+業務フォローの定期実行の依頼文は `work-follow.md` にある。
+
+## 前提
+
+- プラグインを入れた環境で、保管庫を設定済みにしておく（`python -X utf8 scripts/setup.py`）。**どのフォルダで起動しても同じ保管庫を使う**ので、起動するフォルダは、プラグインが有効なユーザー設定の下ならどこでもよい。迷うときは、ホームフォルダ直下の空のフォルダ（例: `~/agent`）にする
+- 日記の拾い直し（`scripts/diary_backfill.py`）は、**そのPCのローカルの会話ログ**を読む。別のPCやスマホでの会話は、そちらで書いた日記のログだけが頼り。夜の整理は、普段の会話をするPCで動かす
+- `claude -p` の無人実行では、確認の画面に答えられない。保管庫の読み書きやコネクタの道具を、`~/.claude/settings.json` の `permissions.allow` に入れておく（コネクタ経由の保管庫は `README.md` の「保管庫がクラウドドライブにあるとき」を参照）
+- PCが寝ている・電源が切れている時間は動かない。次の「PCが起きている時刻」に合わせる
+
+## macOS: launchd
+
+`~/Library/LaunchAgents/jp.example.personal-agent.dreaming.plist`（名前は自由）に、次を置く。`<ユーザー名>` は自分のものに置き換える。`claude` の場所は `which claude` で確かめる。
+
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key><string>jp.example.personal-agent.dreaming</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/bin/zsh</string>
+    <string>-lc</string>
+    <string>claude -p "dreaming の手順で夜間の整理をして" >> "$HOME/.work-agent/dreaming.log" 2>&1</string>
+  </array>
+  <key>WorkingDirectory</key><string>/Users/<ユーザー名>/agent</string>
+  <key>StartCalendarInterval</key>
+  <dict><key>Hour</key><integer>3</integer><key>Minute</key><integer>0</integer></dict>
+</dict>
+</plist>
+```
+
+```
+launchctl load ~/Library/LaunchAgents/jp.example.personal-agent.dreaming.plist
+```
+
+launchd は、時刻にPCが寝ていても、起きたあとに1回動かす。朝のまとめも、別の plist（`Hour` を 7、`Minute` を 30、依頼文を `朝のまとめをして`）で同じ形にする。
+
+## Linux・macOS: cron
+
+`crontab -e` に1行足す。
+
+```
+0 3 * * * cd "$HOME/agent" && claude -p "dreaming の手順で夜間の整理をして" >> "$HOME/.work-agent/dreaming.log" 2>&1
+30 7 * * 1-5 cd "$HOME/agent" && claude -p "朝のまとめをして" >> "$HOME/.work-agent/morning.log" 2>&1
+```
+
+cron は PATH が短い。`claude` が見つからないときは、`which claude` の絶対パスを書く。PCが寝ていた時刻の分は、あとから動かない。
+
+## Windows: タスク スケジューラ
+
+PowerShell で、毎日 3:00 のタスクを作る例。
+
+```
+$action = New-ScheduledTaskAction -Execute "cmd.exe" -Argument '/c cd /d "%USERPROFILE%\agent" && claude -p "dreaming の手順で夜間の整理をして" >> "%USERPROFILE%\.work-agent\dreaming.log" 2>&1'
+$trigger = New-ScheduledTaskTrigger -Daily -At 3:00am
+$settings = New-ScheduledTaskSettingsSet -StartWhenAvailable
+Register-ScheduledTask -TaskName "PersonalAgentDreaming" -Action $action -Trigger $trigger -Settings $settings
+```
+
+`-StartWhenAvailable` は、時刻にPCが寝ていたときも、起きたあとに動かす設定（GUI なら、タスクの「設定」タブの「スケジュールされた時刻を逃した場合、できるだけ早くタスクを実行する」）。`.work-agent` フォルダが無ければ先に作る。
+
+## アプリの定期実行
+
+Claude アプリや Codex の定期実行（スケジュール実行・自動化）の機能が使えるときは、同じ依頼文（`dreaming の手順で夜間の整理をして`、`朝のまとめをして`）と時刻を、そのアプリの画面で登録する。コネクタ経由の保管庫のときは、アプリ側で、そのコネクタを使えるようにしておく。Codex では、`config.json` の `host` を `codex` にしておくと、日記の拾い直しは Codex のローカル履歴を読む。
+
+## うまく動いているかの確かめ方
+
+- 翌朝、保管庫の `diary/` の前日の日記に、「ログ」節の行が増えているか
+- `review-notes.md` に、整理で見つけた確認・提案が足されているか
+- 動かなかったときは、上のログファイル（`dreaming.log`）を見る。会話ログを読めないときは、`python -X utf8 scripts/diary_backfill.py yesterday` の `reason` に理由が出る

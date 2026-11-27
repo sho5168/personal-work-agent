@@ -1,0 +1,320 @@
+"""記憶のエンジン（初回設定の保管庫の構成・SessionStart の注入・日記の拾い直し）の点検（標準ライブラリだけ）。
+
+    python -m unittest discover -s tests
+"""
+import json
+import os
+import subprocess
+import sys
+import tempfile
+import unittest
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+SCRIPTS = ROOT / 'scripts'
+sys.path.insert(0, str(SCRIPTS))
+
+import setup as setup_module  # noqa: E402
+
+
+def run_script(args, stdin='', env_extra=None, remove=()):
+    env = dict(os.environ)
+    env['PYTHONUTF8'] = '1'
+    env['PYTHONIOENCODING'] = 'utf-8'
+    for key in remove:
+        env.pop(key, None)
+    env.update(env_extra or {})
+    return subprocess.run([sys.executable, '-X', 'utf8'] + [str(a) for a in args], input=stdin.encode('utf-8'),
+                          stdout=subprocess.PIPE, stderr=subprocess.PIPE, env=env, cwd=str(ROOT), timeout=120)
+
+
+class SetupRecommendation(unittest.TestCase):
+    def setUp(self):
+        self.folder = tempfile.TemporaryDirectory()
+        self.home = Path(self.folder.name) / 'home'
+        self.home.mkdir()
+
+    def tearDown(self):
+        self.folder.cleanup()
+
+    def recommended(self):
+        return setup_module.recommended_vault(self.home, [])
+
+    def test_falls_back_to_documents_then_home(self):
+        self.assertEqual(self.recommended(), self.home / 'PersonalAgent')
+        (self.home / 'Documents').mkdir()
+        self.assertEqual(self.recommended(), self.home / 'Documents' / 'PersonalAgent')
+
+    def test_prefers_sync_folders_in_order(self):
+        (self.home / 'Documents').mkdir()
+        (self.home / 'Dropbox').mkdir()
+        self.assertEqual(self.recommended(), self.home / 'Dropbox' / 'PersonalAgent')
+        (self.home / 'OneDrive - 会社').mkdir()
+        self.assertEqual(self.recommended(), self.home / 'OneDrive - 会社' / 'PersonalAgent')
+        icloud = self.home / 'Library' / 'Mobile Documents' / 'com~apple~CloudDocs'
+        icloud.mkdir(parents=True)
+        self.assertEqual(self.recommended(), icloud / 'PersonalAgent')
+        gdrive = self.home / 'Library' / 'CloudStorage' / 'GoogleDrive-x' / 'マイドライブ'
+        gdrive.mkdir(parents=True)
+        self.assertEqual(self.recommended(), gdrive / 'PersonalAgent')
+        # 最後の候補はローカルのフォルダ
+        self.assertEqual(setup_module.vault_candidates(self.home, [])[-1][1], self.home / 'Documents' / 'PersonalAgent')
+
+    def test_interactive_enter_chooses_recommended_and_path_is_accepted(self):
+        (self.home / 'Dropbox').mkdir()
+        lines = []
+        self.assertEqual(setup_module.choose_vault_text(lambda _q: '', lines.append, self.home),
+                         str(self.home / 'Dropbox' / 'PersonalAgent'))
+        self.assertTrue(any('おすすめ' in line for line in lines))
+        self.assertEqual(setup_module.choose_vault_text(lambda _q: '/some/where', lambda _l: None, self.home), '/some/where')
+        self.assertEqual(setup_module.choose_vault_text(lambda _q: '2', lambda _l: None, self.home),
+                         str(self.home / 'PersonalAgent'))
+
+    def test_yes_without_vault_uses_recommended(self):
+        config = Path(self.folder.name) / 'cfg' / 'config.json'
+        env = {'HOME': str(self.home), 'USERPROFILE': str(self.home), 'WORK_AGENT_CONFIG': str(config)}
+        result = run_script([SCRIPTS / 'setup.py', '--yes'], env_extra=env, remove=('WORK_AGENT_VAULT',))
+        self.assertEqual(result.returncode, 0, result.stderr.decode('utf-8', 'replace'))
+        vault = self.home / 'PersonalAgent'
+        self.assertEqual(json.loads(config.read_text(encoding='utf-8'))['vault'], str(vault))
+        self.assertTrue((vault / 'index.md').is_file())
+
+
+class SetupStructure(unittest.TestCase):
+    def test_creates_full_structure_without_overwriting(self):
+        with tempfile.TemporaryDirectory() as folder:
+            vault = Path(folder) / 'v'
+            vault.mkdir()
+            (vault / 'decisions.md').write_text('自分の内容\n', encoding='utf-8')
+            (vault / 'work').mkdir()
+            (vault / 'work' / 'README.md').write_text('自分の案内\n', encoding='utf-8')
+            created, kept = setup_module.copy_starters(vault)
+            for name in ('index.md', 'review-notes.md', 'GOAL.md', 'settings.md'):
+                self.assertTrue((vault / name).is_file(), name)
+            self.assertEqual((vault / 'decisions.md').read_text(encoding='utf-8'), '自分の内容\n')
+            self.assertEqual((vault / 'work' / 'README.md').read_text(encoding='utf-8'), '自分の案内\n')
+            self.assertIn('decisions.md', kept)
+            self.assertIn('work/README.md', kept)
+            for name in [n for n in setup_module.STARTER_FOLDERS if n != 'work']:
+                readme = (vault / name / 'README.md').read_text(encoding='utf-8')
+                self.assertIn('| パス | 何のファイルか |', readme)
+            diaries = list((vault / 'diary').glob('2*.md'))
+            self.assertEqual(len(diaries), 1)
+            self.assertIn('## ログ', diaries[0].read_text(encoding='utf-8'))
+            index = (vault / 'index.md').read_text(encoding='utf-8')
+            for name in setup_module.STARTER_FOLDERS:
+                self.assertIn(name + '/', index)
+            # 2回目は何も作らない
+            created_again, _ = setup_module.copy_starters(vault)
+            self.assertEqual(created_again, [])
+
+    def test_settings_not_created_when_japanese_name_exists(self):
+        with tempfile.TemporaryDirectory() as folder:
+            vault = Path(folder)
+            (vault / '設定.md').write_text('x', encoding='utf-8')
+            setup_module.copy_starters(vault)
+            self.assertFalse((vault / 'settings.md').exists())
+
+    def test_connector_option_writes_config_without_local_vault(self):
+        with tempfile.TemporaryDirectory() as folder:
+            config = Path(folder) / 'c.json'
+            env = {'WORK_AGENT_CONFIG': str(config)}
+            result = run_script([SCRIPTS / 'setup.py', '--connector', 'Google Drive の PersonalAgent/', '--yes'],
+                                env_extra=env, remove=('WORK_AGENT_VAULT',))
+            self.assertEqual(result.returncode, 0, result.stderr.decode('utf-8', 'replace'))
+            data = json.loads(config.read_text(encoding='utf-8'))
+            self.assertEqual(data['vault_access'], 'connector')
+            self.assertEqual(data['vault_hint'], 'Google Drive の PersonalAgent/')
+            self.assertNotIn('vault', data)
+
+
+SESSION_START = json.dumps({'hook_event_name': 'SessionStart'})
+
+
+class MemoryBoot(unittest.TestCase):
+    def setUp(self):
+        self.folder = tempfile.TemporaryDirectory()
+        self.base = Path(self.folder.name)
+        self.config = self.base / 'config.json'
+        self.vault = self.base / 'vault'
+        self.vault.mkdir()
+        setup_module.copy_starters(self.vault)
+
+    def tearDown(self):
+        self.folder.cleanup()
+
+    def boot(self, config=None, stdin=SESSION_START, env_extra=None, args=()):
+        if config is not None:
+            self.config.write_text(json.dumps(config, ensure_ascii=False), encoding='utf-8')
+        env = {'WORK_AGENT_CONFIG': str(self.config), 'HOME': str(self.base), 'USERPROFILE': str(self.base)}
+        env.update(env_extra or {})
+        return run_script([SCRIPTS / 'memory_boot.py'] + list(args), stdin, env,
+                          remove=('WORK_AGENT_VAULT', 'WORK_AGENT_MEMORY_BOOT'))
+
+    def context(self, result):
+        self.assertEqual(result.returncode, 0, result.stderr.decode('utf-8', 'replace'))
+        data = json.loads(result.stdout.decode('utf-8'))
+        inner = data['hookSpecificOutput']
+        self.assertEqual(inner['hookEventName'], 'SessionStart')
+        return inner['additionalContext']
+
+    def test_local_vault_injects_path_decisions_and_rules(self):
+        decisions = self.vault / 'decisions.md'
+        extra = ''.join('- 2026-11-%02d [生活] 決定その%d（本人）\n' % (i, i) for i in range(20, 0, -1))
+        decisions.write_text(decisions.read_text(encoding='utf-8') + extra, encoding='utf-8')
+        (self.vault / 'review-notes.md').write_text(
+            '# 確認メモ\n- 2026-11-02 [確認] 一つ目（x） — 未解決\n- 2026-11-01 [矛盾] 解決済み（y） — 解決: 済（2026-11-02）\n'
+            '- 2026-10-30 [提案] 二つ目（z） — 未解決\n', encoding='utf-8')
+        text = self.context(self.boot({'vault': str(self.vault)}))
+        self.assertIn(str(self.vault), text)
+        self.assertIn('決定その20', text)
+        self.assertIn('決定その11', text)
+        self.assertNotIn('決定その10（', text)
+        self.assertIn('未解決 2 件', text)
+        self.assertIn('一つ目', text)
+        self.assertIn('diary/YYYY-MM-DD.md', text)
+        self.assertIn('結論', text)  # 出力形式の規則も入る
+        self.assertLessEqual(len(text), 6000)
+
+    def test_unconfigured_suggests_setup(self):
+        text = self.context(self.boot({}))
+        self.assertIn('setup', text)
+        self.assertIn('保管庫の場所がまだ決まっていません', text)
+
+    def test_connector_rules(self):
+        text = self.context(self.boot({'vault_access': 'connector', 'vault_hint': 'Google Drive の PersonalAgent/'}))
+        self.assertIn('コネクタ経由', text)
+        self.assertIn('Google Drive の PersonalAgent/', text)
+        self.assertIn('index.md', text)
+        self.assertIn('decisions.md', text)
+        self.assertIn('「ログ」節', text)
+
+    def test_missing_vault_folder_does_not_fail(self):
+        text = self.context(self.boot({'vault': str(self.base / 'nowhere')}))
+        self.assertIn('開けません', text)
+
+    def test_garbage_and_other_events_are_silent_and_succeed(self):
+        for stdin in ('', 'garbage', '{', '[1]', json.dumps({'hook_event_name': 'Stop'}), json.dumps({})):
+            with self.subTest(stdin=stdin):
+                result = self.boot({'vault': str(self.vault)}, stdin=stdin)
+                self.assertEqual(result.returncode, 0)
+                self.assertEqual(result.stdout, b'')
+
+    def test_opt_out_keeps_only_output_format(self):
+        text = self.context(self.boot({'vault': str(self.vault)}, env_extra={'WORK_AGENT_MEMORY_BOOT': '0'}))
+        self.assertIn('結論', text)
+        self.assertNotIn(str(self.vault), text)
+        self.assertNotIn('記憶のルール', text)
+
+    def test_output_is_capped(self):
+        (self.vault / 'index.md').write_text('# 目次\n' + ('とても長い行です' * 400 + '\n') * 60, encoding='utf-8')
+        (self.vault / '設定.md').write_text('## 口調と呼び方\n' + ''.join('- 項目%d：%s\n' % (i, 'あ' * 300) for i in range(50)),
+                                         encoding='utf-8')
+        decisions = self.vault / 'decisions.md'
+        decisions.write_text(''.join('- 2026-11-01 [生活] %s\n' % ('い' * 2000) for _ in range(50)), encoding='utf-8')
+        text = self.context(self.boot({'vault': str(self.vault)}))
+        self.assertLessEqual(len(text), 6000)
+        self.assertIn('記憶のルール', text)
+        self.assertIn('結論', text)
+
+    def test_print_mode_shows_context_for_configured_vault(self):
+        result = self.boot({'vault': str(self.vault)}, stdin='', args=['--print'])
+        self.assertEqual(result.returncode, 0)
+        text = result.stdout.decode('utf-8')
+        self.assertIn(str(self.vault), text)
+        self.assertIn('記憶のルール', text)
+
+    def test_hook_files_call_memory_boot(self):
+        for name in ('hooks.json', 'codex-hooks.json'):
+            with self.subTest(name):
+                data = json.loads((ROOT / 'hooks' / name).read_text(encoding='utf-8'))
+                command = data['hooks']['SessionStart'][0]['hooks'][0]['command']
+                self.assertIn('memory_boot.py', command)
+
+
+class DiaryBackfill(unittest.TestCase):
+    DAY = datetime(2026, 11, 20)
+
+    def setUp(self):
+        self.folder = tempfile.TemporaryDirectory()
+        self.base = Path(self.folder.name)
+        self.claude = self.base / 'claude'
+        self.projects = self.claude / 'projects' / '-work-notes'
+        self.projects.mkdir(parents=True)
+        self.vault = self.base / 'vault'
+        (self.vault / 'diary').mkdir(parents=True)
+        self.config = self.base / 'config.json'
+
+    def tearDown(self):
+        self.folder.cleanup()
+
+    def stamp(self, hour, minute):
+        return self.DAY.replace(hour=hour, minute=minute).astimezone(timezone.utc).isoformat().replace('+00:00', 'Z')
+
+    def session(self, session_id, hour, minute, text):
+        """利用者の依頼1回と、その回答1回だけの最小の会話ログ（Claude Code の形式）。"""
+        entries = [
+            {'type': 'user', 'timestamp': self.stamp(hour, minute), 'sessionId': session_id, 'uuid': session_id + '-u1',
+             'cwd': '/home/x/notes', 'message': {'role': 'user', 'content': text}},
+            {'type': 'assistant', 'timestamp': self.stamp(hour, minute + 2), 'sessionId': session_id,
+             'uuid': session_id + '-a1', 'message': {'role': 'assistant', 'content': [{'type': 'text', 'text': '回答です'}]}},
+        ]
+        path = self.projects / (session_id + '.jsonl')
+        path.write_text(''.join(json.dumps(e, ensure_ascii=False) + '\n' for e in entries), encoding='utf-8')
+        later = (self.DAY + timedelta(days=1, hours=12)).timestamp()
+        os.utime(str(path), (later, later))
+
+    def run_backfill(self, *extra, claude=None):
+        env = {'WORK_AGENT_CONFIG': str(self.config), 'WORK_AGENT_VAULT': str(self.vault), 'WORK_AGENT_HOST': 'claude-code',
+               'CLAUDE_CONFIG_DIR': str(claude or self.claude)}
+        result = run_script([SCRIPTS / 'diary_backfill.py', '2026-11-20'] + list(extra), env_extra=env)
+        return result, json.loads(result.stdout.decode('utf-8'))
+
+    def test_lists_only_sessions_missing_from_the_diary_log(self):
+        self.session('aaaa1111', 10, 0, '朝の相談です。' + 'あ' * 200)
+        self.session('bbbb2222', 15, 30, '午後の調べもの')
+        self.session('cccc3333', 20, 0, '夜の話')
+        (self.vault / 'diary' / '2026-11-20.md').write_text(
+            '# 2026-11-20\n\n## 要約\n- 10:00 は要約にあるだけ\n\n## ログ\n- 10:03 朝の相談 — 決めた\n- 20:01 夜の話（拾い直し: xxxx）\n',
+            encoding='utf-8')
+        result, report = self.run_backfill()
+        self.assertEqual(result.returncode, 0, result.stderr.decode('utf-8', 'replace'))
+        self.assertTrue(report['ok'])
+        ids = [s['session_id'] for s in report['sessions']]
+        self.assertEqual(ids, ['bbbb2222'])
+        self.assertEqual(report['already_logged'], 2)
+        item = report['sessions'][0]
+        self.assertEqual(item['start'], '15:30')
+        self.assertEqual(item['turns'], 1)
+        self.assertEqual(item['first_user_message'], '午後の調べもの')
+        self.assertNotIn('回答です', json.dumps(report, ensure_ascii=False))  # 回答の本文は出さない
+
+    def test_first_message_is_truncated_and_missing_diary_lists_everything(self):
+        self.session('dddd4444', 9, 0, 'い' * 500)
+        result, report = self.run_backfill()
+        self.assertEqual(len(report['sessions']), 1)
+        self.assertLessEqual(len(report['sessions'][0]['first_user_message']), 80)
+        self.assertFalse(report['diary_exists'])
+
+    def test_session_id_in_the_log_counts_as_logged(self):
+        self.session('eeee5555', 9, 0, '話')
+        (self.vault / 'diary' / '2026-11-20.md').write_text('# x\n\n## ログ\n- 18:00 別の時刻 — 要約（拾い直し: eeee5555）\n', encoding='utf-8')
+        _, report = self.run_backfill()
+        self.assertEqual(report['sessions'], [])
+
+    def test_unreadable_host_log_reports_reason(self):
+        result, report = self.run_backfill(claude=self.base / 'no-such-dir')
+        self.assertEqual(result.returncode, 1)
+        self.assertFalse(report['ok'])
+        self.assertIn('会話ログ', report['reason'])
+
+    def test_no_files_are_written_to_the_vault_or_logs(self):
+        self.session('ffff6666', 9, 0, '秘密の話')
+        before = sorted(str(p) for p in self.base.rglob('*'))
+        self.run_backfill()
+        self.assertEqual(sorted(str(p) for p in self.base.rglob('*')), before)
+
+
+if __name__ == '__main__':
+    unittest.main()

@@ -1,0 +1,268 @@
+"""リポジトリ全体の点検（標準ライブラリだけ）。
+
+    python -m unittest discover -s tests          # unittest
+    python -m pytest tests                        # pytest でも動く
+"""
+import ast
+import json
+import os
+import re
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+SCRIPTS = ROOT / 'scripts'
+sys.path.insert(0, str(SCRIPTS))
+
+
+def tracked_files():
+    """git の管理下のファイル。git が使えないときは、フォルダを歩いて集める。"""
+    try:
+        out = subprocess.run(['git', '-c', 'core.quotepath=off', 'ls-files'], cwd=str(ROOT), check=True,
+                             stdout=subprocess.PIPE, stderr=subprocess.DEVNULL).stdout.decode('utf-8')
+        files = [ROOT / line for line in out.splitlines() if line]
+        if files:
+            return files
+    except (OSError, subprocess.CalledProcessError):
+        pass
+    skip = {'.git', '__pycache__', '.pytest_cache'}
+    return [p for p in ROOT.rglob('*') if p.is_file() and not skip.intersection(p.relative_to(ROOT).parts)]
+
+
+def python_files():
+    return sorted(set(SCRIPTS.glob('*.py')) | set(ROOT.glob('skills/*/scripts/*.py')))
+
+
+def run_script(args, stdin='', env_extra=None, remove=()):
+    env = dict(os.environ)
+    env['PYTHONUTF8'] = '1'
+    env['PYTHONIOENCODING'] = 'utf-8'
+    for key in remove:
+        env.pop(key, None)
+    env.update(env_extra or {})
+    return subprocess.run([sys.executable, '-X', 'utf8'] + [str(a) for a in args], input=stdin.encode('utf-8'),
+                          stdout=subprocess.PIPE, stderr=subprocess.PIPE, env=env, cwd=str(ROOT), timeout=120)
+
+
+class Python39Syntax(unittest.TestCase):
+    def test_every_script_parses_as_python39(self):
+        files = python_files()
+        self.assertTrue(files)
+        for path in files:
+            with self.subTest(path=path.name):
+                source = path.read_text(encoding='utf-8')
+                ast.parse(source, filename=str(path), feature_version=(3, 9))
+
+
+class Hooks(unittest.TestCase):
+    def test_output_format_emits_hook_json_on_session_start(self):
+        result = run_script([SCRIPTS / 'output_format.py'], json.dumps({'hook_event_name': 'SessionStart'}))
+        self.assertEqual(result.returncode, 0)
+        data = json.loads(result.stdout.decode('utf-8'))
+        inner = data['hookSpecificOutput']
+        self.assertEqual(inner['hookEventName'], 'SessionStart')
+        self.assertIn('結論', inner['additionalContext'])
+
+    def test_output_format_is_silent_for_other_events_and_garbage(self):
+        for stdin in (json.dumps({'hook_event_name': 'Stop'}), json.dumps({}), '', 'not json', '[1, 2]'):
+            with self.subTest(stdin=stdin):
+                result = run_script([SCRIPTS / 'output_format.py'], stdin)
+                self.assertEqual(result.returncode, 0)
+                self.assertEqual(result.stdout, b'')
+
+    def test_chat_memory_hook_never_fails(self):
+        with tempfile.TemporaryDirectory() as folder:
+            env = {'CLAUDE_CONFIG_DIR': folder, 'WORK_AGENT_CONFIG': str(Path(folder) / 'none.json')}
+            for stdin in ('', 'garbage', '{', '[]', json.dumps({'session_id': 'x'})):
+                with self.subTest(stdin=stdin):
+                    result = run_script([SCRIPTS / 'chat_memory.py', 'hook'], stdin, env, remove=('WORK_AGENT_VAULT',))
+                    self.assertEqual(result.returncode, 0, result.stderr.decode('utf-8', 'replace'))
+
+    def test_hooks_do_not_need_a_vault(self):
+        with tempfile.TemporaryDirectory() as folder:
+            env = {'WORK_AGENT_CONFIG': str(Path(folder) / 'none.json')}
+            result = run_script([SCRIPTS / 'output_format.py'], json.dumps({'hook_event_name': 'SessionStart'}), env,
+                                remove=('WORK_AGENT_VAULT',))
+            self.assertEqual(result.returncode, 0)
+            self.assertTrue(result.stdout)
+
+
+class VaultNotConfigured(unittest.TestCase):
+    def setUp(self):
+        import work_config
+        self.work_config = work_config
+        self.folder = tempfile.TemporaryDirectory()
+        self.saved = {k: os.environ.get(k) for k in ('WORK_AGENT_CONFIG', 'WORK_AGENT_VAULT')}
+        os.environ['WORK_AGENT_CONFIG'] = str(Path(self.folder.name) / 'config.json')
+        os.environ.pop('WORK_AGENT_VAULT', None)
+
+    def tearDown(self):
+        for key, value in self.saved.items():
+            if value is None:
+                os.environ.pop(key, None)
+            else:
+                os.environ[key] = value
+        self.folder.cleanup()
+
+    def test_error_when_nothing_is_configured(self):
+        with self.assertRaises(self.work_config.VaultNotConfigured) as caught:
+            self.work_config.vault_path()
+        message = str(caught.exception)
+        self.assertIn('setup.py', message)
+        self.assertIn('初回設定', message)
+
+    def test_blank_values_do_not_count(self):
+        Path(os.environ['WORK_AGENT_CONFIG']).write_text(json.dumps({'vault': '  '}), encoding='utf-8')
+        os.environ['WORK_AGENT_VAULT'] = ' '
+        with self.assertRaises(self.work_config.VaultNotConfigured):
+            self.work_config.vault_path()
+
+    def test_env_and_config_are_used(self):
+        Path(os.environ['WORK_AGENT_CONFIG']).write_text(json.dumps({'vault': '/from/config'}), encoding='utf-8')
+        self.assertEqual(self.work_config.vault_path(), Path('/from/config'))
+        os.environ['WORK_AGENT_VAULT'] = '/from/env'
+        self.assertEqual(self.work_config.vault_path(), Path('/from/env'))
+
+    def test_modules_import_without_a_vault_and_stop_with_guidance_on_use(self):
+        env = {'WORK_AGENT_CONFIG': str(Path(self.folder.name) / 'none.json')}
+        code = 'import task_memory, task_board, activity_time, agent_workflow, work_watch, work_weekly, work_records'
+        # -c は scripts/ をパスに持たないので、PYTHONPATH で渡す
+        env['PYTHONPATH'] = str(SCRIPTS)
+        result = run_script(['-c', code], env_extra=env, remove=('WORK_AGENT_VAULT',))
+        self.assertEqual(result.returncode, 0, result.stderr.decode('utf-8', 'replace'))
+        result = run_script([SCRIPTS / 'agent_workflow.py', 'search', 'x'], env_extra=env, remove=('WORK_AGENT_VAULT',))
+        self.assertEqual(result.returncode, 2)
+        self.assertIn('setup.py', result.stderr.decode('utf-8'))
+        self.assertNotIn('Traceback', result.stderr.decode('utf-8'))
+
+
+class SelfTests(unittest.TestCase):
+    def check(self, *args):
+        result = run_script(list(args))
+        self.assertEqual(result.returncode, 0, (result.stdout + result.stderr).decode('utf-8', 'replace'))
+        return result.stdout.decode('utf-8')
+
+    def test_setup_self_test(self):
+        self.assertIn('ok', self.check(SCRIPTS / 'setup.py', 'self-test'))
+
+    def test_file_lock_self_test(self):
+        self.assertIn('passed', self.check(SCRIPTS / 'file_lock.py'))
+
+    def test_obsidian_memory_self_test(self):
+        self.assertIn('passed', self.check(SCRIPTS / 'obsidian_memory.py', 'self-test'))
+
+
+FRONT = re.compile(r'\A---\r?\n(.*?)\r?\n---\r?\n', re.S)
+
+
+def front_matter(path):
+    match = FRONT.match(path.read_text(encoding='utf-8'))
+    if not match:
+        return None
+    fields = {}
+    for line in match.group(1).splitlines():
+        if ':' in line and not line.startswith((' ', '\t')):
+            key, value = line.split(':', 1)
+            fields[key.strip()] = value.strip()
+    return fields
+
+
+class Skills(unittest.TestCase):
+    def test_every_skill_has_name_and_description(self):
+        skills = sorted(ROOT.glob('skills/*/SKILL.md'))
+        self.assertTrue(skills)
+        for path in skills:
+            with self.subTest(skill=path.parent.name):
+                fields = front_matter(path)
+                self.assertIsNotNone(fields, '先頭の --- で囲んだ front matter がありません')
+                self.assertEqual(fields.get('name', '').strip('"\''), path.parent.name)
+                self.assertTrue(fields.get('description', '').strip('"\''), 'description がありません')
+
+    def test_gemini_context_lists_every_skill(self):
+        text = (ROOT / 'GEMINI.md').read_text(encoding='utf-8')
+        for path in sorted(ROOT.glob('skills/*/SKILL.md')):
+            with self.subTest(skill=path.parent.name):
+                self.assertIn(path.parent.name, text)
+
+
+LINK = re.compile(r'(?<!!)\[[^\]]*\]\(([^)\s]+)\)')
+
+
+class Links(unittest.TestCase):
+    def test_relative_markdown_links_exist(self):
+        targets = [p for p in tracked_files() if p.suffix == '.md' and p.is_file() and (
+            p == ROOT / 'README.md' or ROOT / 'skills' in p.parents or ROOT / 'references' in p.parents
+            or ROOT / 'docs' in p.parents)]
+        self.assertTrue(targets)
+        for path in targets:
+            text = path.read_text(encoding='utf-8')
+            text = re.sub(r'```.*?```', '', text, flags=re.S)
+            text = re.sub(r'`[^`\n]*`', '', text)
+            for match in LINK.finditer(text):
+                link = match.group(1)
+                if re.match(r'^([a-z][a-z0-9+.-]*:|#|/)', link, re.I):
+                    continue
+                target = link.split('#', 1)[0]
+                if not target:
+                    continue
+                with self.subTest(file=str(path.relative_to(ROOT)), link=link):
+                    self.assertTrue((path.parent / target).exists(), '%s のリンク先がありません: %s' % (path.relative_to(ROOT), link))
+
+
+class Manifests(unittest.TestCase):
+    def load(self, relative):
+        return json.loads((ROOT / relative).read_text(encoding='utf-8'))
+
+    def test_names_and_versions_match(self):
+        plugin = self.load('.claude-plugin/plugin.json')
+        market = self.load('.claude-plugin/marketplace.json')['plugins'][0]
+        codex = self.load('.codex-plugin/plugin.json')
+        gemini = self.load('gemini-extension.json')
+        for label, item in (('marketplace', market), ('codex', codex), ('gemini', gemini)):
+            with self.subTest(label):
+                self.assertEqual(item['name'], plugin['name'])
+                self.assertEqual(item['version'], plugin['version'])
+        for label, item in (('marketplace', market), ('codex', codex)):
+            with self.subTest(label + ' description'):
+                self.assertEqual(item['description'], plugin['description'])
+        self.assertTrue((ROOT / gemini['contextFileName']).is_file())
+
+    def test_json_files_parse(self):
+        for path in tracked_files():
+            if path.suffix == '.json' and path.is_file():
+                with self.subTest(path=str(path.relative_to(ROOT))):
+                    json.loads(path.read_text(encoding='utf-8-sig'))
+
+
+class NoPersonalIdentifiers(unittest.TestCase):
+    EMAIL = re.compile(r'[A-Za-z0-9._%+-]+@(?:gmail|yahoo|outlook|hotmail|icloud|live|protonmail)\.[A-Za-z.]+', re.I)
+    ANY_EMAIL = re.compile(r'\b[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+\.[A-Za-z]{2,}\b')
+    ALLOWED_DOMAINS = ('example.com', 'example.org', 'example.jp', 'anthropic.com')
+
+    def test_no_emails_in_tracked_files(self):
+        for path in tracked_files():
+            if not path.is_file() or path.suffix.lower() in ('.png', '.jpg', '.ico', '.pdf'):
+                continue
+            try:
+                text = path.read_text(encoding='utf-8')
+            except (UnicodeDecodeError, OSError):
+                continue
+            with self.subTest(path=str(path.relative_to(ROOT))):
+                self.assertIsNone(self.EMAIL.search(text))
+                for found in self.ANY_EMAIL.findall(text):
+                    self.assertTrue(found.lower().endswith(self.ALLOWED_DOMAINS), '個人のメールアドレスらしきもの: ' + found)
+
+
+class LineEndings(unittest.TestCase):
+    def test_text_files_use_lf(self):
+        for path in tracked_files():
+            if path.suffix in ('.py', '.md', '.json', '.html', '.yml', '.yaml') and path.is_file():
+                with self.subTest(path=str(path.relative_to(ROOT))):
+                    self.assertNotIn(b'\r\n', path.read_bytes())
+
+
+if __name__ == '__main__':
+    unittest.main()

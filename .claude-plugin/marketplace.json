@@ -1,0 +1,15 @@
+{
+  "name": "personal-work-agent",
+  "owner": {
+    "name": "personal-work-agent maintainers"
+  },
+  "plugins": [
+    {
+      "name": "personal-work-agent",
+      "source": "./",
+      "description": "モデルを自分専用に育てるためのハーネス。記憶の作法と実装（memory-conventions・memory-index・dreaming・memory-record・memory-recall・memory-consolidate）、基本の行動（agent-core）、朝のまとめ、分野別の手順書（date・training・work）、業務フォロー・資格学習・スキル開発の手順書とスクリプト、雛形を提供する。",
+      "version": "0.2.0",
+      "license": "MIT"
+    }
+  ]
+}

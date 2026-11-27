@@ -1,0 +1,27 @@
+{
+  "description": "セッション開始で、保管庫の要点と書く規則（記憶のエンジン）と出力形式の規則を入れ、会話の応答回を差分点検用に記録する（設定ファイルが無ければ何もしない）。どの失敗でも会話を止めない。",
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 -X utf8 \"${CLAUDE_PLUGIN_ROOT}/scripts/memory_boot.py\" 2>/dev/null || python -X utf8 \"${CLAUDE_PLUGIN_ROOT}/scripts/memory_boot.py\" 2>/dev/null || true",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 -X utf8 \"${CLAUDE_PLUGIN_ROOT}/scripts/chat_memory.py\" hook 2>/dev/null || python -X utf8 \"${CLAUDE_PLUGIN_ROOT}/scripts/chat_memory.py\" hook 2>/dev/null || true",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}
