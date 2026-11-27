@@ -213,7 +213,7 @@ class Links(unittest.TestCase):
     def test_relative_markdown_links_exist(self):
         targets = [p for p in tracked_files() if p.suffix == '.md' and p.is_file() and (
             p == ROOT / 'README.md' or ROOT / 'skills' in p.parents or ROOT / 'references' in p.parents
-            or ROOT / 'docs' in p.parents)]
+            or ROOT / 'docs' in p.parents or ROOT / 'examples' / 'sample-vault' in p.parents)]
         self.assertTrue(targets)
         for path in targets:
             text = path.read_text(encoding='utf-8')

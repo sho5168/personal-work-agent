@@ -97,7 +97,7 @@ claude plugin uninstall personal-work-agent@personal-work-agent
 - `commands/start.md` — スラッシュコマンド `/personal-work-agent:start`（初回設定を始める）
 - `install.sh`・`install.ps1` — 端末から入れる1行インストーラ（プラグインの追加・初回設定・点検）。`scripts/doctor.py` は点検
 - `hooks/` — フックの定義。Claude Code 用は `hooks.json`（プラグインを入れると自動で読み込まれる。SessionStart と Stop）、Codex 用は `codex-hooks.json`
-- `examples/` — スクリプト用の設定の雛形（`config.example.json`）と評価用ケース
+- `examples/` — スクリプト用の設定の雛形（`config.example.json`）、評価用ケース、育った保管庫の見本（[sample-vault/](examples/sample-vault/README.md)。架空の人物の5日分）
 - `templates/` — 記憶ファイルの雛形（目次・決定ログ・確認メモ・日記・目標・設定、フォルダごとの `README.md`）。設定の雛形 `settings.md` は、記憶・分野別の設定と業務フォロー・スクリプトの設定を1本にまとめてある
 - `docs/` — 業務フォロー・資格学習の使い方（`work-follow.md`）、夜間・朝の定期実行の起こし方（`scheduling.md`）、クラウド・チームでの自動導入（`cloud.md`）、全体構成図（`architecture.html`）、取り込みメモ（`import-notes.md`）
 
@@ -134,7 +134,7 @@ claude plugin uninstall personal-work-agent@personal-work-agent
 | `archive/` | 終わった・凍結したもの（消さない） |
 | `.agent/` | 道具が作る裏方のファイル（バックアップ・整理の状態・予定ファイルなど）。隠しフォルダで、利用者は触らなくてよい。使うときに作られる |
 
-各フォルダには `README.md` があり、「パス｜何のファイルか」の表で中身を案内する。
+各フォルダには `README.md` があり、「パス｜何のファイルか」の表で中身を案内する。育った後の姿は [examples/sample-vault/](examples/sample-vault/README.md)（架空の人物の5日分）で見られる。
 
 ## 使い始め（Claude Code）
 
@@ -246,6 +246,7 @@ MIT ライセンス（`LICENSE`）。
 - 点検（`doctor.py`）と1行インストーラ（`install.sh`）：構文・選択肢・出力を自動テストで確認
 - 記憶のエンジン：セッション開始で読む（`memory_boot.py`）、日記の拾い直し（`diary_backfill.py`）、保存・検索・整合確認・夜間の整理の状態管理
 - 業務フォロー・週報・資格学習の記録、タスク画面、活動時間の集計（接続先は設定で選ぶ。既定は未設定）
+- 見本の保管庫 [examples/sample-vault/](examples/sample-vault/README.md)（点検・記憶の読み込みの自動テストの対象）
 - 保管庫の置き場の既定（`work/`・`tasks.md`・`.agent/`）と、旧い配置（`業務/`・`添付/`）の保管庫の引き続きの利用
 
 **まだ実機で確かめていないもの**
