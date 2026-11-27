@@ -1,6 +1,6 @@
 {
   "name": "personal-work-agent",
-  "description": "モデルを自分専用に育てるためのハーネス。記憶の作法と実装（memory-conventions・memory-index・dreaming・memory-record・memory-recall・memory-consolidate）、基本の行動（agent-core）、朝のまとめ、分野別の手順書（date・training・work）、業務フォロー・資格学習・スキル開発の手順書とスクリプト、雛形を提供する。",
-  "version": "0.3.1",
+  "description": "話すだけで、使うほどあなた専用になる仕事のエージェント。好み・決めたこと・仕事の進め方を自分のフォルダに覚えて育て、朝のまとめ・メールやチャットの確認・週報・資格の勉強を手伝う。「はじめる」と話しかければ数分で使い始められる。",
+  "version": "0.3.2",
   "license": "MIT"
 }

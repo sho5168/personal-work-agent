@@ -248,6 +248,23 @@ class Manifests(unittest.TestCase):
                 self.assertEqual(item['description'], plugin['description'])
         self.assertTrue((ROOT / gemini['contextFileName']).is_file())
 
+    def test_description_is_user_facing(self):
+        plugin = self.load('.claude-plugin/plugin.json')
+        codex = self.load('.codex-plugin/plugin.json')
+        text = plugin['description']
+        self.assertTrue(text.startswith('話すだけで、使うほどあなた専用になる'))
+        self.assertIn('「はじめる」', text)
+        for jargon in ('ハーネス', 'memory-', 'dreaming', 'skills', 'scripts', 'MCP'):
+            self.assertNotIn(jargon, text)
+        interface = codex['interface']
+        self.assertTrue(interface['shortDescription'].strip())
+        self.assertLessEqual(len(interface['shortDescription']), 60)
+        prompts = interface['defaultPrompt']
+        self.assertTrue(1 <= len(prompts) <= 3)
+        self.assertIn('はじめる', prompts)
+        for prompt in prompts:
+            self.assertLessEqual(len(prompt), 128)
+
     def test_json_files_parse(self):
         for path in tracked_files():
             if path.suffix == '.json' and path.is_file():
