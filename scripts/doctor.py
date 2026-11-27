@@ -1,0 +1,222 @@
+"""使い始めの点検（doctor）。入れた状態と設定が正しいかを、✓/✗ と直し方で表示する。
+
+    python3 -X utf8 scripts/doctor.py          # 点検して表示する
+    python3 -X utf8 scripts/doctor.py --json   # 結果を JSON で表示する
+
+- 必須の点検がすべて通れば終了コード 0、1つでも落ちれば 1。任意の点検（gemini・codex）は終了コードに影響しない。
+- 何も書き換えない。保管庫の中身は、ファイルがあるかだけを見る。
+- 設定ファイルの場所は ~/.work-agent/config.json（環境変数 WORK_AGENT_CONFIG で変えられる）。
+"""
+import argparse
+import json
+import os
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+import work_config
+
+ROOT = Path(__file__).resolve().parent.parent
+PLUGIN_ID = 'personal-work-agent@personal-work-agent'
+MIN_PYTHON = (3, 9)
+SETUP_COMMAND = 'python3 -X utf8 "%s"' % (ROOT / 'scripts' / 'setup.py')
+
+
+def item(key, label, ok, detail='', hint='', required=True):
+    return {'key': key, 'label': label, 'ok': bool(ok), 'required': required, 'detail': detail, 'hint': '' if ok else hint}
+
+
+def check_python():
+    version = sys.version_info
+    text = '%d.%d.%d' % (version[0], version[1], version[2])
+    return item('python', 'Python %d.%d 以上' % MIN_PYTHON, tuple(version[:2]) >= MIN_PYTHON, text,
+                'Python %d.%d 以上を入れる（https://www.python.org/downloads/）' % MIN_PYTHON)
+
+
+def run_quiet(command, timeout=30):
+    try:
+        done = subprocess.run(command, stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=timeout)
+    except (OSError, subprocess.SubprocessError):
+        return None
+    return done
+
+
+def check_claude():
+    path = shutil.which('claude')
+    return item('claude', 'Claude Code（claude コマンド）', path, path or '',
+                'Claude Code を入れる（https://docs.claude.com/ja/docs/claude-code/setup ）。入れたあと、新しい端末を開く')
+
+
+def installed_plugin(claude_path):
+    """入っているプラグインの情報 {version, path}。claude が無い・入っていないときは None。"""
+    if not claude_path:
+        return None
+    done = run_quiet([claude_path, 'plugin', 'list', '--json'])
+    if done is None or done.returncode != 0:
+        return None
+    try:
+        data = json.loads(done.stdout.decode('utf-8', 'replace'))
+    except ValueError:
+        return None
+    for entry in data if isinstance(data, list) else []:
+        if isinstance(entry, dict) and entry.get('id') == PLUGIN_ID:
+            return {'version': str(entry.get('version') or ''), 'path': str(entry.get('readFromFolder') or entry.get('installPath') or ''),
+                    'enabled': entry.get('enabled') is not False}
+    return None
+
+
+def check_plugin(claude_path):
+    if not claude_path:
+        return item('plugin', 'プラグインが入っている', False, '', 'Claude Code を入れてから、install.sh（Windows は install.ps1）を実行する')
+    info = installed_plugin(claude_path)
+    if info is None:
+        return item('plugin', 'プラグインが入っている', False, '',
+                    'claude plugin marketplace add sho5168/personal-work-agent && claude plugin install %s' % PLUGIN_ID)
+    if not info['enabled']:
+        return item('plugin', 'プラグインが入っている', False, 'v%s（無効）' % info['version'], 'claude plugin enable %s' % PLUGIN_ID)
+    return item('plugin', 'プラグインが入っている', True, 'v%s' % info['version'])
+
+
+def check_config():
+    path = work_config.config_path()
+    if not path.is_file():
+        return item('config', '設定ファイル', False, str(path), '初回設定を行う: ' + SETUP_COMMAND)
+    try:
+        data = json.loads(path.read_text(encoding='utf-8-sig'))
+        if not isinstance(data, dict):
+            raise ValueError('not an object')
+    except (OSError, ValueError):
+        return item('config', '設定ファイル', False, str(path), 'JSON として読めない。直すか、消して初回設定をやり直す: ' + SETUP_COMMAND)
+    return item('config', '設定ファイル', True, str(path))
+
+
+def vault_dir():
+    """(モード, 保管庫のフォルダまたは None, 説明)。モードは local / connector / none。"""
+    env = (os.environ.get('WORK_AGENT_VAULT') or '').strip()
+    if env:
+        return 'local', Path(env).expanduser(), '環境変数 WORK_AGENT_VAULT'
+    configured = work_config.load().get('vault')
+    if isinstance(configured, str) and configured.strip():
+        return 'local', Path(configured).expanduser(), ''
+    if work_config.vault_access() == 'connector':
+        return 'connector', None, work_config.vault_hint()
+    return 'none', None, ''
+
+
+def check_vault():
+    mode, vault, note = vault_dir()
+    if mode == 'connector':
+        return item('vault', '保管庫（コネクタ経由）', True, note or '場所の説明が未設定（vault_hint）')
+    if mode == 'none':
+        return item('vault', '保管庫の場所が決まっている', False, '', '初回設定を行う: ' + SETUP_COMMAND)
+    if not vault.is_dir():
+        return item('vault', '保管庫のフォルダが開ける', False, str(vault),
+                    '同期フォルダなら同期が終わっているか確認する。場所を変えるなら設定ファイルの "vault" を直す')
+    return item('vault', '保管庫のフォルダが開ける', True, str(vault))
+
+
+def check_starters():
+    mode, vault, _ = vault_dir()
+    if mode == 'connector':
+        return item('starters', '最初のファイル', True, 'コネクタ経由のため、ここでは確認しない（会話の最初に読まれる）')
+    if mode == 'none' or not vault.is_dir():
+        return item('starters', '最初のファイル（目次・決定ログ・設定・日記）', False, '', '保管庫を決めてから、初回設定を行う: ' + SETUP_COMMAND)
+    missing = []
+    if not (vault / 'index.md').is_file():
+        missing.append('index.md')
+    if not (vault / 'decisions.md').is_file():
+        missing.append('decisions.md')
+    if not any((vault / name).is_file() for name in ('設定.md', 'settings.md')):
+        missing.append('設定.md（settings.md）')
+    diary = vault / 'diary'
+    if not diary.is_dir():
+        missing.append('diary/')
+    if missing:
+        return item('starters', '最初のファイル（目次・決定ログ・設定・日記）', False, '足りない: ' + '・'.join(missing),
+                    '無いものだけ作られる（既存は上書きしない）: ' + SETUP_COMMAND + ' --vault "%s" --yes' % vault)
+    return item('starters', '最初のファイル（目次・決定ログ・設定・日記）', True, 'index.md・decisions.md・設定・diary/')
+
+
+def check_hooks():
+    label = 'フック（SessionStart）が正しい JSON を返す'
+    hooks_file = ROOT / 'hooks' / 'hooks.json'
+    try:
+        json.loads(hooks_file.read_text(encoding='utf-8'))
+    except (OSError, ValueError):
+        return item('hooks', label, False, str(hooks_file), 'hooks/hooks.json を読めない。プラグインを入れ直す（install.sh を再実行）')
+    payload = json.dumps({'hook_event_name': 'SessionStart', 'session_id': 'doctor', 'source': 'startup'}).encode('utf-8')
+    env = dict(os.environ)
+    env['PYTHONUTF8'] = '1'
+    env.pop('WORK_AGENT_MEMORY_BOOT', None)
+    try:
+        done = subprocess.run([sys.executable, '-X', 'utf8', str(ROOT / 'scripts' / 'memory_boot.py')], input=payload,
+                              stdout=subprocess.PIPE, stderr=subprocess.PIPE, env=env, timeout=20)
+        out = json.loads(done.stdout.decode('utf-8'))
+        special = out['hookSpecificOutput']
+        ok = special['hookEventName'] == 'SessionStart' and isinstance(special['additionalContext'], str) and special['additionalContext']
+    except (OSError, subprocess.SubprocessError, ValueError, KeyError, TypeError):
+        ok = False
+    if not ok:
+        return item('hooks', label, False, '', 'scripts/memory_boot.py が動かない。Python のバージョンと、プラグインの入れ直しを試す')
+    return item('hooks', label, True, 'additionalContext %d 文字' % len(special['additionalContext']))
+
+
+def check_optional(command, label):
+    path = shutil.which(command)
+    return item(command, label, path, path or '未インストール（使うときだけ入れる）', '', required=False)
+
+
+def run_checks():
+    claude = shutil.which('claude')
+    return [
+        check_python(),
+        check_claude(),
+        check_plugin(claude),
+        check_config(),
+        check_vault(),
+        check_starters(),
+        check_hooks(),
+        check_optional('gemini', 'Gemini CLI（任意）'),
+        check_optional('codex', 'Codex CLI（任意）'),
+    ]
+
+
+def summarize(items):
+    failed = [i for i in items if i['required'] and not i['ok']]
+    return {'ok': not failed, 'failed': [i['key'] for i in failed], 'items': items}
+
+
+def render(result, out):
+    for i in result['items']:
+        mark = '✓' if i['ok'] else ('✗' if i['required'] else '-')
+        line = '%s %s' % (mark, i['label'])
+        if i['detail']:
+            line += '  ' + i['detail']
+        out(line)
+        if i['hint']:
+            out('    → ' + i['hint'])
+    out('')
+    out('すべて通りました。「初期設定をして」か「覚えて: 〜」と話しかけてください。' if result['ok'] else
+        '直す必要のある項目があります（✗）。直したあと、もう一度 doctor を実行してください。')
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument('--json', action='store_true', help='結果を JSON で表示する')
+    args = parser.parse_args(argv)
+    for stream in (sys.stdout, sys.stderr):
+        try:
+            stream.reconfigure(encoding='utf-8')
+        except (AttributeError, ValueError):
+            pass
+    result = summarize(run_checks())
+    if args.json:
+        print(json.dumps(result, ensure_ascii=False, indent=2))
+    else:
+        render(result, print)
+    return 0 if result['ok'] else 1
+
+
+if __name__ == '__main__':
+    sys.exit(main())

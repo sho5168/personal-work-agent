@@ -2,6 +2,69 @@
 
 モデルを「自分専用」に育てるためのエージェント・ハーネス（プラグイン）の開発リポジトリ。
 
+## すぐ使い始める（3分）
+
+使うほど、あなた専用になる仕事のエージェント。難しい操作は要らない。端末（黒い画面）も要らない。Claude Code（デスクトップアプリでも CLI でも）を開いて、話すだけで始められる。
+
+**手に入るもの**：あなたの好み・決めたこと・仕事の進め方を、フォルダ（保管庫）のメモとして覚えてくれるエージェント。会話するほど、そのメモが育つ。メモは自分のファイルなので、あとでモデルやサービスを変えても残る。
+
+### 3ステップ
+
+1. Claude Code に、次の2行を1行ずつ入力する
+
+   ```
+   /plugin marketplace add sho5168/personal-work-agent
+   /plugin install personal-work-agent@personal-work-agent
+   ```
+
+2. Claude Code を開き直す（新しいセッションにする）
+3. 「**はじめる**」と話しかける（`/personal-work-agent:start` でも同じ）
+
+最初の会話で、エージェントがやさしい言葉で次のことをする。あなたが答えるだけでよい。
+
+- 記憶を置くフォルダの場所を、おすすめつきで聞く。よければ「OK」と答える
+- フォルダと最初のファイルを、エージェントが作る
+- 仕事について5問ほど聞く（職種・よく使うツール・毎週の定例・呼び名と口調・覚えておいてほしいこと）。答えたくないものは「あとで」でよい
+- 聞いた答えを、設定・目標・仕事のメモに書く
+- 最後に「覚えて: 〜」で、記憶が働くのをその場で確かめる
+
+非公開の間は、このリポジトリを読める GitHub アカウントでの認証が必要。
+
+### 端末から入れる（上級者向け）
+
+端末に1行貼ると、プラグインの追加・初回設定・点検までまとめて行う。保管庫の場所を対話で決められる。
+
+```
+# macOS / Linux
+curl -fsSL https://raw.githubusercontent.com/sho5168/personal-work-agent/main/install.sh | bash
+
+# Windows（PowerShell）
+irm https://raw.githubusercontent.com/sho5168/personal-work-agent/main/install.ps1 | iex
+```
+
+- 前提は Claude Code（`claude` コマンド）と Python 3.9 以上。無ければ、案内を出して止まる。管理者権限（sudo）は使わない
+- クローン済みなら `bash install.sh --local`（Windows は `.\install.ps1 -Local`）で、そのクローンから入れる
+- 対話なしで入れるときは `--yes`（おすすめの場所を使う）や `--vault <パス>`（Windows は `-Yes`・`-Vault`）。コネクタ経由の保管庫は `--connector "<場所の説明>"`
+- クラウドの使い捨て環境やチームでの自動導入は [docs/cloud.md](docs/cloud.md)
+
+### 点検（doctor）
+
+入れたあと、うまく動かないときは、これを実行する。Python・`claude`・プラグイン・設定・保管庫・最初のファイル・フックを調べて、✓/✗ と直し方を出す。`--json` で機械向けの結果も出せる。
+
+```
+python3 -X utf8 scripts/doctor.py
+```
+
+プラグインを入れたあとの場所（`~/.claude/plugins/cache/personal-work-agent/personal-work-agent/<版>/scripts/doctor.py`）にもある。`install.sh` と `install.ps1` は、最後に自動で実行する。
+
+### やめるとき
+
+```
+claude plugin uninstall personal-work-agent@personal-work-agent
+```
+
+保管庫（記憶のフォルダ）と設定ファイル（`~/.work-agent/config.json`）は消えない。
+
 ## 考え方
 
 - 下のモデル（GPT・Claude・Gemini など）はコモディティで、交換可能
@@ -31,10 +94,12 @@
   - その他：`file-organization-guide`・`output-format`・`visualize`
 - `scripts/` — 初回設定（`setup.py`）・セッション開始の読み込み（`memory_boot.py`）・日記の拾い直し（`diary_backfill.py`）・保存・検索・整合確認・週報・活動レポート・タスク画面などの Python。保管庫の場所・フォルダ名・活動の分類は `scripts/work_config.py` が設定から読む
 - `references/` — 手順書から参照する細則（記憶の整理・学習・活動レポートなど）
+- `commands/start.md` — スラッシュコマンド `/personal-work-agent:start`（初回設定を始める）
+- `install.sh`・`install.ps1` — 端末から入れる1行インストーラ（プラグインの追加・初回設定・点検）。`scripts/doctor.py` は点検
 - `hooks/` — フックの定義。Claude Code 用は `hooks.json`（プラグインを入れると自動で読み込まれる。SessionStart と Stop）、Codex 用は `codex-hooks.json`
 - `examples/` — スクリプト用の設定の雛形（`config.example.json`）と評価用ケース
 - `templates/` — 記憶ファイルの雛形（目次・決定ログ・確認メモ・日記・目標・設定、フォルダごとの `README.md`）。設定の雛形 `settings.md` は、記憶・分野別の設定と業務フォロー・スクリプトの設定を1本にまとめてある
-- `docs/` — 業務フォロー・資格学習の使い方（`work-follow.md`）、夜間・朝の定期実行の起こし方（`scheduling.md`）、全体構成図（`architecture.html`）、取り込みメモ（`import-notes.md`）
+- `docs/` — 業務フォロー・資格学習の使い方（`work-follow.md`）、夜間・朝の定期実行の起こし方（`scheduling.md`）、クラウド・チームでの自動導入（`cloud.md`）、全体構成図（`architecture.html`）、取り込みメモ（`import-notes.md`）
 
 ## 記憶が育つ仕組み
 
@@ -62,7 +127,7 @@ Claude Code で、このリポジトリをマーケットプレイスとして�
 /plugin install personal-work-agent@personal-work-agent
 ```
 
-非公開の間は、このリポジトリにアクセスできる GitHub アカウントでの認証が必要。Claude アプリでは、自作プラグインとして同じリポジトリを追加できる。
+上の「すぐ使い始める」と同じ方法。非公開の間は、このリポジトリにアクセスできる GitHub アカウントでの認証が必要。Claude アプリでは、自作プラグインとして同じリポジトリを追加できる。
 
 ### 方法B：シンボリックリンクで入れる
 
