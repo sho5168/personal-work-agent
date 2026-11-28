@@ -84,7 +84,7 @@ claude plugin uninstall personal-work-agent@personal-work-agent
     - `dreaming` — 夜間の記憶整理
   - `setup` — 初回設定（初期インタビュー）。保管庫の場所を利用者が選び（おすすめを出す）、最初の構成を作り、好み・権限・目標を聞いて設定ファイルに書く
   - `agent-core` — エージェントの役割と約束の土台（口調・予定・メール・取り消せない操作・外部の本文の扱い・分野モジュールの呼び出し・入口の交換可能性）
-  - `date`・`training`・`work` — 分野別の手順（お店探し・運動の記録・仕事の記録）。固有の名前や場所は設定ファイルで決める
+  - `work` — 分野別の手順（仕事の記録）。固有の名前や場所は設定ファイルで決める
   - 業務フォロー（チャット・メール・予定の接続先は設定で選ぶ。Slack・Outlook は例の1つで、Google Chat・Gmail・Google カレンダーなども選べる）：`work-organize`
   - 資格学習：`study-input`・`study-practice`
   - 自己改善：`self-improvement`（週次に日記から直し所を提案する）

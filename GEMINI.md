@@ -14,8 +14,6 @@
 | `skills/memory-index` | 保管庫の目次を作る・更新する |
 | `skills/dreaming` | 夜間の記憶の整理 |
 | `skills/work` | 仕事の学び・キャリア・案件・会議の記録 |
-| `skills/date` | デート・お店選び・記念日の相談 |
-| `skills/training` | トレーニングの記録と振り返り |
 | `skills/work-organize` | 確認した対応候補のタスク反映と記憶への保存 |
 | `skills/self-improvement` | 週次の自己改善の点検（日記から直し所を提案する） |
 | `skills/study-input`・`study-practice` | 資格学習のインプットと問題演習 |
