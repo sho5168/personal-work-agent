@@ -12,8 +12,7 @@
 | `skills/agent-core` | 役割と約束の土台（口調・予定・メール・取り消せない操作・外部の本文の扱い）。会話の最初に読む |
 | `skills/memory-conventions` | 記憶の読み書きの作法。利用者自身のこと、「覚えて」、日記のとき |
 | `skills/memory-index` | 保管庫の目次を作る・更新する |
-| `skills/dreaming` | 夜間の記憶の整理（コネクタ経由で保管庫を読み書きする環境） |
-| `skills/memory-record`・`memory-recall`・`memory-consolidate` | ローカルの保管庫で、スクリプトを使って保存・検索・整理する |
+| `skills/dreaming` | 夜間の記憶の整理 |
 | `skills/morning-briefing` | 朝のまとめ |
 | `skills/work` | 仕事の学び・キャリア・案件・会議の記録 |
 | `skills/date` | デート・お店選び・記念日の相談 |
@@ -23,7 +22,6 @@
 | `skills/study-input`・`study-practice` | 資格学習のインプットと問題演習 |
 | `skills/skill-architecture`・`skill-harness`・`skill-test`・`skill-template` | スキル（手順書）の設計・試験・雛形 |
 | `skills/visualize` | 仕組み・手順を図で説明する |
-| `skills/output-format` | 出力の整形（下の規則） |
 
 ## 初回
 
@@ -44,6 +42,8 @@ Gemini CLI には、ここではセッション開始のフックが無い。だ
 保管庫がコネクタ経由のときは、設定の `vault_hint` の場所を、コネクタで同じように読み書きする。
 
 ## 出力の規則
+
+（正本は `scripts/output_format.py` の `INSTRUCTION`。Claude Code ではセッション開始で自動で入る。ここには同じ内容を書いてある）
 
 作業の報告・調査結果・提案・計画・比較のまとめは、次の3つの小見出しをこの順で使う。短い質疑応答や雑談には使わない。
 

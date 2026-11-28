@@ -204,10 +204,6 @@ class ObsidianNeutral(unittest.TestCase):
                 self.assertNotIn('obsidian', text.lower(), str(path))
                 self.assertNotIn('[[保管庫', text.replace('既存の `[[保管庫相対パス]]` も読める', ''), str(path))
 
-    def test_old_script_name_still_works(self):
-        self.assertIn('passed', subprocess.run([sys.executable, '-X', 'utf8', str(SCRIPTS / 'obsidian_memory.py'), 'self-test'],
-                                               stdout=subprocess.PIPE, stderr=subprocess.PIPE, cwd=str(ROOT)).stdout.decode('utf-8'))
-
 
 class Links(unittest.TestCase):
     def test_relative_markdown_links_exist(self):

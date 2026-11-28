@@ -82,8 +82,7 @@ claude plugin uninstall personal-work-agent@personal-work-agent
   - 記憶（作法が正は `memory-conventions`）
     - `memory-conventions` — 記憶の読み書きの作法（設定ファイル、正本の決め方、読む順、書く先と形式、出どころと確かさ）。どの環境でも正
     - `memory-index` — 記憶全体の目次（index）の作り方と保ち方
-    - `dreaming` — 夜間の記憶整理。クラウドドライブのコネクタで保管庫を読み書きする環境の実行手順
-    - `memory-record`・`memory-recall`・`memory-consolidate` — 保管庫がローカルのフォルダで `scripts/` を実行できる環境の実装（保存・検索・差分整理）。作法は `memory-conventions` に従う。どちらを使うかは各手順書の冒頭に書いてある
+    - `dreaming` — 夜間の記憶整理
   - `setup` — 初回設定（初期インタビュー）。保管庫の場所を利用者が選び（おすすめを出す）、最初の構成を作り、好み・権限・目標を聞いて設定ファイルに書く
   - `agent-core` — エージェントの役割と約束の土台（口調・予定・メール・取り消せない操作・外部の本文の扱い・分野モジュールの呼び出し・入口の交換可能性）
   - `morning-briefing` — 朝のまとめの骨組み
@@ -91,7 +90,7 @@ claude plugin uninstall personal-work-agent@personal-work-agent
   - 業務フォロー（チャット・メール・予定の接続先は設定で選ぶ。Slack・Outlook は例の1つで、Google Chat・Gmail・Google カレンダーなども選べる）：`work-organize`・`work-improvement`
   - 資格学習：`study-input`・`study-practice`
   - スキル開発：`skill-architecture`・`skill-harness`・`skill-test`、雛形 `skill-template`
-  - その他：`output-format`・`visualize`
+  - その他：`visualize`
 - `scripts/` — 初回設定（`setup.py`）・セッション開始の読み込み（`memory_boot.py`）・日記の拾い直し（`diary_backfill.py`）・保存・検索・整合確認・タスク画面などの Python。保管庫の場所・フォルダ名は `scripts/work_config.py` が設定から読む
 - `references/` — 手順書から参照する細則（記憶の整理・学習など）
 - `commands/start.md` — スラッシュコマンド `/personal-work-agent:start`（初回設定を始める）
@@ -203,7 +202,7 @@ Codex で使ってきた人は、設定で `"host": "codex"` にすれば従来�
 
 #### Claude Code の hooks（`hooks/hooks.json`）
 
-- `SessionStart`: 毎回のセッション開始で、保管庫の要点（設定ファイル・目次・決定ログの新しい行・確認メモの未解決・日記の有無）と記憶を書く規則、出力形式の規則（`output-format`）を、1つにまとめて入れる（`scripts/memory_boot.py`）。保管庫が決まっていなければ初回設定の提案を1行、コネクタ経由の設定なら読む・書く規則を入れる。出力は約6000文字まで。環境変数 `WORK_AGENT_MEMORY_BOOT=0` で記憶の部分だけ止められる（出力形式の規則は入る）
+- `SessionStart`: 毎回のセッション開始で、保管庫の要点（設定ファイル・目次・決定ログの新しい行・確認メモの未解決・日記の有無）と記憶を書く規則、出力形式の規則（`scripts/output_format.py` が正本）を、1つにまとめて入れる（`scripts/memory_boot.py`）。保管庫が決まっていなければ初回設定の提案を1行、コネクタ経由の設定なら読む・書く規則を入れる。出力は約6000文字まで。環境変数 `WORK_AGENT_MEMORY_BOOT=0` で記憶の部分だけ止められる（出力形式の規則は入る）
 - `Stop`: 応答回を会話の差分点検用に記録する（`chat_memory.py hook`）。記録するのは ID と時刻だけで、会話本文は保存しない。`~/.claude/work-followup-memory.json`（`CLAUDE_CONFIG_DIR` があればその下。`vault`・`projects`・`exclude_chats` を持つ。`skills/work-improvement/references/daily.md`）が無ければ何もしない。Claude Code には Interrupt のフックが無いので、中断した応答回は日次の `chat_memory.py scan` が会話ログから拾う
 - どちらも `timeout` を付け、スクリプト側で例外を握って常に正常終了するので、失敗しても会話は止まらない
 - コマンドは `python3`、無ければ `python` を使う書き方（`python3 ... || python ... || true`）。Windows では Claude Code が hooks を Git for Windows の bash で実行する前提で、`-X utf8` で日本語の入出力に合わせている。Microsoft Store の `python3` の代替（実体のない起動用の別名）が先に見つかる環境では、`python` に切り替わる。それでも動かないときは、`hooks/hooks.json` のコマンドを使う Python の絶対パスに書き換える。
