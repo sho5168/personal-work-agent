@@ -143,9 +143,6 @@ class SelfTests(unittest.TestCase):
     def test_file_lock_self_test(self):
         self.assertIn('passed', self.check(SCRIPTS / 'file_lock.py'))
 
-    def test_vault_memory_self_test(self):
-        self.assertIn('passed', self.check(SCRIPTS / 'vault_memory.py', 'self-test'))
-
 
 FRONT = re.compile(r'\A---\r?\n(.*?)\r?\n---\r?\n', re.S)
 

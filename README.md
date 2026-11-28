@@ -107,7 +107,7 @@ claude plugin uninstall personal-work-agent@personal-work-agent
   - 自己改善：`self-improvement`（週次に日記から直し所を提案する）
   - スキル開発：`skill-architecture`・`skill-harness`・`skill-test`、雛形 `skill-template`
   - その他：`visualize`
-- `scripts/` — 初回設定（`setup.py`）・セッション開始の読み込み（`memory_boot.py`）・日記の拾い直し（`diary_backfill.py`）・保存・検索・整合確認・タスク画面などの Python。記憶フォルダの場所・フォルダ名は `scripts/work_config.py` が設定から読む
+- `scripts/` — 初回設定（`setup.py`）・セッション開始の読み込み（`memory_boot.py`）・日記の拾い直し（`diary_backfill.py`）・検索・タスク画面などの Python。記憶フォルダの場所・フォルダ名は `scripts/work_config.py` が設定から読む
 - `references/` — 手順書から参照する細則（記憶の整理・学習など）
 - `commands/start.md` — スラッシュコマンド `/personal-work-agent:start`（初回設定を始める）
 - `install.sh`・`install.ps1` — 端末から入れる1行インストーラ（プラグインの追加・初回設定・点検）。`scripts/doctor.py` は点検
@@ -254,7 +254,7 @@ MIT ライセンス（`LICENSE`）。
 
 - 初回設定（`setup.py`・「はじめる」）：記憶フォルダの場所選び、最初のファイルの作成、既存の記憶フォルダの実名への追従、接続先（`--chat`・`--mail`・`--calendar`）の設定
 - 点検（`doctor.py`）と1行インストーラ（`install.sh`）：構文・選択肢・出力を自動テストで確認
-- 記憶のエンジン：セッション開始で読む（`memory_boot.py`）、日記の拾い直し（`diary_backfill.py`）、保存・検索・整合確認・夜間の整理の状態管理
+- 記憶のエンジン：セッション開始で読む（`memory_boot.py`）、日記の拾い直し（`diary_backfill.py`）、検索・夜間の整理の状態管理
 - 業務フォロー・資格学習の記録、タスク画面（接続先は設定で選ぶ。既定は未設定）
 - 見本の記憶フォルダ [examples/sample-vault/](examples/sample-vault/README.md)（点検・記憶の読み込みの自動テストの対象）
 - 記憶フォルダの置き場の既定（`work/`・`tasks.md`・`.agent/`）と、旧い配置（`業務/`・`添付/`）の記憶フォルダの引き続きの利用
