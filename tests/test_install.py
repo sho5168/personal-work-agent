@@ -14,7 +14,7 @@ sys.path.insert(0, str(ROOT / 'scripts'))
 
 import doctor  # noqa: E402
 
-KEYS = ['python', 'claude', 'plugin', 'config', 'vault', 'starters', 'hooks', 'gemini', 'codex']
+KEYS = ['python', 'claude', 'plugin', 'config', 'vault', 'starters', 'hooks', 'gemini']
 
 
 def run_doctor(env_extra, *args):
@@ -187,7 +187,7 @@ class ReadmeAndDocs(unittest.TestCase):
         self.assertNotIn('obsidian', text.lower())
         for external in ('http://', 'https://', '<script', 'cdn.'):
             self.assertNotIn(external, text)
-        for phrase in ('Claude Code', 'Codex', 'Gemini CLI', 'はじめる', '記憶のエンジン', '読む', '書く', '拾い直す', '育てる',
+        for phrase in ('Claude Code', 'Gemini CLI', 'はじめる', '記憶のエンジン', '読む', '書く', '拾い直す', '育てる',
                        'work-', 'study-', 'skill-', '保管庫', 'decisions.md', 'profile/', 'diary/', '.agent/', 'メール', 'チャット',
                        '予定', '専門モジュール'):
             self.assertIn(phrase, text)

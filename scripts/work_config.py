@@ -8,7 +8,7 @@
   "vault_hint"（場所の説明。例: "Google Drive の PersonalAgent/"）を書く（scripts/setup.py --connector で書ける）。
   このときスクリプトはローカルのフォルダを持たないので vault_path() は VaultNotConfigured になる。
 - 雛形は examples/config.example.json。書いた項目だけが既定値を上書きする。
-- 実行環境（host）: 環境変数 WORK_AGENT_HOST、または設定の "host"（"claude-code" か "codex"。既定は claude-code）。
+- 実行環境（host）: 環境変数 WORK_AGENT_HOST、または設定の "host"（"claude-code" のみ。既定は claude-code）。
   会話の記録・経過時間・導入済みプラグインの場所・予定の取得は scripts/work_host.py がこの値で切り替える。
 - 接続先（services）: 設定の "services" に chat・mail・calendar を書く（例: {"chat": "slack", "mail": "outlook",
   "calendar": "google-calendar"}）。値は名前の文字列か、その配列。既定は未設定（""）。未設定の接続先が要る道具は、
@@ -55,7 +55,7 @@ LEGACY_PATHS = {
 # 既定の置き場が business_root の下にあるもの（business_root を変えたら一緒に動く）
 UNDER_BUSINESS = {'exam_records': '資格/学習データ'}
 
-HOSTS = ('claude-code', 'codex')
+HOSTS = ('claude-code',)
 DEFAULT_HOST = 'claude-code'
 
 # 接続先の種類ごとの既定は「未設定」（空）。名前は小文字・ハイフン区切り。
@@ -232,7 +232,7 @@ def exam_records(vault=None):
 
 
 def host():
-    """実行環境の名前（claude-code か codex）。環境変数 WORK_AGENT_HOST > 設定の host > 既定。"""
+    """実行環境の名前（claude-code）。環境変数 WORK_AGENT_HOST > 設定の host > 既定。"""
     value = os.environ.get('WORK_AGENT_HOST') or load().get('host') or DEFAULT_HOST
     value = str(value).strip().lower().replace('_', '-').replace(' ', '-')
     if value not in HOSTS:

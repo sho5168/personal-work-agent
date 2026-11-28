@@ -9,7 +9,7 @@
 | 手順書 | 使うとき |
 |---|---|
 | `skills/setup` | 初回設定（初期インタビュー）。設定ファイルや保管庫の場所が無いとき |
-| `skills/agent-core` | 役割と約束の土台（口調・予定・メール・取り消せない操作・外部の本文の扱い）。会話の最初に読む |
+| `skills/agent-core` | 役割と約束の土台（口調・予定・メール・取り消せない操作・外部の本文の扱い）。Gemini CLI では会話の最初に読む |
 | `skills/memory-conventions` | 記憶の読み書きの作法。利用者自身のこと、「覚えて」、日記のとき |
 | `skills/memory-index` | 保管庫の目次を作る・更新する |
 | `skills/dreaming` | 夜間の記憶の整理 |
@@ -33,7 +33,7 @@ Gemini CLI には、ここではセッション開始のフックが無い。だ
 
 1. 保管庫の場所を、`~/.work-agent/config.json` の `vault`（環境変数 `WORK_AGENT_VAULT` でもよい）から知る。同じ文脈を一度に得るには `python scripts/memory_boot.py --print`（保管庫の要点と書く規則を表示する）を実行してよい
 2. 保管庫の設定ファイルを先に読み、その「起点ファイルの実名」の目次・決定ログ（既定は `index.md`・`decisions.md`）の先頭を読み、話題に関係するファイルだけ開く
-3. 会話中は、次の書く規則に従う（Claude Code・Codex ではセッション開始でこの規則が自動で入るのと同じ）
+3. 会話中は、次の書く規則に従う（Claude Code ではセッション開始でこの規則が自動で入るのと同じ）
    - 決定・好み・「覚えて」は決定ログ（設定の実名。既定 `decisions.md`）の先頭へ「- YYYY-MM-DD [分野] 内容（出どころ）」を1行
    - 本人のことは設定の「テーマ別フォルダの構成」のフォルダ（既定 `profile/`）の該当ファイルへ追記
    - ターンの終わりに 日記フォルダ（設定の実名。既定 `diary/`）の `YYYY-MM-DD.md` の「ログ」節へ「- HH:MM 話題 — やったこと・決めたこと」を追記（過去の行は直さない）
@@ -61,4 +61,4 @@ Gemini CLI には、ここではセッション開始のフックが無い。だ
 
 ## スクリプトについて
 
-`scripts/` の Python はモデルに依存しない（標準ライブラリだけ）。保管庫の場所は `scripts/setup.py` で決める。hooks と会話ログの読み取り（`chat_memory.py`・`diary_backfill.py`）は Claude Code と Codex 用で、Gemini CLI では動かない。`memory_boot.py --print` は Gemini CLI でも動く。必要なら、記録や点検は手順書に沿って会話の中で行う。
+`scripts/` の Python はモデルに依存しない（標準ライブラリだけ）。保管庫の場所は `scripts/setup.py` で決める。hooks と会話ログの読み取り（`chat_memory.py`・`diary_backfill.py`）は Claude Code 用で、Gemini CLI では動かない。`memory_boot.py --print` は Gemini CLI でも動く。必要なら、記録や点検は手順書に沿って会話の中で行う。

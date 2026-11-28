@@ -251,11 +251,9 @@ class MemoryBoot(unittest.TestCase):
         self.assertIn('記憶のルール', text)
 
     def test_hook_files_call_memory_boot(self):
-        for name in ('hooks.json', 'codex-hooks.json'):
-            with self.subTest(name):
-                data = json.loads((ROOT / 'hooks' / name).read_text(encoding='utf-8'))
-                command = data['hooks']['SessionStart'][0]['hooks'][0]['command']
-                self.assertIn('memory_boot.py', command)
+        data = json.loads((ROOT / 'hooks' / 'hooks.json').read_text(encoding='utf-8'))
+        command = data['hooks']['SessionStart'][0]['hooks'][0]['command']
+        self.assertIn('memory_boot.py', command)
 
 
 class DiaryBackfill(unittest.TestCase):

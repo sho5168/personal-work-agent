@@ -1,8 +1,6 @@
 """正本を直接読むローカルのタスク画面。予定は読取り専用で表示する。
 
-予定の取り方は実行環境（work_config.host()）と予定の接続先（services.calendar）で切り替える。
-- host=codex かつ予定が outlook: Codex の既存の Outlook 接続を呼ぶ（calendar_codex）。
-- それ以外（Claude Code など）: スクリプトは外部サービスを呼ばない。手順書（エージェント）が接続先から予定を読み、
+予定は、スクリプトが外部サービスを呼ばない。手順書（エージェント）が接続先から予定を読み、
   JSON ファイル（既定は保管庫の calendar_events。形式は calendar_file の説明）に置いたものを読む。
 """
 import argparse
@@ -10,9 +8,6 @@ import html
 import json
 import re
 import secrets
-import queue
-import shutil
-import subprocess
 import threading
 import sys
 import webbrowser
@@ -23,7 +18,6 @@ from pathlib import Path
 from urllib.parse import parse_qsl, urlsplit
 
 import work_config
-import work_host
 from task_memory import (STATES, PRIORITIES, select_tasks, JST, VAULT, SOURCE, BACKUPS,
                          now, snapshot, line, save_task, _save_task)
 
@@ -174,92 +168,8 @@ def calendar_label():
 
 
 def default_calendar_reader(source=None):
-    if work_host.name() == 'codex' and work_config.services()['calendar'][:1] == ['outlook']:
-        return calendar_codex
     path = Path(source) if source else Path(VAULT) / work_config.rel('calendar_events', VAULT)
     return lambda: calendar_file(path)
-
-
-def calendar_codex():
-    """公式app-serverの既存コネクタを使う。turn/startも認証情報の読出しもしない。"""
-    executable = shutil.which('codex.exe') or shutil.which('codex')
-    if not executable:
-        raise ValueError('既存のOutlook接続を呼ぶCodexが見つかりません')
-    process = subprocess.Popen([executable, 'app-server', '--stdio'], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
-                               stderr=subprocess.DEVNULL, text=True, encoding='utf-8',
-                               creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0), cwd=Path(__file__).parent)
-    messages = queue.Queue()
-
-    def read():
-        try:
-            for value in process.stdout:
-                messages.put(json.loads(value))
-        except (ValueError, OSError):
-            pass
-        finally:
-            messages.put(None)
-
-    threading.Thread(target=read, daemon=True).start()
-
-    def request(request_id, method, params):
-        process.stdin.write(json.dumps(dict(id=request_id, method=method, params=params)) + '\n')
-        process.stdin.flush()
-        while True:
-            try:
-                value = messages.get(timeout=50)
-            except queue.Empty:
-                raise ValueError('Outlook接続が時間内に応答しませんでした')
-            if value is None:
-                raise ValueError('Outlook接続が終了しました')
-            # 認証・許可要求を自動承認しない。既存許可で完了する読取りだけを使う。
-            if 'method' in value and 'id' in value:
-                raise ValueError('Outlook接続にユーザーの確認が必要です。Codexの接続設定を確認してください')
-            if value.get('id') == request_id:
-                if 'error' in value:
-                    raise ValueError('既存のOutlook接続を呼び出せませんでした')
-                return value['result']
-
-    today = datetime.now(JST).replace(hour=0, minute=0, second=0, microsecond=0)
-    start, end = today.isoformat(), (today + timedelta(days=7)).isoformat()
-    try:
-        request(1, 'initialize', dict(clientInfo=dict(name='task_board', version='0.1.0'), capabilities=dict(experimentalApi=True)))
-        process.stdin.write('{"method":"initialized"}\n')
-        process.stdin.flush()
-        # 保存されるチャットを作らず、ツールの呼出しに必要な一時状態だけ確保する。
-        context = request(2, 'thread/start', dict(ephemeral=True, cwd=str(Path(__file__).parent)))
-        result = request(3, 'mcpServer/tool/call', dict(threadId=context['thread']['id'], server='codex_apps',
-                         tool='microsoft_outlook_calendar.list_events', arguments=dict(start_datetime=start, end_datetime=end,
-                         top=1000, select=['body', 'location', 'online_meeting', 'web_link'])))
-        if result.get('isError'):
-            raise ValueError('Outlook接続がエラーを返しました')
-        data = result.get('structuredContent')
-        if not isinstance(data, dict) or not isinstance(data.get('value'), list) or 'next_link' not in data:
-            raise ValueError('Outlookの取得結果を確認できません')
-        # shortcut: 1000件を超え未取得分がある場合は失敗。必要時に期間分割を追加する。
-        if data.get('next_link'):
-            raise ValueError('予定の全件取得が完了していません')
-        events, ids = [], set()
-        for raw in data['value']:
-            if not isinstance(raw.get('id'), str) or not raw['id'] or raw['id'] in ids or raw.get('type') == 'seriesMaster':
-                raise ValueError('予定の識別子または繰返し展開を確認できません')
-            ids.add(raw['id'])
-            if raw.get('is_cancelled') or (raw.get('response_status') or {}).get('response') == 'declined':
-                continue
-            event = dict(raw, isAllDay=raw.get('is_all_day'), webLink=raw.get('web_link'))
-            if 'online_meeting' in raw:
-                event['onlineMeeting'] = dict(joinUrl=(raw['online_meeting'] or {}).get('join_url'))
-            events.append(event_shortcut(event))
-        events.sort(key=lambda e: e['start'])
-        return dict(events=events, checked_at=now(), start=start, end=end)
-    finally:
-        process.terminate()
-        try:
-            process.wait(timeout=5)
-        except subprocess.TimeoutExpired:
-            process.kill()
-            process.wait()
-        process.stdin.close()
-        process.stdout.close()
 
 
 def make_server(source=SOURCE, backups=BACKUPS, port=0, calendar_reader=None, calendar_source=None):
@@ -305,10 +215,10 @@ def make_server(source=SOURCE, backups=BACKUPS, port=0, calendar_reader=None, ca
                     finally:
                         calendar_lock.release()
                 return self.send(404, {'error': 'ページがありません'})
-            except (OSError, ValueError, KeyError, TypeError, subprocess.TimeoutExpired):
+            except (OSError, ValueError, KeyError, TypeError):
                 # ローカルパス・予定本文・認証の詳細をブラウザやログへ出さない。
-                message = ((label + 'の予定を取得できません。' + ('Codexの既存Outlook接続を確認して、再度更新してください。' if calendar_reader is calendar_codex else
-                            'エージェントに予定を取得して予定ファイルへ保存してもらってから、更新してください。')) if route.endswith('/calendar')
+                message = ((label + 'の予定を取得できません。エージェントに予定を取得して予定ファイルへ保存してもらってから、更新してください。')
+                           if route.endswith('/calendar')
                            else '正本を読み込めません。ファイルと記入形式を確認してください。')
                 return self.send(503, {'error': message})
 
@@ -342,7 +252,7 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--source', type=Path, default=SOURCE)
     parser.add_argument('--backups', type=Path, default=BACKUPS)
-    parser.add_argument('--calendar-file', type=Path, help='予定のJSON（既定は保管庫の calendar_events。host=codex かつ outlook のときは Codex から取得）')
+    parser.add_argument('--calendar-file', type=Path, help='予定のJSON（既定は保管庫の calendar_events）')
     parser.add_argument('--port', type=int, default=0)
     parser.add_argument('--save', type=Path, help='AIから共通保存経路を使う編集JSON')
     parser.add_argument('--list', action='store_true', help='正本と保存時に必要な版をJSONで読む')

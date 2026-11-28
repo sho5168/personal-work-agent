@@ -17,5 +17,5 @@
 
 ## 今後の課題
 
-- ~~Codex 専用の部分（会話の記録・経過時間・Outlook 接続・hooks の形式）を、差し替えられる層にして Claude Code 用を実装する~~（済み。2026-11-22、`scripts/work_host.py`・`hooks/hooks.json`）
+- ~~Codex 専用の部分を差し替えられる層にして Claude Code 用を実装する~~（済み。2026-11-22、`scripts/work_host.py`・`hooks/hooks.json`）。その後 Codex 用の部分は外した
 - ~~Slack・Outlook・Teams・Zoom の決め打ちを設定で選べる形にする（Gmail・Google カレンダーも選べるように）~~（済み。2026-11-22、設定の `services`）

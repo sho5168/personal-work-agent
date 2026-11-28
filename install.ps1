@@ -1,7 +1,7 @@
 ﻿# Personal Work Agent のインストーラ（Windows PowerShell）。
 #
 #   irm https://raw.githubusercontent.com/sho5168/personal-work-agent/main/install.ps1 | iex
-#   .\install.ps1 [-Local] [-Vault PATH] [-Connector 説明] [-HostName claude-code|codex] [-Yes] [-OverwriteConfig] [-NoDoctor]
+#   .\install.ps1 [-Local] [-Vault PATH] [-Connector 説明] [-HostName claude-code] [-Yes] [-OverwriteConfig] [-NoDoctor]
 #
 # 引数を付けて GitHub から直接実行するとき:
 #   & ([scriptblock]::Create((irm https://raw.githubusercontent.com/sho5168/personal-work-agent/main/install.ps1))) -Vault "$HOME\Documents\PersonalAgent" -Yes

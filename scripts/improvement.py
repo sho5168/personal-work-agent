@@ -1,6 +1,6 @@
 """Collect local configuration and maintain a review queue for agent improvements.
 
-Host-specific locations (installed plugin, release ZIPs, automations) come from work_host.py (claude-code or codex).
+Host-specific locations (installed plugin) come from work_host.py.
 """
 import argparse
 from hashlib import sha256
@@ -8,7 +8,6 @@ import json
 from pathlib import Path
 import re
 import sys
-import tomllib
 from zipfile import ZipFile
 
 # Run directly from the development tree as well as from the extracted ZIP.
@@ -34,11 +33,11 @@ def digest(path):
         return sha256(stream.read()).hexdigest()
 
 
-MANIFESTS = ("plugin.json", ".claude-plugin/plugin.json", ".codex-plugin/plugin.json")
+MANIFESTS = ("plugin.json", ".claude-plugin/plugin.json")
 
 
 def manifest_name(files):
-    """配布物のマニフェストの相対パス（直下の plugin.json か、.claude-plugin／.codex-plugin の中）。"""
+    """配布物のマニフェストの相対パス（直下の plugin.json か、.claude-plugin の中）。"""
     return next((path for path in MANIFESTS if path in files), None)
 
 
@@ -78,23 +77,6 @@ def compare_install(bundle, installed):
 
 def inventory(home, reference_files, bundle, installed=None):
     context = [(str(p), p.read_text(encoding="utf-8-sig")) for p in reference_files]
-    jobs, notes = [], []
-    if not work_host.automation_files(home):
-        notes.append("定期実行の定義ファイルは見つかりませんでした（%s ではローカルの一覧が無い場合があります）。"
-                     "定期実行側の参照版は未確認です" % work_host.display())
-    for path in work_host.automation_files(home):
-        item = tomllib.loads(path.read_text(encoding="utf-8-sig"))
-        if item.get("status") != "ACTIVE":
-            continue
-        prompt = item.get("prompt", "")
-        fields = ("name", "kind", "model", "reasoning_effort")
-        versions = sorted(set(re.findall(r"(?:work-agent-|work-agent[/\\])([0-9]+\.[0-9]+\.[0-9]+)", prompt)))
-        releases = work_host.releases_dir()
-        archives = [releases / version / f"work-agent-{version}.zip" for version in versions] if releases else []
-        jobs.append(dict(id=path.parent.name, **{field: item.get(field) for field in fields},
-                         plugin_versions=versions,
-                         release_sha256={p.name: digest(p) if p.is_file() else None for p in archives}))
-        context.append((str(path), prompt))
     paths = {}
     with ZipFile(bundle) as archive:
         manifest, files = bundle_files(archive)
@@ -119,10 +101,10 @@ def inventory(home, reference_files, bundle, installed=None):
         skills.append({"name": name, "path": own[-1], "sources": own,
                        "bundled": any(in_bundle for _, in_bundle in sources),
                        "references": references, "usage": "unverified"})
-    return {"automations": jobs, "skills": skills, "bundle_version": manifest["version"],
+    return {"skills": skills, "bundle_version": manifest["version"],
             "bundle_sha256": digest(bundle),
             "installation": compare_install(bundle, installed) if installed is not None else None,
-            "host": work_host.name(), "notes": notes,
+            "host": work_host.name(),
             "covered_references": [source for source, _ in context]}
 
 
@@ -243,7 +225,7 @@ def change_status(items, request):
                 raise ValueError("先に試験の合格を記録してください")
             tested = item["history"][-1]
             installed = Path(request["installed"])
-            home = Path(request.get("home") or request.get("codex_home") or work_host.home())
+            home = Path(request.get("home") or work_host.home())
             runtime = work_host.plugin_root(home)
             configured = work_host.configured_install()
             from_setting = configured is not None and installed.resolve() == configured.resolve()
@@ -296,7 +278,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="operation", required=True)
     scan = commands.add_parser("inventory")
-    scan.add_argument("--home", "--codex-home", dest="home", type=Path, help="host の設定フォルダ（既定は host ごと）")
+    scan.add_argument("--home", dest="home", type=Path, help="host の設定フォルダ（既定は host ごと）")
     scan.add_argument("--refs", type=Path, nargs="*", default=[])
     scan.add_argument("--bundle", type=Path, required=True)
     scan.add_argument("--installed", type=Path)

@@ -233,33 +233,21 @@ class Manifests(unittest.TestCase):
     def test_names_and_versions_match(self):
         plugin = self.load('.claude-plugin/plugin.json')
         market = self.load('.claude-plugin/marketplace.json')['plugins'][0]
-        codex = self.load('.codex-plugin/plugin.json')
         gemini = self.load('gemini-extension.json')
-        for label, item in (('marketplace', market), ('codex', codex), ('gemini', gemini)):
+        for label, item in (('marketplace', market), ('gemini', gemini)):
             with self.subTest(label):
                 self.assertEqual(item['name'], plugin['name'])
                 self.assertEqual(item['version'], plugin['version'])
-        for label, item in (('marketplace', market), ('codex', codex)):
-            with self.subTest(label + ' description'):
-                self.assertEqual(item['description'], plugin['description'])
+        self.assertEqual(market['description'], plugin['description'])
         self.assertTrue((ROOT / gemini['contextFileName']).is_file())
 
     def test_description_is_user_facing(self):
         plugin = self.load('.claude-plugin/plugin.json')
-        codex = self.load('.codex-plugin/plugin.json')
         text = plugin['description']
         self.assertTrue(text.startswith('話すだけで、使うほどあなた専用になる'))
         self.assertIn('「はじめる」', text)
         for jargon in ('ハーネス', 'memory-', 'dreaming', 'skills', 'scripts', 'MCP'):
             self.assertNotIn(jargon, text)
-        interface = codex['interface']
-        self.assertTrue(interface['shortDescription'].strip())
-        self.assertLessEqual(len(interface['shortDescription']), 60)
-        prompts = interface['defaultPrompt']
-        self.assertTrue(1 <= len(prompts) <= 3)
-        self.assertIn('はじめる', prompts)
-        for prompt in prompts:
-            self.assertLessEqual(len(prompt), 128)
 
     def test_json_files_parse(self):
         for path in tracked_files():

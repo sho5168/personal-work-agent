@@ -77,7 +77,6 @@ claude plugin uninstall personal-work-agent@personal-work-agent
 - `SPEC.md` — 設計（層・部品・データ配置・運用の流れ・ロードマップ）
 - `.claude-plugin/plugin.json`・`marketplace.json` — Claude Code のプラグイン定義（正）。直下の `skills/` が自動で読み込まれる
 - `gemini-extension.json`・`GEMINI.md` — Gemini CLI 用の定義と文脈ファイル（名前・版は上と同じ）
-- `.codex-plugin/plugin.json` — Codex 用の定義（名前・説明・版は上と同じ。hooks は `hooks/codex-hooks.json`）。Claude Code 用の `.claude-plugin/plugin.json` には hooks を書かない（`hooks/hooks.json` が自動で読み込まれ、二重に書くとエラーになる）
 - `skills/` — 手順書（1つのプラグインに統合済み）
   - 記憶（作法が正は `memory-conventions`）
     - `memory-conventions` — 記憶の読み書きの作法（設定ファイル、正本の決め方、読む順、書く先と形式、出どころと確かさ）。どの環境でも正
@@ -95,7 +94,7 @@ claude plugin uninstall personal-work-agent@personal-work-agent
 - `references/` — 手順書から参照する細則（記憶の整理・学習など）
 - `commands/start.md` — スラッシュコマンド `/personal-work-agent:start`（初回設定を始める）
 - `install.sh`・`install.ps1` — 端末から入れる1行インストーラ（プラグインの追加・初回設定・点検）。`scripts/doctor.py` は点検
-- `hooks/` — フックの定義。Claude Code 用は `hooks.json`（プラグインを入れると自動で読み込まれる。SessionStart と Stop）、Codex 用は `codex-hooks.json`
+- `hooks/` — フックの定義。`hooks.json`（プラグインを入れると自動で読み込まれる。SessionStart と Stop）
 - `examples/` — スクリプト用の設定の雛形（`config.example.json`）、評価用ケース、育った保管庫の見本（[sample-vault/](examples/sample-vault/README.md)。架空の人物の5日分）
 - `templates/` — 記憶ファイルの雛形（目次・決定ログ・確認メモ・日記・目標・設定、フォルダごとの `README.md`）。設定の雛形 `settings.md` は、記憶・分野別の設定と業務フォロー・スクリプトの設定を1本にまとめてある
 - `docs/` — 業務フォロー・資格学習の使い方（`work-follow.md`）、夜間・朝の定期実行の起こし方（`scheduling.md`）、クラウド・チームでの自動導入（`cloud.md`）、全体構成図（`architecture.html`）、取り込みメモ（`import-notes.md`）
@@ -106,7 +105,7 @@ claude plugin uninstall personal-work-agent@personal-work-agent
 
 会話が保管庫の記憶になる流れ（記憶のエンジン）は、4つの段でできている。使い込むほど、保管庫が利用者に合っていく。
 
-1. **読む**：セッションを始めると、保管庫の場所・設定ファイルの要点・目次・決定ログの新しい行・確認メモの未解決・書く規則が、自動で入る（`scripts/memory_boot.py`。Claude Code・Codex）。Gemini CLI は、`GEMINI.md` に従って会話の最初に自分で読む。保管庫がコネクタ経由のときは、コネクタで読む規則が入る
+1. **読む**：セッションを始めると、保管庫の場所・設定ファイルの要点・目次・決定ログの新しい行・確認メモの未解決・書く規則が、自動で入る（`scripts/memory_boot.py`。Claude Code）。Gemini CLI は、`GEMINI.md` に従って会話の最初に自分で読む。保管庫がコネクタ経由のときは、コネクタで読む規則が入る
 2. **書く**：会話中に、決まったこと・好み・「覚えて」は `decisions.md` の先頭へ、本人のことは `profile/` へ、ターンの終わりに `diary/` の日記の「ログ」節へ、その場で書く
 3. **拾い直す**：書き忘れた会話を、夜間と朝に、ローカルの会話ログから探して日記に補う（`scripts/diary_backfill.py`。ログ節に行が無い会話を一覧にし、要約はエージェントが書く。会話の全文は保存しない）
 4. **育てる**：夜間の整理（`dreaming`）が、日記のログから学びを `profile/` などへ移し、重複・肥大・矛盾を点検して、目次を作り直す
@@ -187,18 +186,15 @@ python -X utf8 scripts/setup.py
 
 保管庫の直下の設定ファイル（`設定.md` または `settings.md`。初回設定で `templates/settings.md` から作られる）に、口調、予定とメールの権限、朝のまとめ、分野モジュールの一覧、分野別の欄を自分の値で埋める。手順書はこのファイルを最初に読む。
 
-スクリプト（`scripts/`）が使う保管庫の場所・フォルダ名・実行環境（`host`）・接続先（`services`）は、`~/.work-agent/config.json`（初回設定で作られる。雛形は `examples/config.example.json`）で直す（置き場は環境変数 `WORK_AGENT_CONFIG`、保管庫だけなら `WORK_AGENT_VAULT` でも指定できる）。保管庫の場所だけは既定値が無く、必ず決める。それ以外の書かない項目は既定値で動く。スクリプトが使うフォルダ名（仕事は `work/…`、タスクは `tasks.md`、バックアップ・一括保存・整理の状態などの裏方は隠しフォルダ `.agent/…`）は、この設定の `paths` の既定値で、保管庫に合わせて変えられる（旧い配置の `業務/…`・`添付/…` が既にあって新しい配置がまだ無いときは、旧いほうを使う）。接続先（`services`）は既定で未設定。目次・決定ログ・日記などの核になるファイルは、手順書（コネクタ経由）とスクリプト（ローカル）で共通。活動レポートの画像に使う日本語フォントは、環境変数 `WORK_AGENT_FONT` か設定の `font` で指定できる（指定が無ければ、Windows の游ゴシック・macOS のヒラギノ・Linux の Noto Sans CJK／IPA ゴシックなどを順に探す）。
+スクリプト（`scripts/`）が使う保管庫の場所・フォルダ名・実行環境（`host`）・接続先（`services`）は、`~/.work-agent/config.json`（初回設定で作られる。雛形は `examples/config.example.json`）で直す（置き場は環境変数 `WORK_AGENT_CONFIG`、保管庫だけなら `WORK_AGENT_VAULT` でも指定できる）。保管庫の場所だけは既定値が無く、必ず決める。それ以外の書かない項目は既定値で動く。スクリプトが使うフォルダ名（仕事は `work/…`、タスクは `tasks.md`、バックアップ・一括保存・整理の状態などの裏方は隠しフォルダ `.agent/…`）は、この設定の `paths` の既定値で、保管庫に合わせて変えられる（旧い配置の `業務/…`・`添付/…` が既にあって新しい配置がまだ無いときは、旧いほうを使う）。接続先（`services`）は既定で未設定。目次・決定ログ・日記などの核になるファイルは、手順書（コネクタ経由）とスクリプト（ローカル）で共通。
 
 ### 実行環境（host）
 
-会話の記録・経過時間・導入済みプラグインの場所・予定の取得は、実行環境ごとに違う。設定の `host`（環境変数 `WORK_AGENT_HOST` でも指定できる）で切り替える。
+会話の記録・導入済みプラグインの場所・予定の取得は、`scripts/work_host.py` が受け持つ。設定の `host`（環境変数 `WORK_AGENT_HOST` でも指定できる）は `claude-code`（既定）だけ。
 
-| host | 会話の記録の読み取り元 | 導入済みプラグインの場所 | 予定の取得 |
-|---|---|---|---|
-| `claude-code`（既定） | `~/.claude/projects/<プロジェクト>/*.jsonl`（`CLAUDE_CONFIG_DIR` があればその下） | `~/.claude/plugins/` 配下（見つからなければ設定の `plugin_install_dir`） | 手順書（エージェント）が予定の接続先から読み、JSON ファイル（設定 `paths.calendar_events`）に置く。スクリプトは外部サービスを呼ばない |
-| `codex` | Codex のローカル履歴（`CODEX_HOME`、既定 `~/.codex`） | Codex の導入キャッシュ | 予定の接続先が outlook のときは Codex の既存の Outlook 接続を呼ぶ |
-
-Codex で使ってきた人は、設定で `"host": "codex"` にすれば従来どおり動く。
+- 会話の記録の読み取り元：`~/.claude/projects/<プロジェクト>/*.jsonl`（`CLAUDE_CONFIG_DIR` があればその下）
+- 導入済みプラグインの場所：`~/.claude/plugins/` 配下（見つからなければ設定の `plugin_install_dir`）
+- 予定の取得：手順書（エージェント）が予定の接続先から読み、JSON ファイル（設定 `paths.calendar_events`）に置く。スクリプトは外部サービスを呼ばない
 
 #### Claude Code の hooks（`hooks/hooks.json`）
 
@@ -225,7 +221,7 @@ gemini extensions install https://github.com/sho5168/personal-work-agent
 gemini extensions link <クローンしたフォルダのパス>
 ```
 
-入れたあとは、保管庫の場所を選ぶ初回設定（`python -X utf8 scripts/setup.py`）を行う。`scripts/` はモデルに依存しない（標準ライブラリだけ）ので、そのまま動く。ただし、hooks（`hooks/`）と会話ログの読み取り（`chat_memory.py`・`activity_time.py` など。`host` は `claude-code` か `codex`）は Claude Code と Codex 用で、Gemini CLI では使えない。
+入れたあとは、保管庫の場所を選ぶ初回設定（`python -X utf8 scripts/setup.py`）を行う。`scripts/` はモデルに依存しない（標準ライブラリだけ）ので、そのまま動く。ただし、hooks（`hooks/`）と会話ログの読み取り（`chat_memory.py`・`diary_backfill.py` など）は Claude Code 用で、Gemini CLI では使えない。
 
 ## ライセンス
 

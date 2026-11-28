@@ -88,7 +88,7 @@ def links(text):
 
 
 def resolve(vault, source, target, catalog):
-    if re.match(r'^(https?|mailto|obsidian|codex|visualize|library-file|project-file):', target):
+    if re.match(r'^(https?|mailto|obsidian|visualize|library-file|project-file):', target):
         return [], None
     if target.startswith('file:///'):
         target = target[8:]

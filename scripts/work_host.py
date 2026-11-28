@@ -1,25 +1,22 @@
 """実行環境（host）ごとの違いを閉じ込める層。
 
-host は work_config.host()（環境変数 WORK_AGENT_HOST／設定の "host"。claude-code か codex。既定は claude-code）。
-次の処理を host で切り替える。呼び出し側（chat_memory.py・diary_backfill.py・improvement.py）は host を意識しない。
+host は work_config.host()（環境変数 WORK_AGENT_HOST／設定の "host"。claude-code のみ）。
+次の処理をこの層に閉じ込める。呼び出し側（chat_memory.py・diary_backfill.py・improvement.py）は host を意識しない。
 
 - 会話の記録の読み取り: 完了した応答回の一覧（scan_turns）、その日に始まった応答回（activity_turns）、
   1つの応答回の依頼と最終回答（turn_evidence）
 - 環境の表示名（display）
-- 導入済みプラグインの場所・配布ファイルの置き場・定期実行の一覧（plugin_root・find_installed・releases_dir・automation_files）
+- 導入済みプラグインの場所（plugin_root・find_installed）
 
-Codex 用: 従来どおり Codex のローカル履歴（thread_history_1.sqlite・state_5.sqlite）を読み取り専用で読む。
-Claude Code 用: ~/.claude/projects/<プロジェクト>/*.jsonl（JSON Lines）を読む。環境変数 CLAUDE_CONFIG_DIR があればそこを使う。
+会話ログ: ~/.claude/projects/<プロジェクト>/*.jsonl（JSON Lines）を読む。環境変数 CLAUDE_CONFIG_DIR があればそこを使う。
   形式は公開仕様ではなく推測を含む。読めない形（時刻や種別が1件も読み取れない等）に当たったときは、
   理由つきの HostError で止まる。一部の行だけ読めないときは読み飛ばし、notes に件数を返す。
 """
-from contextlib import closing
 from datetime import datetime, timezone
 import json
 import os
 from pathlib import Path
 import re
-import sqlite3
 import time
 
 import work_config
@@ -40,14 +37,11 @@ def name():
 
 
 def display(host=None):
-    return {'codex': 'Codex', 'claude-code': 'Claude Code'}[host or name()]
+    return 'Claude Code'
 
 
 def home(host=None):
-    """host の設定フォルダ（Codex は CODEX_HOME か ~/.codex、Claude Code は CLAUDE_CONFIG_DIR か ~/.claude）。"""
-    host = host or name()
-    if host == 'codex':
-        return Path(os.environ.get('CODEX_HOME') or Path.home() / '.codex')
+    """host の設定フォルダ（CLAUDE_CONFIG_DIR か ~/.claude）。"""
     return Path(os.environ.get('CLAUDE_CONFIG_DIR') or Path.home() / '.claude')
 
 
@@ -57,79 +51,8 @@ def followup_config(host=None):
 
 
 def source_paths(home_dir=None, host=None):
-    host = host or name()
     base = Path(home_dir or home(host))
-    if host == 'codex':
-        return [str(base / 'thread_history_1.sqlite'), str(base / 'state_5.sqlite')]
     return [str(base / 'projects')]
-
-
-# ---- 会話の記録（Codex） ---------------------------------------------------------
-
-def _codex_open(base):
-    base = Path(base)
-    history = (base / 'thread_history_1.sqlite').resolve().as_uri() + '?mode=ro'
-    threads = (base / 'state_5.sqlite').resolve().as_uri() + '?mode=ro'
-    database = sqlite3.connect(history, uri=True)
-    try:
-        database.execute('ATTACH DATABASE ? AS s', (threads,))
-    except sqlite3.Error:
-        database.close()
-        raise
-    return closing(database)
-
-
-def _codex_text(raw):
-    if not raw:
-        return ''
-    message = json.loads(raw)
-    return message.get('text') or '\n'.join(
-        part['text'] for part in message.get('content', [])
-        if isinstance(part, dict) and isinstance(part.get('text'), str))
-
-
-def _codex_scan(base, since, until):
-    with _codex_open(base) as database:
-        rows = database.execute("""
-            SELECT t.thread_id, t.turn_id, t.status, s.cwd
-            FROM thread_turns t JOIN s.threads s ON s.id = t.thread_id
-            WHERE t.completed_at >= ? AND t.completed_at < ?
-                AND t.status IN ('completed', 'failed', 'interrupted')
-                AND (t.root_turn_id IS NULL OR t.root_turn_id = t.turn_id)
-                AND s.source NOT LIKE '%guardian%'
-                AND (s.thread_source IS NULL OR s.thread_source = 'user')
-        """, (since, until)).fetchall()
-    return [dict(thread_id=a, turn_id=b, status=c, cwd=d) for a, b, c, d in rows], []
-
-
-def _codex_activity(base, since, until):
-    with _codex_open(base) as con:
-        rows = con.execute('''SELECT t.thread_id,t.turn_id,t.started_at,t.completed_at,t.duration_ms,t.status,
-            s.source,s.title,u.item_json,f.item_json FROM thread_turns t JOIN s.threads s ON s.id=t.thread_id
-            LEFT JOIN thread_items u ON u.thread_id=t.thread_id AND u.item_id=t.first_user_item_id
-            LEFT JOIN thread_items f ON f.thread_id=t.thread_id AND f.item_id=t.final_agent_item_id
-            WHERE t.started_at < ? AND (t.completed_at >= ? OR t.completed_at IS NULL)
-            ORDER BY t.started_at,t.turn_id''', (until, since)).fetchall()
-    turns = [dict(thread_id=tid, turn_id=turn, started_at=start, completed_at=completed, duration_ms=ms,
-                  status=status, source=source, title=title or '',
-                  user_text=_codex_text(user)[:500], assistant_text=_codex_text(final)[:500])
-             for tid, turn, start, completed, ms, status, source, title, user, final in rows]
-    return turns, []
-
-
-def _codex_evidence(base, chat, turn):
-    with _codex_open(base) as database:
-        row = database.execute("""
-            SELECT s.cwd, t.status, u.item_json, f.item_json
-            FROM thread_turns t JOIN s.threads s ON s.id = t.thread_id
-            LEFT JOIN thread_items u ON u.thread_id = t.thread_id AND u.item_id = t.first_user_item_id
-            LEFT JOIN thread_items f ON f.thread_id = t.thread_id AND f.item_id = t.final_agent_item_id
-            WHERE t.thread_id = ? AND t.turn_id = ?
-        """, (chat, turn)).fetchone()
-    if row is None:
-        return None
-    cwd, status, user, final = row
-    return dict(cwd=cwd, status=status, user_text=_codex_text(user), assistant_text=_codex_text(final))
 
 
 # ---- 会話の記録（Claude Code） ---------------------------------------------------
@@ -307,11 +230,7 @@ def _claude_evidence(base, chat, turn):
 
 
 def current_turn_id(payload):
-    """フックの入力から応答回のIDを得る。Codex は turn_id を渡す。Claude Code は渡さないので、
-    会話ログ（transcript_path）の最後の利用者の依頼の uuid を使う（scan が作る ID と同じ）。"""
-    value = payload.get('turn_id')
-    if isinstance(value, str) and ID.fullmatch(value):
-        return value
+    """フックの入力から応答回のIDを得る。会話ログ（transcript_path）の最後の利用者の依頼の uuid を使う（scan が作る ID と同じ）。"""
     path = payload.get('transcript_path')
     if not isinstance(path, str) or not path:
         raise HostError('応答回のIDも会話ログの場所もフックの入力にありません')
@@ -335,36 +254,28 @@ def current_turn_id(payload):
 
 def scan_turns(since, until, home_dir=None, host=None):
     """完了・失敗・中断した応答回 [{thread_id, turn_id, status, cwd}] と注記の一覧。時刻は UNIX 秒。"""
-    host = host or name()
-    base = home_dir or home(host)
-    return (_codex_scan if host == 'codex' else _claude_scan)(base, since, until)
+    return _claude_scan(home_dir or home(host), since, until)
 
 
 def activity_turns(since, until, home_dir=None, host=None):
     """日記の拾い直しの元になる応答回（since 以降に終わった・まだ終わっていない・until より前に始まった）と注記。"""
-    host = host or name()
-    base = home_dir or home(host)
-    return (_codex_activity if host == 'codex' else _claude_activity)(base, since, until)
+    return _claude_activity(home_dir or home(host), since, until)
 
 
 def turn_evidence(chat, turn, home_dir=None, host=None):
     """応答回 1 つの {cwd, status, user_text, assistant_text}。見つからなければ None。"""
-    host = host or name()
-    base = home_dir or home(host)
-    return (_codex_evidence if host == 'codex' else _claude_evidence)(base, chat, turn)
+    return _claude_evidence(home_dir or home(host), chat, turn)
 
 
 # ---- 導入済みプラグイン・定期実行 ------------------------------------------------
 
 def plugin_names(host=None):
     """導入先フォルダの親の名前として認める値。"""
-    return ('work-agent',) if (host or name()) == 'codex' else ('personal-work-agent', 'work-agent')
+    return ('personal-work-agent', 'work-agent')
 
 
 def plugin_root(home_dir=None, host=None):
-    host = host or name()
-    base = Path(home_dir or home(host))
-    return base / 'plugins' / 'cache' if host == 'codex' else base / 'plugins'
+    return Path(home_dir or home(host)) / 'plugins'
 
 
 def configured_install():
@@ -386,22 +297,20 @@ def _install_paths(data):
 
 def find_installed(home_dir=None, host=None):
     """導入済みのこのプラグインのフォルダの候補（新しい順）。設定の plugin_install_dir があればそれだけ。
-    Claude Code は plugins/installed_plugins.json の installPath と plugins/cache/<市場>/<名前>/<版> を探す。"""
-    host = host or name()
+    plugins/installed_plugins.json の installPath と plugins/cache/<市場>/<名前>/<版> を探す。"""
     explicit = configured_install()
     if explicit is not None:
         return [explicit] if explicit.is_dir() else []
     root = plugin_root(home_dir, host)
     names = plugin_names(host)
     found = []
-    if host == 'claude-code':
-        registry = root / 'installed_plugins.json'
-        try:
-            for path in _install_paths(json.loads(registry.read_text(encoding='utf-8-sig'))):
-                if path.is_dir() and path.parent.name in names:
-                    found.append(path)
-        except (OSError, ValueError):
-            pass
+    registry = root / 'installed_plugins.json'
+    try:
+        for path in _install_paths(json.loads(registry.read_text(encoding='utf-8-sig'))):
+            if path.is_dir() and path.parent.name in names:
+                found.append(path)
+    except (OSError, ValueError):
+        pass
     for plugin in names:
         for pattern in ('*/%s/*', '%s/*', 'cache/*/%s/*', 'cache/%s/*'):
             found.extend(p for p in root.glob(pattern % plugin) if p.is_dir())
@@ -409,19 +318,3 @@ def find_installed(home_dir=None, host=None):
     for path in found:
         unique[str(path)] = path
     return sorted(unique.values(), key=lambda p: p.stat().st_mtime, reverse=True)
-
-
-def releases_dir(host=None):
-    """配布ファイル（ZIP）の置き場。Codex は ~/.agents/plugins/releases/work-agent。Claude Code は設定の releases_dir（無ければ None）。"""
-    if (host or name()) == 'codex':
-        return Path.home() / '.agents/plugins/releases/work-agent'
-    value = work_config.load().get('releases_dir')
-    return Path(value).expanduser() if isinstance(value, str) and value.strip() else None
-
-
-def automation_files(home_dir=None, host=None):
-    """定期実行の定義ファイル。Codex は automations/*/automation.toml。Claude Code にはローカルの一覧が無いので空。"""
-    host = host or name()
-    if host != 'codex':
-        return []
-    return sorted((Path(home_dir or home(host)) / 'automations').glob('*/automation.toml'))

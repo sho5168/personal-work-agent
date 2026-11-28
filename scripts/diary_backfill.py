@@ -4,7 +4,7 @@
     python scripts/diary_backfill.py 2026-11-20      # 日付を指定（today・yesterday も使える）
     python scripts/diary_backfill.py --project 名前   # 作業フォルダの名前に含まれる会話だけ
 
-- host（work_config.host(): claude-code か codex）のローカルの会話ログを、scripts/work_host.py の読み取り口で読む（読み取り専用）。
+- host（work_config.host(): claude-code）のローカルの会話ログを、scripts/work_host.py の読み取り口で読む（読み取り専用）。
 - 会話ごと（セッションごと）に、ID・時刻・最初の依頼（短く切る）・応答回の数を JSON で標準出力に出す。会話の全文は出さず、ファイルにも書かない。
 - 日記の「ログ」節に「- HH:MM …」の行が会話の時間帯（始まりの5分前〜終わりの15分後）にある、または節に ID の先頭8文字があるものは、記録済みとして除く。
   拾い直して書く行の末尾に「（拾い直し: <IDの先頭8文字>）」と付けると、次の実行で確実に記録済みになる。

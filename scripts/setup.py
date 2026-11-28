@@ -360,11 +360,8 @@ def run(vault_arg=None, host_arg=None, assume_yes=False, overwrite_config=False,
     vault = Path(os.path.abspath(str(vault)))
     if host_arg:
         host = host_arg
-    elif assume_yes:
-        host = work_config.DEFAULT_HOST
     else:
-        answer = ask('使う環境（%s）[%s]: ' % (' / '.join(work_config.HOSTS), work_config.DEFAULT_HOST), input_fn)
-        host = answer or work_config.DEFAULT_HOST
+        host = work_config.DEFAULT_HOST
     if host not in work_config.HOSTS:
         raise SetupError('host には %s のどちらかを指定してください（指定値: %s）' % (' か '.join(work_config.HOSTS), host))
     existing = has_content(vault)
@@ -487,7 +484,7 @@ def self_test():
             assert recommended_vault(fake, []) == fake / 'Library' / 'CloudStorage' / 'GoogleDrive-x' / 'My Drive' / VAULT_FOLDER_NAME
             assert vault_candidates(fake, [])[-1][1] == fake / 'Documents' / VAULT_FOLDER_NAME
             # 対話（入力を差し込む）
-            answers = iter([str(base / 'ask'), '', 'y'])
+            answers = iter([str(base / 'ask'), 'y'])
             os.environ['WORK_AGENT_CONFIG'] = str(base / 'cfg2' / 'config.json')
             run(input_fn=lambda _q: next(answers), out=lines.append)
             assert work_config.vault_path() == base / 'ask'

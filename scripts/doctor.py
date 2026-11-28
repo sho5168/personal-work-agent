@@ -3,7 +3,7 @@
     python3 -X utf8 scripts/doctor.py          # 点検して表示する
     python3 -X utf8 scripts/doctor.py --json   # 結果を JSON で表示する
 
-- 必須の点検がすべて通れば終了コード 0、1つでも落ちれば 1。任意の点検（gemini・codex）は終了コードに影響しない。
+- 必須の点検がすべて通れば終了コード 0、1つでも落ちれば 1。任意の点検（gemini）は終了コードに影響しない。
 - 何も書き換えない。保管庫の中身は、ファイルがあるかだけを見る。
 - 設定ファイルの場所は ~/.work-agent/config.json（環境変数 WORK_AGENT_CONFIG で変えられる）。
 """
@@ -181,7 +181,6 @@ def run_checks():
         check_starters(),
         check_hooks(),
         check_optional('gemini', 'Gemini CLI（任意）'),
-        check_optional('codex', 'Codex CLI（任意）'),
     ]
 
 

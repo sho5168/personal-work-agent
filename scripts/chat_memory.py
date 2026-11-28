@@ -1,6 +1,6 @@
 """Queue chat events for incremental memory review without copying conversations.
 
-The conversation source depends on the host (work_config.host(): claude-code or codex); see work_host.py.
+The conversation source depends on the host (work_config.host(): claude-code); see work_host.py.
 """
 import argparse
 from datetime import datetime, timezone
@@ -201,10 +201,10 @@ def main():
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("hook")
     scanner = commands.add_parser("scan")
-    scanner.add_argument("--home", "--codex-home", dest="home", type=Path, help="host の設定フォルダ（既定は host ごと）")
+    scanner.add_argument("--home", dest="home", type=Path, help="host の設定フォルダ（既定は host ごと）")
     reader = commands.add_parser("evidence")
     reader.add_argument("id")
-    reader.add_argument("--home", "--codex-home", dest="home", type=Path, help="host の設定フォルダ（既定は host ごと）")
+    reader.add_argument("--home", dest="home", type=Path, help="host の設定フォルダ（既定は host ごと）")
     listing = commands.add_parser("pending")
     listing.add_argument("--limit", type=int, default=60)
     listing.add_argument("--after")

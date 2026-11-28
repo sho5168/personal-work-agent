@@ -2,7 +2,7 @@
 # Personal Work Agent のインストーラ（macOS / Linux）。
 #
 #   curl -fsSL https://raw.githubusercontent.com/sho5168/personal-work-agent/main/install.sh | bash
-#   bash install.sh [--local] [--vault PATH] [--connector 説明] [--host claude-code|codex] [--yes] [--overwrite-config] [--no-doctor]
+#   bash install.sh [--local] [--vault PATH] [--connector 説明] [--host claude-code] [--yes] [--overwrite-config] [--no-doctor]
 #
 # やること: Claude Code にプラグインを入れる（入っていれば更新）→ 初回設定（scripts/setup.py）→ 点検（scripts/doctor.py）。
 # sudo は使わない。保管庫（記憶のフォルダ）の場所は利用者が決める。
@@ -21,7 +21,7 @@ usage() {
   --local              GitHub ではなく、いまのクローン（このスクリプトのあるフォルダ）から入れる
   --vault PATH         保管庫のフォルダ（対話なしで決める）
   --connector 説明     保管庫がコネクタ経由のとき、その場所の説明（例: "Google Drive の PersonalAgent/"）
-  --host NAME          使う環境（claude-code または codex）
+  --host NAME          使う環境（claude-code）
   --yes                確認に「はい」と答える（対話なし。--vault が無ければおすすめの場所を使う）
   --overwrite-config   既存の設定ファイルの保管庫を書き換える
   --no-doctor          最後の点検を行わない
