@@ -113,7 +113,7 @@ class ExistingVault(unittest.TestCase):
         self.assertEqual((v / 'memory.md').read_text(encoding='utf-8'), '# 目次\n')
         for name in ('index.md', 'decisions.md', 'review-notes.md', 'settings.md', 'diary', 'profile', 'work', 'research',
                      'private', 'archive'):
-            self.assertFalse((v / name).exists(), name)
+            self.assertNotIn(name, os.listdir(str(v)), name)  # 大文字小文字を区別しない Windows でも Work/ と work を分ける
         self.assertTrue((v / 'アーカイブ').is_dir())
         self.assertTrue((v / '投資').is_dir())
         self.assertFalse(list((v / '日記').glob('*.md')))  # 既存の日記フォルダに例を足さない
@@ -168,7 +168,7 @@ class ExistingVault(unittest.TestCase):
         (self.vault / '日記' / '2026-11-20.md').write_text('# x\n\n## ログ\n', encoding='utf-8')
         report = diary_backfill.build(date(2026, 11, 20), vault=self.vault, host='claude-code')
         self.assertTrue(report['diary_exists'])
-        self.assertTrue(report['diary'].endswith('日記/2026-11-20.md'))
+        self.assertEqual(Path(report['diary']).parts[-2:], ('日記', '2026-11-20.md'))
 
 
 if __name__ == '__main__':
