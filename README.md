@@ -104,7 +104,7 @@ claude plugin uninstall personal-work-agent@personal-work-agent
 - `references/` — 手順書から参照する細則（記憶の整理・学習など）
 - `commands/start.md` — スラッシュコマンド `/personal-work-agent:start`（初回設定を始める）
 - `install.sh`・`install.ps1` — 端末から入れる1行インストーラ（プラグインの追加・初回設定・点検）。`scripts/doctor.py` は点検
-- `hooks/` — フックの定義。`hooks.json`（プラグインを入れると自動で読み込まれる。SessionStart と Stop）
+- `hooks/` — フックの定義。`hooks.json`（プラグインを入れると自動で読み込まれる。SessionStart）
 - `examples/` — スクリプト用の設定の雛形（`config.example.json`）、評価用ケース、育った保管庫の見本（[sample-vault/](examples/sample-vault/README.md)。架空の人物の5日分）
 - `templates/` — 記憶ファイルの雛形（目次・決定ログ・確認メモ・日記・目標・設定、フォルダごとの `README.md`）。設定の雛形 `settings.md` は、記憶・分野別の設定と業務フォロー・スクリプトの設定を1本にまとめてある
 - `docs/` — 業務フォロー・資格学習の使い方（`work-follow.md`）、夜間・朝の定期実行の起こし方（`scheduling.md`）、クラウド・チームでの自動導入（`cloud.md`）、全体構成図（`architecture.html`）、取り込みメモ（`import-notes.md`）
@@ -200,7 +200,7 @@ python -X utf8 scripts/setup.py
 
 ### 実行環境（host）
 
-会話の記録・予定の取得は、`scripts/work_host.py` が受け持つ。設定の `host`（環境変数 `WORK_AGENT_HOST` でも指定できる）は `claude-code`（既定）だけ。
+会話ログの読み取り（日記の拾い直し用）・予定の取得は、`scripts/work_host.py` が受け持つ。設定の `host`（環境変数 `WORK_AGENT_HOST` でも指定できる）は `claude-code`（既定）だけ。
 
 - 会話の記録の読み取り元：`~/.claude/projects/<プロジェクト>/*.jsonl`（`CLAUDE_CONFIG_DIR` があればその下）
 - 予定の取得：手順書（エージェント）が予定の接続先から読み、JSON ファイル（設定 `paths.calendar_events`）に置く。スクリプトは外部サービスを呼ばない
@@ -208,8 +208,7 @@ python -X utf8 scripts/setup.py
 #### Claude Code の hooks（`hooks/hooks.json`）
 
 - `SessionStart`: 毎回のセッション開始で、保管庫の要点（設定ファイル・目次・決定ログの新しい行・確認メモの未解決・日記の有無）と記憶を書く規則、出力形式の規則（`scripts/output_format.py` が正本）を、1つにまとめて入れる（`scripts/memory_boot.py`）。保管庫が決まっていなければ初回設定の提案を1行、コネクタ経由の設定なら読む・書く規則を入れる。出力は約6000文字まで。環境変数 `WORK_AGENT_MEMORY_BOOT=0` で記憶の部分だけ止められる（出力形式の規則は入る）
-- `Stop`: 応答回を後から拾い直せるように記録する（`chat_memory.py hook`）。記録するのは ID と時刻だけで、会話本文は保存しない。`~/.claude/work-followup-memory.json`（`CLAUDE_CONFIG_DIR` があればその下。`vault`・`projects`・`exclude_chats` を持つ。`skills/work-improvement/references/daily.md`）が無ければ何もしない。Claude Code には Interrupt のフックが無いので、中断した応答回は日次の `chat_memory.py scan` が会話ログから拾う
-- どちらも `timeout` を付け、スクリプト側で例外を握って常に正常終了するので、失敗しても会話は止まらない
+- `timeout` を付け、スクリプト側で例外を握って常に正常終了するので、失敗しても会話は止まらない
 - コマンドは `python3`、無ければ `python` を使う書き方（`python3 ... || python ... || true`）。Windows では Claude Code が hooks を Git for Windows の bash で実行する前提で、`-X utf8` で日本語の入出力に合わせている。Microsoft Store の `python3` の代替（実体のない起動用の別名）が先に見つかる環境では、`python` に切り替わる。それでも動かないときは、`hooks/hooks.json` のコマンドを使う Python の絶対パスに書き換える。
 
 経過時間の指標名と日次ノートの名前は host ごとに別（記録は混ぜない）。実装は `scripts/work_host.py`。Claude Code の会話ログの形式は公開仕様ではないため、読めない形に当たったときは理由つきで止まる。
@@ -230,7 +229,7 @@ gemini extensions install https://github.com/sho5168/personal-work-agent
 gemini extensions link <クローンしたフォルダのパス>
 ```
 
-入れたあとは、保管庫の場所を選ぶ初回設定（`python -X utf8 scripts/setup.py`）を行う。`scripts/` はモデルに依存しない（標準ライブラリだけ）ので、そのまま動く。ただし、hooks（`hooks/`）と会話ログの読み取り（`chat_memory.py`・`diary_backfill.py` など）は Claude Code 用で、Gemini CLI では使えない。
+入れたあとは、保管庫の場所を選ぶ初回設定（`python -X utf8 scripts/setup.py`）を行う。`scripts/` はモデルに依存しない（標準ライブラリだけ）ので、そのまま動く。ただし、hooks（`hooks/`）と会話ログの読み取り（`diary_backfill.py` など）は Claude Code 用で、Gemini CLI では使えない。
 
 ## ライセンス
 

@@ -62,4 +62,4 @@ Gemini CLI には、ここではセッション開始のフックが無い。だ
 
 ## スクリプトについて
 
-`scripts/` の Python はモデルに依存しない（標準ライブラリだけ）。保管庫の場所は `scripts/setup.py` で決める。hooks と会話ログの読み取り（`chat_memory.py`・`diary_backfill.py`）は Claude Code 用で、Gemini CLI では動かない。`memory_boot.py --print` は Gemini CLI でも動く。必要なら、記録や点検は手順書に沿って会話の中で行う。
+`scripts/` の Python はモデルに依存しない（標準ライブラリだけ）。保管庫の場所は `scripts/setup.py` で決める。hooks と会話ログの読み取り（`diary_backfill.py`）は Claude Code 用で、Gemini CLI では動かない。`memory_boot.py --print` は Gemini CLI でも動く。必要なら、記録や点検は手順書に沿って会話の中で行う。

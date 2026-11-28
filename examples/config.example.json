@@ -15,7 +15,6 @@
     "memory_batch": ".agent/batch",
     "memory_review": ".agent/review",
     "memory_search": ".agent/search",
-    "calendar_events": ".agent/calendar.json",
-    "chat_queue": ".agent/chat-queue"
+    "calendar_events": ".agent/calendar.json"
   }
 }

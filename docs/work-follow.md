@@ -85,7 +85,6 @@ Windowsで同梱スクリプトを起動するときは、日本語の入出力�
 | `memory_review` | `.agent/review/` | 夜間の整理の状態・整合結果・提案 |
 | `memory_search` | `.agent/search/` | 記憶の検索の試験ケースと結果 |
 | `calendar_events` | `.agent/calendar.json` | 予定ファイル（下の形式） |
-| `chat_queue` | `.agent/chat-queue/` | 会話の記録の待ち行列（日記へ書く前の差分） |
 
 `.agent/` は道具が作る裏方のファイルだけを置く隠しフォルダで、利用者が読み書きするものは置きません（目次にも載せません）。
 

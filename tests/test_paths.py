@@ -56,7 +56,6 @@ class NewDefaults(PathsBase):
             'exam_records': 'work/資格/学習データ', 'task_backups': '.agent/backups/tasks',
             'memory_backups': '.agent/backups/memory', 'memory_batch': '.agent/batch', 'memory_review': '.agent/review',
             'memory_search': '.agent/search', 'calendar_events': '.agent/calendar.json',
-            'chat_queue': '.agent/chat-queue',
         }
         self.assertEqual(sorted(expected), sorted(work_config.DEFAULT_PATHS))
         self.write_config({'vault': str(self.vault)})
@@ -191,13 +190,6 @@ class ScriptsFollowTheLayout(PathsBase):
         done = self.run_script('agent_workflow.py', ['--vault', str(self.vault), 'search', '予算'])
         self.assertEqual(done.returncode, 0, done.stderr.decode('utf-8', 'replace'))
         self.assertIn('メモ.md', done.stdout.decode('utf-8'))
-
-    def test_chat_queue_follows_the_layout(self):
-        import chat_memory
-        self.write_config({'vault': str(self.vault)})
-        self.assertEqual(chat_memory.queue({'vault': str(self.vault)}), self.vault / '.agent' / 'chat-queue')
-        self.touch('添付/記憶管理/チャット差分/a.json', '{}')
-        self.assertEqual(chat_memory.queue({'vault': str(self.vault)}), self.vault / '添付' / '記憶管理' / 'チャット差分')
 
 
 if __name__ == '__main__':

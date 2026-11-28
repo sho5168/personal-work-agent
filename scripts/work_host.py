@@ -1,10 +1,9 @@
 """実行環境（host）ごとの違いを閉じ込める層。
 
 host は work_config.host()（環境変数 WORK_AGENT_HOST／設定の "host"。claude-code のみ）。
-次の処理をこの層に閉じ込める。呼び出し側（chat_memory.py・diary_backfill.py）は host を意識しない。
+次の処理をこの層に閉じ込める。呼び出し側（diary_backfill.py）は host を意識しない。
 
-- 会話の記録の読み取り: 完了した応答回の一覧（scan_turns）、その日に始まった応答回（activity_turns）、
-  1つの応答回の依頼と最終回答（turn_evidence）
+- 会話の記録の読み取り: その日に始まった応答回（activity_turns）
 
 会話ログ: ~/.claude/projects/<プロジェクト>/*.jsonl（JSON Lines）を読む。環境変数 CLAUDE_CONFIG_DIR があればそこを使う。
   形式は公開仕様ではなく推測を含む。読めない形（時刻や種別が1件も読み取れない等）に当たったときは、
@@ -19,7 +18,6 @@ import time
 
 import work_config
 
-ID = re.compile(r'[A-Za-z0-9_-]{1,128}')
 INTERRUPT_PREFIX = '[Request interrupted by user'
 IN_PROGRESS_SECONDS = 300
 
@@ -37,16 +35,6 @@ def name():
 def home(host=None):
     """host の設定フォルダ（CLAUDE_CONFIG_DIR か ~/.claude）。"""
     return Path(os.environ.get('CLAUDE_CONFIG_DIR') or Path.home() / '.claude')
-
-
-def followup_config(host=None):
-    """会話の記録の設定ファイル（vault・projects・exclude_chats）の既定の場所。"""
-    return home(host) / 'work-followup-memory.json'
-
-
-def source_paths(home_dir=None, host=None):
-    base = Path(home_dir or home(host))
-    return [str(base / 'projects')]
 
 
 # ---- 会話の記録（Claude Code） ---------------------------------------------------
@@ -177,21 +165,6 @@ def _claude_turns(base, since):
     return turns, notes
 
 
-def _claude_scan(base, since, until):
-    turns, notes = _claude_turns(base, since)
-    rows = []
-    for turn in turns:
-        done = turn['end']
-        if (turn['status'] == 'inprogress' or not since <= done < until
-                or not ID.fullmatch(turn['thread_id']) or not ID.fullmatch(turn['turn_id'])):
-            continue
-        if not isinstance(turn['cwd'], str) or not turn['cwd']:
-            notes.append('作業フォルダ不明の応答回を飛ばしました: %s' % turn['turn_id'])
-            continue
-        rows.append(dict(thread_id=turn['thread_id'], turn_id=turn['turn_id'], status=turn['status'], cwd=turn['cwd']))
-    return rows, notes
-
-
 def _claude_activity(base, since, until):
     found, notes = _claude_turns(base, since)
     turns = []
@@ -208,54 +181,8 @@ def _claude_activity(base, since, until):
     return turns, notes
 
 
-def _claude_evidence(base, chat, turn):
-    if not ID.fullmatch(chat):
-        raise HostError('チャットのIDが無効です')
-    root = Path(base) / 'projects'
-    if not root.is_dir():
-        raise HostError('Claude Code の会話ログの場所が見つかりません: %s' % root)
-    for path in root.glob('*/%s.jsonl' % chat):
-        found, _, _ = _claude_parse(path)
-        for item in found:
-            if item['turn_id'] == turn:
-                return dict(cwd=item['cwd'], status=item['status'], user_text=item['user_text'],
-                            assistant_text=item['assistant_text'])
-    return None
-
-
-def current_turn_id(payload):
-    """フックの入力から応答回のIDを得る。会話ログ（transcript_path）の最後の利用者の依頼の uuid を使う（scan が作る ID と同じ）。"""
-    path = payload.get('transcript_path')
-    if not isinstance(path, str) or not path:
-        raise HostError('応答回のIDも会話ログの場所もフックの入力にありません')
-    last = None
-    with Path(path).open(encoding='utf-8', errors='replace') as stream:
-        for line in stream:
-            if '"type":"user"' not in line.replace('": ', '":'):
-                continue
-            try:
-                entry = json.loads(line)
-            except ValueError:
-                continue
-            if isinstance(entry, dict) and _is_prompt(entry) and isinstance(entry.get('uuid'), str):
-                last = entry['uuid']
-    if not last or not ID.fullmatch(last):
-        raise HostError('会話ログから応答回のIDを読み取れません')
-    return last
-
-
 # ---- 会話の記録（切り替え） ------------------------------------------------------
-
-def scan_turns(since, until, home_dir=None, host=None):
-    """完了・失敗・中断した応答回 [{thread_id, turn_id, status, cwd}] と注記の一覧。時刻は UNIX 秒。"""
-    return _claude_scan(home_dir or home(host), since, until)
-
 
 def activity_turns(since, until, home_dir=None, host=None):
     """日記の拾い直しの元になる応答回（since 以降に終わった・まだ終わっていない・until より前に始まった）と注記。"""
     return _claude_activity(home_dir or home(host), since, until)
-
-
-def turn_evidence(chat, turn, home_dir=None, host=None):
-    """応答回 1 つの {cwd, status, user_text, assistant_text}。見つからなければ None。"""
-    return _claude_evidence(home_dir or home(host), chat, turn)

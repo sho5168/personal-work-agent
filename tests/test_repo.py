@@ -73,14 +73,6 @@ class Hooks(unittest.TestCase):
                 self.assertEqual(result.returncode, 0)
                 self.assertEqual(result.stdout, b'')
 
-    def test_chat_memory_hook_never_fails(self):
-        with tempfile.TemporaryDirectory() as folder:
-            env = {'CLAUDE_CONFIG_DIR': folder, 'WORK_AGENT_CONFIG': str(Path(folder) / 'none.json')}
-            for stdin in ('', 'garbage', '{', '[]', json.dumps({'session_id': 'x'})):
-                with self.subTest(stdin=stdin):
-                    result = run_script([SCRIPTS / 'chat_memory.py', 'hook'], stdin, env, remove=('WORK_AGENT_VAULT',))
-                    self.assertEqual(result.returncode, 0, result.stderr.decode('utf-8', 'replace'))
-
     def test_hooks_do_not_need_a_vault(self):
         with tempfile.TemporaryDirectory() as folder:
             env = {'WORK_AGENT_CONFIG': str(Path(folder) / 'none.json')}

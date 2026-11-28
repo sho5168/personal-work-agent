@@ -36,7 +36,6 @@ DEFAULT_PATHS = {
     'memory_review': '.agent/review',
     'memory_search': '.agent/search',
     'calendar_events': '.agent/calendar.json',
-    'chat_queue': '.agent/chat-queue',
 }
 
 # 旧い配置（0.3.1 まで）。設定で書いていなくても、保管庫にこちらが既にあり、新しい配置がまだ無いときはこちらを使う。
@@ -50,7 +49,6 @@ LEGACY_PATHS = {
     'memory_review': '添付/記憶整理',
     'memory_search': '添付/記憶検索',
     'calendar_events': '添付/タスク管理/予定.json',
-    'chat_queue': '添付/記憶管理/チャット差分',
 }
 # 既定の置き場が business_root の下にあるもの（business_root を変えたら一緒に動く）
 UNDER_BUSINESS = {'exam_records': '資格/学習データ'}
