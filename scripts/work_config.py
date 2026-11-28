@@ -7,7 +7,7 @@
 - 保管庫がクラウドドライブにあり、コネクタ経由でしか読み書きできないときは、設定に "vault_access": "connector" と
   "vault_hint"（場所の説明。例: "Google Drive の PersonalAgent/"）を書く（scripts/setup.py --connector で書ける）。
   このときスクリプトはローカルのフォルダを持たないので vault_path() は VaultNotConfigured になる。
-- 雛形は examples/config.example.json。書いた項目だけが既定値を上書きする。"font"（日本語フォントのファイル）も置ける。
+- 雛形は examples/config.example.json。書いた項目だけが既定値を上書きする。
 - 実行環境（host）: 環境変数 WORK_AGENT_HOST、または設定の "host"（"claude-code" か "codex"。既定は claude-code）。
   会話の記録・経過時間・導入済みプラグインの場所・予定の取得は scripts/work_host.py がこの値で切り替える。
 - 接続先（services）: 設定の "services" に chat・mail・calendar を書く（例: {"chat": "slack", "mail": "outlook",

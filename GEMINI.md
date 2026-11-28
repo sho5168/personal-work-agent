@@ -18,15 +18,10 @@
 | `skills/work` | 仕事の学び・キャリア・案件・会議の記録 |
 | `skills/date` | デート・お店選び・記念日の相談 |
 | `skills/training` | トレーニングの記録と振り返り |
-| `skills/work-watch` | チャット・メールの定期確認 |
-| `skills/work-reply-draft` | チャット・メールの返信の下書き |
 | `skills/work-organize` | 確認した対応候補のタスク反映と記憶への保存 |
-| `skills/work-weekly-report` | 週報の下書き |
 | `skills/work-improvement` | 手戻りの記録と、日次・週次の改善点検 |
-| `skills/work-browser` | 業務フォローでのブラウザ操作 |
 | `skills/study-input`・`study-practice` | 資格学習のインプットと問題演習 |
 | `skills/skill-architecture`・`skill-harness`・`skill-test`・`skill-template` | スキル（手順書）の設計・試験・雛形 |
-| `skills/file-organization-guide` | フォルダの整理 |
 | `skills/visualize` | 仕組み・手順を図で説明する |
 | `skills/output-format` | 出力の整形（下の規則） |
 

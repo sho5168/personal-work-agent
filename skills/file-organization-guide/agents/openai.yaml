@@ -1,4 +1,0 @@
-interface:
-  display_name: "File Organization Guide"
-  short_description: "一目で場所が分かる構成に整理"
-  default_prompt: "$file-organization-guide を使って、このフォルダを一目で場所が分かる構成に整理して。"

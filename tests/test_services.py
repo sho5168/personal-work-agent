@@ -90,19 +90,6 @@ class Defaults(ServicesBase):
 
 
 class ScriptsStop(ServicesBase):
-    def test_work_watch_stops_with_the_message(self):
-        state, config, until = self.base / 'state.json', self.base / 'c.json', self.base / 'u.json'
-        config.write_text(json.dumps({'targets': [{'target': ['slack', 'T1', 'C1'], 'since': '2026-11-01T00:00:00+09:00'}]}),
-                          encoding='utf-8')
-        until.write_text(json.dumps({'until': '2026-11-02T00:00:00+09:00'}), encoding='utf-8')
-        done = self.run_script('work_watch.py', ['plan', '--state', state, '--config', config, until])
-        self.assertEqual(done.returncode, 2)
-        self.assertIn(MESSAGE, done.stderr.decode('utf-8'))
-        self.assertNotIn('Traceback', done.stderr.decode('utf-8'))
-        self.write_config({'services': {'chat': 'slack'}})
-        done = self.run_script('work_watch.py', ['plan', '--state', state, '--config', config, until])
-        self.assertEqual(done.returncode, 0, done.stderr.decode('utf-8', 'replace'))
-
     def test_task_board_calendar_needs_a_calendar_service(self):
         import task_board
         with self.assertRaises(work_config.ServicesNotSet) as caught:

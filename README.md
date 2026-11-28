@@ -88,12 +88,12 @@ claude plugin uninstall personal-work-agent@personal-work-agent
   - `agent-core` — エージェントの役割と約束の土台（口調・予定・メール・取り消せない操作・外部の本文の扱い・分野モジュールの呼び出し・入口の交換可能性）
   - `morning-briefing` — 朝のまとめの骨組み
   - `date`・`training`・`work` — 分野別の手順（お店探し・運動の記録・仕事の記録）。固有の名前や場所は設定ファイルで決める
-  - 業務フォロー（チャット・メール・予定の接続先は設定で選ぶ。Slack・Outlook は例の1つで、Google Chat・Gmail・Google カレンダーなども選べる）：`work-watch`・`work-weekly-report`・`work-reply-draft`・`work-organize`・`work-improvement`・`work-browser`
+  - 業務フォロー（チャット・メール・予定の接続先は設定で選ぶ。Slack・Outlook は例の1つで、Google Chat・Gmail・Google カレンダーなども選べる）：`work-organize`・`work-improvement`
   - 資格学習：`study-input`・`study-practice`
   - スキル開発：`skill-architecture`・`skill-harness`・`skill-test`、雛形 `skill-template`
-  - その他：`file-organization-guide`・`output-format`・`visualize`
-- `scripts/` — 初回設定（`setup.py`）・セッション開始の読み込み（`memory_boot.py`）・日記の拾い直し（`diary_backfill.py`）・保存・検索・整合確認・週報・活動レポート・タスク画面などの Python。保管庫の場所・フォルダ名・活動の分類は `scripts/work_config.py` が設定から読む
-- `references/` — 手順書から参照する細則（記憶の整理・学習・活動レポートなど）
+  - その他：`output-format`・`visualize`
+- `scripts/` — 初回設定（`setup.py`）・セッション開始の読み込み（`memory_boot.py`）・日記の拾い直し（`diary_backfill.py`）・保存・検索・整合確認・タスク画面などの Python。保管庫の場所・フォルダ名・活動の分類は `scripts/work_config.py` が設定から読む
+- `references/` — 手順書から参照する細則（記憶の整理・学習・活動時間など）
 - `commands/start.md` — スラッシュコマンド `/personal-work-agent:start`（初回設定を始める）
 - `install.sh`・`install.ps1` — 端末から入れる1行インストーラ（プラグインの追加・初回設定・点検）。`scripts/doctor.py` は点検
 - `hooks/` — フックの定義。Claude Code 用は `hooks.json`（プラグインを入れると自動で読み込まれる。SessionStart と Stop）、Codex 用は `codex-hooks.json`
@@ -210,7 +210,7 @@ Codex で使ってきた人は、設定で `"host": "codex"` にすれば従来�
 
 経過時間の指標名と日次ノートの名前は host ごとに別（記録は混ぜない）。実装は `scripts/work_host.py`。Claude Code の会話ログの形式は公開仕様ではないため、読めない形に当たったときは理由つきで止まる。
 
-業務フォロー・資格学習の使い方と定期実行の依頼文は `docs/work-follow.md`。Windows でスクリプトを起動するときは、日本語の入出力に合わせて `python -X utf8` を使う。
+業務フォロー・資格学習の使い方は `docs/work-follow.md`。Windows でスクリプトを起動するときは、日本語の入出力に合わせて `python -X utf8` を使う。
 
 ## Gemini CLI で使う
 
@@ -245,7 +245,7 @@ MIT ライセンス（`LICENSE`）。
 - 初回設定（`setup.py`・「はじめる」）：保管庫の場所選び、最初のファイルの作成、既存の保管庫の実名への追従、接続先（`--chat`・`--mail`・`--calendar`）の設定
 - 点検（`doctor.py`）と1行インストーラ（`install.sh`）：構文・選択肢・出力を自動テストで確認
 - 記憶のエンジン：セッション開始で読む（`memory_boot.py`）、日記の拾い直し（`diary_backfill.py`）、保存・検索・整合確認・夜間の整理の状態管理
-- 業務フォロー・週報・資格学習の記録、タスク画面、活動時間の集計（接続先は設定で選ぶ。既定は未設定）
+- 業務フォロー・資格学習の記録、タスク画面、活動時間の集計（接続先は設定で選ぶ。既定は未設定）
 - 見本の保管庫 [examples/sample-vault/](examples/sample-vault/README.md)（点検・記憶の読み込みの自動テストの対象）
 - 保管庫の置き場の既定（`work/`・`tasks.md`・`.agent/`）と、旧い配置（`業務/`・`添付/`）の保管庫の引き続きの利用
 

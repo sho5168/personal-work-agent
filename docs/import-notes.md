@@ -7,14 +7,14 @@
 - 特定の組織・環境に固有のスキル（クラウド構成の操作・設定差分レビュー、および配色と作例がその環境向けの図解スキル）。図解の仕組み自体は汎用なので、必要なら別途作る
 - 他のリポジトリ由来のスキル（コード実装・差分レビュー・日本語の推敲）。必要なら各自で別に入れる
 
-## 取り込んだもの（17スキル＋土台）
+## 取り込んだもの（12スキル＋土台）
 
 - 記憶管理：memory-record、memory-recall、memory-consolidate（作法は memory-conventions が正。使い分けは各手順書の冒頭）
-- 業務フォロー：work-watch、work-weekly-report、work-reply-draft、work-organize、work-improvement、work-browser
+- 業務フォロー：work-organize、work-improvement
 - 資格学習：study-input、study-practice
 - スキル開発：skill-architecture、skill-harness、skill-test
-- その他：file-organization-guide、output-format、visualize
-- 土台：`scripts/`（記憶・タスク・週報の Python と、設定を読む `work_config.py`）、`references/`（記憶と学習の参照文書）、`hooks/`、`examples/`
+- その他：output-format、visualize
+- 土台：`scripts/`（記憶・タスクの Python と、設定を読む `work_config.py`）、`references/`（記憶と学習の参照文書）、`hooks/`、`examples/`
 
 ## 今後の課題
 
