@@ -1,4 +1,4 @@
-"""見本の保管庫（examples/sample-vault/。架空の人物の5日分）の点検（標準ライブラリだけ）。"""
+"""見本の記憶フォルダ（examples/sample-vault/。架空の人物の5日分）の点検（標準ライブラリだけ）。"""
 import json
 import os
 import re

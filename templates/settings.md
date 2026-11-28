@@ -1,6 +1,6 @@
 # 設定（利用者ごとの設定ファイル）
 
-保管庫の直下に置く（`設定.md` でも `settings.md` でもよい）。ここに書いたものは、手順書（memory-conventions・memory-index・dreaming）の既定名・既定値より優先される。使わない項目は消してよい。
+記憶フォルダの直下に置く（`設定.md` でも `settings.md` でもよい）。ここに書いたものは、手順書（memory-conventions・memory-index・dreaming）の既定名・既定値より優先される。使わない項目は消してよい。
 
 ## 起点ファイルの実名
 
@@ -71,7 +71,7 @@
 
 ## 取り消せない操作の扱い（agent-core）
 
-- 確認なしで行ってよい操作：（例）カレンダーへの登録、保管庫の追記
+- 確認なしで行ってよい操作：（例）カレンダーへの登録、記憶フォルダの追記
 - 必ず確認する操作：（例）削除、外部への送信、支払い、予約
 
 ## 分野モジュールの一覧（agent-core）
@@ -86,7 +86,7 @@
 ## work（仕事）
 
 - 保管先：（例）`Work/`（案内＝README.md、学び.md・キャリア.md・案件/・会議/・人.md）
-- 社外秘の扱い：（例）話されたことだけを書く。保管庫の外に出さない
+- 社外秘の扱い：（例）話されたことだけを書く。記憶フォルダの外に出さない
 
 ---
 
@@ -104,4 +104,4 @@
 - 資格教材のフォルダ（資格学習を使う場合）：
 - 既存のタスク一覧の書式・保存手順がある場合はその参照先：
 
-保管庫の場所・フォルダ名・実行環境（`host`）・接続先（`services`）など、**スクリプトが読む設定**は、この文書ではなく `examples/config.example.json` をコピーした JSON（`~/.work-agent/config.json`。置き場は環境変数 `WORK_AGENT_CONFIG`、保管庫だけなら `WORK_AGENT_VAULT`）に書く。書かない項目は既定値で動く（`scripts/work_config.py`）。
+記憶フォルダの場所・フォルダ名・実行環境（`host`）・接続先（`services`）など、**スクリプトが読む設定**は、この文書ではなく `examples/config.example.json` をコピーした JSON（`~/.work-agent/config.json`。置き場は環境変数 `WORK_AGENT_CONFIG`、記憶フォルダだけなら `WORK_AGENT_VAULT`）に書く。書かない項目は既定値で動く（`scripts/work_config.py`）。

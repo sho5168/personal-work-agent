@@ -15,7 +15,7 @@ from checked_storage import digest, lock, write_checked
 def inside(root, name):
     path = (Path(root) / name).resolve()
     if not path.is_relative_to(Path(root).resolve()):
-        raise ValueError('保存先が保管庫外です')
+        raise ValueError('保存先が記憶フォルダ外です')
     return path
 
 
@@ -154,7 +154,7 @@ def main():
     sub = parser.add_subparsers(dest='command', required=True)
     search = sub.add_parser('search')
     search.add_argument('query')
-    search.add_argument('--scope', default=None, help='検索の範囲（保管庫からの相対パス。省略すると仕事のフォルダ）')
+    search.add_argument('--scope', default=None, help='検索の範囲（記憶フォルダからの相対パス。省略すると仕事のフォルダ）')
     search.add_argument('--limit', type=int, default=10)
     search.add_argument('--include-inactive', action='store_true', help='廃止した記憶も確認する')
     final = sub.add_parser('finish')

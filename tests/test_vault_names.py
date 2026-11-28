@@ -1,4 +1,4 @@
-"""既存の保管庫の実名（設定ファイルの「起点ファイルの実名」「テーマ別フォルダの構成」）に従うことの点検（標準ライブラリだけ）。"""
+"""既存の記憶フォルダの実名（設定ファイルの「起点ファイルの実名」「テーマ別フォルダの構成」）に従うことの点検（標準ライブラリだけ）。"""
 import json
 import os
 import subprocess
@@ -99,7 +99,7 @@ class ExistingVault(unittest.TestCase):
         done = run('setup.py', ['--vault', str(self.vault), '--yes', '--dry-run'], self.env)
         out = done.stdout.decode('utf-8')
         self.assertEqual(done.returncode, 0, done.stderr.decode('utf-8', 'replace'))
-        self.assertIn('既存の保管庫を見つけました。設定の実名に従い、足りないものだけ作ります', out)
+        self.assertIn('既存の記憶フォルダを見つけました。設定の実名に従い、足りないものだけ作ります', out)
         self.assertIn('覚えたこと.md', out)
         self.assertEqual(snapshot(self.vault), before)
         self.assertFalse(self.config.exists())

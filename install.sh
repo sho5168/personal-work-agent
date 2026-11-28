@@ -5,7 +5,7 @@
 #   bash install.sh [--local] [--vault PATH] [--connector 説明] [--host claude-code] [--yes] [--overwrite-config] [--no-doctor]
 #
 # やること: Claude Code にプラグインを入れる（入っていれば更新）→ 初回設定（scripts/setup.py）→ 点検（scripts/doctor.py）。
-# sudo は使わない。保管庫（記憶のフォルダ）の場所は利用者が決める。
+# sudo は使わない。記憶フォルダ（記憶のフォルダ）の場所は利用者が決める。
 set -euo pipefail
 
 REPO="sho5168/personal-work-agent"
@@ -19,11 +19,11 @@ usage() {
   cat <<'USAGE'
 使い方: bash install.sh [オプション]
   --local              GitHub ではなく、いまのクローン（このスクリプトのあるフォルダ）から入れる
-  --vault PATH         保管庫のフォルダ（対話なしで決める）
-  --connector 説明     保管庫がコネクタ経由のとき、その場所の説明（例: "Google Drive の PersonalAgent/"）
+  --vault PATH         記憶フォルダ（対話なしで決める）
+  --connector 説明     記憶フォルダがコネクタ経由のとき、その場所の説明（例: "Google Drive の PersonalAgent/"）
   --host NAME          使う環境（claude-code）
   --yes                確認に「はい」と答える（対話なし。--vault が無ければおすすめの場所を使う）
-  --overwrite-config   既存の設定ファイルの保管庫を書き換える
+  --overwrite-config   既存の設定ファイルの記憶フォルダを書き換える
   --no-doctor          最後の点検を行わない
   -h, --help           この説明
 USAGE
@@ -141,7 +141,7 @@ fi
 [ -n "$PLUGIN_DIR" ] && [ -f "$PLUGIN_DIR/scripts/setup.py" ] || die "入れたプラグインの場所が見つからない（scripts/setup.py）"
 
 # --- 初回設定 ---
-say "▶ 初回設定（保管庫の場所を決める）"
+say "▶ 初回設定（記憶フォルダの場所を決める）"
 run_setup() {
   if [ -n "$TTY_IN" ]; then
     "$PY" -X utf8 "$PLUGIN_DIR/scripts/setup.py" ${SETUP_ARGS[@]+"${SETUP_ARGS[@]}"} </dev/tty
@@ -178,10 +178,10 @@ say ""
 say "────────────────────────────────"
 say "入れたもの: Personal Work Agent v${VERSION}（Claude Code のプラグイン）"
 say "プラグインの場所: $PLUGIN_DIR"
-say "保管庫（記憶のフォルダ）: $VAULT_TEXT"
+say "記憶フォルダ（記憶のフォルダ）: $VAULT_TEXT"
 say "もう一度点検: $PY -X utf8 \"$PLUGIN_DIR/scripts/doctor.py\""
 say ""
 say "次の一歩: Claude Code を開いて（端末で claude）、こう話しかける。"
 say "  「初期設定をして」  呼び名・口調・権限・目標などを聞いて、設定に書く"
-say "  「覚えて: 〜」      すぐ試したいとき。決まったことが保管庫の decisions.md に入る"
+say "  「覚えて: 〜」      すぐ試したいとき。決まったことが記憶フォルダの decisions.md に入る"
 say "（既に開いている Claude Code は、いったん閉じて開き直すと、プラグインが読み込まれる）"

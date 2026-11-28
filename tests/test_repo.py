@@ -207,7 +207,7 @@ class ObsidianNeutral(unittest.TestCase):
             for path in (ROOT / folder).rglob('*.md'):
                 text = path.read_text(encoding='utf-8')
                 self.assertNotIn('obsidian', text.lower(), str(path))
-                self.assertNotIn('[[保管庫', text.replace('既存の `[[保管庫相対パス]]` も読める', ''), str(path))
+                self.assertNotIn('[[記憶フォルダ', text.replace('既存の `[[記憶フォルダ相対パス]]` も読める', ''), str(path))
 
 
 class Links(unittest.TestCase):

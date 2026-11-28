@@ -27,7 +27,7 @@ def inventory(vault):
         if "履歴" not in relative.parts and not re.match(r"\d{4}-\d{2}-\d{2}_", path.name):
             continue
         if not path.resolve().is_relative_to(vault.resolve()):
-            raise ValueError(f"保管庫外へのリンク: {relative}")
+            raise ValueError(f"記憶フォルダ外へのリンク: {relative}")
         result[relative.as_posix()] = digest(path)
     return result
 
@@ -154,7 +154,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("action", choices=["init", "scan", "commit", "self-test"])
     parser.add_argument("--vault", type=Path)
-    parser.add_argument("--reviewed", action="append", help="確認済み候補の保管庫相対パス。複数指定可")
+    parser.add_argument("--reviewed", action="append", help="確認済み候補の記憶フォルダ相対パス。複数指定可")
     args = parser.parse_args()
     if args.action != "self-test" and args.vault is None:
         parser.error("--vault が必要です")

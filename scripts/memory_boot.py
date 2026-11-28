@@ -1,14 +1,14 @@
 """SessionStart hook: 記憶のエンジンの「読む」を、セッション開始で自動で行う。
 
-出力形式の規則（output_format.INSTRUCTION）と、保管庫から読んだ要点・書く規則を、1つの additionalContext にまとめて渡す。
+出力形式の規則（output_format.INSTRUCTION）と、記憶フォルダから読んだ要点・書く規則を、1つの additionalContext にまとめて渡す。
 
-- 保管庫がローカルで読めるとき: 保管庫の場所・設定ファイルの要点・目次・決定ログの新しい行・確認メモの未解決・日記の有無・書く規則。
+- 記憶フォルダがローカルで読めるとき: 記憶フォルダの場所・設定ファイルの要点・目次・決定ログの新しい行・確認メモの未解決・日記の有無・書く規則。
 - 設定が "vault_access": "connector" のとき: コネクタ経由で目次と決定ログを読む規則と、書く規則（"vault_hint" に場所の説明）。
-- 保管庫が決まっていないとき: 記憶の作業の前に setup 手順書を提案する1行。
+- 記憶フォルダが決まっていないとき: 記憶の作業の前に setup 手順書を提案する1行。
 - 環境変数 WORK_AGENT_MEMORY_BOOT=0 のときは、記憶の部分を入れない（出力形式の規則だけ入る）。
 - どんな失敗でも会話を止めない（常に終了コード0）。読み取りに時間がかかるときは諦めて出力形式の規則だけ渡す。出力は約6000文字までに切る。
 
-    python scripts/memory_boot.py --print     # 設定済みの保管庫から作る文脈を、手で見る・Gemini CLI などに渡すために表示する
+    python scripts/memory_boot.py --print     # 設定済みの記憶フォルダから作る文脈を、手で見る・Gemini CLI などに渡すために表示する
 """
 import json
 import os
@@ -41,7 +41,7 @@ TABLE_RULE = re.compile(r'^\|[\s:|-]+\|?$')
 LINK = re.compile(r'\[([^\]]*)\]\([^)]*\)')
 COMMENT = re.compile(r'<!--.*?-->', re.S)
 
-RULES_TEMPLATE = """[記憶のルール（personal-work-agent）] 保管庫が正。利用者のこと・決まったこと・「覚えて」は、夜を待たずその場で書く。
+RULES_TEMPLATE = """[記憶のルール（personal-work-agent）] 記憶フォルダが正。利用者のこと・決まったこと・「覚えて」は、夜を待たずその場で書く。
 - 決定・好み・「覚えて」→ {decisions} の先頭（見出しと説明の直後）へ「- YYYY-MM-DD [分野] 内容（出どころ）」を1行。推測は「（推測）」
 - 本人のこと（好み・習慣・体調・人）→ {theme} の該当ファイルへ追記
 - ターンの終わりに、{diary}/YYYY-MM-DD.md の「ログ」節へ「- HH:MM 話題 — やったこと・決めたこと」を追記（日記が無ければ作る）。過去の行は直さない
@@ -57,7 +57,7 @@ def rules(names=None):
 
 RULES = rules()
 
-NOT_CONFIGURED = ('[記憶] 保管庫の場所がまだ決まっていません。利用者自身のこと・「覚えて」・日記など記憶に関わる作業の前に、'
+NOT_CONFIGURED = ('[記憶] 記憶フォルダの場所がまだ決まっていません。利用者自身のこと・「覚えて」・日記など記憶に関わる作業の前に、'
                   '初回設定（setup 手順書）を利用者に提案すること。場所は利用者が決める（おすすめは同期フォルダの PersonalAgent/）。')
 
 
@@ -209,7 +209,7 @@ def front_matter(text):
 
 
 def vault_skills(vault, names=None):
-    """保管庫の skills/ 直下の 1 スキル 1 フォルダから [{dir, name, description, path}] を読む。"""
+    """記憶フォルダの skills/ 直下の 1 スキル 1 フォルダから [{dir, name, description, path}] を読む。"""
     names = names or vault_names.load(vault)
     root = vault / names['skills']
     found = []
@@ -244,7 +244,7 @@ def newest(folder):
 
 
 def sync_skills(skills, target=None):
-    """保管庫のスキルを Claude Code の個人用スキルの置き場へ写す。消さない。印の無い同名フォルダには触らない。
+    """記憶フォルダのスキルを Claude Code の個人用スキルの置き場へ写す。消さない。印の無い同名フォルダには触らない。
     戻り値は (新しく写した名前, 更新した名前, 名前が重なって写さなかった名前)。"""
     target = target or skills_target()
     core = core_skill_names()
@@ -257,12 +257,12 @@ def sync_skills(skills, target=None):
         try:
             if not destination.exists():
                 shutil.copytree(str(skill['path']), str(destination))
-                marker.write_text('保管庫から写したスキルです。保管庫側を直すと、次の会話で更新されます。\n', encoding='utf-8')
+                marker.write_text('記憶フォルダから写したスキルです。記憶フォルダ側を直すと、次の会話で更新されます。\n', encoding='utf-8')
                 added.append(skill['dir'])
             elif marker.is_file():
                 if newest(skill['path']) > marker.stat().st_mtime:
                     shutil.copytree(str(skill['path']), str(destination), dirs_exist_ok=True)
-                    marker.write_text('保管庫から写したスキルです。保管庫側を直すと、次の会話で更新されます。\n', encoding='utf-8')
+                    marker.write_text('記憶フォルダから写したスキルです。記憶フォルダ側を直すと、次の会話で更新されます。\n', encoding='utf-8')
                     updated.append(skill['dir'])
             else:
                 clashed.append(skill['dir'])
@@ -283,9 +283,9 @@ def skills_summary(vault, names=None, sync=True):
         except Exception:
             pass
     items = ' / '.join('%s — %s' % (s['name'], clip(s['description'], 90)) if s['description'] else s['name'] for s in skills)
-    lines = ['あなた専用のスキル（保管庫 %s/）: ' % names['skills'] + clip(items, SKILLS_CAP)]
+    lines = ['あなた専用のスキル（記憶フォルダ %s/）: ' % names['skills'] + clip(items, SKILLS_CAP)]
     if added:
-        lines.append('新しく使えるようにしたスキル: %s（次の会話から自動で候補に出る。今の会話では、保管庫の %s/<名前>/SKILL.md を読んで使う）' % ('、'.join(added), names['skills']))
+        lines.append('新しく使えるようにしたスキル: %s（次の会話から自動で候補に出る。今の会話では、記憶フォルダの %s/<名前>/SKILL.md を読んで使う）' % ('、'.join(added), names['skills']))
     if updated:
         lines.append('内容を更新したスキル: %s（次の会話から反映される）' % '、'.join(updated))
     if clashed:
@@ -297,9 +297,9 @@ def local_context(vault, today=None, sync=True):
     today = today or date.today()
     shown = clip(str(vault), 300)
     if not vault.is_dir():
-        return ('[記憶] 設定された保管庫（%s）を開けません（フォルダが無い、または同期が終わっていない）。'
+        return ('[記憶] 設定された記憶フォルダ（%s）を開けません（フォルダが無い、または同期が終わっていない）。'
                 '記憶の作業の前に、場所を利用者に確かめ、必要なら初回設定（setup 手順書）を提案すること。' % shown)
-    head = '[記憶の保管庫] 場所: %s（会話の最初に、下の要点を前提にする。詳しくは必要なファイルだけ開く）' % shown
+    head = '[記憶フォルダ] 場所: %s（会話の最初に、下の要点を前提にする。詳しくは必要なファイルだけ開く）' % shown
     names = vault_names.load(vault)
     parts = [head, rules(names)]
     for section in (settings_summary(vault), index_summary(vault, names=names), decisions_summary(vault, names=names),
@@ -311,15 +311,15 @@ def local_context(vault, today=None, sync=True):
 
 def connector_context(hint):
     where = clip(hint, 200) if hint else '（場所は設定の vault_hint に無いので、利用者に聞く）'
-    head = ('[記憶の保管庫] コネクタ経由。場所: %s\n'
+    head = ('[記憶フォルダ] コネクタ経由。場所: %s\n'
             '会話の最初に、コネクタで 設定ファイル（設定.md / settings.md）を先に読み、その「起点ファイルの実名」の目次・決定ログ（既定名は index.md・decisions.md）の先頭を読んでから答える。既定名のファイルを新しく作らない。'
             '上書きできないコネクタでは、memory-conventions の「ストレージで中身を上書きできないときの手順」で書く。'
-            'あなた専用のスキルは、保管庫の skills/ フォルダの一覧をコネクタで読み、話題に合うものの SKILL.md を開いて使う（PC には写せない）。' % where)
+            'あなた専用のスキルは、記憶フォルダの skills/ フォルダの一覧をコネクタで読み、話題に合うものの SKILL.md を開いて使う（PC には写せない）。' % where)
     return head + '\n\n' + RULES
 
 
 def memory_context(today=None, sync=True):
-    """記憶の部分の文脈（出力形式の規則は含まない）。保管庫が決まっていなければ setup の提案を返す。"""
+    """記憶の部分の文脈（出力形式の規則は含まない）。記憶フォルダが決まっていなければ setup の提案を返す。"""
     env_vault = (os.environ.get('WORK_AGENT_VAULT') or '').strip()
     if not env_vault and work_config.vault_access() == 'connector':
         return connector_context(work_config.vault_hint())

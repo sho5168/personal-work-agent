@@ -1,4 +1,4 @@
-"""記憶のエンジン（初回設定の保管庫の構成・SessionStart の注入・日記の拾い直し）の点検（標準ライブラリだけ）。
+"""記憶のエンジン（初回設定の記憶フォルダの構成・SessionStart の注入・日記の拾い直し）の点検（標準ライブラリだけ）。
 
     python -m unittest discover -s tests
 """
@@ -181,7 +181,7 @@ class MemoryBoot(BootBase):
     def test_unconfigured_suggests_setup(self):
         text = self.context(self.boot({}))
         self.assertIn('setup', text)
-        self.assertIn('保管庫の場所がまだ決まっていません', text)
+        self.assertIn('記憶フォルダの場所がまだ決まっていません', text)
 
     def test_connector_rules(self):
         text = self.context(self.boot({'vault_access': 'connector', 'vault_hint': 'Google Drive の PersonalAgent/'}))
@@ -243,7 +243,7 @@ class MemoryBoot(BootBase):
         (self.vault / 'index.md').write_text(
             '# 目次\n<!-- 消える注記 -->\n## 直下（毎回の起点）\n| パス | 何のファイルか |\n|---|---|\n'
             '| [GOAL.md](GOAL.md) | 目標の一覧 |\n| decisions.md | 決定の1行 |\n## フォルダ\n| パス | 何が入っているか |\n|---|---|\n'
-            '| diary/ | 日ごとの記録 |\n## 保管庫の決まり\n- 1テーマ1ファイル\n', encoding='utf-8')
+            '| diary/ | 日ごとの記録 |\n## 記憶フォルダの決まり\n- 1テーマ1ファイル\n', encoding='utf-8')
         text = memory_boot.index_summary(self.vault)
         self.assertIn('直下: GOAL.md, decisions.md', text)
         self.assertIn('フォルダ: diary/', text)
@@ -267,7 +267,7 @@ class MemoryBoot(BootBase):
 
 
 class PersonalSkills(BootBase):
-    """保管庫の skills/ の一覧の注入と、PC の個人用スキルの置き場への自動の写し。"""
+    """記憶フォルダの skills/ の一覧の注入と、PC の個人用スキルの置き場への自動の写し。"""
 
     def setUp(self):
         super().setUp()

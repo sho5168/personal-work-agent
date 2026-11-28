@@ -23,7 +23,7 @@ def sha(path):
 def within(vault, name):
     p = (vault / name).resolve()
     if not p.is_relative_to(vault.resolve()):
-        raise ValueError('保管庫外の対象です')
+        raise ValueError('記憶フォルダ外の対象です')
     return p
 
 

@@ -1,7 +1,7 @@
 """正本を直接読むローカルのタスク画面。予定は読取り専用で表示する。
 
 予定は、スクリプトが外部サービスを呼ばない。手順書（エージェント）が接続先から予定を読み、
-  JSON ファイル（既定は保管庫の calendar_events。形式は calendar_file の説明）に置いたものを読む。
+  JSON ファイル（既定は記憶フォルダの calendar_events。形式は calendar_file の説明）に置いたものを読む。
 """
 import argparse
 import html
@@ -252,7 +252,7 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--source', type=Path, default=SOURCE)
     parser.add_argument('--backups', type=Path, default=BACKUPS)
-    parser.add_argument('--calendar-file', type=Path, help='予定のJSON（既定は保管庫の calendar_events）')
+    parser.add_argument('--calendar-file', type=Path, help='予定のJSON（既定は記憶フォルダの calendar_events）')
     parser.add_argument('--port', type=int, default=0)
     parser.add_argument('--save', type=Path, help='AIから共通保存経路を使う編集JSON')
     parser.add_argument('--list', action='store_true', help='正本と保存時に必要な版をJSONで読む')

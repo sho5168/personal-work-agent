@@ -1,21 +1,21 @@
-"""初回設定: 保管庫（記憶と設定を置くフォルダ）の場所を利用者が選び、設定ファイルと最初のファイルを作る。
+"""初回設定: 記憶フォルダ（記憶と設定を置くフォルダ）の場所を利用者が選び、設定ファイルと最初のファイルを作る。
 
     python -X utf8 scripts/setup.py                       # 対話で行う（おすすめの場所は Enter で選べる）
     python -X utf8 scripts/setup.py --vault PATH --host claude-code --yes   # 対話なし
     python -X utf8 scripts/setup.py --yes                 # 対話なし。おすすめの場所を使う
-    python -X utf8 scripts/setup.py --connector "Google Drive の PersonalAgent/" --yes   # コネクタ経由の保管庫を設定に書く
+    python -X utf8 scripts/setup.py --connector "Google Drive の PersonalAgent/" --yes   # コネクタ経由の記憶フォルダを設定に書く
     python -X utf8 scripts/setup.py --vault PATH --dry-run   # 何も書かず、作る予定だけを表示する
     python -X utf8 scripts/setup.py --yes --chat google-chat --mail gmail --calendar google-calendar   # 接続先を設定に書く
     python -X utf8 scripts/setup.py self-test             # 一時フォルダでの自己点検
 
-- 保管庫の場所は利用者が決める。おすすめ（同期フォルダの PersonalAgent、無ければ ~/Documents/PersonalAgent）を候補として出し、
+- 記憶フォルダの場所は利用者が決める。おすすめ（同期フォルダの PersonalAgent、無ければ ~/Documents/PersonalAgent）を候補として出し、
   Enter でそれを選べる。任意のパスも入力できる。同期フォルダなら、スマホ・別の PC・クラウドのコネクタからも同じ記憶を使える。
 - 設定ファイルは ~/.work-agent/config.json（環境変数 WORK_AGENT_CONFIG があればその場所）。examples/config.example.json をもとにする。
-- 保管庫に既に中身があるときは「既存の保管庫」として、設定ファイルの実名（起点ファイルの実名・テーマ別フォルダの構成）に従い、足りないものだけ作る。--dry-run で作る予定だけを見られる。
-- templates/ の雛形（直下のファイルと diary/・profile/・work/・research/・private/・archive/ の README）は、保管庫に無いものだけ作る。既存のファイルは上書きしない。
+- 記憶フォルダに既に中身があるときは「既存の記憶フォルダ」として、設定ファイルの実名（起点ファイルの実名・テーマ別フォルダの構成）に従い、足りないものだけ作る。--dry-run で作る予定だけを見られる。
+- templates/ の雛形（直下のファイルと diary/・profile/・work/・research/・private/・archive/ の README）は、記憶フォルダに無いものだけ作る。既存のファイルは上書きしない。
 - 接続先（チャット・メール・予定）は既定で未設定。--chat（slack・google-chat・teams）・--mail（gmail・outlook）・--calendar
   （google-calendar・outlook）を付けると、設定ファイルの services に書く（複数はカンマ区切り。書いていない種類は今のまま。"" で未設定にもどす）。
-- クラウドドライブのコネクタだけで保管庫を扱う環境（フォルダを直接開けない）では、このスクリプトではなく setup 手順書に従う。
+- クラウドドライブのコネクタだけで記憶フォルダを扱う環境（フォルダを直接開けない）では、このスクリプトではなく setup 手順書に従う。
 """
 import argparse
 import json
@@ -33,12 +33,12 @@ ROOT = Path(__file__).resolve().parent.parent
 TEMPLATES = ROOT / 'templates'
 EXAMPLE_CONFIG = ROOT / 'examples' / 'config.example.json'
 
-# 保管庫の直下に置く雛形（雛形の名前, 保管庫での名前）。設定ファイルは設定.md が既にあれば作らない。
+# 記憶フォルダの直下に置く雛形（雛形の名前, 記憶フォルダでの名前）。設定ファイルは設定.md が既にあれば作らない。
 STARTER_FILES = [('index.md', 'index.md'), ('decisions.md', 'decisions.md'), ('review-notes.md', 'review-notes.md'),
                  ('GOAL.md', 'GOAL.md'), ('settings.md', 'settings.md')]
 SETTINGS_NAMES = ('settings.md', '設定.md')
 
-# 保管庫の中に作るフォルダ（templates/folders/<名前>/README.md が雛形）
+# 記憶フォルダの中に作るフォルダ（templates/folders/<名前>/README.md が雛形）
 STARTER_FOLDERS = ('diary', 'profile', 'work', 'research', 'private', 'archive', 'skills')
 DEFAULT_THEMES = vault_names.DEFAULT_THEME_FOLDERS
 VAULT_FOLDER_NAME = 'PersonalAgent'
@@ -76,7 +76,7 @@ def sync_roots(home=None, windows_drives=None):
 
 
 def vault_candidates(home=None, windows_drives=None):
-    """保管庫の候補 [(説明, パス)]。先頭がおすすめ。同期フォルダの PersonalAgent を先に、最後にローカルのフォルダ。"""
+    """記憶フォルダの候補 [(説明, パス)]。先頭がおすすめ。同期フォルダの PersonalAgent を先に、最後にローカルのフォルダ。"""
     home = Path(home) if home else Path.home()
     candidates = [('%s の同期フォルダ' % name, root / VAULT_FOLDER_NAME) for name, root in sync_roots(home, windows_drives)]
     documents = home / 'Documents'
@@ -92,7 +92,7 @@ def recommended_vault(home=None, windows_drives=None):
 def choose_vault_text(input_fn=input, out=print, home=None):
     """候補を見せて、番号・パス・Enter（おすすめ）のどれかで選んでもらう。選ばれたパスの文字列を返す。"""
     candidates = vault_candidates(home)
-    out('保管庫は、記憶と設定を置くフォルダです。場所は利用者が決めます（あとで変えられます）。')
+    out('記憶フォルダは、記憶と設定を置くフォルダです。場所は利用者が決めます（あとで変えられます）。')
     out('候補:')
     for number, (label, path) in enumerate(candidates, 1):
         out('  %d. %s  %s%s' % (number, path, label, '  ← おすすめ' if number == 1 else ''))
@@ -133,7 +133,7 @@ def read_config(path):
 
 
 def prepare_vault(vault, assume_yes=False, input_fn=input):
-    """保管庫のフォルダを確認し、無ければ確認のうえ作る。作った・既にあったを返す。"""
+    """記憶フォルダを確認し、無ければ確認のうえ作る。作った・既にあったを返す。"""
     if vault.exists() and not vault.is_dir():
         raise SetupError('フォルダではありません: %s' % vault)
     if vault.is_dir():
@@ -156,12 +156,12 @@ def write_config(path, vault, host, assume_yes=False, overwrite=False, input_fn=
         data = existing
         current = data.get('vault')
         if isinstance(current, str) and current.strip() and Path(current).expanduser() == vault and data.get('host', host) == host:
-            return '変更なし（既に同じ保管庫が設定されています）'
+            return '変更なし（既に同じ記憶フォルダが設定されています）'
         if current and Path(str(current)).expanduser() != vault:
-            question = '設定ファイルには別の保管庫（%s）があります。この場所に書き換えますか' % current
+            question = '設定ファイルには別の記憶フォルダ（%s）があります。この場所に書き換えますか' % current
             ok = overwrite or (not assume_yes and confirm(question, input_fn=input_fn))
         else:
-            question = '既存の設定ファイルに保管庫の場所を書き足します。よいですか'
+            question = '既存の設定ファイルに記憶フォルダの場所を書き足します。よいですか'
             ok = overwrite or confirm(question, assume_yes, input_fn)
         if not ok:
             return '変更なし（既存の設定ファイルを残しました。直接 "vault" を書き換えるか、--overwrite-config を付けて再実行してください）'
@@ -177,7 +177,7 @@ def write_config(path, vault, host, assume_yes=False, overwrite=False, input_fn=
 
 
 def write_connector_config(path, hint, host, assume_yes=False, overwrite=False, input_fn=input):
-    """保管庫がコネクタ経由のとき、設定ファイルに vault_access と vault_hint を書く。結果の文字列を返す。"""
+    """記憶フォルダがコネクタ経由のとき、設定ファイルに vault_access と vault_hint を書く。結果の文字列を返す。"""
     existing = read_config(path)
     if existing is None:
         data = json.loads(EXAMPLE_CONFIG.read_text(encoding='utf-8'))
@@ -188,7 +188,7 @@ def write_connector_config(path, hint, host, assume_yes=False, overwrite=False, 
         data = existing
         if data.get('vault_access') == 'connector' and data.get('vault_hint') == hint:
             return '変更なし（既に同じ設定です）'
-        if not (overwrite or confirm('既存の設定ファイルにコネクタ経由の保管庫（%s）を書き足します。よいですか' % hint, assume_yes, input_fn)):
+        if not (overwrite or confirm('既存の設定ファイルにコネクタ経由の記憶フォルダ（%s）を書き足します。よいですか' % hint, assume_yes, input_fn)):
             return '変更なし（既存の設定ファイルを残しました）'
         data.setdefault('host', host)
         action = '更新'
@@ -261,9 +261,9 @@ def _index_text(names, custom):
 
 
 def copy_starters(vault, names=None, dry_run=False):
-    """雛形を、無いときだけ保管庫へ写す。(作ったもの, 既にあって残したもの) を返す。dry_run なら何も書かず、作る予定を返す。
+    """雛形を、無いときだけ記憶フォルダへ写す。(作ったもの, 既にあって残したもの) を返す。dry_run なら何も書かず、作る予定を返す。
 
-    保管庫に設定ファイルがあれば、その「起点ファイルの実名」「テーマ別フォルダの構成」に従う（既定名のファイル・フォルダは作らない）。
+    記憶フォルダに設定ファイルがあれば、その「起点ファイルの実名」「テーマ別フォルダの構成」に従う（既定名のファイル・フォルダは作らない）。
     """
     names = names or vault_names.load(vault)
     custom = names['settings_file'] is not None
@@ -350,11 +350,11 @@ def run(vault_arg=None, host_arg=None, assume_yes=False, overwrite_config=False,
         vault_text = vault_arg
     elif assume_yes:
         vault_text = str(recommended_vault())
-        out('保管庫の場所の指定が無いので、おすすめの場所を使います: %s' % vault_text)
+        out('記憶フォルダの場所の指定が無いので、おすすめの場所を使います: %s' % vault_text)
     else:
         vault_text = choose_vault_text(input_fn, out)
     if not vault_text:
-        raise SetupError('保管庫の場所が空です。決めてからもう一度実行してください')
+        raise SetupError('記憶フォルダの場所が空です。決めてからもう一度実行してください')
     vault = Path(vault_text).expanduser()
     if not vault.is_absolute():
         vault = Path.cwd() / vault
@@ -368,7 +368,7 @@ def run(vault_arg=None, host_arg=None, assume_yes=False, overwrite_config=False,
     existing = has_content(vault)
     if existing:
         names = vault_names.load(vault)
-        out('既存の保管庫を見つけました。設定の実名に従い、足りないものだけ作ります')
+        out('既存の記憶フォルダを見つけました。設定の実名に従い、足りないものだけ作ります')
         if names['settings_file'] is None:
             out('（設定ファイルが無いので、既定の名前で足りないものを作ります）')
         planned, kept = copy_starters(vault, names, dry_run=True)
@@ -392,7 +392,7 @@ def run(vault_arg=None, host_arg=None, assume_yes=False, overwrite_config=False,
             out('既にあるので残しました: %s' % name)
     else:
         if dry_run:
-            out('新しい保管庫として作る予定です: %s' % vault)
+            out('新しい記憶フォルダとして作る予定です: %s' % vault)
             planned, _ = copy_starters(vault, vault_names.parse(''), dry_run=True) if vault.is_dir() else ([], [])
             for name in planned or ['%s ほか既定の雛形' % ', '.join(n for _, n in STARTER_FILES)]:
                 out('作る予定: %s' % name)
@@ -410,7 +410,7 @@ def run(vault_arg=None, host_arg=None, assume_yes=False, overwrite_config=False,
         for name in kept:
             out('既にあるので残しました: %s' % name)
     out('')
-    out('初回設定が終わりました。保管庫: %s' % vault)
+    out('初回設定が終わりました。記憶フォルダ: %s' % vault)
     out('次は、エージェントに「はじめる」（または「初期設定をして」）と話しかけると、呼び名・口調・権限・目標などを聞いて設定ファイルに書きます（setup 手順書）。')
     if not work_config.services()['chat'] and not work_config.services()['mail'] and not work_config.services()['calendar']:
         out('チャット・メール・予定の接続先は未設定です（使うときに選べます。例: --chat google-chat --mail gmail --calendar google-calendar）。')
@@ -420,7 +420,7 @@ def run(vault_arg=None, host_arg=None, assume_yes=False, overwrite_config=False,
 def run_connector(hint, host_arg, config_file, assume_yes, overwrite_config, input_fn, out, services_arg=None):
     hint = (hint or '').strip()
     if not hint:
-        raise SetupError('--connector には、保管庫の場所の説明（例: "Google Drive の PersonalAgent/"）を付けてください')
+        raise SetupError('--connector には、記憶フォルダの場所の説明（例: "Google Drive の PersonalAgent/"）を付けてください')
     host = host_arg or work_config.DEFAULT_HOST
     if host not in work_config.HOSTS:
         raise SetupError('host には %s のどちらかを指定してください（指定値: %s）' % (' か '.join(work_config.HOSTS), host))
@@ -428,7 +428,7 @@ def run_connector(hint, host_arg, config_file, assume_yes, overwrite_config, inp
     if services_arg:
         out(write_services(config_file, services_arg))
     out('')
-    out('保管庫はコネクタ経由です（%s）。最初のファイルは、setup 手順書がコネクタ経由で作ります。' % hint)
+    out('記憶フォルダはコネクタ経由です（%s）。最初のファイルは、setup 手順書がコネクタ経由で作ります。' % hint)
     return None
 
 
@@ -442,7 +442,7 @@ def self_test():
         try:
             try:
                 work_config.vault_path()
-                raise AssertionError('未設定なのに保管庫が決まった')
+                raise AssertionError('未設定なのに記憶フォルダが決まった')
             except work_config.VaultNotConfigured:
                 pass
             vault = base / 'my vault'
@@ -461,7 +461,7 @@ def self_test():
             run(str(vault), 'claude-code', assume_yes=True, out=lines.append)
             assert (vault / 'decisions.md').read_text(encoding='utf-8') == '利用者が書いた内容\n'
             assert (base / 'cfg' / 'config.json').read_text(encoding='utf-8') == before
-            # 別の保管庫を --yes だけでは、既存の設定を書き換えない
+            # 別の記憶フォルダを --yes だけでは、既存の設定を書き換えない
             other = base / 'other'
             run(str(other), 'claude-code', assume_yes=True, out=lines.append)
             assert work_config.vault_path() == vault
@@ -506,15 +506,15 @@ def self_test():
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('command', nargs='?', choices=['self-test'])
-    parser.add_argument('--vault', help='保管庫のフォルダ。省略すると対話で聞く')
+    parser.add_argument('--vault', help='記憶フォルダ。省略すると対話で聞く')
     parser.add_argument('--host', choices=work_config.HOSTS, help='使う環境（既定は claude-code）')
-    parser.add_argument('--connector', metavar='説明', help='保管庫がコネクタ経由のとき、その場所の説明（例: "Google Drive の PersonalAgent/"）を設定に書く')
+    parser.add_argument('--connector', metavar='説明', help='記憶フォルダがコネクタ経由のとき、その場所の説明（例: "Google Drive の PersonalAgent/"）を設定に書く')
     parser.add_argument('--yes', action='store_true', help='フォルダの作成などの確認に「はい」と答える（対話なし）')
     parser.add_argument('--dry-run', action='store_true', help='何も書かず、作る予定だけを表示する')
     for kind in ('chat', 'mail', 'calendar'):
         parser.add_argument('--' + kind, metavar='名前', help='%sの接続先を設定の services に書く（%s。複数はカンマ区切り）'
                             % (work_config.SERVICE_KINDS_JA[kind], ' / '.join(work_config.SERVICE_CHOICES[kind])))
-    parser.add_argument('--overwrite-config', action='store_true', help='既存の設定ファイルの保管庫を書き換える')
+    parser.add_argument('--overwrite-config', action='store_true', help='既存の設定ファイルの記憶フォルダを書き換える')
     args = parser.parse_args(argv)
     if args.command == 'self-test':
         self_test()

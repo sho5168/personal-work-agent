@@ -1,10 +1,10 @@
-"""利用者ごとの設定（保管庫の場所・フォルダ名）を読む共通モジュール。
+"""利用者ごとの設定（記憶フォルダの場所・フォルダ名）を読む共通モジュール。
 
 設定の優先順位: 環境変数 > 設定ファイル（JSON）> 既定値。
 - 設定ファイル: 環境変数 WORK_AGENT_CONFIG のパス。無ければ ~/.work-agent/config.json（あれば）。
-- 保管庫: 環境変数 WORK_AGENT_VAULT、または設定ファイルの "vault"。どちらも無いときは既定の場所を決めずに
+- 記憶フォルダ: 環境変数 WORK_AGENT_VAULT、または設定ファイルの "vault"。どちらも無いときは既定の場所を決めずに
   VaultNotConfigured で止まる（初回設定: python -X utf8 scripts/setup.py、または setup 手順書）。
-- 保管庫がクラウドドライブにあり、コネクタ経由でしか読み書きできないときは、設定に "vault_access": "connector" と
+- 記憶フォルダがクラウドドライブにあり、コネクタ経由でしか読み書きできないときは、設定に "vault_access": "connector" と
   "vault_hint"（場所の説明。例: "Google Drive の PersonalAgent/"）を書く（scripts/setup.py --connector で書ける）。
   このときスクリプトはローカルのフォルダを持たないので vault_path() は VaultNotConfigured になる。
 - 雛形は examples/config.example.json。書いた項目だけが既定値を上書きする。
@@ -13,8 +13,8 @@
 - 接続先（services）: 設定の "services" に chat・mail・calendar を書く（例: {"chat": "slack", "mail": "outlook",
   "calendar": "google-calendar"}）。値は名前の文字列か、その配列。既定は未設定（""）。未設定の接続先が要る道具は、
   「接続先が未設定です。…」と案内して止まる（ServicesNotSet）。
-- 保管庫の中の置き場（paths）: 設定に書いたものが最優先。書いていないときは新しい既定（work/・tasks.md・.agent/）。
-  ただし保管庫に旧い配置（業務/・添付/）が既にあって新しい配置がまだ無いときは、旧いほうを使う（rel() を参照）。
+- 記憶フォルダの中の置き場（paths）: 設定に書いたものが最優先。書いていないときは新しい既定（work/・tasks.md・.agent/）。
+  ただし記憶フォルダに旧い配置（業務/・添付/）が既にあって新しい配置がまだ無いときは、旧いほうを使う（rel() を参照）。
 """
 import json
 import os
@@ -24,8 +24,8 @@ from pathlib import Path
 
 import vault_names
 
-# 既定値（キー名の意味は examples/config.example.json を参照）。保管庫からの相対パス。
-# 仕事のデータは保管庫の work/、道具が作る裏方のファイルは隠しフォルダ .agent/ に集める。
+# 既定値（キー名の意味は examples/config.example.json を参照）。記憶フォルダからの相対パス。
+# 仕事のデータは記憶フォルダの work/、道具が作る裏方のファイルは隠しフォルダ .agent/ に集める。
 DEFAULT_PATHS = {
     'business_root': 'work',
     'task_list': 'tasks.md',
@@ -38,7 +38,7 @@ DEFAULT_PATHS = {
     'calendar_events': '.agent/calendar.json',
 }
 
-# 旧い配置（0.3.1 まで）。設定で書いていなくても、保管庫にこちらが既にあり、新しい配置がまだ無いときはこちらを使う。
+# 旧い配置（0.3.1 まで）。設定で書いていなくても、記憶フォルダにこちらが既にあり、新しい配置がまだ無いときはこちらを使う。
 LEGACY_PATHS = {
     'business_root': '業務',
     'task_list': '業務/タスク管理/タスク一覧.md',
@@ -93,17 +93,17 @@ def load():
     return data if isinstance(data, dict) else {}
 
 
-SETUP_HINT = ('保管庫の場所がまだ決まっていません。初回設定を行ってください: '
+SETUP_HINT = ('記憶フォルダの場所がまだ決まっていません。初回設定を行ってください: '
               'python -X utf8 scripts/setup.py（または setup 手順書）。'
               '環境変数 WORK_AGENT_VAULT か、設定ファイルの "vault" でも指定できます。')
 
 
-CONNECTOR_HINT = ('保管庫はコネクタ経由で読み書きする設定です（設定の vault_access）。このスクリプトはローカルのフォルダが要ります。'
+CONNECTOR_HINT = ('記憶フォルダはコネクタ経由で読み書きする設定です（設定の vault_access）。このスクリプトはローカルのフォルダが要ります。'
                   '手順書（memory-index・dreaming など）の側で扱ってください。')
 
 
 class VaultNotConfigured(RuntimeError):
-    """保管庫の場所が環境変数にも設定ファイルにも無いとき。"""
+    """記憶フォルダの場所が環境変数にも設定ファイルにも無いとき。"""
 
     def __init__(self, message=SETUP_HINT):
         super().__init__(message)
@@ -118,7 +118,7 @@ class ServicesNotSet(RuntimeError):
 
 
 class UnsetPath(os.PathLike):
-    """保管庫が未設定のときの代わりの値。読み込みだけなら通り、パスとして使った時点で VaultNotConfigured になる。"""
+    """記憶フォルダが未設定のときの代わりの値。読み込みだけなら通り、パスとして使った時点で VaultNotConfigured になる。"""
 
     def __init__(self, error=None):
         self.error = error or VaultNotConfigured()
@@ -130,13 +130,13 @@ class UnsetPath(os.PathLike):
         raise self.error
 
     def __str__(self):
-        return '<保管庫が未設定>'
+        return '<記憶フォルダが未設定>'
 
     __repr__ = __str__
 
 
 def friendly_errors():
-    """コマンドの入口で呼ぶ。保管庫が未設定のときは、トレースバックなしで案内だけを出して止まる。"""
+    """コマンドの入口で呼ぶ。記憶フォルダが未設定のときは、トレースバックなしで案内だけを出して止まる。"""
     previous = sys.excepthook
 
     def hook(kind, value, trace):
@@ -148,7 +148,7 @@ def friendly_errors():
 
 
 def vault_path(home=None):
-    """保管庫のフォルダ。環境変数 > 設定ファイルの "vault"。無ければ VaultNotConfigured（既定の場所は持たない）。"""
+    """記憶フォルダ。環境変数 > 設定ファイルの "vault"。無ければ VaultNotConfigured（既定の場所は持たない）。"""
     env = os.environ.get('WORK_AGENT_VAULT')
     if env and env.strip():
         return Path(env).expanduser()
@@ -161,13 +161,13 @@ def vault_path(home=None):
 
 
 def vault_access():
-    """保管庫の読み書きの方法。"connector"（コネクタ経由）か "local"（ローカルのフォルダ。既定）。"""
+    """記憶フォルダの読み書きの方法。"connector"（コネクタ経由）か "local"（ローカルのフォルダ。既定）。"""
     value = load().get('vault_access')
     return 'connector' if isinstance(value, str) and value.strip().lower() == 'connector' else 'local'
 
 
 def vault_hint():
-    """コネクタ経由の保管庫の場所の説明（無ければ空文字）。"""
+    """コネクタ経由の記憶フォルダの場所の説明（無ければ空文字）。"""
     value = load().get('vault_hint')
     return value.strip() if isinstance(value, str) else ''
 
@@ -194,11 +194,11 @@ def _vault_or_none(vault=None):
 
 
 def rel(key, vault=None):
-    """保管庫からの相対パス（文字列、/区切り）。
+    """記憶フォルダからの相対パス（文字列、/区切り）。
 
-    優先順位: 設定の paths > 保管庫の設定ファイル（タスク管理ファイルの実名・仕事のフォルダ）> 新しい既定。
-    ただし、設定に書いていなくても、保管庫に旧い配置（業務/・添付/）が既にあって、新しい配置がまだ使われていない
-    （無い・空・README だけ）ときは、旧い配置を返す。vault を省くと設定の保管庫を見る（決まらないときは新しい既定）。
+    優先順位: 設定の paths > 記憶フォルダの設定ファイル（タスク管理ファイルの実名・仕事のフォルダ）> 新しい既定。
+    ただし、設定に書いていなくても、記憶フォルダに旧い配置（業務/・添付/）が既にあって、新しい配置がまだ使われていない
+    （無い・空・README だけ）ときは、旧い配置を返す。vault を省くと設定の記憶フォルダを見る（決まらないときは新しい既定）。
     """
     if key not in DEFAULT_PATHS:
         raise KeyError(key)

@@ -4,7 +4,7 @@
     python3 -X utf8 scripts/doctor.py --json   # 結果を JSON で表示する
 
 - 必須の点検がすべて通れば終了コード 0、1つでも落ちれば 1。任意の点検（gemini）は終了コードに影響しない。
-- 何も書き換えない。保管庫の中身は、ファイルがあるかだけを見る。
+- 何も書き換えない。記憶フォルダの中身は、ファイルがあるかだけを見る。
 - 設定ファイルの場所は ~/.work-agent/config.json（環境変数 WORK_AGENT_CONFIG で変えられる）。
 """
 import argparse
@@ -94,7 +94,7 @@ def check_config():
 
 
 def vault_dir():
-    """(モード, 保管庫のフォルダまたは None, 説明)。モードは local / connector / none。"""
+    """(モード, 記憶フォルダまたは None, 説明)。モードは local / connector / none。"""
     env = (os.environ.get('WORK_AGENT_VAULT') or '').strip()
     if env:
         return 'local', Path(env).expanduser(), '環境変数 WORK_AGENT_VAULT'
@@ -109,13 +109,13 @@ def vault_dir():
 def check_vault():
     mode, vault, note = vault_dir()
     if mode == 'connector':
-        return item('vault', '保管庫（コネクタ経由）', True, note or '場所の説明が未設定（vault_hint）')
+        return item('vault', '記憶フォルダ（コネクタ経由）', True, note or '場所の説明が未設定（vault_hint）')
     if mode == 'none':
-        return item('vault', '保管庫の場所が決まっている', False, '', '初回設定を行う: ' + SETUP_COMMAND)
+        return item('vault', '記憶フォルダの場所が決まっている', False, '', '初回設定を行う: ' + SETUP_COMMAND)
     if not vault.is_dir():
-        return item('vault', '保管庫のフォルダが開ける', False, str(vault),
+        return item('vault', '記憶フォルダが開ける', False, str(vault),
                     '同期フォルダなら同期が終わっているか確認する。場所を変えるなら設定ファイルの "vault" を直す')
-    return item('vault', '保管庫のフォルダが開ける', True, str(vault))
+    return item('vault', '記憶フォルダが開ける', True, str(vault))
 
 
 def check_starters():
@@ -123,7 +123,7 @@ def check_starters():
     if mode == 'connector':
         return item('starters', '最初のファイル', True, 'コネクタ経由のため、ここでは確認しない（会話の最初に読まれる）')
     if mode == 'none' or not vault.is_dir():
-        return item('starters', '最初のファイル（目次・決定ログ・設定・日記）', False, '', '保管庫を決めてから、初回設定を行う: ' + SETUP_COMMAND)
+        return item('starters', '最初のファイル（目次・決定ログ・設定・日記）', False, '', '記憶フォルダを決めてから、初回設定を行う: ' + SETUP_COMMAND)
     names = vault_names.load(vault)
     missing = []
     if not (vault / names['index']).is_file():
@@ -167,10 +167,10 @@ def check_hooks():
 
 
 def check_skills():
-    label = 'あなた専用のスキル（保管庫の skills/）'
+    label = 'あなた専用のスキル（記憶フォルダの skills/）'
     mode, vault, _ = vault_dir()
     if mode != 'local' or not vault.is_dir():
-        return item('skills', label, True, '保管庫をこのPCで開けないため、ここでは確認しない', required=False)
+        return item('skills', label, True, '記憶フォルダをこのPCで開けないため、ここでは確認しない', required=False)
     skills = memory_boot.vault_skills(vault)
     if not skills:
         return item('skills', label, True, 'まだありません', required=False)

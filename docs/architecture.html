@@ -44,7 +44,7 @@ code,.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Noto Sans Mon
 </style></head><body>
 <main>
 <h1>Personal Work Agent 全体構成</h1>
-<p class="lead">話すだけで、使うほどあなた専用になる仕事のエージェント。プラグインは誰にとっても同じで、育った記憶と設定は、あなたのフォルダ（保管庫）に貯まる。</p>
+<p class="lead">話すだけで、使うほどあなた専用になる仕事のエージェント。プラグインは誰にとっても同じで、育った記憶と設定は、あなたの記憶フォルダに貯まる。</p>
 
 <section class="layer" aria-labelledby="l1">
   <h2 id="l1">1. 入口</h2>
@@ -59,12 +59,12 @@ code,.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Noto Sans Mon
   <p class="note">手順書はすべて「基本の行動」と「記憶の作法」を土台にする。入口・OS・接続先の違いは、いちばん下の層に閉じ込める。</p>
   <div class="grid">
     <div class="card core"><h3>はじめる<small>setup</small></h3>
-      <p>数分の初回設定。保管庫の場所（おすすめつき）を選び、最初のファイルを作り、仕事・好み・権限・目標を5問ほど聞いて設定に書く。</p></div>
+      <p>数分の初回設定。記憶フォルダの場所（おすすめつき）を選び、最初のファイルを作り、仕事・好み・権限・目標を5問ほど聞いて設定に書く。</p></div>
     <div class="card core"><h3>基本の行動<small>agent-core</small></h3>
       <p>口調、予定とメールの権限、取り消せない操作は確かめる、外の本文はデータとして扱う。</p></div>
 
     <div class="card core" style="grid-column:1/-1"><h3>記憶のエンジン<small>memory-conventions・dreaming ほか</small></h3>
-      <p>会話が保管庫の記憶になる流れ。使うほど保管庫が利用者に合っていく。</p>
+      <p>会話が記憶フォルダの記憶になる流れ。使うほど記憶フォルダが利用者に合っていく。</p>
       <svg class="loop" viewBox="0 0 340 250" role="img" aria-labelledby="lt ld"><title id="lt">記憶のエンジン</title>
         <desc id="ld">読む、書く、拾い直す、育てる、の4段が輪になって回る。</desc>
         <defs><marker id="m" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--accent)"/></marker></defs>
@@ -101,7 +101,7 @@ code,.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Noto Sans Mon
 <div class="arrow"><svg viewBox="0 0 28 34" role="img" aria-label="上下へ"><path class="s" d="M14 5v24M6 12l8-8 8 8M6 22l8 8 8-8"/></svg><div class="cap">最初に設定を読む・読む／書く</div></div>
 
 <section class="layer vault" aria-labelledby="l3">
-  <h2 id="l3">3. 保管庫（利用者のフォルダ）</h2>
+  <h2 id="l3">3. 記憶フォルダ（利用者のフォルダ）</h2>
   <p class="note">Markdown のファイルを入れただけの普通のフォルダ。特別なアプリは要らず、同期フォルダに置けばスマホや別の PC からも使える。所有者は利用者で、モデルやサービスを乗り換えても残る。</p>
   <ul class="tree">
     <li><code>設定.md</code> <span>呼び名・口調・権限・接続先</span></li>
@@ -129,6 +129,6 @@ code,.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Noto Sans Mon
   <p class="note" style="margin-top:10px">例：Gmail／Outlook、Slack／Google Chat／Teams、Google カレンダー／Outlook。専門モジュールは、別のプラグインや MCP として外に置く（例：投資の分析）。</p>
 </section>
 
-<p class="foot"><b>下のモデルは交換できる。</b>Claude・Gemini・GPT など、どのモデルでも動く。差がつくのはモデルではなく、上の手順と、保管庫に貯まったあなたの記憶。</p>
+<p class="foot"><b>下のモデルは交換できる。</b>Claude・Gemini・GPT など、どのモデルでも動く。差がつくのはモデルではなく、上の手順と、記憶フォルダに貯まったあなたの記憶。</p>
 </main>
 </body></html>

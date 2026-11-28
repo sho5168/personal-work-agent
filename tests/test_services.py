@@ -134,7 +134,7 @@ class SetupWritesServices(ServicesBase):
         self.assertEqual(data['services'], {'chat': 'google-chat', 'mail': 'gmail', 'calendar': 'google-calendar'})
         self.assertEqual(data['vault'], str(vault))
         self.assertIn('paths', data)
-        # 保管庫がもうあっても、接続先だけを書き直せる（指定しなかった種類は変えない）
+        # 記憶フォルダがもうあっても、接続先だけを書き直せる（指定しなかった種類は変えない）
         done = self.run_script('setup.py', ['--vault', vault, '--yes', '--mail', 'outlook,gmail'])
         self.assertEqual(done.returncode, 0, done.stderr.decode('utf-8', 'replace'))
         data = json.loads(self.config.read_text(encoding='utf-8'))

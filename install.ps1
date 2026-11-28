@@ -7,7 +7,7 @@
 #   & ([scriptblock]::Create((irm https://raw.githubusercontent.com/sho5168/personal-work-agent/main/install.ps1))) -Vault "$HOME\Documents\PersonalAgent" -Yes
 #
 # やること: Claude Code にプラグインを入れる（入っていれば更新）→ 初回設定（scripts/setup.py）→ 点検（scripts/doctor.py）。
-# 管理者権限は使わない。保管庫（記憶のフォルダ）の場所は利用者が決める。
+# 管理者権限は使わない。記憶フォルダ（記憶のフォルダ）の場所は利用者が決める。
 param(
     [switch]$Local,
     [string]$Vault = '',
@@ -117,7 +117,7 @@ if (-not (Test-Path (Join-Path $PluginDir 'scripts/setup.py'))) { Die '入れた
 $Scripts = Join-Path $PluginDir 'scripts'
 
 # --- 初回設定 ---
-Say '▶ 初回設定（保管庫の場所を決める）'
+Say '▶ 初回設定（記憶フォルダの場所を決める）'
 $SetupArgs = @()
 if ($Vault -ne '') { $SetupArgs += @('--vault', $Vault) }
 if ($Connector -ne '') { $SetupArgs += @('--connector', $Connector) }
@@ -154,10 +154,10 @@ Say ''
 Say '────────────────────────────────'
 Say "入れたもの: Personal Work Agent v$Version（Claude Code のプラグイン）"
 Say "プラグインの場所: $PluginDir"
-Say "保管庫（記憶のフォルダ）: $VaultText"
+Say "記憶フォルダ（記憶のフォルダ）: $VaultText"
 Say "もう一度点検: python -X utf8 `"$(Join-Path $Scripts 'doctor.py')`""
 Say ''
 Say '次の一歩: Claude Code を開いて（PowerShell で claude）、こう話しかける。'
 Say '  「初期設定をして」  呼び名・口調・権限・目標などを聞いて、設定に書く'
-Say '  「覚えて: 〜」      すぐ試したいとき。決まったことが保管庫の decisions.md に入る'
+Say '  「覚えて: 〜」      すぐ試したいとき。決まったことが記憶フォルダの decisions.md に入る'
 Say '（既に開いている Claude Code は、いったん閉じて開き直すと、プラグインが読み込まれる）'

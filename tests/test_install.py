@@ -77,7 +77,7 @@ class InstallScripts(unittest.TestCase):
     def test_installers_print_next_step(self):
         for name in ('install.sh', 'install.ps1'):
             text = (ROOT / name).read_text(encoding='utf-8-sig')
-            for phrase in ('初期設定をして', '覚えて', '保管庫'):
+            for phrase in ('初期設定をして', '覚えて', '記憶フォルダ'):
                 with self.subTest(name=name, phrase=phrase):
                     self.assertIn(phrase, text)
 
@@ -177,7 +177,7 @@ class ReadmeAndDocs(unittest.TestCase):
         for phrase in ('動くもの', 'まだ実機で確かめていない', 'install.ps1', 'Gemini CLI', '定期実行'):
             self.assertIn(phrase, state)
         self.assertNotIn('2026-11-21', state)
-        self.assertIn('## 保管庫の中身', text)
+        self.assertIn('## 記憶フォルダの中身', text)
 
     def test_architecture_page_is_self_contained_and_current(self):
         text = (ROOT / 'docs' / 'architecture.html').read_text(encoding='utf-8')
@@ -188,7 +188,7 @@ class ReadmeAndDocs(unittest.TestCase):
         for external in ('http://', 'https://', '<script', 'cdn.'):
             self.assertNotIn(external, text)
         for phrase in ('Claude Code', 'Gemini CLI', 'はじめる', '記憶のエンジン', '読む', '書く', '拾い直す', '育てる',
-                       'work-', 'study-', 'skill-', '保管庫', 'decisions.md', 'profile/', 'diary/', '.agent/', 'メール', 'チャット',
+                       'work-', 'study-', 'skill-', '記憶フォルダ', 'decisions.md', 'profile/', 'diary/', '.agent/', 'メール', 'チャット',
                        '予定', '専門モジュール'):
             self.assertIn(phrase, text)
 

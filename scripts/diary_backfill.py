@@ -8,7 +8,7 @@
 - 会話ごと（セッションごと）に、ID・時刻・最初の依頼（短く切る）・応答回の数を JSON で標準出力に出す。会話の全文は出さず、ファイルにも書かない。
 - 日記の「ログ」節に「- HH:MM …」の行が会話の時間帯（始まりの5分前〜終わりの15分後）にある、または節に ID の先頭8文字があるものは、記録済みとして除く。
   拾い直して書く行の末尾に「（拾い直し: <IDの先頭8文字>）」と付けると、次の実行で確実に記録済みになる。
-- 保管庫がローカルのフォルダでないとき（コネクタ経由など）は日記を照合できないので、diary_checked を false にして全部を出す。照合は呼び出し側が行う。
+- 記憶フォルダがローカルのフォルダでないとき（コネクタ経由など）は日記を照合できないので、diary_checked を false にして全部を出す。照合は呼び出し側が行う。
 - 会話ログを読めないときは ok を false にして、理由（reason）を出し、終了コード 1 で終わる。
 """
 import argparse
@@ -125,7 +125,7 @@ def build(day, project=None, home_dir=None, host=None, vault=None, diary_dir=Non
         root = Path(vault) if vault else work_config.vault_path()
     except work_config.VaultNotConfigured:
         root = None
-        report['notes'].append('保管庫がローカルのフォルダでないので、日記と照合していません（呼び出し側が日記のログ節と突き合わせてください）')
+        report['notes'].append('記憶フォルダがローカルのフォルダでないので、日記と照合していません（呼び出し側が日記のログ節と突き合わせてください）')
     if root is not None:
         diary = root / (diary_dir or vault_names.load(root)['diary']) / (day.isoformat() + '.md')
         report['diary'] = str(diary)
@@ -156,8 +156,8 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('date', nargs='?', default='yesterday', help='YYYY-MM-DD・today・yesterday（既定は yesterday）')
     parser.add_argument('--project', help='作業フォルダの名前に含まれる文字。合う会話だけにする')
-    parser.add_argument('--vault', help='保管庫のフォルダ（省略すると設定から）')
-    parser.add_argument('--diary-dir', default=None, help='保管庫の中の日記フォルダ名（既定は設定ファイルの「日記フォルダ」、無ければ diary）')
+    parser.add_argument('--vault', help='記憶フォルダ（省略すると設定から）')
+    parser.add_argument('--diary-dir', default=None, help='記憶フォルダの中の日記フォルダ名（既定は設定ファイルの「日記フォルダ」、無ければ diary）')
     args = parser.parse_args(argv)
     try:
         day = parse_date(args.date)
