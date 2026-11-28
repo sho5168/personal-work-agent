@@ -33,6 +33,9 @@ KEY_HEADINGS = ('起点ファイルの実名', 'タスク管理ファイルの�
                 '分野の一覧', 'テーマ別フォルダの構成', 'ストレージ固有')
 SETTINGS_NAMES = ('設定.md', 'settings.md')
 DATED_LINE = re.compile(r'^\s*-\s+\d{4}-\d{2}-\d{2}\b')
+TABLE_RULE = re.compile(r'^\|[\s:|-]+\|?$')
+LINK = re.compile(r'\[([^\]]*)\]\([^)]*\)')
+COMMENT = re.compile(r'<!--.*?-->', re.S)
 
 RULES_TEMPLATE = """[記憶のルール（personal-work-agent）] 保管庫が正。利用者のこと・決まったこと・「覚えて」は、夜を待たずその場で書く。
 - 決定・好み・「覚えて」→ {decisions} の先頭（見出しと説明の直後）へ「- YYYY-MM-DD [分野] 内容（出どころ）」を1行。推測は「（推測）」
@@ -67,6 +70,18 @@ def read_text(path, limit=READ_LIMIT):
         return None
 
 
+def table_cells(line):
+    return [LINK.sub(r'\1', c).strip() for c in line.strip().strip('|').split('|')]
+
+
+def table_pair(line):
+    """表の1行を「1列目=残りの列（／区切り）」にする（見出し行・区切り行は呼び出し側で除く）。"""
+    cells = [c for c in table_cells(line) if c]
+    if len(cells) < 2:
+        return cells[0] if cells else ''
+    return '%s=%s' % (cells[0], '／'.join(cells[1:]))
+
+
 def settings_summary(vault, cap=1200):
     text = None
     for name in SETTINGS_NAMES:
@@ -86,26 +101,53 @@ def settings_summary(vault, cap=1200):
         if current is None:
             continue
         stripped = line.strip()
-        if not stripped or stripped.startswith(('<!--', '---', '|---')) or '（例' in stripped:
+        if not stripped or stripped.startswith(('<!--', '---')) or '（例' in stripped:
+            continue
+        if stripped.startswith('|'):
+            if TABLE_RULE.match(stripped):
+                if current[1] and current[1][-1].startswith('|'):
+                    current[1].pop()  # 区切り行の直前は表の見出し行
+                continue
+            current[1].append(stripped)
             continue
         current[1].append(stripped)
     parts = []
     for heading, lines in sections:
         if lines:
-            parts.append('%s: %s' % (heading, ' / '.join(clip(l.lstrip('-* ').strip(), 120) for l in lines[:6])))
+            parts.append('%s: %s' % (heading, ' / '.join(clip(table_pair(l) if l.startswith('|') else l.lstrip('-* ').strip(), 120)
+                                                         for l in lines[:8])))
     body = '\n'.join(parts)
     if not body:
         return ''
     return '設定ファイルの要点:\n' + clip(body, cap)
 
 
-def index_summary(vault, cap=1400, names=None):
+def index_summary(vault, cap=600, names=None):
+    """目次は、表の1列目（パス）を節ごとに並べるだけにする（説明の列や本文は入れない）。表が無ければ見出しと先頭の行。"""
     names = names or vault_names.load(vault)
     text = read_text(vault / names['index'])
     if text is None:
         return ''
-    lines = [l.rstrip() for l in text.splitlines() if l.strip()][:40]
-    return '目次（%s）:\n' % names['index'] + clip('\n'.join(lines), cap)
+    text = COMMENT.sub('', text)
+    groups, other, current = [], [], None
+    for line in text.splitlines():
+        stripped = line.strip()
+        if stripped.startswith('## '):
+            label = re.split(r'[（(]', stripped[3:])[0].strip()
+            current = [label, []]
+            groups.append(current)
+        elif stripped.startswith('|') and current is not None and not TABLE_RULE.match(stripped):
+            cells = table_cells(stripped)
+            if cells and cells[0]:
+                current[1].append(cells[0])
+    tables = [(label, paths[1:] if paths and paths[0] == 'パス' else paths) for label, paths in groups]
+    shown = ['%s: %s' % (label, ', '.join(paths)) for label, paths in tables if paths]
+    rest = [label for label, paths in tables if not paths and label]
+    if not shown:
+        lines = [l.rstrip() for l in text.splitlines() if l.strip()][:40]
+        return '目次（%s）:\n' % names['index'] + clip('\n'.join(lines), cap)
+    body = ' / '.join(shown) + (' / 他の節: ' + '・'.join(rest) if rest else '')
+    return '目次（%s）: ' % names['index'] + clip(body, cap)
 
 
 def decisions_summary(vault, cap=1300, names=None):

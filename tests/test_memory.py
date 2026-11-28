@@ -218,6 +218,31 @@ class MemoryBoot(unittest.TestCase):
         self.assertIn('記憶のルール', text)
         self.assertIn('結論', text)
 
+    def test_settings_tables_become_key_value_pairs(self):
+        import memory_boot
+        (self.vault / '設定.md').write_text(
+            '## 起点ファイルの実名\n\n| 役割 | 実名 |\n|---|---|\n| 目次 | index.md |\n| 決定ログ | decisions.md |\n',
+            encoding='utf-8')
+        text = memory_boot.settings_summary(self.vault)
+        self.assertIn('目次=index.md / 決定ログ=decisions.md', text)
+        self.assertNotIn('|', text)
+        self.assertNotIn('役割', text)
+
+    def test_index_summary_lists_only_paths_and_stays_short(self):
+        import memory_boot
+        (self.vault / 'index.md').write_text(
+            '# 目次\n<!-- 消える注記 -->\n## 直下（毎回の起点）\n| パス | 何のファイルか |\n|---|---|\n'
+            '| [GOAL.md](GOAL.md) | 目標の一覧 |\n| decisions.md | 決定の1行 |\n## フォルダ\n| パス | 何が入っているか |\n|---|---|\n'
+            '| diary/ | 日ごとの記録 |\n## 保管庫の決まり\n- 1テーマ1ファイル\n', encoding='utf-8')
+        text = memory_boot.index_summary(self.vault)
+        self.assertIn('直下: GOAL.md, decisions.md', text)
+        self.assertIn('フォルダ: diary/', text)
+        self.assertNotIn('目標の一覧', text)
+        self.assertNotIn('消える注記', text)
+        (self.vault / 'index.md').write_text('# 目次\n## 直下\n| パス | 説明 |\n|---|---|\n' + ''.join(
+            '| file%03d.md | x |\n' % i for i in range(300)), encoding='utf-8')
+        self.assertLessEqual(len(memory_boot.index_summary(self.vault)), 640)
+
     def test_print_mode_shows_context_for_configured_vault(self):
         result = self.boot({'vault': str(self.vault)}, stdin='', args=['--print'])
         self.assertEqual(result.returncode, 0)
