@@ -1,0 +1,174 @@
+"""記憶への1行追記を、安全に行う（決定ログの先頭へ・日記の「ログ」節の末尾へ）。
+
+    python -X utf8 scripts/memory_append.py decision --field 仕事 --text "週次会議は火曜に変更" [--date YYYY-MM-DD]
+    python -X utf8 scripts/memory_append.py log --text "話題 — やったこと" [--time HH:MM] [--date YYYY-MM-DD] [--tag 不満|訂正]
+
+- decision: 「- YYYY-MM-DD [分野] 内容」を決定ログへ足す。場所は、最初の日付の行の手前。日付の行が無ければ「<!-- ここから…」の注釈の直後、
+  それも無ければ最初の「- 」の行の手前、どれも無ければ末尾（空行のあと）。決定ログが無ければ templates/decisions.md から作る。
+  同じ行がすでにあれば何もせず duplicate を true にして返す。
+- log: 「- HH:MM [タグ ]内容」を、日記（日記フォルダ/YYYY-MM-DD.md）の「## ログ」節の末尾へ足す。日記が無ければ templates/diary.md から作り、
+  節が無ければファイルの末尾に「## ログ」を足す。既存の行は書き換えない。同じ行が節にすでにあれば duplicate を true にして返す。
+- どちらも、ロックして、書く直前に読み直し、書いたあとに読み戻して確かめる（元の行が全部残っていること・足した行があること）。
+- 出力は JSON {ok, path, line, ...}。ファイル名は設定ファイルの実名（vault_names）に従う。時刻・日付の既定は日本時間。
+- 記憶フォルダがローカルでないときは ok を false にして理由を出し、終了コード 1 で終わる。
+"""
+import argparse
+import re
+import sys
+from collections import Counter
+from pathlib import Path
+
+import vault_names
+import vault_tools
+
+TEMPLATES = Path(__file__).resolve().parent.parent / 'templates'
+MARKER = re.compile(r'^<!--\s*ここから')
+TIME = re.compile(r'^([01]?\d|2[0-3]):([0-5]\d)$')
+FALLBACK = {
+    'decisions.md': '# 決定ログ（decisions）\n\n<!-- ここから下に、新しい行を先頭へ足していく -->\n',
+    'diary.md': '# YYYY-MM-DD\n\n## ログ\n',
+}
+
+
+def template(name):
+    try:
+        return (TEMPLATES / name).read_bytes().decode('utf-8-sig').replace('\r\n', '\n')
+    except OSError:
+        return FALLBACK[name]
+
+
+def one_line(value, label):
+    value = (value or '').strip()
+    if not value or '\n' in value or '\r' in value:
+        raise ValueError('%s は1行の文字列で指定してください' % label)
+    return value
+
+
+def insert_decision(lines, new_line):
+    """決定ログの行のリストに、新しい行を入れた (行のリスト, 入れた位置)。"""
+    for number, line in enumerate(lines):
+        if vault_tools.DATED.match(line):
+            return lines[:number] + [new_line] + lines[number:], number
+    for number, line in enumerate(lines):
+        if MARKER.match(line.strip()):
+            return lines[:number + 1] + [new_line] + lines[number + 1:], number + 1
+    for number, line in enumerate(lines):
+        if line.startswith('- '):
+            return lines[:number] + [new_line] + lines[number:], number
+    body = list(lines)
+    while body and body[-1] == '':
+        body.pop()
+    body.extend(['', new_line, ''])
+    return body, len(body) - 2
+
+
+def insert_log(lines, new_line):
+    """日記の行のリストの「ログ」節の末尾に行を入れる。節が無ければ末尾に節ごと足す。"""
+    found = vault_tools.log_section_range(lines)
+    if found is None:
+        body = list(lines)
+        while body and body[-1] == '':
+            body.pop()
+        body.extend(['', '## ログ', new_line, ''])
+        return body, len(body) - 2
+    start, end = found
+    last = start
+    for number in range(start, end):
+        if lines[number].strip():
+            last = number
+    return lines[:last + 1] + [new_line] + lines[last + 1:], last + 1
+
+
+def finish(path, original_lines, new_text, new_line, position, newline, bom, created):
+    """書いて、読み戻して、元の行が全部残り、足した行が指定の位置にあることを確かめる。"""
+    vault_tools.write_doc(path, new_text, newline, bom)
+    back, _, _ = vault_tools.read_doc(path, strict=True)
+    back_lines = back.split('\n')
+    if back != new_text or Counter(original_lines) - Counter(back_lines) or back_lines[position] != new_line:
+        raise ValueError('書いたあとの読み戻しの確認に失敗しました: %s' % path)
+    return {'ok': True, 'path': str(path), 'line': new_line, 'duplicate': False, 'created': created}
+
+
+def append_decision(root, field, text, day):
+    names = vault_names.load(root)
+    path = root / names['decisions']
+    field = one_line(field, '--field').strip('[]')
+    new_line = '- %s [%s] %s' % (day.isoformat(), field, one_line(text, '--text'))
+    with vault_tools.locked(root):
+        created = not path.is_file()
+        if created:
+            body, newline, bom = template('decisions.md'), '\n', False
+        else:
+            body, newline, bom = vault_tools.read_doc(path, strict=True)  # 書く直前に読む
+        lines = body.split('\n')
+        if any(line.strip() == new_line for line in lines):
+            return {'ok': True, 'path': str(path), 'line': new_line, 'duplicate': True, 'created': False}
+        new_lines, position = insert_decision(lines, new_line)
+        new_text = '\n'.join(new_lines)
+        if not new_text.endswith('\n'):
+            new_text += '\n'
+        return finish(path, lines, new_text, new_line, position, newline, bom, created)
+
+
+def append_log(root, text, time_text, day, tag):
+    names = vault_names.load(root)
+    path = root / names['diary'] / (day.isoformat() + '.md')
+    match = TIME.match(time_text)
+    if not match:
+        raise ValueError('--time は HH:MM で指定してください')
+    stamp = '%02d:%s' % (int(match.group(1)), match.group(2))
+    new_line = '- %s %s%s' % (stamp, '[%s] ' % tag if tag else '', one_line(text, '--text'))
+    with vault_tools.locked(root):
+        created = not path.is_file()
+        if created:
+            body, newline, bom = template('diary.md'), '\n', False
+            body = re.sub(r'^# YYYY-MM-DD', '# ' + day.isoformat(), body, count=1, flags=re.M)
+        else:
+            body, newline, bom = vault_tools.read_doc(path, strict=True)
+        lines = body.split('\n')
+        if any(line.strip() == new_line for line in vault_tools.log_lines(body)):
+            return {'ok': True, 'path': str(path), 'line': new_line, 'duplicate': True, 'created': False}
+        new_lines, position = insert_log(lines, new_line)
+        new_text = '\n'.join(new_lines)
+        if not new_text.endswith('\n'):
+            new_text += '\n'
+        result = finish(path, lines, new_text, new_line, position, newline, bom, created)
+        if created:
+            # 作ったファイルは、元の行（雛形）が残っていることまで確かめ済み
+            result['created'] = True
+        return result
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument('--vault', help='記憶フォルダ（省略すると設定から）')
+    sub = parser.add_subparsers(dest='command', required=True)
+    decision = sub.add_parser('decision', help='決定ログの先頭へ1行足す')
+    decision.add_argument('--field', required=True, help='分野')
+    decision.add_argument('--text', required=True, help='内容（出どころも書く）')
+    decision.add_argument('--date', help='YYYY-MM-DD（既定は日本時間の今日）')
+    log = sub.add_parser('log', help='日記の「ログ」節の末尾へ1行足す')
+    log.add_argument('--text', required=True, help='話題 — やったこと')
+    log.add_argument('--time', help='HH:MM（既定は日本時間の今）')
+    log.add_argument('--date', help='YYYY-MM-DD（既定は日本時間の今日）')
+    log.add_argument('--tag', choices=['不満', '訂正'], help='不満・訂正の印')
+    args = parser.parse_args(argv)
+    root, reason = vault_tools.resolve_vault(args.vault)
+    if root is None:
+        vault_tools.emit(vault_tools.fail(reason))
+        return 1
+    try:
+        now = vault_tools.now_jst()
+        day = vault_tools.parse_date(args.date) if args.date else now.date()
+        if args.command == 'decision':
+            report = append_decision(root, args.field, args.text, day)
+        else:
+            report = append_log(root, args.text, args.time or now.strftime('%H:%M'), day, args.tag)
+    except (OSError, ValueError) as error:
+        report = vault_tools.fail('追記できません: %s' % error)
+    vault_tools.emit(report)
+    return 0 if report['ok'] else 1
+
+
+if __name__ == '__main__':
+    sys.exit(main())

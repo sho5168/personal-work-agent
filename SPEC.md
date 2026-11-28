@@ -35,9 +35,9 @@
 |---|---|---|
 | 基本の行動 | `skills/agent-core` | エージェントの人格と約束の土台。口調、予定・メールの権限、取り消せない操作の扱い、専門モジュールの呼び方を決める |
 | 記憶の作法 | `skills/memory-conventions` | 記憶をどこに・どう書き・どの順に読むかの唯一の決まり。ほかの記憶の手順はすべてこれに従う |
-| 記憶の手順 | `skills/memory-index`・`dreaming` | 目次を保ち、夜間の整理で日々の記録を長期の記憶へ移す |
+| 記憶の手順 | `skills/memory-index`・`dreaming`、`scripts/vault_check.py`・`decisions_rollover.py` | 目次を保ち、夜間の整理で日々の記録を長期の記憶へ移す |
 | 専用のスキル | 記憶フォルダの `skills/`、`scripts/memory_boot.py`、`skills/self-improvement`・`skill-template` | 利用者専用のスキルは記憶フォルダに置く（プラグインには標準のスキルだけ）。承認後に会話の中で作られ、セッション開始のたびに一覧が入り、PC の個人用スキルの置き場へ自動で写される（消さない・同名の別のスキルは上書きしない） |
-| 記憶のエンジン | `scripts/memory_boot.py`・`diary_backfill.py`、`hooks/`、`skills/memory-conventions`・`dreaming` | 会話を記憶に変える流れ。読む（セッション開始で自動）→ 書く（会話中にその場で）→ 拾い直す（夜間・朝に書き忘れを補う）→ 育てる（日記から長期の記憶へ移し、目次を作り直す）。どの段も失敗しても会話を止めず、会話の全文は保存しない |
+| 記憶のエンジン | `scripts/memory_boot.py`・`diary_backfill.py`・`memory_append.py`、`hooks/`、`skills/memory-conventions`・`dreaming` | 会話を記憶に変える流れ。読む（セッション開始で自動）→ 書く（会話中にその場で）→ 拾い直す（夜間・朝に書き忘れを補う）→ 育てる（日記から長期の記憶へ移し、目次を作り直す）。どの段も失敗しても会話を止めず、会話の全文は保存しない |
 | 初回設定 | `skills/setup`・`scripts/setup.py` | 使い始めに、記憶フォルダの場所を利用者が選び（おすすめを示すが、決めるのは利用者）、設定ファイルと最初の構成を作り、好み・権限・目標を聞いて書く。既存のファイルは上書きしない |
 | 分野別の手順 | `skills/work`・`study-*`・`work-*` など | 分野ごとの固有の手順だけを持つ。土台の作法は持たず、記憶の作法を借りる |
 | スキルを育てる道具 | `skills/skill-*`・`self-improvement` | 週次に日記から不満・訂正・繰り返しを見つけて直し所を提案し、承認されたら手順書を試して直す。エージェントが使うほど合っていく仕組み |
