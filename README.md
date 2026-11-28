@@ -84,7 +84,6 @@ claude plugin uninstall personal-work-agent@personal-work-agent
     - `dreaming` — 夜間の記憶整理
   - `setup` — 初回設定（初期インタビュー）。保管庫の場所を利用者が選び（おすすめを出す）、最初の構成を作り、好み・権限・目標を聞いて設定ファイルに書く
   - `agent-core` — エージェントの役割と約束の土台（口調・予定・メール・取り消せない操作・外部の本文の扱い・分野モジュールの呼び出し・入口の交換可能性）
-  - `morning-briefing` — 朝のまとめの骨組み
   - `date`・`training`・`work` — 分野別の手順（お店探し・運動の記録・仕事の記録）。固有の名前や場所は設定ファイルで決める
   - 業務フォロー（チャット・メール・予定の接続先は設定で選ぶ。Slack・Outlook は例の1つで、Google Chat・Gmail・Google カレンダーなども選べる）：`work-organize`・`work-improvement`
   - 資格学習：`study-input`・`study-practice`
@@ -118,7 +117,7 @@ claude plugin uninstall personal-work-agent@personal-work-agent
 
 | パス | 何が入っているか |
 |---|---|
-| `設定.md`（または `settings.md`） | その人の違い：呼び名・口調・権限・接続先・朝のまとめ。手順書が最初に読む |
+| `設定.md`（または `settings.md`） | その人の違い：呼び名・口調・権限・接続先。手順書が最初に読む |
 | `index.md` | 保管庫の目次。会話の最初に読み、必要なファイルだけ開く |
 | `decisions.md`（と月別の `decisions/`） | 決めたこと・好み・「覚えて」の1行。新しい順。古い行は夜間の整理で月別へ移る |
 | `review-notes.md` | 夜間の整理が見つけた矛盾・確認・提案。未解決を朝に聞く |
@@ -170,7 +169,7 @@ python -X utf8 scripts/setup.py
   - 雛形は `templates/`（フォルダの `README.md` は `templates/folders/<名前>/`）
 - 対話なしで行うときは `python -X utf8 scripts/setup.py --vault <パス> --host claude-code --yes`。`--vault` を付けずに `--yes` だけなら、おすすめの場所を使う
 
-そのあと、エージェントに「初期設定をして」と話しかけると、`setup` 手順書が呼び名・口調、予定とメールの権限、朝のまとめ、使う分野、目標を聞いて、設定ファイルと `GOAL.md`・`decisions.md` に書く。
+そのあと、エージェントに「初期設定をして」と話しかけると、`setup` 手順書が呼び名・口調、予定とメールの権限、使う分野、目標を聞いて、設定ファイルと `GOAL.md`・`decisions.md` に書く。
 
 ### 保管庫がクラウドドライブにあるとき
 
@@ -184,7 +183,7 @@ python -X utf8 scripts/setup.py
 
 ### 設定ファイルを置く
 
-保管庫の直下の設定ファイル（`設定.md` または `settings.md`。初回設定で `templates/settings.md` から作られる）に、口調、予定とメールの権限、朝のまとめ、分野モジュールの一覧、分野別の欄を自分の値で埋める。手順書はこのファイルを最初に読む。
+保管庫の直下の設定ファイル（`設定.md` または `settings.md`。初回設定で `templates/settings.md` から作られる）に、口調、予定とメールの権限、分野モジュールの一覧、分野別の欄を自分の値で埋める。手順書はこのファイルを最初に読む。
 
 スクリプト（`scripts/`）が使う保管庫の場所・フォルダ名・実行環境（`host`）・接続先（`services`）は、`~/.work-agent/config.json`（初回設定で作られる。雛形は `examples/config.example.json`）で直す（置き場は環境変数 `WORK_AGENT_CONFIG`、保管庫だけなら `WORK_AGENT_VAULT` でも指定できる）。保管庫の場所だけは既定値が無く、必ず決める。それ以外の書かない項目は既定値で動く。スクリプトが使うフォルダ名（仕事は `work/…`、タスクは `tasks.md`、バックアップ・一括保存・整理の状態などの裏方は隠しフォルダ `.agent/…`）は、この設定の `paths` の既定値で、保管庫に合わせて変えられる（旧い配置の `業務/…`・`添付/…` が既にあって新しい配置がまだ無いときは、旧いほうを使う）。接続先（`services`）は既定で未設定。目次・決定ログ・日記などの核になるファイルは、手順書（コネクタ経由）とスクリプト（ローカル）で共通。
 
@@ -248,7 +247,7 @@ MIT ライセンス（`LICENSE`）。
 
 - Windows のインストーラ（`install.ps1`）：構文と選択肢の点検まで。実際の Windows での通し実行は未確認
 - Gemini CLI での実機動作：`GEMINI.md` に従って手順書を読む流れは、実際の Gemini CLI で未確認
-- 定期実行（夜の整理・朝のまとめ）：`docs/scheduling.md` に launchd・cron・タスク スケジューラ・アプリの例を書いたが、実機での通し実行は未確認
+- 定期実行（夜の整理）：`docs/scheduling.md` に launchd・cron・タスク スケジューラ・アプリの例を書いたが、実機での通し実行は未確認
 - Claude Code の会話ログの読み取り：形式が公開仕様でないため、読めない形に当たったときは理由つきで止まる作りにしてある
 
 **これから**：公開の準備（過去の履歴に残る固有情報の整理、自分以外の利用者での試用）。Google AI Challenge（Google Japan）の Work & Learning 部門への応募を予定（締切 2026-11-30）。業務フォロー・資格学習・スキル開発の手順書は、別の環境で運用していたプラグインから取り込み済み（`docs/import-notes.md`）。

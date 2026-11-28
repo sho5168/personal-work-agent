@@ -13,7 +13,6 @@
 | `skills/memory-conventions` | 記憶の読み書きの作法。利用者自身のこと、「覚えて」、日記のとき |
 | `skills/memory-index` | 保管庫の目次を作る・更新する |
 | `skills/dreaming` | 夜間の記憶の整理 |
-| `skills/morning-briefing` | 朝のまとめ |
 | `skills/work` | 仕事の学び・キャリア・案件・会議の記録 |
 | `skills/date` | デート・お店選び・記念日の相談 |
 | `skills/training` | トレーニングの記録と振り返り |

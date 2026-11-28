@@ -1,4 +1,4 @@
-# 定期実行の配線（夜の整理・朝のまとめ）
+# 定期実行の配線（夜の整理）
 
 記憶のエンジンの「拾い直す」「育てる」は、夜間と朝に、入口から手順書を呼んで動かす。プラグインは時刻を持たない。起こす役（スケジューラ）は、環境のものを使う。
 
@@ -7,7 +7,6 @@
 | いつ | 依頼文 | 動く手順書 |
 |---|---|---|
 | 夜（例: 毎日 3:00） | `dreaming の手順で夜間の整理をして` | `dreaming`（日記の拾い直し → 学びを `profile/` などへ移す → 掃除 → 目次の作り直し） |
-| 朝（例: 平日 7:30） | `朝のまとめをして` | `morning-briefing`（前日の日記の拾い直しを含む） |
 
 ## 前提
 
@@ -43,7 +42,7 @@
 launchctl load ~/Library/LaunchAgents/jp.example.personal-agent.dreaming.plist
 ```
 
-launchd は、時刻にPCが寝ていても、起きたあとに1回動かす。朝のまとめも、別の plist（`Hour` を 7、`Minute` を 30、依頼文を `朝のまとめをして`）で同じ形にする。
+launchd は、時刻にPCが寝ていても、起きたあとに1回動かす。別の依頼文を朝に動かしたいときも、別の plist で同じ形にする。
 
 ## Linux・macOS: cron
 
@@ -51,7 +50,6 @@ launchd は、時刻にPCが寝ていても、起きたあとに1回動かす。
 
 ```
 0 3 * * * cd "$HOME/agent" && claude -p "dreaming の手順で夜間の整理をして" >> "$HOME/.work-agent/dreaming.log" 2>&1
-30 7 * * 1-5 cd "$HOME/agent" && claude -p "朝のまとめをして" >> "$HOME/.work-agent/morning.log" 2>&1
 ```
 
 cron は PATH が短い。`claude` が見つからないときは、`which claude` の絶対パスを書く。PCが寝ていた時刻の分は、あとから動かない。
@@ -71,7 +69,7 @@ Register-ScheduledTask -TaskName "PersonalAgentDreaming" -Action $action -Trigge
 
 ## アプリの定期実行
 
-Claude アプリの定期実行（スケジュール実行・自動化）の機能が使えるときは、同じ依頼文（`dreaming の手順で夜間の整理をして`、`朝のまとめをして`）と時刻を、そのアプリの画面で登録する。コネクタ経由の保管庫のときは、アプリ側で、そのコネクタを使えるようにしておく。
+Claude アプリの定期実行（スケジュール実行・自動化）の機能が使えるときは、同じ依頼文（`dreaming の手順で夜間の整理をして`）と時刻を、そのアプリの画面で登録する。コネクタ経由の保管庫のときは、アプリ側で、そのコネクタを使えるようにしておく。
 
 ## うまく動いているかの確かめ方
 
