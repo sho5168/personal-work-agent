@@ -128,7 +128,7 @@ class VaultNotConfigured(unittest.TestCase):
 
     def test_modules_import_without_a_vault_and_stop_with_guidance_on_use(self):
         env = {'WORK_AGENT_CONFIG': str(Path(self.folder.name) / 'none.json')}
-        code = 'import task_memory, task_board, activity_time, agent_workflow, work_records'
+        code = 'import task_memory, task_board, agent_workflow, work_records'
         # -c は scripts/ をパスに持たないので、PYTHONPATH で渡す
         env['PYTHONPATH'] = str(SCRIPTS)
         result = run_script(['-c', code], env_extra=env, remove=('WORK_AGENT_VAULT',))

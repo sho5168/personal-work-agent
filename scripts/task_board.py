@@ -7,7 +7,6 @@
 """
 import argparse
 import html
-from hashlib import sha256
 import json
 import re
 import secrets
@@ -58,71 +57,6 @@ def safe_url(value):
     except ValueError:
         pass
     return None
-
-
-
-def task_changes(tasks, logs, *, after=None, now_at=None):
-    """Read recent signals tied to existing tasks. Re-fetching a log preserves candidate IDs."""
-    now_at = now_at or datetime.now(timezone.utc)
-    cutoff = after or now_at - timedelta(days=7)
-    active = {task['id']: task for task in tasks if task['status'] not in {'done', 'cancelled'}}
-    by_link = {}
-    for task in active.values():
-        for url in re.findall(r'https?://[^\s<>()]+', task.get('source') or ''):
-            by_link.setdefault(url, set()).add(task['id'])
-    found, unavailable = {}, 0
-    for path in logs:
-        try:
-            log = json.loads(path.read_text(encoding='utf-8-sig'))
-            if log['version'] != 1 or not isinstance(log['candidates'], dict):
-                raise ValueError('Unsupported watch log format')
-        except (OSError, ValueError, KeyError, TypeError):
-            unavailable += 1
-            continue
-        for candidate in log['candidates'].values():
-            if not isinstance(candidate, dict) or candidate.get('task_exemption'):
-                continue
-            try:
-                timestamp = datetime.fromisoformat(candidate['time'])
-                if timestamp.tzinfo is None or not cutoff < timestamp <= now_at:
-                    continue
-                identity = candidate['id']
-                channel = candidate['target'][0]
-                if not isinstance(identity, str) or channel not in work_config.watch_sources()['all']:
-                    continue
-            except (ValueError, KeyError, TypeError, IndexError):
-                continue
-            url = safe_url(candidate.get('link'))
-            task_id = candidate.get('task_id')
-            if not task_id and url:
-                matches = by_link.get(url, set())
-                if len(matches) == 1:
-                    task_id = next(iter(matches))
-            if not isinstance(task_id, str) or task_id not in active:
-                continue
-            signal = candidate.get('signal')
-            kind = ('回答あり' if signal == 'reply-received' else
-                    '期限・担当の変更' if candidate.get('kind') == '期限や担当の変更' else candidate.get('kind'))
-            if kind not in ('回答あり', '期限・担当の変更', '要返信', '新規依頼'):
-                continue
-            key = task_id, identity
-            seen = found.get(key)
-            if not seen or timestamp > seen[0]:
-                revision = [task_id, identity, timestamp.isoformat(), kind, candidate.get('due'), url]
-                found[key] = timestamp, {
-                    'id': sha256(json.dumps(revision).encode()).hexdigest(),
-                    'kind': kind, 'source': work_config.display_name(channel),
-                    'url': url, 'suggested_due': candidate.get('due') if kind == '期限・担当の変更' else None,
-                    'time': timestamp.isoformat(),
-                }
-    grouped = {}
-    for (task_id, _), (timestamp, event) in sorted(found.items(), key=lambda item: item[1][0], reverse=True):
-        row = grouped.setdefault(task_id, {'id': task_id, 'title': active[task_id]['title'],
-                                           'project': active[task_id].get('project'),
-                                           'due': active[task_id].get('due'), 'events': []})
-        row['events'].append(event)
-    return {'items': list(grouped.values()), 'total': len(grouped),
-            'unavailable': unavailable, 'checked_at': now_at.isoformat()}
 
 
 class BodyLinks(HTMLParser):
@@ -328,7 +262,7 @@ def calendar_codex():
         process.stdout.close()
 
 
-def make_server(source=SOURCE, backups=BACKUPS, port=0, calendar_reader=None, watch_logs=(), calendar_source=None):
+def make_server(source=SOURCE, backups=BACKUPS, port=0, calendar_reader=None, calendar_source=None):
     if calendar_reader is None and calendar_source is None:
         work_config.require_service('calendar')  # 予定の接続先が未設定なら、案内を出して止まる
     calendar_reader = calendar_reader or default_calendar_reader(calendar_source)
@@ -363,15 +297,6 @@ def make_server(source=SOURCE, backups=BACKUPS, port=0, calendar_reader=None, wa
                     return self.send(200, page, 'text/html; charset=utf-8')
                 if route == prefix + 'tasks':
                     return self.send(200, snapshot(source)[1])
-                if route == prefix + 'changes':
-                    if not watch_logs:
-                        return self.send(200, {'configured': False})
-                    query = dict(parse_qsl(urlsplit(self.path).query))
-                    after = datetime.fromisoformat(query['after']) if 'after' in query else None
-                    if after and (after.tzinfo is None or after > datetime.now(timezone.utc)):
-                        raise ValueError('Invalid change cutoff')
-                    return self.send(200, {'configured': True,
-                                           **task_changes(snapshot(source)[1]['tasks'], watch_logs, after=after)})
                 if route == prefix + 'calendar':
                     if not calendar_lock.acquire(blocking=False):
                         raise ValueError(label + 'を取得中です。少し待って更新してください')
@@ -417,8 +342,6 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--source', type=Path, default=SOURCE)
     parser.add_argument('--backups', type=Path, default=BACKUPS)
-    parser.add_argument('--watch-log-config', type=Path, help='確認ログの一覧を指定するJSON')
-    parser.add_argument('--watch-log', action='append', type=Path, default=[], help='タスクの変化に使う確認ログ。複数指定可')
     parser.add_argument('--calendar-file', type=Path, help='予定のJSON（既定は保管庫の calendar_events。host=codex かつ outlook のときは Codex から取得）')
     parser.add_argument('--port', type=int, default=0)
     parser.add_argument('--save', type=Path, help='AIから共通保存経路を使う編集JSON')
@@ -438,16 +361,7 @@ if __name__ == '__main__':
     elif args.save:
         print(json.dumps(save_task(args.source, args.backups, json.loads(args.save.read_text(encoding='utf-8-sig'))), ensure_ascii=False))
     else:
-        watch_logs = args.watch_log
-        if args.watch_log_config:
-            try:
-                paths = json.loads(args.watch_log_config.read_text(encoding='utf-8-sig'))['watch_logs']
-                if not isinstance(paths, list) or not all(isinstance(path, str) and Path(path).is_absolute() for path in paths):
-                    raise ValueError('watch_logsには確認ログの絶対パスの一覧を指定してください')
-                watch_logs = [*watch_logs, *map(Path, paths)]
-            except (OSError, KeyError, TypeError, ValueError) as error:
-                parser.error(str(error))
-        server = make_server(args.source, args.backups, args.port, watch_logs=watch_logs, calendar_source=args.calendar_file)
+        server = make_server(args.source, args.backups, args.port, calendar_source=args.calendar_file)
         if sys.stdout:
             print(server.url, flush=True)
         if args.open:

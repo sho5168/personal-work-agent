@@ -1,4 +1,4 @@
-"""利用者ごとの設定（保管庫の場所・フォルダ名・活動の分類）を読む共通モジュール。
+"""利用者ごとの設定（保管庫の場所・フォルダ名）を読む共通モジュール。
 
 設定の優先順位: 環境変数 > 設定ファイル（JSON）> 既定値。
 - 設定ファイル: 環境変数 WORK_AGENT_CONFIG のパス。無ければ ~/.work-agent/config.json（あれば）。
@@ -29,14 +29,12 @@ import vault_names
 DEFAULT_PATHS = {
     'business_root': 'work',
     'task_list': 'tasks.md',
-    'activity_notes': 'work/活動報告',
     'exam_records': 'work/資格/学習データ',
     'task_backups': '.agent/backups/tasks',
     'memory_backups': '.agent/backups/memory',
     'memory_batch': '.agent/batch',
     'memory_review': '.agent/review',
     'memory_search': '.agent/search',
-    'activity_data': '.agent/activity',
     'calendar_events': '.agent/calendar.json',
     'chat_queue': '.agent/chat-queue',
 }
@@ -45,19 +43,17 @@ DEFAULT_PATHS = {
 LEGACY_PATHS = {
     'business_root': '業務',
     'task_list': '業務/タスク管理/タスク一覧.md',
-    'activity_notes': '業務/活動報告/共通/履歴',
     'exam_records': '業務/資格試験/共通/履歴/学習データ',
     'task_backups': '添付/タスク管理/バックアップ',
     'memory_backups': '添付/記憶管理/バックアップ',
     'memory_batch': '添付/記憶管理/一括保存',
     'memory_review': '添付/記憶整理',
     'memory_search': '添付/記憶検索',
-    'activity_data': '添付/活動報告/活動時間',
     'calendar_events': '添付/タスク管理/予定.json',
     'chat_queue': '添付/記憶管理/チャット差分',
 }
 # 既定の置き場が business_root の下にあるもの（business_root を変えたら一緒に動く）
-UNDER_BUSINESS = {'activity_notes': '活動報告', 'exam_records': '資格/学習データ'}
+UNDER_BUSINESS = {'exam_records': '資格/学習データ'}
 
 HOSTS = ('claude-code', 'codex')
 DEFAULT_HOST = 'claude-code'
@@ -80,18 +76,6 @@ CALENDAR_URLS = {
     'outlook': 'https://outlook.office.com/calendar/',
     'google-calendar': 'https://calendar.google.com/calendar/',
 }
-
-# 活動の分類（最後の1件は、どれにも当てはまらない活動の受け皿）。name は案件名と照合する。
-DEFAULT_GROUPS = [
-    {'name': '点検', 'short': '点検', 'color': '#3378C4'},
-    {'name': '運用', 'short': '運用', 'color': '#159A8C'},
-    {'name': '開発', 'short': '開発', 'color': '#D79525'},
-    {'name': '案件A', 'short': '案件A', 'color': '#9363B8'},
-    {'name': '学習', 'short': '学習', 'color': '#568B45'},
-    {'name': '案件B', 'short': '案件B', 'color': '#D46862'},
-    {'name': '連絡', 'short': '連絡', 'color': '#55869C'},
-    {'name': 'その他', 'short': 'その他', 'color': '#8B919B'},
-]
 
 
 def config_path():
@@ -238,19 +222,8 @@ def rel(key, vault=None):
                     break
     legacy = LEGACY_PATHS[key]
     if root is not None and _in_use(root / legacy) and (legacy.startswith(new.rstrip('/') + '/') or not _in_use(root / new)):
-        return legacy  # 旧い置き場が新しい置き場の中にあるとき（業務/活動報告/共通/履歴 など）も、旧いほうを使い続ける
+        return legacy  # 旧い置き場が新しい置き場の中にあるとき（業務/タスク管理 など）も、旧いほうを使い続ける
     return new
-
-
-def groups():
-    """活動の分類 [{name, short, color}]。設定が不正なら既定値。"""
-    items = load().get('activity_groups')
-    if (isinstance(items, list) and 2 <= len(items) <= len(DEFAULT_GROUPS) + 8
-            and all(isinstance(g, dict) and isinstance(g.get('name'), str) and g['name'].strip() for g in items)):
-        return [{'name': g['name'], 'short': g.get('short') or g['name'],
-                 'color': g.get('color') or DEFAULT_GROUPS[i % len(DEFAULT_GROUPS)]['color']}
-                for i, g in enumerate(items)]
-    return [dict(g) for g in DEFAULT_GROUPS]
 
 
 def exam_records(vault=None):
@@ -296,15 +269,6 @@ def require_service(kind):
 def display_name(name):
     name = _service_name(name)
     return DISPLAY_NAMES.get(name) or name
-
-
-def watch_sources():
-    """確認ログ・タスク画面が受け付ける source 名（設定の接続先だけ）。チャットもメールも未設定なら ServicesNotSet。"""
-    configured = services()
-    if not configured['chat'] and not configured['mail']:
-        raise ServicesNotSet()
-    chat, mail = list(configured['chat']), list(configured['mail'])
-    return {'chat': chat, 'mail': mail, 'all': [*chat, *mail]}
 
 
 def calendar_url():

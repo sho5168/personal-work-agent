@@ -7,7 +7,7 @@
 ## 利用前の準備
 
 1. チャットやメールを扱うときだけ、利用者本人の接続を用意します（Slack・Google Chat・Teams などのチャット、Outlook・Gmail などのメール、Outlook・Google カレンダーなどの予定。接続先の選び方は下の「接続先の選び方」）。資格学習には教材フォルダと学習記録の保存先を指定します。記憶管理では、保管庫の設定ファイル（`設定.md` / `settings.md`）に記憶フォルダと保存方針を記載します。
-2. [設定ひな形](../templates/settings.md)を利用者が選んだ保存先にコピーし、設定ファイルの絶対パスをチャットで指定します。保管庫の場所・フォルダ名・活動の分類をスクリプトに伝えるには、初回設定（`python -X utf8 scripts/setup.py`）で作られる `~/.work-agent/config.json`（[設定の雛形](../examples/config.example.json)がもと）を直します（置き場は環境変数 `WORK_AGENT_CONFIG`、保管庫だけなら `WORK_AGENT_VAULT` でも指定できます。書かない項目は既定値で動きます）。タスクと記憶はMarkdownで管理でき、通常のテキストエディターで確認できます。
+2. [設定ひな形](../templates/settings.md)を利用者が選んだ保存先にコピーし、設定ファイルの絶対パスをチャットで指定します。保管庫の場所・フォルダ名をスクリプトに伝えるには、初回設定（`python -X utf8 scripts/setup.py`）で作られる `~/.work-agent/config.json`（[設定の雛形](../examples/config.example.json)がもと）を直します（置き場は環境変数 `WORK_AGENT_CONFIG`、保管庫だけなら `WORK_AGENT_VAULT` でも指定できます。書かない項目は既定値で動きます）。タスクと記憶はMarkdownで管理でき、通常のテキストエディターで確認できます。
 3. 定期実行を使う場合は、利用している環境（Claude Code のスケジュール実行、Codex の自動化など）で設定します。自動化を実行する環境から接続先と保存先を使えることを、本人が確認してください。
 
 ## 使い方
@@ -39,7 +39,7 @@ Windowsで同梱スクリプトを起動するときは、日本語の入出力�
 - 設定ファイルの「業務フォロー・資格学習・スクリプトの設定」にある「接続先」（チャット・メール・予定）
 - JSON（`~/.work-agent/config.json`）の `services`。例：`{"chat": "google-chat", "mail": "gmail", "calendar": "google-calendar"}`（複数あるときは配列。省略した種類は未設定で、その接続先が要る道具は「接続先が未設定です。初回設定（はじめる）か設定ファイルの services で選んでください」と案内して止まる。初回設定の「はじめる」や `scripts/setup.py --chat … --mail … --calendar …` でも書ける）
 
-名前は小文字・ハイフン区切りです（例：`slack`・`google-chat`・`teams`／`outlook`・`gmail`／`outlook`・`google-calendar`）。これまで接続先を書かずに `slack`・`outlook` の確認ログを使っていた場合は、`services` に同じ名前を書いてください。チャットの接続先がどれでも、取得した投稿は `channel`・`channel_type`（`public_channel` か `im`）・`recipient`・`sender` の形にそろえてから渡します。タスク画面の接続先名と「予定を開く」のリンクも、この設定（`calendar_url` で上書き可）から決まります。
+名前は小文字・ハイフン区切りです（例：`slack`・`google-chat`・`teams`／`outlook`・`gmail`／`outlook`・`google-calendar`）。タスク画面の接続先名と「予定を開く」のリンクも、この設定（`calendar_url` で上書き可）から決まります。
 
 スクリプトは外部サービスを直接呼びません。接続（コネクタ・MCP・各サービスの連携）を使って読むのは手順書（エージェント）で、スクリプトは受け取ったデータの検証と保存だけを行います。例外は、`host` が `codex` で予定が Outlook のときだけ、タスク画面が Codex の既存の Outlook 接続を呼ぶ処理です。
 
@@ -78,14 +78,12 @@ Windowsで同梱スクリプトを起動するときは、日本語の入出力�
 |---|---|---|
 | `business_root` | `work/` | 仕事の学び・案件・会議。保管庫の設定ファイルのテーマ別フォルダに「仕事」の行があれば、その実名 |
 | `task_list` | `tasks.md` | タスク一覧。設定ファイルの「タスク管理ファイル」に実名があればそれ |
-| `activity_notes` | `work/活動報告/` | 日別の活動時間ノート |
 | `exam_records` | `work/資格/学習データ/` | 資格学習の記録（`<試験>_<版>/学習記録.json`） |
 | `task_backups` | `.agent/backups/tasks/` | タスク一覧の保存前バックアップ |
 | `memory_backups` | `.agent/backups/memory/` | 記憶の保存前バックアップ |
 | `memory_batch` | `.agent/batch/` | 記憶の一括保存の記録 |
 | `memory_review` | `.agent/review/` | 夜間の整理の状態・整合結果・提案 |
 | `memory_search` | `.agent/search/` | 記憶の検索の試験ケースと結果 |
-| `activity_data` | `.agent/activity/` | 活動時間の内部根拠（`index.json`）とグラフ |
 | `calendar_events` | `.agent/calendar.json` | 予定ファイル（下の形式） |
 | `chat_queue` | `.agent/chat-queue/` | 会話の記録の待ち行列（日記へ書く前の差分） |
 

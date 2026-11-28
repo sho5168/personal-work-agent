@@ -92,8 +92,8 @@ claude plugin uninstall personal-work-agent@personal-work-agent
   - 資格学習：`study-input`・`study-practice`
   - スキル開発：`skill-architecture`・`skill-harness`・`skill-test`、雛形 `skill-template`
   - その他：`output-format`・`visualize`
-- `scripts/` — 初回設定（`setup.py`）・セッション開始の読み込み（`memory_boot.py`）・日記の拾い直し（`diary_backfill.py`）・保存・検索・整合確認・タスク画面などの Python。保管庫の場所・フォルダ名・活動の分類は `scripts/work_config.py` が設定から読む
-- `references/` — 手順書から参照する細則（記憶の整理・学習・活動時間など）
+- `scripts/` — 初回設定（`setup.py`）・セッション開始の読み込み（`memory_boot.py`）・日記の拾い直し（`diary_backfill.py`）・保存・検索・整合確認・タスク画面などの Python。保管庫の場所・フォルダ名は `scripts/work_config.py` が設定から読む
+- `references/` — 手順書から参照する細則（記憶の整理・学習など）
 - `commands/start.md` — スラッシュコマンド `/personal-work-agent:start`（初回設定を始める）
 - `install.sh`・`install.ps1` — 端末から入れる1行インストーラ（プラグインの追加・初回設定・点検）。`scripts/doctor.py` は点検
 - `hooks/` — フックの定義。Claude Code 用は `hooks.json`（プラグインを入れると自動で読み込まれる。SessionStart と Stop）、Codex 用は `codex-hooks.json`
@@ -128,7 +128,7 @@ claude plugin uninstall personal-work-agent@personal-work-agent
 | `tasks.md` | 利用者のタスク（エージェントは勝手に書き換えない） |
 | `diary/` | 日ごとの記録（要約と「ログ」節）。学びの元になる |
 | `profile/` | 本人のこと（好み・価値観・習慣・体調・人） |
-| `work/` | 仕事の学び・案件・会議（活動報告・資格の学習記録もここ） |
+| `work/` | 仕事の学び・案件・会議（資格の学習記録もここ） |
 | `research/` | 調べもの |
 | `private/` | センシティブなこと（ほかと分けて置く） |
 | `archive/` | 終わった・凍結したもの（消さない） |
@@ -186,9 +186,9 @@ python -X utf8 scripts/setup.py
 
 ### 設定ファイルを置く
 
-保管庫の直下の設定ファイル（`設定.md` または `settings.md`。初回設定で `templates/settings.md` から作られる）に、口調、予定とメールの権限、朝のまとめ、分野モジュールの一覧、分野別の欄、業務フォローの対象を自分の値で埋める。手順書はこのファイルを最初に読む。
+保管庫の直下の設定ファイル（`設定.md` または `settings.md`。初回設定で `templates/settings.md` から作られる）に、口調、予定とメールの権限、朝のまとめ、分野モジュールの一覧、分野別の欄を自分の値で埋める。手順書はこのファイルを最初に読む。
 
-スクリプト（`scripts/`）が使う保管庫の場所・フォルダ名・活動の分類・実行環境（`host`）・接続先（`services`）は、`~/.work-agent/config.json`（初回設定で作られる。雛形は `examples/config.example.json`）で直す（置き場は環境変数 `WORK_AGENT_CONFIG`、保管庫だけなら `WORK_AGENT_VAULT` でも指定できる）。保管庫の場所だけは既定値が無く、必ず決める。それ以外の書かない項目は既定値で動く。スクリプトが使うフォルダ名（仕事は `work/…`、タスクは `tasks.md`、バックアップ・一括保存・整理の状態などの裏方は隠しフォルダ `.agent/…`）は、この設定の `paths` の既定値で、保管庫に合わせて変えられる（旧い配置の `業務/…`・`添付/…` が既にあって新しい配置がまだ無いときは、旧いほうを使う）。接続先（`services`）は既定で未設定。目次・決定ログ・日記などの核になるファイルは、手順書（コネクタ経由）とスクリプト（ローカル）で共通。活動レポートの画像に使う日本語フォントは、環境変数 `WORK_AGENT_FONT` か設定の `font` で指定できる（指定が無ければ、Windows の游ゴシック・macOS のヒラギノ・Linux の Noto Sans CJK／IPA ゴシックなどを順に探す）。
+スクリプト（`scripts/`）が使う保管庫の場所・フォルダ名・実行環境（`host`）・接続先（`services`）は、`~/.work-agent/config.json`（初回設定で作られる。雛形は `examples/config.example.json`）で直す（置き場は環境変数 `WORK_AGENT_CONFIG`、保管庫だけなら `WORK_AGENT_VAULT` でも指定できる）。保管庫の場所だけは既定値が無く、必ず決める。それ以外の書かない項目は既定値で動く。スクリプトが使うフォルダ名（仕事は `work/…`、タスクは `tasks.md`、バックアップ・一括保存・整理の状態などの裏方は隠しフォルダ `.agent/…`）は、この設定の `paths` の既定値で、保管庫に合わせて変えられる（旧い配置の `業務/…`・`添付/…` が既にあって新しい配置がまだ無いときは、旧いほうを使う）。接続先（`services`）は既定で未設定。目次・決定ログ・日記などの核になるファイルは、手順書（コネクタ経由）とスクリプト（ローカル）で共通。活動レポートの画像に使う日本語フォントは、環境変数 `WORK_AGENT_FONT` か設定の `font` で指定できる（指定が無ければ、Windows の游ゴシック・macOS のヒラギノ・Linux の Noto Sans CJK／IPA ゴシックなどを順に探す）。
 
 ### 実行環境（host）
 
@@ -245,7 +245,7 @@ MIT ライセンス（`LICENSE`）。
 - 初回設定（`setup.py`・「はじめる」）：保管庫の場所選び、最初のファイルの作成、既存の保管庫の実名への追従、接続先（`--chat`・`--mail`・`--calendar`）の設定
 - 点検（`doctor.py`）と1行インストーラ（`install.sh`）：構文・選択肢・出力を自動テストで確認
 - 記憶のエンジン：セッション開始で読む（`memory_boot.py`）、日記の拾い直し（`diary_backfill.py`）、保存・検索・整合確認・夜間の整理の状態管理
-- 業務フォロー・資格学習の記録、タスク画面、活動時間の集計（接続先は設定で選ぶ。既定は未設定）
+- 業務フォロー・資格学習の記録、タスク画面（接続先は設定で選ぶ。既定は未設定）
 - 見本の保管庫 [examples/sample-vault/](examples/sample-vault/README.md)（点検・記憶の読み込みの自動テストの対象）
 - 保管庫の置き場の既定（`work/`・`tasks.md`・`.agent/`）と、旧い配置（`業務/`・`添付/`）の保管庫の引き続きの利用
 

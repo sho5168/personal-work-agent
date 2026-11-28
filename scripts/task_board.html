@@ -8,7 +8,6 @@
 <main><header><div><h1>タスクと予定</h1><div class="sub">タスクは保存済みの正本から。予定は{{CAL}}から。</div></div><button id="refresh" class="primary">最新の情報を読む</button></header>
 <div id="notice" role="status" aria-live="polite"></div>
 <section aria-labelledby="eventsTitle"><div class="heading"><h2 id="eventsTitle">カレンダー</h2><div class="actions"><span id="calendarRange" class="sub"></span>{{CAL_LINK}}</div></div><div id="calendarStamp" class="stamp" role="status">未確認</div><div id="calendarError" role="alert" hidden></div><div id="events"></div><p class="calendar-caption">日本時間 · 予定を選択すると、詳細と参加リンクを開けます。時間は上下、日付は左右にスクロールできます。</p></section>
-<section id="changesPanel" aria-labelledby="changesTitle" hidden><div class="heading"><h2 id="changesTitle">確認する変化</h2><button id="clearChanges" type="button" disabled>表示中の変化を確認済みにする</button></div><p id="changesStamp" class="stamp" role="status"></p><div id="changesList"></div></section>
 <section aria-labelledby="tasksTitle"><div class="heading"><h2 id="tasksTitle">タスク</h2><button id="add" class="primary" disabled>タスクを追加</button></div><div id="tasksStamp" class="stamp" role="status">未確認</div><div id="tasksError" role="alert" hidden></div><div class="tools"><input id="search" aria-label="タスクを検索" placeholder="タスク・案件を検索"><select id="filter" aria-label="状態で絞り込み"><option value="active">未完了</option><option value="all">すべて</option><option value="doing">進行中</option><option value="waiting">待ち</option><option value="done">完了</option></select></div><div id="tasks"></div></section>
 <footer>画面を開く・更新する時に読み直します。予定の変更は{{CAL}}で行ってください。このPCで画面の起動が必要です。</footer></main>
 <dialog id="editor"><form id="editForm"><h2 id="editHeading">タスクを編集</h2><label>タスク名<input name="title" required maxlength="300"></label><label>状態<select name="status"><option value="todo">未着手</option><option value="doing">進行中</option><option value="waiting">待ち</option><option value="done">完了</option><option value="cancelled">中止</option></select></label><label>優先度<select name="priority"><option value="normal">通常</option><option value="high">高</option><option value="low">低</option></select></label><label>期限<input type="date" name="due"></label><label>案件<input name="project" maxlength="300"></label><p id="editError" role="alert"></p><div class="actions"><button class="primary" id="save" type="submit">正本へ保存</button><button type="button" id="cancel">キャンセル</button></div></form></dialog>
@@ -87,55 +86,7 @@ if(calendarOnly){
   $('refresh').textContent='{{CAL}}から更新';
   document.querySelector('footer').textContent='開いたときと「{{CAL}}から更新」を押したときに再取得します。予定の変更は{{CAL}}で行ってください。このPCで画面の起動が必要です。';
 }
-let shownChanges=[], busyChanges=false;
-const acknowledgedChanges=new Set(JSON.parse(sessionStorage.getItem('acknowledgedTaskChanges')||'[]'));
-
-async function loadChanges(){
-  if(busyChanges)return;
-  busyChanges=true;
-  try{
-    const d=await api('changes');
-    if(!d.configured)return;
-    $('changesPanel').hidden=false;
-    const items=d.items.map(item=>({...item,events:item.events.filter(event=>!acknowledgedChanges.has(event.id))}))
-      .filter(item=>item.events.length);
-    shownChanges=items.slice(0,6).flatMap(item=>item.events.slice(0,5).map(event=>event.id));
-    $('clearChanges').disabled=!shownChanges.length;
-    $('changesStamp').textContent=d.unavailable?d.unavailable+'件のログを読み取れませんでした':
-      items.length>6?'最新の6件を表示':'直近7日間の未確認の変化';
-    const list=$('changesList');
-    list.replaceChildren();
-    for(const item of items.slice(0,6)){
-      const entry=el('div',undefined,'task');
-      const body=el('div',undefined,'task-body');
-      const kinds=item.events.map(event=>event.kind);
-      const action=kinds.includes('期限・担当の変更')?'変更内容と期限・担当を確認':kinds.includes('回答あり')?'回答を確認':
-        kinds.includes('要返信')?'返信の要否を確認':'依頼内容を確認';
-      body.append(el('strong',item.title,'task-title'),el('div',action,'meta'));
-      for(const event of item.events.slice(0,5)){
-        const text=event.source+' · '+event.kind+(event.suggested_due?' '+event.suggested_due:'');
-        const detail=el('div',undefined,'meta');
-        detail.append(event.url?link(text,event.url):el('span',text+' · 根拠リンク未記録'));
-        body.append(detail);
-      }
-      entry.append(body);
-      list.append(entry);
-    }
-    if(!items.length)list.append(el('div',d.unavailable?'読めたログに該当する変更はありません':'新しく確認する変化はありません','empty'));
-  }catch(e){
-    $('changesPanel').hidden=false;
-    $('changesStamp').textContent=e.message;
-    $('changesList').replaceChildren();
-    $('clearChanges').disabled=true;
-  }finally{busyChanges=false;}
-}
-$('clearChanges').onclick=()=>{
-  for(const id of shownChanges)acknowledgedChanges.add(id);
-  sessionStorage.setItem('acknowledgedTaskChanges',JSON.stringify([...acknowledgedChanges]));
-  loadChanges();
-};
-
-function refresh(){if(!calendarOnly){loadTasks();loadChanges();}if(!tasksOnly)loadCalendar();}
+function refresh(){if(!calendarOnly){loadTasks();}if(!tasksOnly)loadCalendar();}
 $('refresh').onclick=refresh;document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh();});
 refresh();
 </script></html>

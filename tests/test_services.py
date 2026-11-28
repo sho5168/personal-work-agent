@@ -65,7 +65,6 @@ class Defaults(ServicesBase):
                                                   'calendar': ['google-calendar']})
         self.assertEqual(work_config.require_service('chat'), ['google-chat'])
         self.assertTrue(work_config.calendar_url().startswith('https://calendar.google.com'))
-        self.assertEqual(work_config.watch_sources()['all'], ['google-chat', 'gmail', 'outlook'])
 
     def test_require_service_stops_with_guidance(self):
         for kind in ('chat', 'mail', 'calendar'):
@@ -77,16 +76,6 @@ class Defaults(ServicesBase):
         self.assertEqual(work_config.require_service('mail'), ['gmail'])
         with self.assertRaises(work_config.ServicesNotSet):
             work_config.require_service('chat')
-
-    def test_watch_sources_need_chat_or_mail(self):
-        with self.assertRaises(work_config.ServicesNotSet) as caught:
-            work_config.watch_sources()
-        self.assertIn(MESSAGE, str(caught.exception))
-        self.write_config({'services': {'calendar': 'outlook'}})
-        with self.assertRaises(work_config.ServicesNotSet):
-            work_config.watch_sources()
-        self.write_config({'services': {'mail': 'gmail'}})
-        self.assertEqual(work_config.watch_sources(), {'chat': [], 'mail': ['gmail'], 'all': ['gmail']})
 
 
 class ScriptsStop(ServicesBase):

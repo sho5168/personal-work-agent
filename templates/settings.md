@@ -116,20 +116,16 @@
 
 # 業務フォロー・資格学習・スクリプトの設定（work-organize・study-*、scripts/ が読む）
 
-空欄の項目は未設定。選択した接続だけを定期確認する。
+空欄の項目は未設定。
 
 - タイムゾーン：（例）Asia/Tokyo
-- 初回に確認を始める日時（タイムゾーン付き）：
 - 接続先（接続を使う手順書が読む。スクリプト用の JSON の `services` と同じ名前にする）：
   - チャット：（例）slack／google-chat／teams
   - メール：（例）outlook／gmail
   - 予定：（例）outlook／google-calendar
-- チャットの対象のワークスペース（スペース）とチャンネルID（1チャンネルにつき1行）：
-- メールの対象フォルダ（本人のメールボックス内のフォルダID・Gmail はラベルID、または受信トレイ）：
-- 確認ログのJSONファイルの絶対パス：（旧Markdownログを使っていた場合は別のファイルを指定し、対象ごとの初回日時を決める）
 - タスク一覧の絶対パス：
 - 記憶の保存フォルダの絶対パス：
 - 資格教材のフォルダ（資格学習を使う場合）：
 - 既存のタスク一覧の書式・保存手順がある場合はその参照先：
 
-保管庫の場所・フォルダ名・活動の分類・実行環境（`host`）・接続先（`services`）など、**スクリプトが読む設定**は、この文書ではなく `examples/config.example.json` をコピーした JSON（`~/.work-agent/config.json`。置き場は環境変数 `WORK_AGENT_CONFIG`、保管庫だけなら `WORK_AGENT_VAULT`）に書く。書かない項目は既定値で動く（`scripts/work_config.py`）。
+保管庫の場所・フォルダ名・実行環境（`host`）・接続先（`services`）など、**スクリプトが読む設定**は、この文書ではなく `examples/config.example.json` をコピーした JSON（`~/.work-agent/config.json`。置き場は環境変数 `WORK_AGENT_CONFIG`、保管庫だけなら `WORK_AGENT_VAULT`）に書く。書かない項目は既定値で動く（`scripts/work_config.py`）。

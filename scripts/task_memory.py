@@ -128,12 +128,8 @@ def _save_task(path, backup_root, edit):
         raise ValueError('保存内容が不正です')
     before, data = snapshot(path)
     stale = edit.get('version') != data['version']
-    create_id = edit.get('create_id')
-    if create_id is None and stale:
+    if stale:
         raise ValueError('正本が変更されています。画面を更新してから編集し直してください')
-    if create_id is not None and (edit.get('id') is not None
-            or not isinstance(create_id, str) or not re.fullmatch(r'TASK-WATCH-[a-f0-9]{64}', create_id)):
-        raise ValueError('新規タスクの固定IDが不正です')
     title = line(edit.get('title'), 'タスク名')
     status, priority = edit.get('status'), edit.get('priority')
     if status not in STATES.values() or priority not in PRIORITIES.values():
@@ -144,9 +140,9 @@ def _save_task(path, backup_root, edit):
             raise ValueError('期限が不正です')
         date.fromisoformat(due)
     project = line(edit.get('project') or '未設定', '案件')
-    task_id = create_id or edit.get('id')
+    task_id = edit.get('id')
     task = next((t for t in data['tasks'] if t['id'] == task_id), None)
-    if create_id is None and task_id is not None and task is None:
+    if task_id is not None and task is None:
         raise ValueError('対象タスクがありません')
     stamp = datetime.now(JST)
     task_id = task_id or 'TASK-' + stamp.strftime('%Y%m%d-') + secrets.token_hex(4)
@@ -168,10 +164,6 @@ def _save_task(path, backup_root, edit):
         new_completion = [completion_prefix + completed_on] if completed_on else []
     if task and all(task[k] == v for k, v in values.items()) and source == task['source'] and new_completion == old_completion:
         return dict(task=task, version=data['version'], written=False)
-    if create_id and task:
-        raise ValueError('候補に対応するタスクが既にあります。既存IDで更新してください')
-    if stale:
-        raise ValueError('正本が変更されています。画面を更新してから編集し直してください')
     state_label = '中断' if task and task.get('paused') and status == task['status'] else next(k for k, v in STATES.items() if v == status)
     priority_label = next(k for k, v in PRIORITIES.items() if v == priority)
     block = (f'- [{"x" if status == "done" else " "}] {title} ^{task_id}\n'

@@ -9,57 +9,13 @@
   "paths": {
     "business_root": "work",
     "task_list": "tasks.md",
-    "activity_notes": "work/活動報告",
     "exam_records": "work/資格/学習データ",
     "task_backups": ".agent/backups/tasks",
     "memory_backups": ".agent/backups/memory",
     "memory_batch": ".agent/batch",
     "memory_review": ".agent/review",
     "memory_search": ".agent/search",
-    "activity_data": ".agent/activity",
     "calendar_events": ".agent/calendar.json",
     "chat_queue": ".agent/chat-queue"
-  },
-  "activity_groups": [
-    {
-      "name": "点検",
-      "short": "点検",
-      "color": "#3378C4"
-    },
-    {
-      "name": "運用",
-      "short": "運用",
-      "color": "#159A8C"
-    },
-    {
-      "name": "開発",
-      "short": "開発",
-      "color": "#D79525"
-    },
-    {
-      "name": "案件A",
-      "short": "案件A",
-      "color": "#9363B8"
-    },
-    {
-      "name": "学習",
-      "short": "学習",
-      "color": "#568B45"
-    },
-    {
-      "name": "案件B",
-      "short": "案件B",
-      "color": "#D46862"
-    },
-    {
-      "name": "連絡",
-      "short": "連絡",
-      "color": "#55869C"
-    },
-    {
-      "name": "その他",
-      "short": "その他",
-      "color": "#8B919B"
-    }
-  ]
+  }
 }

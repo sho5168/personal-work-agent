@@ -3,7 +3,6 @@ import argparse
 import hashlib
 import json
 from pathlib import Path
-import re
 
 from agent_workflow import digest, finish, inside
 from task_memory import save_task, snapshot
@@ -34,12 +33,7 @@ def prepare(vault, request):
         if "completed_on" in request["edit"]:
             values["completed_on"] = request["edit"]["completed_on"]
         values["version"] = current["version"]
-        candidate = request.get("candidate_id")
-        if values["id"] is None:
-            if not isinstance(candidate, str) or not re.fullmatch(r"[a-f0-9]{64}", candidate):
-                raise ValueError("新規登録には確認ログの候補IDが必要です")
-            values["create_id"] = "TASK-WATCH-" + candidate
-        else:
+        if values["id"] is not None:
             existing = next((t for t in current["tasks"] if t["id"] == values["id"]), None)
             if existing is None:
                 raise ValueError("指定のタスクIDが見つかりません")

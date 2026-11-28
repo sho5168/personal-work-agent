@@ -1,11 +1,11 @@
 """実行環境（host）ごとの違いを閉じ込める層。
 
 host は work_config.host()（環境変数 WORK_AGENT_HOST／設定の "host"。claude-code か codex。既定は claude-code）。
-次の処理を host で切り替える。呼び出し側（chat_memory.py・activity_time.py・improvement.py）は host を意識しない。
+次の処理を host で切り替える。呼び出し側（chat_memory.py・diary_backfill.py・improvement.py）は host を意識しない。
 
-- 会話の記録の読み取り: 完了した応答回の一覧（scan_turns）、活動時間の元になる応答回（activity_turns）、
+- 会話の記録の読み取り: 完了した応答回の一覧（scan_turns）、その日に始まった応答回（activity_turns）、
   1つの応答回の依頼と最終回答（turn_evidence）
-- 経過時間の指標名・日次ノートの呼び名（metric・label・display）
+- 環境の表示名（display）
 - 導入済みプラグインの場所・配布ファイルの置き場・定期実行の一覧（plugin_root・find_installed・releases_dir・automation_files）
 
 Codex 用: 従来どおり Codex のローカル履歴（thread_history_1.sqlite・state_5.sqlite）を読み取り専用で読む。
@@ -41,17 +41,6 @@ def name():
 
 def display(host=None):
     return {'codex': 'Codex', 'claude-code': 'Claude Code'}[host or name()]
-
-
-def label(host=None):
-    """ファイル名に使う呼び名（日次ノート YYYY-MM-DD_<label>活動時間.md）。"""
-    return {'codex': 'Codex', 'claude-code': 'ClaudeCode'}[host or name()]
-
-
-def metric(host=None):
-    """経過時間の指標名。host が違う記録は混ぜない。"""
-    return {'codex': 'codex_elapsed_equal_projects_v1',
-            'claude-code': 'claude_code_elapsed_equal_projects_v1'}[host or name()]
 
 
 def home(host=None):
@@ -352,7 +341,7 @@ def scan_turns(since, until, home_dir=None, host=None):
 
 
 def activity_turns(since, until, home_dir=None, host=None):
-    """活動時間の元になる応答回（since 以降に終わった・まだ終わっていない・until より前に始まった）と注記。"""
+    """日記の拾い直しの元になる応答回（since 以降に終わった・まだ終わっていない・until より前に始まった）と注記。"""
     host = host or name()
     base = home_dir or home(host)
     return (_codex_activity if host == 'codex' else _claude_activity)(base, since, until)

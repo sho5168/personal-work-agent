@@ -52,10 +52,10 @@ class PathsBase(unittest.TestCase):
 class NewDefaults(PathsBase):
     def test_defaults_live_under_the_new_layout(self):
         expected = {
-            'business_root': 'work', 'task_list': 'tasks.md', 'activity_notes': 'work/活動報告',
+            'business_root': 'work', 'task_list': 'tasks.md',
             'exam_records': 'work/資格/学習データ', 'task_backups': '.agent/backups/tasks',
             'memory_backups': '.agent/backups/memory', 'memory_batch': '.agent/batch', 'memory_review': '.agent/review',
-            'memory_search': '.agent/search', 'activity_data': '.agent/activity', 'calendar_events': '.agent/calendar.json',
+            'memory_search': '.agent/search', 'calendar_events': '.agent/calendar.json',
             'chat_queue': '.agent/chat-queue',
         }
         self.assertEqual(sorted(expected), sorted(work_config.DEFAULT_PATHS))
@@ -114,7 +114,6 @@ class NewDefaults(PathsBase):
         self.write_config({'vault': str(self.vault)})
         self.assertEqual(work_config.rel('task_list'), 'Tasks/やること.md')
         self.assertEqual(work_config.rel('business_root'), 'Work')
-        self.assertEqual(work_config.rel('activity_notes'), 'Work/活動報告')
         self.assertEqual(work_config.rel('exam_records'), 'Work/資格/学習データ')
         self.assertEqual(work_config.rel('memory_review'), '.agent/review')
 
@@ -126,12 +125,12 @@ class LegacyFallback(PathsBase):
 
     def test_old_layout_is_used_when_it_exists_and_the_new_one_does_not(self):
         self.touch('業務/タスク管理/タスク一覧.md')
-        self.touch('業務/活動報告/共通/履歴/2026-10-01_Codex活動時間.md')
+        self.touch('業務/資格試験/共通/履歴/学習データ/a.json')
         self.touch('添付/記憶整理/状態.json', '{}')
         self.touch('添付/タスク管理/バックアップ/a.md')
         self.assertEqual(work_config.rel('task_list'), '業務/タスク管理/タスク一覧.md')
         self.assertEqual(work_config.rel('business_root'), '業務')
-        self.assertEqual(work_config.rel('activity_notes'), '業務/活動報告/共通/履歴')
+        self.assertEqual(work_config.rel('exam_records'), '業務/資格試験/共通/履歴/学習データ')
         self.assertEqual(work_config.rel('memory_review'), '添付/記憶整理')
         self.assertEqual(work_config.rel('task_backups'), '添付/タスク管理/バックアップ')
         # 旧いものが無い種類は新しい既定のまま（キーごとに判断する）
@@ -176,7 +175,6 @@ class ConfigOverride(PathsBase):
 
     def test_explicit_business_root_moves_the_derived_defaults(self):
         self.write_config({'vault': str(self.vault), 'paths': {'business_root': 'Job'}})
-        self.assertEqual(work_config.rel('activity_notes'), 'Job/活動報告')
         self.assertEqual(work_config.rel('exam_records'), 'Job/資格/学習データ')
 
 
