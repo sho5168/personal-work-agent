@@ -13,6 +13,7 @@
 import json
 import os
 import re
+import shutil
 import sys
 import threading
 from datetime import date, timedelta
@@ -26,6 +27,9 @@ TOTAL_CAP = 6000
 READ_LIMIT = 400000
 TIMEOUT_SECONDS = 2.0
 DECISION_LINES = 10
+SKILLS_CAP = 800
+SKILL_MARKER = '.from-vault'
+FRONT = re.compile(r'\A\ufeff?---\s*\n(.*?)\n---', re.S)
 UNRESOLVED_SHOWN = 2
 
 # 設定ファイルから拾う節の見出しの先頭（それ以外の節は入れない）
@@ -184,7 +188,112 @@ def diary_summary(vault, today, names=None):
     return '日記（%s/）: ' % names['diary'] + '、'.join(labels)
 
 
-def local_context(vault, today=None):
+def core_skill_names():
+    """このプラグインに入っている標準のスキルの名前（同じ名前の専用スキルは写さない）。"""
+    root = Path(__file__).resolve().parent.parent / 'skills'
+    try:
+        return set(p.name for p in root.iterdir() if p.is_dir())
+    except OSError:
+        return set()
+
+
+def front_matter(text):
+    found = FRONT.match(text or '')
+    fields = {}
+    if found:
+        for line in found.group(1).splitlines():
+            key, sep, value = line.partition(':')
+            if sep and key.strip() in ('name', 'description'):
+                fields[key.strip()] = value.strip().strip('"\'')
+    return fields
+
+
+def vault_skills(vault, names=None):
+    """保管庫の skills/ 直下の 1 スキル 1 フォルダから [{dir, name, description, path}] を読む。"""
+    names = names or vault_names.load(vault)
+    root = vault / names['skills']
+    found = []
+    try:
+        folders = sorted(p for p in root.iterdir() if p.is_dir() and not p.name.startswith('.'))
+    except OSError:
+        return found
+    for folder in folders:
+        text = read_text(folder / 'SKILL.md', 20000)
+        if text is None:
+            continue
+        fields = front_matter(text)
+        found.append({'dir': folder.name, 'name': fields.get('name') or folder.name,
+                      'description': fields.get('description', ''), 'path': folder})
+    return found
+
+
+def skills_target():
+    base = os.environ.get('CLAUDE_CONFIG_DIR') or str(Path.home() / '.claude')
+    return Path(base) / 'skills'
+
+
+def newest(folder):
+    latest = 0.0
+    for path in folder.rglob('*'):
+        try:
+            if path.is_file():
+                latest = max(latest, path.stat().st_mtime)
+        except OSError:
+            continue
+    return latest
+
+
+def sync_skills(skills, target=None):
+    """保管庫のスキルを Claude Code の個人用スキルの置き場へ写す。消さない。印の無い同名フォルダには触らない。
+    戻り値は (新しく写した名前, 更新した名前, 名前が重なって写さなかった名前)。"""
+    target = target or skills_target()
+    core = core_skill_names()
+    added, updated, clashed = [], [], []
+    for skill in skills:
+        if skill['dir'] in core or skill['name'] in core:
+            continue
+        destination = target / skill['dir']
+        marker = destination / SKILL_MARKER
+        try:
+            if not destination.exists():
+                shutil.copytree(str(skill['path']), str(destination))
+                marker.write_text('保管庫から写したスキルです。保管庫側を直すと、次の会話で更新されます。\n', encoding='utf-8')
+                added.append(skill['dir'])
+            elif marker.is_file():
+                if newest(skill['path']) > marker.stat().st_mtime:
+                    shutil.copytree(str(skill['path']), str(destination), dirs_exist_ok=True)
+                    marker.write_text('保管庫から写したスキルです。保管庫側を直すと、次の会話で更新されます。\n', encoding='utf-8')
+                    updated.append(skill['dir'])
+            else:
+                clashed.append(skill['dir'])
+        except OSError:
+            continue
+    return added, updated, clashed
+
+
+def skills_summary(vault, names=None, sync=True):
+    names = names or vault_names.load(vault)
+    skills = vault_skills(vault, names)
+    if not skills:
+        return ''
+    added = updated = clashed = []
+    if sync and (os.environ.get('WORK_AGENT_SKILL_SYNC') or '').strip() != '0':
+        try:
+            added, updated, clashed = sync_skills(skills)
+        except Exception:
+            pass
+    items = ' / '.join('%s — %s' % (s['name'], clip(s['description'], 90)) if s['description'] else s['name'] for s in skills)
+    lines = ['あなた専用のスキル（保管庫 %s/）: ' % names['skills'] + clip(items, SKILLS_CAP)]
+    if added:
+        lines.append('新しく使えるようにしたスキル: %s（次の会話から自動で候補に出る。今の会話では、保管庫の %s/<名前>/SKILL.md を読んで使う）' % ('、'.join(added), names['skills']))
+    if updated:
+        lines.append('内容を更新したスキル: %s（次の会話から反映される）' % '、'.join(updated))
+    if clashed:
+        lines.append('同じ名前の別のスキルが PC にあるため写さなかったスキル: %s（利用者に名前を変えるか確かめる）' % '、'.join(clashed))
+    return '\n'.join(lines)
+
+
+def local_context(vault, today=None, sync=True):
     today = today or date.today()
     shown = clip(str(vault), 300)
     if not vault.is_dir():
@@ -194,7 +303,7 @@ def local_context(vault, today=None):
     names = vault_names.load(vault)
     parts = [head, rules(names)]
     for section in (settings_summary(vault), index_summary(vault, names=names), decisions_summary(vault, names=names),
-                    review_summary(vault, names=names), diary_summary(vault, today, names)):
+                    review_summary(vault, names=names), skills_summary(vault, names, sync), diary_summary(vault, today, names)):
         if section:
             parts.append(section)
     return '\n\n'.join(parts)
@@ -204,11 +313,12 @@ def connector_context(hint):
     where = clip(hint, 200) if hint else '（場所は設定の vault_hint に無いので、利用者に聞く）'
     head = ('[記憶の保管庫] コネクタ経由。場所: %s\n'
             '会話の最初に、コネクタで 設定ファイル（設定.md / settings.md）を先に読み、その「起点ファイルの実名」の目次・決定ログ（既定名は index.md・decisions.md）の先頭を読んでから答える。既定名のファイルを新しく作らない。'
-            '上書きできないコネクタでは、memory-conventions の「ストレージで中身を上書きできないときの手順」で書く。' % where)
+            '上書きできないコネクタでは、memory-conventions の「ストレージで中身を上書きできないときの手順」で書く。'
+            'あなた専用のスキルは、保管庫の skills/ フォルダの一覧をコネクタで読み、話題に合うものの SKILL.md を開いて使う（PC には写せない）。' % where)
     return head + '\n\n' + RULES
 
 
-def memory_context(today=None):
+def memory_context(today=None, sync=True):
     """記憶の部分の文脈（出力形式の規則は含まない）。保管庫が決まっていなければ setup の提案を返す。"""
     env_vault = (os.environ.get('WORK_AGENT_VAULT') or '').strip()
     if not env_vault and work_config.vault_access() == 'connector':
@@ -217,7 +327,7 @@ def memory_context(today=None):
         vault = work_config.vault_path()
     except work_config.VaultNotConfigured:
         return NOT_CONFIGURED
-    return local_context(vault, today)
+    return local_context(vault, today, sync)
 
 
 def combined(today=None):
@@ -249,7 +359,7 @@ def main(argv=None):
     argv = list(sys.argv[1:] if argv is None else argv)
     try:
         if '--print' in argv:
-            sys.stdout.write(memory_context() + '\n')
+            sys.stdout.write(memory_context(sync=False) + '\n')
             return 0
         if sys.stdin is None or sys.stdin.isatty():
             sys.stderr.write('フックの入力（JSON）が無いので何もしません。手で見るときは --print を付けてください。\n')

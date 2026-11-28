@@ -132,7 +132,7 @@ class SetupStructure(unittest.TestCase):
 SESSION_START = json.dumps({'hook_event_name': 'SessionStart'})
 
 
-class MemoryBoot(unittest.TestCase):
+class BootBase(unittest.TestCase):
     def setUp(self):
         self.folder = tempfile.TemporaryDirectory()
         self.base = Path(self.folder.name)
@@ -159,6 +159,7 @@ class MemoryBoot(unittest.TestCase):
         self.assertEqual(inner['hookEventName'], 'SessionStart')
         return inner['additionalContext']
 
+class MemoryBoot(BootBase):
     def test_local_vault_injects_path_decisions_and_rules(self):
         decisions = self.vault / 'decisions.md'
         extra = ''.join('- 2026-11-%02d [生活] 決定その%d（本人）\n' % (i, i) for i in range(20, 0, -1))
@@ -263,6 +264,84 @@ class MemoryBoot(unittest.TestCase):
         data = json.loads((ROOT / 'hooks' / 'hooks.json').read_text(encoding='utf-8'))
         command = data['hooks']['SessionStart'][0]['hooks'][0]['command']
         self.assertIn('memory_boot.py', command)
+
+
+class PersonalSkills(BootBase):
+    """保管庫の skills/ の一覧の注入と、PC の個人用スキルの置き場への自動の写し。"""
+
+    def setUp(self):
+        super().setUp()
+        self.target_home = self.base / 'claude'
+        self.vault_skill = self.vault / 'skills' / 'meeting-notes'
+        self.vault_skill.mkdir(parents=True)
+        (self.vault_skill / 'SKILL.md').write_text(
+            '---\nname: meeting-notes\ndescription: 会議のメモを3つに整える\n---\n# 手順\n', encoding='utf-8')
+
+    def run_boot(self, **env):
+        env_extra = {'CLAUDE_CONFIG_DIR': str(self.target_home)}
+        env_extra.update(env)
+        return self.context(self.boot({'vault': str(self.vault)}, env_extra=env_extra))
+
+    def copied(self):
+        return self.target_home / 'skills' / 'meeting-notes'
+
+    def test_list_is_injected_and_new_skill_is_copied_with_marker(self):
+        text = self.run_boot()
+        self.assertIn('あなた専用のスキル', text)
+        self.assertIn('meeting-notes — 会議のメモを3つに整える', text)
+        self.assertIn('新しく使えるようにしたスキル: meeting-notes', text)
+        self.assertTrue((self.copied() / 'SKILL.md').is_file())
+        self.assertTrue((self.copied() / '.from-vault').is_file())
+        self.assertNotIn('新しく使えるようにしたスキル', self.run_boot())
+
+    def test_updates_when_vault_is_newer_and_marker_exists(self):
+        self.run_boot()
+        newer = self.vault_skill / 'SKILL.md'
+        newer.write_text('---\nname: meeting-notes\ndescription: 直した版\n---\n', encoding='utf-8')
+        future = (self.copied() / '.from-vault').stat().st_mtime + 100
+        os.utime(str(newer), (future, future))
+        text = self.run_boot()
+        self.assertIn('内容を更新したスキル: meeting-notes', text)
+        self.assertIn('直した版', (self.copied() / 'SKILL.md').read_text(encoding='utf-8'))
+
+    def test_never_touches_a_folder_without_the_marker(self):
+        self.copied().mkdir(parents=True)
+        (self.copied() / 'SKILL.md').write_text('利用者の別のスキル\n', encoding='utf-8')
+        text = self.run_boot()
+        self.assertIn('写さなかったスキル: meeting-notes', text)
+        self.assertEqual((self.copied() / 'SKILL.md').read_text(encoding='utf-8'), '利用者の別のスキル\n')
+        self.assertFalse((self.copied() / '.from-vault').exists())
+
+    def test_sync_can_be_disabled_but_list_stays(self):
+        text = self.run_boot(WORK_AGENT_SKILL_SYNC='0')
+        self.assertIn('meeting-notes', text)
+        self.assertFalse(self.copied().exists())
+
+    def test_plugin_core_names_are_skipped(self):
+        core = self.vault / 'skills' / 'work'
+        core.mkdir()
+        (core / 'SKILL.md').write_text('---\nname: work\ndescription: x\n---\n', encoding='utf-8')
+        self.run_boot()
+        self.assertFalse((self.target_home / 'skills' / 'work').exists())
+        self.assertTrue(self.copied().exists())
+
+    def test_no_skills_means_no_section(self):
+        import shutil
+        shutil.rmtree(str(self.vault / 'skills'))
+        self.assertNotIn('あなた専用のスキル', self.run_boot())
+
+    def test_connector_mode_tells_the_agent_to_read_the_folder(self):
+        text = self.context(self.boot({'vault_access': 'connector', 'vault_hint': 'Drive の PersonalAgent/'},
+                                      env_extra={'CLAUDE_CONFIG_DIR': str(self.target_home)}))
+        self.assertIn('skills/ フォルダの一覧', text)
+        self.assertFalse((self.target_home / 'skills').exists())
+
+    def test_starter_creates_the_skills_folder(self):
+        with tempfile.TemporaryDirectory() as folder:
+            vault = Path(folder)
+            setup_module.copy_starters(vault)
+            self.assertIn('| パス | 何のファイルか |', (vault / 'skills' / 'README.md').read_text(encoding='utf-8'))
+            self.assertIn('skills/', (vault / 'index.md').read_text(encoding='utf-8'))
 
 
 class DiaryBackfill(unittest.TestCase):

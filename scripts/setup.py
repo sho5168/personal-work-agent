@@ -39,7 +39,7 @@ STARTER_FILES = [('index.md', 'index.md'), ('decisions.md', 'decisions.md'), ('r
 SETTINGS_NAMES = ('settings.md', '設定.md')
 
 # 保管庫の中に作るフォルダ（templates/folders/<名前>/README.md が雛形）
-STARTER_FOLDERS = ('diary', 'profile', 'work', 'research', 'private', 'archive')
+STARTER_FOLDERS = ('diary', 'profile', 'work', 'research', 'private', 'archive', 'skills')
 DEFAULT_THEMES = vault_names.DEFAULT_THEME_FOLDERS
 VAULT_FOLDER_NAME = 'PersonalAgent'
 RECOMMEND_REASON = '同期フォルダなら、スマホや別のPC、クラウドのコネクタからも同じ記憶が使えます。'
@@ -237,6 +237,7 @@ def _rename_text(text, names):
                          ('index.md', 'index'), ('tasks.md', 'tasks')):
         text = text.replace(default, names[key])
     text = text.replace('| diary/ |', '| %s/ |' % names['diary']).replace('| archive/ |', '| %s/ |' % names['archive'])
+    text = text.replace('| skills/ |', '| %s/ |' % names['skills'])
     text = text.replace('へ archive/', 'へ %s/' % names['archive'])
     return text
 
@@ -292,7 +293,7 @@ def copy_starters(vault, names=None, dry_run=False):
             shutil.copyfile(str(TEMPLATES / source_name), str(target))
         created.append(target_name)
     # フォルダ: (実名, 雛形のフォルダ名, 既存のフォルダにも README を足すか)
-    folders = [(names['diary'], 'diary'), (names['archive'], 'archive')]
+    folders = [(names['diary'], 'diary'), (names['archive'], 'archive'), (names['skills'], 'skills')]
     if names['has_theme_table']:
         folders += [(f, f if f in DEFAULT_THEMES else None) for f in names['themes']]
     else:

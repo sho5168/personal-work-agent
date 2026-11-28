@@ -20,7 +20,8 @@ DATED = re.compile(r'^- (\d{4}-\d{2}-\d{2}) \[[^\]]+\] .+（.+）\s*$')
 
 
 def run(script, args, config, stdin=''):
-    env = dict(os.environ, PYTHONUTF8='1', PYTHONIOENCODING='utf-8', WORK_AGENT_CONFIG=str(config))
+    env = dict(os.environ, PYTHONUTF8='1', PYTHONIOENCODING='utf-8', WORK_AGENT_CONFIG=str(config),
+               CLAUDE_CONFIG_DIR=str(Path(config).parent))  # 利用者の PC の個人用スキルには触らない
     for key in ('WORK_AGENT_VAULT', 'WORK_AGENT_MEMORY_BOOT'):
         env.pop(key, None)
     return subprocess.run([sys.executable, '-X', 'utf8', str(SCRIPTS / script)] + list(args), input=stdin.encode('utf-8'),
@@ -116,7 +117,7 @@ class Shape(unittest.TestCase):
             self.assertEqual(diary.parent.name, 'diary')
 
     def test_each_folder_readme_table_lists_real_files(self):
-        for folder in ('diary', 'profile', 'work', 'research', 'private', 'archive'):
+        for folder in ('diary', 'profile', 'work', 'research', 'private', 'archive', 'skills'):
             with self.subTest(folder):
                 readme = text(folder + '/README.md')
                 self.assertIn('| パス | 何のファイルか |', readme)
@@ -136,7 +137,7 @@ class Shape(unittest.TestCase):
         body = text('index.md')
         self.assertLessEqual(len(body.splitlines()), 40)
         for name in ('設定.md', 'GOAL.md', 'decisions.md', 'review-notes.md', 'tasks.md', 'diary/', 'profile/', 'work/',
-                     'research/', 'private/', 'archive/'):
+                     'research/', 'private/', 'archive/', 'skills/'):
             self.assertIn(name, body)
 
     def test_settings_are_filled_and_use_the_chosen_services(self):

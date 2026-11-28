@@ -15,6 +15,7 @@ import subprocess
 import sys
 from pathlib import Path
 
+import memory_boot
 import vault_names
 import work_config
 
@@ -165,6 +166,24 @@ def check_hooks():
     return item('hooks', label, True, 'additionalContext %d 文字' % len(special['additionalContext']))
 
 
+def check_skills():
+    label = 'あなた専用のスキル（保管庫の skills/）'
+    mode, vault, _ = vault_dir()
+    if mode != 'local' or not vault.is_dir():
+        return item('skills', label, True, '保管庫をこのPCで開けないため、ここでは確認しない', required=False)
+    skills = memory_boot.vault_skills(vault)
+    if not skills:
+        return item('skills', label, True, 'まだありません', required=False)
+    core = memory_boot.core_skill_names()
+    target = memory_boot.skills_target()
+    synced = [s['dir'] for s in skills if (target / s['dir'] / memory_boot.SKILL_MARKER).is_file()]
+    waiting = [s['dir'] for s in skills if s['dir'] not in synced and s['dir'] not in core]
+    detail = '%d 件（PC に写し済み %d 件）' % (len(skills), len(synced))
+    if waiting:
+        detail += '。次の会話の開始時に写される: ' + '・'.join(waiting)
+    return item('skills', label, True, detail, required=False)
+
+
 def check_optional(command, label):
     path = shutil.which(command)
     return item(command, label, path, path or '未インストール（使うときだけ入れる）', '', required=False)
@@ -180,6 +199,7 @@ def run_checks():
         check_vault(),
         check_starters(),
         check_hooks(),
+        check_skills(),
         check_optional('gemini', 'Gemini CLI（任意）'),
     ]
 

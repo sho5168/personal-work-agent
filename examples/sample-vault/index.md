@@ -21,6 +21,7 @@
 | [research/](research/README.md) | 調べもの。商談メモの書き方 |
 | [private/](private/README.md) | センシティブなこと（いまは何もない） |
 | [archive/](archive/README.md) | 終わったもの（いまは何もない） |
+| [skills/](skills/README.md) | あなた専用のスキル（1フォルダ1スキル） |
 
 ## 保管庫の決まり
 - 1テーマ1ファイル。同じことは正の1か所にだけ書く
