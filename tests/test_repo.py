@@ -143,7 +143,7 @@ class SelfTests(unittest.TestCase):
     def test_file_lock_self_test(self):
         self.assertIn('passed', self.check(SCRIPTS / 'file_lock.py'))
 
-    def test_obsidian_memory_self_test(self):
+    def test_vault_memory_self_test(self):
         self.assertIn('passed', self.check(SCRIPTS / 'vault_memory.py', 'self-test'))
 
 
