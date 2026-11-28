@@ -17,7 +17,7 @@
 | `skills/date` | デート・お店選び・記念日の相談 |
 | `skills/training` | トレーニングの記録と振り返り |
 | `skills/work-organize` | 確認した対応候補のタスク反映と記憶への保存 |
-| `skills/work-improvement` | 手戻りの記録と、日次・週次の改善点検 |
+| `skills/self-improvement` | 週次の自己改善の点検（日記から直し所を提案する） |
 | `skills/study-input`・`study-practice` | 資格学習のインプットと問題演習 |
 | `skills/skill-architecture`・`skill-harness`・`skill-test`・`skill-template` | スキル（手順書）の設計・試験・雛形 |
 | `skills/visualize` | 仕組み・手順を図で説明する |

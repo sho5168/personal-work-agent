@@ -37,7 +37,7 @@
 | 記憶のエンジン | `scripts/memory_boot.py`・`diary_backfill.py`、`hooks/`、`skills/memory-conventions`・`dreaming` | 会話を記憶に変える流れ。読む（セッション開始で自動）→ 書く（会話中にその場で）→ 拾い直す（夜間・朝に書き忘れを補う）→ 育てる（日記から長期の記憶へ移し、目次を作り直す）。どの段も失敗しても会話を止めず、会話の全文は保存しない |
 | 初回設定 | `skills/setup`・`scripts/setup.py` | 使い始めに、保管庫の場所を利用者が選び（おすすめを示すが、決めるのは利用者）、設定ファイルと最初の構成を作り、好み・権限・目標を聞いて書く。既存のファイルは上書きしない |
 | 分野別の手順 | `skills/work`・`date`・`training`・`study-*`・`work-*` など | 分野ごとの固有の手順だけを持つ。土台の作法は持たず、記憶の作法を借りる |
-| スキルを育てる道具 | `skills/skill-*`・`work-improvement` | 手戻りを記録し、手順書を試して直す。エージェントが使うほど合っていく仕組み |
+| スキルを育てる道具 | `skills/skill-*`・`self-improvement` | 週次に日記から不満・訂正・繰り返しを見つけて直し所を提案し、承認されたら手順書を試して直す。エージェントが使うほど合っていく仕組み |
 | 雛形 | `templates/`・`examples/` | 使い始めの保管庫と設定ファイルのひな形 |
 | 環境の差を吸収する層 | `scripts/work_config.py`・`work_host.py`・`file_lock.py`、`hooks/` | 実行環境（Claude Code）、OS、接続先の違いをここに閉じ込め、ほかのスクリプトと手順書を環境から切り離す |
 | 定義ファイル | `.claude-plugin/`（正）・`gemini-extension.json` と `GEMINI.md` | プラグイン・拡張機能として入れるための名札と、Gemini CLI 向けの文脈ファイル。名前と版はそろえる |

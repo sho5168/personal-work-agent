@@ -191,6 +191,19 @@ class Skills(unittest.TestCase):
 LINK = re.compile(r'(?<!!)\[[^\]]*\]\(([^)\s]+)\)')
 
 
+class SelfImprovementSkill(unittest.TestCase):
+    def test_weekly_skill_exists_and_names_the_review_notes_format(self):
+        path = ROOT / 'skills' / 'self-improvement' / 'SKILL.md'
+        self.assertTrue(path.is_file())
+        text = path.read_text(encoding='utf-8')
+        head = text.split('\n---', 1)[0]
+        self.assertIn('name: self-improvement', head)
+        self.assertIn('週次', head)
+        self.assertIn('[提案] 自己改善:', head)
+        self.assertIn('— 未解決', text)
+        self.assertFalse((ROOT / 'skills' / 'work-improvement').exists())
+
+
 class ObsidianNeutral(unittest.TestCase):
     def test_no_skill_mentions_obsidian_in_description(self):
         for path in sorted((ROOT / 'skills').glob('*/SKILL.md')):

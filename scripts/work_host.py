@@ -1,12 +1,10 @@
 """実行環境（host）ごとの違いを閉じ込める層。
 
 host は work_config.host()（環境変数 WORK_AGENT_HOST／設定の "host"。claude-code のみ）。
-次の処理をこの層に閉じ込める。呼び出し側（chat_memory.py・diary_backfill.py・improvement.py）は host を意識しない。
+次の処理をこの層に閉じ込める。呼び出し側（chat_memory.py・diary_backfill.py）は host を意識しない。
 
 - 会話の記録の読み取り: 完了した応答回の一覧（scan_turns）、その日に始まった応答回（activity_turns）、
   1つの応答回の依頼と最終回答（turn_evidence）
-- 環境の表示名（display）
-- 導入済みプラグインの場所（plugin_root・find_installed）
 
 会話ログ: ~/.claude/projects/<プロジェクト>/*.jsonl（JSON Lines）を読む。環境変数 CLAUDE_CONFIG_DIR があればそこを使う。
   形式は公開仕様ではなく推測を含む。読めない形（時刻や種別が1件も読み取れない等）に当たったときは、
@@ -34,10 +32,6 @@ class HostError(ValueError):
 
 def name():
     return work_config.host()
-
-
-def display(host=None):
-    return 'Claude Code'
 
 
 def home(host=None):
@@ -265,56 +259,3 @@ def activity_turns(since, until, home_dir=None, host=None):
 def turn_evidence(chat, turn, home_dir=None, host=None):
     """応答回 1 つの {cwd, status, user_text, assistant_text}。見つからなければ None。"""
     return _claude_evidence(home_dir or home(host), chat, turn)
-
-
-# ---- 導入済みプラグイン・定期実行 ------------------------------------------------
-
-def plugin_names(host=None):
-    """導入先フォルダの親の名前として認める値。"""
-    return ('personal-work-agent', 'work-agent')
-
-
-def plugin_root(home_dir=None, host=None):
-    return Path(home_dir or home(host)) / 'plugins'
-
-
-def configured_install():
-    """設定の plugin_install_dir（導入先を自動で見つけられないときの指定）。"""
-    value = work_config.load().get('plugin_install_dir')
-    return Path(value).expanduser() if isinstance(value, str) and value.strip() else None
-
-
-def _install_paths(data):
-    if isinstance(data, dict):
-        if isinstance(data.get('installPath'), str):
-            yield Path(data['installPath'])
-        for value in data.values():
-            yield from _install_paths(value)
-    elif isinstance(data, list):
-        for value in data:
-            yield from _install_paths(value)
-
-
-def find_installed(home_dir=None, host=None):
-    """導入済みのこのプラグインのフォルダの候補（新しい順）。設定の plugin_install_dir があればそれだけ。
-    plugins/installed_plugins.json の installPath と plugins/cache/<市場>/<名前>/<版> を探す。"""
-    explicit = configured_install()
-    if explicit is not None:
-        return [explicit] if explicit.is_dir() else []
-    root = plugin_root(home_dir, host)
-    names = plugin_names(host)
-    found = []
-    registry = root / 'installed_plugins.json'
-    try:
-        for path in _install_paths(json.loads(registry.read_text(encoding='utf-8-sig'))):
-            if path.is_dir() and path.parent.name in names:
-                found.append(path)
-    except (OSError, ValueError):
-        pass
-    for plugin in names:
-        for pattern in ('*/%s/*', '%s/*', 'cache/*/%s/*', 'cache/%s/*'):
-            found.extend(p for p in root.glob(pattern % plugin) if p.is_dir())
-    unique = {}
-    for path in found:
-        unique[str(path)] = path
-    return sorted(unique.values(), key=lambda p: p.stat().st_mtime, reverse=True)

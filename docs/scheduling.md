@@ -1,12 +1,13 @@
-# 定期実行の配線（夜の整理）
+# 定期実行の配線（夜の整理・週次の自己改善）
 
-記憶のエンジンの「拾い直す」「育てる」は、夜間と朝に、入口から手順書を呼んで動かす。プラグインは時刻を持たない。起こす役（スケジューラ）は、環境のものを使う。
+記憶のエンジンの「拾い直す」「育てる」は、夜間と週次に、入口から手順書を呼んで動かす。プラグインは時刻を持たない。起こす役（スケジューラ）は、環境のものを使う。
 
 ## 起こす内容
 
 | いつ | 依頼文 | 動く手順書 |
 |---|---|---|
 | 夜（例: 毎日 3:00） | `dreaming の手順で夜間の整理をして` | `dreaming`（日記の拾い直し → 学びを `profile/` などへ移す → 掃除 → 目次の作り直し） |
+| 週（例: 毎週土曜 8:00） | `self-improvement の手順で週次の自己改善の点検をして` | `self-improvement`（直近7日の日記から不満・訂正・繰り返しを見つけ、最大3件を `review-notes.md` に提案する。直すのは承認のあと） |
 
 ## 前提
 
@@ -42,7 +43,7 @@
 launchctl load ~/Library/LaunchAgents/jp.example.personal-agent.dreaming.plist
 ```
 
-launchd は、時刻にPCが寝ていても、起きたあとに1回動かす。別の依頼文を朝に動かしたいときも、別の plist で同じ形にする。
+launchd は、時刻にPCが寝ていても、起きたあとに1回動かす。週次の依頼文（`self-improvement の手順で週次の自己改善の点検をして`）も、別の plist（`StartCalendarInterval` に `Weekday` を `6`、`Hour` を `8` で足す）で同じ形にする。
 
 ## Linux・macOS: cron
 
@@ -50,6 +51,7 @@ launchd は、時刻にPCが寝ていても、起きたあとに1回動かす。
 
 ```
 0 3 * * * cd "$HOME/agent" && claude -p "dreaming の手順で夜間の整理をして" >> "$HOME/.work-agent/dreaming.log" 2>&1
+0 8 * * 6 cd "$HOME/agent" && claude -p "self-improvement の手順で週次の自己改善の点検をして" >> "$HOME/.work-agent/self-improvement.log" 2>&1
 ```
 
 cron は PATH が短い。`claude` が見つからないときは、`which claude` の絶対パスを書く。PCが寝ていた時刻の分は、あとから動かない。
@@ -65,14 +67,16 @@ $settings = New-ScheduledTaskSettingsSet -StartWhenAvailable
 Register-ScheduledTask -TaskName "PersonalAgentDreaming" -Action $action -Trigger $trigger -Settings $settings
 ```
 
+毎週土曜 8:00 の自己改善の点検は、`-Daily -At 3:00am` を `-Weekly -DaysOfWeek Saturday -At 8:00am` に、依頼文を `self-improvement の手順で週次の自己改善の点検をして` に、タスク名を `PersonalAgentSelfImprovement` に変えて同じ形で作る。
+
 `-StartWhenAvailable` は、時刻にPCが寝ていたときも、起きたあとに動かす設定（GUI なら、タスクの「設定」タブの「スケジュールされた時刻を逃した場合、できるだけ早くタスクを実行する」）。`.work-agent` フォルダが無ければ先に作る。
 
 ## アプリの定期実行
 
-Claude アプリの定期実行（スケジュール実行・自動化）の機能が使えるときは、同じ依頼文（`dreaming の手順で夜間の整理をして`）と時刻を、そのアプリの画面で登録する。コネクタ経由の保管庫のときは、アプリ側で、そのコネクタを使えるようにしておく。
+Claude アプリの定期実行（スケジュール実行・自動化）の機能が使えるときは、同じ依頼文（`dreaming の手順で夜間の整理をして`、`self-improvement の手順で週次の自己改善の点検をして`）と時刻を、そのアプリの画面で登録する。コネクタ経由の保管庫のときは、アプリ側で、そのコネクタを使えるようにしておく。
 
 ## うまく動いているかの確かめ方
 
 - 翌朝、保管庫の `diary/` の前日の日記に、「ログ」節の行が増えているか
-- `review-notes.md` に、整理で見つけた確認・提案が足されているか
+- `review-notes.md` に、整理で見つけた確認・提案が足されているか（週次の点検は `[提案] 自己改善:` の行）
 - 動かなかったときは、上のログファイル（`dreaming.log`）を見る。会話ログを読めないときは、`python -X utf8 scripts/diary_backfill.py yesterday` の `reason` に理由が出る

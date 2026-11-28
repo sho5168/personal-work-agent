@@ -85,8 +85,9 @@ claude plugin uninstall personal-work-agent@personal-work-agent
   - `setup` — 初回設定（初期インタビュー）。保管庫の場所を利用者が選び（おすすめを出す）、最初の構成を作り、好み・権限・目標を聞いて設定ファイルに書く
   - `agent-core` — エージェントの役割と約束の土台（口調・予定・メール・取り消せない操作・外部の本文の扱い・分野モジュールの呼び出し・入口の交換可能性）
   - `date`・`training`・`work` — 分野別の手順（お店探し・運動の記録・仕事の記録）。固有の名前や場所は設定ファイルで決める
-  - 業務フォロー（チャット・メール・予定の接続先は設定で選ぶ。Slack・Outlook は例の1つで、Google Chat・Gmail・Google カレンダーなども選べる）：`work-organize`・`work-improvement`
+  - 業務フォロー（チャット・メール・予定の接続先は設定で選ぶ。Slack・Outlook は例の1つで、Google Chat・Gmail・Google カレンダーなども選べる）：`work-organize`
   - 資格学習：`study-input`・`study-practice`
+  - 自己改善：`self-improvement`（週次に日記から直し所を提案する）
   - スキル開発：`skill-architecture`・`skill-harness`・`skill-test`、雛形 `skill-template`
   - その他：`visualize`
 - `scripts/` — 初回設定（`setup.py`）・セッション開始の読み込み（`memory_boot.py`）・日記の拾い直し（`diary_backfill.py`）・保存・検索・整合確認・タスク画面などの Python。保管庫の場所・フォルダ名は `scripts/work_config.py` が設定から読む
@@ -189,16 +190,15 @@ python -X utf8 scripts/setup.py
 
 ### 実行環境（host）
 
-会話の記録・導入済みプラグインの場所・予定の取得は、`scripts/work_host.py` が受け持つ。設定の `host`（環境変数 `WORK_AGENT_HOST` でも指定できる）は `claude-code`（既定）だけ。
+会話の記録・予定の取得は、`scripts/work_host.py` が受け持つ。設定の `host`（環境変数 `WORK_AGENT_HOST` でも指定できる）は `claude-code`（既定）だけ。
 
 - 会話の記録の読み取り元：`~/.claude/projects/<プロジェクト>/*.jsonl`（`CLAUDE_CONFIG_DIR` があればその下）
-- 導入済みプラグインの場所：`~/.claude/plugins/` 配下（見つからなければ設定の `plugin_install_dir`）
 - 予定の取得：手順書（エージェント）が予定の接続先から読み、JSON ファイル（設定 `paths.calendar_events`）に置く。スクリプトは外部サービスを呼ばない
 
 #### Claude Code の hooks（`hooks/hooks.json`）
 
 - `SessionStart`: 毎回のセッション開始で、保管庫の要点（設定ファイル・目次・決定ログの新しい行・確認メモの未解決・日記の有無）と記憶を書く規則、出力形式の規則（`scripts/output_format.py` が正本）を、1つにまとめて入れる（`scripts/memory_boot.py`）。保管庫が決まっていなければ初回設定の提案を1行、コネクタ経由の設定なら読む・書く規則を入れる。出力は約6000文字まで。環境変数 `WORK_AGENT_MEMORY_BOOT=0` で記憶の部分だけ止められる（出力形式の規則は入る）
-- `Stop`: 応答回を会話の差分点検用に記録する（`chat_memory.py hook`）。記録するのは ID と時刻だけで、会話本文は保存しない。`~/.claude/work-followup-memory.json`（`CLAUDE_CONFIG_DIR` があればその下。`vault`・`projects`・`exclude_chats` を持つ。`skills/work-improvement/references/daily.md`）が無ければ何もしない。Claude Code には Interrupt のフックが無いので、中断した応答回は日次の `chat_memory.py scan` が会話ログから拾う
+- `Stop`: 応答回を後から拾い直せるように記録する（`chat_memory.py hook`）。記録するのは ID と時刻だけで、会話本文は保存しない。`~/.claude/work-followup-memory.json`（`CLAUDE_CONFIG_DIR` があればその下。`vault`・`projects`・`exclude_chats` を持つ。`skills/work-improvement/references/daily.md`）が無ければ何もしない。Claude Code には Interrupt のフックが無いので、中断した応答回は日次の `chat_memory.py scan` が会話ログから拾う
 - どちらも `timeout` を付け、スクリプト側で例外を握って常に正常終了するので、失敗しても会話は止まらない
 - コマンドは `python3`、無ければ `python` を使う書き方（`python3 ... || python ... || true`）。Windows では Claude Code が hooks を Git for Windows の bash で実行する前提で、`-X utf8` で日本語の入出力に合わせている。Microsoft Store の `python3` の代替（実体のない起動用の別名）が先に見つかる環境では、`python` に切り替わる。それでも動かないときは、`hooks/hooks.json` のコマンドを使う Python の絶対パスに書き換える。
 

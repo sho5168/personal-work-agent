@@ -218,6 +218,15 @@ class MemoryBoot(unittest.TestCase):
         self.assertIn('記憶のルール', text)
         self.assertIn('結論', text)
 
+    def test_self_improvement_proposal_is_surfaced(self):
+        (self.vault / 'review-notes.md').write_text(
+            '# 確認メモ\n- 2026-11-28 [提案] 自己改善: 返信の書き方を直す（11-24・11-26の訂正） — 未解決\n'
+            '- 2026-11-21 [提案] 自己改善: 古い提案 — 解決: 見送り（理由あり）（2026-11-22）\n', encoding='utf-8')
+        text = self.context(self.boot({'vault': str(self.vault)}))
+        self.assertIn('未解決 1 件', text)
+        self.assertIn('[提案] 自己改善: 返信の書き方を直す', text)
+        self.assertNotIn('古い提案', text)
+
     def test_settings_tables_become_key_value_pairs(self):
         import memory_boot
         (self.vault / '設定.md').write_text(

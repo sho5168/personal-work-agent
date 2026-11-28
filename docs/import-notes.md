@@ -9,7 +9,7 @@
 
 ## 取り込んだもの（8スキル＋土台）
 
-- 業務フォロー：work-organize、work-improvement
+- 業務フォロー：work-organize
 - 資格学習：study-input、study-practice
 - スキル開発：skill-architecture、skill-harness、skill-test
 - その他：visualize
