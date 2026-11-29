@@ -12,7 +12,7 @@ description: 1週間にAIを何にどれだけ使ったかを、予定表の形�
 ## 手順
 
 1. **実行する**：`python3 -X utf8 scripts/ai_usage.py --json`（Windows は `python`。既定は今日までの7日間）。週で区切るなら `--week YYYY-MM-DD`（その日を含む月曜〜日曜）、始まりの日を決めるなら `--start YYYY-MM-DD`。書き出し先は `--out <パス>`。省略すると、記憶フォルダに `reports/` があればそこ、無ければ `~/.work-agent/reports/` に `ai-usage-<始まりの日>.html` を書く。スクリプトはプラグインのフォルダにある（見つからなければ `${CLAUDE_PLUGIN_ROOT}/scripts/`、`~/.gemini/config/plugins/personal-work-agent/scripts/`（Antigravity）、`~/.codex/plugins/cache/personal-work-agent/`（Codex）の下）
-2. **見せる**：出力の `out` のHTMLを、入口の画面で見せる（ファイルを添える。入口が表示できればその場で開く）。表示できない入口では、保存先のパスを伝える
+2. **見せる**：出力の `out` のHTMLを、入口の画面で見せる（ファイルを添える。入口が表示できればその場で開く）。表示できない入口では、保存先のパスを伝える。Antigravity では、ファイルへのリンクだけだとソースが開くので、組み込みの `generative_ui` の手順で、HTMLを会話の成果物（artifact）として置き、返答に `<agent-embed>` を入れて会話の中に図を出す（人のいない定期実行でも同じ）
 3. **添える**：2〜3行だけ。合計の時間、いちばん多かった分類、（`previous_total_minutes` が出ていれば）前の週との差。1行目に結論を書く。`notes` に注記があれば1行で伝える（例: 会話ログを読めず、日記だけで描いた）
 4. **記録する**：今日の日記の「ログ」節へ、追記だけで1行足す：`- HH:MM AI利用の図 — 合計X時間Y分`
 
