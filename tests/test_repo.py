@@ -295,6 +295,12 @@ class AiUsageSkill(unittest.TestCase):
         self.assertTrue((SCRIPTS / 'ai_usage.py').is_file())
         self.assertIn('ai-usage の手順で今週のAI利用の図を作って', (ROOT / 'docs' / 'scheduling.md').read_text(encoding='utf-8'))
 
+    def test_ai_usage_chart_request_routes_to_ai_usage_not_visualize(self):
+        ai = (ROOT / 'skills' / 'ai-usage' / 'SKILL.md').read_text(encoding='utf-8').split('\n---', 1)[0]
+        viz = (ROOT / 'skills' / 'visualize' / 'SKILL.md').read_text(encoding='utf-8').split('\n---', 1)[0]
+        self.assertIn('今週のAI利用の図を作って', ai)
+        self.assertIn('ai-usage を使い', viz)
+
 
 class SchedulingViaDesktopApps(unittest.TestCase):
     def read(self, relative):
