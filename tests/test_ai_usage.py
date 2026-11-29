@@ -313,6 +313,56 @@ class Cli(unittest.TestCase):
         self.assertIn('previous_total_minutes', json.loads(done.stdout.decode('utf-8')))
 
 
+class WorkAndLearningOnly(unittest.TestCase):
+    def setUp(self):
+        self.folder = tempfile.TemporaryDirectory()
+        self.base = Path(self.folder.name)
+        self.vault = self.base / 'vault'
+        (self.vault / 'diary').mkdir(parents=True)
+
+    def tearDown(self):
+        self.folder.cleanup()
+
+    def diary(self, lines, settings=None):
+        body = '# x\n\n## ログ\n\n' + '\n'.join(lines) + '\n'
+        (self.vault / 'diary' / '2026-11-24.md').write_text(body, encoding='utf-8')
+        if settings is not None:
+            (self.vault / 'settings.md').write_text(settings, encoding='utf-8')
+        return ai_usage.collect(START, vault=self.vault, host='codex')[0]
+
+    def test_private_diary_lines_are_not_counted(self):
+        blocks = self.diary(['- 07:00 ランニング 5km', '- 10:00 提案書の構成を相談', '- 23:30 就寝'])
+        self.assertEqual([b['label'] for b in blocks], ['提案書の構成を相談'])
+
+    def test_unclassified_diary_lines_are_not_counted(self):
+        self.assertEqual(self.diary(['- 11:00 こんにちは']), [])
+
+    def test_private_log_block_is_excluded_but_unclassified_log_block_counts(self):
+        turns = [turn('a', at(24, 9, 0), at(24, 9, 5), text='睡眠の記録を整理して'),
+                 turn('b', at(24, 11, 0), at(24, 11, 5), text='こんにちは')]
+        blocks = ai_usage.build_log_blocks(turns, at(23, 0), at(30, 0))
+        self.assertEqual([b['category'] for b in blocks], [ai_usage.PRIVATE, 'その他'])
+        self.assertEqual([ai_usage.counts(b) for b in blocks], [False, True])
+
+    def test_user_private_words_and_uncounted_categories(self):
+        settings = '## AI利用の分類（ai-usage）\n\n- 家事: レシピ\n- 除外: 子どもの送迎\n- 数えない: 家事\n'
+        blocks = self.diary(['- 08:00 子どもの送迎の予定', '- 09:00 レシピを調べる', '- 10:00 バグ修正'], settings)
+        self.assertEqual([b['label'] for b in blocks], ['バグ修正'])
+        self.assertEqual(ai_usage.parse_options(settings), (['子どもの送迎'], ['家事']))
+
+    def test_no_records_still_makes_the_figure_and_exits_zero(self):
+        out = self.base / 'empty.html'
+        env = dict(os.environ, PYTHONUTF8='1', WORK_AGENT_VAULT=str(self.vault), WORK_AGENT_CONFIG=str(self.base / 'none.json'),
+                   CLAUDE_CONFIG_DIR=str(self.base / 'nothing'), HOME=str(self.base), USERPROFILE=str(self.base))
+        env.pop('WORK_AGENT_HOST', None)
+        done = subprocess.run([sys.executable, '-X', 'utf8', str(SCRIPTS / 'ai_usage.py'), '--start', '2026-11-23', '--out', str(out)],
+                              stdout=subprocess.PIPE, stderr=subprocess.PIPE, env=env, cwd=str(ROOT), timeout=120)
+        self.assertEqual(done.returncode, 0, done.stderr.decode('utf-8', 'replace'))
+        text = out.read_text(encoding='utf-8')
+        self.assertIn('記録はありませんでした', text)
+        self.assertIn('プライベートな活動は数えていません', text)
+
+
 class HostCwd(unittest.TestCase):
     def test_activity_turns_carry_cwd(self):
         with tempfile.TemporaryDirectory() as folder:

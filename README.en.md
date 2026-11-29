@@ -323,7 +323,7 @@ Generalized from a personal agent platform in daily use, keeping only the parts 
 
 ## Status
 
-Version 0.5.0. The repository is private for now, with publication planned.
+Version 0.6.0. The repository is private for now, with publication planned.
 
 **Working** (verified by automated tests, which run on Linux with Python 3.9 and 3.13, and on Windows with Python 3.13):
 

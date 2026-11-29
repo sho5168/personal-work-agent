@@ -7,6 +7,9 @@
 - 元の記録は2つ。(1) 会話ログ（scripts/work_host.py の activity_turns。読めるのは claude-code だけ）。同じ会話の応答回を、
   すき間が15分未満ならひとつの帯にまとめる。(2) 日記の「ログ」節の「- HH:MM 内容」の行（1行を15分の帯にする）。
   会話ログの帯の中にある日記の行は、二重に数えないので除く。会話ログを読めないときは日記だけで描き、注記を出す。
+- 数えるのは、仕事と学びだけ。どの帯も先に分類し、「プライベート」（ランニング・睡眠・食事・家族など。内蔵の語に、設定の「- 除外: 語, 語」を足せる）に
+  当たる帯は、会話ログでも日記でも数えない。日記の行は、仕事・学びの分類に当たったものだけ数える（分類できない日記の行は、AIを使ったとは限らないので数えない）。
+  会話ログの帯は、分類できなくても「その他」として数える。設定の「- 数えない: 分類名, …」で、足した分類を数えないこともできる。
 - 分類は、キーワードで決める（Python。毎回同じ答え）。設定ファイルの「## AI利用の分類（ai-usage）」の行（「- 投資: 株, 銘柄」）が先、
   次に下の既定。上から順に最初に合った分類になる。
 - 図には、会話の中身を入れない。題は20字までに切る。ファイルは手元にだけ書く（外へは出さない）。
@@ -50,6 +53,13 @@ DEFAULT_RULES = [
               'news', 'what is']),
     ('学習', ['勉強', '学習', '試験', '資格', '問題', '演習', '復習', '講座', '読書', 'study', 'exam', 'quiz', 'learn', 'course']),
 ]
+PRIVATE = 'プライベート'
+# 数えない活動の内蔵の語（英字だけの語は単語の切れ目で照合する。run のような他の意味で使う語は入れない）。
+PRIVATE_WORDS = ['ランニング', 'ジョギング', '散歩', '睡眠', '就寝', '起床', '食事', '夕食', '昼食', '朝食', '風呂', '買い物', '家族', '趣味',
+                 '映画', 'ゲーム', '筋トレ', 'ジム', '体重', '通院', '病院', '旅行', 'デート', '飲み会',
+                 'running', 'jogging', 'sleep', 'gym']
+SETTING_PRIVATE = ('除外', 'プライベート')
+SETTING_UNCOUNTED = ('数えない',)
 DEFAULT_ORDER = [name for name, _ in DEFAULT_RULES] + [OTHER]
 
 # 分類ごとの色。白文字を載せるので、ライト・ダークのどちらでも変えない濃い色。
@@ -127,9 +137,42 @@ def parse_rules(settings_text):
             continue
         name = parts[0].strip()
         words = [w.strip().lower() for w in re.split(r'[,、，]', parts[1]) if w.strip()]
+        if name in SETTING_PRIVATE or name in SETTING_UNCOUNTED:
+            continue
         if name and words:
             rules.append((name, words))
     return rules
+
+
+def parse_options(settings_text):
+    """同じ節から、(足すプライベートの語, 数えない分類名) を読む。「- 除外: 語, 語」「- 数えない: 分類名, 分類名」。「（例」の行は無視。"""
+    private, uncounted, inside = [], [], False
+    for line in (settings_text or '').splitlines():
+        if line.startswith('## '):
+            inside = line[3:].strip().startswith(SETTINGS_HEADING)
+            continue
+        match = re.match(r'^\s*[-*]\s+(.+)$', line)
+        if not inside or not match or '（例' in line or '(例' in line:
+            continue
+        parts = re.split(r'[:：]', match.group(1).strip(), maxsplit=1)
+        if len(parts) != 2:
+            continue
+        words = [w.strip() for w in re.split(r'[,、，]', parts[1]) if w.strip()]
+        if parts[0].strip() in SETTING_PRIVATE:
+            private.extend(w.lower() for w in words)
+        elif parts[0].strip() in SETTING_UNCOUNTED:
+            uncounted.extend(words)
+    return private, uncounted
+
+
+def is_private(texts, extra_words=None):
+    """手がかりのどれかが、プライベートの語に当たるか。"""
+    words = PRIVATE_WORDS + list(extra_words or [])
+    for text in texts:
+        low = (text or '').lower()
+        if low.strip() and any(_hit(w, low) for w in words):
+            return True
+    return False
 
 
 def _hit(word, text):
@@ -158,7 +201,7 @@ def folder_name(cwd):
 
 # ---- 帯を作る ---------------------------------------------------------------------
 
-def build_log_blocks(turns, since, until, user_rules=None):
+def build_log_blocks(turns, since, until, user_rules=None, private_words=None):
     """応答回（work_host.activity_turns の形）から、会話ごとに帯を作る。"""
     groups = {}
     for turn in turns:
@@ -186,7 +229,10 @@ def build_log_blocks(turns, since, until, user_rules=None):
             label = clean_label(first.get('user_text') or first.get('title') or '')
             near = [label, folder_name(cwd)]
             deep = [' '.join((t.get('user_text') or '') for t in run['turns']), first.get('title') or '']
-            category = classify([' '.join(near)] + deep, user_rules)
+            if is_private([' '.join(near), first.get('title') or ''], private_words):
+                category = PRIVATE
+            else:
+                category = classify([' '.join(near)] + deep, user_rules)
             blocks.append({'start': start, 'end': end, 'category': category, 'label': label or category, 'source': 'log',
                            'thread_id': thread_id})
     blocks.sort(key=lambda b: (b['start'], b['end']))
@@ -207,7 +253,7 @@ def diary_lines(text):
     return found
 
 
-def build_diary_blocks(day, lines, existing, user_rules=None):
+def build_diary_blocks(day, lines, existing, user_rules=None, private_words=None):
     """1日分の日記の行から帯を作る。existing（会話ログの帯）の中にある行は除く。次の行が近ければ、そこで切る。"""
     base = day_start(day)
     tolerance = DIARY_TOLERANCE_MINUTES * 60
@@ -223,13 +269,22 @@ def build_diary_blocks(day, lines, existing, user_rules=None):
         if index + 1 < len(kept):
             end = max(min(end, kept[index + 1][0]), at + MIN_BLOCK_MINUTES * 60)
         title = body.split(' — ')[0].split('—')[0]
-        category = classify([body], user_rules)
+        category = PRIVATE if is_private([body], private_words) else classify([body], user_rules)
         blocks.append({'start': at, 'end': end, 'category': category, 'label': clean_label(title) or category,
                        'source': 'diary', 'thread_id': ''})
     return blocks
 
 
-def collect(start_day, days=7, vault=None, home_dir=None, host=None, user_rules=None, settings_text=None):
+def counts(block, uncounted=()):
+    """AIを仕事か学びに使った帯として数えるか。プライベートは数えない。分類できない日記の行も数えない。"""
+    category = block['category']
+    if category == PRIVATE or category in uncounted:
+        return False
+    return not (category == OTHER and block['source'] == 'diary')
+
+
+def collect(start_day, days=7, vault=None, home_dir=None, host=None, user_rules=None, settings_text=None,
+            private_words=None, uncounted=None):
     """期間の帯と注記を集める。戻り値は (blocks, notes, sources)。"""
     notes = []
     since = day_start(start_day)
@@ -239,20 +294,25 @@ def collect(start_day, days=7, vault=None, home_dir=None, host=None, user_rules=
         root = Path(vault) if vault else work_config.vault_path()
     except work_config.VaultNotConfigured:
         notes.append('記憶フォルダをローカルで読めないので、日記は使っていません')
+    private_words, uncounted = list(private_words or []), list(uncounted or [])
     if user_rules is None:
         user_rules = []
         if root is not None:
             path = vault_names.settings_file(root)
             if path is not None:
                 try:
-                    user_rules = parse_rules(path.read_bytes().decode('utf-8', 'replace').lstrip('﻿'))
+                    text = path.read_bytes().decode('utf-8', 'replace').lstrip('﻿')
+                    user_rules = parse_rules(text)
+                    more_private, more_uncounted = parse_options(text)
+                    private_words += more_private
+                    uncounted += more_uncounted
                 except OSError:
                     notes.append('設定ファイルを読めないので、既定の分類で数えました')
     blocks, log_ok = [], False
     try:
         turns, found = work_host.activity_turns(since, until, home_dir, host)
         notes.extend(found)
-        blocks = build_log_blocks(turns, since, until, user_rules)
+        blocks = build_log_blocks(turns, since, until, user_rules, private_words)
         log_ok = True
     except (work_host.HostError, OSError, ValueError) as error:
         notes.append('会話ログを読めないので、日記だけで描きました（%s）' % error)
@@ -268,9 +328,10 @@ def collect(start_day, days=7, vault=None, home_dir=None, host=None, user_rules=
             except OSError:
                 notes.append('日記を読めない日があります（%s）' % day.isoformat())
                 continue
-            added = build_diary_blocks(day, diary_lines(text), log_blocks, user_rules)
-            diary_count += len(added)
+            added = build_diary_blocks(day, diary_lines(text), log_blocks, user_rules, private_words)
             blocks.extend(added)
+    blocks = [b for b in blocks if counts(b, uncounted)]
+    diary_count = len([b for b in blocks if b['source'] == 'diary'])
     blocks.sort(key=lambda b: (b['start'], b['end']))
     return blocks, notes, {'log': len([b for b in blocks if b['source'] == 'log']), 'diary': diary_count,
                            'log_readable': log_ok}
@@ -544,7 +605,7 @@ def build_html(blocks, start_day, days=7, notes=None):
         parts.append('<p class="note">注記：%s</p>' % esc(note))
     parts.append(build_svg(blocks, start_day, days))
     parts.append('<p class="foot">このファイルはこのパソコンの中だけにあります。会話の中身は入れず、題は短く切ってあります。'
-                 '重なった時間は、先に始まったほうに数えています。</p>')
+                 '重なった時間は、先に始まったほうに数えています。仕事と学びだけを数え、プライベートな活動は数えていません。</p>')
     parts.extend(['</main>', '</body>', '</html>', ''])
     return '\n'.join(parts)
 
