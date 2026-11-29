@@ -47,7 +47,8 @@ class InstallScripts(unittest.TestCase):
     def test_install_sh_uses_only_real_plugin_commands(self):
         for command in ('plugin marketplace add', 'plugin marketplace update', 'plugin install', 'plugin update', 'plugin list --json'):
             self.assertIn('claude ' + command, self.sh)
-        for option in ('--local', '--vault', '--yes', '--connector', '/dev/tty'):
+        for option in ('--local', '--vault', '--yes', '--connector', '/dev/tty', '--host', 'agy plugin install', 'codex plugin marketplace add',
+                       'codex plugin add', '.gemini/config/plugins', 'git -C "$PLUGIN_DIR" pull --ff-only'):
             self.assertIn(option, self.sh)
 
     def test_install_sh_help_and_missing_claude(self):
@@ -70,7 +71,8 @@ class InstallScripts(unittest.TestCase):
     def test_install_ps1_exists_with_same_options(self):
         text = (ROOT / 'install.ps1').read_text(encoding='utf-8-sig')
         for token in ('param(', '$Local', '$Vault', '$Connector', '$Yes', 'claude plugin marketplace add', 'claude plugin install',
-                      'claude plugin update', 'doctor.py', 'setup.py', '初期設定をして'):
+                      'claude plugin update', 'doctor.py', 'setup.py', '初期設定をして', '$Entrance', 'agy plugin install',
+                      'codex plugin marketplace add', 'codex plugin add', 'pull --ff-only'):
             self.assertIn(token, text)
         self.assertNotIn('RunAs', text)
 

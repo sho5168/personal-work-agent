@@ -265,10 +265,15 @@ class Manifests(unittest.TestCase):
         plugin = self.load('.claude-plugin/plugin.json')
         market = self.load('.claude-plugin/marketplace.json')['plugins'][0]
         gemini = self.load('gemini-extension.json')
-        for label, item in (('marketplace', market), ('gemini', gemini)):
+        antigravity = self.load('.antigravity-plugin/plugin.json')
+        codex = self.load('.codex-plugin/plugin.json')
+        agents_market = self.load('.agents/plugins/marketplace.json')['plugins'][0]
+        for label, item in (('marketplace', market), ('gemini', gemini), ('antigravity', antigravity), ('codex', codex),
+                            ('agents-marketplace', agents_market)):
             with self.subTest(label):
                 self.assertEqual(item['name'], plugin['name'])
-                self.assertEqual(item['version'], plugin['version'])
+                if label != 'agents-marketplace':  # Codex 形式のマーケットプレイスは版を持たない
+                    self.assertEqual(item['version'], plugin['version'])
         self.assertEqual(market['description'], plugin['description'])
         self.assertTrue((ROOT / gemini['contextFileName']).is_file())
 

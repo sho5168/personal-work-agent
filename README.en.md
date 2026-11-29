@@ -2,7 +2,7 @@
 
 [日本語](README.md) | [English](README.en.md)
 
-The development repository for Personal Work Agent — an agent harness (plugin) that grows a model into *your own* agent. It works as a Claude Code plugin, and also as a Gemini CLI extension.
+The development repository for Personal Work Agent — an agent harness (plugin) that grows a model into *your own* agent. It works as a plugin for Claude Code, Antigravity, and Codex, and also as a Gemini CLI extension.
 
 ## Philosophy
 
@@ -16,6 +16,17 @@ The development repository for Personal Work Agent — an agent harness (plugin)
 ## Get started in 3 minutes
 
 A work agent that becomes more *yours* the more you use it. No difficult operations, and no terminal (black screen) needed. Open Claude Code (the desktop app or the CLI) and just talk.
+
+Supported entrances (all use the same skills; per-entrance differences are kept in `scripts/work_host.py` and a few manifest files):
+
+| Entrance | Install as | Status |
+|---|---|---|
+| Claude Code (desktop app, CLI) | plugin | Primary. Covered by automated tests and an end-to-end run |
+| Antigravity (app, `agy` CLI) | plugin | Defined; awaiting real-device check |
+| Codex (app, CLI) | plugin | Install and skill loading confirmed on the CLI; conversation awaiting real-device check |
+| Gemini CLI | extension | Awaiting real-device check |
+
+For Antigravity and Codex, see "Using it with Antigravity" and "Using it with Codex" below. The three steps that follow are for Claude Code.
 
 **What you get:** an agent that remembers your preferences, your decisions, and how you like to work, as notes in a memory folder. The more you talk, the more those notes grow. The notes are your own files, so they survive even if you later switch models or services.
 
@@ -95,6 +106,8 @@ Your memory folder and your settings file (`~/.work-agent/config.json`) are *not
 
 - `SPEC.md` — the design (layers, parts, data placement, how a day flows, roadmap)
 - `.claude-plugin/plugin.json` / `marketplace.json` — the Claude Code plugin definition (canonical). The `skills/` directory is loaded automatically
+- `.antigravity-plugin/plugin.json`, `hooks.json`, `rules/AGENTS.md` — the Antigravity definition, session-start hook, and always-on rules (same name and version)
+- `.codex-plugin/plugin.json`, `.agents/plugins/marketplace.json`, `hooks/codex.json` — the Codex definition, marketplace, and session-start hook (same name and version)
 - `gemini-extension.json` / `GEMINI.md` — the Gemini CLI definition and context file (same name and version)
 - `skills/` — the procedures, integrated into a single plugin
   - Memory (the canonical rules are `memory-conventions`)
@@ -114,7 +127,7 @@ Your memory folder and your settings file (`~/.work-agent/config.json`) are *not
 - `references/` — detailed rules referenced from the skills (memory consolidation, study, …)
 - `commands/start.md` — the slash command `/personal-work-agent:start` (starts first-time setup)
 - `install.sh` / `install.ps1` — one-line terminal installers (add the plugin, run setup, run the health check). `scripts/doctor.py` is the health check
-- `hooks/` — hook definitions. `hooks.json` (loaded automatically when the plugin is installed; SessionStart)
+- `hooks/` — hook definitions. `hooks.json` (Claude Code; loaded automatically when the plugin is installed; SessionStart) and `codex.json` (for Codex). The Antigravity hook is the root `hooks.json`
 - `examples/` — a sample script config (`config.example.json`), evaluation cases, and a sample grown memory folder ([sample-vault/](examples/sample-vault/README.md) — five days of a fictional person)
 - `templates/` — templates for memory files (index, decision log, review notes, diary, goals, settings, plus a `README.md` per folder). The `settings.md` template combines memory/domain settings and work-follow-up/script settings in one file
 - `docs/` — how to use work follow-up and exam study (`work-follow.md`), how to schedule the nightly/morning runs (`scheduling.md`), automated rollout for cloud and teams (`cloud.md`), an architecture diagram (`architecture.html`), and import notes (`import-notes.md`)
@@ -209,9 +222,17 @@ What the scripts use — memory folder location, folder names, the runtime envir
 
 ### Runtime environment (host)
 
-Reading conversation logs (for diary backfill) and fetching calendar events are handled by `scripts/work_host.py`. The `host` setting (also settable via `WORK_AGENT_HOST`) currently supports only `claude-code` (the default).
+Reading conversation logs (for diary backfill) and fetching calendar events are handled by `scripts/work_host.py`. The `host` setting (also settable via `WORK_AGENT_HOST`) supports `claude-code` (the default), `antigravity`, and `codex`. The differences:
 
-- Conversation logs are read from `~/.claude/projects/<project>/*.jsonl` (under `CLAUDE_CONFIG_DIR` if set)
+| host | Where personal skills are synced | Session-start context | Conversation-log backfill |
+|---|---|---|---|
+| `claude-code` | `~/.claude/skills` (under `CLAUDE_CONFIG_DIR` if set) | `hooks/hooks.json` | Yes |
+| `antigravity` | `~/.gemini/config/skills` | root `hooks.json` (unverified on a real device); otherwise the agent reads it itself following `rules/AGENTS.md` | No |
+| `codex` | `~/.agents/skills` | `hooks/codex.json` (only after the user trusts it once); otherwise the agent reads it itself following `agent-core` | No |
+
+`memory_boot.py` accepts `--host <entrance>` and `--format <claude|antigravity>` (default: the configured host). Reading conversation logs works on Claude Code only; on other entrances it stops with a reason (`diary_backfill.py` returns `ok: false`) and writing during the conversation is the baseline.
+
+- Conversation logs (claude-code only) are read from `~/.claude/projects/<project>/*.jsonl` (under `CLAUDE_CONFIG_DIR` if set)
 - Calendar events: a skill (the agent) reads them from the connected calendar service and places them in a JSON file (the `paths.calendar_events` setting). The scripts never call external services themselves
 
 #### Claude Code hooks (`hooks/hooks.json`)
@@ -240,6 +261,53 @@ gemini extensions link <path to your clone>
 
 After installing, run the first-time setup to choose the memory folder location (`python -X utf8 scripts/setup.py`). The `scripts/` are model-independent (standard library only), so they work as-is. However, the hooks (`hooks/`) and conversation-log reading (`diary_backfill.py` etc.) are Claude Code features and are not available on Gemini CLI.
 
+## Using it with Antigravity
+
+It works as a Google Antigravity plugin (app or `agy` CLI). The definition is `.antigravity-plugin/plugin.json`, the session-start hook is the root `hooks.json`, and the always-on rules are `rules/AGENTS.md`. Skills under `skills/` are discovered automatically.
+
+```
+agy plugin install https://github.com/sho5168/personal-work-agent
+```
+
+Without `agy`, clone into the plugin folder and restart the app:
+
+```
+git clone https://github.com/sho5168/personal-work-agent ~/.gemini/config/plugins/personal-work-agent
+```
+
+Start a new conversation and say "はじめる" (start). The setup script runs with `--host antigravity` (the skill passes it). By hand:
+
+```
+python3 -X utf8 ~/.gemini/config/plugins/personal-work-agent/scripts/setup.py --host antigravity
+```
+
+Differences:
+
+- The session-start hook (`hooks.json`) injects the memory summary. The format follows the official docs but is unverified on a real device. If nothing is injected, the agent follows `rules/AGENTS.md` and runs `memory_boot.py --print --host antigravity` itself
+- Personal skills are synced to `~/.gemini/config/skills`
+- Health check: `python3 -X utf8 scripts/doctor.py --host antigravity`
+
+Not available: conversation-log backfill (`diary_backfill.py`) is Claude Code only. While the repository is private, `git clone` needs GitHub authentication.
+
+## Using it with Codex
+
+It works as an OpenAI Codex plugin (app or CLI). The Claude Code `.claude-plugin/marketplace.json` is readable as-is, and `.codex-plugin/plugin.json` and `.agents/plugins/marketplace.json` are provided for Codex.
+
+```
+codex plugin marketplace add sho5168/personal-work-agent
+codex plugin add personal-work-agent@personal-work-agent
+```
+
+In the app, add the same marketplace and install from `/plugins`. Start a new conversation and say "はじめる" (start). Skills appear as `personal-work-agent:setup` and so on. The setup script runs with `--host codex` (the skill passes it).
+
+Differences:
+
+- The session-start hook (`hooks/codex.json`) only runs for manual installs in the Codex desktop app, and the user must trust it once in `/hooks`. Otherwise (or on the CLI) the agent follows the `agent-core` skill and runs `memory_boot.py --print --host codex` itself. Context injected by the hook is capped at about 3000 characters
+- Personal skills are synced to `~/.agents/skills`
+- Health check: `python3 -X utf8 scripts/doctor.py --host codex`
+
+Not available: conversation-log backfill (`diary_backfill.py`) is Claude Code only. While the repository is private, GitHub authentication is needed.
+
 ## License
 
 MIT License (see `LICENSE`).
@@ -250,7 +318,7 @@ Generalized from a personal agent platform in daily use, keeping only the parts 
 
 ## Status
 
-Version 0.3.2. The repository is private for now, with publication planned.
+Version 0.5.0. The repository is private for now, with publication planned.
 
 **Working** (verified by automated tests, which run on Linux with Python 3.9 and 3.13, and on Windows with Python 3.13):
 
@@ -264,6 +332,8 @@ Version 0.3.2. The repository is private for now, with publication planned.
 **Not yet verified on real machines:**
 
 - The Windows installer (`install.ps1`): syntax and options are checked, but a full run on real Windows is unverified
+- Antigravity on a real machine: plugin loading, context injection through `hooks.json` (format follows the docs, unverified), and the always-on `rules/AGENTS.md` are unverified on an actual Antigravity
+- Codex conversations: install and skill loading were confirmed on the CLI, but real conversations, hook trust, and app installation are unverified
 - Gemini CLI on a real machine: the flow of reading skills according to `GEMINI.md` is unverified on an actual Gemini CLI
 - Scheduled runs (nightly consolidation): `docs/scheduling.md` has examples for launchd, cron, Task Scheduler, and app schedules, but a full run on a real machine is unverified
 - Reading Claude Code conversation logs: the format is not a public specification, so the code is built to stop with a reason if it meets an unreadable shape

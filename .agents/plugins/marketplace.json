@@ -1,0 +1,20 @@
+{
+  "name": "personal-work-agent",
+  "interface": {
+    "displayName": "Personal Work Agent"
+  },
+  "plugins": [
+    {
+      "name": "personal-work-agent",
+      "source": {
+        "source": "local",
+        "path": "./"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    }
+  ]
+}

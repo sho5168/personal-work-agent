@@ -1,9 +1,11 @@
 """実行環境（host）ごとの違いを閉じ込める層。
 
-host は work_config.host()（環境変数 WORK_AGENT_HOST／設定の "host"。claude-code のみ）。
-次の処理をこの層に閉じ込める。呼び出し側（diary_backfill.py）は host を意識しない。
+host は work_config.host()（環境変数 WORK_AGENT_HOST／設定の "host"。claude-code / antigravity / codex）。
+入口ごとの違いをこの層に閉じ込める。呼び出し側（diary_backfill.py・memory_boot.py・doctor.py）は入口の違いを意識しない。
 
-- 会話の記録の読み取り: その日に始まった応答回（activity_turns）
+- 会話の記録の読み取り: その日に始まった応答回（activity_turns）。読めるのは claude-code だけ。他の入口は HostError（理由つき）
+- あなた専用スキルの写し先（skills_dir）: claude-code は ~/.claude/skills、antigravity は ~/.gemini/config/skills、codex は ~/.agents/skills
+- このプラグインの入っていそうな場所（plugin_dirs）: doctor や案内が使う
 
 会話ログ: ~/.claude/projects/<プロジェクト>/*.jsonl（JSON Lines）を読む。環境変数 CLAUDE_CONFIG_DIR があればそこを使う。
   形式は公開仕様ではなく推測を含む。読めない形（時刻や種別が1件も読み取れない等）に当たったときは、
@@ -35,6 +37,37 @@ def name():
 def home(host=None):
     """host の設定フォルダ（CLAUDE_CONFIG_DIR か ~/.claude）。"""
     return Path(os.environ.get('CLAUDE_CONFIG_DIR') or Path.home() / '.claude')
+
+
+def _check(host):
+    host = host or name()
+    if host not in work_config.HOSTS:
+        raise HostError('知らない入口です: %s（%s のどれか）' % (host, ' / '.join(work_config.HOSTS)))
+    return host
+
+
+def skills_dir(host=None):
+    """あなた専用スキルの写し先（その入口が個人用スキルとして読む場所）。"""
+    host = _check(host)
+    if host == 'antigravity':
+        return Path.home() / '.gemini' / 'config' / 'skills'
+    if host == 'codex':
+        return Path.home() / '.agents' / 'skills'
+    return home(host) / 'skills'
+
+
+def plugin_dirs(host=None):
+    """このプラグインが入っていそうな場所の候補（存在するものだけ。新しい版が後ろ）。"""
+    host = _check(host)
+    if host == 'antigravity':
+        found = [Path.home() / '.gemini' / 'config' / 'plugins' / 'personal-work-agent']
+    else:
+        if host == 'codex':
+            base = Path(os.environ.get('CODEX_HOME') or Path.home() / '.codex')
+        else:
+            base = home(host)
+        found = sorted((base / 'plugins' / 'cache' / 'personal-work-agent' / 'personal-work-agent').glob('*'))
+    return [p for p in found if p.is_dir()]
 
 
 # ---- 会話の記録（Claude Code） ---------------------------------------------------
@@ -185,4 +218,7 @@ def _claude_activity(base, since, until):
 
 def activity_turns(since, until, home_dir=None, host=None):
     """日記の拾い直しの元になる応答回（since 以降に終わった・まだ終わっていない・until より前に始まった）と注記。"""
+    host = _check(host)
+    if host != 'claude-code':
+        raise HostError('この入口の会話ログはまだ読めません。会話中の書き込みが基本です')
     return _claude_activity(home_dir or home(host), since, until)

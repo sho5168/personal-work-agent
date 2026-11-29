@@ -47,7 +47,7 @@ description: 朝の「今日の予定」（予定・やること・最近決め�
 
 古い記事を新着として載せない。
 
-- 候補は `scripts/news_freshness.py` で取る：`python3 -X utf8 scripts/news_freshness.py --feeds <RSSのURL> ...`（Windows は `python`。スクリプトはプラグインのフォルダにある。見つからなければ `${CLAUDE_PLUGIN_ROOT}/scripts/`）。出どころの URL は設定に書いてもらう。未設定ならニュースの節は作らない（初回は分野を聞いて、代表的な RSS を提案してよい）
+- 候補は `scripts/news_freshness.py` で取る：`python3 -X utf8 scripts/news_freshness.py --feeds <RSSのURL> ...`（Windows は `python`。スクリプトはプラグインのフォルダにある。見つからなければ `${CLAUDE_PLUGIN_ROOT}/scripts/`、`~/.gemini/config/plugins/personal-work-agent/scripts/`（Antigravity）、`~/.codex/plugins/cache/personal-work-agent/`（Codex）の下）。出どころの URL は設定に書いてもらう。未設定ならニュースの節は作らない（初回は分野を聞いて、代表的な RSS を提案してよい）
 - 載せるのは `kept` だけ。`rejected` は、理由にかかわらず載せない
 - 条件は、**記事ページ自体の公開日**（フィードの日付だけで判断しない）が直近2日（48時間）以内。公開日が確かめられない記事は載せない
 - スクリプトが使えない入口で手で探すときも同じ条件。記事ページを開いて、公開日を目で確かめる

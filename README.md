@@ -2,7 +2,7 @@
 
 [日本語](README.md) | [English](README.en.md)
 
-モデルを「自分専用」に育てるためのエージェント・ハーネス（プラグイン）の開発リポジトリ。Claude Code のプラグインとして使え、Gemini CLI の拡張機能としても使える。
+モデルを「自分専用」に育てるためのエージェント・ハーネス（プラグイン）の開発リポジトリ。Claude Code・Antigravity・Codex のプラグインとして使え、Gemini CLI の拡張機能としても使える。
 
 ## 理念
 
@@ -16,6 +16,17 @@
 ## すぐ使い始める（3分）
 
 使うほど、あなた専用になる仕事のエージェント。難しい操作は要らない。端末（黒い画面）も要らない。Claude Code（デスクトップアプリでも CLI でも）を開いて、話すだけで始められる。
+
+使える入口（どれも同じ手順書を使う。入口ごとの違いは `scripts/work_host.py` などに閉じ込めてある）:
+
+| 入口 | 入れ方 | 状態 |
+|---|---|---|
+| Claude Code（デスクトップアプリ・CLI） | プラグイン | 本命。自動テストと通し確認済み |
+| Antigravity（アプリ・agy CLI） | プラグイン | 定義あり・実機確認待ち |
+| Codex（アプリ・CLI） | プラグイン | CLI で導入と手順書の読み込みを確認。会話は実機確認待ち |
+| Gemini CLI | 拡張機能 | 実機確認待ち |
+
+Antigravity と Codex の入れ方は、下の「Antigravity で使う」「Codex で使う」を見る。以降の3ステップは Claude Code の場合。
 
 **手に入るもの**：あなたの好み・決めたこと・仕事の進め方を、記憶フォルダのメモとして覚えてくれるエージェント。会話するほど、そのメモが育つ。メモは自分のファイルなので、あとでモデルやサービスを変えても残る。
 
@@ -95,6 +106,8 @@ claude plugin uninstall personal-work-agent@personal-work-agent
 
 - `SPEC.md` — 設計（層・部品・データ配置・運用の流れ・ロードマップ）
 - `.claude-plugin/plugin.json`・`marketplace.json` — Claude Code のプラグイン定義（正）。直下の `skills/` が自動で読み込まれる
+- `.antigravity-plugin/plugin.json`・`hooks.json`・`rules/AGENTS.md` — Antigravity 用の定義・セッション開始のフック・常時ルール（名前・版は上と同じ）
+- `.codex-plugin/plugin.json`・`.agents/plugins/marketplace.json`・`hooks/codex.json` — Codex 用の定義・マーケットプレイス・セッション開始のフック（名前・版は上と同じ）
 - `gemini-extension.json`・`GEMINI.md` — Gemini CLI 用の定義と文脈ファイル（名前・版は上と同じ）
 - `skills/` — 手順書（1つのプラグインに統合済み）
   - 記憶（作法が正は `memory-conventions`）
@@ -114,7 +127,7 @@ claude plugin uninstall personal-work-agent@personal-work-agent
 - `references/` — 手順書から参照する細則（記憶の整理・学習など）
 - `commands/start.md` — スラッシュコマンド `/personal-work-agent:start`（初回設定を始める）
 - `install.sh`・`install.ps1` — 端末から入れる1行インストーラ（プラグインの追加・初回設定・点検）。`scripts/doctor.py` は点検
-- `hooks/` — フックの定義。`hooks.json`（プラグインを入れると自動で読み込まれる。SessionStart）
+- `hooks/` — フックの定義。`hooks.json`（Claude Code。プラグインを入れると自動で読み込まれる。SessionStart）と `codex.json`（Codex 用）。Antigravity 用は直下の `hooks.json`
 - `examples/` — スクリプト用の設定の雛形（`config.example.json`）、評価用ケース、育った記憶フォルダの見本（[sample-vault/](examples/sample-vault/README.md)。架空の人物の5日分）
 - `templates/` — 記憶ファイルの雛形（目次・決定ログ・確認メモ・日記・目標・設定、フォルダごとの `README.md`）。設定の雛形 `settings.md` は、記憶・分野別の設定と業務フォロー・スクリプトの設定を1本にまとめてある
 - `docs/` — 業務フォロー・資格学習の使い方（`work-follow.md`）、夜間・朝の定期実行の起こし方（`scheduling.md`）、クラウド・チームでの自動導入（`cloud.md`）、全体構成図（`architecture.html`）、取り込みメモ（`import-notes.md`）
@@ -210,9 +223,17 @@ python -X utf8 scripts/setup.py
 
 ### 実行環境（host）
 
-会話ログの読み取り（日記の拾い直し用）・予定の取得は、`scripts/work_host.py` が受け持つ。設定の `host`（環境変数 `WORK_AGENT_HOST` でも指定できる）は `claude-code`（既定）だけ。
+会話ログの読み取り（日記の拾い直し用）・予定の取得は、`scripts/work_host.py` が受け持つ。設定の `host`（環境変数 `WORK_AGENT_HOST` でも指定できる）は `claude-code`（既定）・`antigravity`・`codex`。入口ごとの違いは次のとおり。
 
-- 会話の記録の読み取り元：`~/.claude/projects/<プロジェクト>/*.jsonl`（`CLAUDE_CONFIG_DIR` があればその下）
+| host | 専用スキルの写し先 | セッション開始の文脈 | 会話ログの拾い直し |
+|---|---|---|---|
+| `claude-code` | `~/.claude/skills`（`CLAUDE_CONFIG_DIR` があればその下） | `hooks/hooks.json` | できる |
+| `antigravity` | `~/.gemini/config/skills` | 直下の `hooks.json`（実機未確認）。無ければ `rules/AGENTS.md` に従って自分で読む | できない |
+| `codex` | `~/.agents/skills` | `hooks/codex.json`（利用者が1度信頼したときだけ）。無ければ `agent-core` に従って自分で読む | できない |
+
+`memory_boot.py` は `--host <入口>` と `--format <claude|antigravity>` を受け取る（省略は設定の host）。会話ログの読み取りは Claude Code だけで、ほかの入口では理由つきで止まり（`diary_backfill.py` は `ok: false`）、会話中の書き込みが基本になる。
+
+- 会話の記録の読み取り元（claude-code のみ）：`~/.claude/projects/<プロジェクト>/*.jsonl`（`CLAUDE_CONFIG_DIR` があればその下）
 - 予定の取得：手順書（エージェント）が予定の接続先から読み、JSON ファイル（設定 `paths.calendar_events`）に置く。スクリプトは外部サービスを呼ばない
 
 #### Claude Code の hooks（`hooks/hooks.json`）
@@ -241,6 +262,53 @@ gemini extensions link <クローンしたフォルダのパス>
 
 入れたあとは、記憶フォルダの場所を選ぶ初回設定（`python -X utf8 scripts/setup.py`）を行う。`scripts/` はモデルに依存しない（標準ライブラリだけ）ので、そのまま動く。ただし、hooks（`hooks/`）と会話ログの読み取り（`diary_backfill.py` など）は Claude Code 用で、Gemini CLI では使えない。
 
+## Antigravity で使う
+
+Google Antigravity（アプリでも `agy` CLI でも）のプラグインとして使える。定義は `.antigravity-plugin/plugin.json`、セッション開始のフックは直下の `hooks.json`、常時ルールは `rules/AGENTS.md`。手順書（`skills/`）は自動で見つかる。
+
+```
+agy plugin install https://github.com/sho5168/personal-work-agent
+```
+
+`agy` が無いときは、プラグインの置き場へクローンして、アプリを開き直す。
+
+```
+git clone https://github.com/sho5168/personal-work-agent ~/.gemini/config/plugins/personal-work-agent
+```
+
+新しい会話を始めて「**はじめる**」と話しかける。初回設定のスクリプトは `--host antigravity` を付けて動く（手順書が付ける）。手で行うなら:
+
+```
+python3 -X utf8 ~/.gemini/config/plugins/personal-work-agent/scripts/setup.py --host antigravity
+```
+
+違うところ:
+
+- セッション開始のフック（`hooks.json`）で記憶の要点を入れる。この書き方は公式の資料に沿っているが、実機では未確認。入らなかったときは、`rules/AGENTS.md` に従ってエージェントが `memory_boot.py --print --host antigravity` を自分で実行して読む
+- あなた専用のスキルの写し先は `~/.gemini/config/skills`
+- 点検は `python3 -X utf8 scripts/doctor.py --host antigravity`
+
+できないこと: 会話ログの拾い直し（`diary_backfill.py`）は Claude Code だけ。非公開の間は、`git clone` に GitHub の認証が要る。
+
+## Codex で使う
+
+OpenAI Codex（アプリでも CLI でも）のプラグインとして使える。Claude Code 用の `.claude-plugin/marketplace.json` もそのまま読めるが、Codex 用に `.codex-plugin/plugin.json` と `.agents/plugins/marketplace.json` も置いてある。
+
+```
+codex plugin marketplace add sho5168/personal-work-agent
+codex plugin add personal-work-agent@personal-work-agent
+```
+
+アプリでは `/plugins`（プラグインの画面）から、同じマーケットプレイスを追加して入れる。入れたあとは新しい会話を始めて「**はじめる**」と話しかける。手順書は `personal-work-agent:setup` のような名前で並ぶ。初回設定のスクリプトは `--host codex` を付けて動く（手順書が付ける）。
+
+違うところ:
+
+- セッション開始のフック（`hooks/codex.json`）は、Codex のデスクトップアプリで手動で入れたときだけ働き、`/hooks` で1度「信頼する」と答える必要がある。信頼しない・CLI のときは、`agent-core` の手順書に従ってエージェントが `memory_boot.py --print --host codex` を自分で実行して読む。フックで入る文脈は約3000文字までに切る
+- あなた専用のスキルの写し先は `~/.agents/skills`
+- 点検は `python3 -X utf8 scripts/doctor.py --host codex`
+
+できないこと: 会話ログの拾い直し（`diary_backfill.py`）は Claude Code だけ。非公開の間は、GitHub の認証が要る。
+
 ## ライセンス
 
 MIT ライセンス（`LICENSE`）。
@@ -251,7 +319,7 @@ MIT ライセンス（`LICENSE`）。
 
 ## 状態
 
-バージョン 0.3.2。非公開（private）のリポジトリで、いずれ公開予定。
+バージョン 0.5.0。非公開（private）のリポジトリで、いずれ公開予定。
 
 **動くもの**（自動テストで確かめている。テストは Linux の Python 3.9・3.13 と Windows の Python 3.13 で動く）
 
@@ -265,6 +333,8 @@ MIT ライセンス（`LICENSE`）。
 **まだ実機で確かめていないもの**
 
 - Windows のインストーラ（`install.ps1`）：構文と選択肢の点検まで。実際の Windows での通し実行は未確認
+- Antigravity での実機動作：プラグインとしての読み込み、`hooks.json` による文脈の注入（注入の書き方は資料どおりだが未確認）、`rules/AGENTS.md` の常時ルールは、実際の Antigravity で未確認
+- Codex での会話：CLI で導入と手順書の読み込みまでは確認したが、実際の会話・フックの信頼・アプリでの導入は未確認
 - Gemini CLI での実機動作：`GEMINI.md` に従って手順書を読む流れは、実際の Gemini CLI で未確認
 - 定期実行（夜の整理）：`docs/scheduling.md` に launchd・cron・タスク スケジューラ・アプリの例を書いたが、実機での通し実行は未確認
 - Claude Code の会話ログの読み取り：形式が公開仕様でないため、読めない形に当たったときは理由つきで止まる作りにしてある

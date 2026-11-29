@@ -53,7 +53,7 @@ LEGACY_PATHS = {
 # 既定の置き場が business_root の下にあるもの（business_root を変えたら一緒に動く）
 UNDER_BUSINESS = {'exam_records': '資格/学習データ'}
 
-HOSTS = ('claude-code',)
+HOSTS = ('claude-code', 'antigravity', 'codex')
 DEFAULT_HOST = 'claude-code'
 
 # 接続先の種類ごとの既定は「未設定」（空）。名前は小文字・ハイフン区切り。
@@ -230,11 +230,11 @@ def exam_records(vault=None):
 
 
 def host():
-    """実行環境の名前（claude-code）。環境変数 WORK_AGENT_HOST > 設定の host > 既定。"""
+    """実行環境（入口）の名前（claude-code / antigravity / codex）。環境変数 WORK_AGENT_HOST > 設定の host > 既定。"""
     value = os.environ.get('WORK_AGENT_HOST') or load().get('host') or DEFAULT_HOST
     value = str(value).strip().lower().replace('_', '-').replace(' ', '-')
     if value not in HOSTS:
-        raise ValueError('host には %s のどちらかを指定してください（指定値: %s）' % (' か '.join(HOSTS), value))
+        raise ValueError('host には %s のどれかを指定してください（指定値: %s）' % (' / '.join(HOSTS), value))
     return value
 
 

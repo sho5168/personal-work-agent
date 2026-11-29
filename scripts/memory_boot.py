@@ -8,8 +8,16 @@
 - 環境変数 WORK_AGENT_MEMORY_BOOT=0 のときは、記憶の部分を入れない（出力形式の規則だけ入る）。
 - どんな失敗でも会話を止めない（常に終了コード0）。読み取りに時間がかかるときは諦めて出力形式の規則だけ渡す。出力は約6000文字までに切る。
 
-    python scripts/memory_boot.py --print     # 設定済みの記憶フォルダから作る文脈を、手で見る・Gemini CLI などに渡すために表示する
+    python scripts/memory_boot.py --print     # 設定済みの記憶フォルダから作る文脈を、手で見る・フックの無い入口に渡すために表示する
+
+入口（host）ごとの違い（work_host.py が持つ）:
+    --host claude-code|antigravity|codex   この実行だけ入口を決める（省略は設定の host）。専用スキルの写し先が変わる
+    --format claude        （既定）Claude Code / Codex のフックの形式。{"hookSpecificOutput": {...}} を出す
+    --format antigravity   Antigravity のフックの形式。{"injectSteps": [{"systemMessage": {"systemMessage": 文脈}}]} を出す。
+                           入力は読むが、項目は要らない。失敗しても {} を出して終了コード0
+    Codex の文脈は約 CODEX_CAP 文字までに切る。
 """
+import argparse
 import json
 import os
 import re
@@ -22,8 +30,10 @@ from pathlib import Path
 import output_format
 import vault_names
 import work_config
+import work_host
 
 TOTAL_CAP = 6000
+CODEX_CAP = 3000
 READ_LIMIT = 400000
 TIMEOUT_SECONDS = 2.0
 DECISION_LINES = 10
@@ -227,9 +237,11 @@ def vault_skills(vault, names=None):
     return found
 
 
-def skills_target():
-    base = os.environ.get('CLAUDE_CONFIG_DIR') or str(Path.home() / '.claude')
-    return Path(base) / 'skills'
+def skills_target(host=None):
+    try:
+        return work_host.skills_dir(host)
+    except Exception:
+        return work_host.skills_dir('claude-code')
 
 
 def newest(folder):
@@ -243,10 +255,10 @@ def newest(folder):
     return latest
 
 
-def sync_skills(skills, target=None):
-    """記憶フォルダのスキルを Claude Code の個人用スキルの置き場へ写す。消さない。印の無い同名フォルダには触らない。
+def sync_skills(skills, target=None, host=None):
+    """記憶フォルダのスキルを、その入口の個人用スキルの置き場へ写す。消さない。印の無い同名フォルダには触らない。
     戻り値は (新しく写した名前, 更新した名前, 名前が重なって写さなかった名前)。"""
-    target = target or skills_target()
+    target = target or skills_target(host)
     core = core_skill_names()
     added, updated, clashed = [], [], []
     for skill in skills:
@@ -271,7 +283,7 @@ def sync_skills(skills, target=None):
     return added, updated, clashed
 
 
-def skills_summary(vault, names=None, sync=True):
+def skills_summary(vault, names=None, sync=True, host=None):
     names = names or vault_names.load(vault)
     skills = vault_skills(vault, names)
     if not skills:
@@ -279,7 +291,7 @@ def skills_summary(vault, names=None, sync=True):
     added = updated = clashed = []
     if sync and (os.environ.get('WORK_AGENT_SKILL_SYNC') or '').strip() != '0':
         try:
-            added, updated, clashed = sync_skills(skills)
+            added, updated, clashed = sync_skills(skills, host=host)
         except Exception:
             pass
     items = ' / '.join('%s — %s' % (s['name'], clip(s['description'], 90)) if s['description'] else s['name'] for s in skills)
@@ -293,7 +305,7 @@ def skills_summary(vault, names=None, sync=True):
     return '\n'.join(lines)
 
 
-def local_context(vault, today=None, sync=True):
+def local_context(vault, today=None, sync=True, host=None):
     today = today or date.today()
     shown = clip(str(vault), 300)
     if not vault.is_dir():
@@ -303,7 +315,7 @@ def local_context(vault, today=None, sync=True):
     names = vault_names.load(vault)
     parts = [head, rules(names)]
     for section in (settings_summary(vault), index_summary(vault, names=names), decisions_summary(vault, names=names),
-                    review_summary(vault, names=names), skills_summary(vault, names, sync), diary_summary(vault, today, names)):
+                    review_summary(vault, names=names), skills_summary(vault, names, sync, host), diary_summary(vault, today, names)):
         if section:
             parts.append(section)
     return '\n\n'.join(parts)
@@ -318,7 +330,7 @@ def connector_context(hint):
     return head + '\n\n' + RULES
 
 
-def memory_context(today=None, sync=True):
+def memory_context(today=None, sync=True, host=None):
     """記憶の部分の文脈（出力形式の規則は含まない）。記憶フォルダが決まっていなければ setup の提案を返す。"""
     env_vault = (os.environ.get('WORK_AGENT_VAULT') or '').strip()
     if not env_vault and work_config.vault_access() == 'connector':
@@ -327,11 +339,12 @@ def memory_context(today=None, sync=True):
         vault = work_config.vault_path()
     except work_config.VaultNotConfigured:
         return NOT_CONFIGURED
-    return local_context(vault, today, sync)
+    return local_context(vault, today, sync, host)
 
 
-def combined(today=None):
-    """SessionStart で渡す文脈の全体（出力形式の規則＋記憶）。約 TOTAL_CAP 文字まで。"""
+def combined(today=None, host=None):
+    """SessionStart で渡す文脈の全体（出力形式の規則＋記憶）。約 TOTAL_CAP 文字まで（codex は CODEX_CAP）。"""
+    cap = CODEX_CAP if host == 'codex' else TOTAL_CAP
     base = output_format.INSTRUCTION
     if (os.environ.get('WORK_AGENT_MEMORY_BOOT') or '').strip() == '0':
         return base
@@ -339,7 +352,7 @@ def combined(today=None):
 
     def work():
         try:
-            holder['text'] = memory_context()
+            holder['text'] = memory_context(host=host)
         except Exception:
             holder['text'] = ''
     thread = threading.Thread(target=work, daemon=True)
@@ -349,32 +362,85 @@ def combined(today=None):
     if not memory:
         return base
     text = memory + '\n\n' + base
-    if len(text) > TOTAL_CAP:
-        room = TOTAL_CAP - len(base) - 2
+    if len(text) > cap:
+        room = cap - len(base) - 2
         text = clip(memory, max(room, 0)) + '\n\n' + base
     return text
+
+
+def parse_args(argv):
+    parser = argparse.ArgumentParser(add_help=False)
+    parser.add_argument('--print', dest='show', action='store_true')
+    parser.add_argument('--host', choices=work_config.HOSTS)
+    parser.add_argument('--format', dest='fmt', choices=('claude', 'antigravity'), default='claude')
+    try:
+        args, _ = parser.parse_known_args(argv)
+    except SystemExit:  # 値が不正でも会話を止めない
+        args = argparse.Namespace(show='--print' in argv, host=None, fmt='antigravity' if 'antigravity' in argv else 'claude')
+    return args
+
+
+def read_payload():
+    """フックの入力（JSON）。無い・読めないときは None。"""
+    if sys.stdin is None or sys.stdin.isatty():
+        return None
+    try:
+        return json.load(sys.stdin)
+    except Exception:
+        return None
+
+
+def resolve_host(args):
+    if args.host:
+        return args.host
+    try:
+        return work_config.host()
+    except Exception:
+        return 'claude-code'
+
+
+def main_antigravity(host):
+    read_payload()  # 入力は読むだけ（項目は要らない）
+    try:
+        text = combined(host=host)
+        out = {'injectSteps': [{'systemMessage': {'systemMessage': text}}]}
+    except Exception:
+        out = {}
+    print(json.dumps(out, ensure_ascii=False))
+    sys.stdout.flush()
+    return 0
 
 
 def main(argv=None):
     argv = list(sys.argv[1:] if argv is None else argv)
     try:
-        if '--print' in argv:
-            sys.stdout.write(memory_context(sync=False) + '\n')
+        args = parse_args(argv)
+        host = resolve_host(args)
+        if args.show:
+            sys.stdout.write(memory_context(sync=False, host=host) + '\n')
             return 0
+        if args.fmt == 'antigravity':
+            return main_antigravity(host)
         if sys.stdin is None or sys.stdin.isatty():
             sys.stderr.write('フックの入力（JSON）が無いので何もしません。手で見るときは --print を付けてください。\n')
             return 0
-        try:
-            payload = json.load(sys.stdin)
-        except Exception:
+        payload = read_payload()
+        if not isinstance(payload, dict):
             return 0
-        if not isinstance(payload, dict) or payload.get('hook_event_name') != 'SessionStart':
+        event = payload.get('hook_event_name')
+        if host == 'codex':
+            event = event or payload.get('hookEventName') or 'SessionStart'
+        if event != 'SessionStart':
             return 0
-        out = {'hookSpecificOutput': {'hookEventName': 'SessionStart', 'additionalContext': combined()}}
+        out = {'hookSpecificOutput': {'hookEventName': 'SessionStart', 'additionalContext': combined(host=host)}}
         print(json.dumps(out, ensure_ascii=False))
         sys.stdout.flush()
     except Exception:
-        pass
+        if '--format' in argv and 'antigravity' in argv:
+            try:
+                print('{}')
+            except Exception:
+                pass
     return 0
 
 

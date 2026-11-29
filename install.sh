@@ -2,9 +2,9 @@
 # Personal Work Agent のインストーラ（macOS / Linux）。
 #
 #   curl -fsSL https://raw.githubusercontent.com/sho5168/personal-work-agent/main/install.sh | bash
-#   bash install.sh [--local] [--vault PATH] [--connector 説明] [--host claude-code] [--yes] [--overwrite-config] [--no-doctor]
+#   bash install.sh [--local] [--vault PATH] [--connector 説明] [--host claude-code|antigravity|codex] [--yes] [--overwrite-config] [--no-doctor]
 #
-# やること: Claude Code にプラグインを入れる（入っていれば更新）→ 初回設定（scripts/setup.py）→ 点検（scripts/doctor.py）。
+# やること: 入口（既定は Claude Code。--host で Antigravity・Codex も選べる）にプラグインを入れる（入っていれば更新）→ 初回設定（scripts/setup.py）→ 点検（scripts/doctor.py）。
 # sudo は使わない。記憶フォルダ（記憶のフォルダ）の場所は利用者が決める。
 set -euo pipefail
 
@@ -21,7 +21,7 @@ usage() {
   --local              GitHub ではなく、いまのクローン（このスクリプトのあるフォルダ）から入れる
   --vault PATH         記憶フォルダ（対話なしで決める）
   --connector 説明     記憶フォルダがコネクタ経由のとき、その場所の説明（例: "Google Drive の PersonalAgent/"）
-  --host NAME          使う環境（claude-code）
+  --host NAME          使う入口（claude-code / antigravity / codex。既定は claude-code）
   --yes                確認に「はい」と答える（対話なし。--vault が無ければおすすめの場所を使う）
   --overwrite-config   既存の設定ファイルの記憶フォルダを書き換える
   --no-doctor          最後の点検を行わない
@@ -34,6 +34,7 @@ DOCTOR=1
 YES=0
 HAVE_TARGET=0
 SETUP_ARGS=()
+HOST="claude-code"
 
 while [ $# -gt 0 ]; do
   case "$1" in
@@ -43,10 +44,10 @@ while [ $# -gt 0 ]; do
     --overwrite-config) SETUP_ARGS+=(--overwrite-config) ;;
     --vault|--connector|--host)
       [ $# -ge 2 ] || die "$1 には値が要る"
-      [ "$1" = "--host" ] || HAVE_TARGET=1
+      [ "$1" = "--host" ] && HOST="$2" || HAVE_TARGET=1
       SETUP_ARGS+=("$1" "$2"); shift ;;
     --vault=*|--connector=*|--host=*)
-      [ "${1%%=*}" = "--host" ] || HAVE_TARGET=1
+      [ "${1%%=*}" = "--host" ] && HOST="${1#*=}" || HAVE_TARGET=1
       SETUP_ARGS+=("${1%%=*}" "${1#*=}") ;;
     -h|--help) usage; exit 0 ;;
     *) usage >&2; die "知らないオプション: $1" ;;
@@ -54,8 +55,24 @@ while [ $# -gt 0 ]; do
   shift
 done
 
+case "$HOST" in
+  claude-code|antigravity|codex) ;;
+  *) die "--host は claude-code / antigravity / codex のどれか（指定値: $HOST）" ;;
+esac
+
 # --- 前提の確認 ---
-if ! command -v claude >/dev/null 2>&1; then
+if [ "$HOST" = "codex" ] && ! command -v codex >/dev/null 2>&1; then
+  cat >&2 <<'MSG'
+✗ Codex（codex コマンド）が見つからない。先に入れてから、もう一度実行する。
+  入れ方: https://developers.openai.com/codex
+  入れたあとは、新しい端末を開いてから実行する。
+MSG
+  exit 1
+fi
+if [ "$HOST" = "antigravity" ] && [ "$LOCAL" = 0 ] && ! command -v agy >/dev/null 2>&1 && ! command -v git >/dev/null 2>&1; then
+  die "git が見つからない（agy も無いため、クローンして入れる）。git を入れてから、もう一度実行する"
+fi
+if [ "$HOST" = "claude-code" ] && ! command -v claude >/dev/null 2>&1; then
   cat >&2 <<'MSG'
 ✗ Claude Code（claude コマンド）が見つからない。先に入れてから、もう一度実行する。
   入れ方: https://docs.claude.com/ja/docs/claude-code/setup
@@ -87,6 +104,58 @@ if [ "$INTERACTIVE" = 0 ] && [ "$YES" = 0 ] && [ "$HAVE_TARGET" = 0 ]; then
   die "端末が無いので質問できない。--yes（おすすめの場所を使う）か --vault PATH を付けて、もう一度実行する"
 fi
 
+
+local_source() {
+  # --local のとき、このスクリプトのあるフォルダ（クローン）を返す
+  local script="${BASH_SOURCE[0]:-}"
+  [ -n "$script" ] && [ -f "$script" ] || die "--local は、クローンした install.sh を直接実行したときだけ使える"
+  (cd "$(dirname "$script")" && pwd)
+}
+
+if [ "$HOST" = "antigravity" ]; then
+  say "▶ Antigravity にプラグインを入れる"
+  PLUGIN_DIR="$HOME/.gemini/config/plugins/$PLUGIN"
+  URL="https://github.com/$REPO"
+  SOURCE="$URL"
+  if [ "$LOCAL" = 1 ]; then
+    SOURCE="$(local_source)"
+    [ -f "$SOURCE/.antigravity-plugin/plugin.json" ] || die "プラグインの定義が見つからない: $SOURCE/.antigravity-plugin/plugin.json"
+  fi
+  if command -v agy >/dev/null 2>&1; then
+    agy plugin install "$SOURCE" || die "agy plugin install が失敗した。GitHub への接続（非公開の間は、このリポジトリを読める GitHub アカウント）を確かめる"
+  elif [ "$LOCAL" = 1 ]; then
+    mkdir -p "$(dirname "$PLUGIN_DIR")"
+    if [ -e "$PLUGIN_DIR" ]; then
+      say "  既にある: $PLUGIN_DIR（そのまま使う）"
+    else
+      ln -s "$SOURCE" "$PLUGIN_DIR" || die "リンクを作れなかった: $PLUGIN_DIR"
+    fi
+  else
+    command -v git >/dev/null 2>&1 || die "git が見つからない。git を入れてから、もう一度実行する"
+    mkdir -p "$(dirname "$PLUGIN_DIR")"
+    if [ -d "$PLUGIN_DIR/.git" ]; then
+      say "  入っているので、更新する（git pull）"
+      git -C "$PLUGIN_DIR" pull --ff-only || say "  （更新できなかった。入っているものをそのまま使う）"
+    elif [ -e "$PLUGIN_DIR" ]; then
+      say "  既にある: $PLUGIN_DIR（git のフォルダではないので、そのまま使う）"
+    else
+      git clone "$URL" "$PLUGIN_DIR" || die "git clone が失敗した。GitHub への接続（非公開の間は認証）を確かめる"
+    fi
+  fi
+  VERSION="$("$PY" -c 'import json,sys; print(json.load(open(sys.argv[1], encoding="utf-8-sig")).get("version", ""))' "$PLUGIN_DIR/.antigravity-plugin/plugin.json" 2>/dev/null || true)"
+elif [ "$HOST" = "codex" ]; then
+  say "▶ Codex にプラグインを入れる"
+  SOURCE="$REPO"
+  if [ "$LOCAL" = 1 ]; then
+    SOURCE="$(local_source)"
+    [ -f "$SOURCE/.claude-plugin/marketplace.json" ] || die "プラグインの定義が見つからない: $SOURCE/.claude-plugin/marketplace.json"
+  fi
+  codex plugin marketplace add "$SOURCE" || say "  （追加できなかった、または既に追加済み。続ける）"
+  codex plugin add "$PLUGIN_ID" || die "プラグインを入れられなかった（codex plugin add）。GitHub への接続（非公開の間は認証）を確かめる"
+  PLUGIN_DIR="$(ls -d "${CODEX_HOME:-$HOME/.codex}"/plugins/cache/"$PLUGIN"/"$PLUGIN"/*/ 2>/dev/null | sort | tail -n 1 || true)"
+  PLUGIN_DIR="${PLUGIN_DIR%/}"
+  VERSION="$(basename "${PLUGIN_DIR:-?}")"
+else
 # --- プラグインを入れる ---
 SOURCE="$REPO"
 if [ "$LOCAL" = 1 ]; then
@@ -138,6 +207,7 @@ if [ ! -f "$PLUGIN_DIR/scripts/setup.py" ]; then
   PLUGIN_DIR="$(ls -d "$CONFIG_DIR"/plugins/cache/"$PLUGIN"/"$PLUGIN"/*/ 2>/dev/null | sort | tail -n 1 || true)"
   PLUGIN_DIR="${PLUGIN_DIR%/}"
 fi
+fi
 [ -n "$PLUGIN_DIR" ] && [ -f "$PLUGIN_DIR/scripts/setup.py" ] || die "入れたプラグインの場所が見つからない（scripts/setup.py）"
 
 # --- 初回設定 ---
@@ -158,7 +228,7 @@ if [ "$DOCTOR" = 1 ]; then
   if [ ! -f "$PLUGIN_DIR/scripts/doctor.py" ]; then
     say "  （入っているプラグインの版に doctor が無い。claude plugin update $PLUGIN_ID のあと、再実行する）"
   else
-    "$PY" -X utf8 "$PLUGIN_DIR/scripts/doctor.py" || say "  （✗ の項目は、→ の案内で直せる。直したら doctor をもう一度実行する）"
+    "$PY" -X utf8 "$PLUGIN_DIR/scripts/doctor.py" --host "$HOST" || say "  （✗ の項目は、→ の案内で直せる。直したら doctor をもう一度実行する）"
   fi
 fi
 
@@ -176,12 +246,17 @@ except Exception:
 
 say ""
 say "────────────────────────────────"
-say "入れたもの: Personal Work Agent v${VERSION}（Claude Code のプラグイン）"
+case "$HOST" in
+  antigravity) LABEL="Antigravity のプラグイン"; OPEN="Antigravity を開いて（アプリを開き直す）" ;;
+  codex) LABEL="Codex のプラグイン"; OPEN="Codex を開いて（新しい会話を始める）" ;;
+  *) LABEL="Claude Code のプラグイン"; OPEN="Claude Code を開いて（端末で claude）" ;;
+esac
+say "入れたもの: Personal Work Agent v${VERSION}（${LABEL}）"
 say "プラグインの場所: $PLUGIN_DIR"
 say "記憶フォルダ（記憶のフォルダ）: $VAULT_TEXT"
-say "もう一度点検: $PY -X utf8 \"$PLUGIN_DIR/scripts/doctor.py\""
+say "もう一度点検: $PY -X utf8 \"$PLUGIN_DIR/scripts/doctor.py\" --host $HOST"
 say ""
-say "次の一歩: Claude Code を開いて（端末で claude）、こう話しかける。"
+say "次の一歩: ${OPEN}、こう話しかける。"
 say "  「初期設定をして」  呼び名・口調・権限・目標などを聞いて、設定に書く"
 say "  「覚えて: 〜」      すぐ試したいとき。決まったことが記憶フォルダの decisions.md に入る"
-say "（既に開いている Claude Code は、いったん閉じて開き直すと、プラグインが読み込まれる）"
+say "（既に開いているものは、いったん閉じて開き直すと、プラグインが読み込まれる）"

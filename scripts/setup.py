@@ -364,7 +364,7 @@ def run(vault_arg=None, host_arg=None, assume_yes=False, overwrite_config=False,
     else:
         host = work_config.DEFAULT_HOST
     if host not in work_config.HOSTS:
-        raise SetupError('host には %s のどちらかを指定してください（指定値: %s）' % (' か '.join(work_config.HOSTS), host))
+        raise SetupError('host には %s のどれかを指定してください（指定値: %s）' % (' / '.join(work_config.HOSTS), host))
     existing = has_content(vault)
     if existing:
         names = vault_names.load(vault)
@@ -423,7 +423,7 @@ def run_connector(hint, host_arg, config_file, assume_yes, overwrite_config, inp
         raise SetupError('--connector には、記憶フォルダの場所の説明（例: "Google Drive の PersonalAgent/"）を付けてください')
     host = host_arg or work_config.DEFAULT_HOST
     if host not in work_config.HOSTS:
-        raise SetupError('host には %s のどちらかを指定してください（指定値: %s）' % (' か '.join(work_config.HOSTS), host))
+        raise SetupError('host には %s のどれかを指定してください（指定値: %s）' % (' / '.join(work_config.HOSTS), host))
     out('設定ファイル  ' + write_connector_config(config_file, hint, host, assume_yes, overwrite_config, input_fn))
     if services_arg:
         out(write_services(config_file, services_arg))
@@ -507,7 +507,7 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('command', nargs='?', choices=['self-test'])
     parser.add_argument('--vault', help='記憶フォルダ。省略すると対話で聞く')
-    parser.add_argument('--host', choices=work_config.HOSTS, help='使う環境（既定は claude-code）')
+    parser.add_argument('--host', choices=work_config.HOSTS, help='使う入口（claude-code / antigravity / codex。既定は claude-code）')
     parser.add_argument('--connector', metavar='説明', help='記憶フォルダがコネクタ経由のとき、その場所の説明（例: "Google Drive の PersonalAgent/"）を設定に書く')
     parser.add_argument('--yes', action='store_true', help='フォルダの作成などの確認に「はい」と答える（対話なし）')
     parser.add_argument('--dry-run', action='store_true', help='何も書かず、作る予定だけを表示する')

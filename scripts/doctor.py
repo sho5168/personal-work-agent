@@ -2,6 +2,7 @@
 
     python3 -X utf8 scripts/doctor.py          # 点検して表示する
     python3 -X utf8 scripts/doctor.py --json   # 結果を JSON で表示する
+    python3 -X utf8 scripts/doctor.py --host antigravity   # 入口を指定する（claude-code / antigravity / codex。既定は設定の host）
 
 - 必須の点検がすべて通れば終了コード 0、1つでも落ちれば 1。任意の点検（gemini）は終了コードに影響しない。
 - 何も書き換えない。記憶フォルダの中身は、ファイルがあるかだけを見る。
@@ -18,6 +19,7 @@ from pathlib import Path
 import memory_boot
 import vault_names
 import work_config
+import work_host
 
 ROOT = Path(__file__).resolve().parent.parent
 PLUGIN_ID = 'personal-work-agent@personal-work-agent'
@@ -166,7 +168,7 @@ def check_hooks():
     return item('hooks', label, True, 'additionalContext %d 文字' % len(special['additionalContext']))
 
 
-def check_skills():
+def check_skills(host=None):
     label = 'あなた専用のスキル（記憶フォルダの skills/）'
     mode, vault, _ = vault_dir()
     if mode != 'local' or not vault.is_dir():
@@ -175,7 +177,7 @@ def check_skills():
     if not skills:
         return item('skills', label, True, 'まだありません', required=False)
     core = memory_boot.core_skill_names()
-    target = memory_boot.skills_target()
+    target = memory_boot.skills_target(host)
     synced = [s['dir'] for s in skills if (target / s['dir'] / memory_boot.SKILL_MARKER).is_file()]
     waiting = [s['dir'] for s in skills if s['dir'] not in synced and s['dir'] not in core]
     detail = '%d 件（PC に写し済み %d 件）' % (len(skills), len(synced))
@@ -184,12 +186,76 @@ def check_skills():
     return item('skills', label, True, detail, required=False)
 
 
+ANTIGRAVITY_PLUGIN_DIR = '~/.gemini/config/plugins/personal-work-agent'
+ANTIGRAVITY_FIX = ('agy plugin install https://github.com/sho5168/personal-work-agent'
+                   '（agy が無ければ git clone https://github.com/sho5168/personal-work-agent %s）。入れたあとアプリを開き直す'
+                   % ANTIGRAVITY_PLUGIN_DIR)
+CODEX_FIX = ('codex plugin marketplace add sho5168/personal-work-agent && codex plugin add %s'
+             '（アプリなら /plugins から）。入れたあと新しい会話を開く' % PLUGIN_ID)
+
+
+def check_antigravity_plugin():
+    label = 'プラグインのフォルダがある（Antigravity）'
+    dirs = work_host.plugin_dirs('antigravity')
+    for folder in dirs:
+        manifest = folder / '.antigravity-plugin' / 'plugin.json'
+        if manifest.is_file():
+            try:
+                version = str(json.loads(manifest.read_text(encoding='utf-8-sig')).get('version') or '')
+            except (OSError, ValueError, AttributeError):
+                return item('plugin', label, False, str(manifest), 'plugin.json を読めない。入れ直す: ' + ANTIGRAVITY_FIX)
+            return item('plugin', label, True, 'v%s  %s' % (version, folder))
+    return item('plugin', label, False, '', ANTIGRAVITY_FIX)
+
+
+def check_codex_cli():
+    path = shutil.which('codex')
+    return item('codex', 'Codex（codex コマンド）', path, path or '',
+                'Codex を入れる（https://developers.openai.com/codex ）。入れたあと、新しい端末を開く')
+
+
+def check_codex_plugin(codex_path):
+    label = 'プラグインが入っている（Codex）'
+    if not codex_path:
+        return item('plugin', label, False, '', 'Codex を入れてから: ' + CODEX_FIX)
+    done = run_quiet([codex_path, 'plugin', 'list'])
+    text = done.stdout.decode('utf-8', 'replace') if done is not None and done.returncode == 0 else ''
+    lines = [l for l in text.splitlines() if 'personal-work-agent@' in l]
+    if not lines:
+        return item('plugin', label, False, '', CODEX_FIX)
+    lowered = lines[0].lower()
+    if 'not installed' in lowered or 'available' in lowered and 'installed' not in lowered:
+        return item('plugin', label, False, lines[0].strip(), CODEX_FIX)
+    return item('plugin', label, True, lines[0].strip())
+
+
 def check_optional(command, label):
     path = shutil.which(command)
     return item(command, label, path, path or '未インストール（使うときだけ入れる）', '', required=False)
 
 
-def run_checks():
+def run_checks(host='claude-code'):
+    if host == 'antigravity':
+        return [
+            check_python(),
+            check_antigravity_plugin(),
+            check_config(),
+            check_vault(),
+            check_starters(),
+            check_skills(host),
+            check_optional('agy', 'agy コマンド（任意。無くてもアプリだけで使える）'),
+        ]
+    if host == 'codex':
+        codex = shutil.which('codex')
+        return [
+            check_python(),
+            check_codex_cli(),
+            check_codex_plugin(codex),
+            check_config(),
+            check_vault(),
+            check_starters(),
+            check_skills(host),
+        ]
     claude = shutil.which('claude')
     return [
         check_python(),
@@ -199,7 +265,7 @@ def run_checks():
         check_vault(),
         check_starters(),
         check_hooks(),
-        check_skills(),
+        check_skills(host),
         check_optional('gemini', 'Gemini CLI（任意）'),
     ]
 
@@ -226,13 +292,20 @@ def render(result, out):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('--json', action='store_true', help='結果を JSON で表示する')
+    parser.add_argument('--host', choices=work_config.HOSTS, help='点検する入口（既定は設定の host。無ければ claude-code）')
     args = parser.parse_args(argv)
     for stream in (sys.stdout, sys.stderr):
         try:
             stream.reconfigure(encoding='utf-8')
         except (AttributeError, ValueError):
             pass
-    result = summarize(run_checks())
+    host = args.host
+    if not host:
+        try:
+            host = work_config.host()
+        except ValueError:
+            host = 'claude-code'
+    result = summarize(run_checks(host))
     if args.json:
         print(json.dumps(result, ensure_ascii=False, indent=2))
     else:
