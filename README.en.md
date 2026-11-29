@@ -22,7 +22,7 @@ Supported entrances (all use the same skills; per-entrance differences are kept 
 | Entrance | Install as | Status |
 |---|---|---|
 | Claude Code (desktop app, CLI) | plugin | Primary. Covered by automated tests and an end-to-end run |
-| Antigravity (app, `agy` CLI) | plugin | Verified on a real device (macOS app): from "はじめる" (start) to "today's plan" |
+| Antigravity (app, `agy` CLI) | plugin | Verified on a real device (macOS app): from "設定を始める" (start setup) to "today's plan" |
 | Codex (app, CLI) | plugin | Install and skill loading confirmed on the CLI; conversation awaiting real-device check |
 | Gemini CLI | extension | Awaiting real-device check |
 
@@ -277,7 +277,7 @@ Without `agy`, clone into the plugin folder and restart the app:
 git clone https://github.com/sho5168/personal-work-agent ~/.gemini/config/plugins/personal-work-agent
 ```
 
-Start a new conversation and say "はじめる" (start). The setup script runs with `--host antigravity` (the skill passes it). By hand:
+Start a new conversation and say "設定を始める" (start setup). The setup script runs with `--host antigravity` (the skill passes it). By hand:
 
 ```
 python3 -X utf8 ~/.gemini/config/plugins/personal-work-agent/scripts/setup.py --host antigravity
@@ -302,7 +302,7 @@ codex plugin marketplace add sho5168/personal-work-agent
 codex plugin add personal-work-agent@personal-work-agent
 ```
 
-In the app, add the same marketplace and install from `/plugins`. Start a new conversation and say "はじめる" (start). Skills appear as `personal-work-agent:setup` and so on. The setup script runs with `--host codex` (the skill passes it).
+In the app, add the same marketplace and install from `/plugins`. Start a new conversation and say "設定を始める" (start setup). Skills appear as `personal-work-agent:setup` and so on. The setup script runs with `--host codex` (the skill passes it).
 
 Differences:
 
@@ -336,7 +336,7 @@ Version 0.5.0. The repository is private for now, with publication planned.
 **Not yet verified on real machines:**
 
 - The Windows installer (`install.ps1`): syntax and options are checked, but a full run on real Windows is unverified
-- Antigravity: on the macOS app, plugin loading, "はじめる", the session-start hook and "today's plan" are verified. Installing with `agy plugin install` and Windows are unverified
+- Antigravity: on the macOS app, plugin loading, "設定を始める", the session-start hook and "today's plan" are verified. Installing with `agy plugin install` and Windows are unverified
 - Codex conversations: install and skill loading were confirmed on the CLI, but real conversations, hook trust, and app installation are unverified
 - Gemini CLI on a real machine: the flow of reading skills according to `GEMINI.md` is unverified on an actual Gemini CLI
 - Scheduled runs (nightly consolidation): `docs/scheduling.md` explains how to set up the Claude, Codex and Antigravity app schedules, but a full run on a real machine is unverified

@@ -17,7 +17,7 @@ sys.path.insert(0, str(SCRIPTS))
 import setup as setup_module  # noqa: E402
 import work_config  # noqa: E402
 
-MESSAGE = '接続先が未設定です。初回設定（はじめる）か設定ファイルの services で選んでください'
+MESSAGE = '接続先が未設定です。初回設定（設定を始める）か設定ファイルの services で選んでください'
 
 
 class ServicesBase(unittest.TestCase):

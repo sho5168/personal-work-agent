@@ -65,7 +65,7 @@ SERVICE_CHOICES = {
     'calendar': ('google-calendar', 'outlook'),
 }
 SERVICE_KINDS_JA = {'chat': 'チャット', 'mail': 'メール', 'calendar': '予定'}
-SERVICES_NOT_SET = '接続先が未設定です。初回設定（はじめる）か設定ファイルの services で選んでください'
+SERVICES_NOT_SET = '接続先が未設定です。初回設定（設定を始める）か設定ファイルの services で選んでください'
 DISPLAY_NAMES = {
     'slack': 'Slack', 'teams': 'Teams', 'google-chat': 'Google Chat', 'outlook': 'Outlook', 'gmail': 'Gmail',
     'google-calendar': 'Google カレンダー', 'zoom': 'Zoom',

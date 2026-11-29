@@ -57,7 +57,7 @@ class Manifests(unittest.TestCase):
         data = load('.codex-plugin/plugin.json')
         self.assertEqual(data['skills'], './skills/')
         self.assertTrue((ROOT / data['hooks']).is_file())
-        self.assertEqual(data['interface']['defaultPrompt'], 'はじめる')
+        self.assertEqual(data['interface']['defaultPrompt'], '設定を始める')
         market = load('.agents/plugins/marketplace.json')
         self.assertEqual(market['plugins'][0]['name'], data['name'])
         self.assertTrue((ROOT / market['plugins'][0]['source']['path']).is_dir())

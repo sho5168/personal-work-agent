@@ -22,7 +22,7 @@
 | 入口 | 入れ方 | 状態 |
 |---|---|---|
 | Claude Code（デスクトップアプリ・CLI） | プラグイン | 本命。自動テストと通し確認済み |
-| Antigravity（アプリ・agy CLI） | プラグイン | アプリで「はじめる」から「今日の予定」まで実機確認済み（macOS） |
+| Antigravity（アプリ・agy CLI） | プラグイン | アプリで「設定を始める」から「今日の予定」まで実機確認済み（macOS） |
 | Codex（アプリ・CLI） | プラグイン | CLI で導入と手順書の読み込みを確認。会話は実機確認待ち |
 | Gemini CLI | 拡張機能 | 実機確認待ち |
 
@@ -40,13 +40,13 @@ Antigravity と Codex の入れ方は、下の「Antigravity で使う」「Code
    ```
 
 2. Claude Code を開き直す（新しいセッションにする）
-3. 「**はじめる**」と話しかける（`/personal-work-agent:start` でも同じ）
+3. 「**設定を始める**」と話しかける（`/personal-work-agent:start` でも同じ）
 
 最初の会話で、エージェントがやさしい言葉で次のことをする。あなたが答えるだけでよい。
 
 - 記憶を置くフォルダの場所を、おすすめつきで聞く。よければ「OK」と答える
 - フォルダと最初のファイルを、エージェントが作る
-- 仕事について5問ほど聞く（職種・よく使うツール・毎週の定例・呼び名と口調・覚えておいてほしいこと）。答えたくないものは「あとで」でよい
+- 呼び方（呼び名・口調）と定期実行（選ぶだけ）を先に聞き、そのあと仕事について聞く（職種・よく使うツール・毎週の定例・予定とメールの扱い・覚えておいてほしいこと）。答えたくないものは「あとで」でよい
 - 聞いた答えを、設定・目標・仕事のメモに書く
 - 最後に「覚えて: 〜」で、記憶が働くのをその場で確かめる
 
@@ -278,7 +278,7 @@ agy plugin install https://github.com/sho5168/personal-work-agent
 git clone https://github.com/sho5168/personal-work-agent ~/.gemini/config/plugins/personal-work-agent
 ```
 
-新しい会話を始めて「**はじめる**」と話しかける。初回設定のスクリプトは `--host antigravity` を付けて動く（手順書が付ける）。手で行うなら:
+新しい会話を始めて「**設定を始める**」と話しかける。初回設定のスクリプトは `--host antigravity` を付けて動く（手順書が付ける）。手で行うなら:
 
 ```
 python3 -X utf8 ~/.gemini/config/plugins/personal-work-agent/scripts/setup.py --host antigravity
@@ -303,7 +303,7 @@ codex plugin marketplace add sho5168/personal-work-agent
 codex plugin add personal-work-agent@personal-work-agent
 ```
 
-アプリでは `/plugins`（プラグインの画面）から、同じマーケットプレイスを追加して入れる。入れたあとは新しい会話を始めて「**はじめる**」と話しかける。手順書は `personal-work-agent:setup` のような名前で並ぶ。初回設定のスクリプトは `--host codex` を付けて動く（手順書が付ける）。
+アプリでは `/plugins`（プラグインの画面）から、同じマーケットプレイスを追加して入れる。入れたあとは新しい会話を始めて「**設定を始める**」と話しかける。手順書は `personal-work-agent:setup` のような名前で並ぶ。初回設定のスクリプトは `--host codex` を付けて動く（手順書が付ける）。
 
 違うところ:
 
@@ -327,7 +327,7 @@ MIT ライセンス（`LICENSE`）。
 
 **動くもの**（自動テストで確かめている。テストは Linux の Python 3.9・3.13 と Windows の Python 3.13 で動く）
 
-- 初回設定（`setup.py`・「はじめる」）：記憶フォルダの場所選び、最初のファイルの作成、既存の記憶フォルダの実名への追従、接続先（`--chat`・`--mail`・`--calendar`）の設定
+- 初回設定（`setup.py`・「設定を始める」）：記憶フォルダの場所選び、最初のファイルの作成、既存の記憶フォルダの実名への追従、接続先（`--chat`・`--mail`・`--calendar`）の設定
 - 点検（`doctor.py`）と1行インストーラ（`install.sh`）：構文・選択肢・出力を自動テストで確認
 - 記憶のエンジン：セッション開始で読む（`memory_boot.py`）、日記の拾い直し（`diary_backfill.py`）、検索・夜間の整理の状態管理
 - 業務フォロー・資格学習の記録、タスク画面（接続先は設定で選ぶ。既定は未設定）
@@ -337,7 +337,7 @@ MIT ライセンス（`LICENSE`）。
 **まだ実機で確かめていないもの**
 
 - Windows のインストーラ（`install.ps1`）：構文と選択肢の点検まで。実際の Windows での通し実行は未確認
-- Antigravity：macOS のアプリで、プラグインの読み込み・「はじめる」・セッション開始のフック・「今日の予定」までは確認済み。`agy plugin install` での導入と Windows は未確認
+- Antigravity：macOS のアプリで、プラグインの読み込み・「設定を始める」・セッション開始のフック・「今日の予定」までは確認済み。`agy plugin install` での導入と Windows は未確認
 - Codex での会話：CLI で導入と手順書の読み込みまでは確認したが、実際の会話・フックの信頼・アプリでの導入は未確認
 - Gemini CLI での実機動作：`GEMINI.md` に従って手順書を読む流れは、実際の Gemini CLI で未確認
 - 定期実行（夜の整理）：`docs/scheduling.md` に Claude・Codex・Antigravity のアプリの定期実行の作り方を書いたが、実機での通し実行は未確認

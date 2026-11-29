@@ -37,7 +37,7 @@ Windowsで同梱スクリプトを起動するときは、日本語の入出力�
 チャット・メール・予定の接続先は、次の2か所に同じ名前で書きます。手順書は設定ファイル、スクリプトは JSON を読みます。
 
 - 設定ファイルの「業務フォロー・資格学習・スクリプトの設定」にある「接続先」（チャット・メール・予定）
-- JSON（`~/.work-agent/config.json`）の `services`。例：`{"chat": "google-chat", "mail": "gmail", "calendar": "google-calendar"}`（複数あるときは配列。省略した種類は未設定で、その接続先が要る道具は「接続先が未設定です。初回設定（はじめる）か設定ファイルの services で選んでください」と案内して止まる。初回設定の「はじめる」や `scripts/setup.py --chat … --mail … --calendar …` でも書ける）
+- JSON（`~/.work-agent/config.json`）の `services`。例：`{"chat": "google-chat", "mail": "gmail", "calendar": "google-calendar"}`（複数あるときは配列。省略した種類は未設定で、その接続先が要る道具は「接続先が未設定です。初回設定（設定を始める）か設定ファイルの services で選んでください」と案内して止まる。初回設定の「設定を始める」や `scripts/setup.py --chat … --mail … --calendar …` でも書ける）
 
 名前は小文字・ハイフン区切りです（例：`slack`・`google-chat`・`teams`／`outlook`・`gmail`／`outlook`・`google-calendar`）。タスク画面の接続先名と「予定を開く」のリンクも、この設定（`calendar_url` で上書き可）から決まります。
 

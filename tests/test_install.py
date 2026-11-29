@@ -158,7 +158,7 @@ class StartCommand(unittest.TestCase):
     def test_setup_skill_triggers_on_casual_phrases(self):
         text = (ROOT / 'skills' / 'setup' / 'SKILL.md').read_text(encoding='utf-8')
         head = text.split('---', 2)[1]
-        for phrase in ('はじめる', '使い始めたい', '初期設定', 'セットアップ', '自分専用にして'):
+        for phrase in ('設定を始める', '使い始めたい', '初期設定', 'セットアップ', '自分専用にして'):
             self.assertIn(phrase, head)
         self.assertIn('最初の5分', text)
 
@@ -167,7 +167,7 @@ class ReadmeAndDocs(unittest.TestCase):
     def test_readme_quickstart_comes_first(self):
         text = (ROOT / 'README.md').read_text(encoding='utf-8')
         self.assertLess(text.index('## すぐ使い始める（3分）'), text.index('## 考え方'))
-        for phrase in ('/plugin marketplace add', '/plugin install', 'はじめる', 'install.sh', 'install.ps1', 'doctor.py',
+        for phrase in ('/plugin marketplace add', '/plugin install', '設定を始める', 'install.sh', 'install.ps1', 'doctor.py',
                        'claude plugin uninstall', 'docs/cloud.md'):
             self.assertIn(phrase, text)
         # 端末なしの方法が、端末の方法より先
@@ -189,7 +189,7 @@ class ReadmeAndDocs(unittest.TestCase):
         self.assertNotIn('obsidian', text.lower())
         for external in ('http://', 'https://', '<script', 'cdn.'):
             self.assertNotIn(external, text)
-        for phrase in ('Claude Code', 'Gemini CLI', 'はじめる', '記憶のエンジン', '読む', '書く', '拾い直す', '育てる',
+        for phrase in ('Claude Code', 'Gemini CLI', '設定を始める', '記憶のエンジン', '読む', '書く', '拾い直す', '育てる',
                        'work-', 'study-', 'skill-', '記憶フォルダ', 'decisions.md', 'profile/', 'diary/', '.agent/', 'メール', 'チャット',
                        '予定', '専門モジュール'):
             self.assertIn(phrase, text)

@@ -247,6 +247,43 @@ class MailCheckSkill(unittest.TestCase):
         self.assertIn('メール（要対応）', self.read('skills/briefing/SKILL.md'))
 
 
+class SetupTriggerAndOrder(unittest.TestCase):
+    def read(self, relative):
+        return (ROOT / relative).read_text(encoding='utf-8')
+
+    def test_trigger_phrase_is_setup_start(self):
+        setup = self.read('skills/setup/SKILL.md')
+        head = setup.split('\n---', 1)[0]
+        self.assertIn('「設定を始める」', head)
+        self.assertLess(head.index('設定を始める'), head.index('はじめる'))
+        self.assertEqual(setup.count('はじめる'), 1)  # 説明文の別名だけ
+        for path in ('README.md', 'commands/start.md', 'rules/AGENTS.md'):
+            with self.subTest(path=path):
+                self.assertIn('設定を始める', self.read(path))
+                self.assertNotIn('はじめる', self.read(path))
+
+    def test_setup_asks_place_then_name_then_scheduling(self):
+        setup = self.read('skills/setup/SKILL.md')
+        body = setup.split('## 手順', 1)[1].split('## 最初の5分', 1)[0]
+        place = body.index('記憶フォルダをどこに置くか')
+        name = body.index('呼び方を聞く')
+        scheduling = body.index('定期実行を選んでもらう')
+        rest = body.index('仕事について聞く')
+        self.assertLess(place, name)
+        self.assertLess(name, scheduling)
+        self.assertLess(scheduling, rest)
+        order = self.read('commands/start.md').split('---', 2)[2]
+        self.assertLess(order.index('置き場'), order.index('呼び方'))
+        self.assertLess(order.index('呼び方'), order.index('定期実行'))
+
+    def test_mail_check_default_times_include_nine(self):
+        for path in ('docs/scheduling.md', 'skills/mail-check/SKILL.md', 'skills/setup/SKILL.md'):
+            with self.subTest(path=path):
+                self.assertIn('9:00', self.read(path))
+        self.assertIn('9:00・12:00・18:00', self.read('docs/scheduling.md'))
+        self.assertIn('9:00', self.read('templates/settings.md'))
+
+
 class AiUsageSkill(unittest.TestCase):
     def test_skill_runs_the_script_and_keeps_content_out_of_the_figure(self):
         text = (ROOT / 'skills' / 'ai-usage' / 'SKILL.md').read_text(encoding='utf-8')
@@ -350,7 +387,7 @@ class Manifests(unittest.TestCase):
         plugin = self.load('.claude-plugin/plugin.json')
         text = plugin['description']
         self.assertTrue(text.startswith('話すだけで、使うほどあなた専用になる'))
-        self.assertIn('「はじめる」', text)
+        self.assertIn('「設定を始める」', text)
         for jargon in ('ハーネス', 'memory-', 'dreaming', 'skills', 'scripts', 'MCP'):
             self.assertNotIn(jargon, text)
 

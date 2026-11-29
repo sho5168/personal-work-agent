@@ -421,7 +421,7 @@ def run(vault_arg=None, host_arg=None, assume_yes=False, overwrite_config=False,
             out('既にあるので残しました: %s' % name)
     out('')
     out('初回設定が終わりました。記憶フォルダ: %s' % vault)
-    out('次は、エージェントに「はじめる」（または「初期設定をして」）と話しかけると、呼び名・口調・権限・目標などを聞いて設定ファイルに書きます（setup 手順書）。')
+    out('次は、エージェントに「設定を始める」（または「初期設定をして」）と話しかけると、呼び名・口調・権限・目標などを聞いて設定ファイルに書きます（setup 手順書）。')
     if not work_config.services()['chat'] and not work_config.services()['mail'] and not work_config.services()['calendar']:
         out('チャット・メール・予定の接続先は未設定です（使うときに選べます。例: --chat google-chat --mail gmail --calendar google-calendar）。')
     return vault
