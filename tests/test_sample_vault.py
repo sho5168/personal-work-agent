@@ -49,7 +49,7 @@ class MemoryLoop(SampleBase):
         out = done.stdout.decode('utf-8')
         self.assertIn(str(SAMPLE), out)
         self.assertIn('週報は金曜16時に下書きを出してもらい', out)  # 2026-11-26 の最新の行
-        self.assertIn('昼は12時台に外を歩く', out)
+        self.assertIn('12時台に会議を入れない', out)
         self.assertIn('メールの返信は結論から書く', out)  # 8行すべてが入る
         self.assertIn('未解決 1 件', out)
         self.assertIn('資料は5点', out)
@@ -60,7 +60,7 @@ class MemoryLoop(SampleBase):
     def test_hook_mode_returns_the_same_context(self):
         done = run('memory_boot.py', [], self.config, json.dumps({'hook_event_name': 'SessionStart'}))
         data = json.loads(done.stdout.decode('utf-8'))
-        self.assertIn('昼は12時台に外を歩く', data['hookSpecificOutput']['additionalContext'])
+        self.assertIn('12時台に会議を入れない', data['hookSpecificOutput']['additionalContext'])
 
     def test_doctor_passes_on_the_sample(self):
         done = run('doctor.py', ['--json'], self.config)
@@ -73,7 +73,7 @@ class MemoryLoop(SampleBase):
         self.assertEqual(names['settings_file'].name, '設定.md')
         self.assertEqual((names['index'], names['decisions'], names['review'], names['goal'], names['tasks']),
                          ('index.md', 'decisions.md', 'review-notes.md', 'GOAL.md', 'tasks.md'))
-        self.assertEqual(names['themes'], ['profile', 'work', 'research', 'private'])
+        self.assertEqual(names['themes'], ['profile', 'work', 'research'])
 
 
 class Shape(unittest.TestCase):
@@ -117,7 +117,7 @@ class Shape(unittest.TestCase):
             self.assertEqual(diary.parent.name, 'diary')
 
     def test_each_folder_readme_table_lists_real_files(self):
-        for folder in ('diary', 'profile', 'work', 'research', 'private', 'archive', 'skills'):
+        for folder in ('diary', 'profile', 'work', 'research', 'archive', 'skills'):
             with self.subTest(folder):
                 readme = text(folder + '/README.md')
                 self.assertIn('| パス | 何のファイルか |', readme)
@@ -137,7 +137,7 @@ class Shape(unittest.TestCase):
         body = text('index.md')
         self.assertLessEqual(len(body.splitlines()), 40)
         for name in ('設定.md', 'GOAL.md', 'decisions.md', 'review-notes.md', 'tasks.md', 'diary/', 'profile/', 'work/',
-                     'research/', 'private/', 'archive/', 'skills/'):
+                     'research/', 'archive/', 'skills/'):
             self.assertIn(name, body)
 
     def test_settings_are_filled_and_use_the_chosen_services(self):

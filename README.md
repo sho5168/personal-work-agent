@@ -141,7 +141,7 @@ claude plugin uninstall personal-work-agent@personal-work-agent
 会話が記憶フォルダの記憶になる流れ（記憶のエンジン）は、4つの段でできている。使い込むほど、記憶フォルダが利用者に合っていく。
 
 1. **読む**：セッションを始めると、記憶フォルダの場所・設定ファイルの要点・目次・決定ログの新しい行・確認メモの未解決・書く規則が、自動で入る（`scripts/memory_boot.py`。Claude Code）。Gemini CLI は、`GEMINI.md` に従って会話の最初に自分で読む。記憶フォルダがコネクタ経由のときは、コネクタで読む規則が入る
-2. **書く**：会話中に、決まったこと・好み・「覚えて」は `decisions.md` の先頭へ、本人のことは `profile/` へ、ターンの終わりに `diary/` の日記の「ログ」節へ、その場で書く
+2. **書く**：会話中に、決まったこと・好み・「覚えて」は `decisions.md` の先頭へ、本人の仕事のことは `profile/` へ、ターンの終わりに `diary/` の日記の「ログ」節へ、その場で書く
 3. **拾い直す**：書き忘れた会話を、夜間と朝に、ローカルの会話ログから探して日記に補う（`scripts/diary_backfill.py`。ログ節に行が無い会話を一覧にし、要約はエージェントが書く。会話の全文は保存しない）
 4. **育てる**：夜間の整理（`dreaming`）が、日記のログから学びを `profile/` などへ移し、重複・肥大・矛盾を点検して、目次を作り直す
 
@@ -160,10 +160,9 @@ claude plugin uninstall personal-work-agent@personal-work-agent
 | `GOAL.md` | 目標の一覧（数字・期限の正本） |
 | `tasks.md` | 利用者のタスク（エージェントは勝手に書き換えない） |
 | `diary/` | 日ごとの記録（要約と「ログ」節）。学びの元になる |
-| `profile/` | 本人のこと（好み・価値観・習慣・体調・人） |
+| `profile/` | 本人の仕事のこと（進め方・好み・働き方・関わる人） |
 | `work/` | 仕事の学び・案件・会議（資格の学習記録もここ） |
 | `research/` | 調べもの |
-| `private/` | センシティブなこと（ほかと分けて置く） |
 | `archive/` | 終わった・凍結したもの（消さない） |
 | `skills/` | あなた専用のスキル（1スキル1フォルダ。承認後に会話の中で作られる） |
 | `.agent/` | 道具が作る裏方のファイル（バックアップ・整理の状態・予定ファイルなど）。隠しフォルダで、利用者は触らなくてよい。使うときに作られる |
@@ -202,7 +201,7 @@ python -X utf8 scripts/setup.py
 - `~/.work-agent/config.json`（環境変数 `WORK_AGENT_CONFIG` で場所を変えられる）を、`examples/config.example.json` をもとに作る。既存の設定は、確認なしに書き換えない
 - 記憶フォルダに、最初の構成を作る。無いものだけ作り、既存のファイルは上書きしない
   - 直下：`設定.md`（`設定.md` が既にあれば `settings.md` は作らない）・`index.md`・`decisions.md`・`review-notes.md`・`GOAL.md`
-  - フォルダ（それぞれに `README.md`。「パス｜何のファイルか」の表と、何を置くかの一文つき）：`diary/`（今日の日記つき）・`profile/`（本人のこと）・`work/`（仕事）・`research/`（調べもの）・`private/`（センシティブなこと）・`archive/`（終わったもの）・`skills/`（あなた専用のスキル）
+  - フォルダ（それぞれに `README.md`。「パス｜何のファイルか」の表と、何を置くかの一文つき）：`diary/`（今日の日記つき）・`profile/`（本人の仕事のこと）・`work/`（仕事）・`research/`（調べもの）・`archive/`（終わったもの）・`skills/`（あなた専用のスキル）
   - 雛形は `templates/`（フォルダの `README.md` は `templates/folders/<名前>/`）
 - 対話なしで行うときは `python -X utf8 scripts/setup.py --vault <パス> --host claude-code --yes`。`--vault` を付けずに `--yes` だけなら、おすすめの場所を使う
 
@@ -324,7 +323,7 @@ MIT ライセンス（`LICENSE`）。
 
 ## 状態
 
-バージョン 0.6.0。非公開（private）のリポジトリで、いずれ公開予定。
+バージョン 0.7.0。非公開（private）のリポジトリで、いずれ公開予定。
 
 **動くもの**（自動テストで確かめている。テストは Linux の Python 3.9・3.13 と Windows の Python 3.13 で動く）
 

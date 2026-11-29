@@ -23,7 +23,7 @@ ROLES = {
     'スキルフォルダ': ('skills', 'skills'),
 }
 FOLDER_KEYS = ('diary', 'archive', 'skills')
-DEFAULT_THEME_FOLDERS = ('profile', 'work', 'research', 'private')
+DEFAULT_THEME_FOLDERS = ('profile', 'work', 'research')
 NAMES_HEADING = '起点ファイルの実名'
 THEMES_HEADING = 'テーマ別フォルダの構成'
 
@@ -144,7 +144,7 @@ def load(vault):
 
 
 def theme_hint(names):
-    """本人のこと（好み・価値観・習慣）を置くフォルダの案内。設定の表があればそれ、無ければ既定の profile/。"""
+    """本人の仕事のこと（進め方・好み・関わる人）を置くフォルダの案内。設定の表があればそれ、無ければ既定の profile/。"""
     rows = names.get('theme_rows') or []
     if not rows:
         return 'profile/'

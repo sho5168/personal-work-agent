@@ -30,7 +30,7 @@ SETTINGS = """# 設定
 
 | 内容 | 置く先 |
 |---|---|
-| 好み・価値観・習慣 | Personal/ |
+| 仕事の進め方・好み・関わる人 | Personal/ |
 | 仕事 | Work/ |
 | 資産 | 投資/ |
 """
@@ -112,7 +112,7 @@ class ExistingVault(unittest.TestCase):
             self.assertTrue((v / name).is_file(), name)
         self.assertEqual((v / 'memory.md').read_text(encoding='utf-8'), '# 目次\n')
         for name in ('index.md', 'decisions.md', 'review-notes.md', 'settings.md', 'diary', 'profile', 'work', 'research',
-                     'private', 'archive'):
+                     'archive'):
             self.assertNotIn(name, os.listdir(str(v)), name)  # 大文字小文字を区別しない Windows でも Work/ と work を分ける
         self.assertTrue((v / 'アーカイブ').is_dir())
         self.assertTrue((v / '投資').is_dir())

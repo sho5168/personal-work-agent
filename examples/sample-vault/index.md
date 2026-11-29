@@ -16,10 +16,9 @@
 | パス | 何が入っているか |
 |---|---|
 | [diary/](diary/README.md) | 日ごとの記録（要約とログ節）。2026-11-23 から |
-| [profile/](profile/README.md) | 本人のこと。好み（書き方・時間の使い方・連絡の仕方） |
+| [profile/](profile/README.md) | 本人の仕事のこと。好み（書き方・時間の使い方・連絡の仕方） |
 | [work/](work/README.md) | 仕事。営業企画の担当・定例と、仕事の学び |
 | [research/](research/README.md) | 調べもの。商談メモの書き方 |
-| [private/](private/README.md) | センシティブなこと（いまは何もない） |
 | [archive/](archive/README.md) | 終わったもの（いまは何もない） |
 | [skills/](skills/README.md) | あなた専用のスキル（1フォルダ1スキル） |
 

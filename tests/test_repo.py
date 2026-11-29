@@ -208,11 +208,11 @@ class BriefingSkill(unittest.TestCase):
             with self.subTest(word=word):
                 self.assertIn(word, text)
 
-    def test_template_has_the_section_with_four_fields(self):
+    def test_template_has_the_section_with_five_fields(self):
         text = self.read('templates/settings.md')
         self.assertIn('## 今日の予定（briefing）', text)
         section = text.split('## 今日の予定', 1)[1].split('\n## ', 1)[0]
-        for field in ('着く時刻：', '差し込み：', '届け方：', '書き方：'):
+        for field in ('着く時刻：', '見るカレンダー：', '差し込み：', '届け方：', '書き方：'):
             with self.subTest(field=field):
                 self.assertIn(field, section)
 
@@ -439,3 +439,47 @@ class SelfImprovementLoop(unittest.TestCase):
         self.assertIn('2回まで', section)
         self.assertIn('skill-harness', section)
         self.assertIn('skill-test', section)
+
+
+class WorkOnlyMemory(unittest.TestCase):
+    def read(self, relative):
+        return (ROOT / relative).read_text(encoding='utf-8')
+
+    def test_no_private_folder_template_or_row(self):
+        self.assertFalse((ROOT / 'templates' / 'folders' / 'private').exists())
+        self.assertFalse((ROOT / 'examples' / 'sample-vault' / 'private').exists())
+        for relative in ('templates/index.md', 'templates/settings.md', 'README.md', 'README.en.md', 'docs/architecture.html'):
+            with self.subTest(relative=relative):
+                self.assertNotIn('private/', self.read(relative))
+
+    def test_memory_conventions_and_boot_say_private_matters_are_not_written(self):
+        text = self.read('skills/memory-conventions/SKILL.md')
+        self.assertIn('は記憶フォルダに書かない。日記のログにも書かない', text)
+        self.assertIn('私的なこと（体調・健康・家族・恋愛・趣味', text)
+        self.assertIn('このエージェントは仕事と学びのことだけを覚えます', text)
+        sys.path.insert(0, str(ROOT / 'scripts'))
+        try:
+            import memory_boot
+        finally:
+            sys.path.pop(0)
+        self.assertIn('私的なこと', memory_boot.RULES)
+        self.assertIn('このエージェントは仕事と学びのことだけを覚えます', memory_boot.RULES)
+        self.assertIn('仕事と学び以外の私的なことは記憶しない', self.read('SPEC.md'))
+
+    def test_briefing_has_no_anniversaries_and_reads_only_the_work_calendar(self):
+        text = self.read('skills/briefing/SKILL.md')
+        self.assertNotIn('記念日', text)
+        self.assertNotIn('記念日', self.read('templates/settings.md'))
+        self.assertIn('見るカレンダー', text)
+        self.assertIn('見るカレンダー', self.read('templates/settings.md'))
+        self.assertIn('記憶フォルダ', text.split('予定の中身', 1)[1][:80])
+        self.assertIn('書き写さない', text)
+
+    def test_setup_does_not_create_private_folder(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            vault = Path(tmp) / 'vault'
+            env = {'HOME': tmp, 'USERPROFILE': tmp, 'WORK_AGENT_CONFIG': str(Path(tmp) / 'config.json')}
+            done = run_script(['scripts/setup.py', '--vault', str(vault), '--yes'], env_extra=env)
+            self.assertEqual(done.returncode, 0, done.stderr.decode('utf-8', 'replace'))
+            self.assertTrue((vault / 'profile').is_dir())
+            self.assertFalse((vault / 'private').exists())

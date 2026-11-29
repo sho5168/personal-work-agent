@@ -17,7 +17,7 @@ python3 -X utf8 scripts/doctor.py                  # 記憶フォルダの点検
 
 | 段 | 何が起きたか | 見るファイル |
 |---|---|---|
-| 1. 話した | 山田さんが「提案資料は結論のスライドを先頭に」「昼は12時台に歩きたい」などと話した | 会話（記憶フォルダには残らない） |
+| 1. 話した | 山田さんが「提案資料は結論のスライドを先頭に」「12時台に会議を入れたくない」などと話した | 会話（記憶フォルダには残らない） |
 | 2. 日記ログ | エージェントが、ターンの終わりに要点を日記の「ログ」節へ1行ずつ追記した | [diary/2026-11-24.md](diary/2026-11-24.md)・[diary/2026-11-26.md](diary/2026-11-26.md) |
 | 3. 夜の整理 | 夜間の整理（dreaming）が、日記のログから暗黙の好みを拾い、本人のことは `profile/` へ、決まったことは決定ログへ移した。食い違いは確認メモに残した（直さない） | [profile/好み.md](profile/好み.md)・[decisions.md](decisions.md)・[review-notes.md](review-notes.md) |
 | 4. 次の会話の前提 | 翌朝のセッション開始で、決定ログの新しい行と確認メモの未解決が自動で入った。言い直さなくても、昼の散歩が前提になっている | [diary/2026-11-27.md](diary/2026-11-27.md) の 07:30 のログ |
@@ -42,6 +42,6 @@ python3 -X utf8 scripts/doctor.py                  # 記憶フォルダの点検
 | [profile/](profile/README.md) | 好み（日記のログから育つ） |
 | [work/](work/README.md) | 担当と、仕事の学び |
 | [research/](research/README.md) | 調べもの（1件） |
-| [private/](private/README.md)・[archive/](archive/README.md) | まだ空 |
+| [archive/](archive/README.md) | まだ空 |
 
 この見本は、自動テスト（`tests/test_sample_vault.py`）で、`memory_boot.py` が決定ログの新しい行を読めること、`doctor.py` が通ること、リンクが切れていないことを確かめています。

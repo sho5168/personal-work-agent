@@ -12,7 +12,7 @@
   Enter でそれを選べる。任意のパスも入力できる。同期フォルダなら、スマホ・別の PC・クラウドのコネクタからも同じ記憶を使える。
 - 設定ファイルは ~/.work-agent/config.json（環境変数 WORK_AGENT_CONFIG があればその場所）。examples/config.example.json をもとにする。
 - 記憶フォルダに既に中身があるときは「既存の記憶フォルダ」として、設定ファイルの実名（起点ファイルの実名・テーマ別フォルダの構成）に従い、足りないものだけ作る。--dry-run で作る予定だけを見られる。
-- templates/ の雛形（直下のファイルと diary/・profile/・work/・research/・private/・archive/・skills/ の README）は、記憶フォルダに無いものだけ作る。既存のファイルは上書きしない。
+- templates/ の雛形（直下のファイルと diary/・profile/・work/・research/・archive/・skills/ の README）は、記憶フォルダに無いものだけ作る。既存のファイルは上書きしない。
 - 接続先（チャット・メール・予定）は既定で未設定。--chat（slack・google-chat・teams）・--mail（gmail・outlook）・--calendar
   （google-calendar・outlook）を付けると、設定ファイルの services に書く（複数はカンマ区切り。書いていない種類は今のまま。"" で未設定にもどす）。
 - クラウドドライブのコネクタだけで記憶フォルダを扱う環境（フォルダを直接開けない）では、このスクリプトではなく setup 手順書に従う。
@@ -39,7 +39,7 @@ STARTER_FILES = [('index.md', 'index.md'), ('decisions.md', 'decisions.md'), ('r
 SETTINGS_NAMES = ('settings.md', '設定.md')
 
 # 記憶フォルダの中に作るフォルダ（templates/folders/<名前>/README.md が雛形）
-STARTER_FOLDERS = ('diary', 'profile', 'work', 'research', 'private', 'archive', 'skills')
+STARTER_FOLDERS = ('diary', 'profile', 'work', 'research', 'archive', 'skills')
 DEFAULT_THEMES = vault_names.DEFAULT_THEME_FOLDERS
 VAULT_FOLDER_NAME = 'PersonalAgent'
 RECOMMEND_REASON = '同期フォルダなら、スマホや別のPC、クラウドのコネクタからも同じ記憶が使えます。'

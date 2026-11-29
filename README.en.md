@@ -160,10 +160,9 @@ The default layout created by first-time setup. Names can be changed in the memo
 | `GOAL.md` | Your goals (the source of truth for numbers and deadlines) |
 | `tasks.md` | Your tasks (the agent does not rewrite this on its own) |
 | `diary/` | Daily records (a summary and a "log" section). The source of learnings |
-| `profile/` | About you (preferences, values, habits, health, people) |
+| `profile/` | About you at work (working style, preferences, people you work with) |
 | `work/` | Work learnings, projects, meetings (exam study records live here too) |
 | `research/` | Research |
-| `private/` | Sensitive matters (kept separate from the rest) |
 | `archive/` | Finished or frozen items (never deleted) |
 | `skills/` | Your own personal skills, one folder per skill (created in conversation after you approve) |
 | `.agent/` | Working files created by tools (backups, consolidation state, calendar files). A hidden folder; you don't need to touch it. Created when needed |
@@ -202,7 +201,7 @@ python -X utf8 scripts/setup.py
 - It creates `~/.work-agent/config.json` (location changeable via `WORK_AGENT_CONFIG`) from `examples/config.example.json`. Existing settings are never overwritten without confirmation
 - It creates the initial structure in the memory folder — only what is missing; existing files are never overwritten
   - Top level: `設定.md` (if `設定.md` already exists, `settings.md` is not created), `index.md`, `decisions.md`, `review-notes.md`, `GOAL.md`
-  - Folders (each with a `README.md` containing a "path | what the file is" table and a line on what belongs there): `diary/` (with today's diary), `profile/`, `work/`, `research/`, `private/`, `archive/`, `skills/`
+  - Folders (each with a `README.md` containing a "path | what the file is" table and a line on what belongs there): `diary/` (with today's diary), `profile/`, `work/`, `research/`, `archive/`, `skills/`
   - Templates live in `templates/` (folder READMEs in `templates/folders/<name>/`)
 - Non-interactive: `python -X utf8 scripts/setup.py --vault <path> --host claude-code --yes`. With `--yes` alone and no `--vault`, the recommended location is used
 
@@ -323,7 +322,7 @@ Generalized from a personal agent platform in daily use, keeping only the parts 
 
 ## Status
 
-Version 0.6.0. The repository is private for now, with publication planned.
+Version 0.7.0. The repository is private for now, with publication planned.
 
 **Working** (verified by automated tests, which run on Linux with Python 3.9 and 3.13, and on Windows with Python 3.13):
 
