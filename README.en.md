@@ -145,7 +145,7 @@ The flow by which conversations become memory (the memory engine) has four stage
 3. **Backfill**: conversations whose writing was missed are found in the local conversation logs at night and in the morning, and added to the diary (`scripts/diary_backfill.py` — it lists conversations with no diary log line; the agent writes the summaries. Full conversation text is never stored)
 4. **Grow**: the nightly consolidation (`dreaming`) moves learnings from diary logs into `profile/` and elsewhere, checks for duplication, bloat, and contradictions, and rebuilds the index
 
-How to schedule the nightly/morning runs (launchd, cron, Task Scheduler, app schedules) is in `docs/scheduling.md`. The rules for reading and writing memory are in `skills/memory-conventions`. To stop just the automatic session-start loading, set the environment variable `WORK_AGENT_MEMORY_BOOT=0`.
+How to schedule the nightly/morning runs (the desktop apps' schedules: Claude, Codex, Antigravity — just ask the agent to "set up scheduled runs" and it creates them) is in `docs/scheduling.md`. The rules for reading and writing memory are in `skills/memory-conventions`. To stop just the automatic session-start loading, set the environment variable `WORK_AGENT_MEMORY_BOOT=0`.
 
 ## Inside a memory folder
 
@@ -214,7 +214,7 @@ In an environment that cannot open the folder directly and can only read/write t
 1. Add the drive's connector (e.g. Google Drive) in claude.ai
 2. Use Claude Code signed in with that claude.ai account (with `CLAUDE_CODE_OAUTH_TOKEN` authentication, claude.ai connectors are not loaded)
 3. Check with `claude mcp list` that the connector is connected
-4. For unattended runs (`claude -p`, e.g. scheduled runs), add the connector's tools to `permissions.allow` in `~/.claude/settings.json` — e.g. `mcp__claude_ai_Google_Drive__*`. Check the actual name with `claude mcp list`
+4. For scheduled (unattended) runs, which cannot answer approval prompts, allow the connector's tools beforehand (run once by hand or as a test run and approve the prompts; see `docs/scheduling.md`)
 
 ### The settings file
 
@@ -339,7 +339,7 @@ Version 0.5.0. The repository is private for now, with publication planned.
 - Antigravity: on the macOS app, plugin loading, "はじめる", the session-start hook and "today's plan" are verified. Installing with `agy plugin install` and Windows are unverified
 - Codex conversations: install and skill loading were confirmed on the CLI, but real conversations, hook trust, and app installation are unverified
 - Gemini CLI on a real machine: the flow of reading skills according to `GEMINI.md` is unverified on an actual Gemini CLI
-- Scheduled runs (nightly consolidation): `docs/scheduling.md` has examples for launchd, cron, Task Scheduler, and app schedules, but a full run on a real machine is unverified
+- Scheduled runs (nightly consolidation): `docs/scheduling.md` explains how to set up the Claude, Codex and Antigravity app schedules, but a full run on a real machine is unverified
 - Reading Claude Code conversation logs: the format is not a public specification, so the code is built to stop with a reason if it meets an unreadable shape
 
 **Next**: preparing for publication (cleaning up specific information left in the history, trial use by people other than the author). An entry to the Google AI Challenge (Google Japan) Work & Learning category is planned (deadline 2026-11-30). The work follow-up, exam study, and skill development skills were imported from a plugin used in another environment (see `docs/import-notes.md`).

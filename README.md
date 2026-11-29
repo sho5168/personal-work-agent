@@ -145,7 +145,7 @@ claude plugin uninstall personal-work-agent@personal-work-agent
 3. **拾い直す**：書き忘れた会話を、夜間と朝に、ローカルの会話ログから探して日記に補う（`scripts/diary_backfill.py`。ログ節に行が無い会話を一覧にし、要約はエージェントが書く。会話の全文は保存しない）
 4. **育てる**：夜間の整理（`dreaming`）が、日記のログから学びを `profile/` などへ移し、重複・肥大・矛盾を点検して、目次を作り直す
 
-夜間・朝の起こし方（launchd・cron・タスク スケジューラ・アプリの定期実行）は `docs/scheduling.md`。記憶の読み書きの作法は `skills/memory-conventions`。止めたいときは、環境変数 `WORK_AGENT_MEMORY_BOOT=0`（セッション開始の自動の読み込みだけ止まる）。
+夜間・朝の起こし方（Claude・Codex・Antigravity のデスクトップアプリの定期実行。「定期実行を設定して」と頼めば、エージェントが作る）は `docs/scheduling.md`。記憶の読み書きの作法は `skills/memory-conventions`。止めたいときは、環境変数 `WORK_AGENT_MEMORY_BOOT=0`（セッション開始の自動の読み込みだけ止まる）。
 
 ## 記憶フォルダの中身
 
@@ -215,7 +215,7 @@ python -X utf8 scripts/setup.py
 1. claude.ai で、そのドライブのコネクタ（例：Google Drive）を追加する
 2. claude.ai アカウントでログインした Claude Code から使う（`CLAUDE_CODE_OAUTH_TOKEN` を使う認証では、claude.ai のコネクタは読み込まれない）
 3. `claude mcp list` で、コネクタが接続済みか確かめる
-4. `claude -p` の無人実行（定期実行）では、`~/.claude/settings.json` の `permissions.allow` に、そのコネクタの道具を入れる。例は `mcp__claude_ai_Google_Drive__*` のような形。実際の名前は `claude mcp list` で確かめる
+4. 定期実行（人のいない実行）では確認に答えられないので、そのコネクタの道具を前もって許可しておく（最初の1回を手動かテスト実行で動かして、出た確認を許可する。詳しくは `docs/scheduling.md`）
 
 ### 設定ファイルを置く
 
@@ -340,7 +340,7 @@ MIT ライセンス（`LICENSE`）。
 - Antigravity：macOS のアプリで、プラグインの読み込み・「はじめる」・セッション開始のフック・「今日の予定」までは確認済み。`agy plugin install` での導入と Windows は未確認
 - Codex での会話：CLI で導入と手順書の読み込みまでは確認したが、実際の会話・フックの信頼・アプリでの導入は未確認
 - Gemini CLI での実機動作：`GEMINI.md` に従って手順書を読む流れは、実際の Gemini CLI で未確認
-- 定期実行（夜の整理）：`docs/scheduling.md` に launchd・cron・タスク スケジューラ・アプリの例を書いたが、実機での通し実行は未確認
+- 定期実行（夜の整理）：`docs/scheduling.md` に Claude・Codex・Antigravity のアプリの定期実行の作り方を書いたが、実機での通し実行は未確認
 - Claude Code の会話ログの読み取り：形式が公開仕様でないため、読めない形に当たったときは理由つきで止まる作りにしてある
 
 **これから**：公開の準備（過去の履歴に残る固有情報の整理、自分以外の利用者での試用）。Google AI Challenge（Google Japan）の Work & Learning 部門への応募を予定（締切 2026-11-30）。業務フォロー・資格学習・スキル開発の手順書は、別の環境で運用していたプラグインから取り込み済み（`docs/import-notes.md`）。

@@ -258,6 +258,39 @@ class AiUsageSkill(unittest.TestCase):
         self.assertIn('ai-usage の手順で今週のAI利用の図を作って', (ROOT / 'docs' / 'scheduling.md').read_text(encoding='utf-8'))
 
 
+class SchedulingViaDesktopApps(unittest.TestCase):
+    def read(self, relative):
+        return (ROOT / relative).read_text(encoding='utf-8')
+
+    def test_setup_asks_one_schedule_question_and_writes_settings(self):
+        text = self.read('skills/setup/SKILL.md')
+        for word in ('定期実行を設定して', '定期実行を変えて', '## 定期実行の設定', '定期実行（scheduling）',
+                     '受け取るもの', '朝の時刻', '使うアプリ', 'あとで', '1回だけ見せ'):
+            with self.subTest(word=word):
+                self.assertIn(word, text)
+        self.assertIn('定期実行を設定して', text.split('\n---', 1)[0])
+        self.assertIn('定期実行（scheduling）', self.read('commands/start.md'))
+
+    def test_template_has_scheduling_section(self):
+        section = self.read('templates/settings.md').split('## 定期実行（scheduling）', 1)[1].split('\n## ', 1)[0]
+        for field in ('受け取るもの：', '朝の時刻：', '使うアプリ：', '（例'):
+            with self.subTest(field=field):
+                self.assertIn(field, section)
+
+    def test_scheduling_doc_is_about_desktop_apps_not_os_schedulers(self):
+        text = self.read('docs/scheduling.md')
+        for word in ('Claude', 'Codex', 'Antigravity', '/automation', 'Automations', 'PCを起こして'):
+            with self.subTest(word=word):
+                self.assertIn(word, text)
+        for word in ('launchd', 'crontab', 'タスク スケジューラ', 'claude -p', 'StartCalendarInterval'):
+            with self.subTest(word=word):
+                self.assertNotIn(word, text)
+        for relative in ('README.md', 'README.en.md', 'skills/agent-core/SKILL.md'):
+            with self.subTest(relative=relative):
+                self.assertNotIn('launchd', self.read(relative))
+                self.assertNotIn('claude -p', self.read(relative))
+
+
 class ObsidianNeutral(unittest.TestCase):
     def test_no_skill_mentions_obsidian_in_description(self):
         for path in sorted((ROOT / 'skills').glob('*/SKILL.md')):

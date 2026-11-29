@@ -1,6 +1,8 @@
-# 定期実行の配線（夜の整理・朝の今日の予定・週次の自己改善・メールの確認・週次のAI利用の図）
+# 定期実行の設定（夜の整理・朝の今日の予定・週次の自己改善・メールの確認・週次のAI利用の図）
 
-記憶のエンジンの「拾い直す」「育てる」は、夜間と週次に、入口から手順書を呼んで動かす。プラグインは時刻を持たない。起こす役（スケジューラ）は、環境のものを使う。
+記憶のエンジンの「拾い直す」「育てる」は、夜間と週次に、手順書を呼んで動かす。プラグインは時刻を持たない。起こす役は、**自分が使っているデスクトップアプリの定期実行（自動化）の機能**に任せる。専門の知識は要らない。**主な道は、エージェント自身が、いま使っているアプリの中で定期実行を作ること**。利用者は「定期実行を設定して」と言い、選ぶだけの質問に答え、出てきた一覧に1回「はい」と言うだけでよい。画面を開いて自分で作る手順は、エージェントがそのアプリでどうしても作れないときの予備。
+
+画面の名前や場所は、アプリのバージョンで変わることがある。見つからないときは、エージェントに「定期実行を設定して」と頼んで、アプリ自身に作らせるのが確実。
 
 ## 起こす内容
 
@@ -14,74 +16,49 @@
 
 ## 前提
 
-- プラグインを入れた環境で、記憶フォルダを設定済みにしておく（`python -X utf8 scripts/setup.py`）。**どのフォルダで起動しても同じ記憶フォルダを使う**ので、起動するフォルダは、プラグインが有効なユーザー設定の下ならどこでもよい。迷うときは、ホームフォルダ直下の空のフォルダ（例: `~/agent`）にする
+- 記憶フォルダを設定済みにしておく（初回設定「はじめる」）。**どのフォルダで起動しても同じ記憶フォルダを使う**ので、定期実行のフォルダは、プラグインが有効なところならどこでもよい。迷うときは、ホームフォルダ直下の空のフォルダ（例: `~/agent`）にする
+- どのアプリでも、**アプリを開いたまま、PCを起こしておく**必要がある。閉じている・寝ている・電源が切れている時間は動かない。PCが起きている時刻に合わせる
 - 日記の拾い直し（`scripts/diary_backfill.py`）は、**そのPCのローカルの会話ログ**を読む。別のPCやスマホでの会話は、そちらで書いた日記のログだけが頼り。夜の整理は、普段の会話をするPCで動かす
-- `claude -p` の無人実行では、確認の画面に答えられない。記憶フォルダの読み書きやコネクタの道具を、`~/.claude/settings.json` の `permissions.allow` に入れておく（コネクタ経由の記憶フォルダは `README.md` の「記憶フォルダがクラウドドライブにあるとき」を参照）
-- PCが寝ている・電源が切れている時間は動かない。次の「PCが起きている時刻」に合わせる
+- 人のいない実行では、確認の画面に答えられない。記憶フォルダの読み書きやコネクタの道具を、前もって許可しておく（下の「人のいない実行の許可」）
 
-## macOS: launchd
+## 各アプリでの作り方
 
-`~/Library/LaunchAgents/jp.example.personal-agent.dreaming.plist`（名前は自由）に、次を置く。`<ユーザー名>` は自分のものに置き換える。`claude` の場所は `which claude` で確かめる。
+各アプリとも、順番は同じ。1) エージェントが作る（主な道）、2) 作れないときだけ、画面で作る（予備。最少の手数で）。
 
-```xml
-<?xml version="1.0" encoding="UTF-8"?>
-<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-<plist version="1.0">
-<dict>
-  <key>Label</key><string>jp.example.personal-agent.dreaming</string>
-  <key>ProgramArguments</key>
-  <array>
-    <string>/bin/zsh</string>
-    <string>-lc</string>
-    <string>claude -p "dreaming の手順で夜間の整理をして" >> "$HOME/.work-agent/dreaming.log" 2>&1</string>
-  </array>
-  <key>WorkingDirectory</key><string>/Users/<ユーザー名>/agent</string>
-  <key>StartCalendarInterval</key>
-  <dict><key>Hour</key><integer>3</integer><key>Minute</key><integer>0</integer></dict>
-</dict>
-</plist>
-```
+## Claude（Claude デスクトップアプリ → Claude Code）
 
-```
-launchctl load ~/Library/LaunchAgents/jp.example.personal-agent.dreaming.plist
-```
+- エージェントが作る（主な道）: Desktop のセッションで、エージェントが自分の道具で、ローカルの定期タスクを作る。「毎日3時に `dreaming の手順で夜間の整理をして` を実行する定期タスクを作って」と、ふつうの言葉で頼んでもよい。止める・消すも「あの定期タスクを止めて」「消して」で頼める
+- 予備（作れないときだけ）: アプリの「Schedule」ページで新しい定期タスクを作り、時刻と依頼文を貼る（名前は版で変わることがある）
+- 注意:
+  - アプリを開いていて、PCが起きている間だけ動く
+  - 時刻にPCが寝ていても、直近7日の動かなかった分は、起きたときに追いかけて動く
+  - 初回の実行で確認が出るものは、先に手動で1回動かして「常に許可」にしておく
 
-launchd は、時刻にPCが寝ていても、起きたあとに1回動かす。メールの確認の依頼文（`mail-check の手順でメールを確認して`）は、`StartCalendarInterval` を配列にして `Hour` を `12` と `18` の2つにした plist で同じ形にする。週次のAI利用の図の依頼文（`ai-usage の手順で今週のAI利用の図を作って`）は、`Weekday` を `0`（日曜）、`Hour` を `20` にした plist で同じ形にする。週次の依頼文（`self-improvement の手順で週次の自己改善の点検をして`）も、別の plist（`StartCalendarInterval` に `Weekday` を `6`、`Hour` を `8` で足す）で同じ形にする。
+## Codex（Codex アプリ「Automations」）
 
-朝の今日の予定の依頼文（`briefing の手順で今日の予定を作って届けて`）も、別の plist（`Hour` を `7`、`Minute` を `20`）で同じ形にする。
+- エージェントが作る（主な道）: ふつうのスレッドで、エージェントが単独の自動化（毎回まっさらな実行で始まり、結果は「Triage」に出る）を自分で作る。言葉で「毎日3時に `dreaming の手順で夜間の整理をして` を動かす自動化を作って」と書けば、Codex が下書きを作る。内容を確かめて保存する
+- 予備（作れないときだけ）: アプリの「Automations」で新しい自動化を作り、時刻と依頼文を貼る
+- 注意:
+  - アプリを起動していて、プロジェクトのフォルダがPCの中にある間だけ動く
+  - 権限は「ワークスペースに書ける」（workspace-write）を勧める。「フルアクセス」にはしない
+  - 許可が要る操作は、Triage に出る。よく使うものは前もって許可しておく
 
-## Linux・macOS: cron
+## Antigravity（アプリ・CLI・IDE の `/automation`）
 
-`crontab -e` に1行足す。
+- エージェントが作る（主な道）: エージェント自身が `/automation` を実行して、裏で動く自動化を作る（間隔は、毎時・毎日・毎週・自由から選べる）。言葉で「毎日3時に `dreaming の手順で夜間の整理をして`」と書いてもよい。作るときに出るテスト実行を、必ず1回やる
+- 予備（作れないときだけ）: 利用者が `/automation` と打ち、時刻と依頼文を貼る
+- 注意:
+  - 実行のたびに新しい会話で始まる
+  - 人のいない実行では、確認が要る操作は自動で断られる。テスト実行のときに許可を済ませ、必要な許可を記録しておく
+  - PCの電源が入っている間だけ動く
 
-```
-0 3 * * * cd "$HOME/agent" && claude -p "dreaming の手順で夜間の整理をして" >> "$HOME/.work-agent/dreaming.log" 2>&1
-20 7 * * * cd "$HOME/agent" && claude -p "briefing の手順で今日の予定を作って届けて" >> "$HOME/.work-agent/briefing.log" 2>&1
-0 8 * * 6 cd "$HOME/agent" && claude -p "self-improvement の手順で週次の自己改善の点検をして" >> "$HOME/.work-agent/self-improvement.log" 2>&1
-0 12,18 * * * cd "$HOME/agent" && claude -p "mail-check の手順でメールを確認して" >> "$HOME/.work-agent/mail-check.log" 2>&1
-0 20 * * 0 cd "$HOME/agent" && claude -p "ai-usage の手順で今週のAI利用の図を作って" >> "$HOME/.work-agent/ai-usage.log" 2>&1
-```
+## 人のいない実行の許可
 
-cron は PATH が短い。`claude` が見つからないときは、`which claude` の絶対パスを書く。PCが寝ていた時刻の分は、あとから動かない。
+定期実行は、確認の画面に答える人がいない。次を前もって許可しておく。足りないと、その操作だけ断られて、途中で止まる。
 
-## Windows: タスク スケジューラ
-
-PowerShell で、毎日 3:00 のタスクを作る例。
-
-```
-$action = New-ScheduledTaskAction -Execute "cmd.exe" -Argument '/c cd /d "%USERPROFILE%\agent" && claude -p "dreaming の手順で夜間の整理をして" >> "%USERPROFILE%\.work-agent\dreaming.log" 2>&1'
-$trigger = New-ScheduledTaskTrigger -Daily -At 3:00am
-$settings = New-ScheduledTaskSettingsSet -StartWhenAvailable
-Register-ScheduledTask -TaskName "PersonalAgentDreaming" -Action $action -Trigger $trigger -Settings $settings
-```
-
-毎週土曜 8:00 の自己改善の点検は、`-Daily -At 3:00am` を `-Weekly -DaysOfWeek Saturday -At 8:00am` に、依頼文を `self-improvement の手順で週次の自己改善の点検をして` に、タスク名を `PersonalAgentSelfImprovement` に変えて同じ形で作る。
-
-`-StartWhenAvailable` は、時刻にPCが寝ていたときも、起きたあとに動かす設定（GUI なら、タスクの「設定」タブの「スケジュールされた時刻を逃した場合、できるだけ早くタスクを実行する」）。朝の今日の予定は、`-Daily -At 7:20am`、依頼文を `briefing の手順で今日の予定を作って届けて`、タスク名を `PersonalAgentBriefing` に変えて、同じ形で作る。
-
-メールの確認は、`-Daily -At 12:00pm` のタスクと `-Daily -At 6:00pm` のタスク（2つ）を、依頼文を `mail-check の手順でメールを確認して`、タスク名を `PersonalAgentMailCheck` に変えて同じ形で作る。週次のAI利用の図は、`-Weekly -DaysOfWeek Sunday -At 8:00pm`、依頼文を `ai-usage の手順で今週のAI利用の図を作って`、タスク名を `PersonalAgentAiUsage` に変えて作る。
-
-`.work-agent` フォルダが無ければ先に作る。
+- 記憶フォルダの読み書き（コネクタ経由の記憶フォルダは、そのコネクタの道具。`README.md` の「記憶フォルダがクラウドドライブにあるとき」を参照）
+- 朝の今日の予定・メールの確認・自分宛てのメール送信を使うなら、カレンダー・メールのコネクタの道具
+- 方法は、最初に1回、手動かテスト実行で動かして、出た確認を許可する。許可は広げすぎない（読む・書くフォルダと、使うコネクタだけ）
 
 ## 朝の今日の予定をメールで届けるとき
 
@@ -95,15 +72,16 @@ Register-ScheduledTask -TaskName "PersonalAgentDreaming" -Action $action -Trigge
 
 `scripts/ai_usage.py` が、そのPCの会話ログと日記から図を作る。**普段の会話をするPCで動かす**（別のPCの会話は、日記のログに書いた分だけが頼り）。図は、記憶フォルダの `reports/`（無ければ `~/.work-agent/reports/`）にHTMLで残る。
 
-## アプリの定期実行
+## ai-usage の注意
 
-Claude アプリの定期実行（スケジュール実行・自動化）の機能が使えるときは、同じ依頼文（`dreaming の手順で夜間の整理をして`、`self-improvement の手順で週次の自己改善の点検をして`、`briefing の手順で今日の予定を作って届けて`、`mail-check の手順でメールを確認して`、`ai-usage の手順で今週のAI利用の図を作って`）と時刻を、そのアプリの画面で登録する。コネクタ経由の記憶フォルダのときは、アプリ側で、そのコネクタを使えるようにしておく。
+週次のAI利用の図は、会話ログを読めるのは Claude Code だけ。ほかのアプリでは、日記のログの行だけから作る（会話ログの分は入らない）。
 
 ## うまく動いているかの確かめ方
 
 - 翌朝、記憶フォルダの `diary/` の前日の日記に、「ログ」節の行が増えているか
 - `review-notes.md` に、整理で見つけた確認・提案が足されているか（週次の点検は `[提案] 自己改善:` の行）
-- 朝は、着く時刻のあとに、チャットかメールに「今日の予定」が届いているか。分野モジュールがあれば「<分野>ブリーフ」の別便も届くか。届いていなければ `briefing.log` を見る
+- 朝は、着く時刻のあとに、チャットかメールに「今日の予定」が届いているか。分野モジュールがあれば「<分野>ブリーフ」の別便も届くか。届いていなければ アプリの定期実行の履歴（実行結果の画面）を見る
 - 昼と夕方に、チャットに（または本人宛てのメールで）要対応のメールの知らせが届いているか。日記のログに「メールの確認 — 要対応N件」の行が増えているか（次の確認はこの行の時刻から始まる）
 - 日曜の夜に、`reports/` に `ai-usage-<日付>.html` ができているか
-- 動かなかったときは、上のログファイル（`dreaming.log`）を見る。会話ログを読めないときは、`python -X utf8 scripts/diary_backfill.py yesterday` の `reason` に理由が出る
+- 動かなかったときは、アプリの定期実行の履歴を見る。会話ログを読めないときは、`python -X utf8 scripts/diary_backfill.py yesterday` の `reason` に理由が出る
+
