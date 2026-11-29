@@ -101,6 +101,7 @@ Your memory folder and your settings file (`~/.work-agent/config.json`) are *not
     - `memory-conventions` — how memory is read and written (the settings file, deciding the source of truth, reading order, where and in what form to write, provenance and certainty). Canonical in every environment
     - `memory-index` — how to build and maintain the memory folder's index
     - `dreaming` — the nightly memory consolidation
+  - `briefing` — builds the morning "today's plan" from the memory folder and settings and delivers it. A domain module's (e.g. asset management) morning section is received and delivered separately. The scheduled run that wakes it is set up by the entry point (`docs/scheduling.md`)
   - `setup` — first-time setup (the initial interview). The user picks the memory folder location (with a recommendation), the initial structure is created, and preferences, permissions, and goals are written to the settings file
   - `agent-core` — the foundation of the agent's role and promises (tone, calendar, email, irreversible actions, how to treat external text, calling domain modules, interchangeable entry points)
   - `work` — domain procedures (keeping work records). Names and places specific to you come from the settings file

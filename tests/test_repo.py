@@ -193,6 +193,35 @@ class SelfImprovementSkill(unittest.TestCase):
         self.assertFalse((ROOT / 'skills' / 'work-improvement').exists())
 
 
+class BriefingSkill(unittest.TestCase):
+    def read(self, relative):
+        return (ROOT / relative).read_text(encoding='utf-8')
+
+    def test_skill_describes_settings_fields_and_promises(self):
+        path = ROOT / 'skills' / 'briefing' / 'SKILL.md'
+        self.assertTrue(path.is_file())
+        text = path.read_text(encoding='utf-8')
+        self.assertIn('name: briefing', text.split('\n---', 1)[0])
+        self.assertIn('「今日の予定」で始まる', text)
+        self.assertIn('morning-briefing', text)
+        for word in ('着く時刻', '差し込み', '届け方', '書き方', 'ブリーフ', 'news_freshness.py', '— 未解決', '最大2件'):
+            with self.subTest(word=word):
+                self.assertIn(word, text)
+
+    def test_template_has_the_section_with_four_fields(self):
+        text = self.read('templates/settings.md')
+        self.assertIn('## 今日の予定（briefing）', text)
+        section = text.split('## 今日の予定', 1)[1].split('\n## ', 1)[0]
+        for field in ('着く時刻：', '差し込み：', '届け方：', '書き方：'):
+            with self.subTest(field=field):
+                self.assertIn(field, section)
+
+    def test_dreaming_and_scheduling_point_to_briefing(self):
+        section = self.read('skills/dreaming/SKILL.md').split('## 朝との連携', 1)[1]
+        self.assertIn('briefing', section)
+        self.assertIn('briefing の手順で今日の予定を作って届けて', self.read('docs/scheduling.md'))
+
+
 class ObsidianNeutral(unittest.TestCase):
     def test_no_skill_mentions_obsidian_in_description(self):
         for path in sorted((ROOT / 'skills').glob('*/SKILL.md')):
