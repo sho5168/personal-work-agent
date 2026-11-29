@@ -1,7 +1,6 @@
 """スクリプトが使う記憶フォルダの中の置き場（work_config.rel）の点検（標準ライブラリだけ）。
 
-新しい配置（work/・tasks.md・.agent/）が既定で、設定の paths が最優先、旧い配置（業務/・添付/）は
-「旧いフォルダが既にあって新しいものがまだ無いとき」だけ使う。ホームの設定は触らず、一時の WORK_AGENT_CONFIG を使う。
+新しい配置（work/・tasks.md・.agent/）が既定で、設定の paths が最優先。ホームの設定は触らず、一時の WORK_AGENT_CONFIG を使う。
 """
 import json
 import os
@@ -117,46 +116,14 @@ class NewDefaults(PathsBase):
         self.assertEqual(work_config.rel('memory_review'), '.agent/review')
 
 
-class LegacyFallback(PathsBase):
-    def setUp(self):
-        super().setUp()
+class DefaultNames(PathsBase):
+    def test_new_default_names_are_used_even_if_old_folders_exist(self):
         self.write_config({'vault': str(self.vault)})
-
-    def test_old_layout_is_used_when_it_exists_and_the_new_one_does_not(self):
         self.touch('業務/タスク管理/タスク一覧.md')
-        self.touch('業務/資格試験/共通/履歴/学習データ/a.json')
         self.touch('添付/記憶整理/状態.json', '{}')
-        self.touch('添付/タスク管理/バックアップ/a.md')
-        self.assertEqual(work_config.rel('task_list'), '業務/タスク管理/タスク一覧.md')
-        self.assertEqual(work_config.rel('business_root'), '業務')
-        self.assertEqual(work_config.rel('exam_records'), '業務/資格試験/共通/履歴/学習データ')
-        self.assertEqual(work_config.rel('memory_review'), '添付/記憶整理')
-        self.assertEqual(work_config.rel('task_backups'), '添付/タスク管理/バックアップ')
-        # 旧いものが無い種類は新しい既定のまま（キーごとに判断する）
-        self.assertEqual(work_config.rel('memory_search'), '.agent/search')
-        self.assertEqual(work_config.rel('calendar_events'), '.agent/calendar.json')
-
-    def test_new_layout_wins_when_it_is_in_use(self):
-        self.touch('業務/タスク管理/タスク一覧.md')
-        self.touch('tasks.md')
-        self.touch('添付/記憶整理/状態.json', '{}')
-        self.touch('.agent/review/状態.json', '{}')
         self.assertEqual(work_config.rel('task_list'), 'tasks.md')
-        self.assertEqual(work_config.rel('memory_review'), '.agent/review')
-
-    def test_a_template_only_work_folder_does_not_hide_the_old_one(self):
-        self.touch('業務/案件/メモ.md')
-        self.touch('work/README.md')  # 初回設定の雛形だけ
-        self.assertEqual(work_config.rel('business_root'), '業務')
-        self.touch('work/学び.md')
         self.assertEqual(work_config.rel('business_root'), 'work')
-
-    def test_explicit_vault_argument_is_used(self):
-        other = self.base / 'other'
-        (other / '添付' / '記憶整理').mkdir(parents=True)
-        (other / '添付' / '記憶整理' / 'x.json').write_text('{}', encoding='utf-8')
-        self.assertEqual(work_config.rel('memory_review', other), '添付/記憶整理')
-        self.assertEqual(work_config.rel('memory_review', self.vault), '.agent/review')
+        self.assertEqual(work_config.rel('memory_review'), '.agent/review')
 
     def test_unset_vault_object_gives_new_defaults(self):
         self.assertEqual(work_config.rel('task_list', work_config.UnsetPath()), 'tasks.md')
@@ -164,13 +131,12 @@ class LegacyFallback(PathsBase):
 
 class ConfigOverride(PathsBase):
     def test_explicit_paths_win_over_everything(self):
-        self.touch('業務/タスク管理/タスク一覧.md')
         self.touch('tasks.md')
         self.write_config({'vault': str(self.vault), 'paths': {'task_list': 'マイタスク.md', 'memory_review': 'ops/review',
                                                                'business_root': '  '}})
         self.assertEqual(work_config.rel('task_list'), 'マイタスク.md')
         self.assertEqual(work_config.rel('memory_review'), 'ops/review')
-        self.assertEqual(work_config.rel('business_root'), '業務')  # 空白だけの値は書いていないのと同じ（旧い配置が残っている）
+        self.assertEqual(work_config.rel('business_root'), 'work')  # 空白だけの値は書いていないのと同じ
 
     def test_explicit_business_root_moves_the_derived_defaults(self):
         self.write_config({'vault': str(self.vault), 'paths': {'business_root': 'Job'}})

@@ -14,7 +14,6 @@
   "calendar": "google-calendar"}）。値は名前の文字列か、その配列。既定は未設定（""）。未設定の接続先が要る道具は、
   「接続先が未設定です。…」と案内して止まる（ServicesNotSet）。
 - 記憶フォルダの中の置き場（paths）: 設定に書いたものが最優先。書いていないときは新しい既定（work/・tasks.md・.agent/）。
-  ただし記憶フォルダに旧い配置（業務/・添付/）が既にあって新しい配置がまだ無いときは、旧いほうを使う（rel() を参照）。
 """
 import json
 import os
@@ -38,18 +37,6 @@ DEFAULT_PATHS = {
     'calendar_events': '.agent/calendar.json',
 }
 
-# 旧い配置（0.3.1 まで）。設定で書いていなくても、記憶フォルダにこちらが既にあり、新しい配置がまだ無いときはこちらを使う。
-LEGACY_PATHS = {
-    'business_root': '業務',
-    'task_list': '業務/タスク管理/タスク一覧.md',
-    'exam_records': '業務/資格試験/共通/履歴/学習データ',
-    'task_backups': '添付/タスク管理/バックアップ',
-    'memory_backups': '添付/記憶管理/バックアップ',
-    'memory_batch': '添付/記憶管理/一括保存',
-    'memory_review': '添付/記憶整理',
-    'memory_search': '添付/記憶検索',
-    'calendar_events': '添付/タスク管理/予定.json',
-}
 # 既定の置き場が business_root の下にあるもの（business_root を変えたら一緒に動く）
 UNDER_BUSINESS = {'exam_records': '資格/学習データ'}
 
@@ -172,16 +159,6 @@ def vault_hint():
     return value.strip() if isinstance(value, str) else ''
 
 
-def _in_use(path):
-    """ファイルがある、またはフォルダに README.md 以外の中身があるとき True（雛形だけのフォルダは使われていないとみなす）。"""
-    try:
-        if path.is_file():
-            return True
-        return path.is_dir() and any(child.name != 'README.md' for child in path.iterdir())
-    except OSError:
-        return False
-
-
 def _vault_or_none(vault=None):
     if isinstance(vault, UnsetPath):
         return None
@@ -197,8 +174,7 @@ def rel(key, vault=None):
     """記憶フォルダからの相対パス（文字列、/区切り）。
 
     優先順位: 設定の paths > 記憶フォルダの設定ファイル（タスク管理ファイルの実名・仕事のフォルダ）> 新しい既定。
-    ただし、設定に書いていなくても、記憶フォルダに旧い配置（業務/・添付/）が既にあって、新しい配置がまだ使われていない
-    （無い・空・README だけ）ときは、旧い配置を返す。vault を省くと設定の記憶フォルダを見る（決まらないときは新しい既定）。
+    vault を省くと設定の記憶フォルダを見る（決まらないときは新しい既定）。
     """
     if key not in DEFAULT_PATHS:
         raise KeyError(key)
@@ -218,9 +194,6 @@ def rel(key, vault=None):
                 if re.search(r'仕事|業務|work', label, re.I):
                     new = folders[0]
                     break
-    legacy = LEGACY_PATHS[key]
-    if root is not None and _in_use(root / legacy) and (legacy.startswith(new.rstrip('/') + '/') or not _in_use(root / new)):
-        return legacy  # 旧い置き場が新しい置き場の中にあるとき（業務/タスク管理 など）も、旧いほうを使い続ける
     return new
 
 

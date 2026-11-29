@@ -221,7 +221,7 @@ In an environment that cannot open the folder directly and can only read/write t
 
 In the settings file at the top of the memory folder (`設定.md` or `settings.md`, created from `templates/settings.md` at setup), fill in your tone, calendar and email permissions, the list of domain modules, and per-domain fields. The skills read this file first.
 
-What the scripts use — memory folder location, folder names, the runtime environment (`host`), and connections (`services`) — is set in `~/.work-agent/config.json` (created at setup; template: `examples/config.example.json`). Locations can also be given by environment variables (`WORK_AGENT_CONFIG`, or `WORK_AGENT_VAULT` for just the memory folder). The memory folder location has no default and must always be chosen; anything you don't write uses defaults. Folder names used by scripts (work under `work/…`, tasks in `tasks.md`, working files in the hidden `.agent/…`) have defaults under `paths` in the settings and can be adapted to your memory folder (if an older layout — `業務/…`, `添付/…` — already exists and the new one doesn't, the older one is used). Connections (`services`) are unset by default. Core files such as the index, decision log, and diary are shared between the skills (via connector) and the scripts (local).
+What the scripts use — memory folder location, folder names, the runtime environment (`host`), and connections (`services`) — is set in `~/.work-agent/config.json` (created at setup; template: `examples/config.example.json`). Locations can also be given by environment variables (`WORK_AGENT_CONFIG`, or `WORK_AGENT_VAULT` for just the memory folder). The memory folder location has no default and must always be chosen; anything you don't write uses defaults. Folder names used by scripts (work under `work/…`, tasks in `tasks.md`, working files in the hidden `.agent/…`) have defaults under `paths` in the settings and can be adapted to your memory folder. Connections (`services`) are unset by default. Core files such as the index, decision log, and diary are shared between the skills (via connector) and the scripts (local).
 
 ### Runtime environment (host)
 
@@ -332,7 +332,7 @@ Version 0.5.0. The repository is private for now, with publication planned.
 - The memory engine: session-start loading (`memory_boot.py`), diary backfill (`diary_backfill.py`), search, and nightly-consolidation state management
 - Work follow-up and exam study records, and the task view (connections are chosen in settings; unset by default)
 - The sample memory folder [examples/sample-vault/](examples/sample-vault/README.md) (used by the automated tests for the health check and memory loading)
-- The default memory folder layout (`work/`, `tasks.md`, `.agent/`) and continued use of older layouts (`業務/`, `添付/`)
+- The default memory folder layout (`work/`, `tasks.md`, `.agent/`)
 
 **Not yet verified on real machines:**
 
