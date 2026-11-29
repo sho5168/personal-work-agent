@@ -46,7 +46,7 @@ Antigravity と Codex の入れ方は、下の「Antigravity で使う」「Code
 
 - 記憶を置くフォルダの場所を、おすすめつきで聞く。よければ「OK」と答える
 - フォルダと最初のファイルを、エージェントが作る
-- 呼び方（呼び名・口調）と定期実行（選ぶだけ）を先に聞き、そのあと仕事について聞く（職種・よく使うツール・毎週の定例・予定とメールの扱い・覚えておいてほしいこと）。答えたくないものは「あとで」でよい
+- 呼び方（呼び名・口調）と定期実行（選ぶだけ。アプリの定期実行をエージェントが作る）を先に聞き、そのあと仕事について聞く（職種・よく使うツール・毎週の定例・予定とメールの扱い・覚えておいてほしいこと）。答えたくないものは「あとで」でよい
 - 聞いた答えを、設定・目標・仕事のメモに書く
 - 最後に「覚えて: 〜」で、記憶が働くのをその場で確かめる
 
@@ -74,7 +74,7 @@ irm https://raw.githubusercontent.com/sho5168/personal-work-agent/main/install.p
 
 - 前提は Claude Code（`claude` コマンド）と Python 3.9 以上。無ければ、案内を出して止まる。管理者権限（sudo）は使わない
 - クローン済みなら `bash install.sh --local`（Windows は `.\install.ps1 -Local`）で、そのクローンから入れる
-- 対話なしで入れるときは `--yes`（おすすめの場所を使う）や `--vault <パス>`（Windows は `-Yes`・`-Vault`）。コネクタ経由の記憶フォルダは `--connector "<場所の説明>"`
+- 対話なしで入れるときは `--yes`（おすすめの場所を使う）や `--vault <パス>`（Windows は `-Yes`・`-Vault`）。Antigravity・Codex に入れるときは `--host antigravity`・`--host codex`（Windows は `-Entrance`）。コネクタ経由の記憶フォルダは `--connector "<場所の説明>"`
 - クラウドの使い捨て環境やチームでの自動導入は [docs/cloud.md](docs/cloud.md)
 
 ### 点検（doctor）
@@ -93,7 +93,7 @@ python3 -X utf8 scripts/doctor.py
 claude plugin uninstall personal-work-agent@personal-work-agent
 ```
 
-記憶フォルダ（記憶のフォルダ）と設定ファイル（`~/.work-agent/config.json`）は消えない。
+記憶フォルダと設定ファイル（`~/.work-agent/config.json`）は消えない。
 
 ## 考え方
 
@@ -104,7 +104,7 @@ claude plugin uninstall personal-work-agent@personal-work-agent
 
 ## 構成（現時点）
 
-- `SPEC.md` — 設計（層・部品・データ配置・運用の流れ・ロードマップ）
+- `SPEC.md` — 構想・パーツの意味・守る約束
 - `.claude-plugin/plugin.json`・`marketplace.json` — Claude Code のプラグイン定義（正）。直下の `skills/` が自動で読み込まれる
 - `.antigravity-plugin/plugin.json`・`hooks.json`・`rules/AGENTS.md` — Antigravity 用の定義・セッション開始のフック・常時ルール（名前・版は上と同じ）
 - `.codex-plugin/plugin.json`・`.agents/plugins/marketplace.json`・`hooks/codex.json` — Codex 用の定義・マーケットプレイス・セッション開始のフック（名前・版は上と同じ）
@@ -130,7 +130,7 @@ claude plugin uninstall personal-work-agent@personal-work-agent
 - `commands/start.md` — スラッシュコマンド `/personal-work-agent:start`（初回設定を始める）
 - `install.sh`・`install.ps1` — 端末から入れる1行インストーラ（プラグインの追加・初回設定・点検）。`scripts/doctor.py` は点検
 - `hooks/` — フックの定義。`hooks.json`（Claude Code。プラグインを入れると自動で読み込まれる。SessionStart）と `codex.json`（Codex 用）。Antigravity 用は直下の `hooks.json`
-- `examples/` — スクリプト用の設定の雛形（`config.example.json`）、評価用ケース、育った記憶フォルダの見本（[sample-vault/](examples/sample-vault/README.md)。架空の人物の5日分）
+- `examples/` — スクリプト用の設定の雛形（`config.example.json`）、育った記憶フォルダの見本（[sample-vault/](examples/sample-vault/README.md)。架空の人物の5日分）
 - `templates/` — 記憶ファイルの雛形（目次・決定ログ・確認メモ・日記・目標・設定、フォルダごとの `README.md`）。設定の雛形 `settings.md` は、記憶・分野別の設定と業務フォロー・スクリプトの設定を1本にまとめてある
 - `docs/` — 業務フォロー・資格学習の使い方（`work-follow.md`）、夜間・朝の定期実行の起こし方（`scheduling.md`）、クラウド・チームでの自動導入（`cloud.md`）、全体構成図（`architecture.html`）、取り込みメモ（`import-notes.md`）
 
@@ -165,6 +165,7 @@ claude plugin uninstall personal-work-agent@personal-work-agent
 | `research/` | 調べもの |
 | `private/` | センシティブなこと（ほかと分けて置く） |
 | `archive/` | 終わった・凍結したもの（消さない） |
+| `skills/` | あなた専用のスキル（1スキル1フォルダ。承認後に会話の中で作られる） |
 | `.agent/` | 道具が作る裏方のファイル（バックアップ・整理の状態・予定ファイルなど）。隠しフォルダで、利用者は触らなくてよい。使うときに作られる |
 
 各フォルダには `README.md` があり、「パス｜何のファイルか」の表で中身を案内する。育った後の姿は [examples/sample-vault/](examples/sample-vault/README.md)（架空の人物の5日分）で見られる。
@@ -201,11 +202,11 @@ python -X utf8 scripts/setup.py
 - `~/.work-agent/config.json`（環境変数 `WORK_AGENT_CONFIG` で場所を変えられる）を、`examples/config.example.json` をもとに作る。既存の設定は、確認なしに書き換えない
 - 記憶フォルダに、最初の構成を作る。無いものだけ作り、既存のファイルは上書きしない
   - 直下：`設定.md`（`設定.md` が既にあれば `settings.md` は作らない）・`index.md`・`decisions.md`・`review-notes.md`・`GOAL.md`
-  - フォルダ（それぞれに `README.md`。「パス｜何のファイルか」の表と、何を置くかの一文つき）：`diary/`（今日の日記つき）・`profile/`（本人のこと）・`work/`（仕事）・`research/`（調べもの）・`private/`（センシティブなこと）・`archive/`（終わったもの）
+  - フォルダ（それぞれに `README.md`。「パス｜何のファイルか」の表と、何を置くかの一文つき）：`diary/`（今日の日記つき）・`profile/`（本人のこと）・`work/`（仕事）・`research/`（調べもの）・`private/`（センシティブなこと）・`archive/`（終わったもの）・`skills/`（あなた専用のスキル）
   - 雛形は `templates/`（フォルダの `README.md` は `templates/folders/<名前>/`）
 - 対話なしで行うときは `python -X utf8 scripts/setup.py --vault <パス> --host claude-code --yes`。`--vault` を付けずに `--yes` だけなら、おすすめの場所を使う
 
-そのあと、エージェントに「初期設定をして」と話しかけると、`setup` 手順書が呼び名・口調、予定とメールの権限、使う分野、目標を聞いて、設定ファイルと `GOAL.md`・`decisions.md` に書く。
+そのあと、エージェントに「設定を始める」と話しかけると、`setup` 手順書が呼び名・口調、予定とメールの権限、使う分野、目標を聞いて、設定ファイルと `GOAL.md`・`decisions.md` に書く。
 
 ### 記憶フォルダがクラウドドライブにあるとき
 

@@ -71,7 +71,7 @@ class InstallScripts(unittest.TestCase):
     def test_install_ps1_exists_with_same_options(self):
         text = (ROOT / 'install.ps1').read_text(encoding='utf-8-sig')
         for token in ('param(', '$Local', '$Vault', '$Connector', '$Yes', 'claude plugin marketplace add', 'claude plugin install',
-                      'claude plugin update', 'doctor.py', 'setup.py', '初期設定をして', '$Entrance', 'agy plugin install',
+                      'claude plugin update', 'doctor.py', 'setup.py', '設定を始める', '$Entrance', 'agy plugin install',
                       'codex plugin marketplace add', 'codex plugin add', 'pull --ff-only'):
             self.assertIn(token, text)
         self.assertNotIn('RunAs', text)
@@ -79,7 +79,7 @@ class InstallScripts(unittest.TestCase):
     def test_installers_print_next_step(self):
         for name in ('install.sh', 'install.ps1'):
             text = (ROOT / name).read_text(encoding='utf-8-sig')
-            for phrase in ('初期設定をして', '覚えて', '記憶フォルダ'):
+            for phrase in ('設定を始める', '覚えて', '記憶フォルダ'):
                 with self.subTest(name=name, phrase=phrase):
                     self.assertIn(phrase, text)
 

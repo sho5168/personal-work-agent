@@ -40,13 +40,13 @@ For Antigravity and Codex, see "Using it with Antigravity" and "Using it with Co
    ```
 
 2. Restart Claude Code (start a new session)
-3. Say "**start**" (or run `/personal-work-agent:start`)
+3. Say "**設定を始める**" ("start setup"; or run `/personal-work-agent:start`)
 
 In the first conversation, the agent does the following in plain language. You only need to answer:
 
 - It asks where to put your memory folder, with a recommendation. Reply "OK" if it suits you
 - It creates the folder and the first files for you
-- It asks about five questions about your work (your role, tools you use, weekly routines, what to call you and the tone you prefer, anything it should remember). Anything you'd rather skip can be "later"
+- It first asks what to call you and the tone you prefer, and which scheduled runs you want (just pick; the agent creates them in the app you are using). Then it asks about your work (your role, tools you use, weekly routines, how calendar and email may be handled, anything it should remember). Anything you'd rather skip can be "later"
 - It writes your answers into your settings, goals, and work notes
 - Finally, with an "I'll remember: …" exchange, you see the memory working on the spot
 
@@ -74,7 +74,7 @@ irm https://raw.githubusercontent.com/sho5168/personal-work-agent/main/install.p
 
 - Requires Claude Code (the `claude` command) and Python 3.9+. If either is missing, it explains and stops. It never uses administrator rights (sudo)
 - If you already have a clone, use `bash install.sh --local` (Windows: `.\install.ps1 -Local`) to install from that clone
-- Non-interactive options: `--yes` (use the recommended location) and `--vault <path>` (Windows: `-Yes`, `-Vault`). For a connector-based memory folder, use `--connector "<description of the location>"`
+- Non-interactive options: `--yes` (use the recommended location) and `--vault <path>` (Windows: `-Yes`, `-Vault`). For a connector-based memory folder, use `--connector "<description of the location>"`. To install into Antigravity or Codex, use `--host antigravity` or `--host codex` (Windows: `-Entrance`)
 - For disposable cloud environments and team rollouts, see [docs/cloud.md](docs/cloud.md)
 
 ### Health check (doctor)
@@ -104,7 +104,7 @@ Your memory folder and your settings file (`~/.work-agent/config.json`) are *not
 
 ## Layout
 
-- `SPEC.md` — the design (layers, parts, data placement, how a day flows, roadmap)
+- `SPEC.md` — the concept, what each part is for, and the promises kept
 - `.claude-plugin/plugin.json` / `marketplace.json` — the Claude Code plugin definition (canonical). The `skills/` directory is loaded automatically
 - `.antigravity-plugin/plugin.json`, `hooks.json`, `rules/AGENTS.md` — the Antigravity definition, session-start hook, and always-on rules (same name and version)
 - `.codex-plugin/plugin.json`, `.agents/plugins/marketplace.json`, `hooks/codex.json` — the Codex definition, marketplace, and session-start hook (same name and version)
@@ -130,7 +130,7 @@ Your memory folder and your settings file (`~/.work-agent/config.json`) are *not
 - `commands/start.md` — the slash command `/personal-work-agent:start` (starts first-time setup)
 - `install.sh` / `install.ps1` — one-line terminal installers (add the plugin, run setup, run the health check). `scripts/doctor.py` is the health check
 - `hooks/` — hook definitions. `hooks.json` (Claude Code; loaded automatically when the plugin is installed; SessionStart) and `codex.json` (for Codex). The Antigravity hook is the root `hooks.json`
-- `examples/` — a sample script config (`config.example.json`), evaluation cases, and a sample grown memory folder ([sample-vault/](examples/sample-vault/README.md) — five days of a fictional person)
+- `examples/` — a sample script config (`config.example.json`) and a sample grown memory folder ([sample-vault/](examples/sample-vault/README.md) — five days of a fictional person)
 - `templates/` — templates for memory files (index, decision log, review notes, diary, goals, settings, plus a `README.md` per folder). The `settings.md` template combines memory/domain settings and work-follow-up/script settings in one file
 - `docs/` — how to use work follow-up and exam study (`work-follow.md`), how to schedule the nightly/morning runs (`scheduling.md`), automated rollout for cloud and teams (`cloud.md`), an architecture diagram (`architecture.html`), and import notes (`import-notes.md`)
 
@@ -165,6 +165,7 @@ The default layout created by first-time setup. Names can be changed in the memo
 | `research/` | Research |
 | `private/` | Sensitive matters (kept separate from the rest) |
 | `archive/` | Finished or frozen items (never deleted) |
+| `skills/` | Your own personal skills, one folder per skill (created in conversation after you approve) |
 | `.agent/` | Working files created by tools (backups, consolidation state, calendar files). A hidden folder; you don't need to touch it. Created when needed |
 
 Each folder has a `README.md` with a "path | what the file is" table. See [examples/sample-vault/](examples/sample-vault/README.md) for what a grown folder looks like (five days of a fictional person).
@@ -201,11 +202,11 @@ python -X utf8 scripts/setup.py
 - It creates `~/.work-agent/config.json` (location changeable via `WORK_AGENT_CONFIG`) from `examples/config.example.json`. Existing settings are never overwritten without confirmation
 - It creates the initial structure in the memory folder — only what is missing; existing files are never overwritten
   - Top level: `設定.md` (if `設定.md` already exists, `settings.md` is not created), `index.md`, `decisions.md`, `review-notes.md`, `GOAL.md`
-  - Folders (each with a `README.md` containing a "path | what the file is" table and a line on what belongs there): `diary/` (with today's diary), `profile/`, `work/`, `research/`, `private/`, `archive/`
+  - Folders (each with a `README.md` containing a "path | what the file is" table and a line on what belongs there): `diary/` (with today's diary), `profile/`, `work/`, `research/`, `private/`, `archive/`, `skills/`
   - Templates live in `templates/` (folder READMEs in `templates/folders/<name>/`)
 - Non-interactive: `python -X utf8 scripts/setup.py --vault <path> --host claude-code --yes`. With `--yes` alone and no `--vault`, the recommended location is used
 
-Afterwards, tell the agent "do the initial setup" and the `setup` skill will ask about how to address you, tone, calendar and email permissions, which domains to use, and your goals, and write them to the settings file, `GOAL.md`, and `decisions.md`.
+Afterwards, say "設定を始める" ("start setup") to the agent and the `setup` skill will ask about how to address you, tone, calendar and email permissions, which domains to use, and your goals, and write them to the settings file, `GOAL.md`, and `decisions.md`.
 
 ### When the memory folder is in a cloud drive
 
@@ -326,7 +327,7 @@ Version 0.5.0. The repository is private for now, with publication planned.
 
 **Working** (verified by automated tests, which run on Linux with Python 3.9 and 3.13, and on Windows with Python 3.13):
 
-- First-time setup (`setup.py`, "start"): choosing the memory folder location, creating the initial files, following an existing memory folder's actual file names, and configuring connections (`--chat`, `--mail`, `--calendar`)
+- First-time setup (`setup.py`, "設定を始める"): choosing the memory folder location, creating the initial files, following an existing memory folder's actual file names, and configuring connections (`--chat`, `--mail`, `--calendar`)
 - The health check (`doctor.py`) and the one-line installer (`install.sh`): syntax, options, and output are covered by automated tests
 - The memory engine: session-start loading (`memory_boot.py`), diary backfill (`diary_backfill.py`), search, and nightly-consolidation state management
 - Work follow-up and exam study records, and the task view (connections are chosen in settings; unset by default)

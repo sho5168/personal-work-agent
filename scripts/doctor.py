@@ -285,7 +285,7 @@ def render(result, out):
         if i['hint']:
             out('    → ' + i['hint'])
     out('')
-    out('すべて通りました。「初期設定をして」か「覚えて: 〜」と話しかけてください。' if result['ok'] else
+    out('すべて通りました。「設定を始める」か「覚えて: 〜」と話しかけてください。' if result['ok'] else
         '直す必要のある項目があります（✗）。直したあと、もう一度 doctor を実行してください。')
 
 

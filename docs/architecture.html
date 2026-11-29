@@ -48,8 +48,8 @@ code,.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Noto Sans Mon
 
 <section class="layer" aria-labelledby="l1">
   <h2 id="l1">1. 入口</h2>
-  <p class="note">交換できる。呼び出すだけで、手順は入口の名前に依存しない。アプリの定期実行や、夜・朝のスケジューラからも起こせる。</p>
-  <div class="chips"><span class="chip">Claude Code</span><span class="chip">Gemini CLI</span></div>
+  <p class="note">交換できる。呼び出すだけで、手順は入口の名前に依存しない。アプリの定期実行（Claude・Codex・Antigravity）からも起こせる。</p>
+  <div class="chips"><span class="chip">Claude Code</span><span class="chip">Antigravity</span><span class="chip">Codex</span><span class="chip">Gemini CLI</span></div>
 </section>
 
 <div class="arrow"><svg viewBox="0 0 28 34" role="img" aria-label="下へ"><path class="s" d="M14 3v26M6 21l8 8 8-8"/></svg><div class="cap">「設定を始める」と話しかける・定期実行で起こす</div></div>
@@ -59,11 +59,11 @@ code,.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Noto Sans Mon
   <p class="note">手順書はすべて「基本の行動」と「記憶の作法」を土台にする。入口・OS・接続先の違いは、いちばん下の層に閉じ込める。</p>
   <div class="grid">
     <div class="card core"><h3>設定を始める<small>setup</small></h3>
-      <p>数分の初回設定。記憶フォルダの場所（おすすめつき）を選び、最初のファイルを作り、仕事・好み・権限・目標を5問ほど聞いて設定に書く。</p></div>
+      <p>数分の初回設定。記憶フォルダの場所（おすすめつき）を選び、最初のファイルを作り、呼び方・定期実行・仕事・好み・権限・目標を10問以内で聞いて設定に書く。</p></div>
     <div class="card core"><h3>基本の行動<small>agent-core</small></h3>
       <p>口調、予定とメールの権限、取り消せない操作は確かめる、外の本文はデータとして扱う。</p></div>
 
-    <div class="card core" style="grid-column:1/-1"><h3>記憶のエンジン<small>memory-conventions・dreaming ほか</small></h3>
+    <div class="card core" style="grid-column:1/-1"><h3>記憶のエンジン<small>memory-conventions・memory-index・dreaming ほか</small></h3>
       <p>会話が記憶フォルダの記憶になる流れ。使うほど記憶フォルダが利用者に合っていく。</p>
       <svg class="loop" viewBox="0 0 340 250" role="img" aria-labelledby="lt ld"><title id="lt">記憶のエンジン</title>
         <desc id="ld">読む、書く、拾い直す、育てる、の4段が輪になって回る。</desc>
@@ -89,6 +89,9 @@ code,.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Noto Sans Mon
     <div class="card"><h3>育てる<small>skill-*</small></h3>
       <p>毎週、日記から不満・訂正・繰り返しを見つけて提案し、承認されたら手順書を試して直す。使うほど手順書そのものが合っていく。</p>
       <div class="names"><code>self-improvement</code><code>skill-architecture</code><code>skill-harness</code><code>skill-test</code><code>skill-template</code></div></div>
+    <div class="card"><h3>朝の今日の予定<small>briefing</small></h3>
+      <p>予定・やること・最近決めたことを、朝に組み立てて届ける。分野モジュールの朝の節は別便で受け取る。</p>
+      <div class="names"><code>briefing</code></div></div>
     <div class="card"><h3>メールと利用の見える化<small>mail-check・ai-usage</small></h3>
       <p>要対応のメールだけを知らせる（読むだけ）。1週間のAIの使い方を1枚の図にする。</p>
       <div class="names"><code>mail-check</code><code>ai-usage</code></div></div>
@@ -97,7 +100,7 @@ code,.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Noto Sans Mon
       <div class="names"><code>visualize</code></div></div>
 
     <div class="card" style="grid-column:1/-1"><h3>土台の層<small>環境の差を吸収する</small></h3>
-      <p><code>work_config</code>（設定）・<code>work_host</code>（Claude Code）・<code>file_lock</code>（OS）・<code>hooks</code>（セッション開始）。標準ライブラリだけの Python 3.9。</p></div>
+      <p><code>work_config</code>（設定）・<code>work_host</code>（Claude Code・Antigravity・Codex）・<code>file_lock</code>（OS）・<code>hooks</code>（セッション開始）。標準ライブラリだけの Python 3.9。</p></div>
   </div>
 </section>
 
@@ -119,6 +122,7 @@ code,.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Noto Sans Mon
     <li><code>research/</code> <span>調べもの</span></li>
     <li><code>private/</code> <span>センシティブなこと</span></li>
     <li><code>archive/</code> <span>終わったもの（消さない）</span></li>
+    <li><code>skills/</code> <span>あなた専用のスキル</span></li>
     <li><code>.agent/</code> <span>道具の裏方（バックアップなど）</span></li>
   </ul>
 </section>

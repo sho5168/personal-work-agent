@@ -5,7 +5,7 @@
 #   bash install.sh [--local] [--vault PATH] [--connector 説明] [--host claude-code|antigravity|codex] [--yes] [--overwrite-config] [--no-doctor]
 #
 # やること: 入口（既定は Claude Code。--host で Antigravity・Codex も選べる）にプラグインを入れる（入っていれば更新）→ 初回設定（scripts/setup.py）→ 点検（scripts/doctor.py）。
-# sudo は使わない。記憶フォルダ（記憶のフォルダ）の場所は利用者が決める。
+# sudo は使わない。記憶フォルダの場所は利用者が決める。
 set -euo pipefail
 
 REPO="sho5168/personal-work-agent"
@@ -253,10 +253,10 @@ case "$HOST" in
 esac
 say "入れたもの: Personal Work Agent v${VERSION}（${LABEL}）"
 say "プラグインの場所: $PLUGIN_DIR"
-say "記憶フォルダ（記憶のフォルダ）: $VAULT_TEXT"
+say "記憶フォルダ: $VAULT_TEXT"
 say "もう一度点検: $PY -X utf8 \"$PLUGIN_DIR/scripts/doctor.py\" --host $HOST"
 say ""
 say "次の一歩: ${OPEN}、こう話しかける。"
-say "  「初期設定をして」  呼び名・口調・権限・目標などを聞いて、設定に書く"
+say "  「設定を始める」    呼び名・口調・権限・目標などを聞いて、設定に書く"
 say "  「覚えて: 〜」      すぐ試したいとき。決まったことが記憶フォルダの decisions.md に入る"
 say "（既に開いているものは、いったん閉じて開き直すと、プラグインが読み込まれる）"

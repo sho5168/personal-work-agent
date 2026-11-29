@@ -8,7 +8,7 @@
 #
 # 入口は -Entrance で選ぶ（claude-code が既定。antigravity・codex も選べる。-Host は PowerShell の自動変数と紛らわしいので使わない。旧名 -HostName も同じ意味）。
 # やること: 入口にプラグインを入れる（入っていれば更新）→ 初回設定（scripts/setup.py）→ 点検（scripts/doctor.py）。
-# 管理者権限は使わない。記憶フォルダ（記憶のフォルダ）の場所は利用者が決める。
+# 管理者権限は使わない。記憶フォルダの場所は利用者が決める。
 param(
     [switch]$Local,
     [string]$Vault = '',
@@ -228,10 +228,10 @@ if ($Target -eq 'antigravity') { $Label = 'Antigravity のプラグイン'; $Ope
 if ($Target -eq 'codex') { $Label = 'Codex のプラグイン'; $Open = 'Codex を開いて（新しい会話を始める）' }
 Say "入れたもの: Personal Work Agent v$Version（$Label）"
 Say "プラグインの場所: $PluginDir"
-Say "記憶フォルダ（記憶のフォルダ）: $VaultText"
+Say "記憶フォルダ: $VaultText"
 Say "もう一度点検: python -X utf8 `"$(Join-Path $Scripts 'doctor.py')`" --host $Target"
 Say ''
 Say "次の一歩: $Open、こう話しかける。"
-Say '  「初期設定をして」  呼び名・口調・権限・目標などを聞いて、設定に書く'
+Say '  「設定を始める」    呼び名・口調・権限・目標などを聞いて、設定に書く'
 Say '  「覚えて: 〜」      すぐ試したいとき。決まったことが記憶フォルダの decisions.md に入る'
 Say '（既に開いているものは、いったん閉じて開き直すと、プラグインが読み込まれる）'

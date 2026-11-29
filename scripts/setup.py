@@ -12,7 +12,7 @@
   Enter でそれを選べる。任意のパスも入力できる。同期フォルダなら、スマホ・別の PC・クラウドのコネクタからも同じ記憶を使える。
 - 設定ファイルは ~/.work-agent/config.json（環境変数 WORK_AGENT_CONFIG があればその場所）。examples/config.example.json をもとにする。
 - 記憶フォルダに既に中身があるときは「既存の記憶フォルダ」として、設定ファイルの実名（起点ファイルの実名・テーマ別フォルダの構成）に従い、足りないものだけ作る。--dry-run で作る予定だけを見られる。
-- templates/ の雛形（直下のファイルと diary/・profile/・work/・research/・private/・archive/ の README）は、記憶フォルダに無いものだけ作る。既存のファイルは上書きしない。
+- templates/ の雛形（直下のファイルと diary/・profile/・work/・research/・private/・archive/・skills/ の README）は、記憶フォルダに無いものだけ作る。既存のファイルは上書きしない。
 - 接続先（チャット・メール・予定）は既定で未設定。--chat（slack・google-chat・teams）・--mail（gmail・outlook）・--calendar
   （google-calendar・outlook）を付けると、設定ファイルの services に書く（複数はカンマ区切り。書いていない種類は今のまま。"" で未設定にもどす）。
 - クラウドドライブのコネクタだけで記憶フォルダを扱う環境（フォルダを直接開けない）では、このスクリプトではなく setup 手順書に従う。
@@ -421,7 +421,7 @@ def run(vault_arg=None, host_arg=None, assume_yes=False, overwrite_config=False,
             out('既にあるので残しました: %s' % name)
     out('')
     out('初回設定が終わりました。記憶フォルダ: %s' % vault)
-    out('次は、エージェントに「設定を始める」（または「初期設定をして」）と話しかけると、呼び名・口調・権限・目標などを聞いて設定ファイルに書きます（setup 手順書）。')
+    out('次は、エージェントに「設定を始める」と話しかけると、呼び名・口調・権限・目標などを聞いて設定ファイルに書きます（setup 手順書）。')
     if not work_config.services()['chat'] and not work_config.services()['mail'] and not work_config.services()['calendar']:
         out('チャット・メール・予定の接続先は未設定です（使うときに選べます。例: --chat google-chat --mail gmail --calendar google-calendar）。')
     return vault
