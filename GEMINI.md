@@ -14,6 +14,8 @@
 | `skills/memory-index` | 記憶フォルダの目次を作る・更新する |
 | `skills/dreaming` | 夜間の記憶の整理 |
 | `skills/briefing` | 朝の「今日の予定」を組み立てて届ける（「今日の予定」「おはよう」、朝の定期実行） |
+| `skills/mail-check` | 要対応のメールだけを知らせる（「メールを確認して」、定期実行。読むだけ） |
+| `skills/ai-usage` | 1週間のAI利用の図（「AIの使用時間」「週次のAI利用」、週次の定期実行） |
 | `skills/work` | 仕事の学び・キャリア・案件・会議の記録 |
 | `skills/work-organize` | 確認した対応候補のタスク反映と記憶への保存 |
 | `skills/self-improvement` | 週次の自己改善の点検（日記から直し所を提案する） |

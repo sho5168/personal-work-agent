@@ -115,6 +115,8 @@ claude plugin uninstall personal-work-agent@personal-work-agent
     - `memory-index` — 記憶全体の目次（index）の作り方と保ち方
     - `dreaming` — 夜間の記憶整理
   - `briefing` — 朝の「今日の予定」を記憶フォルダと設定から組み立てて届ける。分野モジュール（例: 資産管理）の朝の節は別便で受け取る。起こすのは入口の定期実行（`docs/scheduling.md`）
+  - `mail-check` — 受信トレイを読み、返事や対応が要るメールだけを最大5行で知らせる（読むだけ。送信・返信・削除・整理はしない）。朝の「今日の予定」にも差し込める。起こすのは入口の定期実行
+  - `ai-usage` — 1週間にAIを何にどれだけ使ったかを、予定表の形と分類ごとの円グラフの1枚のHTMLにする（`scripts/ai_usage.py`。会話の中身は入れず、ファイルはこのPCの中だけ）
   - `setup` — 初回設定（初期インタビュー）。記憶フォルダの場所を利用者が選び（おすすめを出す）、最初の構成を作り、好み・権限・目標を聞いて設定ファイルに書く
   - `agent-core` — エージェントの役割と約束の土台（口調・予定・メール・取り消せない操作・外部の本文の扱い・分野モジュールの呼び出し・入口の交換可能性）
   - `work` — 分野別の手順（仕事の記録）。固有の名前や場所は設定ファイルで決める
@@ -123,7 +125,7 @@ claude plugin uninstall personal-work-agent@personal-work-agent
   - 自己改善：`self-improvement`（週次に日記から直し所を提案する）
   - スキル開発：`skill-architecture`・`skill-harness`・`skill-test`、雛形 `skill-template`
   - その他：`visualize`
-- `scripts/` — 初回設定（`setup.py`）・セッション開始の読み込み（`memory_boot.py`）・日記の拾い直し（`diary_backfill.py`）・検索・タスク画面などの Python。記憶フォルダの場所・フォルダ名は `scripts/work_config.py` が設定から読む
+- `scripts/` — 初回設定（`setup.py`）・セッション開始の読み込み（`memory_boot.py`）・日記の拾い直し（`diary_backfill.py`）・週次のAI利用の図（`ai_usage.py`）・検索・タスク画面などの Python。記憶フォルダの場所・フォルダ名は `scripts/work_config.py` が設定から読む
 - `references/` — 手順書から参照する細則（記憶の整理・学習など）
 - `commands/start.md` — スラッシュコマンド `/personal-work-agent:start`（初回設定を始める）
 - `install.sh`・`install.ps1` — 端末から入れる1行インストーラ（プラグインの追加・初回設定・点検）。`scripts/doctor.py` は点検

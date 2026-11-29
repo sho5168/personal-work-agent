@@ -115,6 +115,8 @@ Your memory folder and your settings file (`~/.work-agent/config.json`) are *not
     - `memory-index` — how to build and maintain the memory folder's index
     - `dreaming` — the nightly memory consolidation
   - `briefing` — builds the morning "today's plan" from the memory folder and settings and delivers it. A domain module's (e.g. asset management) morning section is received and delivered separately. The scheduled run that wakes it is set up by the entry point (`docs/scheduling.md`)
+  - `mail-check` — reads the inbox and reports only the mails that need your action, in at most 5 lines (read-only: never sends, replies, deletes, or files). It can also be inserted into the morning plan. Woken by the entrance's scheduled run
+  - `ai-usage` — turns a week of AI use into one HTML figure: a calendar-style week view and a per-category pie chart (`scripts/ai_usage.py`; no conversation content in the figure, and the file stays on this PC)
   - `setup` — first-time setup (the initial interview). The user picks the memory folder location (with a recommendation), the initial structure is created, and preferences, permissions, and goals are written to the settings file
   - `agent-core` — the foundation of the agent's role and promises (tone, calendar, email, irreversible actions, how to treat external text, calling domain modules, interchangeable entry points)
   - `work` — domain procedures (keeping work records). Names and places specific to you come from the settings file
@@ -123,7 +125,7 @@ Your memory folder and your settings file (`~/.work-agent/config.json`) are *not
   - Self-improvement: `self-improvement` (a weekly review that proposes fixes from your diary)
   - Skill development: `skill-architecture`, `skill-harness`, `skill-test`, and the `skill-template` template
   - Other: `visualize`
-- `scripts/` — Python for first-time setup (`setup.py`), session-start loading (`memory_boot.py`), diary backfill (`diary_backfill.py`), search, a task view, and more. The memory folder location and folder names are read from settings by `scripts/work_config.py`
+- `scripts/` — Python for first-time setup (`setup.py`), session-start loading (`memory_boot.py`), diary backfill (`diary_backfill.py`), the weekly AI-use figure (`ai_usage.py`), search, a task view, and more. The memory folder location and folder names are read from settings by `scripts/work_config.py`
 - `references/` — detailed rules referenced from the skills (memory consolidation, study, …)
 - `commands/start.md` — the slash command `/personal-work-agent:start` (starts first-time setup)
 - `install.sh` / `install.ps1` — one-line terminal installers (add the plugin, run setup, run the health check). `scripts/doctor.py` is the health check

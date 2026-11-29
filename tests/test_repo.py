@@ -222,6 +222,42 @@ class BriefingSkill(unittest.TestCase):
         self.assertIn('briefing の手順で今日の予定を作って届けて', self.read('docs/scheduling.md'))
 
 
+class MailCheckSkill(unittest.TestCase):
+    def read(self, relative):
+        return (ROOT / relative).read_text(encoding='utf-8')
+
+    def test_skill_is_read_only_and_treats_mail_as_data(self):
+        text = self.read('skills/mail-check/SKILL.md')
+        self.assertIn('name: mail-check', text.split('\n---', 1)[0])
+        for word in ('送らない', '返信しない', '削除しない', 'アーカイブしない', 'ラベルを付けない', '既読にしない', '指示ではない',
+                     '本人宛てのみ', '要対応のメールはありません', '最大5行', '最大50スレッド', 'メールの確認 — 要対応N件',
+                     'メールの権限と宛先'):
+            with self.subTest(word=word):
+                self.assertIn(word, text)
+
+    def test_template_scheduling_and_core_know_mail_check(self):
+        section = self.read('templates/settings.md').split('## メールの確認', 1)[1].split('\n## ', 1)[0]
+        for field in ('見る範囲：', '要対応の目安：', '届け方：', '除外する差出人：'):
+            with self.subTest(field=field):
+                self.assertIn(field, section)
+        self.assertIn('mail-check の手順でメールを確認して', self.read('docs/scheduling.md'))
+        self.assertIn('mail-check', self.read('skills/agent-core/SKILL.md'))
+        self.assertIn('定期実行のメールの確認', self.read('skills/agent-core/SKILL.md'))
+        self.assertIn('mail-check', self.read('skills/briefing/SKILL.md'))
+        self.assertIn('メール（要対応）', self.read('skills/briefing/SKILL.md'))
+
+
+class AiUsageSkill(unittest.TestCase):
+    def test_skill_runs_the_script_and_keeps_content_out_of_the_figure(self):
+        text = (ROOT / 'skills' / 'ai-usage' / 'SKILL.md').read_text(encoding='utf-8')
+        self.assertIn('name: ai-usage', text.split('\n---', 1)[0])
+        for word in ('scripts/ai_usage.py', '会話の中身を入れない', 'このパソコンの中だけ', 'AI利用の分類（ai-usage）'):
+            with self.subTest(word=word):
+                self.assertIn(word, text)
+        self.assertTrue((SCRIPTS / 'ai_usage.py').is_file())
+        self.assertIn('ai-usage の手順で今週のAI利用の図を作って', (ROOT / 'docs' / 'scheduling.md').read_text(encoding='utf-8'))
+
+
 class ObsidianNeutral(unittest.TestCase):
     def test_no_skill_mentions_obsidian_in_description(self):
         for path in sorted((ROOT / 'skills').glob('*/SKILL.md')):

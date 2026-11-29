@@ -3,7 +3,7 @@
 host は work_config.host()（環境変数 WORK_AGENT_HOST／設定の "host"。claude-code / antigravity / codex）。
 入口ごとの違いをこの層に閉じ込める。呼び出し側（diary_backfill.py・memory_boot.py・doctor.py）は入口の違いを意識しない。
 
-- 会話の記録の読み取り: その日に始まった応答回（activity_turns）。読めるのは claude-code だけ。他の入口は HostError（理由つき）
+- 会話の記録の読み取り: その日に始まった応答回（activity_turns。作業フォルダ cwd も付く）。読めるのは claude-code だけ。他の入口は HostError（理由つき）
 - あなた専用スキルの写し先（skills_dir）: claude-code は ~/.claude/skills、antigravity は ~/.gemini/config/skills、codex は ~/.agents/skills
 - このプラグインの入っていそうな場所（plugin_dirs）: doctor や案内が使う
 
@@ -208,7 +208,7 @@ def _claude_activity(base, since, until):
         turns.append(dict(thread_id=turn['thread_id'], turn_id=turn['turn_id'], started_at=turn['started_at'],
                           completed_at=None if pending else turn['end'],
                           duration_ms=None if pending else int(round((turn['end'] - turn['started_at']) * 1000)),
-                          status=turn['status'], source='claude-code', title=turn['title'],
+                          status=turn['status'], source='claude-code', title=turn['title'], cwd=turn.get('cwd'),
                           user_text=turn['user_text'][:500], assistant_text=turn['assistant_text'][:500]))
     turns.sort(key=lambda t: (t['started_at'], t['turn_id']))
     return turns, notes
