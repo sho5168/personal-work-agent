@@ -273,3 +273,19 @@ class SetupAndDoctor(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class SetupConfigWriteFailure(unittest.TestCase):
+    """入口の安全機能で設定ファイルを書けないとき、落ちずに中身つきで止まる。"""
+
+    def test_unwritable_config_gives_contents(self):
+        import setup as setup_module
+        with tempfile.TemporaryDirectory() as tmp:
+            blocker = Path(tmp) / 'blocker'
+            blocker.write_text('x', encoding='utf-8')
+            target = blocker / 'config.json'
+            with self.assertRaises(setup_module.SetupError) as caught:
+                setup_module.write_config(target, Path(tmp) / 'vault', 'antigravity', assume_yes=True)
+            message = str(caught.exception)
+            self.assertIn('"host": "antigravity"', message)
+            self.assertIn('ファイルを作る道具', message)

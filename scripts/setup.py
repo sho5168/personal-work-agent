@@ -144,6 +144,18 @@ def prepare_vault(vault, assume_yes=False, input_fn=input):
     return True
 
 
+def save_config(path, data):
+    """設定ファイルを書く。書けないとき（入口の安全機能でワークスペースの外に書けない等）は、書く中身つきで止まる。"""
+    text = json.dumps(data, ensure_ascii=False, indent=2) + '\n'
+    try:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text, encoding='utf-8')
+    except OSError as error:
+        raise SetupError('設定ファイルを書けませんでした: %s（%s）\n'
+                         'この入口の安全機能で、スクリプトからは書けないことがあります。ファイルを作る道具で、次の中身をそのまま書いてください。\n%s'
+                         % (path, error.__class__.__name__, text))
+
+
 def write_config(path, vault, host, assume_yes=False, overwrite=False, input_fn=input):
     """設定ファイルを書く。既存の設定は、利用者の確認なしに消さない。結果の文字列を返す。"""
     existing = read_config(path)
@@ -171,8 +183,7 @@ def write_config(path, vault, host, assume_yes=False, overwrite=False, input_fn=
             data['vault_access'] = 'local'
             data.pop('vault_hint', None)
         action = '更新'
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+    save_config(path, data)
     return '%s: %s' % (action, path)
 
 
@@ -194,8 +205,7 @@ def write_connector_config(path, hint, host, assume_yes=False, overwrite=False, 
         action = '更新'
     data['vault_access'] = 'connector'
     data['vault_hint'] = hint
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+    save_config(path, data)
     return '%s: %s' % (action, path)
 
 

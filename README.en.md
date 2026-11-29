@@ -22,7 +22,7 @@ Supported entrances (all use the same skills; per-entrance differences are kept 
 | Entrance | Install as | Status |
 |---|---|---|
 | Claude Code (desktop app, CLI) | plugin | Primary. Covered by automated tests and an end-to-end run |
-| Antigravity (app, `agy` CLI) | plugin | Defined; awaiting real-device check |
+| Antigravity (app, `agy` CLI) | plugin | Verified on a real device (macOS app): from "はじめる" (start) to "today's plan" |
 | Codex (app, CLI) | plugin | Install and skill loading confirmed on the CLI; conversation awaiting real-device check |
 | Gemini CLI | extension | Awaiting real-device check |
 
@@ -283,8 +283,10 @@ python3 -X utf8 ~/.gemini/config/plugins/personal-work-agent/scripts/setup.py --
 
 Differences:
 
-- The session-start hook (`hooks.json`) injects the memory summary. The format follows the official docs but is unverified on a real device. If nothing is injected, the agent follows `rules/AGENTS.md` and runs `memory_boot.py --print --host antigravity` itself
+- The session-start hook (`hooks.json`) injects the memory summary. Confirmed working in the app. If nothing is injected, the agent follows `rules/AGENTS.md` and runs `memory_boot.py --print --host antigravity` itself
 - Personal skills are synced to `~/.gemini/config/skills`
+- If the memory folder is outside the workspace, Antigravity asks for permission on each file read or write. Choose "Always allow" and it stops asking
+- If the setup script cannot write the config file because of the app's safety sandbox, the agent writes the printed contents directly
 - Health check: `python3 -X utf8 scripts/doctor.py --host antigravity`
 
 Not available: conversation-log backfill (`diary_backfill.py`) is Claude Code only. While the repository is private, `git clone` needs GitHub authentication.
@@ -332,7 +334,7 @@ Version 0.5.0. The repository is private for now, with publication planned.
 **Not yet verified on real machines:**
 
 - The Windows installer (`install.ps1`): syntax and options are checked, but a full run on real Windows is unverified
-- Antigravity on a real machine: plugin loading, context injection through `hooks.json` (format follows the docs, unverified), and the always-on `rules/AGENTS.md` are unverified on an actual Antigravity
+- Antigravity: on the macOS app, plugin loading, "はじめる", the session-start hook and "today's plan" are verified. Installing with `agy plugin install` and Windows are unverified
 - Codex conversations: install and skill loading were confirmed on the CLI, but real conversations, hook trust, and app installation are unverified
 - Gemini CLI on a real machine: the flow of reading skills according to `GEMINI.md` is unverified on an actual Gemini CLI
 - Scheduled runs (nightly consolidation): `docs/scheduling.md` has examples for launchd, cron, Task Scheduler, and app schedules, but a full run on a real machine is unverified

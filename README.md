@@ -22,7 +22,7 @@
 | 入口 | 入れ方 | 状態 |
 |---|---|---|
 | Claude Code（デスクトップアプリ・CLI） | プラグイン | 本命。自動テストと通し確認済み |
-| Antigravity（アプリ・agy CLI） | プラグイン | 定義あり・実機確認待ち |
+| Antigravity（アプリ・agy CLI） | プラグイン | アプリで「はじめる」から「今日の予定」まで実機確認済み（macOS） |
 | Codex（アプリ・CLI） | プラグイン | CLI で導入と手順書の読み込みを確認。会話は実機確認待ち |
 | Gemini CLI | 拡張機能 | 実機確認待ち |
 
@@ -284,8 +284,10 @@ python3 -X utf8 ~/.gemini/config/plugins/personal-work-agent/scripts/setup.py --
 
 違うところ:
 
-- セッション開始のフック（`hooks.json`）で記憶の要点を入れる。この書き方は公式の資料に沿っているが、実機では未確認。入らなかったときは、`rules/AGENTS.md` に従ってエージェントが `memory_boot.py --print --host antigravity` を自分で実行して読む
+- セッション開始のフック（`hooks.json`）で記憶の要点を入れる（アプリで動くことを確認済み）。入らなかったときは、`rules/AGENTS.md` に従ってエージェントが `memory_boot.py --print --host antigravity` を自分で実行して読む
 - あなた専用のスキルの写し先は `~/.gemini/config/skills`
+- 記憶フォルダがワークスペースの外にあると、ファイルを読み書きするたびに許可を聞かれる。「常に許可」を選べば、次からは聞かれない
+- 初回設定のスクリプトが安全機能で設定ファイルを書けないときは、表示された中身をエージェントが直接書く
 - 点検は `python3 -X utf8 scripts/doctor.py --host antigravity`
 
 できないこと: 会話ログの拾い直し（`diary_backfill.py`）は Claude Code だけ。非公開の間は、`git clone` に GitHub の認証が要る。
@@ -333,7 +335,7 @@ MIT ライセンス（`LICENSE`）。
 **まだ実機で確かめていないもの**
 
 - Windows のインストーラ（`install.ps1`）：構文と選択肢の点検まで。実際の Windows での通し実行は未確認
-- Antigravity での実機動作：プラグインとしての読み込み、`hooks.json` による文脈の注入（注入の書き方は資料どおりだが未確認）、`rules/AGENTS.md` の常時ルールは、実際の Antigravity で未確認
+- Antigravity：macOS のアプリで、プラグインの読み込み・「はじめる」・セッション開始のフック・「今日の予定」までは確認済み。`agy plugin install` での導入と Windows は未確認
 - Codex での会話：CLI で導入と手順書の読み込みまでは確認したが、実際の会話・フックの信頼・アプリでの導入は未確認
 - Gemini CLI での実機動作：`GEMINI.md` に従って手順書を読む流れは、実際の Gemini CLI で未確認
 - 定期実行（夜の整理）：`docs/scheduling.md` に launchd・cron・タスク スケジューラ・アプリの例を書いたが、実機での通し実行は未確認
