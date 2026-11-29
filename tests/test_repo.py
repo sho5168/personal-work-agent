@@ -301,6 +301,13 @@ class AiUsageSkill(unittest.TestCase):
         self.assertIn('今週のAI利用の図を作って', ai)
         self.assertIn('ai-usage を使い', viz)
 
+    def test_chart_skills_render_inline_on_antigravity(self):
+        for name in ('ai-usage', 'visualize'):
+            with self.subTest(skill=name):
+                text = (ROOT / 'skills' / name / 'SKILL.md').read_text(encoding='utf-8')
+                self.assertIn('generative_ui', text)
+                self.assertIn('<agent-embed>', text)
+
 
 class SchedulingViaDesktopApps(unittest.TestCase):
     def read(self, relative):
