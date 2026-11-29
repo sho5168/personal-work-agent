@@ -428,3 +428,14 @@ class LineEndings(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class SelfImprovementLoop(unittest.TestCase):
+    def test_propose_create_evaluate_and_follow_up(self):
+        text = (ROOT / 'skills' / 'self-improvement' / 'SKILL.md').read_text(encoding='utf-8')
+        section = text.split('## 直す（利用者の承認のあと）', 1)[1]
+        order = [section.index(w) for w in ('評価の条件を先に作る', '**作る**', '**評価する**', '**落ちたとき**', '**入れる**', '**効いたかを確かめる')]
+        self.assertEqual(order, sorted(order))
+        self.assertIn('2回まで', section)
+        self.assertIn('skill-harness', section)
+        self.assertIn('skill-test', section)
