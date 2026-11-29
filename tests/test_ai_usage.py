@@ -1,6 +1,6 @@
-"""週次のAI利用の図（scripts/ai_usage.py）の点検（標準ライブラリだけ）。
+"""週次のAI利用の図（scripts/ai_usage.py）の点検（標準ライブラリだけ）。図は日記だけから作る。
 
-架空の会話ログ・架空の記憶フォルダだけを使う。利用者の実際の記録には触らない。
+架空の記憶フォルダだけを使う（会話ログは HostCwd の1件だけ）。利用者の実際の記録には触らない。
 """
 import json
 import os
@@ -17,6 +17,7 @@ SCRIPTS = ROOT / 'scripts'
 sys.path.insert(0, str(SCRIPTS))
 
 import ai_usage  # noqa: E402
+import usage_categories  # noqa: E402
 import work_host  # noqa: E402
 
 START = date(2026, 11, 23)  # 月曜
@@ -54,41 +55,34 @@ def log_lines(session, cwd, items):
 
 class Blocks(unittest.TestCase):
     def build(self, turns):
-        return ai_usage.build_log_blocks(turns, at(23, 0), at(30, 0))
+        groups = {}
+        for item in turns:
+            groups.setdefault(item['thread_id'], []).append(item)
+        return [r for items in groups.values() for r in usage_categories.merge_turns(items)]
 
     def test_turns_closer_than_the_gap_are_merged(self):
-        blocks = self.build([turn('a', at(24, 10, 0), at(24, 10, 4)), turn('a', at(24, 10, 15), at(24, 10, 20))])
-        self.assertEqual(len(blocks), 1)
-        self.assertEqual(blocks[0]['start'], at(24, 10, 0))
-        self.assertEqual(blocks[0]['end'], at(24, 10, 20))
+        runs = self.build([turn('a', at(24, 10, 0), at(24, 10, 4)), turn('a', at(24, 10, 15), at(24, 10, 20))])
+        self.assertEqual(len(runs), 1)
+        self.assertEqual(runs[0]['start'], at(24, 10, 0))
+        self.assertEqual(runs[0]['end'], at(24, 10, 20))
 
     def test_a_gap_of_fifteen_minutes_or_more_splits(self):
-        blocks = self.build([turn('a', at(24, 10, 0), at(24, 10, 5)), turn('a', at(24, 10, 20), at(24, 10, 25))])
-        self.assertEqual(len(blocks), 2)
-
-    def test_other_threads_are_not_merged(self):
-        blocks = self.build([turn('a', at(24, 10, 0), at(24, 10, 5)), turn('b', at(24, 10, 6), at(24, 10, 9))])
-        self.assertEqual(len(blocks), 2)
+        self.assertEqual(len(self.build([turn('a', at(24, 10, 0), at(24, 10, 5)), turn('a', at(24, 10, 20), at(24, 10, 25))])), 2)
 
     def test_open_turn_lasts_five_minutes_and_short_blocks_are_stretched(self):
-        blocks = self.build([turn('a', at(24, 10, 0), None), turn('b', at(24, 12, 0), at(24, 12, 1))])
-        self.assertEqual(blocks[0]['end'] - blocks[0]['start'], 300)
-        self.assertEqual(blocks[1]['end'] - blocks[1]['start'], 300)
-
-    def test_blocks_are_clipped_to_the_range(self):
-        blocks = ai_usage.build_log_blocks([turn('a', at(22, 23, 50), at(23, 0, 20))], at(23, 0), at(30, 0))
-        self.assertEqual(blocks[0]['start'], at(23, 0))
-
-    def test_label_is_short_and_has_no_tags(self):
-        long_text = '<command-message>x</command-message> ' + '長い依頼の文章' * 10
-        blocks = self.build([turn('a', at(24, 10, 0), at(24, 10, 4), text=long_text)])
-        self.assertLessEqual(len(blocks[0]['label']), ai_usage.LABEL_LIMIT)
-        self.assertNotIn('<', blocks[0]['label'])
+        runs = self.build([turn('a', at(24, 10, 0), None), turn('b', at(24, 12, 0), at(24, 12, 1))])
+        self.assertEqual([r['end'] - r['start'] for r in runs], [300, 300])
 
     def test_overlap_is_counted_once_for_the_earlier_block(self):
         rows, total = ai_usage.totals([block(24, 10, 60, '開発'), block(24, 10, 20, '調べもの', minute=20), block(24, 10, 60, '学習', minute=30)])
         self.assertEqual(dict(rows), {'開発': 60, '学習': 30})
         self.assertEqual(total, 90)
+
+    def test_label_is_short_and_has_no_tags(self):
+        long_text = '<command-message>x</command-message> ' + '長い依頼の文章' * 10
+        label = ai_usage.clean_label(long_text)
+        self.assertLessEqual(len(label), ai_usage.LABEL_LIMIT)
+        self.assertNotIn('<', label)
 
 
 class Classification(unittest.TestCase):
@@ -118,37 +112,75 @@ class Classification(unittest.TestCase):
         self.assertEqual(ai_usage.parse_rules(text), [])
 
     def test_title_beats_the_body(self):
-        blocks = ai_usage.build_log_blocks(
-            [turn('a', at(24, 10, 0), at(24, 10, 5), text='バグを直して'), turn('a', at(24, 10, 6), at(24, 10, 9), text='調べて')],
-            at(23, 0), at(30, 0))
-        self.assertEqual(blocks[0]['category'], '開発')
+        run = usage_categories.merge_turns([turn('a', at(24, 10, 0), at(24, 10, 5), text='バグを直して'),
+                                            turn('a', at(24, 10, 6), at(24, 10, 9), text='調べて')])[0]
+        self.assertEqual(usage_categories.classify_run(run), '開発')
 
     def test_cwd_folder_name_is_a_clue(self):
-        rules = [('投資', ['portfolio'])]
-        blocks = ai_usage.build_log_blocks([turn('a', at(24, 10, 0), at(24, 10, 5), text='見て', cwd='C:\\x\\my-portfolio')],
-                                           at(23, 0), at(30, 0), rules)
-        self.assertEqual(blocks[0]['category'], '投資')
+        run = usage_categories.merge_turns([turn('a', at(24, 10, 0), at(24, 10, 5), text='見て', cwd='C:\\x\\my-portfolio')])[0]
+        self.assertEqual(usage_categories.classify_run(run, [('投資', ['portfolio'])]), '投資')
 
 
 class Diary(unittest.TestCase):
-    TEXT = ('# 2026-11-24\n\n## ログ\n\n- 10:05 バグ修正 — 画面の直し（拾い直し: abcd1234）\n- 14:00 資料の下書き — 週報\n'
-            '- 14:10 調べもの — 料金\n- 20:00 AI利用の図 — 週次\n- 25:00 時刻がおかしい行\n\n## メモ\n- 11:00 ログの外\n')
+    TEXT = ('# 2026-11-24\n\n## ログ\n\n'
+            '- 10:05〜10:50（開発）バグ修正 — 画面の直し（拾い直し: abcd1234）\n'
+            '- 14:00〜14:30（文章・資料）[訂正] 資料の下書き — 週報\n'
+            '- 14:40 調べもの — 料金\n'
+            '- 20:00 AI利用の図 — 週次\n'
+            '- 25:00 時刻がおかしい行\n\n## メモ\n- 11:00 ログの外\n')
+    DAY = date(2026, 11, 24)
 
-    def test_lines_are_read_from_the_log_section_only(self):
+    def blocks(self, text=None, **kwargs):
+        return ai_usage.build_diary_blocks(self.DAY, ai_usage.diary_lines(text or self.TEXT), **kwargs)
+
+    def test_new_format_has_times_category_and_tag(self):
         lines = ai_usage.diary_lines(self.TEXT)
-        self.assertEqual([m for m, _ in lines], [10 * 60 + 5, 14 * 60, 14 * 60 + 10])
-        self.assertNotIn('拾い直し', lines[0][1])
+        self.assertEqual([l['start'] for l in lines], [605, 840, 880, 1200])
+        first, second = lines[0], lines[1]
+        self.assertEqual((first['end'], first['category'], first['tag']), (650, '開発', ''))
+        self.assertEqual((second['end'], second['category'], second['tag'], second['body']), (870, '文章・資料', '訂正', '資料の下書き — 週報'))
+        self.assertNotIn('拾い直し', first['body'])
 
-    def test_lines_inside_a_log_block_are_skipped(self):
-        existing = [block(24, 10, 30)]
-        blocks = ai_usage.build_diary_blocks(date(2026, 11, 24), ai_usage.diary_lines(self.TEXT), existing)
-        self.assertEqual([clock for clock in (ai_usage.clock(b['start']) for b in blocks)], ['14:00', '14:10'])
+    def test_old_format_has_no_end_and_no_category(self):
+        old = ai_usage.diary_lines(self.TEXT)[2]
+        self.assertEqual((old['end'], old['category']), (None, ''))
+
+    def test_blocks_use_the_written_times_and_category(self):
+        blocks = self.blocks()
+        self.assertEqual([ai_usage.clock(b['start']) + '-' + ai_usage.clock(b['end']) for b in blocks],
+                         ['10:05-10:50', '14:00-14:30', '14:40-14:55'])
+        self.assertEqual([b['category'] for b in blocks], ['開発', '文章・資料', '調べもの'])
         self.assertTrue(all(b['source'] == 'diary' for b in blocks))
 
-    def test_diary_blocks_are_cut_at_the_next_line(self):
-        blocks = ai_usage.build_diary_blocks(date(2026, 11, 24), ai_usage.diary_lines(self.TEXT), [])
-        self.assertEqual(blocks[1]['end'] - blocks[1]['start'], 10 * 60)
-        self.assertEqual(blocks[2]['end'] - blocks[2]['start'], ai_usage.DIARY_BLOCK_MINUTES * 60)
+    def test_old_format_is_fifteen_minutes_and_unclassified_old_lines_are_dropped(self):
+        blocks = self.blocks('## ログ\n- 09:00 こんにちは\n- 10:00 バグ修正\n')
+        self.assertEqual([(b['label'], (b['end'] - b['start']) / 60) for b in blocks], [('バグ修正', 15)])
+
+    def test_automated_lines_are_excluded(self):
+        text = ('## ログ\n- 07:00 メールの確認 — 要対応2件\n- 07:10 ブリーフィングの配信 — 届けた\n- 20:00 AI利用の図 — 合計1時間\n'
+                '- 03:00 自己改善の点検 — 提案1件\n- 03:10 夜間の整理 — 完了\n- 09:00〜09:10（自動）何かの定期実行 — x\n'
+                '- 10:00〜10:30（開発）本物の作業 — y\n')
+        self.assertEqual([b['label'] for b in self.blocks(text)], ['本物の作業'])
+
+    def test_private_lines_are_excluded_even_in_the_new_format(self):
+        text = '## ログ\n- 07:00〜07:40（その他）ランニングの記録 — 5km\n- 10:00〜10:30（開発）実装 — a\n'
+        self.assertEqual([b['label'] for b in self.blocks(text)], ['実装'])
+        self.assertEqual([b['label'] for b in self.blocks('## ログ\n- 08:00〜08:30（開発）子どもの送迎 — a\n', private_words=['子どもの送迎'])], [])
+
+    def test_user_category_is_honored_and_unknown_falls_back_to_keywords(self):
+        text = '## ログ\n- 10:00〜10:30（投資）銘柄の整理 — a\n- 11:00〜11:30（でたらめ）バグ修正 — b\n'
+        rules = [('投資', ['株'])]
+        self.assertEqual([b['category'] for b in self.blocks(text, user_rules=rules)], ['投資', '開発'])
+        self.assertEqual([b['category'] for b in self.blocks(text)], ['その他', '開発'])
+
+    def test_other_in_the_new_format_counts_and_end_before_start_falls_back(self):
+        blocks = self.blocks('## ログ\n- 10:00〜10:20（その他）雑談 — a\n- 11:00〜10:00（開発）逆 — b\n')
+        self.assertEqual([(b['category'], (b['end'] - b['start']) / 60) for b in blocks], [('その他', 20), ('開発', 15)])
+
+    def test_uncounted_category_is_dropped(self):
+        text = '## ログ\n- 10:00〜10:30（家事）メモ — a\n- 11:00〜11:30（開発）実装 — b\n'
+        blocks = self.blocks(text, user_rules=[('家事', ['レシピ'])])
+        self.assertEqual([b['category'] for b in blocks if ai_usage.counts(b, ['家事'])], ['開発'])
 
 
 class Svg(unittest.TestCase):
@@ -209,35 +241,26 @@ class Svg(unittest.TestCase):
         self.assertNotIn('<b>&</b>', page)
 
 
-class LogFallback(unittest.TestCase):
+class DiaryOnly(unittest.TestCase):
     def setUp(self):
         self.folder = tempfile.TemporaryDirectory()
         self.base = Path(self.folder.name)
         self.vault = self.base / 'vault'
         (self.vault / 'diary').mkdir(parents=True)
-        (self.vault / 'diary' / '2026-11-24.md').write_text('# x\n\n## ログ\n\n- 15:00 文章の下書き — 週報\n', encoding='utf-8')
+        (self.vault / 'diary' / '2026-11-24.md').write_text(
+            '# x\n\n## ログ\n\n- 14:50〜15:20（開発）バグ修正 — a（拾い直し: aaaa1111）\n- 15:00 文章の下書き — 週報\n', encoding='utf-8')
 
     def tearDown(self):
         self.folder.cleanup()
 
-    def test_other_hosts_use_the_diary_only_and_say_so(self):
-        blocks, notes, sources = ai_usage.collect(START, vault=self.vault, host='codex', user_rules=[])
-        self.assertEqual(len(blocks), 1)
-        self.assertEqual(blocks[0]['source'], 'diary')
-        self.assertFalse(sources['log_readable'])
-        self.assertTrue(any('日記だけ' in n for n in notes))
-
-    def test_log_and_diary_are_combined_without_double_counting(self):
-        claude = self.base / 'claude'
-        project = claude / 'projects' / 'p'
-        project.mkdir(parents=True)
-        path = project / 's.jsonl'
-        path.write_text(log_lines('s1', '/work/app', [(24, 14, 50, 'バグを直して'), (24, 15, 3, 'もう一度')]), encoding='utf-8')
-        os.utime(str(path), (at(30, 0), at(30, 0)))
-        blocks, notes, sources = ai_usage.collect(START, vault=self.vault, home_dir=claude, host='claude-code', user_rules=[])
-        self.assertEqual(sources['log'], 1)
-        self.assertEqual(sources['diary'], 0)  # 15:00 の行は会話の帯の中
-        self.assertEqual(blocks[0]['category'], '開発')
+    def test_only_the_diary_is_read_and_overlap_counts_once(self):
+        blocks, notes, sources = ai_usage.collect(START, vault=self.vault, user_rules=[])
+        self.assertEqual(sources, {'diary': 2})
+        rows, total = ai_usage.totals(blocks)
+        self.assertEqual(total, 30)  # 15:00 の15分は先に始まった開発の中
+        self.assertEqual(dict(rows), {'開発': 30})
+        self.assertTrue(any('終わりの時刻が無い' in n for n in notes))
+        self.assertFalse(any('会話ログ' in n for n in notes))
 
 
 class Cli(unittest.TestCase):
@@ -248,14 +271,12 @@ class Cli(unittest.TestCase):
         (self.vault / 'diary').mkdir(parents=True)
         (self.vault / 'reports').mkdir()
         (self.vault / 'settings.md').write_text('# 設定\n\n## AI利用の分類（ai-usage）\n\n- 家計: 家計簿\n', encoding='utf-8')
+        (self.vault / 'diary' / '2026-11-24.md').write_text(
+            '# x\n\n## ログ\n\n- 10:00〜10:30（開発）バグ修正 — a\n- 10:40〜10:50（家計）家計簿の整理 — b\n', encoding='utf-8')
         (self.vault / 'diary' / '2026-11-25.md').write_text('# x\n\n## ログ\n\n- 09:00 今日の予定 — 朝\n', encoding='utf-8')
-        self.claude = self.base / 'claude'
-        project = self.claude / 'projects' / 'p'
-        project.mkdir(parents=True)
-        path = project / 's.jsonl'
-        path.write_text(log_lines('s1', '/work/app', [(24, 10, 0, 'バグを直して'), (24, 10, 8, '家計簿の整理'), (26, 13, 0, '議事録を要約して')]),
-                        encoding='utf-8')
-        os.utime(str(path), (at(30, 0), at(30, 0)))
+        (self.vault / 'diary' / '2026-11-26.md').write_text('# x\n\n## ログ\n\n- 13:00〜13:20（文章・資料）議事録 — c\n', encoding='utf-8')
+        self.claude = self.base / 'claude-is-a-file'  # 会話ログは読まない。CLAUDE_CONFIG_DIR が使えない場所でも動く
+        self.claude.write_text('x', encoding='utf-8')
 
     def tearDown(self):
         self.folder.cleanup()
@@ -276,7 +297,8 @@ class Cli(unittest.TestCase):
         self.assertTrue(out.is_file())
         self.assertEqual(summary['start'], '2026-11-23')
         self.assertEqual(summary['end'], '2026-11-29')
-        self.assertEqual(summary['sources'], {'log': 2, 'diary': 1})
+        self.assertEqual(summary['sources'], {'diary': 4})
+        self.assertEqual(summary['total_minutes'], 30 + 10 + 15 + 20)
         self.assertEqual(sum(summary['by_category'].values()), summary['total_minutes'])
         self.assertIn('開発', summary['by_category'])
         self.assertIn('文章・資料', summary['by_category'])
@@ -300,7 +322,15 @@ class Cli(unittest.TestCase):
     def test_user_rules_from_the_settings_file_apply(self):
         done = self.run_cli('--start', '2026-11-23', '--out', self.base / 'a.html', '--json')
         summary = json.loads(done.stdout.decode('utf-8'))
-        self.assertNotIn('家計', summary['by_category'])  # 同じ会話の帯の題は最初の依頼（バグ）で決まる
+        self.assertEqual(summary['by_category']['家計'], 10)
+
+    def test_conversation_logs_are_never_read(self):
+        done = subprocess.run([sys.executable, '-X', 'utf8', '-c',
+                               'import sys; sys.path.insert(0, %r); import ai_usage; print("work_host" in sys.modules)' % str(SCRIPTS)],
+                              stdout=subprocess.PIPE, stderr=subprocess.PIPE, cwd=str(ROOT), timeout=60)
+        self.assertEqual(done.stdout.decode().strip(), 'False')
+        self.assertFalse(hasattr(ai_usage, 'work_host'))
+        self.assertEqual(self.run_cli('--start', '2026-11-23', '--out', self.base / 'b.html').returncode, 0)
 
     def test_bad_date_and_conflicting_options(self):
         self.assertEqual(self.run_cli('--week', 'xx').returncode, 2)
@@ -328,7 +358,7 @@ class WorkAndLearningOnly(unittest.TestCase):
         (self.vault / 'diary' / '2026-11-24.md').write_text(body, encoding='utf-8')
         if settings is not None:
             (self.vault / 'settings.md').write_text(settings, encoding='utf-8')
-        return ai_usage.collect(START, vault=self.vault, host='codex')[0]
+        return ai_usage.collect(START, vault=self.vault)[0]
 
     def test_private_diary_lines_are_not_counted(self):
         blocks = self.diary(['- 07:00 ランニング 5km', '- 10:00 提案書の構成を相談', '- 23:30 就寝'])
@@ -336,13 +366,6 @@ class WorkAndLearningOnly(unittest.TestCase):
 
     def test_unclassified_diary_lines_are_not_counted(self):
         self.assertEqual(self.diary(['- 11:00 こんにちは']), [])
-
-    def test_private_log_block_is_excluded_but_unclassified_log_block_counts(self):
-        turns = [turn('a', at(24, 9, 0), at(24, 9, 5), text='睡眠の記録を整理して'),
-                 turn('b', at(24, 11, 0), at(24, 11, 5), text='こんにちは')]
-        blocks = ai_usage.build_log_blocks(turns, at(23, 0), at(30, 0))
-        self.assertEqual([b['category'] for b in blocks], [ai_usage.PRIVATE, 'その他'])
-        self.assertEqual([ai_usage.counts(b) for b in blocks], [False, True])
 
     def test_user_private_words_and_uncounted_categories(self):
         settings = '## AI利用の分類（ai-usage）\n\n- 家事: レシピ\n- 除外: 子どもの送迎\n- 数えない: 家事\n'

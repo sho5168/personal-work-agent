@@ -103,7 +103,7 @@ class Shape(unittest.TestCase):
                 body = path.read_text(encoding='utf-8')
                 self.assertTrue(body.startswith('# ' + path.stem))
                 log = body.split('## ログ', 1)[1]
-                self.assertTrue(re.search(r'^- \d\d:\d\d .+ — .+', log, re.M))
+                self.assertTrue(re.search(r'^- \d\d:\d\d〜\d\d:\d\d（[^）]+）.+ — .+', log, re.M))
 
     def test_preferences_grew_from_diary_lines(self):
         body = text('profile/好み.md')

@@ -1,12 +1,14 @@
 """記憶への1行追記を、安全に行う（決定ログの先頭へ・日記の「ログ」節の末尾へ）。
 
     python -X utf8 scripts/memory_append.py decision --field 仕事 --text "週次会議は火曜に変更" [--date YYYY-MM-DD]
-    python -X utf8 scripts/memory_append.py log --text "話題 — やったこと" [--time HH:MM] [--date YYYY-MM-DD] [--tag 不満|訂正]
+    python -X utf8 scripts/memory_append.py log --text "話題 — やったこと" --start HH:MM [--end HH:MM] --category 開発 [--date YYYY-MM-DD] [--tag 不満|訂正]
+    python -X utf8 scripts/memory_append.py log --text "話題 — やったこと" [--time HH:MM] [--date YYYY-MM-DD] [--tag 不満|訂正]   # 古い形
 
 - decision: 「- YYYY-MM-DD [分野] 内容」を決定ログへ足す。場所は、最初の日付の行の手前。日付の行が無ければ「<!-- ここから…」の注釈の直後、
   それも無ければ最初の「- 」の行の手前、どれも無ければ末尾（空行のあと）。決定ログが無ければ templates/decisions.md から作る。
   同じ行がすでにあれば何もせず duplicate を true にして返す。
-- log: 「- HH:MM [タグ ]内容」を、日記（日記フォルダ/YYYY-MM-DD.md）の「## ログ」節の末尾へ足す。日記が無ければ templates/diary.md から作り、
+- log: 「- HH:MM〜HH:MM（分類）[タグ ]内容」（--start があるとき。--end の既定は日本時間の今、--category は必須）、または古い形の
+  「- HH:MM [タグ ]内容」（--start が無いとき）を、日記（日記フォルダ/YYYY-MM-DD.md）の「## ログ」節の末尾へ足す。日記が無ければ templates/diary.md から作り、
   節が無ければファイルの末尾に「## ログ」を足す。既存の行は書き換えない。同じ行が節にすでにあれば duplicate を true にして返す。
 - どちらも、ロックして、書く直前に読み直し、書いたあとに読み戻して確かめる（元の行が全部残っていること・足した行があること）。
 - 出力は JSON {ok, path, line, ...}。ファイル名は設定ファイルの実名（vault_names）に従う。時刻・日付の既定は日本時間。
@@ -110,14 +112,31 @@ def append_decision(root, field, text, day):
         return finish(path, lines, new_text, new_line, position, newline, bom, created)
 
 
-def append_log(root, text, time_text, day, tag):
+def clock_of(value, label):
+    match = TIME.match((value or '').strip())
+    if not match:
+        raise ValueError('%s は HH:MM で指定してください' % label)
+    return '%02d:%s' % (int(match.group(1)), match.group(2))
+
+
+def append_log(root, text, time_text, day, tag, end_text=None, category=None):
+    """end_text か category があれば新しい形「- 始まり〜終わり（分類）[タグ ]内容」。両方必要。無ければ古い形。"""
     names = vault_names.load(root)
     path = root / names['diary'] / (day.isoformat() + '.md')
-    match = TIME.match(time_text)
-    if not match:
-        raise ValueError('--time は HH:MM で指定してください')
-    stamp = '%02d:%s' % (int(match.group(1)), match.group(2))
-    new_line = '- %s %s%s' % (stamp, '[%s] ' % tag if tag else '', one_line(text, '--text'))
+    stamp = clock_of(time_text, '--time・--start')
+    body = '%s%s' % ('[%s] ' % tag if tag else '', one_line(text, '--text'))
+    if end_text is None and category is None:
+        new_line = '- %s %s' % (stamp, body)
+    else:
+        if end_text is None or category is None:
+            raise ValueError('--end と --category は両方指定してください')
+        end_stamp = clock_of(end_text, '--end')
+        category = one_line(category, '--category')
+        if re.search(r'[（）()\[\]]', category):
+            raise ValueError('--category に括弧は使えません')
+        if end_stamp < stamp:
+            raise ValueError('--end は --start より後にしてください')
+        new_line = '- %s〜%s（%s）%s' % (stamp, end_stamp, category, body)
     with vault_tools.locked(root):
         created = not path.is_file()
         if created:
@@ -149,7 +168,10 @@ def main(argv=None):
     decision.add_argument('--date', help='YYYY-MM-DD（既定は日本時間の今日）')
     log = sub.add_parser('log', help='日記の「ログ」節の末尾へ1行足す')
     log.add_argument('--text', required=True, help='話題 — やったこと')
-    log.add_argument('--time', help='HH:MM（既定は日本時間の今）')
+    log.add_argument('--time', help='古い形の時刻 HH:MM（既定は日本時間の今）')
+    log.add_argument('--start', help='話題が始まった時刻 HH:MM（新しい形。--category が必要）')
+    log.add_argument('--end', help='話題が終わった時刻 HH:MM（新しい形。既定は日本時間の今）')
+    log.add_argument('--category', help='分類（開発・文章・資料・調べもの・予定・タスク・学習・その他、または設定で足した分類）')
     log.add_argument('--date', help='YYYY-MM-DD（既定は日本時間の今日）')
     log.add_argument('--tag', choices=['不満', '訂正'], help='不満・訂正の印')
     args = parser.parse_args(argv)
@@ -163,7 +185,12 @@ def main(argv=None):
         if args.command == 'decision':
             report = append_decision(root, args.field, args.text, day)
         else:
-            report = append_log(root, args.text, args.time or now.strftime('%H:%M'), day, args.tag)
+            if args.start or args.end or args.category:
+                if not args.start or not args.category or args.time:
+                    raise ValueError('新しい形は --start と --category が必要です（--time とは同時に使えません）')
+                report = append_log(root, args.text, args.start, day, args.tag, args.end or now.strftime('%H:%M'), args.category)
+            else:
+                report = append_log(root, args.text, args.time or now.strftime('%H:%M'), day, args.tag)
     except (OSError, ValueError) as error:
         report = vault_tools.fail('追記できません: %s' % error)
     vault_tools.emit(report)

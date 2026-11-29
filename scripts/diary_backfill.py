@@ -4,10 +4,13 @@
     python scripts/diary_backfill.py 2026-11-20      # 日付を指定（today・yesterday も使える）
     python scripts/diary_backfill.py --project 名前   # 作業フォルダの名前に含まれる会話だけ
 
-- host（work_config.host(): claude-code）のローカルの会話ログを、scripts/work_host.py の読み取り口で読む（読み取り専用）。
-- 会話ごと（セッションごと）に、ID・時刻・最初の依頼（短く切る）・応答回の数を JSON で標準出力に出す。会話の全文は出さず、ファイルにも書かない。
-- 要約して日記へ書くのは仕事・学びの会話だけ。私的な会話（体調・家族・趣味・私生活など）は要約せず飛ばす（呼び出し側の約束）。
-- 日記の「ログ」節に「- HH:MM …」の行が会話の時間帯（始まりの5分前〜終わりの15分後）にある、または節に ID の先頭8文字があるものは、記録済みとして除く。
+- host（work_config.host(): claude-code）のローカルの会話ログを、scripts/work_host.py の読み取り口で読む（読み取り専用）。会話ログを読めるのは Claude Code だけ。
+- 会話ごと（セッションごと）に、同じ会話の応答回をすき間15分未満でひとまとめにした「帯」を、ID・始まりと終わりの時刻・分類・最初の依頼（短く切る）・応答回の数・
+  書く行の頭（line_head: 「HH:MM〜HH:MM（分類）」）つきで JSON を標準出力に出す。会話の全文は出さず、ファイルにも書かない。
+- 分類は、キーワードで決める（scripts/usage_categories.py。設定の「AI利用の分類（ai-usage）」が先、次に既定）。私的な語に当たる帯は出さない（private_skipped に件数だけ出す）。
+- 要約して日記へ書くのは仕事・学びの会話だけ。私的な会話（体調・家族・趣味・私生活など。キーワードで私的と分かる帯はこの道具が出さない）は要約せず飛ばす（呼び出し側の約束）。
+  書く行の形は「- HH:MM〜HH:MM（分類）話題 — 頼まれたこと／やったこと・決めたこと（拾い直し: <IDの先頭8文字>）」。
+- 日記の「ログ」節に「- HH:MM …」の行が帯の時間帯（始まりの5分前〜終わりの15分後）にある、または ID の先頭8文字がある行の時間帯が帯と重なるものは、記録済みとして除く（ID が日記にあるだけでは、同じ会話の別の帯を隠さない）。
   拾い直して書く行の末尾に「（拾い直し: <IDの先頭8文字>）」と付けると、次の実行で確実に記録済みになる。
 - 記憶フォルダがローカルのフォルダでないとき（コネクタ経由など）は日記を照合できないので、diary_checked を false にして全部を出す。照合は呼び出し側が行う。
 - 会話ログを読めないときは ok を false にして、理由（reason）を出し、終了コード 1 で終わる。
@@ -20,12 +23,13 @@ import sys
 from datetime import date, datetime, time, timedelta
 from pathlib import Path
 
+import usage_categories
 import vault_names
 import work_config
 import work_host
 
 LOG_HEADING = re.compile(r'^##\s*ログ\s*$')
-LOG_TIME = re.compile(r'^\s*[-*]\s+(\d{1,2}):(\d{2})\b')
+LOG_RANGE = re.compile(r'^\s*[-*]\s+(\d{1,2}):(\d{2})(?:\s*[〜~～]\s*(\d{1,2}):(\d{2}))?')
 FIRST_MESSAGE_LIMIT = 80
 BEFORE_MINUTES = 5
 AFTER_MINUTES = 15
@@ -54,21 +58,32 @@ def log_section(diary_text):
     return lines
 
 
-def logged_minutes(lines):
+def logged_ranges(lines):
+    """ログ節の行から [(始まりの分, 終わりの分 or None, 行の文字列), …]。終わりは「HH:MM〜HH:MM」の形のときだけ。"""
     found = []
     for line in lines:
-        match = LOG_TIME.match(line)
+        match = LOG_RANGE.match(line)
         if match and int(match.group(1)) < 24 and int(match.group(2)) < 60:
-            found.append(int(match.group(1)) * 60 + int(match.group(2)))
+            start = int(match.group(1)) * 60 + int(match.group(2))
+            end = None
+            if match.group(3) and int(match.group(3)) < 24 and int(match.group(4)) < 60:
+                end = int(match.group(3)) * 60 + int(match.group(4))
+            found.append((start, end, line))
     return found
 
 
-def is_logged(session, minutes, log_text):
-    """会話の時間帯に日記のログの行がある、または ID の先頭8文字がログ節にあるとき True。"""
-    if session['session_id'][:8] and session['session_id'][:8] in log_text:
-        return True
+def is_logged(session, ranges):
+    """帯の時間帯（始まりの5分前〜終わりの15分後）に日記の行の開始時刻がある、
+    または ID の先頭8文字がある行の時間帯（始まり〜終わり）が帯と重なるとき True。
+    ID が日記のどこかにあるだけでは、同じ会話の別の帯を隠さない。"""
     low, high = session['start_minute'] - BEFORE_MINUTES, session['end_minute'] + AFTER_MINUTES
-    return any(low <= m <= high for m in minutes)
+    short_id = session['session_id'][:8]
+    for start, end, line in ranges:
+        if low <= start <= high:
+            return True
+        if short_id and short_id in line and start <= session['end_minute'] and (end if end is not None else start) >= session['start_minute']:
+            return True
+    return False
 
 
 def short(text, limit=FIRST_MESSAGE_LIMIT):
@@ -76,8 +91,15 @@ def short(text, limit=FIRST_MESSAGE_LIMIT):
     return text if len(text) <= limit else text[:limit - 1] + '…'
 
 
-def sessions_of_day(day, project=None, home_dir=None, host=None):
-    """その日（ローカル時間）に始まった応答回を、会話ごとにまとめる。(sessions, notes)。読めなければ work_host.HostError など。"""
+def clock_text(moment, day):
+    """その日の中の HH:MM。日をまたぐ終わりは 23:59 に切る。"""
+    if moment.date() != day:
+        return '23:59'
+    return moment.strftime('%H:%M')
+
+
+def sessions_of_day(day, project=None, home_dir=None, host=None, user_rules=None, private_words=None):
+    """その日（ローカル時間）に始まった応答回を、会話ごとに、すき間15分未満でまとめた帯にする。(sessions, notes)。読めなければ work_host.HostError など。"""
     since = datetime.combine(day, time.min).timestamp()
     until = datetime.combine(day + timedelta(days=1), time.min).timestamp()
     turns, notes = work_host.activity_turns(since, until, home_dir, host)
@@ -88,45 +110,52 @@ def sessions_of_day(day, project=None, home_dir=None, host=None):
         groups.setdefault(turn['thread_id'], []).append(turn)
     result = []
     for thread_id, items in groups.items():
-        items.sort(key=lambda t: t['started_at'])
         cwd = next((t.get('cwd') for t in items if isinstance(t.get('cwd'), str)), '') or ''
         folder = Path(cwd.replace('\\', '/')).name if cwd else ''
         if project and project not in folder and project not in cwd:
             continue
-        first, last = items[0], items[-1]
-        end = last['completed_at'] if last.get('completed_at') else last['started_at']
-        start_at = datetime.fromtimestamp(first['started_at'])
-        end_at = datetime.fromtimestamp(end)
-        result.append({
-            'session_id': thread_id,
-            'start': start_at.strftime('%H:%M'),
-            'end': end_at.strftime('%H:%M'),
-            'start_minute': start_at.hour * 60 + start_at.minute,
-            'end_minute': (end_at.hour * 60 + end_at.minute) if end_at.date() == start_at.date() else 24 * 60 + 14,
-            'first_user_message': short(first.get('user_text') or first.get('title') or ''),
-            'turns': len(items),
-            'project': folder,
-            'in_progress': any(t.get('status') == 'inprogress' for t in items),
-        })
+        for run in usage_categories.merge_turns(items):
+            first = run['turns'][0]
+            start_at = datetime.fromtimestamp(run['start'])
+            end_at = datetime.fromtimestamp(run['end'])
+            category = usage_categories.classify_run(run, user_rules, private_words)
+            start_text, end_text = start_at.strftime('%H:%M'), clock_text(end_at, day)
+            result.append({
+                'session_id': thread_id,
+                'start': start_text,
+                'end': end_text,
+                'start_minute': start_at.hour * 60 + start_at.minute,
+                'end_minute': (end_at.hour * 60 + end_at.minute) if end_at.date() == start_at.date() else 24 * 60 + 14,
+                'category': category,
+                'private': category == usage_categories.PRIVATE,  # 出力の前に除く
+                'line_head': '%s〜%s（%s）' % (start_text, end_text, category),
+                'first_user_message': short(first.get('user_text') or first.get('title') or ''),
+                'turns': len(run['turns']),
+                'project': folder,
+                'in_progress': any(t.get('status') == 'inprogress' for t in run['turns']),
+            })
     result.sort(key=lambda s: (s['start'], s['session_id']))
     return result, notes
 
 
 def build(day, project=None, home_dir=None, host=None, vault=None, diary_dir=None):
     report = {'date': day.isoformat(), 'ok': True}
-    try:
-        report['host'] = host or work_host.name()
-        sessions, notes = sessions_of_day(day, project, home_dir, report['host'])
-    except (work_host.HostError, sqlite3.Error, OSError, ValueError) as error:
-        report.update(ok=False, sessions=[], reason='会話ログを読めません: %s' % error)
-        return report
-    report['notes'] = list(notes)
-    diary_text, report['diary_checked'] = '', False
+    notes = []
     try:
         root = Path(vault) if vault else work_config.vault_path()
     except work_config.VaultNotConfigured:
         root = None
-        report['notes'].append('記憶フォルダがローカルのフォルダでないので、日記と照合していません（呼び出し側が日記のログ節と突き合わせてください）')
+        notes.append('記憶フォルダがローカルのフォルダでないので、日記と照合していません（呼び出し側が日記のログ節と突き合わせてください）')
+    user_rules, private_words, _, found = usage_categories.load_settings(root)
+    notes.extend(found)
+    try:
+        report['host'] = host or work_host.name()
+        sessions, host_notes = sessions_of_day(day, project, home_dir, report['host'], user_rules, private_words)
+    except (work_host.HostError, sqlite3.Error, OSError, ValueError) as error:
+        report.update(ok=False, sessions=[], reason='会話ログを読めません: %s' % error)
+        return report
+    report['notes'] = list(host_notes) + notes
+    diary_text, report['diary_checked'] = '', False
     if root is not None:
         diary = root / (diary_dir or vault_names.load(root)['diary']) / (day.isoformat() + '.md')
         report['diary'] = str(diary)
@@ -140,15 +169,19 @@ def build(day, project=None, home_dir=None, host=None, vault=None, diary_dir=Non
         else:
             report['diary_checked'] = True
     lines = log_section(diary_text)
-    minutes, log_text = logged_minutes(lines), '\n'.join(lines)
-    pending, logged = [], 0
+    ranges = logged_ranges(lines)
+    pending, logged, private = [], 0, 0
     for session in sessions:
-        if report['diary_checked'] and is_logged(session, minutes, log_text):
+        if session['private']:  # 私的な帯は出さない（要約も日記も書かない）
+            private += 1
+            continue
+        if report['diary_checked'] and is_logged(session, ranges):
             logged += 1
             continue
         pending.append({k: v for k, v in session.items() if k not in ('start_minute', 'end_minute')})
     report['sessions_total'] = len(sessions)
     report['already_logged'] = logged
+    report['private_skipped'] = private
     report['sessions'] = pending
     return report
 

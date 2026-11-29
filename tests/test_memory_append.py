@@ -98,6 +98,49 @@ class Log(unittest.TestCase):
             memory_append.append_log(self.root, 'a — b', '25:00', DAY, None)
 
 
+class LogNewFormat(unittest.TestCase):
+    def setUp(self):
+        self.folder = tempfile.TemporaryDirectory()
+        self.root = Path(self.folder.name)
+
+    def tearDown(self):
+        self.folder.cleanup()
+
+    def diary(self):
+        return (self.root / 'diary' / '2026-11-28.md').read_bytes().decode('utf-8')
+
+    def test_new_format_line_with_times_category_and_tag(self):
+        memory_append.append_log(self.root, '週報 — 下書きを直した', '9:05', DAY, None, '09:40', '文章・資料')
+        memory_append.append_log(self.root, '直して — 訂正された', '10:00', DAY, '訂正', '10:20', '開発')
+        lines = self.diary().rstrip().split('\n')
+        self.assertEqual(lines[-2:], ['- 09:05〜09:40（文章・資料）週報 — 下書きを直した', '- 10:00〜10:20（開発）[訂正] 直して — 訂正された'])
+
+    def test_duplicate_and_validation(self):
+        memory_append.append_log(self.root, 'a — b', '09:00', DAY, None, '09:10', '開発')
+        self.assertTrue(memory_append.append_log(self.root, 'a — b', '09:00', DAY, None, '09:10', '開発')['duplicate'])
+        for kwargs in ({'end_text': '09:10'}, {'category': '開発'}, {'end_text': '08:00', 'category': '開発'},
+                       {'end_text': '25:00', 'category': '開発'}, {'end_text': '09:10', 'category': '開発（x）'}):
+            with self.assertRaises(ValueError):
+                memory_append.append_log(self.root, 'a — b', '09:00', DAY, None, **kwargs)
+
+    def test_cli_start_end_category_and_old_behavior_without_start(self):
+        env = dict(os.environ, PYTHONUTF8='1', PYTHONIOENCODING='utf-8')
+
+        def run(*args):
+            return subprocess.run([sys.executable, '-X', 'utf8', str(SCRIPTS / 'memory_append.py'), '--vault', str(self.root), 'log',
+                                   '--date', '2026-11-28'] + list(args), stdout=subprocess.PIPE, stderr=subprocess.PIPE, env=env)
+        done = run('--text', '提案 — 構成案', '--start', '13:00', '--end', '13:45', '--category', '文章・資料', '--tag', '不満')
+        self.assertEqual(done.returncode, 0, done.stderr.decode('utf-8', 'replace'))
+        self.assertEqual(json.loads(done.stdout.decode('utf-8'))['line'], '- 13:00〜13:45（文章・資料）[不満] 提案 — 構成案')
+        default_end = run('--text', 'x — y', '--start', '00:00', '--category', '開発')  # --end の既定は今
+        self.assertEqual(default_end.returncode, 0)
+        self.assertRegex(json.loads(default_end.stdout.decode('utf-8'))['line'], r'^- 00:00〜\d\d:\d\d（開発）x — y$')
+        old = run('--text', 'z — w', '--time', '14:00')
+        self.assertEqual(json.loads(old.stdout.decode('utf-8'))['line'], '- 14:00 z — w')
+        self.assertEqual(run('--text', 'a', '--start', '13:00').returncode, 1)  # --category が無い
+        self.assertEqual(run('--text', 'a', '--category', '開発').returncode, 1)  # --start が無い
+
+
 class CommandLine(unittest.TestCase):
     def test_cli_with_japanese_and_spaces(self):
         with tempfile.TemporaryDirectory() as folder:

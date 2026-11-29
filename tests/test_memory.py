@@ -410,9 +410,59 @@ class DiaryBackfill(unittest.TestCase):
 
     def test_session_id_in_the_log_counts_as_logged(self):
         self.session('eeee5555', 9, 0, '話')
-        (self.vault / 'diary' / '2026-11-20.md').write_text('# x\n\n## ログ\n- 18:00 別の時刻 — 要約（拾い直し: eeee5555）\n', encoding='utf-8')
+        (self.vault / 'diary' / '2026-11-20.md').write_text('# x\n\n## ログ\n- 18:00〜18:30（その他）別の時刻 — 要約（拾い直し: eeee5555）\n- 08:50〜09:10（その他）話 — 要約（拾い直し: eeee5555）\n', encoding='utf-8')
         _, report = self.run_backfill()
         self.assertEqual(report['sessions'], [])
+
+    def test_id_in_the_diary_does_not_hide_a_later_band_of_the_same_conversation(self):
+        self.conversation('jjjj0000', [(12, 0, 'バグを直して'), (19, 0, 'もう一度バグを見て')])
+        (self.vault / 'diary' / '2026-11-20.md').write_text(
+            '# x\n\n## ログ\n- 12:00〜12:05（開発）バグ修正 — 直した（拾い直し: jjjj0000）\n', encoding='utf-8')
+        _, report = self.run_backfill()
+        self.assertEqual([(s['start'], s['end']) for s in report['sessions']], [('19:00', '19:05')])
+        self.assertEqual(report['already_logged'], 1)
+
+    def conversation(self, session_id, turns):
+        """turns は [(時, 分, 依頼文)]。依頼ごとに2分後の回答が付く。"""
+        entries = []
+        for index, (hour, minute, text) in enumerate(turns):
+            entries.append({'type': 'user', 'timestamp': self.stamp(hour, minute), 'sessionId': session_id,
+                            'uuid': '%s-u%d' % (session_id, index), 'cwd': '/home/x/notes', 'message': {'role': 'user', 'content': text}})
+            entries.append({'type': 'assistant', 'timestamp': self.stamp(hour, minute + 2), 'sessionId': session_id,
+                            'uuid': '%s-a%d' % (session_id, index),
+                            'message': {'role': 'assistant', 'content': [{'type': 'text', 'text': '回答です'}]}})
+        path = self.projects / (session_id + '.jsonl')
+        path.write_text(''.join(json.dumps(e, ensure_ascii=False) + '\n' for e in entries), encoding='utf-8')
+        later = (self.DAY + timedelta(days=1, hours=12)).timestamp()
+        os.utime(str(path), (later, later))
+
+    def test_turns_of_one_conversation_are_merged_with_real_times_and_category(self):
+        self.conversation('ffff6666', [(10, 0, 'バグを直して'), (10, 10, 'もう一度'), (11, 0, '続きです')])
+        _, report = self.run_backfill()
+        items = report['sessions']
+        self.assertEqual([(s['start'], s['end'], s['turns']) for s in items], [('10:00', '10:12', 2), ('11:00', '11:05', 1)])
+        self.assertEqual(items[0]['category'], '開発')
+        self.assertEqual(items[0]['line_head'], '10:00〜10:12（開発）')
+        self.assertEqual(items[1]['category'], '開発')  # 題は会話の最初の依頼で決まる
+        self.assertTrue(all(s['session_id'] == 'ffff6666' for s in items))
+
+    def test_user_categories_and_private_flag(self):
+        (self.vault / '設定.md').write_text('# 設定\n\n## AI利用の分類（ai-usage）\n\n- 投資: 銘柄\n', encoding='utf-8')
+        self.conversation('gggg7777', [(9, 0, '銘柄の整理をしたい')])
+        self.conversation('hhhh8888', [(14, 0, '睡眠の記録を整理して')])
+        _, report = self.run_backfill()
+        by_id = {s['session_id']: s for s in report['sessions']}
+        self.assertEqual(by_id['gggg7777']['line_head'], '09:00〜09:05（投資）')
+        self.assertNotIn('hhhh8888', by_id)  # 私的な帯は出さない
+        self.assertEqual(report['private_skipped'], 1)
+        self.assertNotIn('睡眠', json.dumps(report, ensure_ascii=False))
+
+    def test_new_format_line_marks_the_conversation_as_logged(self):
+        self.conversation('iiii9999', [(10, 0, 'バグを直して')])
+        (self.vault / 'diary' / '2026-11-20.md').write_text('# x\n\n## ログ\n- 10:00〜10:05（開発）バグ修正 — 直した\n', encoding='utf-8')
+        _, report = self.run_backfill()
+        self.assertEqual(report['sessions'], [])
+        self.assertEqual(report['already_logged'], 1)
 
     def test_unreadable_host_log_reports_reason(self):
         result, report = self.run_backfill(claude=self.base / 'no-such-dir')
