@@ -8,7 +8,7 @@
 
 `python3 -X utf8 ~/.gemini/config/plugins/personal-work-agent/scripts/memory_boot.py --print --host antigravity`
 
-設定ファイル（`~/.work-agent/config.json`）も記憶フォルダの設定も無いときは、スキル `setup`（「設定を始める」）に従う。場所は利用者が決める。
+設定ファイル（`~/.work-agent/config.json`）も記憶フォルダの設定も無いときは、スキル `setup`（「設定を始める」）に従う。「設定したい」「セットアップして」など、言い方が違っても同じ意味の言葉が来たら、同じく `setup` を始める。場所は利用者が決める。
 
 ## 手順書（スキル）
 

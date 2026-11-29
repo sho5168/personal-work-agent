@@ -257,6 +257,7 @@ class SetupTriggerAndOrder(unittest.TestCase):
         self.assertIn('「設定を始める」', head)
         self.assertLess(head.index('設定を始める'), head.index('はじめる'))
         self.assertEqual(setup.count('はじめる'), 1)  # 説明文の別名だけ
+        self.assertIn('同じ意味の言葉', head)  # 言い方が違っても設定を始める
         for path in ('README.md', 'commands/start.md', 'rules/AGENTS.md'):
             with self.subTest(path=path):
                 self.assertIn('設定を始める', self.read(path))
