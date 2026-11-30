@@ -48,7 +48,7 @@ class InstallScripts(unittest.TestCase):
         for command in ('plugin marketplace add', 'plugin marketplace update', 'plugin install', 'plugin update', 'plugin list --json'):
             self.assertIn('claude ' + command, self.sh)
         for option in ('--local', '--vault', '--yes', '--connector', '/dev/tty', '--host', 'agy plugin install', 'codex plugin marketplace add',
-                       'codex plugin add', '.gemini/config/plugins', 'git -C "$PLUGIN_DIR" pull --ff-only'):
+                       'codex plugin add', '.gemini/config/plugins', '--no-autoload', '.cursor/plugins/local', '.cursor-plugin/plugin.json', 'git -C "$PLUGIN_DIR" pull --ff-only'):
             self.assertIn(option, self.sh)
 
     def test_install_sh_help_and_missing_claude(self):
@@ -68,11 +68,26 @@ class InstallScripts(unittest.TestCase):
         self.assertNotEqual(done.returncode, 0)
         self.assertIn('Claude Code', done.stderr.decode('utf-8'))
 
+    def test_install_sh_cursor_links_local_plugin_without_claude_autoload(self):
+        bash = shutil.which('bash')
+        if not bash:
+            self.skipTest('bash が無い')
+        with tempfile.TemporaryDirectory() as folder:
+            env = dict(os.environ, HOME=folder, USERPROFILE=folder, WORK_AGENT_CONFIG=str(Path(folder) / 'c.json'))
+            for key in ('WORK_AGENT_VAULT', 'WORK_AGENT_HOST', 'CLAUDE_CONFIG_DIR'):
+                env.pop(key, None)
+            done = subprocess.run([bash, str(ROOT / 'install.sh'), '--local', '--host', 'cursor', '--vault', str(Path(folder) / 'v'),
+                                   '--yes', '--no-doctor'], stdout=subprocess.PIPE, stderr=subprocess.PIPE, env=env, timeout=120)
+            self.assertEqual(done.returncode, 0, done.stderr.decode('utf-8', 'replace'))
+            target = Path(folder) / '.cursor' / 'plugins' / 'local' / 'personal-work-agent'
+            self.assertTrue((target / '.cursor-plugin' / 'plugin.json').is_file())
+            self.assertFalse((Path(folder) / '.claude').exists())
+
     def test_install_ps1_exists_with_same_options(self):
         text = (ROOT / 'install.ps1').read_text(encoding='utf-8-sig')
         for token in ('param(', '$Local', '$Vault', '$Connector', '$Yes', 'claude plugin marketplace add', 'claude plugin install',
                       'claude plugin update', 'doctor.py', 'setup.py', '設定を始める', '$Entrance', 'agy plugin install',
-                      'codex plugin marketplace add', 'codex plugin add', 'pull --ff-only'):
+                      'codex plugin marketplace add', 'codex plugin add', 'pull --ff-only', '-NoAutoload', '.cursor/plugins/local', 'cursor'):
             self.assertIn(token, text)
         self.assertNotIn('RunAs', text)
 

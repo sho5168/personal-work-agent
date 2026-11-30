@@ -155,7 +155,7 @@ Codex 的安裝方法請看下文"在 Codex 中使用"。
 npx skills add sho5168/personal-work-agent
 ```
 
-但這種方式只會安裝技能。會話開始時自動讀取記憶資料夾要點的機制（掛鉤）不會執行，需要智慧代理在對話開頭先讀 `agent-core`，自己加載記憶。要完整使用（包括自動載入記憶），請選擇上表中"外掛"方式的入口。
+但這種方式只會安裝技能，不會安裝 `scripts/`（讀寫記憶的工具），所以包括載入記憶在內的許多技能無法完整運作。它只適合試用技能；要使用全部功能，請選擇上表中「外掛」方式的入口。
 
 ### 從終端機安裝（高級使用者）
 
@@ -169,10 +169,10 @@ curl -fsSL https://raw.githubusercontent.com/sho5168/personal-work-agent/main/in
 irm https://raw.githubusercontent.com/sho5168/personal-work-agent/main/install.ps1 | iex
 ```
 
-- 前提是 Python 3.9 以上，以及要安裝的入口的指令（預設是 Claude Code 的 `claude`；用 `--host` 選擇時，Codex 是 `codex`，Antigravity 是 `agy` 或 git）。缺少時會給出提示並停止。不使用管理員權限（sudo）
-- 安裝到 Claude Code 時，也會登記會話開始時的自動讀取（想關閉時用 `setup.py --claude-autoload off`）
+- 前提是 Python 3.9 以上，以及要安裝的入口的指令（預設是 Claude Code 的 `claude`；用 `--host` 選擇時，Codex 是 `codex`，Antigravity 是 `agy` 或 git，Cursor 是 git）。缺少時會給出提示並停止。不使用管理員權限（sudo）
+- 安裝到 Claude Code 時，也會登記會話開始時的自動讀取（想關閉時用 `setup.py --claude-autoload off`；一開始就不登記的話，用 `--no-autoload`，Windows 為 `-NoAutoload`）
 - 已複製的話，用 `bash install.sh --local`（Windows 為 `.\install.ps1 -Local`），從該複製安裝
-- 不使用交互方式安裝時，用 `--yes`（使用推薦位置）或 `--vault <路徑>`（Windows 為 `-Yes`・`-Vault`）。安裝到 Antigravity・Codex 時用 `--host antigravity`・`--host codex`（Windows 為 `-Entrance`）。透過連接器訪問的記憶資料夾用 `--connector "<位置說明>"`
+- 不使用交互方式安裝時，用 `--yes`（使用推薦位置）或 `--vault <路徑>`（Windows 為 `-Yes`・`-Vault`）。安裝到 Antigravity・Codex・Cursor 時用 `--host antigravity`・`--host codex`・`--host cursor`（Windows 為 `-Entrance`。Cursor 放在 `~/.cursor/plugins/local/personal-work-agent`）。透過連接器訪問的記憶資料夾用 `--connector "<位置說明>"`
 - 雲端一次性環境或團隊的自動部署，請看 [docs/cloud.md](docs/cloud.md)
 
 ### 檢查（doctor）
@@ -387,7 +387,7 @@ git clone https://github.com/sho5168/personal-work-agent ~/.cursor/plugins/local
     - `memory-conventions` — 記憶讀寫的規範（設定檔案、正本的確定方式、閱讀順序、寫入位置和格式、出處和可信度）。在任何環境中都以它為準
     - `memory-index` — 記憶整體目錄（index）的制作和維護方法
     - `dreaming` — 夜間記憶整理
-  - `briefing` — 根據記憶資料夾和設定，生成並送達早上的"今日行程"。領域模塊（例：資產管理）的早晨部分另行送達。喚醒由入口的定期任務負責（`docs/scheduling.md`）
+  - `briefing` — 根據記憶資料夾和設定，生成並送達早上的"今日行程"。領域模塊（例：會計）的早晨部分另行送達。喚醒由入口的定期任務負責（`docs/scheduling.md`）
   - `mail-check` — 讀取收件箱，只用最多 5 行告知需要回復或處理的郵件（只讀。不發送・回復・刪除・整理）。也可以插入早上的"今日行程"。喚醒由入口的定期任務負責
   - `ai-usage` — 把一週內在什麼事上花了多少 AI 的情況，做成行程表形式加按類別的餅圖的一頁 HTML（`scripts/ai_usage.py`。不包含對話內容，檔案只留在這台電腦內）
   - `setup` — 首次設定（初始訪談）。由使用者選擇記憶資料夾的位置（給出推薦），創建最初的結構，詢問偏好・權限・目標並寫入設定檔案
@@ -409,7 +409,7 @@ git clone https://github.com/sho5168/personal-work-agent ~/.cursor/plugins/local
 
 ### 測試
 
-`scripts/` 的 Python（只用標準庫，約 5,800 行），由 276 個自動測試來驗證。透過 GitHub Actions，每次都在 Linux（Python 3.9・3.13）和 Windows（Python 3.13）這 3 個環境中執行。
+`scripts/` 的 Python（只用標準庫，約 5,800 行），由 279 個自動測試來驗證。透過 GitHub Actions，每次都在 Linux（Python 3.9・3.13）和 Windows（Python 3.13）這 3 個環境中執行。
 
 ```
 python3 -X utf8 -m unittest discover -s tests

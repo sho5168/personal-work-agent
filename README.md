@@ -157,7 +157,7 @@ Codex の入れ方は、下の「Codex で使う」を見る。
 npx skills add sho5168/personal-work-agent
 ```
 
-ただし、この入れ方で入るのはスキルだけ。セッション開始で記憶フォルダの要点を自動で読むしくみ（フック）は動かない。会話の最初に `agent-core` を読んで自分で読み込ませる形になる。記憶の読み込みまで含めた使い方は、上の表の「プラグイン」の入口がおすすめ。
+ただし、この入れ方で入るのはスキルだけで、`scripts/`（記憶の読み込み・書き込みなどの道具）は入らない。そのため、記憶の読み込みなど多くのスキルは十分に動かない。スキルを試しに使ってみるためのもので、すべての機能を使うには、上の表の「プラグイン」の入口で入れる。
 
 ### 端末から入れる（上級者向け）
 
@@ -171,10 +171,10 @@ curl -fsSL https://raw.githubusercontent.com/sho5168/personal-work-agent/main/in
 irm https://raw.githubusercontent.com/sho5168/personal-work-agent/main/install.ps1 | iex
 ```
 
-- 前提は Python 3.9 以上と、入れる入口のコマンド（既定は Claude Code の `claude`。`--host` で選ぶと、Codex は `codex`、Antigravity は `agy` か git）。無ければ、案内を出して止まる。管理者権限（sudo）は使わない
-- Claude Code に入れたときは、会話の始めの自動読み込みも登録する（やめるときは `setup.py --claude-autoload off`）
+- 前提は Python 3.9 以上と、入れる入口のコマンド（既定は Claude Code の `claude`。`--host` で選ぶと、Codex は `codex`、Antigravity は `agy` か git、Cursor は git）。無ければ、案内を出して止まる。管理者権限（sudo）は使わない
+- Claude Code に入れたときは、会話の始めの自動読み込みも登録する（やめるときは `setup.py --claude-autoload off`。最初から登録しないなら `--no-autoload`、Windows は `-NoAutoload`）
 - クローン済みなら `bash install.sh --local`（Windows は `.\install.ps1 -Local`）で、そのクローンから入れる
-- 対話なしで入れるときは `--yes`（おすすめの場所を使う）や `--vault <パス>`（Windows は `-Yes`・`-Vault`）。Antigravity・Codex に入れるときは `--host antigravity`・`--host codex`（Windows は `-Entrance`）。コネクタ経由の記憶フォルダは `--connector "<場所の説明>"`
+- 対話なしで入れるときは `--yes`（おすすめの場所を使う）や `--vault <パス>`（Windows は `-Yes`・`-Vault`）。Antigravity・Codex・Cursor に入れるときは `--host antigravity`・`--host codex`・`--host cursor`（Windows は `-Entrance`。Cursor は `~/.cursor/plugins/local/personal-work-agent` に置く）。コネクタ経由の記憶フォルダは `--connector "<場所の説明>"`
 - クラウドの使い捨て環境やチームでの自動導入は [docs/cloud.md](docs/cloud.md)
 
 ### 点検（doctor）
@@ -389,7 +389,7 @@ Cursor を開き直す（またはコマンドで「Developer: Reload Window」�
     - `memory-conventions` — 記憶の読み書きの作法（設定ファイル、正本の決め方、読む順、書く先と形式、出どころと確かさ）。どの環境でも正
     - `memory-index` — 記憶全体の目次（index）の作り方と保ち方
     - `dreaming` — 夜間の記憶整理
-  - `briefing` — 朝の「今日の予定」を記憶フォルダと設定から組み立てて届ける。分野モジュール（例: 資産管理）の朝の節は別便で受け取る。起こすのは入口の定期実行（`docs/scheduling.md`）
+  - `briefing` — 朝の「今日の予定」を記憶フォルダと設定から組み立てて届ける。分野モジュール（例: 経理）の朝の節は別便で受け取る。起こすのは入口の定期実行（`docs/scheduling.md`）
   - `mail-check` — 受信トレイを読み、返事や対応が要るメールだけを最大5行で知らせる（読むだけ。送信・返信・削除・整理はしない）。朝の「今日の予定」にも差し込める。起こすのは入口の定期実行
   - `ai-usage` — 1週間にAIを何にどれだけ使ったかを、予定表の形と分類ごとの円グラフの1枚のHTMLにする（`scripts/ai_usage.py`。会話の中身は入れず、ファイルはこのPCの中だけ）
   - `setup` — 初回設定（初期インタビュー）。記憶フォルダの場所を利用者が選び（おすすめを出す）、最初の構成を作り、好み・権限・目標を聞いて設定ファイルに書く
@@ -411,7 +411,7 @@ Cursor を開き直す（またはコマンドで「Developer: Reload Window」�
 
 ### テスト
 
-`scripts/` の Python（標準ライブラリだけ、約5,800行）を、自動テスト276件で確かめている。GitHub Actions で、Linux（Python 3.9・3.13）と Windows（Python 3.13）の3つの環境で毎回動かす。
+`scripts/` の Python（標準ライブラリだけ、約5,800行）を、自動テスト279件で確かめている。GitHub Actions で、Linux（Python 3.9・3.13）と Windows（Python 3.13）の3つの環境で毎回動かす。
 
 ```
 python3 -X utf8 -m unittest discover -s tests

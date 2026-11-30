@@ -155,7 +155,7 @@ Si solo quieres las skills (los procedimientos), con el instalador de [skills.sh
 npx skills add sho5168/personal-work-agent
 ```
 
-Sin embargo, de esta forma solo se instalan las skills. El mecanismo (hook) que lee automáticamente lo esencial de la carpeta de memoria al iniciar la sesión no funciona; el agente tendrá que leer `agent-core` al comienzo de la conversación y cargar la memoria por sí mismo. Para un uso que incluya la carga de la memoria, se recomienda una de las entradas «plugin» de la tabla anterior.
+Esta vía instala solo las skills: no se instala `scripts/` (las herramientas para cargar y escribir la memoria), así que muchas skills, entre ellas la carga de memoria, no funcionan del todo. Sirve solo para probar las skills; para tener toda la funcionalidad, usa una de las entradas de «plugin» de la tabla de arriba.
 
 ### Instalar desde la terminal (para usuarios avanzados)
 
@@ -169,10 +169,10 @@ curl -fsSL https://raw.githubusercontent.com/sho5168/personal-work-agent/main/in
 irm https://raw.githubusercontent.com/sho5168/personal-work-agent/main/install.ps1 | iex
 ```
 
-- Requisitos: Python 3.9 o superior y el comando de la entrada en la que se instala (por defecto, `claude` de Claude Code; con `--host`, `codex` para Codex, `agy` o git para Antigravity). Si falta algo, muestra una indicación y se detiene. No usa permisos de administrador (sudo)
-- Al instalar en Claude Code, también registra la carga automática al inicio de la conversación (para desactivarla: `setup.py --claude-autoload off`)
+- Requisitos: Python 3.9 o superior y el comando de la entrada en la que se instala (por defecto, `claude` de Claude Code; con `--host`, `codex` para Codex, `agy` o git para Antigravity, git para Cursor). Si falta algo, muestra una indicación y se detiene. No usa permisos de administrador (sudo)
+- Al instalar en Claude Code, también registra la carga automática al inicio de la conversación (para desactivarla: `setup.py --claude-autoload off`; para no registrarla desde el principio, `--no-autoload`, en Windows `-NoAutoload`)
 - Si ya lo has clonado, `bash install.sh --local` (en Windows, `.\install.ps1 -Local`) instala desde ese clon
-- Para instalar sin interacción, usa `--yes` (usa la ubicación recomendada) o `--vault <ruta>` (en Windows, `-Yes` · `-Vault`). Para instalar en Antigravity o Codex, `--host antigravity` · `--host codex` (en Windows, `-Entrance`). Para una carpeta de memoria mediante conector, `--connector "<descripción de la ubicación>"`
+- Para instalar sin interacción, usa `--yes` (usa la ubicación recomendada) o `--vault <ruta>` (en Windows, `-Yes` · `-Vault`). Para instalar en Antigravity, Codex o Cursor, `--host antigravity` · `--host codex` · `--host cursor` (en Windows, `-Entrance`; Cursor se coloca en `~/.cursor/plugins/local/personal-work-agent`). Para una carpeta de memoria mediante conector, `--connector "<descripción de la ubicación>"`
 - Para entornos desechables en la nube o instalación automática en equipos, véase [docs/cloud.md](docs/cloud.md)
 
 ### Comprobación (doctor)
@@ -387,7 +387,7 @@ Diferencias:
     - `memory-conventions` — normas para leer y escribir la memoria (archivo de configuración, cómo fijar la fuente de referencia, orden de lectura, dónde y en qué formato escribir, origen y grado de certeza). Es la referencia en cualquier entorno
     - `memory-index` — cómo crear y mantener el índice (index) de toda la memoria
     - `dreaming` — orden nocturno de la memoria
-  - `briefing` — arma y entrega la «agenda de hoy» de la mañana a partir de la carpeta de memoria y la configuración. La sección matinal de los módulos de ámbito (por ejemplo, gestión de patrimonio) se recibe aparte. Lo activa la tarea periódica de la entrada (`docs/scheduling.md`)
+  - `briefing` — arma y entrega la «agenda de hoy» de la mañana a partir de la carpeta de memoria y la configuración. La sección matinal de los módulos de ámbito (por ejemplo, contabilidad) se recibe aparte. Lo activa la tarea periódica de la entrada (`docs/scheduling.md`)
   - `mail-check` — lee la bandeja de entrada y avisa, en 5 líneas como máximo, solo de los correos que requieren respuesta o atención (solo lectura. No envía, responde, borra ni clasifica). También se puede incluir en la «agenda de hoy» de la mañana. Lo activa la tarea periódica de la entrada
   - `ai-usage` — convierte en una sola página HTML, con forma de calendario y gráficos circulares por categoría, en qué y cuánto se ha usado la IA durante una semana (`scripts/ai_usage.py`. No incluye el contenido de las conversaciones y los archivos se quedan solo en este PC)
   - `setup` — configuración inicial (entrevista inicial). El usuario elige la ubicación de la carpeta de memoria (se le ofrece una recomendación), se crea la estructura inicial y se preguntan preferencias, permisos y objetivos para escribirlos en el archivo de configuración
@@ -409,7 +409,7 @@ Diferencias:
 
 ### Pruebas
 
-El Python de `scripts/` (solo biblioteca estándar, unas 5,800 líneas) se verifica con 276 pruebas automáticas. GitHub Actions las ejecuta en cada cambio en tres entornos: Linux (Python 3.9 y 3.13) y Windows (Python 3.13).
+El Python de `scripts/` (solo biblioteca estándar, unas 5,800 líneas) se verifica con 279 pruebas automáticas. GitHub Actions las ejecuta en cada cambio en tres entornos: Linux (Python 3.9 y 3.13) y Windows (Python 3.13).
 
 ```
 python3 -X utf8 -m unittest discover -s tests

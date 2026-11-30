@@ -155,7 +155,7 @@ Codex 설치 방법은 아래 "Codex에서 사용하기"를 보세요.
 npx skills add sho5168/personal-work-agent
 ```
 
-다만 이 방법으로 설치되는 것은 스킬뿐입니다. 세션을 시작할 때 기억 폴더의 요점을 자동으로 읽어 오는 기능(훅)은 동작하지 않아, 에이전트가 대화 처음에 `agent-core`를 읽고 직접 기억을 불러와야 합니다. 기억 자동 로딩까지 포함해 쓰려면 위 표에서 "플러그인" 방식의 진입점을 권장합니다.
+다만 이 방법으로는 스킬만 설치되고 `scripts/`(기억을 읽고 쓰는 도구)는 설치되지 않으므로, 기억 읽기를 비롯한 많은 스킬이 제대로 동작하지 않습니다. 스킬을 시험해 보는 용도로만 쓰고, 모든 기능을 쓰려면 위 표의 '플러그인' 진입점을 이용하세요.
 
 ### 터미널에서 설치하기(고급 사용자용)
 
@@ -169,10 +169,10 @@ curl -fsSL https://raw.githubusercontent.com/sho5168/personal-work-agent/main/in
 irm https://raw.githubusercontent.com/sho5168/personal-work-agent/main/install.ps1 | iex
 ```
 
-- 전제 조건은 Python 3.9 이상과, 설치할 진입점의 명령입니다(기본은 Claude Code의 `claude`. `--host`로 고르면 Codex는 `codex`, Antigravity는 `agy` 또는 git). 없으면 안내를 표시하고 멈춥니다. 관리자 권한(sudo)은 사용하지 않습니다
-- Claude Code에 설치하면 대화 시작 때의 자동 읽기도 등록합니다(끄려면 `setup.py --claude-autoload off`)
+- 전제 조건은 Python 3.9 이상과, 설치할 진입점의 명령입니다(기본은 Claude Code의 `claude`. `--host`로 고르면 Codex는 `codex`, Antigravity는 `agy` 또는 git, Cursor는 git). 없으면 안내를 표시하고 멈춥니다. 관리자 권한(sudo)은 사용하지 않습니다
+- Claude Code에 설치하면 대화 시작 때의 자동 읽기도 등록합니다(끄려면 `setup.py --claude-autoload off`. 처음부터 등록하지 않으려면 `--no-autoload`, Windows는 `-NoAutoload`)
 - 이미 클론했다면 `bash install.sh --local`(Windows는 `.\install.ps1 -Local`)로 그 클론에서 설치합니다
-- 대화 없이 설치할 때는 `--yes`(추천 위치 사용)나 `--vault <경로>`(Windows는 `-Yes`·`-Vault`)를 씁니다. Antigravity·Codex에 설치할 때는 `--host antigravity`·`--host codex`(Windows는 `-Entrance`). 커넥터를 통하는 기억 폴더는 `--connector "<위치 설명>"`
+- 대화 없이 설치할 때는 `--yes`(추천 위치 사용)나 `--vault <경로>`(Windows는 `-Yes`·`-Vault`)를 씁니다. Antigravity·Codex·Cursor에 설치할 때는 `--host antigravity`·`--host codex`·`--host cursor`(Windows는 `-Entrance`. Cursor는 `~/.cursor/plugins/local/personal-work-agent`에 둡니다). 커넥터를 통하는 기억 폴더는 `--connector "<위치 설명>"`
 - 클라우드의 일회용 환경이나 팀에서의 자동 도입은 [docs/cloud.md](docs/cloud.md)
 
 ### 점검(doctor)
@@ -387,7 +387,7 @@ Cursor를 다시 열고(또는 "Developer: Reload Window" 실행), 새 대화에
     - `memory-conventions` — 기억을 읽고 쓰는 규범(설정 파일, 원본을 정하는 방법, 읽는 순서, 쓰는 위치와 형식, 출처와 확실성). 어떤 환경에서도 원본
     - `memory-index` — 기억 전체의 목차(index)를 만들고 유지하는 방법
     - `dreaming` — 밤 기억 정리
-  - `briefing` — 아침의 "오늘의 일정"을 기억 폴더와 설정으로 구성하여 전달합니다. 분야 모듈(예: 자산 관리)의 아침 절은 별도로 받습니다. 실행시키는 것은 진입점의 정기 실행(`docs/scheduling.md`)
+  - `briefing` — 아침의 "오늘의 일정"을 기억 폴더와 설정으로 구성하여 전달합니다. 분야 모듈(예: 경리)의 아침 절은 별도로 받습니다. 실행시키는 것은 진입점의 정기 실행(`docs/scheduling.md`)
   - `mail-check` — 받은편지함을 읽고 답장이나 대응이 필요한 메일만 최대 5줄로 알려 줍니다(읽기만. 전송·답장·삭제·정리는 하지 않음). 아침의 "오늘의 일정"에도 끼워 넣을 수 있습니다. 실행시키는 것은 진입점의 정기 실행
   - `ai-usage` — 1주일 동안 AI를 무엇에 얼마나 썼는지를 일정표 형태와 분류별 원그래프의 HTML 한 장으로 만듭니다(`scripts/ai_usage.py`. 대화 내용은 넣지 않으며, 파일은 이 PC 안에만 있음)
   - `setup` — 초기 설정(첫 인터뷰). 기억 폴더의 위치를 사용자가 고르고(추천을 제시), 첫 구성을 만들고, 취향·권한·목표를 물어 설정 파일에 씁니다
@@ -409,7 +409,7 @@ Cursor를 다시 열고(또는 "Developer: Reload Window" 실행), 새 대화에
 
 ### 테스트
 
-`scripts/`의 Python(표준 라이브러리만 사용, 약 5,800줄)을 자동 테스트 276건으로 확인하고 있습니다. GitHub Actions에서 Linux(Python 3.9·3.13)와 Windows(Python 3.13)의 3개 환경에서 매번 실행합니다.
+`scripts/`의 Python(표준 라이브러리만 사용, 약 5,800줄)을 자동 테스트 279건으로 확인하고 있습니다. GitHub Actions에서 Linux(Python 3.9·3.13)와 Windows(Python 3.13)의 3개 환경에서 매번 실행합니다.
 
 ```
 python3 -X utf8 -m unittest discover -s tests

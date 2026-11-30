@@ -128,6 +128,34 @@ class AutoloadRegistration(unittest.TestCase):
         self.assertTrue(hook['command'].endswith('|| true'))
         self.assertTrue(self.setup.autoload_status(self.config))
 
+    def test_plugin_outside_cache_gets_root_in_command(self):
+        # このリポジトリ（クローン）はキャッシュの外なので、場所つきで登録される
+        self.assertFalse(self.setup.plugin_findable_by_launcher(self.config))
+        self.on()
+        self.assertIn('WORK_AGENT_ROOT="%s"' % ROOT.resolve().as_posix(), self.session_commands()[0])
+        self.assertTrue(self.setup.autoload_status(self.config))
+        # キャッシュの中なら付けない
+        inside = self.config / 'plugins' / 'cache' / 'personal-work-agent' / 'personal-work-agent' / '1.0.0'
+        inside.mkdir(parents=True)
+        self.assertTrue(self.setup.plugin_findable_by_launcher(self.config, inside))
+        self.assertNotIn('WORK_AGENT_ROOT', self.setup.autoload_command(self.config / 'x' / 'boot.py'))
+
+    def test_command_with_root_finds_plugin_via_launcher(self):
+        script = self.on()
+        env = dict(os.environ, CLAUDE_CONFIG_DIR=str(self.config), HOME=self.tmp.name, USERPROFILE=self.tmp.name,
+                   WORK_AGENT_ROOT=str(ROOT))
+        import importlib.util
+        spec = importlib.util.spec_from_file_location('boot_launcher_copy', str(script))
+        mod = importlib.util.module_from_spec(spec)
+        old = dict(os.environ)
+        os.environ.update(env)
+        try:
+            spec.loader.exec_module(mod)
+            self.assertEqual(mod.find_script(), ROOT / 'scripts' / 'memory_boot.py')
+        finally:
+            os.environ.clear()
+            os.environ.update(old)
+
     def test_idempotent_and_updates_a_stale_path(self):
         self.on()
         self.on()

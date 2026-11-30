@@ -155,7 +155,7 @@ Nếu chỉ cần các skill (quy trình), cách cài của [skills.sh](https://
 npx skills add sho5168/personal-work-agent
 ```
 
-Tuy nhiên, cách này chỉ cài skill. Cơ chế (hook) tự động đọc các điểm chính của thư mục bộ nhớ khi bắt đầu phiên sẽ không chạy; tác tử phải đọc `agent-core` ở đầu cuộc trò chuyện và tự nạp bộ nhớ. Nếu muốn dùng cả việc nạp bộ nhớ, nên chọn một trong các điểm vào «plugin» ở bảng trên.
+Cách này chỉ cài các skill: `scripts/` (công cụ nạp và ghi bộ nhớ) không được cài, nên nhiều skill, kể cả việc nạp bộ nhớ, không chạy đầy đủ. Chỉ dùng để thử các skill; để có đầy đủ chức năng, hãy dùng một trong các điểm vào «plugin» ở bảng trên.
 
 ### Cài từ terminal (cho người dùng nâng cao)
 
@@ -169,10 +169,10 @@ curl -fsSL https://raw.githubusercontent.com/sho5168/personal-work-agent/main/in
 irm https://raw.githubusercontent.com/sho5168/personal-work-agent/main/install.ps1 | iex
 ```
 
-- Điều kiện là có Python 3.9 trở lên và lệnh của điểm vào cần cài (mặc định là `claude` của Claude Code; chọn bằng `--host` thì Codex là `codex`, Antigravity là `agy` hoặc git). Nếu thiếu, nó đưa ra hướng dẫn và dừng. Không dùng quyền quản trị (sudo)
-- Khi cài cho Claude Code, nó cũng đăng ký việc nạp tự động lúc bắt đầu trò chuyện (muốn tắt thì dùng `setup.py --claude-autoload off`)
+- Điều kiện là có Python 3.9 trở lên và lệnh của điểm vào cần cài (mặc định là `claude` của Claude Code; chọn bằng `--host` thì Codex là `codex`, Antigravity là `agy` hoặc git, Cursor là git). Nếu thiếu, nó đưa ra hướng dẫn và dừng. Không dùng quyền quản trị (sudo)
+- Khi cài cho Claude Code, nó cũng đăng ký việc nạp tự động lúc bắt đầu trò chuyện (muốn tắt thì dùng `setup.py --claude-autoload off`; nếu không muốn đăng ký ngay từ đầu, dùng `--no-autoload`, Windows là `-NoAutoload`)
 - Nếu đã clone, `bash install.sh --local` (Windows là `.\install.ps1 -Local`) sẽ cài từ bản clone đó
-- Khi cài không qua hội thoại, dùng `--yes` (dùng vị trí được gợi ý) hoặc `--vault <đường-dẫn>` (Windows là `-Yes` · `-Vault`). Khi cài vào Antigravity hoặc Codex, dùng `--host antigravity` · `--host codex` (Windows là `-Entrance`). Với thư mục bộ nhớ qua trình kết nối, dùng `--connector "<mô tả vị trí>"`
+- Khi cài không qua hội thoại, dùng `--yes` (dùng vị trí được gợi ý) hoặc `--vault <đường-dẫn>` (Windows là `-Yes` · `-Vault`). Khi cài vào Antigravity, Codex hoặc Cursor, dùng `--host antigravity` · `--host codex` · `--host cursor` (Windows là `-Entrance`; Cursor được đặt ở `~/.cursor/plugins/local/personal-work-agent`). Với thư mục bộ nhớ qua trình kết nối, dùng `--connector "<mô tả vị trí>"`
 - Về môi trường dùng một lần trên đám mây hoặc triển khai tự động cho nhóm, xem [docs/cloud.md](docs/cloud.md)
 
 ### Kiểm tra (doctor)
@@ -387,7 +387,7 @@ Mở lại Cursor (hoặc chạy «Developer: Reload Window» bằng lệnh), r�
     - `memory-conventions` — quy tắc đọc và ghi bộ nhớ (tệp cấu hình, cách xác định nguồn gốc, thứ tự đọc, nơi ghi và định dạng, nguồn gốc và độ chắc chắn). Là chuẩn trong mọi môi trường
     - `memory-index` — cách tạo và duy trì mục lục (index) của toàn bộ bộ nhớ
     - `dreaming` — sắp xếp bộ nhớ ban đêm
-  - `briefing` — soạn và gửi «lịch hôm nay» buổi sáng từ thư mục bộ nhớ và cấu hình. Mục buổi sáng của các mô-đun lĩnh vực (ví dụ quản lý tài sản) được nhận riêng. Việc khởi chạy do chạy định kỳ của điểm vào đảm nhiệm (`docs/scheduling.md`)
+  - `briefing` — soạn và gửi «lịch hôm nay» buổi sáng từ thư mục bộ nhớ và cấu hình. Mục buổi sáng của các mô-đun lĩnh vực (ví dụ kế toán) được nhận riêng. Việc khởi chạy do chạy định kỳ của điểm vào đảm nhiệm (`docs/scheduling.md`)
   - `mail-check` — đọc hộp thư đến và chỉ báo trong tối đa 5 dòng những thư cần trả lời hoặc xử lý (chỉ đọc. Không gửi, trả lời, xóa hay sắp xếp). Cũng có thể chèn vào «lịch hôm nay» buổi sáng. Việc khởi chạy do chạy định kỳ của điểm vào đảm nhiệm
   - `ai-usage` — biến việc dùng AI vào việc gì và bao nhiêu trong một tuần thành một trang HTML dạng lịch kèm biểu đồ tròn theo phân loại (`scripts/ai_usage.py`. Không chứa nội dung trò chuyện, và tệp chỉ nằm trong máy tính này)
   - `setup` — thiết lập ban đầu (phỏng vấn đầu tiên). Người dùng chọn vị trí thư mục bộ nhớ (có gợi ý), tạo cấu trúc ban đầu, hỏi sở thích · quyền hạn · mục tiêu rồi ghi vào tệp cấu hình
@@ -409,7 +409,7 @@ Mở lại Cursor (hoặc chạy «Developer: Reload Window» bằng lệnh), r�
 
 ### Kiểm thử
 
-Python trong `scripts/` (chỉ dùng thư viện chuẩn, khoảng 5,800 dòng) được xác nhận bằng 276 bài kiểm thử tự động. GitHub Actions chạy chúng mỗi lần trong ba môi trường: Linux (Python 3.9 và 3.13) và Windows (Python 3.13).
+Python trong `scripts/` (chỉ dùng thư viện chuẩn, khoảng 5,800 dòng) được xác nhận bằng 279 bài kiểm thử tự động. GitHub Actions chạy chúng mỗi lần trong ba môi trường: Linux (Python 3.9 và 3.13) và Windows (Python 3.13).
 
 ```
 python3 -X utf8 -m unittest discover -s tests

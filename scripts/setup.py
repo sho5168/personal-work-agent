@@ -19,7 +19,8 @@
   （google-calendar・outlook）を付けると、設定ファイルの services に書く（複数はカンマ区切り。書いていない種類は今のまま。"" で未設定にもどす）。
 - --claude-autoload は、これだけを行う（記憶フォルダの設定は触らない）。起動役 scripts/boot_launcher.py を ~/.claude/personal-work-agent/boot.py
   （CLAUDE_CONFIG_DIR があればその下）に写し、利用者の Claude 設定 settings.json の hooks.SessionStart に1件足す。何度実行しても1件のまま、
-  他の設定は変えない。最初の1回だけ元を settings.json.bak に残す。off で外す。プラグイン本体には、Claude Code のフックを置かない。
+  他の設定は変えない。最初の1回だけ元を settings.json.bak に残す。off で外す。
+  プラグインをキャッシュの外（クローン・シンボリックリンク）に入れているときは、起動役が探せないので、フックに WORK_AGENT_ROOT=<プラグインの場所> を付けて登録する。プラグイン本体には、Claude Code のフックを置かない。
 - クラウドドライブのコネクタだけで記憶フォルダを扱う環境（フォルダを直接開けない）では、このスクリプトではなく setup 手順書に従う。
 """
 import argparse
@@ -463,10 +464,26 @@ def autoload_paths(config_dir=None):
     return base / 'settings.json', base / AUTOLOAD_DIR_NAME / AUTOLOAD_FILE_NAME
 
 
-def autoload_command(script):
-    """Windows（Git for Windows の bash）でも通るよう、区切りは / にして二重引用符で囲む。"""
+def plugin_findable_by_launcher(config_dir=None, root=None):
+    """起動役（boot_launcher.py）が、このプラグインを自力で見つけられる場所か。
+    Claude のプラグインのキャッシュか、マーケットプレイスの下なら True。クローンやリンクで入れた（方法B など）ときは False。"""
+    base = (Path(config_dir) if config_dir else claude_config_dir()) / 'plugins'
+    target = Path(root or ROOT).resolve()
+    for sub in ('cache', 'marketplaces'):
+        try:
+            target.relative_to((base / sub).resolve())
+            return True
+        except ValueError:
+            continue
+    return False
+
+
+def autoload_command(script, root=None):
+    """Windows（Git for Windows の bash）でも通るよう、区切りは / にして二重引用符で囲む。
+    root を渡すと、起動役にプラグインの場所を環境変数 WORK_AGENT_ROOT で教える（キャッシュの外に入れたとき用）。"""
     quoted = '"%s"' % Path(script).as_posix()
-    return ('python3 -X utf8 %s 2>/dev/null || python -X utf8 %s 2>/dev/null || true' % (quoted, quoted))
+    prefix = 'WORK_AGENT_ROOT="%s" ' % Path(root).as_posix() if root else ''
+    return ('%spython3 -X utf8 %s 2>/dev/null || %spython -X utf8 %s 2>/dev/null || true' % (prefix, quoted, prefix, quoted))
 
 
 def is_autoload_command(command):
@@ -532,7 +549,7 @@ def enable_autoload(config_dir=None, out=print):
         raise SetupError('Claude の設定ファイルの hooks.SessionStart の形が想定と違うので、触らずに止めました: %s' % settings)
     script.parent.mkdir(parents=True, exist_ok=True)
     shutil.copyfile(str(LAUNCHER_SOURCE), str(script))
-    command = autoload_command(script)
+    command = autoload_command(script, None if plugin_findable_by_launcher(config_dir) else ROOT)
     ours = _our_hooks(groups)
     if ours:
         for _, hook in ours:

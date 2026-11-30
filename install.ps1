@@ -1,12 +1,12 @@
 ﻿# Personal Work Agent のインストーラ（Windows PowerShell）。
 #
 #   irm https://raw.githubusercontent.com/sho5168/personal-work-agent/main/install.ps1 | iex
-#   .\install.ps1 [-Local] [-Vault PATH] [-Connector 説明] [-Entrance claude-code|antigravity|codex] [-Yes] [-OverwriteConfig] [-NoDoctor]
+#   .\install.ps1 [-Local] [-Vault PATH] [-Connector 説明] [-Entrance claude-code|antigravity|codex|cursor] [-Yes] [-OverwriteConfig] [-NoDoctor] [-NoAutoload]
 #
 # 引数を付けて GitHub から直接実行するとき:
 #   & ([scriptblock]::Create((irm https://raw.githubusercontent.com/sho5168/personal-work-agent/main/install.ps1))) -Vault "$HOME\Documents\PersonalAgent" -Yes
 #
-# 入口は -Entrance で選ぶ（claude-code が既定。antigravity・codex も選べる。-Host は PowerShell の自動変数と紛らわしいので使わない。旧名 -HostName も同じ意味）。
+# 入口は -Entrance で選ぶ（claude-code が既定。antigravity・codex・cursor も選べる。-Host は PowerShell の自動変数と紛らわしいので使わない。旧名 -HostName も同じ意味）。
 # やること: 入口にプラグインを入れる（入っていれば更新）→ 初回設定（scripts/setup.py）→ 点検（scripts/doctor.py）。
 # 管理者権限は使わない。記憶フォルダの場所は利用者が決める。
 param(
@@ -17,7 +17,8 @@ param(
     [string]$HostName = '',
     [switch]$Yes,
     [switch]$OverwriteConfig,
-    [switch]$NoDoctor
+    [switch]$NoDoctor,
+    [switch]$NoAutoload
 )
 
 $ErrorActionPreference = 'Stop'
@@ -37,13 +38,16 @@ function Die([string]$Text) { Write-Host "✗ $Text" -ForegroundColor Red; exit 
 if ($Entrance -eq '') { $Entrance = $HostName }
 $Target = 'claude-code'
 if ($Entrance -ne '') { $Target = $Entrance.Trim().ToLower() }
-if (@('claude-code', 'antigravity', 'codex') -notcontains $Target) { Die "-Entrance は claude-code / antigravity / codex のどれか（指定値: $Target）" }
+if (@('claude-code', 'antigravity', 'codex', 'cursor') -notcontains $Target) { Die "-Entrance は claude-code / antigravity / codex / cursor のどれか（指定値: $Target）" }
 
 # --- 前提の確認 ---
 if ($Target -eq 'codex' -and -not (Get-Command codex -ErrorAction SilentlyContinue)) {
     Write-Host '✗ Codex（codex コマンド）が見つからない。先に入れてから、もう一度実行する。' -ForegroundColor Red
     Write-Host '  入れ方: https://developers.openai.com/codex'
     exit 1
+}
+if ($Target -eq 'cursor' -and -not $Local -and -not (Get-Command git -ErrorAction SilentlyContinue)) {
+    Die 'git が見つからない（クローンして入れる）。git を入れてから、もう一度実行する'
 }
 if ($Target -eq 'antigravity' -and -not $Local -and -not (Get-Command agy -ErrorAction SilentlyContinue) -and -not (Get-Command git -ErrorAction SilentlyContinue)) {
     Die 'git が見つからない（agy も無いため、クローンして入れる）。git を入れてから、もう一度実行する'
@@ -110,6 +114,28 @@ if ($Target -eq 'antigravity') {
     }
     $Version = ''
     try { $Version = [string]((Get-Content -Raw -Encoding UTF8 (Join-Path $PluginDir '.antigravity-plugin/plugin.json') | ConvertFrom-Json).version) } catch { }
+} elseif ($Target -eq 'cursor') {
+    Say '▶ Cursor にプラグインを入れる（ローカルのフォルダに置く）'
+    $PluginDir = Join-Path $HOME ".cursor/plugins/local/$Plugin"
+    $Url = "https://github.com/$Repo"
+    New-Item -ItemType Directory -Force (Split-Path $PluginDir) | Out-Null
+    if ($Local) {
+        $Source = Get-LocalSource
+        if (-not (Test-Path (Join-Path $Source '.cursor-plugin/plugin.json'))) { Die "プラグインの定義が見つからない: $Source" }
+        if (Test-Path $PluginDir) { Say "  既にある: $PluginDir（そのまま使う）" }
+        else { Copy-Item -Recurse $Source $PluginDir }
+    } elseif (Test-Path (Join-Path $PluginDir '.git')) {
+        Say '  入っているので、更新する（git pull）'
+        & git -C $PluginDir pull --ff-only
+        if ($LASTEXITCODE -ne 0) { Say '  （更新できなかった。入っているものをそのまま使う）' }
+    } elseif (Test-Path $PluginDir) {
+        Say "  既にある: $PluginDir（git のフォルダではないので、そのまま使う）"
+    } else {
+        & git clone $Url $PluginDir
+        if ($LASTEXITCODE -ne 0) { Die 'git clone が失敗した。GitHub への接続を確かめる' }
+    }
+    $Version = ''
+    try { $Version = [string]((Get-Content -Raw -Encoding UTF8 (Join-Path $PluginDir '.cursor-plugin/plugin.json') | ConvertFrom-Json).version) } catch { }
 } elseif ($Target -eq 'codex') {
     Say '▶ Codex にプラグインを入れる'
     $Source = $Repo
@@ -197,8 +223,8 @@ if ($OverwriteConfig) { $SetupArgs += '--overwrite-config' }
 Py (Join-Path $Scripts 'setup.py') @SetupArgs
 if ($LASTEXITCODE -ne 0) { Die "初回設定が終わらなかった。もう一度: python -X utf8 `"$(Join-Path $Scripts 'setup.py')`"" }
 
-# --- 会話の始めの自動読み込み（Claude Code のみ。任意。失敗しても続ける。やめるときは --claude-autoload off） ---
-if ($Target -eq 'claude-code') {
+# --- 会話の始めの自動読み込み（Claude Code のみ。任意。失敗しても続ける。-NoAutoload で登録しない。やめるときは --claude-autoload off） ---
+if ($Target -eq 'claude-code' -and -not $NoAutoload) {
     Py (Join-Path $Scripts 'setup.py') --claude-autoload on
     if ($LASTEXITCODE -ne 0) { Say '  （会話の始めの自動読み込みは登録できなかった。無くても使える。あとで「設定を始める」で登録できる）' }
 }
@@ -232,6 +258,7 @@ $Label = 'Claude Code のプラグイン'
 $Open = 'Claude Code を開いて（PowerShell で claude）'
 if ($Target -eq 'antigravity') { $Label = 'Antigravity のプラグイン'; $Open = 'Antigravity を開いて（アプリを開き直す）' }
 if ($Target -eq 'codex') { $Label = 'Codex のプラグイン'; $Open = 'Codex を開いて（新しい会話を始める）' }
+if ($Target -eq 'cursor') { $Label = 'Cursor のプラグイン'; $Open = 'Cursor を再起動して（または Developer: Reload Window を実行して、新しいチャットを始める）' }
 Say "入れたもの: Personal Work Agent v$Version（$Label）"
 Say "プラグインの場所: $PluginDir"
 Say "記憶フォルダ: $VaultText"

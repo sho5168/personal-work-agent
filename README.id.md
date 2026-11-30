@@ -155,7 +155,7 @@ Jika hanya ingin skill (prosedur), cara pemasangan [skills.sh](https://skills.sh
 npx skills add sho5168/personal-work-agent
 ```
 
-Namun, dengan cara ini yang terpasang hanya skill. Mekanisme (hook) yang otomatis membaca poin utama folder memori saat sesi dimulai tidak berjalan; agen harus membaca `agent-core` di awal percakapan dan memuat memori sendiri. Untuk pemakaian yang mencakup pemuatan memori, kami sarankan salah satu pintu masuk «plugin» pada tabel di atas.
+Cara ini hanya memasang skill: `scripts/` (alat untuk memuat dan menulis memori) tidak ikut terpasang, sehingga banyak skill, termasuk pemuatan memori, tidak berfungsi penuh. Gunakan hanya untuk mencoba skill; untuk fungsi penuh, pakai salah satu pintu masuk «plugin» di tabel di atas.
 
 ### Memasang dari terminal (untuk pengguna mahir)
 
@@ -169,10 +169,10 @@ curl -fsSL https://raw.githubusercontent.com/sho5168/personal-work-agent/main/in
 irm https://raw.githubusercontent.com/sho5168/personal-work-agent/main/install.ps1 | iex
 ```
 
-- Prasyaratnya adalah Python 3.9 atau lebih baru dan perintah pintu masuk tempat memasang (bawaan: `claude` dari Claude Code; dengan `--host`, `codex` untuk Codex, `agy` atau git untuk Antigravity). Jika tidak ada, ia menampilkan petunjuk lalu berhenti. Tidak memakai hak administrator (sudo)
-- Saat dipasang untuk Claude Code, ia juga mendaftarkan pemuatan otomatis di awal percakapan (untuk mematikannya: `setup.py --claude-autoload off`)
+- Prasyaratnya adalah Python 3.9 atau lebih baru dan perintah pintu masuk tempat memasang (bawaan: `claude` dari Claude Code; dengan `--host`, `codex` untuk Codex, `agy` atau git untuk Antigravity, git untuk Cursor). Jika tidak ada, ia menampilkan petunjuk lalu berhenti. Tidak memakai hak administrator (sudo)
+- Saat dipasang untuk Claude Code, ia juga mendaftarkan pemuatan otomatis di awal percakapan (untuk mematikannya: `setup.py --claude-autoload off`; agar tidak didaftarkan sejak awal, `--no-autoload`, di Windows `-NoAutoload`)
 - Jika sudah di-clone, `bash install.sh --local` (di Windows `.\install.ps1 -Local`) memasang dari clone tersebut
-- Untuk memasang tanpa interaksi, gunakan `--yes` (memakai lokasi yang direkomendasikan) atau `--vault <jalur>` (di Windows `-Yes` · `-Vault`). Untuk memasang ke Antigravity atau Codex, `--host antigravity` · `--host codex` (di Windows `-Entrance`). Untuk folder memori lewat konektor, `--connector "<deskripsi lokasi>"`
+- Untuk memasang tanpa interaksi, gunakan `--yes` (memakai lokasi yang direkomendasikan) atau `--vault <jalur>` (di Windows `-Yes` · `-Vault`). Untuk memasang ke Antigravity, Codex, atau Cursor, `--host antigravity` · `--host codex` · `--host cursor` (di Windows `-Entrance`; Cursor ditempatkan di `~/.cursor/plugins/local/personal-work-agent`). Untuk folder memori lewat konektor, `--connector "<deskripsi lokasi>"`
 - Untuk lingkungan sekali pakai di cloud atau pemasangan otomatis di tim, lihat [docs/cloud.md](docs/cloud.md)
 
 ### Pemeriksaan (doctor)
@@ -387,7 +387,7 @@ Perbedaannya:
     - `memory-conventions` — aturan membaca dan menulis memori (berkas pengaturan, cara menentukan sumber acuan, urutan membaca, tujuan dan format penulisan, asal dan tingkat kepastian). Menjadi acuan di lingkungan mana pun
     - `memory-index` — cara membuat dan menjaga daftar isi (index) seluruh memori
     - `dreaming` — perapian memori malam hari
-  - `briefing` — menyusun dan mengirim «agenda hari ini» pagi hari dari folder memori dan pengaturan. Bagian pagi modul bidang (contoh: manajemen aset) diterima terpisah. Pemicunya adalah eksekusi berkala pintu masuk (`docs/scheduling.md`)
+  - `briefing` — menyusun dan mengirim «agenda hari ini» pagi hari dari folder memori dan pengaturan. Bagian pagi modul bidang (contoh: akuntansi) diterima terpisah. Pemicunya adalah eksekusi berkala pintu masuk (`docs/scheduling.md`)
   - `mail-check` — membaca kotak masuk dan memberi tahu dalam paling banyak 5 baris hanya surel yang perlu dibalas atau ditangani (hanya dibaca. Tidak mengirim, membalas, menghapus, maupun merapikan). Juga dapat disisipkan ke «agenda hari ini» pagi hari. Pemicunya adalah eksekusi berkala pintu masuk
   - `ai-usage` — menjadikan pemakaian AI untuk apa dan seberapa banyak dalam seminggu sebagai satu halaman HTML berbentuk jadwal dan diagram lingkaran per kategori (`scripts/ai_usage.py`. Isi percakapan tidak dimasukkan, dan berkas hanya ada di PC ini)
   - `setup` — pengaturan awal (wawancara awal). Pengguna memilih lokasi folder memori (diberi rekomendasi), susunan awal dibuat, lalu preferensi · wewenang · tujuan ditanyakan dan ditulis ke berkas pengaturan
@@ -409,7 +409,7 @@ Perbedaannya:
 
 ### Pengujian
 
-Python di `scripts/` (hanya pustaka standar, sekitar 5,800 baris) diperiksa dengan 276 uji otomatis. GitHub Actions menjalankannya setiap kali di tiga lingkungan: Linux (Python 3.9 dan 3.13) dan Windows (Python 3.13).
+Python di `scripts/` (hanya pustaka standar, sekitar 5,800 baris) diperiksa dengan 279 uji otomatis. GitHub Actions menjalankannya setiap kali di tiga lingkungan: Linux (Python 3.9 dan 3.13) dan Windows (Python 3.13).
 
 ```
 python3 -X utf8 -m unittest discover -s tests

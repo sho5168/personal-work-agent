@@ -2,9 +2,9 @@
 # Personal Work Agent のインストーラ（macOS / Linux）。
 #
 #   curl -fsSL https://raw.githubusercontent.com/sho5168/personal-work-agent/main/install.sh | bash
-#   bash install.sh [--local] [--vault PATH] [--connector 説明] [--host claude-code|antigravity|codex] [--yes] [--overwrite-config] [--no-doctor]
+#   bash install.sh [--local] [--vault PATH] [--connector 説明] [--host claude-code|antigravity|codex|cursor] [--yes] [--overwrite-config] [--no-doctor] [--no-autoload]
 #
-# やること: 入口（既定は Claude Code。--host で Antigravity・Codex も選べる）にプラグインを入れる（入っていれば更新）→ 初回設定（scripts/setup.py）→ 点検（scripts/doctor.py）。
+# やること: 入口（既定は Claude Code。--host で Antigravity・Codex・Cursor も選べる）にプラグインを入れる（入っていれば更新）→ 初回設定（scripts/setup.py）→ 点検（scripts/doctor.py）。
 # sudo は使わない。記憶フォルダの場所は利用者が決める。
 set -euo pipefail
 
@@ -21,16 +21,18 @@ usage() {
   --local              GitHub ではなく、いまのクローン（このスクリプトのあるフォルダ）から入れる
   --vault PATH         記憶フォルダ（対話なしで決める）
   --connector 説明     記憶フォルダがコネクタ経由のとき、その場所の説明（例: "Google Drive の PersonalAgent/"）
-  --host NAME          使う入口（claude-code / antigravity / codex。既定は claude-code）
+  --host NAME          使う入口（claude-code / antigravity / codex / cursor。既定は claude-code）
   --yes                確認に「はい」と答える（対話なし。--vault が無ければおすすめの場所を使う）
   --overwrite-config   既存の設定ファイルの記憶フォルダを書き換える
   --no-doctor          最後の点検を行わない
+  --no-autoload        Claude Code の会話の始めの自動読み込み（setup.py --claude-autoload on）を登録しない
   -h, --help           この説明
 USAGE
 }
 
 LOCAL=0
 DOCTOR=1
+AUTOLOAD=1
 YES=0
 HAVE_TARGET=0
 SETUP_ARGS=()
@@ -40,6 +42,7 @@ while [ $# -gt 0 ]; do
   case "$1" in
     --local) LOCAL=1 ;;
     --no-doctor) DOCTOR=0 ;;
+    --no-autoload) AUTOLOAD=0 ;;
     --yes|-y) YES=1; SETUP_ARGS+=(--yes) ;;
     --overwrite-config) SETUP_ARGS+=(--overwrite-config) ;;
     --vault|--connector|--host)
@@ -56,8 +59,8 @@ while [ $# -gt 0 ]; do
 done
 
 case "$HOST" in
-  claude-code|antigravity|codex) ;;
-  *) die "--host は claude-code / antigravity / codex のどれか（指定値: $HOST）" ;;
+  claude-code|antigravity|codex|cursor) ;;
+  *) die "--host は claude-code / antigravity / codex / cursor のどれか（指定値: $HOST）" ;;
 esac
 
 # --- 前提の確認 ---
@@ -68,6 +71,9 @@ if [ "$HOST" = "codex" ] && ! command -v codex >/dev/null 2>&1; then
   入れたあとは、新しい端末を開いてから実行する。
 MSG
   exit 1
+fi
+if [ "$HOST" = "cursor" ] && [ "$LOCAL" = 0 ] && ! command -v git >/dev/null 2>&1; then
+  die "git が見つからない（クローンして入れる）。git を入れてから、もう一度実行する"
 fi
 if [ "$HOST" = "antigravity" ] && [ "$LOCAL" = 0 ] && ! command -v agy >/dev/null 2>&1 && ! command -v git >/dev/null 2>&1; then
   die "git が見つからない（agy も無いため、クローンして入れる）。git を入れてから、もう一度実行する"
@@ -143,6 +149,28 @@ if [ "$HOST" = "antigravity" ]; then
     fi
   fi
   VERSION="$("$PY" -c 'import json,sys; print(json.load(open(sys.argv[1], encoding="utf-8-sig")).get("version", ""))' "$PLUGIN_DIR/.antigravity-plugin/plugin.json" 2>/dev/null || true)"
+elif [ "$HOST" = "cursor" ]; then
+  say "▶ Cursor にプラグインを入れる（ローカルのフォルダに置く）"
+  PLUGIN_DIR="$HOME/.cursor/plugins/local/$PLUGIN"
+  URL="https://github.com/$REPO"
+  mkdir -p "$(dirname "$PLUGIN_DIR")"
+  if [ "$LOCAL" = 1 ]; then
+    SOURCE="$(local_source)"
+    [ -f "$SOURCE/.cursor-plugin/plugin.json" ] || die "プラグインの定義が見つからない: $SOURCE/.cursor-plugin/plugin.json"
+    if [ -e "$PLUGIN_DIR" ]; then
+      say "  既にある: $PLUGIN_DIR（そのまま使う）"
+    else
+      ln -s "$SOURCE" "$PLUGIN_DIR" || die "リンクを作れなかった: $PLUGIN_DIR"
+    fi
+  elif [ -d "$PLUGIN_DIR/.git" ]; then
+    say "  入っているので、更新する（git pull）"
+    git -C "$PLUGIN_DIR" pull --ff-only || say "  （更新できなかった。入っているものをそのまま使う）"
+  elif [ -e "$PLUGIN_DIR" ]; then
+    say "  既にある: $PLUGIN_DIR（git のフォルダではないので、そのまま使う）"
+  else
+    git clone "$URL" "$PLUGIN_DIR" || die "git clone が失敗した。GitHub への接続を確かめる"
+  fi
+  VERSION="$("$PY" -c 'import json,sys; print(json.load(open(sys.argv[1], encoding="utf-8-sig")).get("version", ""))' "$PLUGIN_DIR/.cursor-plugin/plugin.json" 2>/dev/null || true)"
 elif [ "$HOST" = "codex" ]; then
   say "▶ Codex にプラグインを入れる"
   SOURCE="$REPO"
@@ -221,8 +249,8 @@ run_setup() {
 }
 run_setup || die "初回設定が終わらなかった。もう一度: $PY -X utf8 \"$PLUGIN_DIR/scripts/setup.py\""
 
-# --- 会話の始めの自動読み込み（Claude Code のみ。任意。失敗しても続ける。やめるときは --claude-autoload off） ---
-if [ "$HOST" = "claude-code" ]; then
+# --- 会話の始めの自動読み込み（Claude Code のみ。任意。失敗しても続ける。--no-autoload で登録しない。やめるときは --claude-autoload off） ---
+if [ "$HOST" = "claude-code" ] && [ "$AUTOLOAD" = 1 ]; then
   if "$PY" -X utf8 "$PLUGIN_DIR/scripts/setup.py" --claude-autoload on; then
     :
   else
@@ -258,6 +286,7 @@ say "─────────────────────────
 case "$HOST" in
   antigravity) LABEL="Antigravity のプラグイン"; OPEN="Antigravity を開いて（アプリを開き直す）" ;;
   codex) LABEL="Codex のプラグイン"; OPEN="Codex を開いて（新しい会話を始める）" ;;
+  cursor) LABEL="Cursor のプラグイン"; OPEN="Cursor を再起動して（または Developer: Reload Window を実行して、新しいチャットを始める）" ;;
   *) LABEL="Claude Code のプラグイン"; OPEN="Claude Code を開いて（端末で claude）" ;;
 esac
 say "入れたもの: Personal Work Agent v${VERSION}（${LABEL}）"

@@ -153,7 +153,7 @@ If you only want the skills, the [skills.sh](https://skills.sh) installer works 
 npx skills add sho5168/personal-work-agent
 ```
 
-This route installs the skills only. The session-start hook that loads your memory folder automatically does not run, so the agent has to read `agent-core` and load the memory itself. For the full experience, including automatic memory loading, use one of the "plugin" entrances in the table above.
+This route installs the skills only: `scripts/` (the tools for loading and writing memory) is not installed, so many skills, including memory loading, will not fully work. Use it only to try out the skills; for full functionality, use one of the "plugin" entrances in the table above.
 
 ### Install from a terminal (advanced)
 
@@ -167,10 +167,10 @@ curl -fsSL https://raw.githubusercontent.com/sho5168/personal-work-agent/main/in
 irm https://raw.githubusercontent.com/sho5168/personal-work-agent/main/install.ps1 | iex
 ```
 
-- Requires Python 3.9+ and the command of the entrance you install into (by default the `claude` command of Claude Code; with `--host`, `codex` for Codex, `agy` or git for Antigravity). If one is missing, it explains and stops. It never uses administrator rights (sudo)
-- When installed for Claude Code, it also registers Claude Code's automatic loading at the start of a conversation (turn it off with `setup.py --claude-autoload off`)
+- Requires Python 3.9+ and the command of the entrance you install into (by default the `claude` command of Claude Code; with `--host`, `codex` for Codex, `agy` or git for Antigravity, git for Cursor). If one is missing, it explains and stops. It never uses administrator rights (sudo)
+- When installed for Claude Code, it also registers Claude Code's automatic loading at the start of a conversation (turn it off with `setup.py --claude-autoload off`; to not register it in the first place, use `--no-autoload`, Windows: `-NoAutoload`)
 - If you already have a clone, use `bash install.sh --local` (Windows: `.\install.ps1 -Local`) to install from that clone
-- Non-interactive options: `--yes` (use the recommended location) and `--vault <path>` (Windows: `-Yes`, `-Vault`). For a connector-based memory folder, use `--connector "<description of the location>"`. To install into Antigravity or Codex, use `--host antigravity` or `--host codex` (Windows: `-Entrance`)
+- Non-interactive options: `--yes` (use the recommended location) and `--vault <path>` (Windows: `-Yes`, `-Vault`). For a connector-based memory folder, use `--connector "<description of the location>"`. To install into Antigravity, Codex, or Cursor, use `--host antigravity`, `--host codex`, or `--host cursor` (Windows: `-Entrance`; Cursor is placed in `~/.cursor/plugins/local/personal-work-agent`)
 - For disposable cloud environments and team rollouts, see [docs/cloud.md](docs/cloud.md)
 
 ### Health check (doctor)
@@ -384,7 +384,7 @@ Differences:
     - `memory-conventions` — how memory is read and written (the settings file, deciding the source of truth, reading order, where and in what form to write, provenance and certainty). Canonical in every environment
     - `memory-index` — how to build and maintain the memory folder's index
     - `dreaming` — the nightly memory consolidation
-  - `briefing` — builds the morning "today's plan" from the memory folder and settings and delivers it. A domain module's (e.g. asset management) morning section is received and delivered separately. The scheduled run that wakes it is set up by the entry point (`docs/scheduling.md`)
+  - `briefing` — builds the morning "today's plan" from the memory folder and settings and delivers it. A domain module's (e.g. accounting) morning section is received and delivered separately. The scheduled run that wakes it is set up by the entry point (`docs/scheduling.md`)
   - `mail-check` — reads the inbox and reports only the mails that need your action, in at most 5 lines (read-only: never sends, replies, deletes, or files). It can also be inserted into the morning plan. Woken by the entrance's scheduled run
   - `ai-usage` — turns a week of AI use into one HTML figure: a calendar-style week view and a per-category pie chart (`scripts/ai_usage.py`; no conversation content in the figure, and the file stays on this PC)
   - `setup` — first-time setup (the initial interview). The user picks the memory folder location (with a recommendation), the initial structure is created, and preferences, permissions, and goals are written to the settings file
@@ -406,7 +406,7 @@ Differences:
 
 ### Tests
 
-The Python in `scripts/` (standard library only, about 5,800 lines) is covered by 276 automated tests. GitHub Actions runs them on every push in three environments: Linux (Python 3.9, 3.13) and Windows (Python 3.13).
+The Python in `scripts/` (standard library only, about 5,800 lines) is covered by 279 automated tests. GitHub Actions runs them on every push in three environments: Linux (Python 3.9, 3.13) and Windows (Python 3.13).
 
 ```
 python3 -X utf8 -m unittest discover -s tests
