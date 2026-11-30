@@ -62,6 +62,19 @@ class Manifests(unittest.TestCase):
         self.assertEqual(market['plugins'][0]['name'], data['name'])
         self.assertTrue((ROOT / market['plugins'][0]['source']['path']).is_dir())
 
+    def test_manifest_icons_point_to_existing_files(self):
+        targets = (('.claude-plugin/plugin.json', ('icon',)), ('.cursor-plugin/plugin.json', ('logo',)),
+                   ('.antigravity-plugin/plugin.json', ('logo',)),
+                   ('.codex-plugin/plugin.json', ('interface', 'logo')), ('.codex-plugin/plugin.json', ('interface', 'composerIcon')))
+        for relative, keys in targets:
+            with self.subTest(relative=relative, keys=keys):
+                value = load(relative)
+                for key in keys:
+                    value = value[key]
+                self.assertTrue(value.startswith('./'))
+                self.assertTrue((ROOT / value).is_file())
+        self.assertTrue((ROOT / 'assets/icon.svg').is_file())
+
     def test_skill_front_matter(self):
         paths = sorted(ROOT.glob('skills/*/SKILL.md'))
         self.assertTrue(paths)

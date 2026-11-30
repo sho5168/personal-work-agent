@@ -16,5 +16,6 @@
     "briefing",
     "study",
     "japanese"
-  ]
+  ],
+  "icon": "./assets/icon.png"
 }

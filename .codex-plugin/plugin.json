@@ -19,6 +19,8 @@
   "interface": {
     "displayName": "Personal Work Agent",
     "shortDescription": "話すだけで、使うほどあなた専用になる仕事のエージェント",
-    "defaultPrompt": "設定を始める"
+    "defaultPrompt": "設定を始める",
+    "logo": "./assets/icon.png",
+    "composerIcon": "./assets/icon.png"
   }
 }
