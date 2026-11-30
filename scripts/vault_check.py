@@ -13,6 +13,8 @@
 - conflict_copies: 同期の競合コピー（OneDrive の「decisions-PC名.md」・Google ドライブの「decisions (1).md」・Dropbox の「conflicted copy」・「競合」）。
   mergeable が true のもの（決定ログ・確認メモ・日記）は `conflict_merge.py --apply` で統合する。消さない・root_extra として動かさない
 - duplicates: 同じフォルダにある、コピーの印（「 (1)」「 copy」「のコピー」など）か大文字小文字だけが違う名前のファイルの組（更新日時つき）
+- banned_hits: 設定の「禁止語」を含む行の場所（path・line・words。本文は出さない）。banned_review_lines は、確認メモの先頭へ足す行（すでに未解決で挙がっているものを除く）。
+  storage_warning は、設定の「保存先の区分」が会社が管理なのに記憶フォルダが個人のクラウドにあるときの注意
 - decisions_no_field: 決定ログの「- YYYY-MM-DD」の行のうち、日付の直後に [分野] が無い行
 - decisions_rollover_due: 決定ログのうち --days（既定31）日より古い行の数（月別ファイルへ移す対象）
 - index_lines: 目次の行数と、上限（--index-limit、既定40）を超えているか
@@ -32,6 +34,7 @@ from pathlib import Path
 
 import conflict_merge
 import vault_names
+import vault_settings
 import vault_tools
 
 LINK = re.compile(r'\[([^\]]*)\]\([^)]*\)')
@@ -137,6 +140,46 @@ def find_duplicates(root, folders):
     return groups
 
 
+def find_banned(root, names, words, today, limit=60):
+    """禁止語を含む行 [{'path', 'line', 'words'}]（行の本文は出さない）と、確認メモへ足す行（まだ未解決として挙がっていないものだけ）。
+    設定ファイル・確認メモ・隠しフォルダは見ない（禁止語そのものが書かれているため）。"""
+    if not words:
+        return [], []
+    skip = set(vault_names.SETTINGS_NAMES) | {names['review']}
+    hits, groups = [], {}
+    pending = [Path('.')]
+    while pending and len(hits) < limit * 5:
+        current = pending.pop(0)
+        for child in entries(root / current):
+            rel = current / child.name
+            if child.is_dir():
+                pending.append(rel)
+                continue
+            if not child.is_file() or child.suffix.lower() != '.md' or (current == Path('.') and child.name in skip):
+                continue
+            try:
+                text, _, _ = vault_tools.read_doc(child)
+            except OSError:
+                continue
+            for number, line in enumerate(text.split('\n'), 1):
+                found = vault_settings.find_words(line, words)
+                if found:
+                    hits.append({'path': rel.as_posix(), 'line': number, 'words': found})
+                    for word in found:
+                        groups.setdefault((rel.as_posix(), word), []).append(number)
+    review_text = ''
+    review_path = root / names['review']
+    if review_path.is_file():
+        review_text = '\n'.join(l for l in vault_tools.read_doc(review_path)[0].split('\n') if vault_tools.OPEN_SUFFIX.search(l))
+    lines = []
+    for (path, word), numbers in sorted(groups.items()):
+        if ('禁止語「%s」' % word) in review_text and path in review_text:
+            continue
+        lines.append('- %s [確認] 禁止語「%s」を含む行が %s に %d 行ある（最初は %d 行目）。会社の情報なら、消すか言い換えるか決める — 未解決'
+                     % (today.isoformat(), word, path, len(numbers), numbers[0]))
+    return hits[:limit], lines
+
+
 def count_lines(text):
     return len(text.split('\n')) - (1 if text.endswith('\n') else 0) if text else 0
 
@@ -197,6 +240,14 @@ def build(root, today, max_lines=300, days=31, index_limit=40):
                 report['notes'].append('決定ログ %d 行目の日付が正しくありません: %s' % (number, found.group(1)))
     else:
         report['notes'].append('決定ログ（%s）がありません' % names['decisions'])
+    confidential = vault_settings.load(root)
+    hits, review_lines = find_banned(root, names, confidential['banned'], today)
+    report['banned_hits'] = hits
+    report['banned_review_lines'] = review_lines   # 確認メモの先頭へ足す行（すでに未解決で挙がっているものは含まない）
+    warning = vault_settings.storage_warning(root, confidential)
+    report['storage_warning'] = warning
+    if warning:
+        report['notes'].append(warning)
     report['decisions_no_field'] = no_field
     report['decisions_rollover_due'] = {'days': days, 'lines': due}
 
@@ -226,6 +277,7 @@ def build(root, today, max_lines=300, days=31, index_limit=40):
         'readme_mismatch': len(mismatch),
         'oversized': len(oversized),
         'duplicates': len(report['duplicates']),
+        'banned_hits': len(hits),
         'decisions_no_field': len(no_field),
         'decisions_rollover_due': due,
         'index_over': bool(report['index_lines']['over']),

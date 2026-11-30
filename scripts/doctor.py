@@ -20,6 +20,7 @@ from pathlib import Path
 import memory_boot
 import setup
 import vault_names
+import vault_settings
 import work_config
 import work_host
 
@@ -144,6 +145,21 @@ def check_starters():
                     '無いものだけ、設定の実名で作られる（既存は上書きしない。先に --dry-run で確認できる）: '
                     + SETUP_COMMAND + ' --vault "%s" --yes' % vault)
     return item('starters', label, True, '・'.join([names['index'], names['decisions'], names['settings_file'].name, names['diary'] + '/']))
+
+
+def check_storage():
+    """記憶フォルダの保存先の区分（設定の「保存先の区分」）と、実際の場所が合っているか。合わないときは警告（必須の点検ではない）。"""
+    label = '記憶フォルダの保存先の区分'
+    mode, vault, _ = vault_dir()
+    if mode != 'local' or not vault.is_dir():
+        return item('storage', label, True, 'この PC で開ける記憶フォルダが無いため、ここでは確認しない', required=False)
+    settings = vault_settings.load(vault)
+    if not settings['class']:
+        return item('storage', label, True, '設定の「保存先の区分」は未設定（設定の「機密の扱い」に書くと、置き場所を点検できる）', required=False)
+    warning = vault_settings.storage_warning(vault, settings)
+    if warning:
+        return item('storage', label, False, warning, '会社の保存先（会社の OneDrive など）へ記憶フォルダを移すか、設定ファイルの「保存先の区分」を見直す', required=False)
+    return item('storage', label, True, {vault_settings.COMPANY: '会社のクラウド（設定どおり）', vault_settings.PERSONAL: 'このPC（設定どおり）'}[settings['class']], required=False)
 
 
 def check_hooks():
@@ -345,6 +361,7 @@ def run_checks(host='claude-code'):
             check_config(),
             check_vault(),
             check_starters(),
+            check_storage(),
             check_skills(host),
             check_optional('agy', 'agy コマンド（任意。無くてもアプリだけで使える）'),
         ]
@@ -355,6 +372,7 @@ def run_checks(host='claude-code'):
             check_config(),
             check_vault(),
             check_starters(),
+            check_storage(),
             check_skills(host),
         ]
     if host == 'codex':
@@ -366,6 +384,7 @@ def run_checks(host='claude-code'):
             check_config(),
             check_vault(),
             check_starters(),
+            check_storage(),
             check_skills(host),
         ]
     claude = shutil.which('claude')
@@ -376,6 +395,7 @@ def run_checks(host='claude-code'):
         check_config(),
         check_vault(),
         check_starters(),
+        check_storage(),
         check_hooks(),
         check_autoload(),
         check_skills(host),

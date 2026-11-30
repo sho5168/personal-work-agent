@@ -11,6 +11,10 @@
   「- HH:MM [タグ ]内容」（--start が無いとき）を、日記（日記フォルダ/YYYY-MM-DD.md）の「## ログ」節の末尾へ足す。日記が無ければ templates/diary.md から作り、
   節が無ければファイルの末尾に「## ログ」を足す。既存の行は書き換えない。同じ行が節にすでにあれば duplicate を true にして返す。
 - どちらも、ロックして、書く直前に読み直し、書いたあとに読み戻して確かめる（元の行が全部残っていること・足した行があること）。
+- 設定ファイルの「機密の扱い」の「禁止語」が --text（decision は --field も）に入っていると、書かずに止めて blocked を true にする（ok は false・終了コード 1。
+  理由は平易な文で reason に、見つけた語は blocked_words に）。--mask を付けると、その語を「■■」に置き換えて書く（masked_words に出す）。
+  すでにあるファイルの行は、夜の点検（vault_check.py の banned_hits）が見つけて確認メモへ挙げる。
+- 書いたあと（重複でないとき）、記憶フォルダの .agent/boot.md（セッション開始で渡す文脈と同じ内容。Python もフックも使えない入口が読む）を作り直す。失敗しても追記の結果は変えない。boot_file に書いたか（true/false）を出す。
 - 出力は JSON {ok, path, line, ...}。ファイル名は設定ファイルの実名（vault_names）に従う。時刻・日付の既定は日本時間。
 - 記憶フォルダがローカルでないときは ok を false にして理由を出し、終了コード 1 で終わる。
 """
@@ -20,7 +24,9 @@ import sys
 from collections import Counter
 from pathlib import Path
 
+import memory_boot
 import vault_names
+import vault_settings
 import vault_tools
 
 TEMPLATES = Path(__file__).resolve().parent.parent / 'templates'
@@ -158,6 +164,24 @@ def append_log(root, text, time_text, day, tag, end_text=None, category=None):
         return result
 
 
+def banned_check(root, texts, mask):
+    """禁止語の確認。(texts を返す（mask のとき置き換え済み）, 止めるときの報告 or None, 伏せた語)。"""
+    words = vault_settings.load(root)['banned']
+    hits = []
+    for text in texts:
+        for word in vault_settings.find_words(text, words):
+            if word not in hits:
+                hits.append(word)
+    if not hits:
+        return texts, None, []
+    if mask:
+        return [vault_settings.mask(t, hits) for t in texts], None, hits
+    reason = ('この行には、記憶に書かない設定の語（%s）が入っているので、書かずに止めました。語を伏せるか言い換えてからもう一度お願いします'
+              '（語を「■■」に置き換えて書くこともできます）。語の一覧は、設定ファイルの「機密の扱い」の「禁止語」です。' % '・'.join(hits))
+    report = vault_tools.fail(reason, blocked=True, blocked_words=hits)
+    return texts, report, hits
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('--vault', help='記憶フォルダ（省略すると設定から）')
@@ -166,6 +190,7 @@ def main(argv=None):
     decision.add_argument('--field', required=True, help='分野')
     decision.add_argument('--text', required=True, help='内容（出どころも書く）')
     decision.add_argument('--date', help='YYYY-MM-DD（既定は日本時間の今日）')
+    decision.add_argument('--mask', action='store_true', help='禁止語が入っているとき、止めずに「■■」に置き換えて書く')
     log = sub.add_parser('log', help='日記の「ログ」節の末尾へ1行足す')
     log.add_argument('--text', required=True, help='話題 — やったこと')
     log.add_argument('--time', help='古い形の時刻 HH:MM（既定は日本時間の今）')
@@ -173,6 +198,7 @@ def main(argv=None):
     log.add_argument('--end', help='話題が終わった時刻 HH:MM（新しい形。既定は日本時間の今）')
     log.add_argument('--category', help='分類（開発・文章・資料・調べもの・予定・タスク・学習・その他、または設定で足した分類）')
     log.add_argument('--date', help='YYYY-MM-DD（既定は日本時間の今日）')
+    log.add_argument('--mask', action='store_true', help='禁止語が入っているとき、止めずに「■■」に置き換えて書く')
     log.add_argument('--tag', choices=['不満', '訂正'], help='不満・訂正の印')
     args = parser.parse_args(argv)
     root, reason = vault_tools.resolve_vault(args.vault)
@@ -182,7 +208,14 @@ def main(argv=None):
     try:
         now = vault_tools.now_jst()
         day = vault_tools.parse_date(args.date) if args.date else now.date()
+        texts = [args.text] + ([args.field] if args.command == 'decision' else [])
+        texts, blocked, masked = banned_check(root, texts, args.mask)
+        if blocked is not None:
+            vault_tools.emit(blocked)
+            return 1
+        args.text = texts[0]
         if args.command == 'decision':
+            args.field = texts[1]
             report = append_decision(root, args.field, args.text, day)
         else:
             if args.start or args.end or args.category:
@@ -191,6 +224,10 @@ def main(argv=None):
                 report = append_log(root, args.text, args.start, day, args.tag, args.end or now.strftime('%H:%M'), args.category)
             else:
                 report = append_log(root, args.text, args.time or now.strftime('%H:%M'), day, args.tag)
+        if masked:
+            report['masked_words'] = masked
+        if report.get('ok') and not report.get('duplicate'):
+            report['boot_file'] = memory_boot.write_boot_file(root) is not None
     except (OSError, ValueError) as error:
         report = vault_tools.fail('追記できません: %s' % error)
     vault_tools.emit(report)

@@ -13,6 +13,8 @@
 - 日記の「ログ」節に「- HH:MM …」の行が帯の時間帯（始まりの5分前〜終わりの15分後）にある、または ID の先頭8文字がある行の時間帯が帯と重なるものは、記録済みとして除く（ID が日記にあるだけでは、同じ会話の別の帯を隠さない）。
   拾い直して書く行の末尾に「（拾い直し: <IDの先頭8文字>）」と付けると、次の実行で確実に記録済みになる。
 - 記憶フォルダがローカルのフォルダでないとき（コネクタ経由など）は日記を照合できないので、diary_checked を false にして全部を出す。照合は呼び出し側が行う。
+- 設定ファイルの「機密の扱い」の「記録しない作業フォルダ」（名前の一部）に当たる作業フォルダの会話は読まない・「記録しない語」が出る帯は出さない（既定で働く。--exclude-dir / --exclude-word で足せる）。
+  除いた帯の数だけを excluded_skipped に出す（中身・名前は出さない）。
 - 会話ログを読めないときは ok を false にして、理由（reason）を出し、終了コード 1 で終わる。
 """
 import argparse
@@ -25,6 +27,7 @@ from pathlib import Path
 
 import usage_categories
 import vault_names
+import vault_settings
 import work_config
 import work_host
 
@@ -98,7 +101,14 @@ def clock_text(moment, day):
     return moment.strftime('%H:%M')
 
 
-def sessions_of_day(day, project=None, home_dir=None, host=None, user_rules=None, private_words=None):
+def path_matches(cwd, entries):
+    """作業フォルダ cwd（パス）が、「記録しない作業フォルダ」の項目（名前の一部・パスの一部。大文字小文字は区別しない）のどれかに当たるか。"""
+    low = (cwd or '').replace('\\', '/').lower()
+    return any(e.strip().replace('\\', '/').strip('/').lower() in low for e in entries if e.strip().strip('/\\'))
+
+
+def sessions_of_day(day, project=None, home_dir=None, host=None, user_rules=None, private_words=None,
+                    exclude_dirs=None, exclude_words=None, counter=None):
     """その日（ローカル時間）に始まった応答回を、会話ごとに、すき間15分未満でまとめた帯にする。(sessions, notes)。読めなければ work_host.HostError など。"""
     since = datetime.combine(day, time.min).timestamp()
     until = datetime.combine(day + timedelta(days=1), time.min).timestamp()
@@ -114,7 +124,16 @@ def sessions_of_day(day, project=None, home_dir=None, host=None, user_rules=None
         folder = Path(cwd.replace('\\', '/')).name if cwd else ''
         if project and project not in folder and project not in cwd:
             continue
+        if exclude_dirs and path_matches(cwd, exclude_dirs):
+            if counter is not None:
+                counter['excluded'] = counter.get('excluded', 0) + len(usage_categories.merge_turns(items))
+            continue
         for run in usage_categories.merge_turns(items):
+            if exclude_words and vault_settings.find_words(' '.join('%s %s' % (t.get('user_text') or '', t.get('title') or '') for t in run['turns']),
+                                                          exclude_words):
+                if counter is not None:
+                    counter['excluded'] = counter.get('excluded', 0) + 1
+                continue
             first = run['turns'][0]
             start_at = datetime.fromtimestamp(run['start'])
             end_at = datetime.fromtimestamp(run['end'])
@@ -138,7 +157,7 @@ def sessions_of_day(day, project=None, home_dir=None, host=None, user_rules=None
     return result, notes
 
 
-def build(day, project=None, home_dir=None, host=None, vault=None, diary_dir=None):
+def build(day, project=None, home_dir=None, host=None, vault=None, diary_dir=None, exclude_dirs=None, exclude_words=None):
     report = {'date': day.isoformat(), 'ok': True}
     notes = []
     try:
@@ -148,9 +167,14 @@ def build(day, project=None, home_dir=None, host=None, vault=None, diary_dir=Non
         notes.append('記憶フォルダがローカルのフォルダでないので、日記と照合していません（呼び出し側が日記のログ節と突き合わせてください）')
     user_rules, private_words, _, found = usage_categories.load_settings(root)
     notes.extend(found)
+    confidential = vault_settings.load(root) if root is not None else vault_settings.parse('')
+    exclude_dirs = list(confidential['exclude_dirs']) + list(exclude_dirs or [])
+    exclude_words = list(confidential['exclude_words']) + list(exclude_words or [])
+    counter = {}
     try:
         report['host'] = host or work_host.name()
-        sessions, host_notes = sessions_of_day(day, project, home_dir, report['host'], user_rules, private_words)
+        sessions, host_notes = sessions_of_day(day, project, home_dir, report['host'], user_rules, private_words,
+                                               exclude_dirs, exclude_words, counter)
     except (work_host.HostError, sqlite3.Error, OSError, ValueError) as error:
         report.update(ok=False, sessions=[], reason='会話ログを読めません: %s' % error)
         return report
@@ -182,6 +206,7 @@ def build(day, project=None, home_dir=None, host=None, vault=None, diary_dir=Non
     report['sessions_total'] = len(sessions)
     report['already_logged'] = logged
     report['private_skipped'] = private
+    report['excluded_skipped'] = counter.get('excluded', 0)   # 「記録しない作業フォルダ」「記録しない語」で除いた帯の数（中身は出さない）
     report['sessions'] = pending
     return report
 
@@ -190,6 +215,8 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('date', nargs='?', default='yesterday', help='YYYY-MM-DD・today・yesterday（既定は yesterday）')
     parser.add_argument('--project', help='作業フォルダの名前に含まれる文字。合う会話だけにする')
+    parser.add_argument('--exclude-dir', action='append', default=[], metavar='名前', help='この名前を含む作業フォルダの会話を読まない（何度でも指定できる。設定ファイルの「記録しない作業フォルダ」に足される）')
+    parser.add_argument('--exclude-word', action='append', default=[], metavar='語', help='この語が出る会話は要約の材料にしない（設定ファイルの「記録しない語」に足される）')
     parser.add_argument('--vault', help='記憶フォルダ（省略すると設定から）')
     parser.add_argument('--diary-dir', default=None, help='記憶フォルダの中の日記フォルダ名（既定は設定ファイルの「日記フォルダ」、無ければ diary）')
     args = parser.parse_args(argv)
@@ -199,7 +226,7 @@ def main(argv=None):
         sys.stderr.write('日付は YYYY-MM-DD・today・yesterday で指定してください\n')
         return 2
     try:
-        report = build(day, args.project, vault=args.vault, diary_dir=args.diary_dir)
+        report = build(day, args.project, vault=args.vault, diary_dir=args.diary_dir, exclude_dirs=args.exclude_dir, exclude_words=args.exclude_word)
     except Exception as error:  # 想定外でも、理由つきで JSON を返す
         report = {'date': day.isoformat(), 'ok': False, 'sessions': [], 'reason': '想定外の失敗: %s' % type(error).__name__}
     sys.stdout.write(json.dumps(report, ensure_ascii=False, indent=2) + '\n')

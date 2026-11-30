@@ -12,6 +12,7 @@
 
 入口（host）ごとの違い（work_host.py が持つ）:
     --host claude-code|antigravity|codex|cursor   この実行だけ入口を決める（省略は設定の host）。専用スキルの写し先が変わる
+    --write-file       記憶フォルダの .agent/boot.md（上と同じ文脈。生成日時つき）を作り直す。Python もフックも使えない入口が、会話の最初に1回読む
     --format cursor        Cursor のフックの形式。{"additional_context": 文脈} を出す。
     --format claude        （既定）Claude Code / Codex のフックの形式。{"hookSpecificOutput": {...}} を出す
     --format antigravity   Antigravity のフックの形式。{"injectSteps": [{"systemMessage": {"systemMessage": 文脈}}]} を出す。
@@ -32,6 +33,8 @@ from pathlib import Path
 
 import output_format
 import vault_names
+import vault_settings
+import vault_tools
 import work_config
 import work_host
 
@@ -64,9 +67,13 @@ RULES_TEMPLATE = """[記憶のルール（personal-work-agent）] 記憶フォ�
 - 詳しい作法は memory-conventions"""
 
 
-def rules(names=None):
+def rules(names=None, banned=None):
     names = names or vault_names.parse('')
-    return RULES_TEMPLATE.format(decisions=names['decisions'], theme=vault_names.theme_hint(names), diary=names['diary'])
+    text = RULES_TEMPLATE.format(decisions=names['decisions'], theme=vault_names.theme_hint(names), diary=names['diary'])
+    if banned:
+        text += ('\n- 記憶に書かない語（設定の「禁止語」）: %s。この語が入る行は書かない（言い換えるか、語を伏せて書く。'
+                 '追記の道具 memory_append.py は、入っていると止める）' % clip('、'.join(banned), 300))
+    return text
 
 
 RULES = rules()
@@ -454,7 +461,12 @@ def local_context(vault, today=None, sync=True, host=None):
                 '記憶の作業の前に、場所を利用者に確かめ、必要なら初回設定（setup 手順書）を提案すること。' % shown)
     head = '[記憶フォルダ] 場所: %s（会話の最初に、下の要点を前提にする。詳しくは必要なファイルだけ開く）' % shown
     names = vault_names.load(vault)
-    parts = [head, rules(names)]
+    confidential = vault_settings.load(vault)
+    parts = [head]
+    warning = vault_settings.storage_warning(vault, confidential)
+    if warning:
+        parts.append('[注意] ' + warning + '会話の最初に、利用者へ一言伝えて確かめること（確かめるまで、会社の情報を新しく書かない）。')
+    parts.append(rules(names, confidential['banned']))
     for section in (settings_summary(vault), index_summary(vault, names=names), decisions_summary(vault, names=names),
                     review_summary(vault, names=names), skills_summary(vault, names, sync, host), diary_summary(vault, today, names)):
         if section:
@@ -499,7 +511,11 @@ def combined(today=None, host=None):
     thread = threading.Thread(target=work, daemon=True)
     thread.start()
     thread.join(TIMEOUT_SECONDS)
-    memory = holder.get('text') or ''
+    return join_context(holder.get('text') or '', base, cap)
+
+
+def join_context(memory, base, cap=TOTAL_CAP):
+    """記憶の部分と出力形式の規則を1つにして、cap 文字までに切る（記憶の部分を切る）。"""
     if not memory:
         return base
     text = memory + '\n\n' + base
@@ -509,15 +525,47 @@ def combined(today=None, host=None):
     return text
 
 
+BOOT_FILE = Path('.agent') / 'boot.md'
+BOOT_HEADER = ('<!-- 自動で作られるファイルです（生成: %s）。直接は直さない。Python やセッション開始のフックが使えない入口で、'
+               '会話の最初に1回読むための、記憶フォルダの要点です。決定ログなどを書き足すと作り直されます -->\n')
+
+
+def boot_file_text(vault, today=None, host=None, now=None):
+    """boot.md の中身。セッション開始で渡す文脈（記憶の要点＋出力形式の規則）と同じもの（専用スキルの写しは行わない）に、生成日時の行を付ける。"""
+    memory = local_context(Path(vault), today, sync=False, host=host)
+    stamp = (now or vault_tools.now_jst()).strftime('%Y-%m-%d %H:%M')
+    return BOOT_HEADER % stamp + join_context(memory, output_format.INSTRUCTION, TOTAL_CAP) + '\n'
+
+
+def write_boot_file(vault, today=None, host=None):
+    """記憶フォルダの .agent/boot.md を作り直す。中身（生成日時の行を除く）が同じなら書かない。書いたときは Path、書かなかった・失敗したときは None。
+    どんな失敗でも例外を出さない（追記や整理を止めない）。"""
+    try:
+        vault = Path(vault)
+        if not vault.is_dir():
+            return None
+        text = boot_file_text(vault, today, host)
+        path = vault / BOOT_FILE
+        if path.is_file():
+            old = path.read_bytes().decode('utf-8', 'replace').lstrip('\ufeff').replace('\r\n', '\n')
+            if old.split('\n', 1)[1:] == text.split('\n', 1)[1:]:
+                return None
+        vault_tools.write_doc(path, text)
+        return path
+    except Exception:
+        return None
+
+
 def parse_args(argv):
     parser = argparse.ArgumentParser(add_help=False)
     parser.add_argument('--print', dest='show', action='store_true')
+    parser.add_argument('--write-file', dest='write_file', action='store_true')
     parser.add_argument('--host', choices=work_config.HOSTS)
     parser.add_argument('--format', dest='fmt', choices=('claude', 'antigravity', 'cursor'), default='claude')
     try:
         args, _ = parser.parse_known_args(argv)
     except SystemExit:  # 値が不正でも会話を止めない
-        args = argparse.Namespace(show='--print' in argv, host=None, fmt='antigravity' if 'antigravity' in argv else ('cursor' if 'cursor' in argv else 'claude'))
+        args = argparse.Namespace(show='--print' in argv, write_file='--write-file' in argv, host=None, fmt='antigravity' if 'antigravity' in argv else ('cursor' if 'cursor' in argv else 'claude'))
     return args
 
 
@@ -563,6 +611,18 @@ def main_cursor(host):
     return 0
 
 
+def main_write_file(host):
+    """--write-file: 記憶フォルダの .agent/boot.md を作り直す（夜間の整理が使う）。結果を1行で表示する。"""
+    try:
+        vault = work_config.vault_path()
+    except work_config.VaultNotConfigured:
+        print('記憶フォルダが決まっていないので、boot.md は作りませんでした')
+        return 0
+    written = write_boot_file(vault, host=host)
+    print('boot.md を作り直しました: %s' % written if written else 'boot.md は最新です（または記憶フォルダに書けませんでした）')
+    return 0
+
+
 def main(argv=None):
     argv = list(sys.argv[1:] if argv is None else argv)
     try:
@@ -571,6 +631,8 @@ def main(argv=None):
         if args.show:
             sys.stdout.write(memory_context(sync=False, host=host) + '\n')
             return 0
+        if args.write_file:
+            return main_write_file(host)
         if args.fmt == 'antigravity':
             return main_antigravity(host)
         if args.fmt == 'cursor':
