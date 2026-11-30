@@ -2,7 +2,7 @@
 
 [日本語](README.md) | [English](README.en.md)
 
-モデルを「自分専用」に育てるためのエージェント・ハーネス（プラグイン）の開発リポジトリ。Claude Code・Antigravity・Codex のプラグインとして使え、Gemini CLI の拡張機能としても使える。
+**仕事用**のエージェント・ハーネス（プラグイン）。会話だけで、自分の仕事の進め方を覚えた「自分専用」のエージェントに育つ。記憶するのは仕事と、仕事に関わる学び（資格の勉強など）だけで、私生活のことは扱わない。Claude Code・Antigravity・Codex のプラグインとして使え、Gemini CLI の拡張機能としても使える。
 
 ## 理念
 
@@ -50,7 +50,6 @@ Antigravity と Codex の入れ方は、下の「Antigravity で使う」「Code
 - 聞いた答えを、設定・目標・仕事のメモに書く
 - 最後に「覚えて: 〜」で、記憶が働くのをその場で確かめる
 
-非公開の間は、このリポジトリを読める GitHub アカウントでの認証が必要。
 
 ### 自分専用のスキル
 
@@ -292,7 +291,7 @@ python3 -X utf8 ~/.gemini/config/plugins/personal-work-agent/scripts/setup.py --
 - 初回設定のスクリプトが安全機能で設定ファイルを書けないときは、表示された中身をエージェントが直接書く
 - 点検は `python3 -X utf8 scripts/doctor.py --host antigravity`
 
-できないこと: 会話ログの拾い直し（`diary_backfill.py`）は Claude Code だけ。非公開の間は、`git clone` に GitHub の認証が要る。
+できないこと: 会話ログの拾い直し（`diary_backfill.py`）は Claude Code だけ。
 
 ## Codex で使う
 
@@ -311,7 +310,7 @@ codex plugin add personal-work-agent@personal-work-agent
 - あなた専用のスキルの写し先は `~/.agents/skills`
 - 点検は `python3 -X utf8 scripts/doctor.py --host codex`
 
-できないこと: 会話ログの拾い直し（`diary_backfill.py`）は Claude Code だけ。非公開の間は、GitHub の認証が要る。
+できないこと: 会話ログの拾い直し（`diary_backfill.py`）は Claude Code だけ。
 
 ## ライセンス
 
@@ -323,7 +322,7 @@ MIT ライセンス（`LICENSE`）。
 
 ## 状態
 
-バージョン 0.8.0。非公開（private）のリポジトリで、いずれ公開予定。
+バージョン 0.8.0。公開リポジトリ（MIT ライセンス）。Google AI Challenge（Google Japan）はたらく・まなぶ部門への応募作品。
 
 **動くもの**（自動テストで確かめている。テストは Linux の Python 3.9・3.13 と Windows の Python 3.13 で動く）
 
@@ -343,4 +342,4 @@ MIT ライセンス（`LICENSE`）。
 - 定期実行（夜の整理）：`docs/scheduling.md` に Claude・Codex・Antigravity のアプリの定期実行の作り方を書いたが、実機での通し実行は未確認
 - Claude Code の会話ログの読み取り：形式が公開仕様でないため、読めない形に当たったときは理由つきで止まる作りにしてある
 
-**これから**：公開の準備（過去の履歴に残る固有情報の整理、自分以外の利用者での試用）。Google AI Challenge（Google Japan）の Work & Learning 部門への応募を予定（締切 2026-11-30）。業務フォロー・資格学習・スキル開発の手順書は、別の環境で運用していたプラグインから取り込み済み（`docs/import-notes.md`）。
+**これから**：自分以外の利用者での試用と、上の未確認の入口の実機確認。業務フォロー・資格学習・スキル開発の手順書は、作者が以前から使っていた別のプラグインから汎用部分を取り込んだもの（`docs/import-notes.md`）。

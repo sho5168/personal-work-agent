@@ -2,7 +2,7 @@
 
 [日本語](README.md) | [English](README.en.md)
 
-The development repository for Personal Work Agent — an agent harness (plugin) that grows a model into *your own* agent. It works as a plugin for Claude Code, Antigravity, and Codex, and also as a Gemini CLI extension.
+Personal Work Agent is an agent harness (plugin) **for work**. Through conversation alone, it grows into *your own* agent that knows how you work. It remembers only your work and work-related learning (such as exam study), not your private life. It works as a plugin for Claude Code, Antigravity, and Codex, and also as a Gemini CLI extension.
 
 ## Philosophy
 
@@ -50,7 +50,6 @@ In the first conversation, the agent does the following in plain language. You o
 - It writes your answers into your settings, goals, and work notes
 - Finally, with an "I'll remember: …" exchange, you see the memory working on the spot
 
-While the repository is private, you need a GitHub account that can read it.
 
 ### Your own personal skills
 
@@ -291,7 +290,7 @@ Differences:
 - If the setup script cannot write the config file because of the app's safety sandbox, the agent writes the printed contents directly
 - Health check: `python3 -X utf8 scripts/doctor.py --host antigravity`
 
-Not available: conversation-log backfill (`diary_backfill.py`) is Claude Code only. While the repository is private, `git clone` needs GitHub authentication.
+Not available: conversation-log backfill (`diary_backfill.py`) is Claude Code only.
 
 ## Using it with Codex
 
@@ -310,7 +309,7 @@ Differences:
 - Personal skills are synced to `~/.agents/skills`
 - Health check: `python3 -X utf8 scripts/doctor.py --host codex`
 
-Not available: conversation-log backfill (`diary_backfill.py`) is Claude Code only. While the repository is private, GitHub authentication is needed.
+Not available: conversation-log backfill (`diary_backfill.py`) is Claude Code only.
 
 ## License
 
@@ -322,7 +321,7 @@ Generalized from a personal agent platform in daily use, keeping only the parts 
 
 ## Status
 
-Version 0.8.0. The repository is private for now, with publication planned.
+Version 0.8.0. Public repository (MIT License). An entry to the Google AI Challenge (Google Japan), Work & Learning category.
 
 **Working** (verified by automated tests, which run on Linux with Python 3.9 and 3.13, and on Windows with Python 3.13):
 
@@ -342,4 +341,4 @@ Version 0.8.0. The repository is private for now, with publication planned.
 - Scheduled runs (nightly consolidation): `docs/scheduling.md` explains how to set up the Claude, Codex and Antigravity app schedules, but a full run on a real machine is unverified
 - Reading Claude Code conversation logs: the format is not a public specification, so the code is built to stop with a reason if it meets an unreadable shape
 
-**Next**: preparing for publication (cleaning up specific information left in the history, trial use by people other than the author). An entry to the Google AI Challenge (Google Japan) Work & Learning category is planned (deadline 2026-11-30). The work follow-up, exam study, and skill development skills were imported from a plugin used in another environment (see `docs/import-notes.md`).
+**Next**: trial use by people other than the author, and real-device checks of the unverified entrances above. The work follow-up, exam study, and skill development skills bring in the general-purpose parts of another plugin the author had been using (see `docs/import-notes.md`).
