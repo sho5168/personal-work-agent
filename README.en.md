@@ -15,22 +15,30 @@ Personal Work Agent is an agent harness (plugin) **for work**. Through conversat
 
 ## Get started in 3 minutes
 
-A work agent that becomes more *yours* the more you use it. No difficult operations, and no terminal (black screen) needed. Open Claude Code (the desktop app or the CLI) and just talk.
+A work agent that becomes more *yours* the more you use it. No difficult operations, and no terminal (black screen) needed. Open Antigravity or Claude Code and just talk.
 
 Supported entrances (all use the same skills; per-entrance differences are kept in `scripts/work_host.py` and a few manifest files):
 
 | Entrance | Install as | Status |
 |---|---|---|
-| Claude Code (desktop app, CLI) | plugin | Primary. Covered by automated tests and an end-to-end run |
-| Antigravity (app, `agy` CLI) | plugin | Verified on a real device (macOS app): from "設定を始める" (start setup) to "today's plan" |
+| Antigravity (app, `agy` CLI; runs on Gemini) | plugin | Verified on a real device (macOS app): from "設定を始める" (start setup) to "today's plan" and the weekly self-improvement. The demo video uses this entrance |
+| Claude Code (desktop app, CLI) | plugin | Covered by automated tests and an end-to-end run |
 | Codex (app, CLI) | plugin | Install and skill loading confirmed on the CLI; conversation awaiting real-device check |
 | Gemini CLI | extension | Awaiting real-device check |
 
-For Antigravity and Codex, see "Using it with Antigravity" and "Using it with Codex" below. The three steps that follow are for Claude Code.
-
 **What you get:** an agent that remembers your preferences, your decisions, and how you like to work, as notes in a memory folder. The more you talk, the more those notes grow. The notes are your own files, so they survive even if you later switch models or services.
 
-### Three steps
+### Start with Antigravity
+
+```
+git clone https://github.com/sho5168/personal-work-agent ~/.gemini/config/plugins/personal-work-agent
+```
+
+Restart the app, open a new conversation, and say "**設定を始める**" (start setup). For installing with `agy plugin install`, and for the differences from Claude Code, see "Using it with Antigravity" below.
+
+### Start with Claude Code (three steps)
+
+For Codex, see "Using it with Codex" below.
 
 1. In Claude Code, enter these two lines, one at a time:
 
@@ -96,9 +104,8 @@ Your memory folder and your settings file (`~/.work-agent/config.json`) are *not
 
 ## The idea
 
-- The underlying model (GPT, Claude, Gemini, …) is a commodity — interchangeable
-- What makes the difference is the harness: how memory is kept, the skills (procedures), the decision criteria, the connections to tools, and the verification loop
-- The accumulated personalization (memory, procedures, criteria) lives in **the user's own files**. Switch services or models, and the "type" you have grown remains
+- What matters is the system around the agent: how memory is kept, the skills (procedures), the decision criteria, the connections to tools, and the verification loop
+- The accumulated personalization (memory, procedures, criteria) lives in **the user's own files**. The "type" you have grown stays with you
 - The plugin itself becomes the harness: the more you use it, the better it fits you
 
 ## Layout
@@ -166,7 +173,7 @@ The default layout created by first-time setup. Names can be changed in the memo
 | `skills/` | Your own personal skills, one folder per skill (created in conversation after you approve) |
 | `.agent/` | Working files created by tools (backups, consolidation state, calendar files). A hidden folder; you don't need to touch it. Created when needed |
 
-Each folder has a `README.md` with a "path | what the file is" table. See [examples/sample-vault/](examples/sample-vault/README.md) for what a grown folder looks like (five days of a fictional person).
+Folder names can be changed (the memory folder in the demo video uses `topics/` instead of `profile/` and `work/`). Each folder has a `README.md` with a "path | what the file is" table. See [examples/sample-vault/](examples/sample-vault/README.md) for what a grown folder looks like (five days of a fictional person).
 
 ## Getting started (Claude Code)
 
@@ -317,7 +324,7 @@ MIT License (see `LICENSE`).
 
 ## Origin
 
-Generalized from a personal agent platform in daily use, keeping only the parts that do not depend on a specific use (investment analysis). It contains no personal data and no details of personal procedures.
+Generalized from the agent the author uses in daily work, keeping only the parts anyone can use. It contains no personal data and no details of personal procedures.
 
 ## Status
 
