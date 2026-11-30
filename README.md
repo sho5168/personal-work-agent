@@ -9,6 +9,10 @@
 
 ![全体構成：読む・書く・整理・育てるのサイクルと、中心の記憶フォルダ](docs/images/architecture.png)
 
+[![デモ：「設定を始める」の会話で初期設定し、毎朝の予定・週に一度の見直しでスキルが育つまで（2倍速）](docs/images/demo.gif)](docs/images/demo.mp4)
+
+音声つきの全編（約90秒）は、画像をクリックすると見られる。
+
 日々の会話から仕事を覚え、スキルを自動で作って、使うほど自分専用に育つ。記憶するのは仕事と、仕事に関わる学び（資格の勉強など）だけで、私生活のことは扱わない。Antigravity・Claude Code・Codex のプラグインとして、Gemini CLI の拡張機能として使える。
 
 > Google AI Challenge（Google Japan）はたらく・まなぶ部門への応募作品。

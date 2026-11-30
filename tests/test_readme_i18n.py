@@ -18,6 +18,8 @@ TRANSLATIONS = (
     'README.pt-BR.md', 'README.fr.md', 'README.de.md', 'README.vi.md', 'README.id.md', 'README.hi.md',
 )
 ALL = (SOURCE,) + TRANSLATIONS
+# 日本語版だけに置くリンク先（デモ動画は日本語の音声なので、翻訳版には載せない）
+SOURCE_ONLY_LINKS = ('docs/images/demo.gif', 'docs/images/demo.mp4')
 
 
 def read(name):
@@ -101,7 +103,10 @@ class TranslationsFollowSource(unittest.TestCase):
             with self.subTest(name=name, part='numbers'):
                 self.assertEqual(numbers(text), numbers(source))
             with self.subTest(name=name, part='links'):
-                self.assertEqual(link_targets(text), link_targets(source))
+                expected = link_targets(source)
+                for only in SOURCE_ONLY_LINKS:
+                    expected.pop(only, None)
+                self.assertEqual(link_targets(text), expected)
 
     def test_no_private_folder_or_scheduler_words(self):
         for name in TRANSLATIONS:
