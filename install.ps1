@@ -171,6 +171,11 @@ if (Get-Installed) {
     if ($LASTEXITCODE -ne 0) { Die 'プラグインを入れられなかった' }
 }
 
+# 会話の始めに記憶を自動で読み込む追加プラグイン（任意。失敗しても続ける）
+& claude plugin install "$Plugin-memory-boot@$Plugin" 2>$null
+if ($LASTEXITCODE -ne 0) { & claude plugin update "$Plugin-memory-boot@$Plugin" 2>$null }
+if ($LASTEXITCODE -ne 0) { Say '  （自動読み込みの追加プラグインは入れられなかった。無くても使える）' }
+
 $Info = Get-Installed
 if (-not $Info) { Die 'プラグインが入った記録が見つからない。claude plugin list で確かめる' }
 $Version = $Info.Version

@@ -197,6 +197,9 @@ else
   claude plugin install "$PLUGIN_ID" || die "プラグインを入れられなかった"
 fi
 
+# 会話の始めに記憶を自動で読み込む追加プラグイン（任意。失敗しても続ける）
+claude plugin install "${PLUGIN}-memory-boot@${PLUGIN}" 2>/dev/null || claude plugin update "${PLUGIN}-memory-boot@${PLUGIN}" 2>/dev/null || say "  （自動読み込みの追加プラグインは入れられなかった。無くても使える）"
+
 INFO="$(installed_info)"
 [ -n "$INFO" ] || die "プラグインが入った記録が見つからない。claude plugin list で確かめる"
 VERSION="${INFO%%$'\t'*}"
