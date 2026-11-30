@@ -268,8 +268,8 @@ Chỉ làm một lần ngay sau khi cài. Vị trí thư mục bộ nhớ (thư 
 python -X utf8 scripts/setup.py
 ```
 
-- Các vị trí ứng viên cho thư mục bộ nhớ được hiển thị. **Nên chọn `PersonalAgent/` bên trong thư mục đồng bộ**. Theo thứ tự tìm thấy: Google Drive (bản máy tính), iCloud Drive, OneDrive, Dropbox; nếu không có cái nào thì `~/Documents/PersonalAgent` (hoặc `~/PersonalAgent` nếu không có `Documents`). Nhấn Enter để chọn gợi ý. Cũng có thể nhập số hoặc đường dẫn thư mục tùy ý
-- Lý do nên chọn: nếu là thư mục đồng bộ, cùng một bộ nhớ có thể dùng từ điện thoại, máy tính khác và trình kết nối đám mây
+- Các vị trí ứng viên được hiển thị. **Đề xuất là `PersonalAgent/` bên trong lưu trữ đám mây của công ty (ví dụ OneDrive của công ty)**. Nếu không có, dùng `~/Documents/PersonalAgent` chỉ trên PC này (`~/PersonalAgent` nếu không có `Documents`; không chia sẻ với PC khác). Đám mây cá nhân (OneDrive cá nhân, iCloud, Dropbox, Google Drive cá nhân) không bao giờ được đề xuất và `--yes` cũng không chọn. Nhấn Enter để nhận đề xuất, hoặc nhập số hay đường dẫn thư mục bất kỳ.
+- Lý do: lưu trữ đám mây của công ty cho phép các PC khác dùng cùng bộ nhớ, và thông tin công ty không chảy sang đám mây cá nhân.
 - Nếu chưa có thư mục, nó sẽ hỏi xác nhận rồi tạo
 - Tạo `~/.work-agent/config.json` (có thể đổi vị trí bằng biến môi trường `WORK_AGENT_CONFIG`) dựa trên `examples/config.example.json`. Cấu hình hiện có không bị ghi đè khi chưa xác nhận
 - Tạo cấu trúc ban đầu trong thư mục bộ nhớ. Chỉ tạo những gì còn thiếu, không ghi đè các tệp đã có

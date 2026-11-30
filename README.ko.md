@@ -268,8 +268,8 @@ done
 python -X utf8 scripts/setup.py
 ```
 
-- 기억 폴더 위치의 후보가 표시됩니다. **추천은 동기화 폴더 안의 `PersonalAgent/`**. 발견된 순서대로 Google Drive(데스크톱판)·iCloud Drive·OneDrive·Dropbox이며, 어느 것도 없으면 `~/Documents/PersonalAgent`(`Documents`가 없으면 `~/PersonalAgent`)입니다. Enter로 추천을 고를 수 있습니다. 번호나 원하는 폴더의 경로를 입력해도 됩니다
-- 추천 이유: 동기화 폴더라면 스마트폰이나 다른 PC, 클라우드 커넥터에서도 같은 기억을 쓸 수 있습니다
+- 위치 후보가 표시됩니다. **추천은 회사 클라우드 저장소(예: 회사 OneDrive) 안의 `PersonalAgent/`입니다**. 없으면 이 PC에만 있는 `~/Documents/PersonalAgent`(`Documents`가 없으면 `~/PersonalAgent`, 다른 PC와는 공유되지 않음)입니다. 개인 클라우드(개인 OneDrive, iCloud, Dropbox, 개인 Google Drive)는 후보로 나오지 않고 `--yes`로도 선택되지 않습니다. Enter로 추천을 선택하거나 번호나 원하는 폴더 경로를 입력하세요.
+- 이유: 회사 클라우드 저장소라면 다른 PC에서도 같은 기억을 쓸 수 있고, 회사 정보가 개인 클라우드로 흘러가지 않습니다.
 - 폴더가 없으면 확인한 뒤에 만듭니다
 - `~/.work-agent/config.json`(환경 변수 `WORK_AGENT_CONFIG`로 위치를 바꿀 수 있음)을 `examples/config.example.json`을 바탕으로 만듭니다. 기존 설정은 확인 없이 고쳐 쓰지 않습니다
 - 기억 폴더에 첫 구성을 만듭니다. 없는 것만 만들고, 기존 파일은 덮어쓰지 않습니다

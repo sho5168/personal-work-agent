@@ -268,8 +268,8 @@ Se hace una sola vez, al principio, después de instalar. La ubicación de la ca
 python -X utf8 scripts/setup.py
 ```
 
-- Se muestran candidatos de ubicación para la carpeta de memoria. **Lo recomendado es `PersonalAgent/` dentro de una carpeta sincronizada**. En el orden en que se encuentren: Google Drive (versión de escritorio), iCloud Drive, OneDrive y Dropbox; si no hay ninguno, `~/Documents/PersonalAgent` (o `~/PersonalAgent` si no existe `Documents`). Con Enter eliges lo recomendado. También puedes escribir un número o la ruta de la carpeta que prefieras
-- Motivo de la recomendación: si es una carpeta sincronizada, la misma memoria se puede usar desde el móvil, desde otro PC y desde los conectores en la nube
+- Se muestran candidatos de ubicación. **Lo recomendado es `PersonalAgent/` dentro del almacenamiento en la nube de la empresa (por ejemplo, el OneDrive de la empresa)**. Si no hay, se usa `~/Documents/PersonalAgent` solo en este PC (`~/PersonalAgent` si no existe `Documents`; no se comparte con otros PC). Las nubes personales (OneDrive personal, iCloud, Dropbox, Google Drive personal) nunca se ofrecen ni las elige `--yes`. Pulse Enter para aceptar la recomendación, o escriba un número o cualquier ruta de carpeta.
+- Motivo: en el almacenamiento de la empresa otros PC usan la misma memoria y la información de la empresa no pasa a nubes personales.
 - Si la carpeta no existe, la crea después de confirmarlo
 - Crea `~/.work-agent/config.json` (la ubicación se puede cambiar con la variable de entorno `WORK_AGENT_CONFIG`) a partir de `examples/config.example.json`. La configuración existente no se reescribe sin confirmación
 - Crea la estructura inicial en la carpeta de memoria. Solo crea lo que falta y no sobrescribe archivos existentes

@@ -268,8 +268,8 @@ Sie wird nach der Installation einmalig am Anfang durchgeführt. Den Ort des Ged
 python -X utf8 scripts/setup.py
 ```
 
-- Es werden Kandidaten für den Ort des Gedächtnisordners angezeigt. **Empfohlen wird `PersonalAgent/` in einem synchronisierten Ordner**. In der Reihenfolge, in der sie gefunden werden: Google Drive (Desktop-Version), iCloud Drive, OneDrive und Dropbox; ist keiner vorhanden, `~/Documents/PersonalAgent` (oder `~/PersonalAgent`, wenn es `Documents` nicht gibt). Mit der Eingabetaste wählen Sie die Empfehlung. Sie können auch eine Nummer oder den Pfad eines beliebigen Ordners eingeben
-- Grund der Empfehlung: Bei einem synchronisierten Ordner lässt sich dasselbe Gedächtnis auch vom Smartphone, von einem anderen PC und von Cloud-Konnektoren aus nutzen
+- Es werden Kandidaten für den Ort des Gedächtnisordners angezeigt. **Empfohlen wird `PersonalAgent/` im Firmen-Cloud-Speicher (z. B. dem OneDrive der Firma)**. Gibt es keinen, wird `~/Documents/PersonalAgent` nur auf diesem PC verwendet (`~/PersonalAgent`, falls es kein `Documents` gibt; nicht mit anderen PCs geteilt). Private Clouds (privates OneDrive, iCloud, Dropbox, privates Google Drive) werden nie angeboten und von `--yes` nie gewählt. Enter übernimmt die Empfehlung; eine Nummer oder ein beliebiger Ordnerpfad ist auch möglich.
+- Grund: Im Firmen-Cloud-Speicher nutzen auch andere PCs dasselbe Gedächtnis, und Firmeninformationen gelangen nicht in private Clouds.
 - Gibt es den Ordner nicht, wird er nach Rückfrage angelegt
 - Er erstellt `~/.work-agent/config.json` (der Ort lässt sich mit der Umgebungsvariable `WORK_AGENT_CONFIG` ändern) auf Grundlage von `examples/config.example.json`. Eine vorhandene Konfiguration wird nicht ohne Rückfrage überschrieben
 - Er legt im Gedächtnisordner den Grundaufbau an. Es wird nur angelegt, was fehlt; vorhandene Dateien werden nicht überschrieben

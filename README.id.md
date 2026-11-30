@@ -268,8 +268,8 @@ Dilakukan satu kali saja di awal setelah dipasang. Lokasi folder memori (folder 
 python -X utf8 scripts/setup.py
 ```
 
-- Kandidat lokasi folder memori ditampilkan. **Yang disarankan adalah `PersonalAgent/` di dalam folder sinkronisasi**. Menurut urutan yang ditemukan: Google Drive (versi desktop), iCloud Drive, OneDrive, Dropbox; jika tidak ada satu pun, `~/Documents/PersonalAgent` (atau `~/PersonalAgent` jika tidak ada `Documents`). Dengan Enter, rekomendasi dipilih. Anda juga dapat memasukkan nomor atau jalur folder yang diinginkan
-- Alasan rekomendasi: jika folder sinkronisasi, memori yang sama dapat dipakai dari ponsel, PC lain, dan konektor cloud
+- Kandidat lokasi ditampilkan. **Yang disarankan adalah `PersonalAgent/` di dalam penyimpanan cloud perusahaan (misalnya OneDrive perusahaan)**. Jika tidak ada, `~/Documents/PersonalAgent` hanya di PC ini (`~/PersonalAgent` jika tidak ada `Documents`; tidak dibagikan ke PC lain). Cloud pribadi (OneDrive pribadi, iCloud, Dropbox, Google Drive pribadi) tidak pernah ditawarkan dan tidak dipilih oleh `--yes`. Tekan Enter untuk memakai saran, atau ketik nomor atau path folder apa pun.
+- Alasan: penyimpanan cloud perusahaan memungkinkan PC lain memakai memori yang sama, dan informasi perusahaan tidak masuk ke cloud pribadi.
 - Jika folder belum ada, dibuat setelah konfirmasi
 - Membuat `~/.work-agent/config.json` (lokasinya dapat diubah dengan variabel lingkungan `WORK_AGENT_CONFIG`) berdasarkan `examples/config.example.json`. Pengaturan yang sudah ada tidak ditulis ulang tanpa konfirmasi
 - Membuat susunan awal di folder memori. Hanya membuat yang belum ada, dan tidak menimpa berkas yang sudah ada

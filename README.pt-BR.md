@@ -268,8 +268,8 @@ done
 python -X utf8 scripts/setup.py
 ```
 
-- São exibidos candidatos de localização para a pasta de memória. **A recomendada é `PersonalAgent/` dentro de uma pasta sincronizada**. Na ordem em que forem encontrados: Google Drive (versão para desktop), iCloud Drive, OneDrive e Dropbox; se não houver nenhum, `~/Documents/PersonalAgent` (ou `~/PersonalAgent` se não existir `Documents`). Com Enter você escolhe a recomendada. Também pode digitar um número ou o caminho da pasta que preferir
-- Motivo da recomendação: se for uma pasta sincronizada, a mesma memória pode ser usada pelo celular, por outro PC e pelos conectores na nuvem
+- São exibidos locais candidatos. **A recomendação é `PersonalAgent/` dentro do armazenamento em nuvem da empresa (por exemplo, o OneDrive da empresa)**. Se não houver, usa-se `~/Documents/PersonalAgent` somente neste PC (`~/PersonalAgent` se não houver `Documents`; não compartilhado com outros PCs). Nuvens pessoais (OneDrive pessoal, iCloud, Dropbox, Google Drive pessoal) nunca são oferecidas nem escolhidas por `--yes`. Enter aceita a recomendação; também é possível digitar um número ou qualquer caminho de pasta.
+- Motivo: no armazenamento da empresa, outros PCs usam a mesma memória e as informações da empresa não vão para nuvens pessoais.
 - Se a pasta não existir, ela é criada depois de uma confirmação
 - Cria `~/.work-agent/config.json` (a localização pode ser alterada com a variável de ambiente `WORK_AGENT_CONFIG`) a partir de `examples/config.example.json`. A configuração existente não é reescrita sem confirmação
 - Cria a estrutura inicial na pasta de memória. Só cria o que falta e não sobrescreve arquivos existentes

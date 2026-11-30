@@ -268,8 +268,8 @@ Elle se fait une seule fois, au début, après l'installation. L'emplacement du 
 python -X utf8 scripts/setup.py
 ```
 
-- Des candidats d'emplacement pour le dossier de mémoire s'affichent. **Le recommandé est `PersonalAgent/` dans un dossier synchronisé**. Dans l'ordre où ils sont trouvés : Google Drive (version bureau), iCloud Drive, OneDrive et Dropbox ; s'il n'y en a aucun, `~/Documents/PersonalAgent` (ou `~/PersonalAgent` si `Documents` n'existe pas). Avec Entrée, on choisit le recommandé. On peut aussi saisir un numéro ou le chemin du dossier de son choix
-- Raison de la recommandation : avec un dossier synchronisé, la même mémoire est utilisable depuis un smartphone, un autre PC et les connecteurs du cloud
+- Des emplacements candidats sont proposés. **Le choix recommandé est `PersonalAgent/` dans le stockage cloud de l'entreprise (par exemple le OneDrive de l'entreprise)**. S'il n'y en a pas, c'est `~/Documents/PersonalAgent` sur ce PC uniquement (`~/PersonalAgent` s'il n'y a pas de `Documents` ; non partagé avec les autres PC). Les clouds personnels (OneDrive personnel, iCloud, Dropbox, Google Drive personnel) ne sont jamais proposés ni choisis par `--yes`. Entrée accepte la recommandation ; vous pouvez aussi saisir un numéro ou un chemin de dossier.
+- Raison : le stockage de l'entreprise permet aux autres PC d'utiliser la même mémoire, et les informations de l'entreprise ne passent pas dans des clouds personnels.
 - Si le dossier n'existe pas, il est créé après confirmation
 - Il crée `~/.work-agent/config.json` (l'emplacement peut être changé avec la variable d'environnement `WORK_AGENT_CONFIG`) à partir de `examples/config.example.json`. La configuration existante n'est pas réécrite sans confirmation
 - Il crée l'organisation initiale dans le dossier de mémoire. Il ne crée que ce qui manque et n'écrase pas les fichiers existants

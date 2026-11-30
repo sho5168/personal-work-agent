@@ -268,8 +268,8 @@ done
 python -X utf8 scripts/setup.py
 ```
 
-- 会显示记忆文件夹位置的候选项。**推荐同步文件夹中的 `PersonalAgent/`**。按找到的顺序依次为 Google Drive（桌面版）・iCloud Drive・OneDrive・Dropbox，都没有的话是 `~/Documents/PersonalAgent`（没有 `Documents` 时为 `~/PersonalAgent`）。按 Enter 即可选择推荐项。也可以输入编号，或任意文件夹的路径
-- 推荐的理由：如果是同步文件夹，手机、其他电脑、云端连接器也能使用同一份记忆
+- 会显示位置候选项。**推荐是公司云存储（例如公司的 OneDrive）中的 `PersonalAgent/`**。没有的话，是仅在本机的 `~/Documents/PersonalAgent`（没有 `Documents` 时为 `~/PersonalAgent`；不与其他电脑共享）。个人云（个人 OneDrive、iCloud、Dropbox、个人 Google Drive）不会出现在候选中，`--yes` 也不会选择它们。按 Enter 采用推荐，也可以输入编号或任意文件夹路径。
+- 理由：公司云存储可让其他电脑使用同一份记忆，也不会让公司信息流入个人云。
 - 文件夹不存在时，确认后再创建
 - 参照 `examples/config.example.json` 创建 `~/.work-agent/config.json`（可用环境变量 `WORK_AGENT_CONFIG` 更改位置）。已有的设置不经确认不会改写
 - 在记忆文件夹中创建最初的结构。只创建缺少的，已有的文件不会覆盖

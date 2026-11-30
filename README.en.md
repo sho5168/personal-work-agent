@@ -266,8 +266,8 @@ Done once, right after installing. You decide where the memory folder (your memo
 python -X utf8 scripts/setup.py
 ```
 
-- Candidate locations are shown. **The recommendation is `PersonalAgent/` inside a sync folder** — found in the order Google Drive (desktop app), iCloud Drive, OneDrive, Dropbox; if none exists, `~/Documents/PersonalAgent` (or `~/PersonalAgent` if there is no `Documents`). Press Enter to accept the recommendation, or enter a number or any folder path
-- Why a sync folder: the same memory is then available from your phone, another PC, and cloud connectors
+- Candidate locations are shown. **The recommendation is `PersonalAgent/` inside company cloud storage (such as the company OneDrive)**. If there is none, it is `~/Documents/PersonalAgent` on this PC only (`~/PersonalAgent` if there is no `Documents`; not shared with other PCs). Personal clouds (personal OneDrive, iCloud, Dropbox, personal Google Drive) are never offered and never chosen by `--yes`. Press Enter to take the recommendation, or type a number or any folder path.
+- Why: company cloud storage lets other PCs use the same memory, and keeps company information out of personal clouds.
 - If the folder doesn't exist, it is created after confirming with you
 - It creates `~/.work-agent/config.json` (location changeable via `WORK_AGENT_CONFIG`) from `examples/config.example.json`. Existing settings are never overwritten without confirmation
 - It creates the initial structure in the memory folder — only what is missing; existing files are never overwritten

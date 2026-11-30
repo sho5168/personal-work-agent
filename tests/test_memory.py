@@ -46,29 +46,21 @@ class SetupRecommendation(unittest.TestCase):
         (self.home / 'Documents').mkdir()
         self.assertEqual(self.recommended(), self.home / 'Documents' / 'PersonalAgent')
 
-    def test_prefers_sync_folders_in_order(self):
+    def test_company_cloud_first_personal_clouds_never_offered(self):
         (self.home / 'Documents').mkdir()
         (self.home / 'Dropbox').mkdir()
-        self.assertEqual(self.recommended(), self.home / 'Dropbox' / 'PersonalAgent')
+        (self.home / 'Library' / 'Mobile Documents' / 'com~apple~CloudDocs').mkdir(parents=True)
+        (self.home / 'Library' / 'CloudStorage' / 'GoogleDrive-x' / 'マイドライブ').mkdir(parents=True)
+        self.assertEqual(self.recommended(), self.home / 'Documents' / 'PersonalAgent')
         (self.home / 'OneDrive - 会社').mkdir()
-        self.assertEqual(self.recommended(), self.home / 'OneDrive - 会社' / 'PersonalAgent')
-        # 会社の保存先は、個人のクラウドより常に先
-        icloud = self.home / 'Library' / 'Mobile Documents' / 'com~apple~CloudDocs'
-        icloud.mkdir(parents=True)
-        gdrive = self.home / 'Library' / 'CloudStorage' / 'GoogleDrive-x' / 'マイドライブ'
-        gdrive.mkdir(parents=True)
-        self.assertEqual(self.recommended(), self.home / 'OneDrive - 会社' / 'PersonalAgent')
-        self.assertEqual([p for _, p in setup_module.vault_candidates(self.home, [])][:4],
-                         [self.home / 'OneDrive - 会社' / 'PersonalAgent', gdrive / 'PersonalAgent', icloud / 'PersonalAgent',
-                          self.home / 'Dropbox' / 'PersonalAgent'])
-        # 最後の候補はローカルのフォルダ
-        self.assertEqual(setup_module.vault_candidates(self.home, [])[-1][1], self.home / 'Documents' / 'PersonalAgent')
+        self.assertEqual([p for _, p in setup_module.vault_candidates(self.home, [])],
+                         [self.home / 'OneDrive - 会社' / 'PersonalAgent', self.home / 'Documents' / 'PersonalAgent'])
 
     def test_interactive_enter_chooses_recommended_and_path_is_accepted(self):
-        (self.home / 'Dropbox').mkdir()
+        (self.home / 'OneDrive - 会社').mkdir()
         lines = []
         self.assertEqual(setup_module.choose_vault_text(lambda _q: '', lines.append, self.home),
-                         str(self.home / 'Dropbox' / 'PersonalAgent'))
+                         str(self.home / 'OneDrive - 会社' / 'PersonalAgent'))
         self.assertTrue(any('おすすめ' in line for line in lines))
         self.assertEqual(setup_module.choose_vault_text(lambda _q: '/some/where', lambda _l: None, self.home), '/some/where')
         self.assertEqual(setup_module.choose_vault_text(lambda _q: '2', lambda _l: None, self.home),
@@ -460,6 +452,26 @@ class DiaryBackfill(unittest.TestCase):
         self.assertEqual(item['turns'], 1)
         self.assertEqual(item['first_user_message'], '午後の調べもの')
         self.assertNotIn('回答です', json.dumps(report, ensure_ascii=False))  # 回答の本文は出さない
+
+    def test_settings_exclude_dirs_and_words(self):
+        self.session('aaaa1111', 10, 0, '会社の資料の相談')
+        self.session('bbbb2222', 11, 0, '家計簿の相談です')
+        (self.vault / '設定.md').write_text('## 機密の扱い（confidentiality）\n\n- 記録しない作業フォルダ：notes\n', encoding='utf-8')
+        result, report = self.run_backfill()
+        self.assertEqual(report['sessions'], [])
+        self.assertEqual(report['excluded_skipped'], 2)
+        self.assertNotIn('notes', json.dumps(report['sessions']))
+        (self.vault / '設定.md').write_text('## 機密の扱い（confidentiality）\n\n- 記録しない語：家計簿, 転職\n', encoding='utf-8')
+        result, report = self.run_backfill()
+        self.assertEqual([s['session_id'] for s in report['sessions']], ['aaaa1111'])
+        self.assertEqual(report['excluded_skipped'], 1)
+        (self.vault / '設定.md').write_text('## 機密の扱い（confidentiality）\n\n- 記録しない語：（例）家計簿\n', encoding='utf-8')
+        result, report = self.run_backfill()
+        self.assertEqual(len(report['sessions']), 2)
+        result, report = self.run_backfill('--exclude-word', '資料')
+        self.assertEqual([s['session_id'] for s in report['sessions']], ['bbbb2222'])
+        result, report = self.run_backfill('--exclude-dir', 'NOTES')
+        self.assertEqual(report['sessions'], [])
 
     def test_first_message_is_truncated_and_missing_diary_lists_everything(self):
         self.session('dddd4444', 9, 0, 'い' * 500)

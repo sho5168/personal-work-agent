@@ -270,8 +270,8 @@ done
 python -X utf8 scripts/setup.py
 ```
 
-- 記憶フォルダの場所の候補が出る。**おすすめは、同期フォルダの中の `PersonalAgent/`**。見つかった順に Google Drive（デスクトップ版）・iCloud Drive・OneDrive・Dropbox で、どれも無ければ `~/Documents/PersonalAgent`（`Documents` が無ければ `~/PersonalAgent`）。Enter でおすすめを選べる。番号か、好きなフォルダのパスを入力してもよい
-- おすすめの理由：同期フォルダなら、スマホや別のPC、クラウドのコネクタからも同じ記憶が使える
+- 記憶フォルダの場所の候補が出る。**おすすめは、会社のクラウド（会社の OneDrive など）の中の `PersonalAgent/`**。会社のクラウドが無ければ、このPCの中だけの `~/Documents/PersonalAgent`（`Documents` が無ければ `~/PersonalAgent`。ほかのPCとは共有されない）。個人のクラウド（個人の OneDrive・iCloud・Dropbox・個人の Google ドライブ）は候補に出さない（`--yes` でも選ばれない）。Enter でおすすめを選べる。番号か、好きなフォルダのパスを入力してもよい
+- おすすめの理由：会社のクラウドなら、別のPCからも同じ記憶が使え、会社の情報が個人のクラウドへ流れない
 - フォルダが無ければ、確認してから作る
 - `~/.work-agent/config.json`（環境変数 `WORK_AGENT_CONFIG` で場所を変えられる）を、`examples/config.example.json` をもとに作る。既存の設定は、確認なしに書き換えない
 - 記憶フォルダに、最初の構成を作る。無いものだけ作り、既存のファイルは上書きしない

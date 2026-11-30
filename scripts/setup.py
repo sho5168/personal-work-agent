@@ -49,7 +49,7 @@ SETTINGS_NAMES = ('settings.md', '設定.md')
 STARTER_FOLDERS = ('diary', 'profile', 'work', 'research', 'archive', 'skills')
 DEFAULT_THEMES = vault_names.DEFAULT_THEME_FOLDERS
 VAULT_FOLDER_NAME = 'PersonalAgent'
-RECOMMEND_REASON = '同期フォルダなら、スマホや別のPC、クラウドのコネクタからも同じ記憶が使えます。'
+RECOMMEND_REASON = '会社の保存先なら、別のPCからも同じ記憶が使えます。'
 
 
 def sync_roots(home=None, windows_drives=None):
@@ -58,65 +58,43 @@ def sync_roots(home=None, windows_drives=None):
 
 
 def vault_candidates(home=None, windows_drives=None, work_pc=None):
-    """記憶フォルダの候補 [(説明, パス)]。先頭がおすすめ。会社の保存先を先に、個人のクラウドはそのあと、最後にローカルのフォルダ。
-    work_pc が True（会社のPC）のときは、個人の OneDrive・iCloud・個人の Dropbox・個人の Google ドライブを候補に出さない。
-    チームで共有の SharePoint は、おすすめにしない（ほかの人にも見えるため）。"""
+    """記憶フォルダの候補 [(説明, パス)]。先頭がおすすめ。会社の保存先（会社の OneDrive・SharePoint の同期フォルダ・会社の Dropbox）だけを先に、
+    最後にこのPCの中のフォルダ。個人のクラウド（個人の OneDrive・iCloud・個人の Dropbox・Google ドライブ）は候補に出さない
+    （利用者が場所を自分で書くのは自由）。チームで共有の SharePoint は、会社の OneDrive が無いときはおすすめにしない。work_pc は互換のため受け取るだけ。"""
     home = Path(home) if home else Path.home()
-    roots = [r for r in storage_roots.find_roots(home, windows_drives) if not (work_pc is True and r['kind'] == storage_roots.PERSONAL)]
+    roots = [r for r in storage_roots.find_roots(home, windows_drives) if r['kind'] == storage_roots.COMPANY]
     documents = home / 'Documents'
     local = documents / VAULT_FOLDER_NAME if documents.is_dir() else home / VAULT_FOLDER_NAME
     kind, label = storage_roots.classify_path(local, home, windows_drives)
-    if kind == storage_roots.PERSONAL and work_pc is True:
-        local, kind = home / VAULT_FOLDER_NAME, storage_roots.LOCAL
-    if kind == storage_roots.LOCAL:
-        local_label = 'このPCだけのフォルダ（ほかのPCやスマホでは使えません）'
+    if kind == storage_roots.COMPANY:
+        local_label = '%sの中の Documents（このPCのフォルダとして使えます）' % label
+    elif kind == storage_roots.LOCAL:
+        local_label = 'このPCの中だけ（ほかのPCとは共有されません）'
     else:
-        local_label = '%sの中の Documents' % label
+        local, local_label = home / VAULT_FOLDER_NAME, 'このPCの中だけ（ほかのPCとは共有されません）'
     plain = [(r['label'], r['path'] / VAULT_FOLDER_NAME) for r in roots if not r['shared']]
     shared = [(r['label'], r['path'] / VAULT_FOLDER_NAME) for r in roots if r['shared']]
-    if any(path == local for _, path in plain + shared):
-        local_item = []
-    else:
-        local_item = [(local_label, local)]
+    local_item = [] if any(path == local for _, path in plain + shared) else [(local_label, local)]
     if plain:
         return plain + shared + local_item
     return local_item + shared
 
 
 def recommended_vault(home=None, windows_drives=None, work_pc=None):
-    return vault_candidates(home, windows_drives, work_pc)[0][1]
-
-
-def has_personal_cloud(home=None, windows_drives=None):
-    return any(r['kind'] == storage_roots.PERSONAL for r in storage_roots.find_roots(home, windows_drives))
-
-
-def ask_work_pc(input_fn=input, out=print):
-    """「会社のPCですか」を1回だけ聞く。True（会社）・False（個人）・None（分からない・答えない）。"""
-    out('このPCは会社のPC（会社が貸し出したもの）ですか。会社のPCなら、記憶を個人のクラウドに置かないようにします。')
-    answer = ask('会社のPCなら y、自分のPCなら n、分からなければ Enter: ', input_fn).lower()
-    if answer in ('y', 'yes', 'はい', 'ｙ', '会社'):
-        return True
-    if answer in ('n', 'no', 'いいえ', 'ｎ', '個人', '自分'):
-        return False
-    return None
+    return vault_candidates(home, windows_drives)[0][1]
 
 
 def choose_vault_text(input_fn=input, out=print, home=None, work_pc=None):
     """候補を見せて、番号・パス・Enter（おすすめ）のどれかで選んでもらう。選ばれたパスの文字列を返す。"""
-    if work_pc is None and has_personal_cloud(home):
-        work_pc = ask_work_pc(input_fn, out)
-    candidates = vault_candidates(home, work_pc=work_pc)
+    candidates = vault_candidates(home)
     out('記憶フォルダは、記憶と設定を置くフォルダです。場所は利用者が決めます（あとで変えられます）。')
-    if work_pc:
-        out('会社のPCなので、個人のクラウド（個人の OneDrive・iCloud など）は候補に出していません。')
-        if not any(label.startswith('会社の') for label, _ in candidates):
-            out('会社の保存先（会社の OneDrive など）が見つかりませんでした。会社で使ってよい保存先を確認してから、場所を決めてください。')
-    out('候補:')
+    out('候補（会社の保存先か、このPCの中だけ。ほかの場所にしたいときは、パスを自分で書いてください）:')
     for number, (label, path) in enumerate(candidates, 1):
         out('  %d. %s  %s%s' % (number, path, label, '  ← おすすめ' if number == 1 else ''))
-    out('おすすめの理由: ' + (RECOMMEND_REASON if len(candidates) > 1 and not candidates[0][0].startswith('このPC') else
-                          '同期フォルダが見つからないので、ローカルのフォルダを提案します。会社で認められた同期フォルダに置くと、別のPCからも使えます。'))
+    if candidates[0][0].startswith('会社の'):
+        out('おすすめの理由: ' + RECOMMEND_REASON)
+    else:
+        out('おすすめの理由: 会社の保存先（会社の OneDrive など）が見つからないので、このPCの中のフォルダを提案します。会社で使ってよい保存先が決まっていれば、そこに置くと別のPCからも使えます。')
     answer = ask('番号か、好きなフォルダのパス（Enter で 1 のおすすめ）: ', input_fn)
     if not answer:
         return str(candidates[0][1])
@@ -394,10 +372,6 @@ def run(vault_arg=None, host_arg=None, assume_yes=False, overwrite_config=False,
         host = work_config.DEFAULT_HOST
     if host not in work_config.HOSTS:
         raise SetupError('host には %s のどれかを指定してください（指定値: %s）' % (' / '.join(work_config.HOSTS), host))
-    if work_pc:
-        kind, label = storage_roots.classify_path(vault)
-        if kind == storage_roots.PERSONAL:
-            out('注意: 会社のPCですが、この場所は%sの中です。会社の資料や顧客の情報が個人のクラウドへ同期されるおそれがあります。会社で認められた場所か確認してください。' % label)
     existing = has_content(vault)
     if existing:
         names = vault_names.load(vault)
@@ -692,11 +666,10 @@ def self_test():
             (fake / 'Documents').mkdir(parents=True)
             assert recommended_vault(fake, []) == fake / 'Documents' / VAULT_FOLDER_NAME
             (fake / 'Dropbox').mkdir()
-            assert recommended_vault(fake, []) == fake / 'Dropbox' / VAULT_FOLDER_NAME
             (fake / 'Library' / 'Mobile Documents' / 'com~apple~CloudDocs').mkdir(parents=True)
-            assert recommended_vault(fake, []) == fake / 'Library' / 'Mobile Documents' / 'com~apple~CloudDocs' / VAULT_FOLDER_NAME
-            (fake / 'Library' / 'CloudStorage' / 'GoogleDrive-x' / 'My Drive').mkdir(parents=True)
-            assert recommended_vault(fake, []) == fake / 'Library' / 'CloudStorage' / 'GoogleDrive-x' / 'My Drive' / VAULT_FOLDER_NAME
+            assert recommended_vault(fake, []) == fake / 'Documents' / VAULT_FOLDER_NAME  # 個人のクラウドは出さない
+            (fake / 'OneDrive - 会社').mkdir()
+            assert recommended_vault(fake, []) == fake / 'OneDrive - 会社' / VAULT_FOLDER_NAME
             assert vault_candidates(fake, [])[-1][1] == fake / 'Documents' / VAULT_FOLDER_NAME
             # 対話（入力を差し込む）
             answers = iter([str(base / 'ask'), 'y'])
@@ -728,8 +701,6 @@ def main(argv=None):
     for kind in ('chat', 'mail', 'calendar'):
         parser.add_argument('--' + kind, metavar='名前', help='%sの接続先を設定の services に書く（%s。複数はカンマ区切り）'
                             % (work_config.SERVICE_KINDS_JA[kind], ' / '.join(work_config.SERVICE_CHOICES[kind])))
-    parser.add_argument('--work-pc', action='store_true', help='会社のPC。個人のクラウド（個人の OneDrive・iCloud など）を、記憶フォルダの候補に出さない')
-    parser.add_argument('--personal-pc', action='store_true', help='自分のPC（候補を絞らない）')
     parser.add_argument('--overwrite-config', action='store_true', help='既存の設定ファイルの記憶フォルダを書き換える')
     parser.add_argument('--claude-autoload', choices=['on', 'off'],
                         help='Claude Code: 会話の始めに記憶フォルダの要点を自動で読み込む設定を、利用者の settings.json に登録する(on)・外す(off)。これだけを行う')
@@ -747,7 +718,7 @@ def main(argv=None):
     try:
         services_arg = parse_services(args.chat, args.mail, args.calendar)
         run(args.vault, args.host, args.yes, args.overwrite_config, connector_arg=args.connector, dry_run=args.dry_run,
-            services_arg=services_arg, work_pc=True if args.work_pc else (False if args.personal_pc else None))
+            services_arg=services_arg)
     except SetupError as error:
         sys.stderr.write(str(error) + '\n')
         return 1
