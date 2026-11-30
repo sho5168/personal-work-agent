@@ -32,6 +32,7 @@ import tempfile
 from datetime import date
 from pathlib import Path
 
+import storage_roots
 import vault_names
 import work_config
 
@@ -51,59 +52,71 @@ VAULT_FOLDER_NAME = 'PersonalAgent'
 RECOMMEND_REASON = '同期フォルダなら、スマホや別のPC、クラウドのコネクタからも同じ記憶が使えます。'
 
 
-def _glob_dirs(base, pattern):
-    try:
-        return sorted(p for p in base.glob(pattern) if p.is_dir())
-    except OSError:
-        return []
-
-
 def sync_roots(home=None, windows_drives=None):
-    """見つかった同期フォルダ [(名前, フォルダ)]。Google Drive・iCloud Drive・OneDrive・Dropbox の順。"""
-    home = Path(home) if home else Path.home()
-    found = []
-    cloud = home / 'Library' / 'CloudStorage'
-    for drive in _glob_dirs(cloud, 'GoogleDrive-*'):
-        for sub in ('My Drive', 'マイドライブ'):
-            if (drive / sub).is_dir():
-                found.append(('Google Drive', drive / sub))
-    drives = windows_drives if windows_drives is not None else (['G:/My Drive', 'G:/マイドライブ'] if os.name == 'nt' else [])
-    for text in drives:
-        if Path(text).is_dir():
-            found.append(('Google Drive', Path(text)))
-    icloud = home / 'Library' / 'Mobile Documents' / 'com~apple~CloudDocs'
-    if icloud.is_dir():
-        found.append(('iCloud Drive', icloud))
-    for path in _glob_dirs(home, 'OneDrive*') + _glob_dirs(cloud, 'OneDrive-*'):
-        found.append(('OneDrive', path))
-    for path in _glob_dirs(home, 'Dropbox') + _glob_dirs(cloud, 'Dropbox*'):
-        found.append(('Dropbox', path))
-    return found
+    """見つかった同期フォルダ [(ラベル, フォルダ)]。会社のものが先（storage_roots）。"""
+    return [(item['label'], item['path']) for item in storage_roots.find_roots(home, windows_drives)]
 
 
-def vault_candidates(home=None, windows_drives=None):
-    """記憶フォルダの候補 [(説明, パス)]。先頭がおすすめ。同期フォルダの PersonalAgent を先に、最後にローカルのフォルダ。"""
+def vault_candidates(home=None, windows_drives=None, work_pc=None):
+    """記憶フォルダの候補 [(説明, パス)]。先頭がおすすめ。会社の保存先を先に、個人のクラウドはそのあと、最後にローカルのフォルダ。
+    work_pc が True（会社のPC）のときは、個人の OneDrive・iCloud・個人の Dropbox・個人の Google ドライブを候補に出さない。
+    チームで共有の SharePoint は、おすすめにしない（ほかの人にも見えるため）。"""
     home = Path(home) if home else Path.home()
-    candidates = [('%s の同期フォルダ' % name, root / VAULT_FOLDER_NAME) for name, root in sync_roots(home, windows_drives)]
+    roots = [r for r in storage_roots.find_roots(home, windows_drives) if not (work_pc is True and r['kind'] == storage_roots.PERSONAL)]
     documents = home / 'Documents'
     local = documents / VAULT_FOLDER_NAME if documents.is_dir() else home / VAULT_FOLDER_NAME
-    candidates.append(('ローカルのフォルダ', local))
-    return candidates
+    kind, label = storage_roots.classify_path(local, home, windows_drives)
+    if kind == storage_roots.PERSONAL and work_pc is True:
+        local, kind = home / VAULT_FOLDER_NAME, storage_roots.LOCAL
+    if kind == storage_roots.LOCAL:
+        local_label = 'このPCだけのフォルダ（ほかのPCやスマホでは使えません）'
+    else:
+        local_label = '%sの中の Documents' % label
+    plain = [(r['label'], r['path'] / VAULT_FOLDER_NAME) for r in roots if not r['shared']]
+    shared = [(r['label'], r['path'] / VAULT_FOLDER_NAME) for r in roots if r['shared']]
+    if any(path == local for _, path in plain + shared):
+        local_item = []
+    else:
+        local_item = [(local_label, local)]
+    if plain:
+        return plain + shared + local_item
+    return local_item + shared
 
 
-def recommended_vault(home=None, windows_drives=None):
-    return vault_candidates(home, windows_drives)[0][1]
+def recommended_vault(home=None, windows_drives=None, work_pc=None):
+    return vault_candidates(home, windows_drives, work_pc)[0][1]
 
 
-def choose_vault_text(input_fn=input, out=print, home=None):
+def has_personal_cloud(home=None, windows_drives=None):
+    return any(r['kind'] == storage_roots.PERSONAL for r in storage_roots.find_roots(home, windows_drives))
+
+
+def ask_work_pc(input_fn=input, out=print):
+    """「会社のPCですか」を1回だけ聞く。True（会社）・False（個人）・None（分からない・答えない）。"""
+    out('このPCは会社のPC（会社が貸し出したもの）ですか。会社のPCなら、記憶を個人のクラウドに置かないようにします。')
+    answer = ask('会社のPCなら y、自分のPCなら n、分からなければ Enter: ', input_fn).lower()
+    if answer in ('y', 'yes', 'はい', 'ｙ', '会社'):
+        return True
+    if answer in ('n', 'no', 'いいえ', 'ｎ', '個人', '自分'):
+        return False
+    return None
+
+
+def choose_vault_text(input_fn=input, out=print, home=None, work_pc=None):
     """候補を見せて、番号・パス・Enter（おすすめ）のどれかで選んでもらう。選ばれたパスの文字列を返す。"""
-    candidates = vault_candidates(home)
+    if work_pc is None and has_personal_cloud(home):
+        work_pc = ask_work_pc(input_fn, out)
+    candidates = vault_candidates(home, work_pc=work_pc)
     out('記憶フォルダは、記憶と設定を置くフォルダです。場所は利用者が決めます（あとで変えられます）。')
+    if work_pc:
+        out('会社のPCなので、個人のクラウド（個人の OneDrive・iCloud など）は候補に出していません。')
+        if not any(label.startswith('会社の') for label, _ in candidates):
+            out('会社の保存先（会社の OneDrive など）が見つかりませんでした。会社で使ってよい保存先を確認してから、場所を決めてください。')
     out('候補:')
     for number, (label, path) in enumerate(candidates, 1):
         out('  %d. %s  %s%s' % (number, path, label, '  ← おすすめ' if number == 1 else ''))
-    out('おすすめの理由: ' + (RECOMMEND_REASON if len(candidates) > 1 else
-                          '同期フォルダが見つからないので、ローカルのフォルダを提案します。Google Drive などの同期フォルダに置くと、スマホや別のPCからも使えます。'))
+    out('おすすめの理由: ' + (RECOMMEND_REASON if len(candidates) > 1 and not candidates[0][0].startswith('このPC') else
+                          '同期フォルダが見つからないので、ローカルのフォルダを提案します。会社で認められた同期フォルダに置くと、別のPCからも使えます。'))
     answer = ask('番号か、好きなフォルダのパス（Enter で 1 のおすすめ）: ', input_fn)
     if not answer:
         return str(candidates[0][1])
@@ -357,7 +370,7 @@ def has_content(vault):
 
 
 def run(vault_arg=None, host_arg=None, assume_yes=False, overwrite_config=False, input_fn=input, out=print, connector_arg=None,
-        dry_run=False, services_arg=None):
+        dry_run=False, services_arg=None, work_pc=None):
     config_file = work_config.config_path()
     services_arg = services_arg or {}
     if connector_arg is not None:
@@ -365,10 +378,10 @@ def run(vault_arg=None, host_arg=None, assume_yes=False, overwrite_config=False,
     if vault_arg:
         vault_text = vault_arg
     elif assume_yes:
-        vault_text = str(recommended_vault())
+        vault_text = str(recommended_vault(work_pc=work_pc))
         out('記憶フォルダの場所の指定が無いので、おすすめの場所を使います: %s' % vault_text)
     else:
-        vault_text = choose_vault_text(input_fn, out)
+        vault_text = choose_vault_text(input_fn, out, work_pc=work_pc)
     if not vault_text:
         raise SetupError('記憶フォルダの場所が空です。決めてからもう一度実行してください')
     vault = Path(vault_text).expanduser()
@@ -381,6 +394,10 @@ def run(vault_arg=None, host_arg=None, assume_yes=False, overwrite_config=False,
         host = work_config.DEFAULT_HOST
     if host not in work_config.HOSTS:
         raise SetupError('host には %s のどれかを指定してください（指定値: %s）' % (' / '.join(work_config.HOSTS), host))
+    if work_pc:
+        kind, label = storage_roots.classify_path(vault)
+        if kind == storage_roots.PERSONAL:
+            out('注意: 会社のPCですが、この場所は%sの中です。会社の資料や顧客の情報が個人のクラウドへ同期されるおそれがあります。会社で認められた場所か確認してください。' % label)
     existing = has_content(vault)
     if existing:
         names = vault_names.load(vault)
@@ -676,6 +693,8 @@ def main(argv=None):
     for kind in ('chat', 'mail', 'calendar'):
         parser.add_argument('--' + kind, metavar='名前', help='%sの接続先を設定の services に書く（%s。複数はカンマ区切り）'
                             % (work_config.SERVICE_KINDS_JA[kind], ' / '.join(work_config.SERVICE_CHOICES[kind])))
+    parser.add_argument('--work-pc', action='store_true', help='会社のPC。個人のクラウド（個人の OneDrive・iCloud など）を、記憶フォルダの候補に出さない')
+    parser.add_argument('--personal-pc', action='store_true', help='自分のPC（候補を絞らない）')
     parser.add_argument('--overwrite-config', action='store_true', help='既存の設定ファイルの記憶フォルダを書き換える')
     parser.add_argument('--claude-autoload', choices=['on', 'off'],
                         help='Claude Code: 会話の始めに記憶フォルダの要点を自動で読み込む設定を、利用者の settings.json に登録する(on)・外す(off)。これだけを行う')
@@ -693,7 +712,7 @@ def main(argv=None):
     try:
         services_arg = parse_services(args.chat, args.mail, args.calendar)
         run(args.vault, args.host, args.yes, args.overwrite_config, connector_arg=args.connector, dry_run=args.dry_run,
-            services_arg=services_arg)
+            services_arg=services_arg, work_pc=True if args.work_pc else (False if args.personal_pc else None))
     except SetupError as error:
         sys.stderr.write(str(error) + '\n')
         return 1

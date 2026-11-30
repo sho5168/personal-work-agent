@@ -52,12 +52,15 @@ class SetupRecommendation(unittest.TestCase):
         self.assertEqual(self.recommended(), self.home / 'Dropbox' / 'PersonalAgent')
         (self.home / 'OneDrive - 会社').mkdir()
         self.assertEqual(self.recommended(), self.home / 'OneDrive - 会社' / 'PersonalAgent')
+        # 会社の保存先は、個人のクラウドより常に先
         icloud = self.home / 'Library' / 'Mobile Documents' / 'com~apple~CloudDocs'
         icloud.mkdir(parents=True)
-        self.assertEqual(self.recommended(), icloud / 'PersonalAgent')
         gdrive = self.home / 'Library' / 'CloudStorage' / 'GoogleDrive-x' / 'マイドライブ'
         gdrive.mkdir(parents=True)
-        self.assertEqual(self.recommended(), gdrive / 'PersonalAgent')
+        self.assertEqual(self.recommended(), self.home / 'OneDrive - 会社' / 'PersonalAgent')
+        self.assertEqual([p for _, p in setup_module.vault_candidates(self.home, [])][:4],
+                         [self.home / 'OneDrive - 会社' / 'PersonalAgent', gdrive / 'PersonalAgent', icloud / 'PersonalAgent',
+                          self.home / 'Dropbox' / 'PersonalAgent'])
         # 最後の候補はローカルのフォルダ
         self.assertEqual(setup_module.vault_candidates(self.home, [])[-1][1], self.home / 'Documents' / 'PersonalAgent')
 
