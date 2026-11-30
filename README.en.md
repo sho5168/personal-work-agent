@@ -7,6 +7,8 @@
 
 **A plugin that lets business people who can't yet get the most out of AI build their own dedicated AI agent, in their own environment.**
 
+![Architecture: the read / write / consolidate / grow cycle around the memory folder](docs/images/architecture.png)
+
 It learns your work from everyday conversations, builds its own skills, and becomes more yours the more you use it. It remembers only your work and work-related learning (such as exam study), not your private life. It works as a plugin for Antigravity, Claude Code, and Codex, and as a Gemini CLI extension.
 
 > An entry to the Google AI Challenge (Google Japan), Work & Learning category.
@@ -19,8 +21,6 @@ It learns your work from everyday conversations, builds its own skills, and beco
 - **Stops where it should**: before anything irreversible — deleting, sending, paying — it always shows what it will do and asks first
 
 ## How it works
-
-![Architecture: the read / write / consolidate / grow cycle around the memory folder](docs/images/architecture.png)
 
 A memory folder is an ordinary folder of Markdown files. No special app is needed — any text editor can open it, including from a sync folder such as Google Drive. Links are standard relative links, written as `[name](path.md)`.
 
