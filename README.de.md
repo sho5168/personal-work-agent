@@ -17,12 +17,16 @@ Er lernt Ihre Arbeit aus den alltäglichen Gesprächen, erstellt selbst Skills (
 
 ## Was er kann
 
+![Vorher und nachher: gewöhnliche KI vergisst jedes Gespräch; dieser Agent merkt sich alles und wächst](docs/images/before-after.svg)
+
 - **Beginnt mit einem Gespräch**: Es genügt, 「設定を始める」 („Einrichtung starten“) zu senden und die Fragen zu beantworten. Der Ordner für das Gedächtnis und die regelmäßigen Läufe, etwa der Tagesplan am Morgen, das Aufräumen am Abend und die Wochenrückschau, stehen dann bereit. Sie müssen weder Befehle noch Konfigurationsdateien schreiben
 - **Wächst mit der Nutzung**: Bei jedem Gespräch merkt er sich, was Sie entschieden haben und wie Sie arbeiten. Abends räumt er das Gedächtnis mit dem „Dreaming“ auf; einmal pro Woche erstellt und testet er aus den im Gespräch geäußerten Beschwerden und Korrekturen selbst neue Skills und nutzt sie von da an, wenn es keine Probleme gibt
 - **Das Gedächtnis gehört Ihnen**: Gedächtnis und Skills bleiben als gewöhnliche Textdateien in dem Ordner, den Sie gewählt haben. Das Plugin ist für alle gleich; nur der Gedächtnisordner unterscheidet sich
 - **Hält an, wo er anhalten muss**: Vor nicht rückgängig zu machenden Aktionen wie Löschen, Senden oder Bezahlen zeigt er immer den Inhalt und lässt ihn bestätigen
 
 ## So funktioniert es
+
+![Ein Tag mit dem Agenten: Briefing am Morgen, Merken am Tag, Aufräumen in der Nacht, jede Woche eine neue Fähigkeit](docs/images/daily-rhythm.svg)
 
 Der Gedächtnisordner ist ein ganz normaler Ordner mit Markdown-Dateien. Es ist keine besondere App nötig: Er lässt sich mit jedem Texteditor öffnen, auch aus einem synchronisierten Ordner wie Google Drive. Links werden als standardmäßige relative Links `[Name](Pfad.md)` geschrieben.
 
@@ -36,6 +40,8 @@ Der Weg, auf dem aus Gesprächen Gedächtnis wird und wächst, besteht aus den v
 Wie die Läufe am Abend und am Morgen angestoßen werden (regelmäßige Ausführungen der Desktop-Apps von Claude, Codex und Antigravity; es genügt, „richte die regelmäßigen Läufe ein“ zu sagen, dann erstellt der Agent sie), steht in `docs/scheduling.md`. Die Regeln zum Lesen und Schreiben des Gedächtnisses stehen in `skills/memory-conventions`. Zum Abschalten dient die Umgebungsvariable `WORK_AGENT_MEMORY_BOOT=0` (es wird nur das automatische Laden beim Sitzungsstart gestoppt).
 
 ## So korrigiert er sich selbst (wöchentliche Selbstverbesserung)
+
+![Wie er sich selbst korrigiert: aus Unzufriedenheit werden Vorschläge, und eine genehmigte Fähigkeit wird erst nach bestandenem Test genutzt](docs/images/self-improvement.svg)
 
 Ein wöchentlicher Lauf (`self-improvement`) sammelt aus Tagebuch, Entscheidungsprotokoll und Prüfnotizen der letzten 7 Tage Beschwerden, Korrekturen, Nacharbeiten und wiederholte Bitten und schlägt höchstens 3 Verbesserungen vor. Er schlägt nichts auf bloße Vermutung hin vor, sondern nur, wenn etwas mindestens 2-mal vorgekommen ist oder die Nutzerin oder der Nutzer sich deutlich beschwert hat.
 
@@ -102,6 +108,8 @@ Verfügbare Einstiegspunkte (alle nutzen dieselben Arbeitsanleitungen; die Unter
 | Codex (App · CLI) | Plugin | Installation und Laden der Arbeitsanleitungen in der CLI bestätigt. Das Gespräch wartet auf die Prüfung auf echter Hardware |
 | Gemini CLI | Erweiterung | Wartet auf die Prüfung auf echter Hardware |
 | Cursor | Plugin | Wartet auf die Prüfung auf echter Hardware (nach der Plugin-Definition von Cursor gebaut) |
+
+![App frei wechseln: alle nutzen dasselbe Plugin, der Gedächtnisordner bleibt Ihrer](docs/images/entrances.svg)
 
 **Was Sie bekommen**: einen Agenten, der sich Ihre Vorlieben, Ihre Entscheidungen und Ihre Arbeitsweise als Notizen im Gedächtnisordner merkt. Je mehr Sie sprechen, desto mehr wachsen diese Notizen. Da die Notizen Ihre eigenen Dateien sind, bleiben sie auch erhalten, wenn Sie später das Modell oder den Dienst wechseln.
 

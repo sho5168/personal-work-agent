@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="500" viewBox="0 0 960 500" role="img" aria-labelledby="t d" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+<title id="t">Ordinary AI vs Personal Work Agent</title>
+<desc id="d">Left: an ordinary AI chat forgets each day, so you repeat yourself. Right: the agent saves it into a memory folder that grows.</desc>
+<style>
+:root{--bg:#f6f5f1;--fg:#1f1f1f;--muted:#6b6b6b;--line:#555;--sp:#e9e6f3;--sg:#e3f0e6;--sr:#f6e2de;--card:#ffffff}
+@media (prefers-color-scheme: dark){:root{--bg:#17181c;--fg:#ececec;--muted:#a3a3a3;--line:#9a9a9a;--sp:#2b2742;--sg:#1f3326;--sr:#3a2422;--card:#23252b}}
+text{font-family:-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif;fill:var(--fg)}
+.m{fill:var(--muted)} .w{fill:#fff} .dk{fill:#1f1f1f} .b{font-weight:700}
+.ln{stroke:var(--line);stroke-width:2.5;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.sh{stroke:var(--line);stroke-width:2.5;stroke-linejoin:round}
+</style>
+<defs>
+<filter id="rough" filterUnits="userSpaceOnUse" x="0" y="0" width="960" height="500"><feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="2.5"/></filter>
+<marker id="m-line" viewBox="0 0 14 14" refX="11" refY="7" markerWidth="14" markerHeight="14" markerUnits="userSpaceOnUse" orient="auto"><path d="M2 2 L12 7 L2 12" fill="none" stroke="var(--line)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></marker>
+<marker id="m-green" viewBox="0 0 14 14" refX="11" refY="7" markerWidth="16" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto"><path d="M2 2 L12 7 L2 12" fill="none" stroke="#2e7d4f" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></marker>
+<marker id="m-red" viewBox="0 0 14 14" refX="11" refY="7" markerWidth="14" markerHeight="14" markerUnits="userSpaceOnUse" orient="auto"><path d="M2 2 L12 7 L2 12" fill="none" stroke="#b54a3a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></marker>
+<marker id="m-purple" viewBox="0 0 14 14" refX="11" refY="7" markerWidth="22" markerHeight="22" markerUnits="userSpaceOnUse" orient="auto"><path d="M2 2 L12 7 L2 12" fill="none" stroke="#3f3470" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></marker>
+<marker id="m-white" viewBox="0 0 14 14" refX="11" refY="7" markerWidth="14" markerHeight="14" markerUnits="userSpaceOnUse" orient="auto"><path d="M2 2 L12 7 L2 12" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></marker>
+</defs>
+<g filter="url(#rough)"><rect x="0" y="0" width="960" height="500" rx="16" fill="var(--bg)"/></g>
+<g filter="url(#rough)">
+<rect x="24" y="24" width="416" height="452" rx="18" fill="var(--sr)" stroke="var(--line)" stroke-width="2.5" />
+<rect x="520" y="24" width="416" height="452" rx="18" fill="var(--sg)" stroke="var(--line)" stroke-width="2.5" />
+<rect x="36" y="86" width="116" height="150" rx="12" fill="var(--card)" stroke="var(--line)" stroke-width="2.5" />
+<path d="M54 126 H134 Q144 126 144 136 V168 Q144 178 134 178 H64 L52 187 L54 178 Q44 178 44 168 V136 Q44 126 54 126 Z" fill="var(--sp)" stroke="var(--line)" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M54 190 H134 Q144 190 144 200 V210 Q144 220 134 220 H64 L52 229 L54 220 Q44 220 44 210 V200 Q44 190 54 190 Z" fill="var(--sr)" stroke="var(--line)" stroke-width="2.2" stroke-linejoin="round"/>
+<rect x="174" y="86" width="116" height="150" rx="12" fill="var(--card)" stroke="var(--line)" stroke-width="2.5" />
+<path d="M192 126 H272 Q282 126 282 136 V168 Q282 178 272 178 H202 L190 187 L192 178 Q182 178 182 168 V136 Q182 126 192 126 Z" fill="var(--sp)" stroke="var(--line)" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M192 190 H272 Q282 190 282 200 V210 Q282 220 272 220 H202 L190 229 L192 220 Q182 220 182 210 V200 Q182 190 192 190 Z" fill="var(--sr)" stroke="var(--line)" stroke-width="2.2" stroke-linejoin="round"/>
+<rect x="312" y="86" width="116" height="150" rx="12" fill="var(--card)" stroke="var(--line)" stroke-width="2.5" />
+<path d="M330 126 H410 Q420 126 420 136 V168 Q420 178 410 178 H340 L328 187 L330 178 Q320 178 320 168 V136 Q320 126 330 126 Z" fill="var(--sp)" stroke="var(--line)" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M330 190 H410 Q420 190 420 200 V210 Q420 220 410 220 H340 L328 229 L330 220 Q320 220 320 210 V200 Q320 190 330 190 Z" fill="var(--sr)" stroke="var(--line)" stroke-width="2.2" stroke-linejoin="round"/>
+<rect x="532" y="86" width="116" height="150" rx="12" fill="var(--card)" stroke="var(--line)" stroke-width="2.5" />
+<path d="M550 126 H630 Q640 126 640 136 V168 Q640 178 630 178 H560 L548 187 L550 178 Q540 178 540 168 V136 Q540 126 550 126 Z" fill="var(--sp)" stroke="var(--line)" stroke-width="2.2" stroke-linejoin="round"/>
+<rect x="670" y="86" width="116" height="150" rx="12" fill="var(--card)" stroke="var(--line)" stroke-width="2.5" />
+<path d="M688 126 H768 Q778 126 778 136 V168 Q778 178 768 178 H698 L686 187 L688 178 Q678 178 678 168 V136 Q678 126 688 126 Z" fill="var(--sg)" stroke="var(--line)" stroke-width="2.2" stroke-linejoin="round"/>
+<circle cx="728" cy="208" r="13" fill="#2e7d4f"/><path d="M722.15 208.65 L726.7 213.2 L734.5 203.45" fill="none" stroke="#fff" stroke-width="2.86" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="808" y="86" width="116" height="150" rx="12" fill="var(--card)" stroke="var(--line)" stroke-width="2.5" />
+<path d="M826 126 H906 Q916 126 916 136 V168 Q916 178 906 178 H836 L824 187 L826 178 Q816 178 816 168 V136 Q816 126 826 126 Z" fill="var(--sg)" stroke="var(--line)" stroke-width="2.2" stroke-linejoin="round"/>
+<circle cx="866" cy="208" r="13" fill="#2e7d4f"/><path d="M860.15 208.65 L864.7 213.2 L872.5 203.45" fill="none" stroke="#fff" stroke-width="2.86" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="163" cy="161" r="9" fill="#b54a3a"/><path d="M159 157 L167 165 M167 157 L159 165" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/>
+<circle cx="301" cy="161" r="9" fill="#b54a3a"/><path d="M297 157 L305 165 M305 157 L297 165" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/>
+<path d="M142 330 Q142 318 154 318 H200 L214 332 H310 Q322 332 322 344 V392 Q322 404 310 404 H154 Q142 404 142 392 Z" fill="none" stroke="var(--muted)" stroke-width="2.5" stroke-dasharray="7 6"/>
+<rect x="562.0" y="334" width="56" height="50" rx="4" fill="#fbfaf6" stroke="#6b6b6b" stroke-width="2"/>
+<rect x="697.0" y="334" width="56" height="50" rx="4" fill="#fbfaf6" stroke="#6b6b6b" stroke-width="2"/>
+<rect x="703.0" y="322" width="56" height="50" rx="4" fill="#fbfaf6" stroke="#6b6b6b" stroke-width="2"/>
+<rect x="832.0" y="334" width="56" height="50" rx="4" fill="#fbfaf6" stroke="#6b6b6b" stroke-width="2"/>
+<rect x="838.0" y="322" width="56" height="50" rx="4" fill="#fbfaf6" stroke="#6b6b6b" stroke-width="2"/>
+<rect x="844.0" y="310" width="56" height="50" rx="4" fill="#fbfaf6" stroke="#6b6b6b" stroke-width="2"/>
+<path d="M558 360 Q558 346 572 346 L628 346 L642 360 L884 360 Q898 360 898 374 L898 398 Q898 412 884 412 L572 412 Q558 412 558 398 Z" fill="#3f3470" stroke="#3f3470" stroke-width="2.5" stroke-linejoin="round"/>
+<path d="M590 240 L590 326" fill="none" stroke="var(--line)" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="8 7" marker-end="url(#m-line)"/>
+<path d="M728 240 L728 314" fill="none" stroke="var(--line)" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="8 7" marker-end="url(#m-line)"/>
+<path d="M866 240 L866 302" fill="none" stroke="var(--line)" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="8 7" marker-end="url(#m-line)"/>
+<path d="M448 226 H486 V196 L514 250 L486 304 V274 H448 Z" fill="#3f3470" stroke="#3f3470" stroke-width="3" stroke-linejoin="round"/>
+</g>
+<text x="232" y="64" font-size="24" text-anchor="middle" class="m b">Ordinary AI chat</text>
+<text x="728" y="64" font-size="24" text-anchor="middle" class="b">Personal Work Agent</text>
+<text x="94" y="113" font-size="18" text-anchor="middle" class="b">Mon</text>
+<text x="94" y="148" font-size="14" text-anchor="middle">Keep it short,</text>
+<text x="94" y="166" font-size="14" text-anchor="middle">please</text>
+<text x="94" y="210" font-size="14" text-anchor="middle">Long answer…</text>
+<text x="232" y="113" font-size="18" text-anchor="middle" class="b">Tue</text>
+<text x="232" y="148" font-size="14" text-anchor="middle">Keep it short,</text>
+<text x="232" y="166" font-size="14" text-anchor="middle">please</text>
+<text x="232" y="210" font-size="14" text-anchor="middle">Long answer…</text>
+<text x="370" y="113" font-size="18" text-anchor="middle" class="b">Wed</text>
+<text x="370" y="148" font-size="14" text-anchor="middle">Keep it short,</text>
+<text x="370" y="166" font-size="14" text-anchor="middle">please</text>
+<text x="370" y="210" font-size="14" text-anchor="middle">Long answer…</text>
+<text x="590" y="113" font-size="18" text-anchor="middle" class="b">Mon</text>
+<text x="590" y="148" font-size="14" text-anchor="middle">Keep it short,</text>
+<text x="590" y="166" font-size="14" text-anchor="middle">please</text>
+<text x="728" y="113" font-size="18" text-anchor="middle" class="b">Tue</text>
+<text x="728" y="148" font-size="14" text-anchor="middle">Short, as</text>
+<text x="728" y="166" font-size="14" text-anchor="middle">you like</text>
+<text x="866" y="113" font-size="18" text-anchor="middle" class="b">Wed</text>
+<text x="866" y="148" font-size="14" text-anchor="middle">Short, as</text>
+<text x="866" y="166" font-size="14" text-anchor="middle">you like</text>
+<text x="163" y="258" font-size="15" text-anchor="middle" class="m">forgot</text>
+<text x="301" y="258" font-size="15" text-anchor="middle" class="m">forgot</text>
+<text x="232" y="372" font-size="16" text-anchor="middle" class="m">nothing saved</text>
+<text x="232" y="452" font-size="20" text-anchor="middle" class="b">Starts from zero every time</text>
+<text x="728" y="388" font-size="20" text-anchor="middle" class="w b">Your memory folder</text>
+<text x="728" y="452" font-size="20" text-anchor="middle" class="b">Remembers, and grows with you</text>
+</svg>

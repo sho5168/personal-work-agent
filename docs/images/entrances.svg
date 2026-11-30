@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="490" viewBox="0 0 960 490" role="img" aria-labelledby="t d" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+<title id="t">Change the app, keep your memory</title>
+<desc id="d">Five apps connect through the same plugin to one memory folder of plain text files that stays yours.</desc>
+<style>
+:root{--bg:#f6f5f1;--fg:#1f1f1f;--muted:#6b6b6b;--line:#555;--sp:#e9e6f3;--sg:#e3f0e6;--sr:#f6e2de;--card:#ffffff}
+@media (prefers-color-scheme: dark){:root{--bg:#17181c;--fg:#ececec;--muted:#a3a3a3;--line:#9a9a9a;--sp:#2b2742;--sg:#1f3326;--sr:#3a2422;--card:#23252b}}
+text{font-family:-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif;fill:var(--fg)}
+.m{fill:var(--muted)} .w{fill:#fff} .dk{fill:#1f1f1f} .b{font-weight:700}
+.ln{stroke:var(--line);stroke-width:2.5;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.sh{stroke:var(--line);stroke-width:2.5;stroke-linejoin:round}
+</style>
+<defs>
+<filter id="rough" filterUnits="userSpaceOnUse" x="0" y="0" width="960" height="490"><feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="2.5"/></filter>
+<marker id="m-line" viewBox="0 0 14 14" refX="11" refY="7" markerWidth="14" markerHeight="14" markerUnits="userSpaceOnUse" orient="auto"><path d="M2 2 L12 7 L2 12" fill="none" stroke="var(--line)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></marker>
+<marker id="m-green" viewBox="0 0 14 14" refX="11" refY="7" markerWidth="16" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto"><path d="M2 2 L12 7 L2 12" fill="none" stroke="#2e7d4f" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></marker>
+<marker id="m-red" viewBox="0 0 14 14" refX="11" refY="7" markerWidth="14" markerHeight="14" markerUnits="userSpaceOnUse" orient="auto"><path d="M2 2 L12 7 L2 12" fill="none" stroke="#b54a3a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></marker>
+<marker id="m-purple" viewBox="0 0 14 14" refX="11" refY="7" markerWidth="22" markerHeight="22" markerUnits="userSpaceOnUse" orient="auto"><path d="M2 2 L12 7 L2 12" fill="none" stroke="#3f3470" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></marker>
+<marker id="m-white" viewBox="0 0 14 14" refX="11" refY="7" markerWidth="14" markerHeight="14" markerUnits="userSpaceOnUse" orient="auto"><path d="M2 2 L12 7 L2 12" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></marker>
+</defs>
+<g filter="url(#rough)"><rect x="0" y="0" width="960" height="490" rx="16" fill="var(--bg)"/></g>
+<g filter="url(#rough)">
+<rect x="40" y="60" width="192" height="52" rx="26" fill="var(--card)" stroke="var(--line)" stroke-width="2.5" />
+<rect x="232" y="73" width="26" height="26" rx="7" fill="var(--sp)" stroke="var(--line)" stroke-width="2.5"/><line x1="258" y1="79" x2="272" y2="79" stroke="var(--line)" stroke-width="4" stroke-linecap="round"/><line x1="258" y1="93" x2="272" y2="93" stroke="var(--line)" stroke-width="4" stroke-linecap="round"/>
+<path d="M272 86 C326 86 332 220 376 220" fill="none" stroke="var(--line)" stroke-width="3" stroke-linecap="round"/>
+<rect x="40" y="126" width="192" height="52" rx="26" fill="var(--card)" stroke="var(--line)" stroke-width="2.5" />
+<rect x="232" y="139" width="26" height="26" rx="7" fill="var(--sp)" stroke="var(--line)" stroke-width="2.5"/><line x1="258" y1="145" x2="272" y2="145" stroke="var(--line)" stroke-width="4" stroke-linecap="round"/><line x1="258" y1="159" x2="272" y2="159" stroke="var(--line)" stroke-width="4" stroke-linecap="round"/>
+<path d="M272 152 C326 152 332 220 376 220" fill="none" stroke="var(--line)" stroke-width="3" stroke-linecap="round"/>
+<rect x="40" y="192" width="192" height="52" rx="26" fill="var(--card)" stroke="var(--line)" stroke-width="2.5" />
+<rect x="232" y="205" width="26" height="26" rx="7" fill="var(--sp)" stroke="var(--line)" stroke-width="2.5"/><line x1="258" y1="211" x2="272" y2="211" stroke="var(--line)" stroke-width="4" stroke-linecap="round"/><line x1="258" y1="225" x2="272" y2="225" stroke="var(--line)" stroke-width="4" stroke-linecap="round"/>
+<path d="M272 218 C326 218 332 220 376 220" fill="none" stroke="var(--line)" stroke-width="3" stroke-linecap="round"/>
+<rect x="40" y="258" width="192" height="52" rx="26" fill="var(--card)" stroke="var(--line)" stroke-width="2.5" />
+<rect x="232" y="271" width="26" height="26" rx="7" fill="var(--sp)" stroke="var(--line)" stroke-width="2.5"/><line x1="258" y1="277" x2="272" y2="277" stroke="var(--line)" stroke-width="4" stroke-linecap="round"/><line x1="258" y1="291" x2="272" y2="291" stroke="var(--line)" stroke-width="4" stroke-linecap="round"/>
+<path d="M272 284 C326 284 332 220 376 220" fill="none" stroke="var(--line)" stroke-width="3" stroke-linecap="round"/>
+<rect x="40" y="324" width="192" height="52" rx="26" fill="var(--card)" stroke="var(--line)" stroke-width="2.5" />
+<rect x="232" y="337" width="26" height="26" rx="7" fill="var(--sp)" stroke="var(--line)" stroke-width="2.5"/><line x1="258" y1="343" x2="272" y2="343" stroke="var(--line)" stroke-width="4" stroke-linecap="round"/><line x1="258" y1="357" x2="272" y2="357" stroke="var(--line)" stroke-width="4" stroke-linecap="round"/>
+<path d="M272 350 C326 350 332 220 376 220" fill="none" stroke="var(--line)" stroke-width="3" stroke-linecap="round"/>
+<rect x="380" y="150" width="180" height="140" rx="16" fill="var(--sp)" stroke="#3f3470" stroke-width="2.5" />
+<rect x="450" y="166" width="40" height="30" rx="8" fill="var(--bg)" stroke="var(--line)" stroke-width="2.5"/><line x1="462" y1="175" x2="462" y2="185" stroke="var(--line)" stroke-width="4" stroke-linecap="round"/><line x1="478" y1="175" x2="478" y2="185" stroke="var(--line)" stroke-width="4" stroke-linecap="round"/>
+<path d="M564 220 H676" fill="none" stroke="#3f3470" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m-purple)"/>
+<path d="M684 84 Q684 70 698 70 L774 70 L788 84 L922 84 Q936 84 936 98 L936 340 Q936 354 922 354 L698 354 Q684 354 684 340 Z" fill="#3f3470" stroke="#3f3470" stroke-width="2.5" stroke-linejoin="round"/>
+<g transform="rotate(-1 810 153)"><rect x="706" y="134" width="208" height="40" rx="4" fill="#fbfaf6" stroke="#6b6b6b" stroke-width="2"/></g>
+<g transform="rotate(1 810 203)"><rect x="706" y="184" width="208" height="40" rx="4" fill="#fbfaf6" stroke="#6b6b6b" stroke-width="2"/></g>
+<g transform="rotate(-1 810 253)"><rect x="706" y="234" width="208" height="40" rx="4" fill="#fbfaf6" stroke="#6b6b6b" stroke-width="2"/></g>
+<g transform="rotate(1 810 303)"><rect x="706" y="284" width="208" height="40" rx="4" fill="#fbfaf6" stroke="#6b6b6b" stroke-width="2"/></g>
+</g>
+<text x="136" y="92" font-size="19" text-anchor="middle" class="b">Antigravity</text>
+<text x="136" y="158" font-size="19" text-anchor="middle" class="b">Claude Code</text>
+<text x="136" y="224" font-size="19" text-anchor="middle" class="b">Codex</text>
+<text x="136" y="290" font-size="19" text-anchor="middle" class="b">Gemini CLI</text>
+<text x="136" y="356" font-size="19" text-anchor="middle" class="b">Cursor</text>
+<text x="470" y="232" font-size="20" text-anchor="middle" class="b">Same plugin</text>
+<text x="470" y="258" font-size="20" text-anchor="middle" class="b">for everyone</text>
+<text x="810" y="112" font-size="20" text-anchor="middle" class="w b">Your memory folder</text>
+<text x="728" y="160" font-size="18" class="dk" transform="rotate(-1 810 153)">index.md</text>
+<text x="728" y="210" font-size="18" class="dk" transform="rotate(1 810 203)">decisions.md</text>
+<text x="728" y="260" font-size="18" class="dk" transform="rotate(-1 810 253)">diary/</text>
+<text x="728" y="310" font-size="18" class="dk" transform="rotate(1 810 303)">skills/</text>
+<text x="810" y="382" font-size="16" text-anchor="middle" class="m">Plain text files</text>
+<text x="810" y="403" font-size="16" text-anchor="middle" class="m">on your Drive / iCloud /</text>
+<text x="810" y="424" font-size="16" text-anchor="middle" class="m">OneDrive / Dropbox</text>
+<text x="480" y="462" font-size="22" text-anchor="middle" class="b">Switch apps or models anytime — the memory stays yours</text>
+</svg>

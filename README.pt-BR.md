@@ -17,12 +17,16 @@ Ele aprende o seu trabalho a partir das conversas do dia a dia, cria skills (pro
 
 ## O que ele faz
 
+![Antes e depois: a IA comum esquece cada conversa; este agente lembra e cresce](docs/images/before-after.svg)
+
 - **Começa por uma conversa**: basta enviar 「設定を始める」 («iniciar a configuração») e responder às perguntas. A pasta onde a memória fica guardada e as execuções periódicas, como a agenda de cada manhã, a organização da noite e a revisão semanal, ficam prontas. Não é preciso escrever comandos nem arquivos de configuração
 - **Cresce com o uso**: a cada conversa, ele memoriza o que você decidiu e como você trabalha. À noite organiza a memória com o «dreaming»; uma vez por semana, a partir das reclamações e correções das conversas, cria e testa por conta própria novas skills e, se não houver problemas, passa a usá-las
 - **A memória é sua**: a memória e as skills ficam como arquivos de texto comuns na pasta que você escolher. O plugin é igual para todos; a única diferença é a pasta de memória
 - **Para onde deve parar**: antes de ações irreversíveis, como apagar, enviar ou pagar, ele sempre mostra o conteúdo e pede confirmação
 
 ## Como funciona
+
+![Um dia com o agente: resumo de manhã, lembra durante o dia, organiza à noite, uma habilidade nova por semana](docs/images/daily-rhythm.svg)
 
 A pasta de memória é uma pasta comum com arquivos Markdown. Não é preciso nenhum aplicativo especial: ela abre em qualquer editor de texto ou a partir de uma pasta sincronizada, como o Google Drive. Os links usam o link relativo padrão `[nome](caminho.md)`.
 
@@ -36,6 +40,8 @@ O caminho pelo qual a conversa vira memória e vai crescendo é formado pelas qu
 A forma de acionar as execuções da noite e da manhã (execuções periódicas dos aplicativos de desktop do Claude, do Codex e do Antigravity; basta pedir «configure as execuções periódicas» e o agente as cria) está em `docs/scheduling.md`. As normas para ler e escrever a memória estão em `skills/memory-conventions`. Para desativar, use a variável de ambiente `WORK_AGENT_MEMORY_BOOT=0` (só a carga automática no início da sessão é interrompida).
 
 ## Como ele se corrige sozinho (autoaperfeiçoamento semanal)
+
+![Como ele se corrige: reclamações viram propostas, e uma habilidade aprovada só é usada depois de passar no teste](docs/images/self-improvement.svg)
 
 Uma execução periódica semanal (`self-improvement`) recolhe, do diário, do registro de decisões e das notas de revisão dos últimos 7 dias, as reclamações, correções, retrabalhos e pedidos repetidos, e propõe no máximo 3 melhorias. Ele não propõe nada com base em suposições: só quando algo aconteceu 2 ou mais vezes, ou quando o usuário expressou claramente a reclamação.
 
@@ -102,6 +108,8 @@ Entradas disponíveis (todas usam os mesmos procedimentos; as diferenças entre 
 | Codex (app · CLI) | plugin | Instalação e carregamento dos procedimentos confirmados na CLI. A conversa aguarda verificação em equipamento real |
 | Gemini CLI | extensão | Aguardando verificação em equipamento real |
 | Cursor | plugin | Aguardando verificação em equipamento real (feito conforme a definição de plugins do Cursor) |
+
+![Troque de aplicativo à vontade: todos usam o mesmo plugin, e a pasta de memória continua sua](docs/images/entrances.svg)
 
 **O que você obtém**: um agente que memoriza suas preferências, o que você decidiu e seu jeito de trabalhar como notas na pasta de memória. Quanto mais você conversa, mais essas notas crescem. Como as notas são arquivos seus, elas continuam existindo mesmo que você troque de modelo ou de serviço depois.
 

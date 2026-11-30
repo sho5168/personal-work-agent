@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="530" viewBox="0 0 960 530" role="img" aria-labelledby="t d" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+<title id="t">It improves itself, but only after a test</title>
+<desc id="d">Diary complaints become a proposal; you approve; the agent builds a skill; a test gate must pass before the skill is used, otherwise it fixes and retries up to twice.</desc>
+<style>
+:root{--bg:#f6f5f1;--fg:#1f1f1f;--muted:#6b6b6b;--line:#555;--sp:#e9e6f3;--sg:#e3f0e6;--sr:#f6e2de;--card:#ffffff}
+@media (prefers-color-scheme: dark){:root{--bg:#17181c;--fg:#ececec;--muted:#a3a3a3;--line:#9a9a9a;--sp:#2b2742;--sg:#1f3326;--sr:#3a2422;--card:#23252b}}
+text{font-family:-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif;fill:var(--fg)}
+.m{fill:var(--muted)} .w{fill:#fff} .dk{fill:#1f1f1f} .b{font-weight:700}
+.ln{stroke:var(--line);stroke-width:2.5;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.sh{stroke:var(--line);stroke-width:2.5;stroke-linejoin:round}
+</style>
+<defs>
+<filter id="rough" filterUnits="userSpaceOnUse" x="0" y="0" width="960" height="530"><feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="2.5"/></filter>
+<marker id="m-line" viewBox="0 0 14 14" refX="11" refY="7" markerWidth="14" markerHeight="14" markerUnits="userSpaceOnUse" orient="auto"><path d="M2 2 L12 7 L2 12" fill="none" stroke="var(--line)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></marker>
+<marker id="m-green" viewBox="0 0 14 14" refX="11" refY="7" markerWidth="16" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto"><path d="M2 2 L12 7 L2 12" fill="none" stroke="#2e7d4f" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></marker>
+<marker id="m-red" viewBox="0 0 14 14" refX="11" refY="7" markerWidth="14" markerHeight="14" markerUnits="userSpaceOnUse" orient="auto"><path d="M2 2 L12 7 L2 12" fill="none" stroke="#b54a3a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></marker>
+<marker id="m-purple" viewBox="0 0 14 14" refX="11" refY="7" markerWidth="22" markerHeight="22" markerUnits="userSpaceOnUse" orient="auto"><path d="M2 2 L12 7 L2 12" fill="none" stroke="#3f3470" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></marker>
+<marker id="m-white" viewBox="0 0 14 14" refX="11" refY="7" markerWidth="14" markerHeight="14" markerUnits="userSpaceOnUse" orient="auto"><path d="M2 2 L12 7 L2 12" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></marker>
+</defs>
+<g filter="url(#rough)"><rect x="0" y="0" width="960" height="530" rx="16" fill="var(--bg)"/></g>
+<g filter="url(#rough)">
+<g transform="rotate(-3 109 89)"><rect x="44" y="70" width="130" height="38" rx="5" fill="#fbe9a8" stroke="#b8841a" stroke-width="2"/></g>
+<g transform="rotate(2 123 133)"><rect x="58" y="114" width="130" height="38" rx="5" fill="#fbe9a8" stroke="#b8841a" stroke-width="2"/></g>
+<g transform="rotate(-2 111 177)"><rect x="46" y="158" width="130" height="38" rx="5" fill="#fbe9a8" stroke="#b8841a" stroke-width="2"/></g>
+<path d="M206 130 H270" fill="none" stroke="var(--line)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m-line)"/>
+<circle cx="322" cy="112" r="30" fill="var(--sp)" stroke="var(--line)" stroke-width="4"/><line x1="344" y1="134" x2="366" y2="158" stroke="var(--line)" stroke-width="9" stroke-linecap="round"/>
+<path d="M392 130 H468" fill="none" stroke="var(--line)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m-line)"/>
+<rect x="480" y="76" width="124" height="112" rx="10" fill="var(--card)" stroke="var(--line)" stroke-width="2.5" />
+<line x1="498" y1="128" x2="586" y2="128" stroke="var(--muted)" stroke-width="3" stroke-linecap="round"/>
+<line x1="498" y1="148" x2="562" y2="148" stroke="var(--muted)" stroke-width="3" stroke-linecap="round"/>
+<line x1="498" y1="168" x2="586" y2="168" stroke="var(--muted)" stroke-width="3" stroke-linecap="round"/>
+<path d="M614 130 H692" fill="none" stroke="var(--line)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m-line)"/>
+<circle cx="760" cy="100" r="19" fill="var(--sp)" stroke="var(--line)" stroke-width="2.5"/><path d="M724 168 Q724 126 760 126 Q796 126 796 168 Z" fill="var(--sp)" stroke="var(--line)" stroke-width="2.5" stroke-linejoin="round"/>
+<circle cx="800" cy="150" r="15" fill="#2e7d4f"/><path d="M793.25 150.75 L798.5 156.0 L807.5 144.75" fill="none" stroke="#fff" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M760 222 V334" fill="none" stroke="var(--line)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m-line)"/>
+<rect x="688" y="342" width="144" height="114" rx="14" fill="var(--sp)" stroke="var(--line)" stroke-width="2.5" />
+<line x1="738" y1="404" x2="772" y2="370" stroke="var(--line)" stroke-width="9" stroke-linecap="round"/><circle cx="781" cy="362" r="14" fill="var(--sp)" stroke="var(--line)" stroke-width="5"/><rect x="778" y="344" width="10" height="14" fill="var(--sp)" transform="rotate(45 781 362)"/>
+<rect x="380" y="296" width="200" height="44" rx="10" fill="#3f3470" stroke="#3f3470" stroke-width="2.5" />
+<rect x="392" y="340" width="22" height="112" rx="4" fill="var(--card)" stroke="var(--line)" stroke-width="2.5" />
+<rect x="546" y="340" width="22" height="112" rx="4" fill="var(--card)" stroke="var(--line)" stroke-width="2.5" />
+<g transform="rotate(-30 414 428)"><rect x="414" y="421" width="124" height="14" rx="3" fill="#b54a3a" stroke="#b54a3a" stroke-width="2"/><rect x="428" y="421" width="12" height="14" fill="#fff"/><rect x="456" y="421" width="12" height="14" fill="#fff"/><rect x="484" y="421" width="12" height="14" fill="#fff"/><rect x="512" y="421" width="12" height="14" fill="#fff"/></g>
+<circle cx="557" cy="366" r="8" fill="#2e7d4f"/>
+<rect x="392" y="446" width="176" height="8" rx="3" fill="var(--line)"/>
+<path d="M688 404 H576" fill="none" stroke="var(--line)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m-line)"/>
+<path d="M384 404 H224" fill="none" stroke="#2e7d4f" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m-green)"/>
+<circle cx="304" cy="404" r="15" fill="#2e7d4f"/><path d="M297.25 404.75 L302.5 410.0 L311.5 398.75" fill="none" stroke="#fff" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M480 458 C480 512 760 512 760 462" fill="none" stroke="#b54a3a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="8 7" marker-end="url(#m-red)"/>
+<rect x="556" y="484" width="148" height="32" rx="16" fill="var(--sr)" stroke="#b54a3a" stroke-width="2.5" />
+<path d="M50 366 Q50 352 64 352 L120 352 L134 366 L206 366 Q220 366 220 380 L220 434 Q220 448 206 448 L64 448 Q50 448 50 434 Z" fill="#2e7d4f" stroke="#2e7d4f" stroke-width="2.5" stroke-linejoin="round"/>
+<path d="M120 346 V226" fill="none" stroke="var(--line)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="8 7" marker-end="url(#m-line)"/>
+</g>
+<text x="115" y="52" font-size="16" text-anchor="middle" class="m">From your diary</text>
+<text x="109" y="95" font-size="17" text-anchor="middle" class="dk" transform="rotate(-3 109 89)">too long…</text>
+<text x="123" y="139" font-size="17" text-anchor="middle" class="dk" transform="rotate(2 123 133)">again?</text>
+<text x="111" y="183" font-size="17" text-anchor="middle" class="dk" transform="rotate(-2 111 177)">not like that</text>
+<text x="335" y="196" font-size="18" text-anchor="middle" class="b">Spots patterns</text>
+<text x="335" y="218" font-size="16" text-anchor="middle" class="m">(2+ times)</text>
+<text x="542" y="106" font-size="19" text-anchor="middle" class="b">Proposal</text>
+<text x="760" y="205" font-size="18" text-anchor="middle" class="b">You approve</text>
+<text x="760" y="440" font-size="18" text-anchor="middle" class="b">Builds skill</text>
+<text x="480" y="274" font-size="20" text-anchor="middle" class="b">Not used until it passes</text>
+<text x="480" y="327" font-size="24" text-anchor="middle" class="w b">Test</text>
+<text x="630" y="507" font-size="17" text-anchor="middle" class="b">fix (max 2×)</text>
+<text x="135" y="396" font-size="22" text-anchor="middle" class="w b">In use</text>
+<text x="135" y="424" font-size="17" text-anchor="middle" class="w">skills/</text>
+<text x="136" y="262" font-size="16" text-anchor="start" class="m">Next week:</text>
+<text x="136" y="284" font-size="16" text-anchor="start" class="m">fewer complaints?</text>
+</svg>

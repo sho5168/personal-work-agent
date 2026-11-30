@@ -17,12 +17,16 @@ Ia mempelajari pekerjaan Anda dari percakapan sehari-hari, membuat skill (prosed
 
 ## Apa yang bisa dilakukan
 
+![Sebelum dan sesudah: AI biasa lupa setiap obrolan; agen ini mengingat dan tumbuh](docs/images/before-after.svg)
+
 - **Dimulai dari percakapan**: cukup kirim 「設定を始める」 («mulai pengaturan») dan jawab pertanyaannya. Folder tempat menyimpan memori serta eksekusi berkala seperti agenda setiap pagi, perapian malam hari, dan tinjauan mingguan akan siap. Tidak perlu menulis perintah maupun berkas pengaturan
 - **Makin berkembang saat dipakai**: setiap percakapan, ia mengingat apa yang Anda putuskan dan cara Anda bekerja. Pada malam hari ia merapikan memori dengan «dreaming»; seminggu sekali, dari keluhan dan koreksi yang muncul dalam percakapan, ia membuat dan menguji skill baru sendiri, lalu memakainya mulai berikutnya jika tidak ada masalah
 - **Memori adalah milik Anda**: memori dan skill tersimpan sebagai berkas teks biasa di folder yang Anda pilih. Plugin-nya sama untuk semua orang; yang berbeda hanya folder memorinya
 - **Berhenti di tempat yang semestinya**: sebelum tindakan yang tidak bisa dibatalkan seperti menghapus, mengirim, atau membayar, ia selalu menampilkan isinya dan meminta konfirmasi
 
 ## Cara kerja
+
+![Sehari bersama agen: ringkasan pagi, mengingat sepanjang hari, merapikan malam hari, satu skill baru tiap minggu](docs/images/daily-rhythm.svg)
 
 Folder memori adalah folder biasa yang berisi berkas Markdown. Tidak perlu aplikasi khusus: bisa dibuka dengan editor teks apa pun, atau dari folder sinkronisasi seperti Google Drive. Tautan ditulis dengan tautan relatif standar `[nama](jalur.md)`.
 
@@ -36,6 +40,8 @@ Alur percakapan menjadi memori dan terus tumbuh terdiri atas empat tahap pada di
 Cara memicu eksekusi malam dan pagi (eksekusi berkala aplikasi desktop Claude, Codex, dan Antigravity; cukup minta «atur eksekusi berkala» dan agen akan membuatnya) ada di `docs/scheduling.md`. Aturan membaca dan menulis memori ada di `skills/memory-conventions`. Untuk menghentikannya, gunakan variabel lingkungan `WORK_AGENT_MEMORY_BOOT=0` (hanya pemuatan otomatis saat awal sesi yang berhenti).
 
 ## Mekanisme memperbaiki diri (peningkatan diri mingguan)
+
+![Cara memperbaiki diri: keluhan menjadi usulan, dan skill yang disetujui baru dipakai setelah lulus tes](docs/images/self-improvement.svg)
 
 Eksekusi berkala mingguan (`self-improvement`) mengumpulkan keluhan, koreksi, pekerjaan ulang, dan permintaan yang berulang dari buku harian, log keputusan, dan catatan pemeriksaan 7 hari terakhir, lalu mengusulkan paling banyak 3 perbaikan. Ia tidak mengusulkan hanya berdasarkan dugaan; hanya jika kejadiannya terjadi 2 kali atau lebih, atau pengguna jelas menyatakan keluhan.
 
@@ -102,6 +108,8 @@ Pintu masuk yang tersedia (semuanya memakai prosedur yang sama; perbedaan antarp
 | Codex (aplikasi · CLI) | plugin | Pemasangan dan pemuatan prosedur dipastikan di CLI. Percakapan menunggu pengecekan di perangkat nyata |
 | Gemini CLI | ekstensi | Menunggu pengecekan di perangkat nyata |
 | Cursor | plugin | Menunggu pengecekan di perangkat nyata (dibuat mengikuti definisi plugin Cursor) |
+
+![Ganti aplikasi sesuka hati: semua memakai plugin yang sama, dan folder memori tetap milik Anda](docs/images/entrances.svg)
 
 **Yang Anda dapatkan**: agen yang mengingat preferensi, keputusan, dan cara kerja Anda sebagai catatan di folder memori. Makin banyak berbincang, catatan itu makin tumbuh. Karena catatan adalah berkas Anda sendiri, catatan tetap ada meski nanti Anda mengganti model atau layanan.
 

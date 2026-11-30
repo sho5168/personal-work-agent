@@ -15,12 +15,16 @@ It learns your work from everyday conversations, builds its own skills, and beco
 
 ## What it does
 
+![Before and after: ordinary AI forgets every chat; this agent remembers and grows](docs/images/before-after.svg)
+
 - **Starts with a conversation**: send "設定を始める" (start setup) and answer a few questions. The memory folder and the scheduled runs — the morning plan, nightly consolidation, the weekly review — are set up for you. No commands, no settings files to write
 - **Grows as you use it**: every conversation records decisions and how you work. At night, "dreaming" consolidates memory; once a week, it turns complaints and corrections from your conversations into new skills, tests them, and uses them from then on only if they pass
 - **Your memory is yours**: memory and skills live as plain text files in a folder you choose. The plugin is the same for everyone; the only difference is the memory folder
 - **Stops where it should**: before anything irreversible — deleting, sending, paying — it always shows what it will do and asks first
 
 ## How it works
+
+![A day with the agent: morning briefing, remembering during the day, tidying at night, a new skill every week](docs/images/daily-rhythm.svg)
 
 A memory folder is an ordinary folder of Markdown files. No special app is needed — any text editor can open it, including from a sync folder such as Google Drive. Links are standard relative links, written as `[name](path.md)`.
 
@@ -34,6 +38,8 @@ The flow by which conversations become memory, and memory grows, has the four st
 How to schedule the nightly/morning runs (the desktop apps' schedules: Claude, Codex, Antigravity — just ask the agent to "set up scheduled runs" and it creates them) is in `docs/scheduling.md`. The rules for reading and writing memory are in `skills/memory-conventions`. To stop just the automatic session-start loading, set the environment variable `WORK_AGENT_MEMORY_BOOT=0`.
 
 ## How it fixes itself (the weekly self-improvement)
+
+![How it fixes itself: complaints become proposals, and an approved skill is not used until it passes a test](docs/images/self-improvement.svg)
 
 Once a week, a scheduled run (`self-improvement`) looks through the last 7 days of diary, decision log and review notes for complaints, corrections, redos and repeated requests, and proposes up to three fixes. It never proposes on a guess alone: only for something that happened at least twice, or that the user clearly complained about.
 
@@ -100,6 +106,8 @@ Supported entrances (all use the same skills; per-entrance differences are kept 
 | Codex (app, CLI) | plugin | Install and skill loading confirmed on the CLI; conversation awaiting real-device check |
 | Gemini CLI | extension | Awaiting real-device check |
 | Cursor | plugin | Awaiting real-device check (built to Cursor's plugin format) |
+
+![Swap the app freely: every entrance uses the same plugin, and the memory folder stays yours](docs/images/entrances.svg)
 
 **What you get:** an agent that remembers your preferences, your decisions, and how you like to work, as notes in a memory folder. The more you talk, the more those notes grow. The notes are your own files, so they survive even if you later switch models or services.
 

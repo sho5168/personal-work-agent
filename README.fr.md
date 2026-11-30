@@ -17,12 +17,16 @@ Il apprend votre travail au fil des conversations de tous les jours, crée lui-m
 
 ## Ce qu'il peut faire
 
+![Avant et après : une IA ordinaire oublie chaque conversation ; cet agent se souvient et grandit](docs/images/before-after.svg)
+
 - **On commence par une conversation** : il suffit d'envoyer 「設定を始める」 (« commencer la configuration ») et de répondre aux questions. Le dossier où la mémoire est conservée et les exécutions périodiques, comme l'agenda de chaque matin, le rangement du soir et la revue de la semaine, sont mis en place. Pas de commandes ni de fichiers de configuration à écrire
 - **Il progresse avec l'usage** : à chaque conversation, il retient ce que vous avez décidé et votre façon de travailler. Le soir, il range la mémoire avec le « dreaming » ; une fois par semaine, à partir des plaintes et des corrections apparues dans les conversations, il crée et teste lui-même de nouvelles skills et, s'il n'y a pas de problème, les utilise ensuite
 - **La mémoire vous appartient** : la mémoire et les skills restent sous forme de fichiers texte ordinaires dans le dossier que vous avez choisi. Le plugin est le même pour tout le monde ; seul le dossier de mémoire change
 - **Il s'arrête là où il le faut** : avant les actions irréversibles, comme supprimer, envoyer ou payer, il montre toujours le contenu et demande confirmation
 
 ## Fonctionnement
+
+![Une journée avec l'agent : briefing le matin, mémorisation dans la journée, rangement la nuit, une nouvelle compétence chaque semaine](docs/images/daily-rhythm.svg)
 
 Le dossier de mémoire est un dossier ordinaire contenant des fichiers Markdown. Aucune application spéciale n'est nécessaire : il s'ouvre avec n'importe quel éditeur de texte, ou depuis un dossier synchronisé comme Google Drive. Les liens utilisent le lien relatif standard `[nom](chemin.md)`.
 
@@ -36,6 +40,8 @@ Le cheminement par lequel la conversation devient mémoire et grandit est formé
 La façon de déclencher les exécutions du soir et du matin (exécutions périodiques des applications de bureau de Claude, Codex et Antigravity ; il suffit de demander « configure les exécutions périodiques » et l'agent les crée) est décrite dans `docs/scheduling.md`. Les règles de lecture et d'écriture de la mémoire sont dans `skills/memory-conventions`. Pour l'arrêter, utilisez la variable d'environnement `WORK_AGENT_MEMORY_BOOT=0` (seul le chargement automatique au début de la session est arrêté).
 
 ## Comment il se corrige tout seul (auto-amélioration hebdomadaire)
+
+![Comment il se corrige : les insatisfactions deviennent des propositions, et une compétence approuvée n'est utilisée qu'après avoir réussi un test](docs/images/self-improvement.svg)
 
 Une exécution périodique hebdomadaire (`self-improvement`) relève, dans le journal quotidien, le journal des décisions et les notes de vérification des 7 derniers jours, les plaintes, corrections, reprises de travail et demandes répétées, et propose au plus 3 améliorations. Il ne propose rien sur de simples suppositions : seulement quand un fait s'est produit 2 fois ou plus, ou quand l'utilisateur a clairement exprimé une plainte.
 
@@ -102,6 +108,8 @@ Points d'entrée disponibles (tous utilisent les mêmes procédures ; les diffé
 | Codex (app · CLI) | plugin | Installation et chargement des procédures confirmés en CLI. La conversation attend une vérification sur machine réelle |
 | Gemini CLI | extension | En attente de vérification sur machine réelle |
 | Cursor | plugin | En attente de vérification sur machine réelle (réalisé selon la définition des plugins de Cursor) |
+
+![Changez d'application librement : toutes utilisent le même plugin, et le dossier de mémoire reste à vous](docs/images/entrances.svg)
 
 **Ce que vous obtenez** : un agent qui retient vos préférences, ce que vous avez décidé et votre façon de travailler sous forme de notes dans le dossier de mémoire. Plus vous conversez, plus ces notes grandissent. Comme les notes sont vos propres fichiers, elles restent même si vous changez de modèle ou de service plus tard.
 

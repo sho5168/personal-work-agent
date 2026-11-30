@@ -17,12 +17,16 @@ Nó học công việc của bạn từ những cuộc trò chuyện hằng ngà
 
 ## Làm được gì
 
+![Trước và sau: AI thông thường quên sau mỗi cuộc trò chuyện; tác tử này ghi nhớ và lớn lên](docs/images/before-after.svg)
+
 - **Bắt đầu bằng trò chuyện**: chỉ cần gửi 「設定を始める」 («bắt đầu thiết lập») rồi trả lời các câu hỏi. Thư mục để lưu bộ nhớ và các lần chạy định kỳ như lịch buổi sáng, sắp xếp buổi tối, xem lại hằng tuần sẽ được chuẩn bị đầy đủ. Không cần gõ lệnh hay viết tệp cấu hình
 - **Càng dùng càng lớn**: mỗi lần trò chuyện, nó ghi nhớ những gì bạn đã quyết định và cách bạn làm việc. Buổi tối nó sắp xếp bộ nhớ bằng «dreaming»; mỗi tuần một lần, từ những phàn nàn và chỉnh sửa xuất hiện trong trò chuyện, nó tự tạo skill mới, kiểm thử, và nếu không có vấn đề thì dùng từ lần sau
 - **Bộ nhớ là của bạn**: bộ nhớ và skill được lưu thành các tệp văn bản thông thường trong thư mục bạn chọn. Plugin giống nhau với mọi người; thứ khác nhau chỉ là thư mục bộ nhớ
 - **Dừng đúng chỗ cần dừng**: trước những thao tác không thể hoàn tác như xóa, gửi, thanh toán, nó luôn trình bày nội dung và xin xác nhận
 
 ## Cách hoạt động
+
+![Một ngày với tác tử: tóm tắt buổi sáng, ghi nhớ trong ngày, dọn dẹp ban đêm, mỗi tuần một kỹ năng mới](docs/images/daily-rhythm.svg)
 
 Thư mục bộ nhớ là một thư mục bình thường chứa các tệp Markdown. Không cần ứng dụng đặc biệt: mở được bằng bất kỳ trình soạn thảo văn bản nào, hoặc từ thư mục đồng bộ như Google Drive. Liên kết được viết bằng liên kết tương đối chuẩn `[tên](đường-dẫn.md)`.
 
@@ -36,6 +40,8 @@ Quá trình trò chuyện trở thành bộ nhớ và lớn dần gồm bốn b�
 Cách kích hoạt các lần chạy buổi tối và buổi sáng (chạy định kỳ của ứng dụng máy tính Claude, Codex và Antigravity; chỉ cần nhờ «hãy thiết lập chạy định kỳ» là tác tử tạo giúp) có trong `docs/scheduling.md`. Quy tắc đọc và ghi bộ nhớ có trong `skills/memory-conventions`. Muốn dừng, dùng biến môi trường `WORK_AGENT_MEMORY_BOOT=0` (chỉ dừng việc nạp tự động lúc bắt đầu phiên).
 
 ## Cơ chế tự sửa (tự cải tiến hằng tuần)
+
+![Cơ chế tự sửa: phàn nàn thành đề xuất, kỹ năng được duyệt chỉ dùng khi đã qua kiểm thử](docs/images/self-improvement.svg)
 
 Một lần chạy định kỳ hằng tuần (`self-improvement`) nhặt ra từ nhật ký, nhật ký quyết định và ghi chú kiểm tra của 7 ngày gần nhất những phàn nàn, chỉnh sửa, việc làm lại và yêu cầu lặp đi lặp lại, rồi đề xuất tối đa 3 cách sửa. Nó không đề xuất chỉ dựa trên phỏng đoán, mà chỉ khi việc đó xảy ra từ 2 lần trở lên hoặc người dùng đã nói rõ sự không hài lòng.
 
@@ -102,6 +108,8 @@ Các điểm vào có thể dùng (đều dùng cùng các quy trình; sự khá
 | Codex (ứng dụng · CLI) | plugin | Đã xác nhận việc cài đặt và nạp quy trình trên CLI. Phần trò chuyện đang chờ kiểm tra trên máy thật |
 | Gemini CLI | tiện ích mở rộng | Đang chờ kiểm tra trên máy thật |
 | Cursor | plugin | Đang chờ kiểm tra trên máy thật (làm theo định nghĩa plugin của Cursor) |
+
+![Đổi ứng dụng tùy ý: mọi lối vào dùng cùng một plugin, thư mục bộ nhớ vẫn là của bạn](docs/images/entrances.svg)
 
 **Bạn nhận được gì**: một tác tử ghi nhớ sở thích, những điều bạn đã quyết và cách làm việc của bạn dưới dạng ghi chú trong thư mục bộ nhớ. Càng trò chuyện, các ghi chú đó càng lớn lên. Vì ghi chú là tệp của chính bạn nên dù sau này đổi mô hình hay dịch vụ, chúng vẫn còn.
 

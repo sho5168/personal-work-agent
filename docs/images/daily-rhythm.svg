@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="480" viewBox="0 0 960 480" role="img" aria-labelledby="t d" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+<title id="t">A day in the life of the agent</title>
+<desc id="d">Morning: briefing reads your memory. Daytime: chats write decisions into memory. Night: dreaming tidies memory. Every week it builds a new skill.</desc>
+<style>
+:root{--bg:#f6f5f1;--fg:#1f1f1f;--muted:#6b6b6b;--line:#555;--sp:#e9e6f3;--sg:#e3f0e6;--sr:#f6e2de;--card:#ffffff}
+@media (prefers-color-scheme: dark){:root{--bg:#17181c;--fg:#ececec;--muted:#a3a3a3;--line:#9a9a9a;--sp:#2b2742;--sg:#1f3326;--sr:#3a2422;--card:#23252b}}
+text{font-family:-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif;fill:var(--fg)}
+.m{fill:var(--muted)} .w{fill:#fff} .dk{fill:#1f1f1f} .b{font-weight:700}
+.ln{stroke:var(--line);stroke-width:2.5;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.sh{stroke:var(--line);stroke-width:2.5;stroke-linejoin:round}
+</style>
+<defs>
+<filter id="rough" filterUnits="userSpaceOnUse" x="0" y="0" width="960" height="480"><feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="2.5"/></filter>
+<marker id="m-line" viewBox="0 0 14 14" refX="11" refY="7" markerWidth="14" markerHeight="14" markerUnits="userSpaceOnUse" orient="auto"><path d="M2 2 L12 7 L2 12" fill="none" stroke="var(--line)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></marker>
+<marker id="m-green" viewBox="0 0 14 14" refX="11" refY="7" markerWidth="16" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto"><path d="M2 2 L12 7 L2 12" fill="none" stroke="#2e7d4f" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></marker>
+<marker id="m-red" viewBox="0 0 14 14" refX="11" refY="7" markerWidth="14" markerHeight="14" markerUnits="userSpaceOnUse" orient="auto"><path d="M2 2 L12 7 L2 12" fill="none" stroke="#b54a3a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></marker>
+<marker id="m-purple" viewBox="0 0 14 14" refX="11" refY="7" markerWidth="22" markerHeight="22" markerUnits="userSpaceOnUse" orient="auto"><path d="M2 2 L12 7 L2 12" fill="none" stroke="#3f3470" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></marker>
+<marker id="m-white" viewBox="0 0 14 14" refX="11" refY="7" markerWidth="14" markerHeight="14" markerUnits="userSpaceOnUse" orient="auto"><path d="M2 2 L12 7 L2 12" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></marker>
+</defs>
+<g filter="url(#rough)"><rect x="0" y="0" width="960" height="480" rx="16" fill="var(--bg)"/></g>
+<g filter="url(#rough)">
+<path d="M838 170 C870 14 90 14 122 150" fill="none" stroke="var(--line)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="8 7" marker-end="url(#m-line)"/>
+<rect x="310" y="36" width="340" height="38" rx="19" fill="var(--sp)" stroke="#3f3470" stroke-width="2.5" />
+<polygon points="334.0,43.0 337.2,50.6 345.4,51.3 339.1,56.7 341.1,64.7 334.0,60.4 326.9,64.7 328.9,56.7 322.6,51.3 330.8,50.6" fill="#e0a526" stroke="#b8841a" stroke-width="2" stroke-linejoin="round"/>
+<path d="M150 215 Q480 0 810 215" fill="none" stroke="var(--line)" stroke-width="2.5" stroke-dasharray="3 9" stroke-linecap="round"/>
+<line x1="184.0" y1="212.0" x2="194.0" y2="212.0" stroke="#e0a526" stroke-width="4" stroke-linecap="round"/><line x1="174.0" y1="236.0" x2="181.1" y2="243.1" stroke="#e0a526" stroke-width="4" stroke-linecap="round"/><line x1="150.0" y1="246.0" x2="150.0" y2="256.0" stroke="#e0a526" stroke-width="4" stroke-linecap="round"/><line x1="126.0" y1="236.0" x2="118.9" y2="243.1" stroke="#e0a526" stroke-width="4" stroke-linecap="round"/><line x1="116.0" y1="212.0" x2="106.0" y2="212.0" stroke="#e0a526" stroke-width="4" stroke-linecap="round"/><line x1="126.0" y1="188.0" x2="118.9" y2="180.9" stroke="#e0a526" stroke-width="4" stroke-linecap="round"/><line x1="150.0" y1="178.0" x2="150.0" y2="168.0" stroke="#e0a526" stroke-width="4" stroke-linecap="round"/><line x1="174.0" y1="188.0" x2="181.1" y2="180.9" stroke="#e0a526" stroke-width="4" stroke-linecap="round"/><circle cx="150" cy="212" r="24" fill="#e0a526" stroke="#b8841a" stroke-width="2.5"/>
+<path d="M822 191 A24 24 0 1 0 831 224 A19 19 0 0 1 822 191 Z" fill="#f2d98a" stroke="#b8841a" stroke-width="2.5" stroke-linejoin="round"/>
+<polygon points="844.0,180.0 845.6,183.8 849.7,184.1 846.6,186.8 847.5,190.9 844.0,188.7 840.5,190.9 841.4,186.8 838.3,184.1 842.4,183.8" fill="#f2d98a" stroke="#b8841a" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M402 104 H436 Q446 104 446 114 V126 Q446 136 436 136 H412 L400 145 L402 136 Q392 136 392 126 V114 Q392 104 402 104 Z" fill="var(--card)" stroke="var(--line)" stroke-width="2.2" stroke-linejoin="round"/>
+<circle cx="407" cy="120" r="3" fill="var(--line)"/><circle cx="419" cy="120" r="3" fill="var(--line)"/><circle cx="431" cy="120" r="3" fill="var(--line)"/>
+<path d="M463 92 H497 Q507 92 507 102 V114 Q507 124 497 124 H473 L461 133 L463 124 Q453 124 453 114 V102 Q453 92 463 92 Z" fill="var(--card)" stroke="var(--line)" stroke-width="2.2" stroke-linejoin="round"/>
+<circle cx="468" cy="108" r="3" fill="var(--line)"/><circle cx="480" cy="108" r="3" fill="var(--line)"/><circle cx="492" cy="108" r="3" fill="var(--line)"/>
+<path d="M524 104 H558 Q568 104 568 114 V126 Q568 136 558 136 H534 L522 145 L524 136 Q514 136 514 126 V114 Q514 104 524 104 Z" fill="var(--card)" stroke="var(--line)" stroke-width="2.2" stroke-linejoin="round"/>
+<circle cx="529" cy="120" r="3" fill="var(--line)"/><circle cx="541" cy="120" r="3" fill="var(--line)"/><circle cx="553" cy="120" r="3" fill="var(--line)"/>
+<rect x="48" y="376" width="864" height="70" rx="16" fill="#3f3470" stroke="#3f3470" stroke-width="2.5" />
+<path d="M82 396 V424 H112 V404 H100 L96 396 Z" fill="none" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/>
+<path d="M150 372 L150 332" fill="none" stroke="var(--line)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m-line)"/>
+<path d="M440 332 L440 372" fill="none" stroke="var(--line)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m-line)"/>
+<path d="M520 332 L520 372" fill="none" stroke="var(--line)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m-line)"/>
+<path d="M830 428 A18 18 0 1 1 840 395" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" marker-end="url(#m-white)"/>
+</g>
+<text x="492" y="62" font-size="18" text-anchor="middle" class="b">Every week: builds a new skill</text>
+<text x="150" y="288" font-size="24" text-anchor="middle" class="b">Morning</text>
+<text x="150" y="316" font-size="17" text-anchor="middle">Briefing: today's plan</text>
+<text x="480" y="288" font-size="24" text-anchor="middle" class="b">During the day</text>
+<text x="480" y="316" font-size="17" text-anchor="middle">Remembers what you decide</text>
+<text x="810" y="288" font-size="24" text-anchor="middle" class="b">Night</text>
+<text x="810" y="316" font-size="17" text-anchor="middle">Dreaming: tidies memory</text>
+<text x="480" y="420" font-size="22" text-anchor="middle" class="w b">Memory folder</text>
+<text x="172" y="356" font-size="16" text-anchor="start">read</text>
+<text x="580" y="356" font-size="16" text-anchor="start">write</text>
+<text x="866" y="418" font-size="16" text-anchor="start" class="w">tidy</text>
+</svg>
