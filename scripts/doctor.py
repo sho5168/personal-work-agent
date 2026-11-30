@@ -146,11 +146,11 @@ def check_starters():
 
 def check_hooks():
     label = 'フック（SessionStart）が正しい JSON を返す'
-    hooks_file = ROOT / 'hooks' / 'hooks.json'
+    hooks_file = ROOT / 'plugins' / 'memory-boot' / 'hooks' / 'hooks.json'
     try:
         json.loads(hooks_file.read_text(encoding='utf-8'))
     except (OSError, ValueError):
-        return item('hooks', label, False, str(hooks_file), 'hooks/hooks.json を読めない。プラグインを入れ直す（install.sh を再実行）')
+        return item('hooks', label, False, str(hooks_file), 'plugins/memory-boot/hooks/hooks.json を読めない。プラグインを入れ直す（install.sh を再実行）')
     payload = json.dumps({'hook_event_name': 'SessionStart', 'session_id': 'doctor', 'source': 'startup'}).encode('utf-8')
     env = dict(os.environ)
     env['PYTHONUTF8'] = '1'

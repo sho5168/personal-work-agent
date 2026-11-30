@@ -132,6 +132,12 @@ Untuk cara memasang di Codex, lihat «Menggunakan dengan Codex» di bawah.
    /plugin install personal-work-agent@personal-work-agent
    ```
 
+   (Opsional) Agar poin-poin penting folder memori dimuat otomatis di awal setiap percakapan, masukkan juga baris di bawah ini. Tanpa baris ini, agen membaca sendiri folder memori di awal.
+
+   ```
+   /plugin install personal-work-agent-memory-boot@personal-work-agent
+   ```
+
 2. Buka kembali Claude Code (mulai sesi baru)
 3. Katakan 「**設定を始める**」 («mulai pengaturan») (`/personal-work-agent:start` sama saja)
 
@@ -297,7 +303,7 @@ Pembacaan log percakapan (untuk melengkapi buku harian) dan pengambilan agenda d
 
 | host | Tujuan salinan skill khusus | Konteks saat awal sesi | Membaca ulang log percakapan |
 |---|---|---|---|
-| `claude-code` | `~/.claude/skills` (jika ada `CLAUDE_CONFIG_DIR`, di bawahnya) | `hooks/hooks.json` | Bisa |
+| `claude-code` | `~/.claude/skills` (jika ada `CLAUDE_CONFIG_DIR`, di bawahnya) | hook dari plugin tambahan opsional `plugins/memory-boot`. Jika tidak ada, membaca sendiri mengikuti `agent-core` | Bisa |
 | `antigravity` | `~/.gemini/config/skills` | `hooks.json` di direktori utama (belum dicek di perangkat nyata). Jika tidak ada, membaca sendiri mengikuti `rules/AGENTS.md` | Tidak bisa |
 | `codex` | `~/.agents/skills` | `hooks/codex.json` (hanya jika pengguna sudah mempercayainya sekali). Jika tidak ada, membaca sendiri mengikuti `agent-core` | Tidak bisa |
 | `cursor` | `~/.cursor/skills` | `hooks/cursor.json` (belum dicek di perangkat nyata). Jika tidak ada, membaca sendiri mengikuti `agent-core` | Tidak bisa |
@@ -307,11 +313,11 @@ Pembacaan log percakapan (untuk melengkapi buku harian) dan pengambilan agenda d
 - Sumber pembacaan catatan percakapan (hanya claude-code): `~/.claude/projects/<proyek>/*.jsonl` (jika ada `CLAUDE_CONFIG_DIR`, di bawahnya)
 - Pengambilan agenda: prosedur (agen) membacanya dari tujuan koneksi agenda dan menaruhnya di berkas JSON (pengaturan `paths.calendar_events`). Skrip tidak memanggil layanan eksternal
 
-##### Hook Claude Code (`hooks/hooks.json`)
+##### Hook Claude Code (`plugins/memory-boot/hooks/hooks.json`)
 
 - `SessionStart`: setiap sesi dimulai, memuat sekaligus poin utama folder memori (berkas pengaturan, daftar isi, baris terbaru log keputusan, catatan pemeriksaan yang belum selesai, ada tidaknya buku harian), aturan menulis memori, dan aturan format keluaran (sumber acuannya `scripts/output_format.py`) (`scripts/memory_boot.py`). Jika folder memori belum ditentukan, ditambahkan satu baris usulan pengaturan awal; jika pengaturan lewat konektor, aturan membaca dan menulis dimuat. Keluaran maksimal sekitar 6000 karakter. Dengan variabel lingkungan `WORK_AGENT_MEMORY_BOOT=0`, hanya bagian memori yang dapat dihentikan (aturan format keluaran tetap dimuat)
 - Diberi `timeout`, dan skrip menangkap pengecualian lalu selalu berakhir normal, sehingga meskipun gagal percakapan tidak berhenti
-- Perintahnya memakai `python3`, dan jika tidak ada memakai `python` (`python3 ... || python ... || true`). Di Windows, diasumsikan Claude Code menjalankan hook dengan bash Git for Windows, dan `-X utf8` menyesuaikan masukan dan keluaran bahasa Jepang. Di lingkungan yang lebih dulu menemukan pengganti `python3` dari Microsoft Store (alias peluncur tanpa program sesungguhnya), ia beralih ke `python`. Jika tetap tidak berjalan, tulis ulang perintah di `hooks/hooks.json` dengan jalur absolut Python yang dipakai.
+- Perintahnya memakai `python3`, dan jika tidak ada memakai `python` (`python3 ... || python ... || true`). Di Windows, diasumsikan Claude Code menjalankan hook dengan bash Git for Windows, dan `-X utf8` menyesuaikan masukan dan keluaran bahasa Jepang. Di lingkungan yang lebih dulu menemukan pengganti `python3` dari Microsoft Store (alias peluncur tanpa program sesungguhnya), ia beralih ke `python`. Jika tetap tidak berjalan, tulis ulang perintah di `plugins/memory-boot/hooks/hooks.json` dengan jalur absolut Python yang dipakai.
 
 Nama indikator waktu berlalu dan nama catatan harian berbeda untuk tiap host (catatan tidak dicampur). Implementasinya ada di `scripts/work_host.py`. Format log percakapan Claude Code bukan spesifikasi publik, sehingga jika menemui bentuk yang tidak terbaca, ia berhenti disertai alasan.
 
@@ -397,10 +403,10 @@ Perbedaannya:
 - `references/` — aturan terperinci yang dirujuk prosedur (perapian memori · pembelajaran, dan lainnya)
 - `commands/start.md` — perintah garis miring `/personal-work-agent:start` (memulai pengaturan awal)
 - `install.sh` · `install.ps1` — pemasang satu baris dari terminal (penambahan plugin · pengaturan awal · pemeriksaan). `scripts/doctor.py` adalah pemeriksaan
-- `hooks/` — definisi hook. `hooks.json` (Claude Code. Dimuat otomatis saat plugin dipasang. SessionStart) dan `codex.json` (untuk Codex). Untuk Antigravity adalah `hooks.json` di direktori utama
+- `hooks/` — definisi hook. `codex.json` (untuk Codex) dan `cursor.json` (untuk Cursor). Hook Claude Code ada di plugin tambahan opsional `plugins/memory-boot/`. Untuk Antigravity adalah `hooks.json` di direktori utama
 - `examples/` — templat pengaturan untuk skrip (`config.example.json`) dan contoh folder memori yang sudah berkembang ([sample-vault/](examples/sample-vault/README.md). 5 hari dari tokoh fiktif)
 - `templates/` — templat berkas memori (daftar isi · log keputusan · catatan pemeriksaan · buku harian · tujuan · pengaturan, dan `README.md` tiap folder). Templat pengaturan `settings.md` menyatukan pengaturan memori · per bidang dengan pengaturan penelusuran pekerjaan · skrip menjadi satu
-- `docs/` — cara memakai penelusuran pekerjaan dan belajar sertifikasi (`work-follow.md`), cara memicu eksekusi berkala malam dan pagi (`scheduling.md`), pemasangan otomatis di cloud dan tim (`cloud.md`), diagram struktur keseluruhan (`architecture.html`), catatan penyerapan (`import-notes.md`)
+- `docs/` — cara memakai penelusuran pekerjaan dan belajar sertifikasi (`work-follow.md`), cara memicu eksekusi berkala malam dan pagi (`scheduling.md`), pemasangan otomatis di cloud dan tim (`cloud.md`), diagram struktur keseluruhan (`images/architecture.png`), catatan penyerapan (`import-notes.md`)
 
 ### Pengujian
 
@@ -412,7 +418,7 @@ python3 -X utf8 -m unittest discover -s tests
 
 ## Status (pemeriksaan operasi)
 
-Versi 0.9.0. Repositori publik (lisensi MIT). Karya peserta Google AI Challenge (Google Japan), kategori Bekerja dan Belajar.
+Versi 0.10.0. Repositori publik (lisensi MIT). Karya peserta Google AI Challenge (Google Japan), kategori Bekerja dan Belajar.
 
 **Yang berjalan** (dipastikan dengan uji otomatis. Uji berjalan di Python 3.9 dan 3.13 pada Linux dan Python 3.13 pada Windows)
 

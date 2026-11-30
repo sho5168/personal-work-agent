@@ -9,7 +9,8 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlsplit
 
-import 学習記録 as study
+import quiz_page
+import study_log as study
 
 
 def outcome(session):
@@ -59,7 +60,7 @@ def make_server(ledger, session_id, port=0):
             path = urlsplit(self.path).path
             try:
                 if path == prefix:
-                    return self.send(200, Path(__file__).with_suffix('.html').read_text(encoding='utf-8'), 'text/html; charset=utf-8')
+                    return self.send(200, quiz_page.PAGE, 'text/html; charset=utf-8')
                 if path == prefix + 'quiz':
                     _, data, session = read()
                     questions = [dict(prompt=q['prompt'], choices=q['choices'], count=len(q['answer']), selected=q['selected'])

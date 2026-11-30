@@ -181,18 +181,9 @@ class ReadmeAndDocs(unittest.TestCase):
         self.assertNotIn('2026-11-21', state)
         self.assertIn('## 記憶フォルダの中身', text)
 
-    def test_architecture_page_is_self_contained_and_current(self):
-        text = (ROOT / 'docs' / 'architecture.html').read_text(encoding='utf-8')
-        self.assertIn('prefers-color-scheme: dark', text)
-        self.assertIn('name="viewport"', text)
-        self.assertIn('<svg', text)
-        self.assertNotIn('obsidian', text.lower())
-        for external in ('http://', 'https://', '<script', 'cdn.'):
-            self.assertNotIn(external, text)
-        for phrase in ('Claude Code', 'Gemini CLI', '設定を始める', '記憶のエンジン', '読む', '書く', '拾い直す', '育てる',
-                       'work-', 'study-', 'skill-', '記憶フォルダ', 'decisions.md', 'profile/', 'diary/', '.agent/', 'メール', 'チャット',
-                       '予定', '専門モジュール'):
-            self.assertIn(phrase, text)
+    def test_architecture_diagram_is_an_image_not_html(self):
+        self.assertFalse((ROOT / 'docs' / 'architecture.html').exists())
+        self.assertTrue((ROOT / 'docs' / 'images' / 'architecture.png').is_file())
 
     def test_cloud_doc_has_examples(self):
         text = (ROOT / 'docs' / 'cloud.md').read_text(encoding='utf-8')

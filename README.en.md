@@ -130,6 +130,12 @@ For Codex, see "Using it with Codex" below.
    /plugin install personal-work-agent@personal-work-agent
    ```
 
+   (Optional) To have the key points of your memory folder loaded automatically at the start of each conversation, also enter the line below. Without it, the agent reads the memory folder itself at the start.
+
+   ```
+   /plugin install personal-work-agent-memory-boot@personal-work-agent
+   ```
+
 2. Restart Claude Code (start a new session)
 3. Say "**設定を始める**" ("start setup"; or run `/personal-work-agent:start`)
 
@@ -294,7 +300,7 @@ Reading conversation logs (for diary backfill) and fetching calendar events are 
 
 | host | Where personal skills are synced | Session-start context | Conversation-log backfill |
 |---|---|---|---|
-| `claude-code` | `~/.claude/skills` (under `CLAUDE_CONFIG_DIR` if set) | `hooks/hooks.json` | Yes |
+| `claude-code` | `~/.claude/skills` (under `CLAUDE_CONFIG_DIR` if set) | hook of the optional add-on plugin `plugins/memory-boot`; without it the agent reads it itself following `agent-core` | Yes |
 | `antigravity` | `~/.gemini/config/skills` | root `hooks.json` (unverified on a real device); otherwise the agent reads it itself following `rules/AGENTS.md` | No |
 | `codex` | `~/.agents/skills` | `hooks/codex.json` (only after the user trusts it once); otherwise the agent reads it itself following `agent-core` | No |
 | `cursor` | `~/.cursor/skills` | `hooks/cursor.json` (unverified on a real machine); otherwise the agent follows `agent-core` and reads it itself | No |
@@ -304,11 +310,11 @@ Reading conversation logs (for diary backfill) and fetching calendar events are 
 - Conversation logs (claude-code only) are read from `~/.claude/projects/<project>/*.jsonl` (under `CLAUDE_CONFIG_DIR` if set)
 - Calendar events: a skill (the agent) reads them from the connected calendar service and places them in a JSON file (the `paths.calendar_events` setting). The scripts never call external services themselves
 
-##### Claude Code hooks (`hooks/hooks.json`)
+##### Claude Code hooks (`plugins/memory-boot/hooks/hooks.json`)
 
 - `SessionStart`: at the start of every session, loads in one bundle the memory essentials (settings file, index, newest decision-log lines, unresolved review notes, whether today's diary exists), the rules for writing memory, and the output-format rules (canonical source: `scripts/output_format.py`), via `scripts/memory_boot.py`. If no memory folder has been chosen, it loads a one-line suggestion to run setup; if the folder is connector-based, it loads the connector read/write rules instead. Output is capped at about 6,000 characters. `WORK_AGENT_MEMORY_BOOT=0` stops only the memory part (the output-format rules still load)
 - A `timeout` is set, and the scripts swallow exceptions and always exit normally, so a failure never stops a conversation
-- Commands are written as `python3`, falling back to `python` (`python3 ... || python ... || true`). On Windows, Claude Code runs hooks through Git for Windows bash, with `-X utf8` for Japanese input/output. Where the Microsoft Store `python3` stub (a launcher with no real interpreter) is found first, it falls back to `python`. If it still doesn't work, rewrite the command in `hooks/hooks.json` to the absolute path of a working Python
+- Commands are written as `python3`, falling back to `python` (`python3 ... || python ... || true`). On Windows, Claude Code runs hooks through Git for Windows bash, with `-X utf8` for Japanese input/output. Where the Microsoft Store `python3` stub (a launcher with no real interpreter) is found first, it falls back to `python`. If it still doesn't work, rewrite the command in `plugins/memory-boot/hooks/hooks.json` to the absolute path of a working Python
 
 Elapsed-time metric names and daily note names differ per host (records are not mixed). Implementation: `scripts/work_host.py`. The Claude Code conversation log format is not a public specification, so if an unreadable shape is encountered, the code stops with a reason.
 
@@ -394,10 +400,10 @@ Differences:
 - `references/` — detailed rules referenced from the skills (memory consolidation, study, …)
 - `commands/start.md` — the slash command `/personal-work-agent:start` (starts first-time setup)
 - `install.sh` / `install.ps1` — one-line terminal installers (add the plugin, run setup, run the health check). `scripts/doctor.py` is the health check
-- `hooks/` — hook definitions. `hooks.json` (Claude Code; loaded automatically when the plugin is installed; SessionStart) and `codex.json` (for Codex). The Antigravity hook is the root `hooks.json`
+- `hooks/` — hook definitions. `codex.json` (for Codex) and `cursor.json` (for Cursor). The Claude Code hook lives in the optional add-on plugin `plugins/memory-boot/`. The Antigravity hook is the root `hooks.json`
 - `examples/` — a sample script config (`config.example.json`) and a sample grown memory folder ([sample-vault/](examples/sample-vault/README.md) — five days of a fictional person)
 - `templates/` — templates for memory files (index, decision log, review notes, diary, goals, settings, plus a `README.md` per folder). The `settings.md` template combines memory/domain settings and work-follow-up/script settings in one file
-- `docs/` — how to use work follow-up and exam study (`work-follow.md`), how to schedule the nightly/morning runs (`scheduling.md`), automated rollout for cloud and teams (`cloud.md`), an architecture diagram (`architecture.html`), and import notes (`import-notes.md`)
+- `docs/` — how to use work follow-up and exam study (`work-follow.md`), how to schedule the nightly/morning runs (`scheduling.md`), automated rollout for cloud and teams (`cloud.md`), an architecture diagram (`images/architecture.png`), and import notes (`import-notes.md`)
 
 ### Tests
 
@@ -409,7 +415,7 @@ python3 -X utf8 -m unittest discover -s tests
 
 ## Status
 
-Version 0.9.0. Public repository (MIT License). An entry to the Google AI Challenge (Google Japan), Work & Learning category.
+Version 0.10.0. Public repository (MIT License). An entry to the Google AI Challenge (Google Japan), Work & Learning category.
 
 **Working** (verified by automated tests, which run on Linux with Python 3.9 and 3.13, and on Windows with Python 3.13):
 

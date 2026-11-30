@@ -132,6 +132,12 @@ Codex 설치 방법은 아래 "Codex에서 사용하기"를 보세요.
    /plugin install personal-work-agent@personal-work-agent
    ```
 
+   (선택) 대화를 시작할 때 기억 폴더의 요점을 자동으로 불러오게 하려면 아래 줄도 입력합니다. 입력하지 않아도 에이전트가 대화 시작 때 기억 폴더를 직접 읽습니다.
+
+   ```
+   /plugin install personal-work-agent-memory-boot@personal-work-agent
+   ```
+
 2. Claude Code를 다시 엽니다(새 세션으로 시작)
 3. 「**設定を始める**」("설정을 시작해줘")라고 말을 겁니다(`/personal-work-agent:start`도 같습니다)
 
@@ -297,7 +303,7 @@ python -X utf8 scripts/setup.py
 
 | host | 전용 스킬의 복사 위치 | 세션 시작 시의 컨텍스트 | 대화 로그 보충 |
 |---|---|---|---|
-| `claude-code` | `~/.claude/skills`(`CLAUDE_CONFIG_DIR`가 있으면 그 아래) | `hooks/hooks.json` | 가능 |
+| `claude-code` | `~/.claude/skills`(`CLAUDE_CONFIG_DIR`가 있으면 그 아래) | 선택 추가 플러그인 `plugins/memory-boot`의 훅. 없으면 `agent-core`에 따라 직접 읽음 | 가능 |
 | `antigravity` | `~/.gemini/config/skills` | 최상위의 `hooks.json`(실기 미확인). 없으면 `rules/AGENTS.md`에 따라 스스로 읽음 | 불가 |
 | `codex` | `~/.agents/skills` | `hooks/codex.json`(사용자가 한 번 신뢰했을 때만). 없으면 `agent-core`에 따라 스스로 읽음 | 불가 |
 | `cursor` | `~/.cursor/skills` | `hooks/cursor.json`(실기 미확인). 없으면 `agent-core`에 따라 직접 읽음 | 불가 |
@@ -307,11 +313,11 @@ python -X utf8 scripts/setup.py
 - 대화 기록의 읽기 위치(claude-code만): `~/.claude/projects/<프로젝트>/*.jsonl`(`CLAUDE_CONFIG_DIR`가 있으면 그 아래)
 - 일정 가져오기: 절차서(에이전트)가 일정 연결 대상에서 읽어 JSON 파일(설정 `paths.calendar_events`)에 둡니다. 스크립트는 외부 서비스를 호출하지 않습니다
 
-##### Claude Code의 hooks(`hooks/hooks.json`)
+##### Claude Code의 hooks(`plugins/memory-boot/hooks/hooks.json`)
 
 - `SessionStart`: 매번 세션을 시작할 때 기억 폴더의 요점(설정 파일·목차·결정 로그의 최근 줄·확인 메모의 미해결 항목·일기 유무)과 기억을 쓰는 규칙, 출력 형식 규칙(원본은 `scripts/output_format.py`)을 하나로 묶어 넣습니다(`scripts/memory_boot.py`). 기억 폴더가 정해지지 않았다면 초기 설정 제안을 한 줄, 커넥터를 통하는 설정이라면 읽기·쓰기 규칙을 넣습니다. 출력은 약 6000자까지입니다. 환경 변수 `WORK_AGENT_MEMORY_BOOT=0`으로 기억 부분만 멈출 수 있습니다(출력 형식 규칙은 들어갑니다)
 - `timeout`을 걸고, 스크립트 쪽에서 예외를 잡아 항상 정상 종료하므로 실패해도 대화는 멈추지 않습니다
-- 명령은 `python3`를, 없으면 `python`을 쓰는 방식입니다(`python3 ... || python ... || true`). Windows에서는 Claude Code가 hooks를 Git for Windows의 bash로 실행한다는 전제이며, `-X utf8`로 일본어 입출력에 맞춥니다. Microsoft Store의 `python3` 대용(실체가 없는 실행용 별칭)이 먼저 발견되는 환경에서는 `python`으로 전환됩니다. 그래도 동작하지 않을 때는 `hooks/hooks.json`의 명령을 사용하는 Python의 절대 경로로 고쳐 쓰세요.
+- 명령은 `python3`를, 없으면 `python`을 쓰는 방식입니다(`python3 ... || python ... || true`). Windows에서는 Claude Code가 hooks를 Git for Windows의 bash로 실행한다는 전제이며, `-X utf8`로 일본어 입출력에 맞춥니다. Microsoft Store의 `python3` 대용(실체가 없는 실행용 별칭)이 먼저 발견되는 환경에서는 `python`으로 전환됩니다. 그래도 동작하지 않을 때는 `plugins/memory-boot/hooks/hooks.json`의 명령을 사용하는 Python의 절대 경로로 고쳐 쓰세요.
 
 경과 시간의 지표 이름과 일일 노트의 이름은 host별로 다릅니다(기록은 섞지 않음). 구현은 `scripts/work_host.py`. Claude Code의 대화 로그 형식은 공개 사양이 아니므로, 읽을 수 없는 형식을 만나면 이유를 붙여 멈춥니다.
 
@@ -397,10 +403,10 @@ Cursor를 다시 열고(또는 "Developer: Reload Window" 실행), 새 대화에
 - `references/` — 절차서가 참조하는 세부 규칙(기억 정리·학습 등)
 - `commands/start.md` — 슬래시 명령 `/personal-work-agent:start`(초기 설정 시작)
 - `install.sh`·`install.ps1` — 터미널에서 설치하는 한 줄 설치 프로그램(플러그인 추가·초기 설정·점검). `scripts/doctor.py`는 점검
-- `hooks/` — 훅의 정의. `hooks.json`(Claude Code. 플러그인을 설치하면 자동으로 로드됨. SessionStart)과 `codex.json`(Codex용). Antigravity용은 최상위의 `hooks.json`
+- `hooks/` — 훅의 정의. `codex.json`(Codex용)과 `cursor.json`(Cursor용). Claude Code용 훅은 선택 추가 플러그인 `plugins/memory-boot/`에 있음. Antigravity용은 최상위의 `hooks.json`
 - `examples/` — 스크립트용 설정의 틀(`config.example.json`), 성장한 기억 폴더의 견본([sample-vault/](examples/sample-vault/README.md). 가상 인물의 5일치)
 - `templates/` — 기억 파일의 틀(목차·결정 로그·확인 메모·일기·목표·설정, 폴더별 `README.md`). 설정의 틀 `settings.md`는 기억·분야별 설정과 업무 후속 관리·스크립트의 설정을 한 파일로 합쳐 두었습니다
-- `docs/` — 업무 후속 관리·자격증 학습의 사용법(`work-follow.md`), 밤·아침 정기 실행의 실행 방법(`scheduling.md`), 클라우드·팀에서의 자동 도입(`cloud.md`), 전체 구성도(`architecture.html`), 도입 메모(`import-notes.md`)
+- `docs/` — 업무 후속 관리·자격증 학습의 사용법(`work-follow.md`), 밤·아침 정기 실행의 실행 방법(`scheduling.md`), 클라우드·팀에서의 자동 도입(`cloud.md`), 전체 구성도(`images/architecture.png`), 도입 메모(`import-notes.md`)
 
 ### 테스트
 
@@ -412,7 +418,7 @@ python3 -X utf8 -m unittest discover -s tests
 
 ## 상태(동작 확인)
 
-버전 0.9.0. 공개 저장소(MIT 라이선스). Google AI Challenge(Google Japan) 일하기·배우기 부문 응모작.
+버전 0.10.0. 공개 저장소(MIT 라이선스). Google AI Challenge(Google Japan) 일하기·배우기 부문 응모작.
 
 **동작하는 것**(자동 테스트로 확인. 테스트는 Linux의 Python 3.9·3.13과 Windows의 Python 3.13에서 실행됨)
 

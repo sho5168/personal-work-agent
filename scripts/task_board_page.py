@@ -1,4 +1,5 @@
-<!doctype html>
+"""タスクボードの画面（HTML）。task_board.py が配る。"""
+PAGE = r'''<!doctype html>
 <html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>タスクと予定</title>
 <style>
@@ -90,3 +91,4 @@ function refresh(){if(!calendarOnly){loadTasks();}if(!tasksOnly)loadCalendar();}
 $('refresh').onclick=refresh;document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh();});
 refresh();
 </script></html>
+'''

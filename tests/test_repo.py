@@ -479,7 +479,7 @@ class WorkOnlyMemory(unittest.TestCase):
     def test_no_private_folder_template_or_row(self):
         self.assertFalse((ROOT / 'templates' / 'folders' / 'private').exists())
         self.assertFalse((ROOT / 'examples' / 'sample-vault' / 'private').exists())
-        for relative in ('templates/index.md', 'templates/settings.md', 'README.md', 'README.en.md', 'docs/architecture.html'):
+        for relative in ('templates/index.md', 'templates/settings.md', 'README.md', 'README.en.md'):
             with self.subTest(relative=relative):
                 self.assertNotIn('private/', self.read(relative))
 

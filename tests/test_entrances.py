@@ -129,11 +129,13 @@ class HookFiles(unittest.TestCase):
             self.script_in(entry['command'])
             self.assertIn('--host cursor --format cursor', entry['command'])
 
-    def test_claude_hooks_unchanged_in_shape(self):
-        data = load('hooks/hooks.json')
+    def test_claude_hooks_live_only_in_the_companion_plugin(self):
+        self.assertFalse((ROOT / 'hooks' / 'hooks.json').exists())
+        data = load('plugins/memory-boot/hooks/hooks.json')
         command = data['hooks']['SessionStart'][0]['hooks'][0]['command']
-        self.assertIn('${CLAUDE_PLUGIN_ROOT}', command)
+        self.assertIn('${CLAUDE_PLUGIN_ROOT}/scripts/boot.py', command)
         self.assertNotIn('--host', command)
+        self.assertLessEqual(data['hooks']['SessionStart'][0]['hooks'][0]['timeout'], 5)
 
 
 class AntigravityRules(unittest.TestCase):

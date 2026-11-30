@@ -1,4 +1,5 @@
-<!doctype html>
+"""確認テストの画面（HTML）。quiz.py が配る。"""
+PAGE = r'''<!doctype html>
 <html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>確認テスト</title>
 <style>
@@ -19,3 +20,4 @@ async function load(){const response=await fetch(base+'quiz');if(!response.ok)th
 form.addEventListener('submit',async e=>{e.preventDefault();button.disabled=true;document.body.dataset.busy='true';const message=document.querySelector('#message');message.className='';message.textContent='回答を保存しています…';try{const response=await fetch(base+'submit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({selected:selected()})});const data=await response.json();if(!response.ok)throw new Error(data.error||'保存に失敗しました');results(data)}catch(error){message.className='error';message.textContent='保存できませんでした：'+error.message;update()}finally{document.body.dataset.busy='false'}});
 load().catch(error=>{document.querySelector('#message').textContent=error.message;document.querySelector('#message').className='error'});
 </script></html>
+'''

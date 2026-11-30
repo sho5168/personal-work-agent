@@ -17,6 +17,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qsl, urlsplit
 
+import task_board_page
 import work_config
 from task_memory import (STATES, PRIORITIES, select_tasks, JST, VAULT, SOURCE, BACKUPS,
                          now, snapshot, line, save_task, _save_task)
@@ -202,7 +203,7 @@ def make_server(source=SOURCE, backups=BACKUPS, port=0, calendar_reader=None, ca
             route = urlsplit(self.path).path
             try:
                 if route == prefix:
-                    page = Path(__file__).with_suffix('.html').read_text(encoding='utf-8')
+                    page = task_board_page.PAGE
                     page = page.replace('{{CAL_LINK}}', page_link).replace('{{CAL}}', html.escape(label))
                     return self.send(200, page, 'text/html; charset=utf-8')
                 if route == prefix + 'tasks':

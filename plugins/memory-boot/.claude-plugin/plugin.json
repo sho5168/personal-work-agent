@@ -1,0 +1,18 @@
+{
+  "name": "personal-work-agent-memory-boot",
+  "displayName": "Personal Work Agent: Memory Boot",
+  "description": "Personal Work Agent の追加：会話の始めに記憶フォルダの要点を自動で読み込む（Claude Code 用・任意）",
+  "version": "0.10.0",
+  "author": {
+    "name": "personal-work-agent maintainers",
+    "url": "https://github.com/sho5168/personal-work-agent"
+  },
+  "homepage": "https://github.com/sho5168/personal-work-agent",
+  "repository": "https://github.com/sho5168/personal-work-agent",
+  "license": "MIT",
+  "keywords": [
+    "personal-agent",
+    "memory",
+    "hook"
+  ]
+}
