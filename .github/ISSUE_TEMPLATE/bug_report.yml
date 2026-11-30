@@ -1,0 +1,43 @@
+name: 不具合の報告
+description: 動かない・おかしい動きをしたとき
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        記憶フォルダの中身や、メール・予定の本文は貼らないでください。
+  - type: dropdown
+    id: entrance
+    attributes:
+      label: 使っている入口
+      options:
+        - Antigravity
+        - Claude Code
+        - Codex
+        - Gemini CLI
+        - Cursor
+        - その他
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: バージョン
+      description: 分かれば。例は 0.8.0
+  - type: textarea
+    id: steps
+    attributes:
+      label: やったこと
+      description: 話しかけた言葉や、押したもの
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: 起きたこと
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: 本当はどうなってほしかったか

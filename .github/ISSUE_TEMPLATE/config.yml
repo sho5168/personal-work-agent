@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 使ってみた・質問（Discussions）
+    url: https://github.com/sho5168/personal-work-agent/discussions
+    about: 使ってみた感想や、使い方の質問はこちらへ。
+  - name: 脆弱性の報告（非公開）
+    url: https://github.com/sho5168/personal-work-agent/security/advisories/new
+    about: セキュリティの問題は、公開の Issue ではなくこちらから。

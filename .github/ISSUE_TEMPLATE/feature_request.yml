@@ -1,0 +1,24 @@
+name: スキル・機能の提案
+description: こんなスキルや機能があると助かる、というとき
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        あなた専用の決まりごと（自分の会社の手順など）は、プラグインには入れません。誰にでも役に立つことを書いてください。
+  - type: textarea
+    id: problem
+    attributes:
+      label: どんな仕事で困っていますか
+    validations:
+      required: true
+  - type: textarea
+    id: current
+    attributes:
+      label: 今はどうしていますか
+  - type: textarea
+    id: idea
+    attributes:
+      label: こうなってほしい
+    validations:
+      required: true

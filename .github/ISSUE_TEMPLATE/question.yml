@@ -1,0 +1,13 @@
+name: 使ってみた・質問
+description: 感想や使い方の質問は Discussions へ
+labels: ["question"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        感想や質問は、Issue ではなく [Discussions](https://github.com/sho5168/personal-work-agent/discussions) に書いてください。そのほうが、ほかの人にも役に立ちます。
+  - type: textarea
+    id: note
+    attributes:
+      label: メモ
+      description: Discussions に移すまでの下書きにどうぞ
