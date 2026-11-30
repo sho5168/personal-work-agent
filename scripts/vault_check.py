@@ -10,6 +10,8 @@
 - readme_missing: README.md の無いフォルダ（アーカイブの中の下のフォルダは見ない）
 - readme_mismatch: README の表の先頭の列に書かれたパスが実在しない（listed_missing）／実物が README のどこにも書かれていない（unlisted）
 - oversized: 行数が --max-lines（既定300）を超える .md
+- conflict_copies: 同期の競合コピー（OneDrive の「decisions-PC名.md」・Google ドライブの「decisions (1).md」・Dropbox の「conflicted copy」・「競合」）。
+  mergeable が true のもの（決定ログ・確認メモ・日記）は `conflict_merge.py --apply` で統合する。消さない・root_extra として動かさない
 - duplicates: 同じフォルダにある、コピーの印（「 (1)」「 copy」「のコピー」など）か大文字小文字だけが違う名前のファイルの組（更新日時つき）
 - decisions_no_field: 決定ログの「- YYYY-MM-DD」の行のうち、日付の直後に [分野] が無い行
 - decisions_rollover_due: 決定ログのうち --days（既定31）日より古い行の数（月別ファイルへ移す対象）
@@ -28,6 +30,7 @@ from collections import defaultdict
 from datetime import timedelta
 from pathlib import Path
 
+import conflict_merge
 import vault_names
 import vault_tools
 
@@ -97,7 +100,11 @@ def check_readme(root, rel):
     return missing, unlisted
 
 
-def copy_key(name):
+def copy_key(name, siblings=None):
+    """コピー・同期の競合コピーは元の名前に、それ以外は大文字小文字をそろえた名前にする。"""
+    original = conflict_merge.conflict_original(name, siblings)
+    if original is not None:
+        name = original
     path = Path(name)
     stem = COPY_PREFIX.sub('', path.stem)
     stem = COPY_SUFFIX.sub('', stem)
@@ -115,9 +122,10 @@ def find_duplicates(root, folders):
     groups = []
     for rel in [Path('.')] + folders:
         buckets = defaultdict(list)
-        for child in entries(root / rel):
-            if child.is_file():
-                buckets[copy_key(child.name)].append(child)
+        files = [c for c in entries(root / rel) if c.is_file()]
+        siblings = set(c.name for c in files)
+        for child in files:
+            buckets[copy_key(child.name, siblings)].append(child)
         for key in sorted(buckets):
             items = buckets[key]
             if len(items) < 2:
@@ -139,7 +147,11 @@ def build(root, today, max_lines=300, days=31, index_limit=40):
     root_files.update(vault_names.SETTINGS_NAMES)
     report = {'ok': True, 'vault': str(root), 'today': today.isoformat(), 'notes': []}
 
-    report['root_extra'] = [p.name for p in entries(root) if p.is_file() and p.name not in root_files]
+    conflicts = [c for c in conflict_merge.find_conflicts(root, names)]
+    report['conflict_copies'] = [{'path': (c['folder'] / c['name']).as_posix(), 'original': (c['folder'] / c['original']).as_posix(),
+                                  'mergeable': c['kind'] is not None and c['original_exists'], 'kind': c['kind']} for c in conflicts]
+    conflict_names = set(c['name'] for c in conflicts if c['folder'] == Path('.'))
+    report['root_extra'] = [p.name for p in entries(root) if p.is_file() and p.name not in root_files and p.name not in conflict_names]
 
     all_dirs, readme_dirs = walk_dirs(root, names['archive'])
     report['readme_missing'] = [rel.as_posix() + '/' for rel in readme_dirs if not (root / rel / 'README.md').is_file()]
@@ -209,6 +221,7 @@ def build(root, today, max_lines=300, days=31, index_limit=40):
 
     report['summary'] = {
         'root_extra': len(report['root_extra']),
+        'conflict_copies': len(report['conflict_copies']),
         'readme_missing': len(report['readme_missing']),
         'readme_mismatch': len(mismatch),
         'oversized': len(oversized),
