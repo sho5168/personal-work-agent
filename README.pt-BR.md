@@ -139,7 +139,7 @@ Para instalar no Codex, consulte «Usar com o Codex», mais abaixo.
 
 Na primeira conversa, o agente faz o seguinte, em palavras simples. Você só precisa responder.
 
-- Pergunta onde guardar a memória, com uma recomendação. Se estiver bom, responda «OK»
+- Pergunta onde guardar a memória, listando as opções (sem recomendar). Você escolhe o local
 - O agente cria a pasta e os primeiros arquivos
 - Primeiro pergunta como chamar você (nome e tom) e as execuções periódicas (basta escolher; o agente cria as execuções periódicas do app) e, depois, pergunta sobre o seu trabalho (cargo, ferramentas que mais usa, reuniões semanais, como tratar agenda e e-mail, o que você quer que ele memorize). O que você não quiser responder pode ficar para «depois»
 - Escreve as respostas na configuração, nas metas e nas notas de trabalho
@@ -172,7 +172,7 @@ irm https://raw.githubusercontent.com/sho5168/personal-work-agent/main/install.p
 - Pré-requisitos: Python 3.9 ou superior e o comando da entrada em que se instala (por padrão, `claude` do Claude Code; com `--host`, `codex` para o Codex, `agy` ou git para o Antigravity, git para o Cursor). Se faltar algo, mostra uma orientação e para. Não usa permissões de administrador (sudo)
 - Ao instalar no Claude Code, também registra o carregamento automático no início da conversa (para desativar: `setup.py --claude-autoload off`; para não registrar desde o início, `--no-autoload`, no Windows `-NoAutoload`)
 - Se você já clonou, `bash install.sh --local` (no Windows, `.\install.ps1 -Local`) instala a partir desse clone
-- Para instalar sem interação, use `--yes` (usa a localização recomendada) ou `--vault <caminho>` (no Windows, `-Yes` · `-Vault`). Para instalar no Antigravity, no Codex ou no Cursor, `--host antigravity` · `--host codex` · `--host cursor` (no Windows, `-Entrance`; o Cursor fica em `~/.cursor/plugins/local/personal-work-agent`). Para uma pasta de memória por conector, `--connector "<descrição da localização>"`
+- Para instalar sem interação, use `--vault <caminho>` (`--yes` sozinho nunca escolhe um local) (no Windows, `-Yes` · `-Vault`). Para instalar no Antigravity, no Codex ou no Cursor, `--host antigravity` · `--host codex` · `--host cursor` (no Windows, `-Entrance`; o Cursor fica em `~/.cursor/plugins/local/personal-work-agent`). Para uma pasta de memória por conector, `--connector "<descrição da localização>"`
 - Para ambientes descartáveis na nuvem ou instalação automática em equipes, veja [docs/cloud.md](docs/cloud.md)
 
 ### Verificação (doctor)
@@ -268,15 +268,15 @@ done
 python -X utf8 scripts/setup.py
 ```
 
-- São exibidos locais candidatos. **A recomendação é `PersonalAgent/` dentro do armazenamento em nuvem da empresa (por exemplo, o OneDrive da empresa)**. Se não houver, usa-se `~/Documents/PersonalAgent` somente neste PC (`~/PersonalAgent` se não houver `Documents`; não compartilhado com outros PCs). Nuvens pessoais (OneDrive pessoal, iCloud, Dropbox, Google Drive pessoal) nunca são oferecidas nem escolhidas por `--yes`. Enter aceita a recomendação; também é possível digitar um número ou qualquer caminho de pasta.
-- Motivo: no armazenamento da empresa, outros PCs usam a mesma memória e as informações da empresa não vão para nuvens pessoais.
+- Uma lista de locais é exibida. As pastas sincronizadas encontradas (OneDrive da empresa, pastas sincronizadas do SharePoint, OneDrive pessoal, iCloud Drive, Google Drive, Dropbox, Box — em macOS, Windows ou Linux) são listadas com uma descrição simples, seguidas de «somente neste PC» `~/Documents/PersonalAgent` (`~/PersonalAgent` se não houver `Documents`; não compartilhado com outros PCs) e «digitar outro local». Nada é recomendado nem escolhido automaticamente; você digita um número ou qualquer caminho de pasta.
+- Como decidir: se você lida com informações da empresa, você mesmo julga se o local atende às regras da empresa.
 - Se a pasta não existir, ela é criada depois de uma confirmação
 - Cria `~/.work-agent/config.json` (a localização pode ser alterada com a variável de ambiente `WORK_AGENT_CONFIG`) a partir de `examples/config.example.json`. A configuração existente não é reescrita sem confirmação
 - Cria a estrutura inicial na pasta de memória. Só cria o que falta e não sobrescreve arquivos existentes
   - Na raiz: `設定.md` (se `設定.md` já existir, `settings.md` não é criado) · `index.md` · `decisions.md` · `review-notes.md` · `GOAL.md`
   - Pastas (cada uma com um `README.md`, com uma tabela de «caminho | que arquivo é» e uma frase sobre o que guardar): `diary/` (com o diário de hoje) · `profile/` (o trabalho da pessoa) · `work/` (trabalho) · `research/` (pesquisas) · `archive/` (o que terminou) · `skills/` (suas skills próprias)
   - Os modelos ficam em `templates/` (o `README.md` de cada pasta, em `templates/folders/<nome>/`)
-- Para fazer sem interação: `python -X utf8 scripts/setup.py --vault <caminho> --host claude-code --yes`. Com `--yes` sem `--vault`, usa a localização recomendada
+- Para fazer sem interação: `python -X utf8 scripts/setup.py --vault <caminho> --host claude-code --yes`. Com `--yes` sem `--vault`, para sem escolher um local (você decide)
 
 Depois, ao dizer ao agente 「設定を始める」 («iniciar a configuração»), o procedimento `setup` pergunta como chamar você e o tom, as permissões de agenda e e-mail, as áreas que você vai usar e as suas metas, e escreve tudo no arquivo de configuração, no `GOAL.md` e no `decisions.md`.
 
@@ -390,7 +390,7 @@ Diferenças:
   - `briefing` — monta e entrega a «agenda de hoje» da manhã a partir da pasta de memória e da configuração. A seção matinal dos módulos de área (por exemplo, contabilidade) é recebida separadamente. Quem aciona é a execução periódica da entrada (`docs/scheduling.md`)
   - `mail-check` — lê a caixa de entrada e avisa, em no máximo 5 linhas, apenas os e-mails que exigem resposta ou providência (só leitura. Não envia, não responde, não apaga nem organiza). Também pode ser inserido na «agenda de hoje» da manhã. Quem aciona é a execução periódica da entrada
   - `ai-usage` — transforma em uma única página HTML, com formato de agenda e gráficos de pizza por categoria, em que e quanto a IA foi usada durante uma semana (`scripts/ai_usage.py`. Não inclui o conteúdo das conversas e os arquivos ficam apenas neste PC)
-  - `setup` — configuração inicial (entrevista inicial). O usuário escolhe a localização da pasta de memória (com uma recomendação), cria-se a estrutura inicial e são perguntados preferências, permissões e metas para escrever no arquivo de configuração
+  - `setup` — configuração inicial (entrevista inicial). O usuário escolhe a localização da pasta de memória (os locais encontrados são listados de forma neutra), cria-se a estrutura inicial e são perguntados preferências, permissões e metas para escrever no arquivo de configuração
   - `agent-core` — a base do papel e das promessas do agente (tom, agenda, e-mail, ações irreversíveis, tratamento do texto externo, chamada dos módulos de área, possibilidade de trocar de entrada)
   - `work` — procedimentos por área (registro do trabalho). Nomes e lugares próprios são decididos no arquivo de configuração
   - Acompanhamento do trabalho (o destino de conexão do chat, do e-mail e da agenda é escolhido na configuração. Slack e Outlook são apenas um exemplo; também é possível escolher Google Chat, Gmail, Google Agenda etc.): `work-organize`
@@ -409,7 +409,7 @@ Diferenças:
 
 ### Testes
 
-O Python de `scripts/` (só biblioteca padrão, cerca de 6,900 linhas) é verificado por 331 testes automáticos. O GitHub Actions os executa a cada alteração em três ambientes: Linux (Python 3.9 e 3.13) e Windows (Python 3.13).
+O Python de `scripts/` (só biblioteca padrão, cerca de 6,900 linhas) é verificado por 334 testes automáticos. O GitHub Actions os executa a cada alteração em três ambientes: Linux (Python 3.9 e 3.13) e Windows (Python 3.13).
 
 ```
 python3 -X utf8 -m unittest discover -s tests

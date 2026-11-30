@@ -73,8 +73,8 @@ if (-not $PyCommand) { Die 'Python 3.9 以上が見つからない。https://www
 function Py { & $PyCommand @PyPrefix -X utf8 @args }
 
 $HaveTarget = ($Vault -ne '') -or ($Connector -ne '')
-if ([Console]::IsInputRedirected -and -not $Yes -and -not $HaveTarget) {
-    Die '端末が無いので質問できない。-Yes（おすすめの場所を使う）か -Vault PATH を付けて、もう一度実行する'
+if (-not $HaveTarget -and ([Console]::IsInputRedirected -or $Yes)) {
+    Die '記憶フォルダの場所は利用者が決めます（-Yes だけでは選びません）。-Vault PATH で場所を付けて、もう一度実行する（端末があれば、-Yes なしで実行すると一覧から選べる）'
 }
 
 # --- プラグインを入れる ---

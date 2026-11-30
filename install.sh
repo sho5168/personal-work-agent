@@ -22,7 +22,7 @@ usage() {
   --vault PATH         記憶フォルダ（対話なしで決める）
   --connector 説明     記憶フォルダがコネクタ経由のとき、その場所の説明（例: "Google Drive の PersonalAgent/"）
   --host NAME          使う入口（claude-code / antigravity / codex / cursor。既定は claude-code）
-  --yes                確認に「はい」と答える（対話なし。--vault が無ければおすすめの場所を使う）
+  --yes                確認に「はい」と答える（対話なし。場所は --vault PATH で必ず指定する）
   --overwrite-config   既存の設定ファイルの記憶フォルダを書き換える
   --no-doctor          最後の点検を行わない
   --no-autoload        Claude Code の会話の始めの自動読み込み（setup.py --claude-autoload on）を登録しない
@@ -106,8 +106,8 @@ elif (exec </dev/tty) 2>/dev/null; then
   INTERACTIVE=1
   TTY_IN="/dev/tty"
 fi
-if [ "$INTERACTIVE" = 0 ] && [ "$YES" = 0 ] && [ "$HAVE_TARGET" = 0 ]; then
-  die "端末が無いので質問できない。--yes（おすすめの場所を使う）か --vault PATH を付けて、もう一度実行する"
+if [ "$HAVE_TARGET" = 0 ] && { [ "$INTERACTIVE" = 0 ] || [ "$YES" = 1 ]; }; then
+  die "記憶フォルダの場所は利用者が決めます（--yes だけでは選びません）。--vault PATH で場所を付けて、もう一度実行する（端末があれば、--yes なしで実行すると一覧から選べる）"
 fi
 
 

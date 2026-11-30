@@ -117,6 +117,9 @@ def find_roots(home=None, windows_drives=None, use_env=None):
             add('個人の Google ドライブ（%s）' % mail, path, PERSONAL, 20)
         else:
             add('Google ドライブ（会社か個人かは、ここでは分かりません）', path, UNKNOWN, 10)
+    # Box（会社のアカウントか個人かは名前では分からない）
+    for path in _dirs(home, 'Box') + _dirs(cloud, 'Box-*'):
+        add('Box（会社か個人かは、ここでは分かりません）', path, UNKNOWN, 15)
     icloud = home / 'Library' / 'Mobile Documents' / 'com~apple~CloudDocs'
     if _is_dir(icloud):
         add('個人の iCloud Drive', icloud, PERSONAL, 25)

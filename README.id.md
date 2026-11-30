@@ -139,7 +139,7 @@ Untuk cara memasang di Codex, lihat «Menggunakan dengan Codex» di bawah.
 
 Pada percakapan pertama, agen melakukan hal berikut dengan bahasa yang mudah dipahami. Anda cukup menjawab.
 
-- Menanyakan lokasi folder untuk menyimpan memori, dengan rekomendasi. Jika setuju, jawab «OK»
+- Menanyakan lokasi folder untuk menyimpan memori, dengan mendaftar pilihan (tanpa rekomendasi). Anda memilih sendiri lokasinya
 - Agen membuat folder dan berkas pertama
 - Lebih dulu menanyakan cara menyapa (sebutan · nada bicara) dan eksekusi berkala (cukup memilih; agen membuat eksekusi berkala aplikasi), lalu menanyakan pekerjaan Anda (jabatan · alat yang sering dipakai · rapat rutin mingguan · penanganan agenda dan surel · hal yang ingin diingat). Yang tidak ingin dijawab boleh dijawab «nanti saja»
 - Menuliskan jawaban yang didapat ke pengaturan, tujuan, dan catatan kerja
@@ -172,7 +172,7 @@ irm https://raw.githubusercontent.com/sho5168/personal-work-agent/main/install.p
 - Prasyaratnya adalah Python 3.9 atau lebih baru dan perintah pintu masuk tempat memasang (bawaan: `claude` dari Claude Code; dengan `--host`, `codex` untuk Codex, `agy` atau git untuk Antigravity, git untuk Cursor). Jika tidak ada, ia menampilkan petunjuk lalu berhenti. Tidak memakai hak administrator (sudo)
 - Saat dipasang untuk Claude Code, ia juga mendaftarkan pemuatan otomatis di awal percakapan (untuk mematikannya: `setup.py --claude-autoload off`; agar tidak didaftarkan sejak awal, `--no-autoload`, di Windows `-NoAutoload`)
 - Jika sudah di-clone, `bash install.sh --local` (di Windows `.\install.ps1 -Local`) memasang dari clone tersebut
-- Untuk memasang tanpa interaksi, gunakan `--yes` (memakai lokasi yang direkomendasikan) atau `--vault <jalur>` (di Windows `-Yes` · `-Vault`). Untuk memasang ke Antigravity, Codex, atau Cursor, `--host antigravity` · `--host codex` · `--host cursor` (di Windows `-Entrance`; Cursor ditempatkan di `~/.cursor/plugins/local/personal-work-agent`). Untuk folder memori lewat konektor, `--connector "<deskripsi lokasi>"`
+- Untuk memasang tanpa interaksi, gunakan `--vault <jalur>` (`--yes` saja tidak pernah memilih lokasi) (di Windows `-Yes` · `-Vault`). Untuk memasang ke Antigravity, Codex, atau Cursor, `--host antigravity` · `--host codex` · `--host cursor` (di Windows `-Entrance`; Cursor ditempatkan di `~/.cursor/plugins/local/personal-work-agent`). Untuk folder memori lewat konektor, `--connector "<deskripsi lokasi>"`
 - Untuk lingkungan sekali pakai di cloud atau pemasangan otomatis di tim, lihat [docs/cloud.md](docs/cloud.md)
 
 ### Pemeriksaan (doctor)
@@ -268,15 +268,15 @@ Dilakukan satu kali saja di awal setelah dipasang. Lokasi folder memori (folder 
 python -X utf8 scripts/setup.py
 ```
 
-- Kandidat lokasi ditampilkan. **Yang disarankan adalah `PersonalAgent/` di dalam penyimpanan cloud perusahaan (misalnya OneDrive perusahaan)**. Jika tidak ada, `~/Documents/PersonalAgent` hanya di PC ini (`~/PersonalAgent` jika tidak ada `Documents`; tidak dibagikan ke PC lain). Cloud pribadi (OneDrive pribadi, iCloud, Dropbox, Google Drive pribadi) tidak pernah ditawarkan dan tidak dipilih oleh `--yes`. Tekan Enter untuk memakai saran, atau ketik nomor atau path folder apa pun.
-- Alasan: penyimpanan cloud perusahaan memungkinkan PC lain memakai memori yang sama, dan informasi perusahaan tidak masuk ke cloud pribadi.
+- Daftar lokasi ditampilkan. Folder sinkronisasi yang ditemukan (OneDrive perusahaan, folder SharePoint yang disinkronkan, OneDrive pribadi, iCloud Drive, Google Drive, Dropbox, Box — di macOS, Windows, atau Linux) didaftar dengan keterangan sederhana, diikuti "hanya di PC ini" `~/Documents/PersonalAgent` (`~/PersonalAgent` jika tidak ada `Documents`; tidak dibagikan ke PC lain) dan "masukkan lokasi lain". Tidak ada yang direkomendasikan atau dipilih otomatis; Anda mengetik nomor atau path folder apa pun.
+- Cara memutuskan: jika Anda menangani informasi perusahaan, Anda sendiri yang menilai apakah lokasi sesuai aturan perusahaan.
 - Jika folder belum ada, dibuat setelah konfirmasi
 - Membuat `~/.work-agent/config.json` (lokasinya dapat diubah dengan variabel lingkungan `WORK_AGENT_CONFIG`) berdasarkan `examples/config.example.json`. Pengaturan yang sudah ada tidak ditulis ulang tanpa konfirmasi
 - Membuat susunan awal di folder memori. Hanya membuat yang belum ada, dan tidak menimpa berkas yang sudah ada
   - Di direktori utama: `設定.md` (jika `設定.md` sudah ada, `settings.md` tidak dibuat) · `index.md` · `decisions.md` · `review-notes.md` · `GOAL.md`
   - Folder (masing-masing dengan `README.md`, berisi tabel «jalur | berkas apa» dan satu kalimat tentang apa yang ditaruh): `diary/` (disertai buku harian hari ini) · `profile/` (pekerjaan pribadi) · `work/` (pekerjaan) · `research/` (riset) · `archive/` (yang sudah selesai) · `skills/` (skill khusus milik Anda)
   - Templat ada di `templates/` (`README.md` tiap folder di `templates/folders/<nama>/`)
-- Jika dilakukan tanpa interaksi: `python -X utf8 scripts/setup.py --vault <jalur> --host claude-code --yes`. Jika hanya `--yes` tanpa `--vault`, lokasi yang direkomendasikan dipakai
+- Jika dilakukan tanpa interaksi: `python -X utf8 scripts/setup.py --vault <jalur> --host claude-code --yes`. Jika hanya `--yes` tanpa `--vault`, berhenti, tidak memilih lokasi (Anda yang menentukan)
 
 Setelah itu, jika Anda mengatakan 「設定を始める」 («mulai pengaturan») kepada agen, prosedur `setup` menanyakan sebutan · nada bicara, wewenang untuk agenda dan surel, bidang yang dipakai, serta tujuan, lalu menuliskannya ke berkas pengaturan, `GOAL.md`, dan `decisions.md`.
 
@@ -390,7 +390,7 @@ Perbedaannya:
   - `briefing` — menyusun dan mengirim «agenda hari ini» pagi hari dari folder memori dan pengaturan. Bagian pagi modul bidang (contoh: akuntansi) diterima terpisah. Pemicunya adalah eksekusi berkala pintu masuk (`docs/scheduling.md`)
   - `mail-check` — membaca kotak masuk dan memberi tahu dalam paling banyak 5 baris hanya surel yang perlu dibalas atau ditangani (hanya dibaca. Tidak mengirim, membalas, menghapus, maupun merapikan). Juga dapat disisipkan ke «agenda hari ini» pagi hari. Pemicunya adalah eksekusi berkala pintu masuk
   - `ai-usage` — menjadikan pemakaian AI untuk apa dan seberapa banyak dalam seminggu sebagai satu halaman HTML berbentuk jadwal dan diagram lingkaran per kategori (`scripts/ai_usage.py`. Isi percakapan tidak dimasukkan, dan berkas hanya ada di PC ini)
-  - `setup` — pengaturan awal (wawancara awal). Pengguna memilih lokasi folder memori (diberi rekomendasi), susunan awal dibuat, lalu preferensi · wewenang · tujuan ditanyakan dan ditulis ke berkas pengaturan
+  - `setup` — pengaturan awal (wawancara awal). Pengguna memilih lokasi folder memori (lokasi yang ditemukan didaftar secara netral), susunan awal dibuat, lalu preferensi · wewenang · tujuan ditanyakan dan ditulis ke berkas pengaturan
   - `agent-core` — landasan peran dan janji agen (nada bicara · agenda · surel · tindakan yang tidak bisa dibatalkan · penanganan teks eksternal · pemanggilan modul bidang · kemampuan menukar pintu masuk)
   - `work` — prosedur per bidang (catatan pekerjaan). Nama dan tempat khusus ditentukan di berkas pengaturan
   - Penelusuran pekerjaan (tujuan koneksi obrolan · surel · agenda dipilih di pengaturan. Slack · Outlook hanyalah salah satu contoh, Google Chat · Gmail · Google Kalender dan lainnya juga dapat dipilih): `work-organize`
@@ -409,7 +409,7 @@ Perbedaannya:
 
 ### Pengujian
 
-Python di `scripts/` (hanya pustaka standar, sekitar 6,900 baris) diperiksa dengan 331 uji otomatis. GitHub Actions menjalankannya setiap kali di tiga lingkungan: Linux (Python 3.9 dan 3.13) dan Windows (Python 3.13).
+Python di `scripts/` (hanya pustaka standar, sekitar 6,900 baris) diperiksa dengan 334 uji otomatis. GitHub Actions menjalankannya setiap kali di tiga lingkungan: Linux (Python 3.9 dan 3.13) dan Windows (Python 3.13).
 
 ```
 python3 -X utf8 -m unittest discover -s tests

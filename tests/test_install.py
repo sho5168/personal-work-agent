@@ -64,7 +64,7 @@ class InstallScripts(unittest.TestCase):
             if cat:
                 os.symlink(cat, os.path.join(folder, 'cat'))
             env = {'PATH': folder, 'HOME': folder}
-            done = subprocess.run([bash, str(ROOT / 'install.sh'), '--yes'], stdout=subprocess.PIPE, stderr=subprocess.PIPE, env=env)
+            done = subprocess.run([bash, str(ROOT / 'install.sh'), '--yes', '--vault', str(Path(folder) / 'v')], stdout=subprocess.PIPE, stderr=subprocess.PIPE, env=env)
         self.assertNotEqual(done.returncode, 0)
         self.assertIn('Claude Code', done.stderr.decode('utf-8'))
 

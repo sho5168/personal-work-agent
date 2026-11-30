@@ -139,7 +139,7 @@ Para instalar en Codex, consulta «Usarlo con Codex» más abajo.
 
 En la primera conversación, el agente hace lo siguiente con palabras sencillas. Tú solo tienes que responder.
 
-- Te pregunta dónde guardar la memoria, con una recomendación. Si te parece bien, responde «OK»
+- Te pregunta dónde guardar la memoria, mostrando las opciones (sin recomendar). Tú eliges el lugar
 - El agente crea la carpeta y los primeros archivos
 - Primero pregunta cómo llamarte (nombre y tono) y las tareas periódicas (solo hay que elegir; el agente crea las tareas periódicas de la app), y después pregunta por tu trabajo (puesto, herramientas habituales, reuniones semanales, cómo tratar la agenda y el correo, lo que quieres que recuerde). Lo que no quieras responder puede quedar para «más tarde»
 - Escribe tus respuestas en la configuración, los objetivos y las notas de trabajo
@@ -172,7 +172,7 @@ irm https://raw.githubusercontent.com/sho5168/personal-work-agent/main/install.p
 - Requisitos: Python 3.9 o superior y el comando de la entrada en la que se instala (por defecto, `claude` de Claude Code; con `--host`, `codex` para Codex, `agy` o git para Antigravity, git para Cursor). Si falta algo, muestra una indicación y se detiene. No usa permisos de administrador (sudo)
 - Al instalar en Claude Code, también registra la carga automática al inicio de la conversación (para desactivarla: `setup.py --claude-autoload off`; para no registrarla desde el principio, `--no-autoload`, en Windows `-NoAutoload`)
 - Si ya lo has clonado, `bash install.sh --local` (en Windows, `.\install.ps1 -Local`) instala desde ese clon
-- Para instalar sin interacción, usa `--yes` (usa la ubicación recomendada) o `--vault <ruta>` (en Windows, `-Yes` · `-Vault`). Para instalar en Antigravity, Codex o Cursor, `--host antigravity` · `--host codex` · `--host cursor` (en Windows, `-Entrance`; Cursor se coloca en `~/.cursor/plugins/local/personal-work-agent`). Para una carpeta de memoria mediante conector, `--connector "<descripción de la ubicación>"`
+- Para instalar sin interacción, usa `--vault <ruta>` (`--yes` solo nunca elige una ubicación) (en Windows, `-Yes` · `-Vault`). Para instalar en Antigravity, Codex o Cursor, `--host antigravity` · `--host codex` · `--host cursor` (en Windows, `-Entrance`; Cursor se coloca en `~/.cursor/plugins/local/personal-work-agent`). Para una carpeta de memoria mediante conector, `--connector "<descripción de la ubicación>"`
 - Para entornos desechables en la nube o instalación automática en equipos, véase [docs/cloud.md](docs/cloud.md)
 
 ### Comprobación (doctor)
@@ -268,15 +268,15 @@ Se hace una sola vez, al principio, después de instalar. La ubicación de la ca
 python -X utf8 scripts/setup.py
 ```
 
-- Se muestran candidatos de ubicación. **Lo recomendado es `PersonalAgent/` dentro del almacenamiento en la nube de la empresa (por ejemplo, el OneDrive de la empresa)**. Si no hay, se usa `~/Documents/PersonalAgent` solo en este PC (`~/PersonalAgent` si no existe `Documents`; no se comparte con otros PC). Las nubes personales (OneDrive personal, iCloud, Dropbox, Google Drive personal) nunca se ofrecen ni las elige `--yes`. Pulse Enter para aceptar la recomendación, o escriba un número o cualquier ruta de carpeta.
-- Motivo: en el almacenamiento de la empresa otros PC usan la misma memoria y la información de la empresa no pasa a nubes personales.
+- Se muestra una lista de ubicaciones. Las carpetas sincronizadas encontradas (OneDrive de la empresa, carpetas sincronizadas de SharePoint, OneDrive personal, iCloud Drive, Google Drive, Dropbox, Box — en macOS, Windows o Linux) se listan con una descripción sencilla, seguidas de «solo este PC» `~/Documents/PersonalAgent` (`~/PersonalAgent` si no existe `Documents`; no se comparte con otros PC) y «introducir otra ubicación». No se recomienda ni se elige nada automáticamente; escribes un número o cualquier ruta de carpeta.
+- Cómo decidir: si manejas información de la empresa, tú juzgas si la ubicación cumple las reglas de tu empresa.
 - Si la carpeta no existe, la crea después de confirmarlo
 - Crea `~/.work-agent/config.json` (la ubicación se puede cambiar con la variable de entorno `WORK_AGENT_CONFIG`) a partir de `examples/config.example.json`. La configuración existente no se reescribe sin confirmación
 - Crea la estructura inicial en la carpeta de memoria. Solo crea lo que falta y no sobrescribe archivos existentes
   - En la raíz: `設定.md` (si ya existe `設定.md`, no se crea `settings.md`) · `index.md` · `decisions.md` · `review-notes.md` · `GOAL.md`
   - Carpetas (cada una con un `README.md`, con una tabla de «ruta | qué archivo es» y una frase sobre qué se guarda): `diary/` (con el diario de hoy) · `profile/` (el trabajo de la persona) · `work/` (trabajo) · `research/` (investigaciones) · `archive/` (lo terminado) · `skills/` (tus skills propias)
   - Las plantillas están en `templates/` (el `README.md` de cada carpeta, en `templates/folders/<nombre>/`)
-- Para hacerlo sin interacción: `python -X utf8 scripts/setup.py --vault <ruta> --host claude-code --yes`. Con `--yes` sin `--vault`, usa la ubicación recomendada
+- Para hacerlo sin interacción: `python -X utf8 scripts/setup.py --vault <ruta> --host claude-code --yes`. Con `--yes` sin `--vault`, se detiene en lugar de elegir una ubicación (decides tú)
 
 Después, al decirle al agente 「設定を始める」 («empezar la configuración»), el procedimiento `setup` pregunta cómo llamarte y el tono, los permisos de agenda y correo, los ámbitos que vas a usar y tus objetivos, y los escribe en el archivo de configuración, `GOAL.md` y `decisions.md`.
 
@@ -390,7 +390,7 @@ Diferencias:
   - `briefing` — arma y entrega la «agenda de hoy» de la mañana a partir de la carpeta de memoria y la configuración. La sección matinal de los módulos de ámbito (por ejemplo, contabilidad) se recibe aparte. Lo activa la tarea periódica de la entrada (`docs/scheduling.md`)
   - `mail-check` — lee la bandeja de entrada y avisa, en 5 líneas como máximo, solo de los correos que requieren respuesta o atención (solo lectura. No envía, responde, borra ni clasifica). También se puede incluir en la «agenda de hoy» de la mañana. Lo activa la tarea periódica de la entrada
   - `ai-usage` — convierte en una sola página HTML, con forma de calendario y gráficos circulares por categoría, en qué y cuánto se ha usado la IA durante una semana (`scripts/ai_usage.py`. No incluye el contenido de las conversaciones y los archivos se quedan solo en este PC)
-  - `setup` — configuración inicial (entrevista inicial). El usuario elige la ubicación de la carpeta de memoria (se le ofrece una recomendación), se crea la estructura inicial y se preguntan preferencias, permisos y objetivos para escribirlos en el archivo de configuración
+  - `setup` — configuración inicial (entrevista inicial). El usuario elige la ubicación de la carpeta de memoria (se listan neutralmente los lugares encontrados), se crea la estructura inicial y se preguntan preferencias, permisos y objetivos para escribirlos en el archivo de configuración
   - `agent-core` — la base del papel y las promesas del agente (tono, agenda, correo, acciones irreversibles, tratamiento del texto externo, llamada a los módulos de ámbito, posibilidad de intercambiar entradas)
   - `work` — procedimientos por ámbito (registro del trabajo). Los nombres y lugares propios se deciden en el archivo de configuración
   - Seguimiento del trabajo (el destino de conexión del chat, el correo y la agenda se elige en la configuración. Slack y Outlook son solo un ejemplo; también se pueden elegir Google Chat, Gmail, Google Calendar, etc.): `work-organize`
@@ -409,7 +409,7 @@ Diferencias:
 
 ### Pruebas
 
-El Python de `scripts/` (solo biblioteca estándar, unas 6,900 líneas) se verifica con 331 pruebas automáticas. GitHub Actions las ejecuta en cada cambio en tres entornos: Linux (Python 3.9 y 3.13) y Windows (Python 3.13).
+El Python de `scripts/` (solo biblioteca estándar, unas 6,900 líneas) se verifica con 334 pruebas automáticas. GitHub Actions las ejecuta en cada cambio en tres entornos: Linux (Python 3.9 y 3.13) y Windows (Python 3.13).
 
 ```
 python3 -X utf8 -m unittest discover -s tests

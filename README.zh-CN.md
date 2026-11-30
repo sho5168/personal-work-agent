@@ -139,7 +139,7 @@ Codex 的安装方法请看下文"在 Codex 中使用"。
 
 在第一次对话中，智能体会用通俗的语言做下面这些事。你只需回答即可。
 
-- 询问记忆文件夹的位置，并给出推荐。可以的话回答"OK"
+- 询问记忆文件夹的位置，列出选项（不做推荐），由你自己选择
 - 由智能体创建文件夹和最初的文件
 - 先询问称呼方式（称呼・语气）和定期任务（只需选择。由智能体创建应用的定期任务），然后询问工作情况（职位・常用工具・每周例会・日程和邮件的处理方式・希望它记住的事）。不想回答的可以回答"以后再说"
 - 把你的回答写入设置、目标和工作笔记
@@ -172,7 +172,7 @@ irm https://raw.githubusercontent.com/sho5168/personal-work-agent/main/install.p
 - 前提是 Python 3.9 以上，以及要安装的入口的命令（默认是 Claude Code 的 `claude`；用 `--host` 选择时，Codex 是 `codex`，Antigravity 是 `agy` 或 git，Cursor 是 git）。缺少时会给出提示并停止。不使用管理员权限（sudo）
 - 安装到 Claude Code 时，也会登记会话开始时的自动读取（想关闭时用 `setup.py --claude-autoload off`；一开始就不登记的话，用 `--no-autoload`，Windows 为 `-NoAutoload`）
 - 已克隆的话，用 `bash install.sh --local`（Windows 为 `.\install.ps1 -Local`），从该克隆安装
-- 不使用交互方式安装时，用 `--yes`（使用推荐位置）或 `--vault <路径>`（Windows 为 `-Yes`・`-Vault`）。安装到 Antigravity・Codex・Cursor 时用 `--host antigravity`・`--host codex`・`--host cursor`（Windows 为 `-Entrance`。Cursor 放在 `~/.cursor/plugins/local/personal-work-agent`）。通过连接器访问的记忆文件夹用 `--connector "<位置说明>"`
+- 不使用交互方式安装时，用 `--vault <路径>`（只加 `--yes` 不会选择位置）（Windows 为 `-Yes`・`-Vault`）。安装到 Antigravity・Codex・Cursor 时用 `--host antigravity`・`--host codex`・`--host cursor`（Windows 为 `-Entrance`。Cursor 放在 `~/.cursor/plugins/local/personal-work-agent`）。通过连接器访问的记忆文件夹用 `--connector "<位置说明>"`
 - 云端一次性环境或团队的自动部署，请看 [docs/cloud.md](docs/cloud.md)
 
 ### 检查（doctor）
@@ -268,15 +268,15 @@ done
 python -X utf8 scripts/setup.py
 ```
 
-- 会显示位置候选项。**推荐是公司云存储（例如公司的 OneDrive）中的 `PersonalAgent/`**。没有的话，是仅在本机的 `~/Documents/PersonalAgent`（没有 `Documents` 时为 `~/PersonalAgent`；不与其他电脑共享）。个人云（个人 OneDrive、iCloud、Dropbox、个人 Google Drive）不会出现在候选中，`--yes` 也不会选择它们。按 Enter 采用推荐，也可以输入编号或任意文件夹路径。
-- 理由：公司云存储可让其他电脑使用同一份记忆，也不会让公司信息流入个人云。
+- 会显示位置候选列表。找到的同步文件夹（公司的 OneDrive、SharePoint 同步文件夹、个人 OneDrive、iCloud Drive、Google Drive、Dropbox、Box，macOS・Windows・Linux 均可）会各自写明是什么，最后是“仅限本机”的 `~/Documents/PersonalAgent`（没有 `Documents` 时为 `~/PersonalAgent`；不与其他电脑共享）和“输入其他位置”。不做推荐，也不自动选择；输入编号或任意文件夹路径即可。
+- 如何决定：如果处理公司信息，位置是否符合公司规定由你自己判断。
 - 文件夹不存在时，确认后再创建
 - 参照 `examples/config.example.json` 创建 `~/.work-agent/config.json`（可用环境变量 `WORK_AGENT_CONFIG` 更改位置）。已有的设置不经确认不会改写
 - 在记忆文件夹中创建最初的结构。只创建缺少的，已有的文件不会覆盖
   - 根目录：`設定.md`（已有 `設定.md` 时不创建 `settings.md`）・`index.md`・`decisions.md`・`review-notes.md`・`GOAL.md`
   - 文件夹（每个都有 `README.md`，附"路径｜是什么文件"的表格和一句说明放什么）：`diary/`（附今天的日记）・`profile/`（本人的工作情况）・`work/`（工作）・`research/`（调研）・`archive/`（已结束的内容）・`skills/`（你专属的技能）
   - 模板在 `templates/`（文件夹的 `README.md` 在 `templates/folders/<名称>/`）
-- 不使用交互方式时，运行 `python -X utf8 scripts/setup.py --vault <路径> --host claude-code --yes`。只加 `--yes` 而不加 `--vault`，则使用推荐位置
+- 不使用交互方式时，运行 `python -X utf8 scripts/setup.py --vault <路径> --host claude-code --yes`。只加 `--yes` 而不加 `--vault`，则会停下而不是替你选位置（位置由你决定）
 
 之后对智能体说「設定を始める」（"开始设置"），`setup` 操作手册会询问称呼・语气、日程和邮件的权限、使用的领域和目标，并写入设置文件、`GOAL.md` 和 `decisions.md`。
 
@@ -390,7 +390,7 @@ git clone https://github.com/sho5168/personal-work-agent ~/.cursor/plugins/local
   - `briefing` — 根据记忆文件夹和设置，生成并送达早上的"今日日程"。领域模块（例：财务）的早晨部分另行送达。唤醒由入口的定期任务负责（`docs/scheduling.md`）
   - `mail-check` — 读取收件箱，只用最多 5 行告知需要回复或处理的邮件（只读。不发送・回复・删除・整理）。也可以插入早上的"今日日程"。唤醒由入口的定期任务负责
   - `ai-usage` — 把一周内在什么事上花了多少 AI 的情况，做成日程表形式加按类别的饼图的一页 HTML（`scripts/ai_usage.py`。不包含对话内容，文件只留在这台电脑内）
-  - `setup` — 首次设置（初始访谈）。由用户选择记忆文件夹的位置（给出推荐），创建最初的结构，询问偏好・权限・目标并写入设置文件
+  - `setup` — 首次设置（初始访谈）。由用户选择记忆文件夹的位置（把找到的位置中立地列出），创建最初的结构，询问偏好・权限・目标并写入设置文件
   - `agent-core` — 智能体的角色和约定的基础（语气・日程・邮件・无法撤销的操作・外部正文的处理・领域模块的调用・入口的可替换性）
   - `work` — 按领域划分的操作手册（工作记录）。专有名称和位置由设置文件决定
   - 工作跟进（聊天・邮件・日程的连接目标在设置中选择。Slack・Outlook 只是例子之一，也可以选 Google Chat・Gmail・Google 日历等）：`work-organize`
@@ -409,7 +409,7 @@ git clone https://github.com/sho5168/personal-work-agent ~/.cursor/plugins/local
 
 ### 测试
 
-`scripts/` 的 Python（只用标准库，约 6,900 行），由 331 个自动测试来验证。通过 GitHub Actions，每次都在 Linux（Python 3.9・3.13）和 Windows（Python 3.13）这 3 个环境中运行。
+`scripts/` 的 Python（只用标准库，约 6,900 行），由 334 个自动测试来验证。通过 GitHub Actions，每次都在 Linux（Python 3.9・3.13）和 Windows（Python 3.13）这 3 个环境中运行。
 
 ```
 python3 -X utf8 -m unittest discover -s tests

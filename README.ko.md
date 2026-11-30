@@ -139,7 +139,7 @@ Codex 설치 방법은 아래 "Codex에서 사용하기"를 보세요.
 
 첫 대화에서 에이전트가 쉬운 말로 다음과 같은 일을 합니다. 사용자는 대답만 하면 됩니다.
 
-- 기억을 둘 폴더의 위치를 추천과 함께 묻습니다. 괜찮으면 "OK"라고 답합니다
+- 기억을 둘 폴더의 위치를 선택지를 나열해 묻습니다(추천하지 않습니다). 원하는 곳을 직접 고릅니다
 - 폴더와 첫 파일을 에이전트가 만듭니다
 - 호칭(이름·말투)과 정기 실행(고르기만 하면 됨. 앱의 정기 실행을 에이전트가 만듦)을 먼저 묻고, 그다음 업무에 대해 묻습니다(직무·자주 쓰는 도구·매주 정례 회의·일정과 메일의 취급·기억해 두었으면 하는 것). 대답하고 싶지 않은 것은 "나중에"라고 해도 됩니다
 - 들은 답을 설정·목표·업무 메모에 씁니다
@@ -172,7 +172,7 @@ irm https://raw.githubusercontent.com/sho5168/personal-work-agent/main/install.p
 - 전제 조건은 Python 3.9 이상과, 설치할 진입점의 명령입니다(기본은 Claude Code의 `claude`. `--host`로 고르면 Codex는 `codex`, Antigravity는 `agy` 또는 git, Cursor는 git). 없으면 안내를 표시하고 멈춥니다. 관리자 권한(sudo)은 사용하지 않습니다
 - Claude Code에 설치하면 대화 시작 때의 자동 읽기도 등록합니다(끄려면 `setup.py --claude-autoload off`. 처음부터 등록하지 않으려면 `--no-autoload`, Windows는 `-NoAutoload`)
 - 이미 클론했다면 `bash install.sh --local`(Windows는 `.\install.ps1 -Local`)로 그 클론에서 설치합니다
-- 대화 없이 설치할 때는 `--yes`(추천 위치 사용)나 `--vault <경로>`(Windows는 `-Yes`·`-Vault`)를 씁니다. Antigravity·Codex·Cursor에 설치할 때는 `--host antigravity`·`--host codex`·`--host cursor`(Windows는 `-Entrance`. Cursor는 `~/.cursor/plugins/local/personal-work-agent`에 둡니다). 커넥터를 통하는 기억 폴더는 `--connector "<위치 설명>"`
+- 대화 없이 설치할 때는 `--vault <경로>`(`--yes`만으로는 위치를 고르지 않음)(Windows는 `-Yes`·`-Vault`)를 씁니다. Antigravity·Codex·Cursor에 설치할 때는 `--host antigravity`·`--host codex`·`--host cursor`(Windows는 `-Entrance`. Cursor는 `~/.cursor/plugins/local/personal-work-agent`에 둡니다). 커넥터를 통하는 기억 폴더는 `--connector "<위치 설명>"`
 - 클라우드의 일회용 환경이나 팀에서의 자동 도입은 [docs/cloud.md](docs/cloud.md)
 
 ### 점검(doctor)
@@ -268,15 +268,15 @@ done
 python -X utf8 scripts/setup.py
 ```
 
-- 위치 후보가 표시됩니다. **추천은 회사 클라우드 저장소(예: 회사 OneDrive) 안의 `PersonalAgent/`입니다**. 없으면 이 PC에만 있는 `~/Documents/PersonalAgent`(`Documents`가 없으면 `~/PersonalAgent`, 다른 PC와는 공유되지 않음)입니다. 개인 클라우드(개인 OneDrive, iCloud, Dropbox, 개인 Google Drive)는 후보로 나오지 않고 `--yes`로도 선택되지 않습니다. Enter로 추천을 선택하거나 번호나 원하는 폴더 경로를 입력하세요.
-- 이유: 회사 클라우드 저장소라면 다른 PC에서도 같은 기억을 쓸 수 있고, 회사 정보가 개인 클라우드로 흘러가지 않습니다.
+- 위치 후보가 목록으로 표시됩니다. 찾은 동기화 폴더(회사 OneDrive, SharePoint 동기화 폴더, 개인 OneDrive, iCloud Drive, Google Drive, Dropbox, Box — macOS·Windows·Linux 모두)를 각각 무엇인지 적어 나열하고, 마지막에 '이 PC 안에만'인 `~/Documents/PersonalAgent`(`Documents`가 없으면 `~/PersonalAgent`, 다른 PC와는 공유되지 않음)와 '다른 위치 입력'이 붙습니다. 추천도 자동 선택도 하지 않으며, 번호나 원하는 폴더 경로를 입력합니다.
+- 정하는 방법: 회사 정보를 다룬다면 그 위치가 회사 규칙에 맞는지는 사용자가 판단합니다.
 - 폴더가 없으면 확인한 뒤에 만듭니다
 - `~/.work-agent/config.json`(환경 변수 `WORK_AGENT_CONFIG`로 위치를 바꿀 수 있음)을 `examples/config.example.json`을 바탕으로 만듭니다. 기존 설정은 확인 없이 고쳐 쓰지 않습니다
 - 기억 폴더에 첫 구성을 만듭니다. 없는 것만 만들고, 기존 파일은 덮어쓰지 않습니다
   - 최상위: `設定.md`(`設定.md`가 이미 있으면 `settings.md`는 만들지 않음)·`index.md`·`decisions.md`·`review-notes.md`·`GOAL.md`
   - 폴더(각각 `README.md`가 있고, "경로｜어떤 파일인가" 표와 무엇을 두는지 한 문장이 붙음): `diary/`(오늘 일기 포함)·`profile/`(본인의 업무)·`work/`(업무)·`research/`(조사)·`archive/`(끝난 것)·`skills/`(나만의 스킬)
   - 틀은 `templates/`(폴더의 `README.md`는 `templates/folders/<이름>/`)
-- 대화 없이 할 때는 `python -X utf8 scripts/setup.py --vault <경로> --host claude-code --yes`. `--vault` 없이 `--yes`만 쓰면 추천 위치를 사용합니다
+- 대화 없이 할 때는 `python -X utf8 scripts/setup.py --vault <경로> --host claude-code --yes`. `--vault` 없이 `--yes`만 쓰면 위치를 고르지 않고 멈춥니다(위치는 사용자가 정합니다)
 
 그다음 에이전트에게 「設定を始める」("설정을 시작해줘")라고 말을 걸면, `setup` 절차서가 호칭·말투, 일정과 메일의 권한, 사용할 분야, 목표를 물어 설정 파일과 `GOAL.md`·`decisions.md`에 씁니다.
 
@@ -390,7 +390,7 @@ Cursor를 다시 열고(또는 "Developer: Reload Window" 실행), 새 대화에
   - `briefing` — 아침의 "오늘의 일정"을 기억 폴더와 설정으로 구성하여 전달합니다. 분야 모듈(예: 경리)의 아침 절은 별도로 받습니다. 실행시키는 것은 진입점의 정기 실행(`docs/scheduling.md`)
   - `mail-check` — 받은편지함을 읽고 답장이나 대응이 필요한 메일만 최대 5줄로 알려 줍니다(읽기만. 전송·답장·삭제·정리는 하지 않음). 아침의 "오늘의 일정"에도 끼워 넣을 수 있습니다. 실행시키는 것은 진입점의 정기 실행
   - `ai-usage` — 1주일 동안 AI를 무엇에 얼마나 썼는지를 일정표 형태와 분류별 원그래프의 HTML 한 장으로 만듭니다(`scripts/ai_usage.py`. 대화 내용은 넣지 않으며, 파일은 이 PC 안에만 있음)
-  - `setup` — 초기 설정(첫 인터뷰). 기억 폴더의 위치를 사용자가 고르고(추천을 제시), 첫 구성을 만들고, 취향·권한·목표를 물어 설정 파일에 씁니다
+  - `setup` — 초기 설정(첫 인터뷰). 기억 폴더의 위치를 사용자가 고르고(찾은 위치를 중립적으로 나열), 첫 구성을 만들고, 취향·권한·목표를 물어 설정 파일에 씁니다
   - `agent-core` — 에이전트의 역할과 약속의 토대(말투·일정·메일·되돌릴 수 없는 작업·외부 본문의 취급·분야 모듈의 호출·진입점의 교체 가능성)
   - `work` — 분야별 절차(업무 기록). 고유한 이름이나 위치는 설정 파일에서 정합니다
   - 업무 후속 관리(채팅·메일·일정의 연결 대상은 설정에서 고릅니다. Slack·Outlook은 예시 중 하나이며 Google Chat·Gmail·Google 캘린더 등도 고를 수 있음): `work-organize`
@@ -409,7 +409,7 @@ Cursor를 다시 열고(또는 "Developer: Reload Window" 실행), 새 대화에
 
 ### 테스트
 
-`scripts/`의 Python(표준 라이브러리만 사용, 약 6,900줄)을 자동 테스트 331건으로 확인하고 있습니다. GitHub Actions에서 Linux(Python 3.9·3.13)와 Windows(Python 3.13)의 3개 환경에서 매번 실행합니다.
+`scripts/`의 Python(표준 라이브러리만 사용, 약 6,900줄)을 자동 테스트 334건으로 확인하고 있습니다. GitHub Actions에서 Linux(Python 3.9·3.13)와 Windows(Python 3.13)의 3개 환경에서 매번 실행합니다.
 
 ```
 python3 -X utf8 -m unittest discover -s tests

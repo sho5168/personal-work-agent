@@ -137,7 +137,7 @@ For Codex, see "Using it with Codex" below.
 
 In the first conversation, the agent does the following in plain language. You only need to answer:
 
-- It asks where to put your memory folder, with a recommendation. Reply "OK" if it suits you
+- It asks where to put your memory folder, by listing the choices (no recommendation). You pick any location
 - It creates the folder and the first files for you
 - It first asks what to call you and the tone you prefer, and which scheduled runs you want (just pick; the agent creates them in the app you are using). Then it asks about your work (your role, tools you use, weekly routines, how calendar and email may be handled, anything it should remember). Anything you'd rather skip can be "later"
 - It writes your answers into your settings, goals, and work notes
@@ -170,7 +170,7 @@ irm https://raw.githubusercontent.com/sho5168/personal-work-agent/main/install.p
 - Requires Python 3.9+ and the command of the entrance you install into (by default the `claude` command of Claude Code; with `--host`, `codex` for Codex, `agy` or git for Antigravity, git for Cursor). If one is missing, it explains and stops. It never uses administrator rights (sudo)
 - When installed for Claude Code, it also registers Claude Code's automatic loading at the start of a conversation (turn it off with `setup.py --claude-autoload off`; to not register it in the first place, use `--no-autoload`, Windows: `-NoAutoload`)
 - If you already have a clone, use `bash install.sh --local` (Windows: `.\install.ps1 -Local`) to install from that clone
-- Non-interactive options: `--yes` (use the recommended location) and `--vault <path>` (Windows: `-Yes`, `-Vault`). For a connector-based memory folder, use `--connector "<description of the location>"`. To install into Antigravity, Codex, or Cursor, use `--host antigravity`, `--host codex`, or `--host cursor` (Windows: `-Entrance`; Cursor is placed in `~/.cursor/plugins/local/personal-work-agent`)
+- Non-interactive options: `--vault <path>` (`--yes` alone never picks a location) (Windows: `-Yes`, `-Vault`). For a connector-based memory folder, use `--connector "<description of the location>"`. To install into Antigravity, Codex, or Cursor, use `--host antigravity`, `--host codex`, or `--host cursor` (Windows: `-Entrance`; Cursor is placed in `~/.cursor/plugins/local/personal-work-agent`)
 - For disposable cloud environments and team rollouts, see [docs/cloud.md](docs/cloud.md)
 
 ### Health check (doctor)
@@ -266,15 +266,15 @@ Done once, right after installing. You decide where the memory folder (your memo
 python -X utf8 scripts/setup.py
 ```
 
-- Candidate locations are shown. **The recommendation is `PersonalAgent/` inside company cloud storage (such as the company OneDrive)**. If there is none, it is `~/Documents/PersonalAgent` on this PC only (`~/PersonalAgent` if there is no `Documents`; not shared with other PCs). Personal clouds (personal OneDrive, iCloud, Dropbox, personal Google Drive) are never offered and never chosen by `--yes`. Press Enter to take the recommendation, or type a number or any folder path.
-- Why: company cloud storage lets other PCs use the same memory, and keeps company information out of personal clouds.
+- A list of candidate locations is shown. Detected sync folders (company OneDrive, SharePoint synced folders, personal OneDrive, iCloud Drive, Google Drive, Dropbox, Box — on macOS, Windows or Linux) are listed with a plain description of what each is, followed by "this PC only" `~/Documents/PersonalAgent` (`~/PersonalAgent` if there is no `Documents`; not shared with other PCs) and "enter another location". Nothing is recommended or chosen automatically; you type a number or any folder path.
+- How to decide: if you handle company information, you judge whether the location fits your company's rules.
 - If the folder doesn't exist, it is created after confirming with you
 - It creates `~/.work-agent/config.json` (location changeable via `WORK_AGENT_CONFIG`) from `examples/config.example.json`. Existing settings are never overwritten without confirmation
 - It creates the initial structure in the memory folder — only what is missing; existing files are never overwritten
   - Top level: `設定.md` (if `設定.md` already exists, `settings.md` is not created), `index.md`, `decisions.md`, `review-notes.md`, `GOAL.md`
   - Folders (each with a `README.md` containing a "path | what the file is" table and a line on what belongs there): `diary/` (with today's diary), `profile/`, `work/`, `research/`, `archive/`, `skills/`
   - Templates live in `templates/` (folder READMEs in `templates/folders/<name>/`)
-- Non-interactive: `python -X utf8 scripts/setup.py --vault <path> --host claude-code --yes`. With `--yes` alone and no `--vault`, the recommended location is used
+- Non-interactive: `python -X utf8 scripts/setup.py --vault <path> --host claude-code --yes`. With `--yes` alone and no `--vault`, it stops instead of choosing a location (you decide where)
 
 Afterwards, say "設定を始める" ("start setup") to the agent and the `setup` skill will ask about how to address you, tone, calendar and email permissions, which domains to use, and your goals, and write them to the settings file, `GOAL.md`, and `decisions.md`.
 
@@ -387,7 +387,7 @@ Differences:
   - `briefing` — builds the morning "today's plan" from the memory folder and settings and delivers it. A domain module's (e.g. accounting) morning section is received and delivered separately. The scheduled run that wakes it is set up by the entry point (`docs/scheduling.md`)
   - `mail-check` — reads the inbox and reports only the mails that need your action, in at most 5 lines (read-only: never sends, replies, deletes, or files). It can also be inserted into the morning plan. Woken by the entrance's scheduled run
   - `ai-usage` — turns a week of AI use into one HTML figure: a calendar-style week view and a per-category pie chart (`scripts/ai_usage.py`; no conversation content in the figure, and the file stays on this PC)
-  - `setup` — first-time setup (the initial interview). The user picks the memory folder location (with a recommendation), the initial structure is created, and preferences, permissions, and goals are written to the settings file
+  - `setup` — first-time setup (the initial interview). The user picks the memory folder location (detected locations are listed neutrally), the initial structure is created, and preferences, permissions, and goals are written to the settings file
   - `agent-core` — the foundation of the agent's role and promises (tone, calendar, email, irreversible actions, how to treat external text, calling domain modules, interchangeable entry points)
   - `work` — domain procedures (keeping work records). Names and places specific to you come from the settings file
   - Work follow-up (chat, email, and calendar connections are chosen in settings — Slack and Outlook are just examples; Google Chat, Gmail, and Google Calendar work too): `work-organize`
@@ -406,7 +406,7 @@ Differences:
 
 ### Tests
 
-The Python in `scripts/` (standard library only, about 6,900 lines) is covered by 331 automated tests. GitHub Actions runs them on every push in three environments: Linux (Python 3.9, 3.13) and Windows (Python 3.13).
+The Python in `scripts/` (standard library only, about 6,900 lines) is covered by 334 automated tests. GitHub Actions runs them on every push in three environments: Linux (Python 3.9, 3.13) and Windows (Python 3.13).
 
 ```
 python3 -X utf8 -m unittest discover -s tests

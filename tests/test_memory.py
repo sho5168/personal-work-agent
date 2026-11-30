@@ -38,42 +38,49 @@ class SetupRecommendation(unittest.TestCase):
     def tearDown(self):
         self.folder.cleanup()
 
-    def recommended(self):
-        return setup_module.recommended_vault(self.home, [])
+    def paths(self):
+        return [p for _, p in setup_module.vault_candidates(self.home, [])]
 
     def test_falls_back_to_documents_then_home(self):
-        self.assertEqual(self.recommended(), self.home / 'PersonalAgent')
+        self.assertEqual(self.paths(), [self.home / 'PersonalAgent'])
         (self.home / 'Documents').mkdir()
-        self.assertEqual(self.recommended(), self.home / 'Documents' / 'PersonalAgent')
+        self.assertEqual(self.paths(), [self.home / 'Documents' / 'PersonalAgent'])
 
-    def test_company_cloud_first_personal_clouds_never_offered(self):
+    def test_candidates_are_listed_neutrally_with_plain_labels(self):
         (self.home / 'Documents').mkdir()
         (self.home / 'Dropbox').mkdir()
-        (self.home / 'Library' / 'Mobile Documents' / 'com~apple~CloudDocs').mkdir(parents=True)
-        (self.home / 'Library' / 'CloudStorage' / 'GoogleDrive-x' / 'マイドライブ').mkdir(parents=True)
-        self.assertEqual(self.recommended(), self.home / 'Documents' / 'PersonalAgent')
+        (self.home / 'OneDrive').mkdir()
         (self.home / 'OneDrive - 会社').mkdir()
-        self.assertEqual([p for _, p in setup_module.vault_candidates(self.home, [])],
-                         [self.home / 'OneDrive - 会社' / 'PersonalAgent', self.home / 'Documents' / 'PersonalAgent'])
+        icloud = self.home / 'Library' / 'Mobile Documents' / 'com~apple~CloudDocs'
+        icloud.mkdir(parents=True)
+        items = setup_module.vault_candidates(self.home, [])
+        labels = [label for label, _ in items]
+        for expected in ('会社の OneDrive（会社）', '個人の OneDrive', '個人の iCloud Drive', '個人の Dropbox'):
+            self.assertIn(expected, labels)
+        self.assertEqual(items[-1], ('このPCの中だけ（ほかのPCとは共有されません）', self.home / 'Documents' / 'PersonalAgent'))
 
-    def test_interactive_enter_chooses_recommended_and_path_is_accepted(self):
+    def test_interactive_never_preselects_and_enter_does_not_pick(self):
         (self.home / 'OneDrive - 会社').mkdir()
         lines = []
-        self.assertEqual(setup_module.choose_vault_text(lambda _q: '', lines.append, self.home),
-                         str(self.home / 'OneDrive - 会社' / 'PersonalAgent'))
-        self.assertTrue(any('おすすめ' in line for line in lines))
+        answers = iter(['', '', ''])
+        with self.assertRaises(setup_module.SetupError):
+            setup_module.choose_vault_text(lambda _q: next(answers), lines.append, self.home)
+        self.assertFalse(any('おすすめ' in line for line in lines))
+        self.assertTrue(any('別の場所を入力する' in line for line in lines))
         self.assertEqual(setup_module.choose_vault_text(lambda _q: '/some/where', lambda _l: None, self.home), '/some/where')
         self.assertEqual(setup_module.choose_vault_text(lambda _q: '2', lambda _l: None, self.home),
                          str(self.home / 'PersonalAgent'))
+        other = iter(['3', '/typed/path'])
+        self.assertEqual(setup_module.choose_vault_text(lambda _q: next(other), lambda _l: None, self.home), '/typed/path')
 
-    def test_yes_without_vault_uses_recommended(self):
+    def test_yes_without_vault_stops_and_asks_for_the_location(self):
         config = Path(self.folder.name) / 'cfg' / 'config.json'
         env = {'HOME': str(self.home), 'USERPROFILE': str(self.home), 'WORK_AGENT_CONFIG': str(config)}
         result = run_script([SCRIPTS / 'setup.py', '--yes'], env_extra=env, remove=('WORK_AGENT_VAULT',))
-        self.assertEqual(result.returncode, 0, result.stderr.decode('utf-8', 'replace'))
-        vault = self.home / 'PersonalAgent'
-        self.assertEqual(json.loads(config.read_text(encoding='utf-8'))['vault'], str(vault))
-        self.assertTrue((vault / 'index.md').is_file())
+        self.assertEqual(result.returncode, 1)
+        self.assertIn('--vault PATH', result.stderr.decode('utf-8', 'replace'))
+        self.assertFalse(config.exists())
+        self.assertFalse((self.home / 'PersonalAgent').exists())
 
 
 class SetupStructure(unittest.TestCase):

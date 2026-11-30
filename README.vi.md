@@ -139,7 +139,7 @@ Cách cài cho Codex, xem phần «Dùng với Codex» bên dưới.
 
 Trong cuộc trò chuyện đầu tiên, tác tử làm những việc sau bằng lời lẽ dễ hiểu. Bạn chỉ cần trả lời.
 
-- Hỏi vị trí thư mục để lưu bộ nhớ, kèm gợi ý. Nếu ổn, trả lời «OK»
+- Hỏi vị trí thư mục để lưu bộ nhớ, bằng cách liệt kê các lựa chọn (không gợi ý). Bạn tự chọn vị trí
 - Tác tử tạo thư mục và các tệp đầu tiên
 - Hỏi trước cách xưng hô (tên gọi · giọng điệu) và chạy định kỳ (chỉ cần chọn; tác tử tạo các lần chạy định kỳ của ứng dụng), sau đó hỏi về công việc (nghề nghiệp · công cụ hay dùng · họp định kỳ hằng tuần · cách xử lý lịch và thư · điều muốn nó ghi nhớ). Điều gì không muốn trả lời có thể để «để sau»
 - Ghi các câu trả lời vào cấu hình, mục tiêu và ghi chú công việc
@@ -172,7 +172,7 @@ irm https://raw.githubusercontent.com/sho5168/personal-work-agent/main/install.p
 - Điều kiện là có Python 3.9 trở lên và lệnh của điểm vào cần cài (mặc định là `claude` của Claude Code; chọn bằng `--host` thì Codex là `codex`, Antigravity là `agy` hoặc git, Cursor là git). Nếu thiếu, nó đưa ra hướng dẫn và dừng. Không dùng quyền quản trị (sudo)
 - Khi cài cho Claude Code, nó cũng đăng ký việc nạp tự động lúc bắt đầu trò chuyện (muốn tắt thì dùng `setup.py --claude-autoload off`; nếu không muốn đăng ký ngay từ đầu, dùng `--no-autoload`, Windows là `-NoAutoload`)
 - Nếu đã clone, `bash install.sh --local` (Windows là `.\install.ps1 -Local`) sẽ cài từ bản clone đó
-- Khi cài không qua hội thoại, dùng `--yes` (dùng vị trí được gợi ý) hoặc `--vault <đường-dẫn>` (Windows là `-Yes` · `-Vault`). Khi cài vào Antigravity, Codex hoặc Cursor, dùng `--host antigravity` · `--host codex` · `--host cursor` (Windows là `-Entrance`; Cursor được đặt ở `~/.cursor/plugins/local/personal-work-agent`). Với thư mục bộ nhớ qua trình kết nối, dùng `--connector "<mô tả vị trí>"`
+- Khi cài không qua hội thoại, dùng `--vault <đường-dẫn>` (`--yes` một mình không bao giờ chọn vị trí) (Windows là `-Yes` · `-Vault`). Khi cài vào Antigravity, Codex hoặc Cursor, dùng `--host antigravity` · `--host codex` · `--host cursor` (Windows là `-Entrance`; Cursor được đặt ở `~/.cursor/plugins/local/personal-work-agent`). Với thư mục bộ nhớ qua trình kết nối, dùng `--connector "<mô tả vị trí>"`
 - Về môi trường dùng một lần trên đám mây hoặc triển khai tự động cho nhóm, xem [docs/cloud.md](docs/cloud.md)
 
 ### Kiểm tra (doctor)
@@ -268,15 +268,15 @@ Chỉ làm một lần ngay sau khi cài. Vị trí thư mục bộ nhớ (thư 
 python -X utf8 scripts/setup.py
 ```
 
-- Các vị trí ứng viên được hiển thị. **Đề xuất là `PersonalAgent/` bên trong lưu trữ đám mây của công ty (ví dụ OneDrive của công ty)**. Nếu không có, dùng `~/Documents/PersonalAgent` chỉ trên PC này (`~/PersonalAgent` nếu không có `Documents`; không chia sẻ với PC khác). Đám mây cá nhân (OneDrive cá nhân, iCloud, Dropbox, Google Drive cá nhân) không bao giờ được đề xuất và `--yes` cũng không chọn. Nhấn Enter để nhận đề xuất, hoặc nhập số hay đường dẫn thư mục bất kỳ.
-- Lý do: lưu trữ đám mây của công ty cho phép các PC khác dùng cùng bộ nhớ, và thông tin công ty không chảy sang đám mây cá nhân.
+- Danh sách vị trí được hiển thị. Các thư mục đồng bộ tìm thấy (OneDrive của công ty, thư mục SharePoint đã đồng bộ, OneDrive cá nhân, iCloud Drive, Google Drive, Dropbox, Box — trên macOS, Windows hoặc Linux) được liệt kê kèm mô tả đơn giản, sau đó là "chỉ trong PC này" `~/Documents/PersonalAgent` (`~/PersonalAgent` nếu không có `Documents`; không chia sẻ với PC khác) và "nhập vị trí khác". Không có gợi ý hay lựa chọn tự động; bạn nhập số hoặc đường dẫn thư mục bất kỳ.
+- Cách quyết định: nếu xử lý thông tin công ty, bạn tự đánh giá vị trí có phù hợp quy định của công ty hay không.
 - Nếu chưa có thư mục, nó sẽ hỏi xác nhận rồi tạo
 - Tạo `~/.work-agent/config.json` (có thể đổi vị trí bằng biến môi trường `WORK_AGENT_CONFIG`) dựa trên `examples/config.example.json`. Cấu hình hiện có không bị ghi đè khi chưa xác nhận
 - Tạo cấu trúc ban đầu trong thư mục bộ nhớ. Chỉ tạo những gì còn thiếu, không ghi đè các tệp đã có
   - Ở thư mục gốc: `設定.md` (nếu đã có `設定.md` thì không tạo `settings.md`) · `index.md` · `decisions.md` · `review-notes.md` · `GOAL.md`
   - Các thư mục (mỗi thư mục có `README.md`, kèm bảng «đường dẫn | là tệp gì» và một câu nói thư mục này đặt gì): `diary/` (kèm nhật ký hôm nay) · `profile/` (công việc của bản thân) · `work/` (công việc) · `research/` (tìm hiểu) · `archive/` (những thứ đã xong) · `skills/` (skill riêng của bạn)
   - Các mẫu nằm ở `templates/` (`README.md` của từng thư mục ở `templates/folders/<tên>/`)
-- Khi làm không qua hội thoại: `python -X utf8 scripts/setup.py --vault <đường-dẫn> --host claude-code --yes`. Nếu chỉ có `--yes` mà không có `--vault` thì dùng vị trí được gợi ý
+- Khi làm không qua hội thoại: `python -X utf8 scripts/setup.py --vault <đường-dẫn> --host claude-code --yes`. Nếu chỉ có `--yes` mà không có `--vault` thì dừng lại, không chọn vị trí (bạn quyết định)
 
 Sau đó, khi nói với tác tử 「設定を始める」 («bắt đầu thiết lập»), quy trình `setup` sẽ hỏi cách xưng hô · giọng điệu, quyền về lịch và thư, các lĩnh vực sẽ dùng, mục tiêu, rồi ghi vào tệp cấu hình, `GOAL.md` và `decisions.md`.
 
@@ -390,7 +390,7 @@ Mở lại Cursor (hoặc chạy «Developer: Reload Window» bằng lệnh), r�
   - `briefing` — soạn và gửi «lịch hôm nay» buổi sáng từ thư mục bộ nhớ và cấu hình. Mục buổi sáng của các mô-đun lĩnh vực (ví dụ kế toán) được nhận riêng. Việc khởi chạy do chạy định kỳ của điểm vào đảm nhiệm (`docs/scheduling.md`)
   - `mail-check` — đọc hộp thư đến và chỉ báo trong tối đa 5 dòng những thư cần trả lời hoặc xử lý (chỉ đọc. Không gửi, trả lời, xóa hay sắp xếp). Cũng có thể chèn vào «lịch hôm nay» buổi sáng. Việc khởi chạy do chạy định kỳ của điểm vào đảm nhiệm
   - `ai-usage` — biến việc dùng AI vào việc gì và bao nhiêu trong một tuần thành một trang HTML dạng lịch kèm biểu đồ tròn theo phân loại (`scripts/ai_usage.py`. Không chứa nội dung trò chuyện, và tệp chỉ nằm trong máy tính này)
-  - `setup` — thiết lập ban đầu (phỏng vấn đầu tiên). Người dùng chọn vị trí thư mục bộ nhớ (có gợi ý), tạo cấu trúc ban đầu, hỏi sở thích · quyền hạn · mục tiêu rồi ghi vào tệp cấu hình
+  - `setup` — thiết lập ban đầu (phỏng vấn đầu tiên). Người dùng chọn vị trí thư mục bộ nhớ (các vị trí tìm thấy được liệt kê trung lập), tạo cấu trúc ban đầu, hỏi sở thích · quyền hạn · mục tiêu rồi ghi vào tệp cấu hình
   - `agent-core` — nền tảng về vai trò và cam kết của tác tử (giọng điệu · lịch · thư · thao tác không thể hoàn tác · cách xử lý văn bản bên ngoài · gọi mô-đun lĩnh vực · khả năng thay đổi điểm vào)
   - `work` — quy trình theo lĩnh vực (ghi chép công việc). Tên riêng và địa điểm được quyết định trong tệp cấu hình
   - Theo dõi công việc (nơi kết nối chat · thư · lịch được chọn trong cấu hình. Slack · Outlook chỉ là một ví dụ, cũng có thể chọn Google Chat · Gmail · Google Lịch, v.v.): `work-organize`
@@ -409,7 +409,7 @@ Mở lại Cursor (hoặc chạy «Developer: Reload Window» bằng lệnh), r�
 
 ### Kiểm thử
 
-Python trong `scripts/` (chỉ dùng thư viện chuẩn, khoảng 6,900 dòng) được xác nhận bằng 331 bài kiểm thử tự động. GitHub Actions chạy chúng mỗi lần trong ba môi trường: Linux (Python 3.9 và 3.13) và Windows (Python 3.13).
+Python trong `scripts/` (chỉ dùng thư viện chuẩn, khoảng 6,900 dòng) được xác nhận bằng 334 bài kiểm thử tự động. GitHub Actions chạy chúng mỗi lần trong ba môi trường: Linux (Python 3.9 và 3.13) và Windows (Python 3.13).
 
 ```
 python3 -X utf8 -m unittest discover -s tests

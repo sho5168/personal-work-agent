@@ -139,7 +139,7 @@ Zur Installation für Codex siehe weiter unten „Mit Codex nutzen“.
 
 Im ersten Gespräch tut der Agent in einfachen Worten Folgendes. Sie müssen nur antworten.
 
-- Er fragt, wo das Gedächtnis liegen soll, mit einer Empfehlung. Wenn sie passt, antworten Sie „OK“
+- Er fragt, wo das Gedächtnis liegen soll, indem es die Möglichkeiten auflistet (ohne Empfehlung). Sie wählen den Ort selbst
 - Der Agent legt den Ordner und die ersten Dateien an
 - Er fragt zuerst, wie er Sie ansprechen soll (Anrede und Tonfall), und nach den regelmäßigen Läufen (nur auswählen; der Agent erstellt die regelmäßigen Läufe der App), und danach nach Ihrer Arbeit (Berufsbild, häufig genutzte Werkzeuge, wöchentliche Termine, Umgang mit Terminen und E-Mails, was er sich merken soll). Was Sie nicht beantworten möchten, kann auf „später“ bleiben
 - Er schreibt die Antworten in die Konfiguration, die Ziele und die Arbeitsnotizen
@@ -172,7 +172,7 @@ irm https://raw.githubusercontent.com/sho5168/personal-work-agent/main/install.p
 - Voraussetzung sind Python 3.9 oder neuer und der Befehl des Einstiegspunkts, in den installiert wird (standardmäßig `claude` von Claude Code; mit `--host` `codex` für Codex, `agy` oder git für Antigravity, git für Cursor). Fehlt etwas, zeigt er einen Hinweis und hält an. Administratorrechte (sudo) werden nicht verwendet
 - Bei der Installation für Claude Code wird auch das automatische Laden zu Gesprächsbeginn registriert (abschalten mit `setup.py --claude-autoload off`; um es von vornherein nicht zu registrieren, `--no-autoload`, unter Windows `-NoAutoload`)
 - Wenn Sie schon geklont haben, installiert `bash install.sh --local` (unter Windows `.\install.ps1 -Local`) aus diesem Klon
-- Für eine Installation ohne Dialog nutzen Sie `--yes` (verwendet den empfohlenen Ort) oder `--vault <Pfad>` (unter Windows `-Yes` · `-Vault`). Für die Installation in Antigravity, Codex oder Cursor `--host antigravity` · `--host codex` · `--host cursor` (unter Windows `-Entrance`; Cursor liegt in `~/.cursor/plugins/local/personal-work-agent`). Für einen Gedächtnisordner über einen Konnektor `--connector "<Beschreibung des Orts>"`
+- Für eine Installation ohne Dialog nutzen Sie `--vault <Pfad>` (`--yes` allein wählt nie einen Ort) (unter Windows `-Yes` · `-Vault`). Für die Installation in Antigravity, Codex oder Cursor `--host antigravity` · `--host codex` · `--host cursor` (unter Windows `-Entrance`; Cursor liegt in `~/.cursor/plugins/local/personal-work-agent`). Für einen Gedächtnisordner über einen Konnektor `--connector "<Beschreibung des Orts>"`
 - Für Wegwerf-Umgebungen in der Cloud oder die automatische Einführung im Team siehe [docs/cloud.md](docs/cloud.md)
 
 ### Prüfung (doctor)
@@ -268,15 +268,15 @@ Sie wird nach der Installation einmalig am Anfang durchgeführt. Den Ort des Ged
 python -X utf8 scripts/setup.py
 ```
 
-- Es werden Kandidaten für den Ort des Gedächtnisordners angezeigt. **Empfohlen wird `PersonalAgent/` im Firmen-Cloud-Speicher (z. B. dem OneDrive der Firma)**. Gibt es keinen, wird `~/Documents/PersonalAgent` nur auf diesem PC verwendet (`~/PersonalAgent`, falls es kein `Documents` gibt; nicht mit anderen PCs geteilt). Private Clouds (privates OneDrive, iCloud, Dropbox, privates Google Drive) werden nie angeboten und von `--yes` nie gewählt. Enter übernimmt die Empfehlung; eine Nummer oder ein beliebiger Ordnerpfad ist auch möglich.
-- Grund: Im Firmen-Cloud-Speicher nutzen auch andere PCs dasselbe Gedächtnis, und Firmeninformationen gelangen nicht in private Clouds.
+- Es erscheint eine Liste möglicher Orte. Gefundene Sync-Ordner (OneDrive der Firma, synchronisierte SharePoint-Ordner, privates OneDrive, iCloud Drive, Google Drive, Dropbox, Box — unter macOS, Windows oder Linux) werden mit einer schlichten Beschreibung aufgelistet, danach „nur dieser PC“ `~/Documents/PersonalAgent` (`~/PersonalAgent`, falls es kein `Documents` gibt; nicht mit anderen PCs geteilt) und „anderen Ort eingeben“. Nichts wird empfohlen oder automatisch gewählt; Sie geben eine Nummer oder einen beliebigen Ordnerpfad ein.
+- Entscheidung: Bei Firmeninformationen beurteilen Sie selbst, ob der Ort zu den Regeln Ihrer Firma passt.
 - Gibt es den Ordner nicht, wird er nach Rückfrage angelegt
 - Er erstellt `~/.work-agent/config.json` (der Ort lässt sich mit der Umgebungsvariable `WORK_AGENT_CONFIG` ändern) auf Grundlage von `examples/config.example.json`. Eine vorhandene Konfiguration wird nicht ohne Rückfrage überschrieben
 - Er legt im Gedächtnisordner den Grundaufbau an. Es wird nur angelegt, was fehlt; vorhandene Dateien werden nicht überschrieben
   - Im Hauptverzeichnis: `設定.md` (gibt es `設定.md` schon, wird `settings.md` nicht angelegt) · `index.md` · `decisions.md` · `review-notes.md` · `GOAL.md`
   - Ordner (jeweils mit einer `README.md`, mit einer Tabelle „Pfad | welche Datei“ und einem Satz dazu, was hineingehört): `diary/` (mit dem heutigen Tagebuch) · `profile/` (die Arbeit der Person) · `work/` (Arbeit) · `research/` (Recherchen) · `archive/` (Abgeschlossenes) · `skills/` (Ihre eigenen Skills)
   - Die Vorlagen liegen in `templates/` (die `README.md` der Ordner in `templates/folders/<Name>/`)
-- Ohne Dialog: `python -X utf8 scripts/setup.py --vault <Pfad> --host claude-code --yes`. Mit `--yes` ohne `--vault` wird der empfohlene Ort verwendet
+- Ohne Dialog: `python -X utf8 scripts/setup.py --vault <Pfad> --host claude-code --yes`. Mit `--yes` ohne `--vault` bricht es ab, statt einen Ort zu wählen (Sie entscheiden)
 
 Wenn Sie danach dem Agenten 「設定を始める」 („Einrichtung starten“) sagen, fragt die Arbeitsanleitung `setup` nach Anrede und Tonfall, den Berechtigungen für Termine und E-Mails, den genutzten Bereichen und den Zielen und schreibt sie in die Konfigurationsdatei, `GOAL.md` und `decisions.md`.
 
@@ -390,7 +390,7 @@ Unterschiede:
   - `briefing` — stellt den „Tagesplan“ am Morgen aus Gedächtnisordner und Konfiguration zusammen und liefert ihn. Der Morgenabschnitt der Bereichsmodule (zum Beispiel Buchhaltung) wird separat empfangen. Angestoßen wird er vom regelmäßigen Lauf des Einstiegspunkts (`docs/scheduling.md`)
   - `mail-check` — liest den Posteingang und meldet in höchstens 5 Zeilen nur die E-Mails, die eine Antwort oder Maßnahme erfordern (nur lesen. Es wird nicht gesendet, geantwortet, gelöscht oder sortiert). Lässt sich auch in den „Tagesplan“ am Morgen einfügen. Angestoßen wird er vom regelmäßigen Lauf des Einstiegspunkts
   - `ai-usage` — macht daraus, wofür und wie viel die KI innerhalb einer Woche genutzt wurde, eine einzige HTML-Seite in Form eines Terminplans mit Kreisdiagrammen je Kategorie (`scripts/ai_usage.py`. Der Inhalt der Gespräche ist nicht enthalten, und die Dateien bleiben nur auf diesem PC)
-  - `setup` — Ersteinrichtung (Eingangsinterview). Die Nutzerin oder der Nutzer wählt den Ort des Gedächtnisordners (eine Empfehlung wird gemacht), der Grundaufbau wird angelegt, und Vorlieben, Berechtigungen und Ziele werden erfragt und in die Konfigurationsdatei geschrieben
+  - `setup` — Ersteinrichtung (Eingangsinterview). Die Nutzerin oder der Nutzer wählt den Ort des Gedächtnisordners (gefundene Orte werden neutral aufgelistet), der Grundaufbau wird angelegt, und Vorlieben, Berechtigungen und Ziele werden erfragt und in die Konfigurationsdatei geschrieben
   - `agent-core` — die Grundlage für Rolle und Versprechen des Agenten (Tonfall, Termine, E-Mails, nicht rückgängig zu machende Aktionen, Umgang mit externem Text, Aufruf der Bereichsmodule, Austauschbarkeit der Einstiegspunkte)
   - `work` — Arbeitsanleitungen je Bereich (Arbeitsaufzeichnung). Eigennamen und Orte werden in der Konfigurationsdatei bestimmt
   - Arbeitsnachverfolgung (das Verbindungsziel für Chat, E-Mail und Termine wird in der Konfiguration gewählt. Slack und Outlook sind nur ein Beispiel; auch Google Chat, Gmail, Google Kalender usw. sind wählbar): `work-organize`
@@ -409,7 +409,7 @@ Unterschiede:
 
 ### Tests
 
-Das Python in `scripts/` (nur Standardbibliothek, etwa 6,900 Zeilen) wird durch 331 automatische Tests geprüft. GitHub Actions führt sie bei jeder Änderung in drei Umgebungen aus: Linux (Python 3.9 und 3.13) und Windows (Python 3.13).
+Das Python in `scripts/` (nur Standardbibliothek, etwa 6,900 Zeilen) wird durch 334 automatische Tests geprüft. GitHub Actions führt sie bei jeder Änderung in drei Umgebungen aus: Linux (Python 3.9 und 3.13) und Windows (Python 3.13).
 
 ```
 python3 -X utf8 -m unittest discover -s tests

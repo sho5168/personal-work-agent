@@ -1,8 +1,7 @@
 """初回設定: 記憶フォルダ（記憶と設定を置くフォルダ）の場所を利用者が選び、設定ファイルと最初のファイルを作る。
 
-    python -X utf8 scripts/setup.py                       # 対話で行う（おすすめの場所は Enter で選べる）
+    python -X utf8 scripts/setup.py                       # 対話で行う（見つかった場所の一覧から、利用者が選ぶ）
     python -X utf8 scripts/setup.py --vault PATH --host claude-code --yes   # 対話なし
-    python -X utf8 scripts/setup.py --yes                 # 対話なし。おすすめの場所を使う
     python -X utf8 scripts/setup.py --connector "Google Drive の PersonalAgent/" --yes   # コネクタ経由の記憶フォルダを設定に書く
     python -X utf8 scripts/setup.py --vault PATH --dry-run   # 何も書かず、作る予定だけを表示する
     python -X utf8 scripts/setup.py --yes --chat google-chat --mail gmail --calendar google-calendar   # 接続先を設定に書く
@@ -10,8 +9,8 @@
     python -X utf8 scripts/setup.py --claude-autoload off   # 上の登録を外す（やめるとき）
     python -X utf8 scripts/setup.py self-test             # 一時フォルダでの自己点検
 
-- 記憶フォルダの場所は利用者が決める。おすすめ（同期フォルダの PersonalAgent、無ければ ~/Documents/PersonalAgent）を候補として出し、
-  Enter でそれを選べる。任意のパスも入力できる。同期フォルダなら、スマホ・別の PC・クラウドのコネクタからも同じ記憶を使える。
+- 記憶フォルダの場所は利用者が決める。見つかった同期フォルダとこのPCの中のフォルダを、それぞれ何かを書いて中立に並べ、番号か好きなパスで選んでもらう（おすすめ・自動の選択はしない。--yes だけでは場所を選ばず、--vault PATH を求めて止まる）。
+  会社の OneDrive・個人の OneDrive・iCloud・Google ドライブ・Dropbox・このPCの中だけ、のどれにするかは利用者の環境しだい。同期フォルダなら、別の PC・クラウドのコネクタからも同じ記憶を使える。
 - 設定ファイルは ~/.work-agent/config.json（環境変数 WORK_AGENT_CONFIG があればその場所）。examples/config.example.json をもとにする。
 - 記憶フォルダに既に中身があるときは「既存の記憶フォルダ」として、設定ファイルの実名（起点ファイルの実名・テーマ別フォルダの構成）に従い、足りないものだけ作る。--dry-run で作る予定だけを見られる。
 - templates/ の雛形（直下のファイルと diary/・profile/・work/・research/・archive/・skills/ の README）は、記憶フォルダに無いものだけ作る。既存のファイルは上書きしない。
@@ -49,7 +48,6 @@ SETTINGS_NAMES = ('settings.md', '設定.md')
 STARTER_FOLDERS = ('diary', 'profile', 'work', 'research', 'archive', 'skills')
 DEFAULT_THEMES = vault_names.DEFAULT_THEME_FOLDERS
 VAULT_FOLDER_NAME = 'PersonalAgent'
-RECOMMEND_REASON = '会社の保存先なら、別のPCからも同じ記憶が使えます。'
 
 
 def sync_roots(home=None, windows_drives=None):
@@ -58,49 +56,42 @@ def sync_roots(home=None, windows_drives=None):
 
 
 def vault_candidates(home=None, windows_drives=None, work_pc=None):
-    """記憶フォルダの候補 [(説明, パス)]。先頭がおすすめ。会社の保存先（会社の OneDrive・SharePoint の同期フォルダ・会社の Dropbox）だけを先に、
-    最後にこのPCの中のフォルダ。個人のクラウド（個人の OneDrive・iCloud・個人の Dropbox・Google ドライブ）は候補に出さない
-    （利用者が場所を自分で書くのは自由）。チームで共有の SharePoint は、会社の OneDrive が無いときはおすすめにしない。work_pc は互換のため受け取るだけ。"""
+    """記憶フォルダの候補 [(説明, パス)]。見つかった同期フォルダを、それぞれが何かを平易に書いて並べ、最後にこのPCの中のフォルダ。
+    どれかをおすすめ・先に選んでおくことはしない（選ぶのは利用者）。work_pc は互換のため受け取るだけ。"""
     home = Path(home) if home else Path.home()
-    roots = [r for r in storage_roots.find_roots(home, windows_drives) if r['kind'] == storage_roots.COMPANY]
+    roots = storage_roots.find_roots(home, windows_drives)
     documents = home / 'Documents'
     local = documents / VAULT_FOLDER_NAME if documents.is_dir() else home / VAULT_FOLDER_NAME
     kind, label = storage_roots.classify_path(local, home, windows_drives)
-    if kind == storage_roots.COMPANY:
-        local_label = '%sの中の Documents（このPCのフォルダとして使えます）' % label
-    elif kind == storage_roots.LOCAL:
+    if kind == storage_roots.LOCAL:
         local_label = 'このPCの中だけ（ほかのPCとは共有されません）'
     else:
-        local, local_label = home / VAULT_FOLDER_NAME, 'このPCの中だけ（ほかのPCとは共有されません）'
-    plain = [(r['label'], r['path'] / VAULT_FOLDER_NAME) for r in roots if not r['shared']]
-    shared = [(r['label'], r['path'] / VAULT_FOLDER_NAME) for r in roots if r['shared']]
-    local_item = [] if any(path == local for _, path in plain + shared) else [(local_label, local)]
-    if plain:
-        return plain + shared + local_item
-    return local_item + shared
-
-
-def recommended_vault(home=None, windows_drives=None, work_pc=None):
-    return vault_candidates(home, windows_drives)[0][1]
+        local_label = '%sの中の Documents' % label
+    items = [(r['label'], r['path'] / VAULT_FOLDER_NAME) for r in roots]
+    if not any(path == local for _, path in items):
+        items.append((local_label, local))
+    return items
 
 
 def choose_vault_text(input_fn=input, out=print, home=None, work_pc=None):
-    """候補を見せて、番号・パス・Enter（おすすめ）のどれかで選んでもらう。選ばれたパスの文字列を返す。"""
+    """候補を中立に並べ、利用者に番号か好きなパスで選んでもらう。選ばれたパスの文字列を返す。何も選ばれないときは SetupError（おすすめも自動の選択もしない）。"""
     candidates = vault_candidates(home)
+    other = len(candidates) + 1
     out('記憶フォルダは、記憶と設定を置くフォルダです。場所は利用者が決めます（あとで変えられます）。')
-    out('候補（会社の保存先か、このPCの中だけ。ほかの場所にしたいときは、パスを自分で書いてください）:')
+    out('見つかった場所:')
     for number, (label, path) in enumerate(candidates, 1):
-        out('  %d. %s  %s%s' % (number, path, label, '  ← おすすめ' if number == 1 else ''))
-    if candidates[0][0].startswith('会社の'):
-        out('おすすめの理由: ' + RECOMMEND_REASON)
-    else:
-        out('おすすめの理由: 会社の保存先（会社の OneDrive など）が見つからないので、このPCの中のフォルダを提案します。会社で使ってよい保存先が決まっていれば、そこに置くと別のPCからも使えます。')
-    answer = ask('番号か、好きなフォルダのパス（Enter で 1 のおすすめ）: ', input_fn)
-    if not answer:
-        return str(candidates[0][1])
-    if answer.isdigit() and 1 <= int(answer) <= len(candidates):
-        return str(candidates[int(answer) - 1][1])
-    return answer
+        out('  %d. %s  %s' % (number, path, label))
+    out('  %d. 別の場所を入力する' % other)
+    for _ in range(3):
+        answer = ask('番号か、好きなフォルダのパス: ', input_fn)
+        if answer.isdigit() and 1 <= int(answer) <= len(candidates):
+            return str(candidates[int(answer) - 1][1])
+        if answer.isdigit() and int(answer) == other:
+            answer = ask('フォルダのパス: ', input_fn)
+        if answer:
+            return answer
+        out('場所が選ばれていません。番号かパスを入力してください。')
+    raise SetupError('記憶フォルダの場所が決まりませんでした。場所を決めてから、もう一度実行してください（--vault PATH でも指定できます）')
 
 
 class SetupError(ValueError):
@@ -356,8 +347,8 @@ def run(vault_arg=None, host_arg=None, assume_yes=False, overwrite_config=False,
     if vault_arg:
         vault_text = vault_arg
     elif assume_yes:
-        vault_text = str(recommended_vault(work_pc=work_pc))
-        out('記憶フォルダの場所の指定が無いので、おすすめの場所を使います: %s' % vault_text)
+        raise SetupError('記憶フォルダの場所が決まっていません。--yes だけでは場所を選びません。--vault PATH で場所を指定してください'
+                         '（候補は、--yes なしで setup.py を実行すると一覧が出ます）')
     else:
         vault_text = choose_vault_text(input_fn, out, work_pc=work_pc)
     if not vault_text:
@@ -661,16 +652,15 @@ def self_test():
             (third / '設定.md').write_text('x', encoding='utf-8')
             copy_starters(third)
             assert not (third / 'settings.md').exists()
-            # おすすめの場所の検出（偽の HOME で）
+            # 候補の検出（偽の HOME で）。おすすめは出さず、見つかったものを並べる
             fake = base / 'home'
             (fake / 'Documents').mkdir(parents=True)
-            assert recommended_vault(fake, []) == fake / 'Documents' / VAULT_FOLDER_NAME
+            assert [p for _, p in vault_candidates(fake, [])] == [fake / 'Documents' / VAULT_FOLDER_NAME]
             (fake / 'Dropbox').mkdir()
-            (fake / 'Library' / 'Mobile Documents' / 'com~apple~CloudDocs').mkdir(parents=True)
-            assert recommended_vault(fake, []) == fake / 'Documents' / VAULT_FOLDER_NAME  # 個人のクラウドは出さない
             (fake / 'OneDrive - 会社').mkdir()
-            assert recommended_vault(fake, []) == fake / 'OneDrive - 会社' / VAULT_FOLDER_NAME
-            assert vault_candidates(fake, [])[-1][1] == fake / 'Documents' / VAULT_FOLDER_NAME
+            found = [p for _, p in vault_candidates(fake, [])]
+            assert fake / 'OneDrive - 会社' / VAULT_FOLDER_NAME in found and fake / 'Dropbox' / VAULT_FOLDER_NAME in found
+            assert found[-1] == fake / 'Documents' / VAULT_FOLDER_NAME
             # 対話（入力を差し込む）
             answers = iter([str(base / 'ask'), 'y'])
             os.environ['WORK_AGENT_CONFIG'] = str(base / 'cfg2' / 'config.json')

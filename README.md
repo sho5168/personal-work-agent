@@ -141,7 +141,7 @@ Codex の入れ方は、下の「Codex で使う」を見る。
 
 最初の会話で、エージェントがやさしい言葉で次のことをする。あなたが答えるだけでよい。
 
-- 記憶を置くフォルダの場所を、おすすめつきで聞く。よければ「OK」と答える
+- 記憶を置くフォルダの場所を、選択肢を並べて聞く（おすすめはしない）。好きな場所を選ぶ
 - フォルダと最初のファイルを、エージェントが作る
 - 呼び方（呼び名・口調）と定期実行（選ぶだけ。アプリの定期実行をエージェントが作る）を先に聞き、そのあと仕事について聞く（職種・よく使うツール・毎週の定例・予定とメールの扱い・覚えておいてほしいこと）。答えたくないものは「あとで」でよい
 - 聞いた答えを、設定・目標・仕事のメモに書く
@@ -174,7 +174,7 @@ irm https://raw.githubusercontent.com/sho5168/personal-work-agent/main/install.p
 - 前提は Python 3.9 以上と、入れる入口のコマンド（既定は Claude Code の `claude`。`--host` で選ぶと、Codex は `codex`、Antigravity は `agy` か git、Cursor は git）。無ければ、案内を出して止まる。管理者権限（sudo）は使わない
 - Claude Code に入れたときは、会話の始めの自動読み込みも登録する（やめるときは `setup.py --claude-autoload off`。最初から登録しないなら `--no-autoload`、Windows は `-NoAutoload`）
 - クローン済みなら `bash install.sh --local`（Windows は `.\install.ps1 -Local`）で、そのクローンから入れる
-- 対話なしで入れるときは `--yes`（おすすめの場所を使う）や `--vault <パス>`（Windows は `-Yes`・`-Vault`）。Antigravity・Codex・Cursor に入れるときは `--host antigravity`・`--host codex`・`--host cursor`（Windows は `-Entrance`。Cursor は `~/.cursor/plugins/local/personal-work-agent` に置く）。コネクタ経由の記憶フォルダは `--connector "<場所の説明>"`
+- 対話なしで入れるときは `--vault <パス>`（`--yes` だけでは場所を選ばない）（Windows は `-Yes`・`-Vault`）。Antigravity・Codex・Cursor に入れるときは `--host antigravity`・`--host codex`・`--host cursor`（Windows は `-Entrance`。Cursor は `~/.cursor/plugins/local/personal-work-agent` に置く）。コネクタ経由の記憶フォルダは `--connector "<場所の説明>"`
 - クラウドの使い捨て環境やチームでの自動導入は [docs/cloud.md](docs/cloud.md)
 
 ### 点検（doctor）
@@ -270,15 +270,15 @@ done
 python -X utf8 scripts/setup.py
 ```
 
-- 記憶フォルダの場所の候補が出る。**おすすめは、会社のクラウド（会社の OneDrive など）の中の `PersonalAgent/`**。会社のクラウドが無ければ、このPCの中だけの `~/Documents/PersonalAgent`（`Documents` が無ければ `~/PersonalAgent`。ほかのPCとは共有されない）。個人のクラウド（個人の OneDrive・iCloud・Dropbox・個人の Google ドライブ）は候補に出さない（`--yes` でも選ばれない）。Enter でおすすめを選べる。番号か、好きなフォルダのパスを入力してもよい
-- おすすめの理由：会社のクラウドなら、別のPCからも同じ記憶が使え、会社の情報が個人のクラウドへ流れない
+- 記憶フォルダの場所の候補が一覧で出る。見つかった同期フォルダ（会社の OneDrive・SharePoint の同期フォルダ・個人の OneDrive・iCloud Drive・Google ドライブ・Dropbox・Box。macOS・Windows・Linux のどれでも）を、それぞれ何かを書いて並べ、最後に「このPCの中だけ」の `~/Documents/PersonalAgent`（`Documents` が無ければ `~/PersonalAgent`。ほかのPCとは共有されない）と「別の場所を入力する」が付く。おすすめも自動の選択もしない。番号か、好きなフォルダのパスを入力して選ぶ
+- 場所の決め方：会社の情報を扱うなら、置き場所が会社の決まりに合うかは利用者が判断する
 - フォルダが無ければ、確認してから作る
 - `~/.work-agent/config.json`（環境変数 `WORK_AGENT_CONFIG` で場所を変えられる）を、`examples/config.example.json` をもとに作る。既存の設定は、確認なしに書き換えない
 - 記憶フォルダに、最初の構成を作る。無いものだけ作り、既存のファイルは上書きしない
   - 直下：`設定.md`（`設定.md` が既にあれば `settings.md` は作らない）・`index.md`・`decisions.md`・`review-notes.md`・`GOAL.md`
   - フォルダ（それぞれに `README.md`。「パス｜何のファイルか」の表と、何を置くかの一文つき）：`diary/`（今日の日記つき）・`profile/`（本人の仕事のこと）・`work/`（仕事）・`research/`（調べもの）・`archive/`（終わったもの）・`skills/`（あなた専用のスキル）
   - 雛形は `templates/`（フォルダの `README.md` は `templates/folders/<名前>/`）
-- 対話なしで行うときは `python -X utf8 scripts/setup.py --vault <パス> --host claude-code --yes`。`--vault` を付けずに `--yes` だけなら、おすすめの場所を使う
+- 対話なしで行うときは `python -X utf8 scripts/setup.py --vault <パス> --host claude-code --yes`。`--vault` を付けずに `--yes` だけなら、場所を選ばずに止まる（場所は利用者が決める）
 
 そのあと、エージェントに「設定を始める」と話しかけると、`setup` 手順書が呼び名・口調、予定とメールの権限、使う分野、目標を聞いて、設定ファイルと `GOAL.md`・`decisions.md` に書く。
 
@@ -392,7 +392,7 @@ Cursor を開き直す（またはコマンドで「Developer: Reload Window」�
   - `briefing` — 朝の「今日の予定」を記憶フォルダと設定から組み立てて届ける。分野モジュール（例: 経理）の朝の節は別便で受け取る。起こすのは入口の定期実行（`docs/scheduling.md`）
   - `mail-check` — 受信トレイを読み、返事や対応が要るメールだけを最大5行で知らせる（読むだけ。送信・返信・削除・整理はしない）。朝の「今日の予定」にも差し込める。起こすのは入口の定期実行
   - `ai-usage` — 1週間にAIを何にどれだけ使ったかを、予定表の形と分類ごとの円グラフの1枚のHTMLにする（`scripts/ai_usage.py`。会話の中身は入れず、ファイルはこのPCの中だけ）
-  - `setup` — 初回設定（初期インタビュー）。記憶フォルダの場所を利用者が選び（おすすめを出す）、最初の構成を作り、好み・権限・目標を聞いて設定ファイルに書く
+  - `setup` — 初回設定（初期インタビュー）。記憶フォルダの場所を利用者が選び（見つかった場所を並べて選んでもらう）、最初の構成を作り、好み・権限・目標を聞いて設定ファイルに書く
   - `agent-core` — エージェントの役割と約束の土台（口調・予定・メール・取り消せない操作・外部の本文の扱い・分野モジュールの呼び出し・入口の交換可能性）
   - `work` — 分野別の手順（仕事の記録）。固有の名前や場所は設定ファイルで決める
   - 業務フォロー（チャット・メール・予定の接続先は設定で選ぶ。Slack・Outlook は例の1つで、Google Chat・Gmail・Google カレンダーなども選べる）：`work-organize`
@@ -411,7 +411,7 @@ Cursor を開き直す（またはコマンドで「Developer: Reload Window」�
 
 ### テスト
 
-`scripts/` の Python（標準ライブラリだけ、約6,900行）を、自動テスト331件で確かめている。GitHub Actions で、Linux（Python 3.9・3.13）と Windows（Python 3.13）の3つの環境で毎回動かす。
+`scripts/` の Python（標準ライブラリだけ、約6,900行）を、自動テスト334件で確かめている。GitHub Actions で、Linux（Python 3.9・3.13）と Windows（Python 3.13）の3つの環境で毎回動かす。
 
 ```
 python3 -X utf8 -m unittest discover -s tests
