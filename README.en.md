@@ -3,7 +3,7 @@
 [![tests](https://github.com/sho5168/personal-work-agent/actions/workflows/ci.yml/badge.svg)](https://github.com/sho5168/personal-work-agent/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-[日本語](README.md) | [English](README.en.md)
+[日本語](README.md) | [English](README.en.md) | [简体中文](README.zh-CN.md) | [한국어](README.ko.md)
 
 **A plugin that lets business people who can't yet get the most out of AI build their own dedicated AI agent, in their own environment.**
 
@@ -365,7 +365,7 @@ Not available: conversation-log backfill (`diary_backfill.py`) is Claude Code on
 
 ### Tests
 
-The Python in `scripts/` (standard library only, about 5,600 lines) is covered by 250 automated tests. GitHub Actions runs them on every push in three environments: Linux (Python 3.9, 3.13) and Windows (Python 3.13).
+The Python in `scripts/` (standard library only, about 5,600 lines) is covered by 254 automated tests. GitHub Actions runs them on every push in three environments: Linux (Python 3.9, 3.13) and Windows (Python 3.13).
 
 ```
 python3 -X utf8 -m unittest discover -s tests

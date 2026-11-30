@@ -3,7 +3,7 @@
 [![tests](https://github.com/sho5168/personal-work-agent/actions/workflows/ci.yml/badge.svg)](https://github.com/sho5168/personal-work-agent/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-[日本語](README.md) | [English](README.en.md)
+[日本語](README.md) | [English](README.en.md) | [简体中文](README.zh-CN.md) | [한국어](README.ko.md)
 
 **AIを使いこなせていないビジネスパーソンが、自分の環境に専用のAIエージェントを構築できるプラグイン。**
 
@@ -366,7 +366,7 @@ codex plugin add personal-work-agent@personal-work-agent
 
 ### テスト
 
-`scripts/` の Python（標準ライブラリだけ、約5,600行）を、自動テスト250件で確かめている。GitHub Actions で、Linux（Python 3.9・3.13）と Windows（Python 3.13）の3つの環境で毎回動かす。
+`scripts/` の Python（標準ライブラリだけ、約5,600行）を、自動テスト254件で確かめている。GitHub Actions で、Linux（Python 3.9・3.13）と Windows（Python 3.13）の3つの環境で毎回動かす。
 
 ```
 python3 -X utf8 -m unittest discover -s tests
