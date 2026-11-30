@@ -1,6 +1,7 @@
 """公式一覧の検証に合わせた配置の点検（標準ライブラリだけ）。
 
-- 本体のプラグインに Claude Code の command 型フックを置かない（任意の追加プラグイン plugins/memory-boot に分ける）
+- プラグインに Claude Code の command 型フックを置かない。追加プラグイン（plugins/）も作らない
+- 会話の始めの自動読み込みは、setup.py が利用者の Claude 設定（settings.json）に登録する（何度でも同じ・他の設定は残す・外せる）
 - HTML ファイルと、scripts/ の日本語のファイル名を置かない
 """
 import json
@@ -12,7 +13,8 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-COMPANION = ROOT / 'plugins' / 'memory-boot'
+LAUNCHER = ROOT / 'scripts' / 'boot_launcher.py'
+SCRIPTS = str(ROOT / 'scripts')
 
 
 def tracked_or_present(folder):
@@ -25,6 +27,14 @@ class Layout(unittest.TestCase):
         # 他の入口のフックは残す
         for relative in ('hooks/codex.json', 'hooks/cursor.json', 'hooks.json'):
             self.assertTrue((ROOT / relative).is_file(), relative)
+
+    def test_no_plugins_folder_and_single_marketplace_entry(self):
+        self.assertFalse((ROOT / 'plugins').exists())
+        market = json.loads((ROOT / '.claude-plugin' / 'marketplace.json').read_text(encoding='utf-8'))
+        self.assertEqual([p['name'] for p in market['plugins']], ['personal-work-agent'])
+        self.assertEqual(market['plugins'][0]['source'], './')
+        main = json.loads((ROOT / '.claude-plugin' / 'plugin.json').read_text(encoding='utf-8'))
+        self.assertEqual(market['plugins'][0]['version'], main['version'])
 
     def test_no_html_files_in_the_plugin(self):
         found = [str(p.relative_to(ROOT)) for p in ROOT.rglob('*') if p.is_file() and p.suffix.lower() in ('.html', '.htm')
@@ -41,36 +51,13 @@ class Layout(unittest.TestCase):
             self.assertTrue((ROOT / 'scripts' / name).is_file(), name)
 
 
-class CompanionPlugin(unittest.TestCase):
-    def load(self, path):
-        return json.loads(path.read_text(encoding='utf-8'))
-
-    def test_manifest_matches_main_plugin(self):
-        main = self.load(ROOT / '.claude-plugin' / 'plugin.json')
-        data = self.load(COMPANION / '.claude-plugin' / 'plugin.json')
-        self.assertEqual(data['name'], 'personal-work-agent-memory-boot')
-        for key in ('version', 'license', 'author', 'repository'):
-            self.assertEqual(data[key], main[key], key)
-        self.assertTrue(data['description'])
-
-    def test_listed_in_marketplace_with_same_version(self):
-        market = self.load(ROOT / '.claude-plugin' / 'marketplace.json')['plugins']
-        entry = {p['name']: p for p in market}['personal-work-agent-memory-boot']
-        self.assertEqual(entry['source'], './plugins/memory-boot')
-        self.assertEqual(entry['version'], self.load(ROOT / '.claude-plugin' / 'plugin.json')['version'])
-
-    def test_hook_runs_the_launcher(self):
-        hook = self.load(COMPANION / 'hooks' / 'hooks.json')['hooks']['SessionStart'][0]['hooks'][0]
-        self.assertEqual(hook['type'], 'command')
-        self.assertIn('${CLAUDE_PLUGIN_ROOT}/scripts/boot.py', hook['command'])
-        self.assertTrue((COMPANION / 'scripts' / 'boot.py').is_file())
-
-    def run_boot(self, env_extra, stdin=b''):
+class Launcher(unittest.TestCase):
+    def run_boot(self, env_extra, stdin=b'', script=None):
         env = dict(os.environ)
         for key in ('WORK_AGENT_ROOT', 'CLAUDE_CONFIG_DIR'):
             env.pop(key, None)
         env.update(env_extra)
-        return subprocess.run([sys.executable, '-X', 'utf8', str(COMPANION / 'scripts' / 'boot.py')], input=stdin,
+        return subprocess.run([sys.executable, '-X', 'utf8', str(script or LAUNCHER)], input=stdin,
                               stdout=subprocess.PIPE, stderr=subprocess.PIPE, env=env, timeout=30)
 
     def test_exits_zero_silently_when_main_plugin_not_found(self):
@@ -106,6 +93,107 @@ class CompanionPlugin(unittest.TestCase):
                 (base / folder / 'scripts' / 'memory_boot.py').write_text('print(%r)\n' % text, encoding='utf-8')
             done = self.run_boot({'CLAUDE_CONFIG_DIR': tmp})
         self.assertEqual(done.stdout.decode('utf-8').strip(), 'right')
+
+
+class AutoloadRegistration(unittest.TestCase):
+    def setUp(self):
+        sys.path.insert(0, SCRIPTS)
+        import setup  # noqa: E402
+        self.setup = setup
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.config = Path(self.tmp.name) / 'claude config'
+        self.config.mkdir()
+        self.settings = self.config / 'settings.json'
+        self.lines = []
+
+    def load(self):
+        return json.loads(self.settings.read_text(encoding='utf-8'))
+
+    def session_commands(self):
+        groups = self.load().get('hooks', {}).get('SessionStart', [])
+        return [h['command'] for g in groups for h in g['hooks']]
+
+    def on(self):
+        return self.setup.enable_autoload(self.config, out=self.lines.append)
+
+    def test_registers_and_copies_launcher_outside_the_plugin(self):
+        script = self.on()
+        self.assertEqual(script, self.config / 'personal-work-agent' / 'boot.py')
+        self.assertEqual(script.read_text(encoding='utf-8'), LAUNCHER.read_text(encoding='utf-8'))
+        hook = self.load()['hooks']['SessionStart'][0]['hooks'][0]
+        self.assertEqual(hook['type'], 'command')
+        self.assertLessEqual(hook['timeout'], 5)
+        self.assertIn('python3 -X utf8 "%s"' % script.as_posix(), hook['command'])
+        self.assertTrue(hook['command'].endswith('|| true'))
+        self.assertTrue(self.setup.autoload_status(self.config))
+
+    def test_idempotent_and_updates_a_stale_path(self):
+        self.on()
+        self.on()
+        self.assertEqual(len(self.session_commands()), 1)
+        data = self.load()
+        data['hooks']['SessionStart'][0]['hooks'][0]['command'] = 'python3 "/old/personal-work-agent/boot.py" || true'
+        self.settings.write_text(json.dumps(data), encoding='utf-8')
+        self.on()
+        commands = self.session_commands()
+        self.assertEqual(len(commands), 1)
+        self.assertNotIn('/old/', commands[0])
+
+    def test_preserves_other_settings_and_makes_one_backup(self):
+        original = {'model': 'opus', 'permissions': {'allow': ['Bash(ls:*)']}, '日本語': 'そのまま',
+                    'hooks': {'PreToolUse': [{'matcher': 'Bash', 'hooks': [{'type': 'command', 'command': 'echo hi'}]}],
+                              'SessionStart': [{'hooks': [{'type': 'command', 'command': 'echo mine'}]}]}}
+        self.settings.write_text(json.dumps(original), encoding='utf-8')
+        self.on()
+        data = self.load()
+        self.assertEqual(data['model'], 'opus')
+        self.assertEqual(data['permissions'], original['permissions'])
+        self.assertEqual(data['日本語'], 'そのまま')
+        self.assertEqual(data['hooks']['PreToolUse'], original['hooks']['PreToolUse'])
+        self.assertIn('echo mine', self.session_commands())
+        self.assertEqual(len(self.session_commands()), 2)
+        backup = self.config / 'settings.json.bak'
+        self.assertEqual(json.loads(backup.read_text(encoding='utf-8')), original)
+        self.on()  # 2回目はバックアップを上書きしない
+        self.assertEqual(json.loads(backup.read_text(encoding='utf-8')), original)
+
+    def test_remove_restores_other_settings(self):
+        original = {'model': 'opus', 'hooks': {'SessionStart': [{'hooks': [{'type': 'command', 'command': 'echo mine'}]}]}}
+        self.settings.write_text(json.dumps(original), encoding='utf-8')
+        self.on()
+        self.assertTrue(self.setup.disable_autoload(self.config, out=self.lines.append))
+        self.assertEqual(self.load(), original)
+        self.assertFalse((self.config / 'personal-work-agent').exists())
+        self.assertFalse(self.setup.autoload_status(self.config))
+        self.assertFalse(self.setup.disable_autoload(self.config, out=self.lines.append))
+
+    def test_remove_drops_empty_hooks_when_nothing_else_there(self):
+        self.on()
+        self.setup.disable_autoload(self.config, out=self.lines.append)
+        self.assertEqual(self.load(), {})
+
+    def test_broken_settings_file_is_left_alone(self):
+        self.settings.write_text('{ not json', encoding='utf-8')
+        with self.assertRaises(self.setup.SetupError):
+            self.on()
+        self.assertEqual(self.settings.read_text(encoding='utf-8'), '{ not json')
+
+    def test_cli_flag_uses_claude_config_dir(self):
+        env = dict(os.environ, CLAUDE_CONFIG_DIR=str(self.config))
+        for flag, expect in (('on', True), ('on', True), ('off', False)):
+            done = subprocess.run([sys.executable, '-X', 'utf8', str(ROOT / 'scripts' / 'setup.py'), '--claude-autoload', flag],
+                                  stdout=subprocess.PIPE, stderr=subprocess.PIPE, env=env, timeout=60)
+            self.assertEqual(done.returncode, 0, done.stderr)
+            self.assertEqual(self.setup.autoload_status(self.config), expect)
+
+    def test_registered_command_runs_and_exits_zero(self):
+        script = self.on()
+        env = dict(os.environ, CLAUDE_CONFIG_DIR=str(self.config), HOME=self.tmp.name, USERPROFILE=self.tmp.name)
+        env.pop('WORK_AGENT_ROOT', None)
+        done = subprocess.run([sys.executable, '-X', 'utf8', str(script)], stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                              env=env, timeout=30)
+        self.assertEqual((done.returncode, done.stdout), (0, b''))
 
 
 if __name__ == '__main__':

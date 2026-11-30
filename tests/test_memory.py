@@ -260,10 +260,9 @@ class MemoryBoot(BootBase):
         self.assertIn(str(self.vault), text)
         self.assertIn('記憶のルール', text)
 
-    def test_hook_files_call_memory_boot(self):
-        data = json.loads((ROOT / 'plugins' / 'memory-boot' / 'hooks' / 'hooks.json').read_text(encoding='utf-8'))
-        command = data['hooks']['SessionStart'][0]['hooks'][0]['command']
-        self.assertIn('boot.py', command)
+    def test_launcher_is_what_the_registered_hook_runs(self):
+        self.assertTrue((ROOT / 'scripts' / 'boot_launcher.py').is_file())
+        self.assertIn('boot_launcher.py', (ROOT / 'scripts' / 'setup.py').read_text(encoding='utf-8'))
 
 
 class PersonalSkills(BootBase):

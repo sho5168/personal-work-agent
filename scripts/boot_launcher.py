@@ -1,10 +1,13 @@
-"""追加プラグイン personal-work-agent-memory-boot の起動役（SessionStart のフックから呼ばれる）。
+"""Claude Code の SessionStart の起動役。
 
-本体のプラグイン（personal-work-agent）の scripts/memory_boot.py を探して、同じ引数・標準入力で実行し、出力をそのまま渡す。
+「設定を始める」のときに利用者が選ぶと、setup.py がこのファイルを ~/.claude/personal-work-agent/boot.py に写し、利用者の Claude 設定（settings.json）のフックから呼ぶ。
+プラグインの版が変わっても場所が変わらないように、プラグインのキャッシュの外に置く。
+
+プラグイン（personal-work-agent）の scripts/memory_boot.py を探して、同じ引数・標準入力で実行し、出力をそのまま渡す。
 どんな失敗でも会話を止めない（常に終了コード0・何も出さない）。待つのは約4.5秒まで（フックの上限は5秒）。
 
 探す順:
-  1. 環境変数 WORK_AGENT_ROOT（本体のプラグインのフォルダ）
+  1. 環境変数 WORK_AGENT_ROOT（プラグインのフォルダ）
   2. ~/.claude/plugins/cache/*/personal-work-agent/*/scripts/memory_boot.py（いちばん新しい版・新しい更新日時）
   3. ~/.claude/plugins/marketplaces/*/scripts/memory_boot.py（その親に .claude-plugin/plugin.json があり name が personal-work-agent のもの）
   CLAUDE_CONFIG_DIR があれば ~/.claude の代わりにそれを使う。

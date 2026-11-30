@@ -197,9 +197,6 @@ else
   claude plugin install "$PLUGIN_ID" || die "プラグインを入れられなかった"
 fi
 
-# 会話の始めに記憶を自動で読み込む追加プラグイン（任意。失敗しても続ける）
-claude plugin install "${PLUGIN}-memory-boot@${PLUGIN}" 2>/dev/null || claude plugin update "${PLUGIN}-memory-boot@${PLUGIN}" 2>/dev/null || say "  （自動読み込みの追加プラグインは入れられなかった。無くても使える）"
-
 INFO="$(installed_info)"
 [ -n "$INFO" ] || die "プラグインが入った記録が見つからない。claude plugin list で確かめる"
 VERSION="${INFO%%$'\t'*}"
@@ -223,6 +220,15 @@ run_setup() {
   fi
 }
 run_setup || die "初回設定が終わらなかった。もう一度: $PY -X utf8 \"$PLUGIN_DIR/scripts/setup.py\""
+
+# --- 会話の始めの自動読み込み（Claude Code のみ。任意。失敗しても続ける。やめるときは --claude-autoload off） ---
+if [ "$HOST" = "claude-code" ]; then
+  if "$PY" -X utf8 "$PLUGIN_DIR/scripts/setup.py" --claude-autoload on; then
+    :
+  else
+    say "  （会話の始めの自動読み込みは登録できなかった。無くても使える。あとで「設定を始める」で登録できる）"
+  fi
+fi
 
 # --- 点検 ---
 if [ "$DOCTOR" = 1 ]; then

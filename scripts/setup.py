@@ -6,6 +6,8 @@
     python -X utf8 scripts/setup.py --connector "Google Drive の PersonalAgent/" --yes   # コネクタ経由の記憶フォルダを設定に書く
     python -X utf8 scripts/setup.py --vault PATH --dry-run   # 何も書かず、作る予定だけを表示する
     python -X utf8 scripts/setup.py --yes --chat google-chat --mail gmail --calendar google-calendar   # 接続先を設定に書く
+    python -X utf8 scripts/setup.py --claude-autoload on    # Claude Code: 会話の始めに記憶フォルダの要点を自動で読み込む設定を、利用者の settings.json に登録する
+    python -X utf8 scripts/setup.py --claude-autoload off   # 上の登録を外す（やめるとき）
     python -X utf8 scripts/setup.py self-test             # 一時フォルダでの自己点検
 
 - 記憶フォルダの場所は利用者が決める。おすすめ（同期フォルダの PersonalAgent、無ければ ~/Documents/PersonalAgent）を候補として出し、
@@ -15,6 +17,9 @@
 - templates/ の雛形（直下のファイルと diary/・profile/・work/・research/・archive/・skills/ の README）は、記憶フォルダに無いものだけ作る。既存のファイルは上書きしない。
 - 接続先（チャット・メール・予定）は既定で未設定。--chat（slack・google-chat・teams）・--mail（gmail・outlook）・--calendar
   （google-calendar・outlook）を付けると、設定ファイルの services に書く（複数はカンマ区切り。書いていない種類は今のまま。"" で未設定にもどす）。
+- --claude-autoload は、これだけを行う（記憶フォルダの設定は触らない）。起動役 scripts/boot_launcher.py を ~/.claude/personal-work-agent/boot.py
+  （CLAUDE_CONFIG_DIR があればその下）に写し、利用者の Claude 設定 settings.json の hooks.SessionStart に1件足す。何度実行しても1件のまま、
+  他の設定は変えない。最初の1回だけ元を settings.json.bak に残す。off で外す。プラグイン本体には、Claude Code のフックを置かない。
 - クラウドドライブのコネクタだけで記憶フォルダを扱う環境（フォルダを直接開けない）では、このスクリプトではなく setup 手順書に従う。
 """
 import argparse
@@ -442,6 +447,136 @@ def run_connector(hint, host_arg, config_file, assume_yes, overwrite_config, inp
     return None
 
 
+# --- Claude Code: 会話の始めの自動読み込み（利用者の settings.json に登録する。任意） ---
+LAUNCHER_SOURCE = ROOT / 'scripts' / 'boot_launcher.py'
+AUTOLOAD_DIR_NAME = 'personal-work-agent'
+AUTOLOAD_FILE_NAME = 'boot.py'
+
+
+def claude_config_dir():
+    env = os.environ.get('CLAUDE_CONFIG_DIR')
+    return Path(env) if env else Path.home() / '.claude'
+
+
+def autoload_paths(config_dir=None):
+    base = Path(config_dir) if config_dir else claude_config_dir()
+    return base / 'settings.json', base / AUTOLOAD_DIR_NAME / AUTOLOAD_FILE_NAME
+
+
+def autoload_command(script):
+    """Windows（Git for Windows の bash）でも通るよう、区切りは / にして二重引用符で囲む。"""
+    quoted = '"%s"' % Path(script).as_posix()
+    return ('python3 -X utf8 %s 2>/dev/null || python -X utf8 %s 2>/dev/null || true' % (quoted, quoted))
+
+
+def is_autoload_command(command):
+    text = str(command).replace('\\', '/')
+    return AUTOLOAD_DIR_NAME + '/' + AUTOLOAD_FILE_NAME in text
+
+
+def _read_settings(path):
+    if not path.exists():
+        return {}
+    try:
+        data = json.loads(path.read_text(encoding='utf-8-sig'))
+    except (OSError, ValueError) as error:
+        raise SetupError('Claude の設定ファイルを読めないので、触らずに止めました: %s（%s）' % (path, error))
+    if not isinstance(data, dict):
+        raise SetupError('Claude の設定ファイルの形が想定と違うので、触らずに止めました: %s' % path)
+    return data
+
+
+def _write_settings(path, data):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    backup = path.with_name(path.name + '.bak')
+    if path.exists() and not backup.exists():
+        shutil.copy2(str(path), str(backup))
+    tmp = path.with_name(path.name + '.tmp')
+    tmp.write_text(json.dumps(data, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+    os.replace(str(tmp), str(path))
+
+
+def _our_hooks(groups):
+    """SessionStart のグループの中の、このプラグインのフック [(グループ, フック)]。"""
+    found = []
+    for group in groups:
+        if isinstance(group, dict) and isinstance(group.get('hooks'), list):
+            for hook in group['hooks']:
+                if isinstance(hook, dict) and is_autoload_command(hook.get('command', '')):
+                    found.append((group, hook))
+    return found
+
+
+def autoload_status(config_dir=None):
+    """登録されているか（True/False）。設定ファイルが読めないときは None。"""
+    settings, _ = autoload_paths(config_dir)
+    try:
+        data = _read_settings(settings)
+    except SetupError:
+        return None
+    hooks = data.get('hooks')
+    groups = hooks.get('SessionStart') if isinstance(hooks, dict) else None
+    return bool(isinstance(groups, list) and _our_hooks(groups))
+
+
+def enable_autoload(config_dir=None, out=print):
+    settings, script = autoload_paths(config_dir)
+    if not LAUNCHER_SOURCE.is_file():
+        raise SetupError('起動役が見つかりません: %s' % LAUNCHER_SOURCE)
+    data = _read_settings(settings)
+    hooks = data.setdefault('hooks', {})
+    if not isinstance(hooks, dict):
+        raise SetupError('Claude の設定ファイルの hooks の形が想定と違うので、触らずに止めました: %s' % settings)
+    groups = hooks.setdefault('SessionStart', [])
+    if not isinstance(groups, list):
+        raise SetupError('Claude の設定ファイルの hooks.SessionStart の形が想定と違うので、触らずに止めました: %s' % settings)
+    script.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(str(LAUNCHER_SOURCE), str(script))
+    command = autoload_command(script)
+    ours = _our_hooks(groups)
+    if ours:
+        for _, hook in ours:
+            hook['command'] = command
+            hook['type'] = 'command'
+            hook['timeout'] = 5
+        for group, hook in ours[1:]:  # 重複は1件にする
+            group['hooks'].remove(hook)
+        groups[:] = [g for g in groups if not (isinstance(g, dict) and g.get('hooks') == [])]
+    else:
+        groups.append({'hooks': [{'type': 'command', 'command': command, 'timeout': 5}]})
+    _write_settings(settings, data)
+    out('会話の始めに記憶フォルダの要点を自動で読み込む設定を登録しました（Claude Code。新しい会話から効きます）: %s' % settings)
+    return script
+
+
+def disable_autoload(config_dir=None, out=print):
+    settings, script = autoload_paths(config_dir)
+    removed = False
+    if settings.exists():
+        data = _read_settings(settings)
+        hooks = data.get('hooks')
+        groups = hooks.get('SessionStart') if isinstance(hooks, dict) else None
+        if isinstance(groups, list):
+            for group, hook in _our_hooks(groups):
+                group['hooks'].remove(hook)
+                removed = True
+            groups[:] = [g for g in groups if not (isinstance(g, dict) and g.get('hooks') == [])]
+            if not groups:
+                del hooks['SessionStart']
+            if not hooks:
+                del data['hooks']
+        if removed:
+            _write_settings(settings, data)
+    if script.is_file():
+        script.unlink()
+        try:
+            script.parent.rmdir()
+        except OSError:
+            pass
+    out('自動読み込みの登録を外しました: %s' % settings if removed else '自動読み込みは登録されていませんでした')
+    return removed
+
+
 def self_test():
     with tempfile.TemporaryDirectory() as folder:
         base = Path(folder)
@@ -525,7 +660,16 @@ def main(argv=None):
         parser.add_argument('--' + kind, metavar='名前', help='%sの接続先を設定の services に書く（%s。複数はカンマ区切り）'
                             % (work_config.SERVICE_KINDS_JA[kind], ' / '.join(work_config.SERVICE_CHOICES[kind])))
     parser.add_argument('--overwrite-config', action='store_true', help='既存の設定ファイルの記憶フォルダを書き換える')
+    parser.add_argument('--claude-autoload', choices=['on', 'off'],
+                        help='Claude Code: 会話の始めに記憶フォルダの要点を自動で読み込む設定を、利用者の settings.json に登録する(on)・外す(off)。これだけを行う')
     args = parser.parse_args(argv)
+    if args.claude_autoload:
+        try:
+            enable_autoload() if args.claude_autoload == 'on' else disable_autoload()
+        except (SetupError, OSError) as error:
+            sys.stderr.write(str(error) + '\n')
+            return 1
+        return 0
     if args.command == 'self-test':
         self_test()
         return 0

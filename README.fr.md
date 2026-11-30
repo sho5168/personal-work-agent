@@ -132,11 +132,7 @@ Pour installer sur Codex, voir « Utilisation avec Codex » plus bas.
    /plugin install personal-work-agent@personal-work-agent
    ```
 
-   (Facultatif) Pour que l'essentiel du dossier de mémoire soit chargé automatiquement au début de chaque conversation, saisissez aussi la ligne ci-dessous. Sans elle, l'agent lit lui-même le dossier de mémoire au début.
-
-   ```
-   /plugin install personal-work-agent-memory-boot@personal-work-agent
-   ```
+   Quand vous dites « démarrer la configuration », Claude Code demande s'il doit charger automatiquement l'essentiel du dossier de mémoire au début de chaque conversation (recommandé). Si vous acceptez, une seule entrée est ajoutée à vos propres réglages Claude (`~/.claude/settings.json`). Sinon, l'agent lit lui-même le dossier de mémoire au début.
 
 2. Rouvrez Claude Code (démarrez une nouvelle session)
 3. Dites 「**設定を始める**」 (« commencer la configuration ») (`/personal-work-agent:start` fait la même chose)
@@ -191,6 +187,8 @@ Il se trouve aussi à l'emplacement obtenu après l'installation du plugin (`~/.
 ### Désinstaller
 
 ```
+# Si vous avez activé le chargement automatique de Claude Code, retirez-le d'abord
+python3 -X utf8 ~/.claude/plugins/cache/personal-work-agent/personal-work-agent/<version>/scripts/setup.py --claude-autoload off
 claude plugin uninstall personal-work-agent@personal-work-agent
 ```
 
@@ -303,7 +301,7 @@ La lecture des journaux de conversation (pour compléter le journal quotidien) e
 
 | host | Destination de copie des skills personnelles | Contexte au début de la session | Relecture des journaux de conversation |
 |---|---|---|---|
-| `claude-code` | `~/.claude/skills` (s'il y a `CLAUDE_CONFIG_DIR`, en dessous) | hook du plugin complémentaire facultatif `plugins/memory-boot`. À défaut, il le lit lui-même en suivant `agent-core` | Possible |
+| `claude-code` | `~/.claude/skills` (s'il y a `CLAUDE_CONFIG_DIR`, en dessous) | hook enregistrable lors de « démarrer la configuration » (facultatif ; `~/.claude/settings.json`). À défaut, il le lit lui-même en suivant `agent-core` | Possible |
 | `antigravity` | `~/.gemini/config/skills` | `hooks.json` à la racine (non vérifié sur machine réelle). Sinon, il lit lui-même en suivant `rules/AGENTS.md` | Impossible |
 | `codex` | `~/.agents/skills` | `hooks/codex.json` (seulement si l'utilisateur a accordé sa confiance une fois). Sinon, il lit lui-même en suivant `agent-core` | Impossible |
 | `cursor` | `~/.cursor/skills` | `hooks/cursor.json` (non vérifié sur machine réelle). Sinon, il lit lui-même en suivant `agent-core` | Impossible |
@@ -313,11 +311,11 @@ La lecture des journaux de conversation (pour compléter le journal quotidien) e
 - Source de lecture des journaux de conversation (claude-code uniquement) : `~/.claude/projects/<projet>/*.jsonl` (s'il y a `CLAUDE_CONFIG_DIR`, en dessous)
 - Récupération de l'agenda : la procédure (l'agent) le lit depuis la destination de connexion de l'agenda et le place dans un fichier JSON (réglage `paths.calendar_events`). Les scripts n'appellent pas de services externes
 
-##### Hooks de Claude Code (`plugins/memory-boot/hooks/hooks.json`)
+##### Hooks de Claude Code (`~/.claude/settings.json`)
 
 - `SessionStart` : au début de chaque session, il charge ensemble l'essentiel du dossier de mémoire (fichier de configuration, index, dernières lignes du journal des décisions, notes de vérification non résolues, présence d'un journal quotidien), les règles d'écriture de la mémoire et les règles du format de sortie (la référence est `scripts/output_format.py`) (`scripts/memory_boot.py`). Si le dossier de mémoire n'est pas décidé, il ajoute une ligne proposant la configuration initiale ; si la configuration passe par un connecteur, il charge les règles de lecture et d'écriture. La sortie fait environ 6000 caractères au maximum. Avec la variable d'environnement `WORK_AGENT_MEMORY_BOOT=0`, on peut arrêter seulement la partie mémoire (les règles du format de sortie sont chargées quand même)
 - Il a un `timeout` et le script intercepte les exceptions et se termine toujours normalement, de sorte que, même en cas d'échec, la conversation ne s'arrête pas
-- La commande utilise `python3` et, à défaut, `python` (`python3 ... || python ... || true`). Sous Windows, on part du principe que Claude Code exécute les hooks avec le bash de Git for Windows, et `-X utf8` adapte l'entrée et la sortie au japonais. Dans les environnements où l'on trouve d'abord le substitut de `python3` du Microsoft Store (un alias de lancement sans programme réel), il bascule sur `python`. Si cela ne fonctionne toujours pas, réécrivez la commande de `plugins/memory-boot/hooks/hooks.json` avec le chemin absolu du Python que vous utilisez.
+- La commande utilise `python3` et, à défaut, `python` (`python3 ... || python ... || true`). Sous Windows, on part du principe que Claude Code exécute les hooks avec le bash de Git for Windows, et `-X utf8` adapte l'entrée et la sortie au japonais. Dans les environnements où l'on trouve d'abord le substitut de `python3` du Microsoft Store (un alias de lancement sans programme réel), il bascule sur `python`. Si cela ne fonctionne toujours pas, réécrivez la commande de `~/.claude/settings.json` avec le chemin absolu du Python que vous utilisez.
 
 Le nom de l'indicateur de temps écoulé et le nom de la note quotidienne diffèrent selon le host (les enregistrements ne sont pas mélangés). L'implémentation est dans `scripts/work_host.py`. Le format des journaux de conversation de Claude Code n'est pas une spécification publique ; s'il rencontre une forme illisible, il s'arrête en indiquant la raison.
 
@@ -403,7 +401,7 @@ Différences :
 - `references/` — règles détaillées auxquelles renvoient les procédures (rangement de la mémoire, apprentissage, etc.)
 - `commands/start.md` — commande slash `/personal-work-agent:start` (démarrer la configuration initiale)
 - `install.sh` · `install.ps1` — installateur en une ligne depuis le terminal (ajout du plugin, configuration initiale, vérification). `scripts/doctor.py` est la vérification
-- `hooks/` — définition des hooks. `codex.json` (pour Codex) et `cursor.json` (pour Cursor). Le hook de Claude Code se trouve dans le plugin complémentaire facultatif `plugins/memory-boot/`. Celui d'Antigravity est le `hooks.json` de la racine
+- `hooks/` — définition des hooks. `codex.json` (pour Codex) et `cursor.json` (pour Cursor). Le hook de Claude Code n'est pas dans le plugin ; il peut être enregistré dans vos propres réglages lors de « démarrer la configuration » (`scripts/boot_launcher.py`). Celui d'Antigravity est le `hooks.json` de la racine
 - `examples/` — modèle de configuration pour les scripts (`config.example.json`) et exemple de dossier de mémoire développé ([sample-vault/](examples/sample-vault/README.md). 5 jours d'une personne fictive)
 - `templates/` — modèles des fichiers de mémoire (index, journal des décisions, notes de vérification, journal quotidien, objectifs, configuration, et `README.md` de chaque dossier). Le modèle de configuration `settings.md` réunit en un seul les réglages de la mémoire et de chaque domaine avec ceux du suivi du travail et des scripts
 - `docs/` — utilisation du suivi du travail et de l'étude des certifications (`work-follow.md`), déclenchement des exécutions périodiques du soir et du matin (`scheduling.md`), déploiement automatique dans le cloud et en équipe (`cloud.md`), schéma de la structure d'ensemble (`images/architecture.png`), notes d'import (`import-notes.md`)

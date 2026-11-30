@@ -17,6 +17,7 @@ import sys
 from pathlib import Path
 
 import memory_boot
+import setup
 import vault_names
 import work_config
 import work_host
@@ -146,11 +147,6 @@ def check_starters():
 
 def check_hooks():
     label = 'フック（SessionStart）が正しい JSON を返す'
-    hooks_file = ROOT / 'plugins' / 'memory-boot' / 'hooks' / 'hooks.json'
-    try:
-        json.loads(hooks_file.read_text(encoding='utf-8'))
-    except (OSError, ValueError):
-        return item('hooks', label, False, str(hooks_file), 'plugins/memory-boot/hooks/hooks.json を読めない。プラグインを入れ直す（install.sh を再実行）')
     payload = json.dumps({'hook_event_name': 'SessionStart', 'session_id': 'doctor', 'source': 'startup'}).encode('utf-8')
     env = dict(os.environ)
     env['PYTHONUTF8'] = '1'
@@ -165,7 +161,12 @@ def check_hooks():
         ok = False
     if not ok:
         return item('hooks', label, False, '', 'scripts/memory_boot.py が動かない。Python のバージョンと、プラグインの入れ直しを試す')
-    return item('hooks', label, True, 'additionalContext %d 文字' % len(special['additionalContext']))
+    detail = 'additionalContext %d 文字' % len(special['additionalContext'])
+    if work_host.name() == 'claude-code':
+        state = setup.autoload_status()
+        detail += '。' + {True: '会話の始めの自動読み込み: 登録済み', False: '会話の始めの自動読み込み: 未登録（「設定を始める」で登録できる）',
+                         None: 'Claude の設定ファイルを読めない'}[state]
+    return item('hooks', label, True, detail)
 
 
 def check_skills(host=None):
