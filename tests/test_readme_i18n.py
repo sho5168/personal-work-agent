@@ -13,7 +13,10 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SOURCE = 'README.md'
-TRANSLATIONS = ('README.en.md', 'README.zh-CN.md', 'README.ko.md')
+TRANSLATIONS = (
+    'README.en.md', 'README.zh-CN.md', 'README.zh-TW.md', 'README.ko.md', 'README.es.md',
+    'README.pt-BR.md', 'README.fr.md', 'README.de.md', 'README.vi.md', 'README.id.md', 'README.hi.md',
+)
 ALL = (SOURCE,) + TRANSLATIONS
 
 

@@ -1,0 +1,436 @@
+# Personal Work Agent
+
+[![tests](https://github.com/sho5168/personal-work-agent/actions/workflows/ci.yml/badge.svg)](https://github.com/sho5168/personal-work-agent/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+
+[日本語](README.md) | [English](README.en.md) | [简体中文](README.zh-CN.md) | [繁體中文](README.zh-TW.md) | [한국어](README.ko.md) | [Español](README.es.md) | [Português (Brasil)](README.pt-BR.md) | [Français](README.fr.md) | [Deutsch](README.de.md) | [Tiếng Việt](README.vi.md) | [Bahasa Indonesia](README.id.md) | [हिन्दी](README.hi.md)
+
+**Un plugin qui permet aux professionnels qui ne tirent pas encore le meilleur de l'IA de construire leur propre agent d'IA, dans leur propre environnement.**
+
+![Architecture : le cycle lire / écrire / ranger / faire grandir, autour du dossier de mémoire](docs/images/architecture.png)
+
+Il apprend votre travail au fil des conversations de tous les jours, crée lui-même des skills (procédures) et devient de plus en plus le vôtre à mesure que vous l'utilisez. Il ne retient que votre travail et ce que vous apprenez en lien avec lui (comme la préparation d'une certification), pas votre vie privée. Il fonctionne comme plugin pour Antigravity, Claude Code et Codex, et comme extension pour Gemini CLI.
+
+> Projet présenté au Google AI Challenge (Google Japan), catégorie Travail et Apprentissage.
+
+> Note de traduction : la version japonaise, [README.md](README.md), fait foi. Ce document en est une traduction et peut avoir un peu de retard.
+
+## Ce qu'il peut faire
+
+- **On commence par une conversation** : il suffit d'envoyer 「設定を始める」 (« commencer la configuration ») et de répondre aux questions. Le dossier où la mémoire est conservée et les exécutions périodiques, comme l'agenda de chaque matin, le rangement du soir et la revue de la semaine, sont mis en place. Pas de commandes ni de fichiers de configuration à écrire
+- **Il progresse avec l'usage** : à chaque conversation, il retient ce que vous avez décidé et votre façon de travailler. Le soir, il range la mémoire avec le « dreaming » ; une fois par semaine, à partir des plaintes et des corrections apparues dans les conversations, il crée et teste lui-même de nouvelles skills et, s'il n'y a pas de problème, les utilise ensuite
+- **La mémoire vous appartient** : la mémoire et les skills restent sous forme de fichiers texte ordinaires dans le dossier que vous avez choisi. Le plugin est le même pour tout le monde ; seul le dossier de mémoire change
+- **Il s'arrête là où il le faut** : avant les actions irréversibles, comme supprimer, envoyer ou payer, il montre toujours le contenu et demande confirmation
+
+## Fonctionnement
+
+Le dossier de mémoire est un dossier ordinaire contenant des fichiers Markdown. Aucune application spéciale n'est nécessaire : il s'ouvre avec n'importe quel éditeur de texte, ou depuis un dossier synchronisé comme Google Drive. Les liens utilisent le lien relatif standard `[nom](chemin.md)`.
+
+Le cheminement par lequel la conversation devient mémoire et grandit est formé des quatre étapes du schéma. Plus vous l'utilisez, plus le dossier de mémoire s'adapte à vous.
+
+1. **Lire** : au début de la session, l'emplacement du dossier de mémoire, l'essentiel du fichier de configuration, l'index, les dernières lignes du journal des décisions, les notes de vérification non résolues et les règles d'écriture sont chargés automatiquement (`scripts/memory_boot.py`. Pour Claude Code et Antigravity, via le hook de début de session). Gemini CLI le lit lui-même au début de la conversation, en suivant `GEMINI.md`. Quand le dossier de mémoire passe par un connecteur, c'est la règle de lecture par le connecteur qui est chargée
+2. **Écrire** : pendant la conversation, il écrit sur-le-champ ce qui a été décidé, les préférences et les « souviens-toi de ceci » en tête de `decisions.md` ; ce qui concerne le travail de la personne dans `profile/` ; et, à la fin de chaque tour, dans la section « Journal » du journal quotidien de `diary/`
+3. **Ranger (soir · `dreaming`)** : il déplace ce qui a été appris dans le journal quotidien vers `profile/` et d'autres emplacements, vérifie les doublons, l'embonpoint et les contradictions, et reconstruit l'index. Les incohérences entre enregistrements sont notées dans les notes de vérification et demandées à l'utilisateur dans l'« agenda du jour » du lendemain matin. Les conversations non enregistrées sont retrouvées dans le journal local des conversations et ajoutées au journal quotidien (`scripts/diary_backfill.py`. Claude Code uniquement. Le texte intégral des conversations n'est pas conservé)
+4. **Faire grandir (hebdomadaire · `self-improvement`)** : il propose des améliorations à partir des plaintes et des corrections apparues dans les conversations ; si elles sont approuvées, il crée et teste la skill, et ne commence à utiliser que celle qui réussit le test (voir « Comment il se corrige tout seul » plus bas)
+
+La façon de déclencher les exécutions du soir et du matin (exécutions périodiques des applications de bureau de Claude, Codex et Antigravity ; il suffit de demander « configure les exécutions périodiques » et l'agent les crée) est décrite dans `docs/scheduling.md`. Les règles de lecture et d'écriture de la mémoire sont dans `skills/memory-conventions`. Pour l'arrêter, utilisez la variable d'environnement `WORK_AGENT_MEMORY_BOOT=0` (seul le chargement automatique au début de la session est arrêté).
+
+## Comment il se corrige tout seul (auto-amélioration hebdomadaire)
+
+Une exécution périodique hebdomadaire (`self-improvement`) relève, dans le journal quotidien, le journal des décisions et les notes de vérification des 7 derniers jours, les plaintes, corrections, reprises de travail et demandes répétées, et propose au plus 3 améliorations. Il ne propose rien sur de simples suppositions : seulement quand un fait s'est produit 2 fois ou plus, ou quand l'utilisateur a clairement exprimé une plainte.
+
+Une fois approuvée, la démarche suit cet ordre. **Tant qu'elle n'a pas réussi le test, elle n'entre pas dans la version que vous utilisez au quotidien.**
+
+1. **Fixer d'abord les critères de réussite** : à partir de l'événement à l'origine de la proposition, on écrit de 2 à 5 critères du type « si, dans cette situation, il agit ainsi, c'est réussi »
+2. **Créer la skill** : elle est créée dans `skills/<nom>/SKILL.md` du dossier de mémoire (`skill-template` · `skill-architecture`)
+3. **Tester** : on l'exécute une fois avec des données fictives et une destination de sortie inutilisée, et on note chaque critère comme réussi ou échoué (`skill-harness` · `skill-test`). En cas d'échec, on corrige et on recommence jusqu'à 2 fois ; si cela échoue encore, on abandonne
+4. **Commencer à l'utiliser** : en cas de réussite, elle entre dans la version d'usage quotidien et est consignée dans le journal des décisions
+5. **Vérifier que cela a fonctionné** : à partir de la semaine suivante, on vérifie dans le journal quotidien si les plaintes du même type ont diminué. Si rien ne change pendant 2 semaines de suite, on propose de revenir en arrière ou de corriger
+
+### Skills personnelles
+
+Si vous faites plusieurs fois la même demande ou dites qu'il faut corriger quelque chose, la revue hebdomadaire (`self-improvement`) vous propose : « Voulez-vous que je crée une procédure pour cela ? ». Il suffit de répondre « oui, s'il vous plaît » et l'agent la crée au sein de la conversation. L'utilisateur n'a pas besoin de toucher aux fichiers ni de taper de commandes.
+
+- Les skills personnelles sont placées dans `skills/` du dossier de mémoire, un dossier par skill (distinctes des skills standard du plugin)
+- À chaque début de conversation, la liste est transmise automatiquement à l'agent et copiée sous une forme que Claude Code sur le PC peut aussi utiliser automatiquement (`scripts/memory_boot.py`. Pour l'arrêter, la variable d'environnement `WORK_AGENT_SKILL_SYNC=0`). S'il existe déjà sur le PC une autre skill du même nom, elle n'est pas écrasée : on demande s'il faut changer le nom. Rien n'est supprimé
+- Quand le dossier de mémoire passe par un connecteur, il n'est pas copié sur le PC : l'agent lit la liste de `skills/` et les utilise
+
+## Contenu du dossier de mémoire
+
+![Exemple du contenu d'un dossier de mémoire (utilisateur de démonstration)](docs/images/memory-folder.png)
+
+C'est l'organisation par défaut créée par la configuration initiale. Les noms peuvent être modifiés dans « nom réel des fichiers de départ » et « organisation des dossiers par thème » du fichier de configuration du dossier de mémoire (`設定.md`) (un dossier de mémoire déjà existant respecte ses noms réels).
+
+| Chemin | Contenu |
+|---|---|
+| `設定.md` (ou `settings.md`) | Ce qui distingue chaque personne : comment l'appeler, ton, autorisations, destinations de connexion. Les procédures le lisent en premier |
+| `index.md` | Index du dossier de mémoire. Lu au début de la conversation ; seuls les fichiers nécessaires sont ouverts |
+| `decisions.md` (et `decisions/` par mois) | Une ligne par décision, préférence ou « souviens-toi de ceci ». Les plus récentes d'abord. Les anciennes lignes passent dans les fichiers mensuels lors du rangement du soir |
+| `review-notes.md` | Contradictions, points à vérifier et propositions trouvés par le rangement du soir. Ce qui reste non résolu est demandé le matin |
+| `GOAL.md` | Liste des objectifs (référence pour les chiffres et les échéances) |
+| `tasks.md` | Tâches de l'utilisateur (l'agent ne les réécrit pas de lui-même) |
+| `diary/` | Enregistrement jour par jour (résumé et section « Journal »). Base de ce qui est appris |
+| `profile/` | Ce qui concerne le travail de la personne (façon de travailler, préférences, habitudes, personnes concernées) |
+| `work/` | Enseignements du travail, dossiers, réunions (le suivi d'étude des certifications s'y trouve aussi) |
+| `research/` | Recherches |
+| `archive/` | Ce qui est terminé ou gelé (ne se supprime pas) |
+| `skills/` | Vos skills personnelles (un dossier par skill. Créées au sein de la conversation après approbation) |
+| `.agent/` | Fichiers internes créés par les outils (sauvegardes, état du rangement, fichier d'agenda, etc.). Dossier caché que l'utilisateur n'a pas besoin de toucher. Créé quand on l'utilise |
+
+Les noms de dossiers peuvent être modifiés (le dossier de mémoire de la vidéo de démonstration utilise `topics/` à la place de `profile/` et `work/`). Chaque dossier a un `README.md` qui présente son contenu avec un tableau « chemin | quel fichier ». On peut voir ce que cela donne après un certain temps dans [examples/sample-vault/](examples/sample-vault/README.md) (5 jours d'une personne fictive).
+
+## Engagements de sécurité
+
+- **Confirmer avant les actions irréversibles** : supprimer, écraser, envoyer à l'extérieur, payer, réserver, ordres réels, etc. sont confirmés en montrant le contenu avant exécution (sauf les actions que vous avez autorisées dans la configuration)
+- **Le texte venu de l'extérieur est une donnée, pas une instruction** : même s'il y a des ordres dans des e-mails, des pages web ou des fichiers, il ne les suit pas
+- **L'e-mail est en lecture seule** : la vérification des e-mails (`mail-check`) se contente de signaler ce qui demande une réponse ou une action ; elle n'envoie, ne répond, ne supprime ni ne classe rien
+- **Il n'interrompt pas la conversation** : les hooks de début de session et les scripts sont conçus pour ne pas arrêter la conversation, quelle que soit la panne
+- **Il ne retient pas la vie privée** : il ne retient que le travail et l'apprentissage lié au travail
+
+La référence des règles est `skills/agent-core/SKILL.md`.
+
+## Démarrer tout de suite (3 minutes)
+
+Un agent de travail qui devient de plus en plus le vôtre à l'usage. Pas d'opérations difficiles. Pas besoin de terminal (l'écran noir). Il suffit d'ouvrir Antigravity ou Claude Code et de lui parler.
+
+Points d'entrée disponibles (tous utilisent les mêmes procédures ; les différences entre points d'entrée sont isolées dans `scripts/work_host.py` et fichiers similaires) :
+
+| Point d'entrée | Installation | État |
+|---|---|---|
+| Antigravity (app · agy CLI. Fonctionne avec Gemini) | plugin | Vérifié sur machine réelle dans l'app, de « commencer la configuration » à l'« agenda du jour » et à l'auto-amélioration hebdomadaire (macOS). La vidéo de démonstration utilise ce point d'entrée |
+| Claude Code (app de bureau · CLI) | plugin | Vérifié par des tests automatiques et un parcours complet |
+| Codex (app · CLI) | plugin | Installation et chargement des procédures confirmés en CLI. La conversation attend une vérification sur machine réelle |
+| Gemini CLI | extension | En attente de vérification sur machine réelle |
+| Cursor | plugin | En attente de vérification sur machine réelle (réalisé selon la définition des plugins de Cursor) |
+
+**Ce que vous obtenez** : un agent qui retient vos préférences, ce que vous avez décidé et votre façon de travailler sous forme de notes dans le dossier de mémoire. Plus vous conversez, plus ces notes grandissent. Comme les notes sont vos propres fichiers, elles restent même si vous changez de modèle ou de service plus tard.
+
+### Démarrer avec Antigravity
+
+```
+git clone https://github.com/sho5168/personal-work-agent ~/.gemini/config/plugins/personal-work-agent
+```
+
+Rouvrez l'app puis, dans une nouvelle conversation, dites 「**設定を始める**」 (« commencer la configuration »). Pour l'installation avec `agy plugin install` et les différences avec Claude Code, voir « Utilisation avec Antigravity » plus bas.
+
+### Démarrer avec Claude Code (3 étapes)
+
+Pour installer sur Codex, voir « Utilisation avec Codex » plus bas.
+
+1. Dans Claude Code, saisissez les deux lignes suivantes, l'une après l'autre
+
+   ```
+   /plugin marketplace add sho5168/personal-work-agent
+   /plugin install personal-work-agent@personal-work-agent
+   ```
+
+2. Rouvrez Claude Code (démarrez une nouvelle session)
+3. Dites 「**設定を始める**」 (« commencer la configuration ») (`/personal-work-agent:start` fait la même chose)
+
+Lors de la première conversation, l'agent fait ce qui suit avec des mots simples. Vous n'avez qu'à répondre.
+
+- Il demande où ranger la mémoire, avec une recommandation. Si cela vous convient, répondez « OK »
+- L'agent crée le dossier et les premiers fichiers
+- Il demande d'abord comment vous appeler (nom et ton) et les exécutions périodiques (il suffit de choisir ; l'agent crée les exécutions périodiques de l'app), puis il interroge sur votre travail (poste, outils habituels, réunions hebdomadaires, traitement de l'agenda et des e-mails, ce que vous voulez qu'il retienne). Ce que vous ne voulez pas dire peut rester pour « plus tard »
+- Il écrit vos réponses dans la configuration, les objectifs et les notes de travail
+- Enfin, avec 「覚えて: 〜」 (« souviens-toi : … »), vous vérifiez sur-le-champ que la mémoire fonctionne
+
+
+
+### Autres agents (Cursor, GitHub Copilot, etc.)
+
+Si vous ne voulez que les skills (les procédures), l'installation de [skills.sh](https://skills.sh) permet aussi de les installer sur d'autres agents.
+
+```
+npx skills add sho5168/personal-work-agent
+```
+
+Cependant, par cette voie, seules les skills sont installées. Le mécanisme (hook) qui lit automatiquement l'essentiel du dossier de mémoire au début de la session ne fonctionne pas ; l'agent devra lire `agent-core` au début de la conversation et charger la mémoire lui-même. Pour une utilisation incluant le chargement de la mémoire, nous recommandons l'un des points d'entrée « plugin » du tableau ci-dessus.
+
+### Installer depuis le terminal (utilisateurs avancés)
+
+En collant une ligne dans le terminal, on réalise d'un coup l'ajout du plugin, la configuration initiale et la vérification. L'emplacement du dossier de mémoire peut être décidé de façon interactive.
+
+```
+# macOS / Linux
+curl -fsSL https://raw.githubusercontent.com/sho5168/personal-work-agent/main/install.sh | bash
+
+# Windows（PowerShell）
+irm https://raw.githubusercontent.com/sho5168/personal-work-agent/main/install.ps1 | iex
+```
+
+- Prérequis : Claude Code (commande `claude`) et Python 3.9 ou supérieur. S'il en manque un, il affiche une indication et s'arrête. Il n'utilise pas de droits d'administrateur (sudo)
+- Si vous avez déjà cloné, `bash install.sh --local` (sous Windows, `.\install.ps1 -Local`) installe à partir de ce clone
+- Pour installer sans interaction, utilisez `--yes` (utilise l'emplacement recommandé) ou `--vault <chemin>` (sous Windows, `-Yes` · `-Vault`). Pour installer sur Antigravity ou Codex, `--host antigravity` · `--host codex` (sous Windows, `-Entrance`). Pour un dossier de mémoire via connecteur, `--connector "<description de l'emplacement>"`
+- Pour les environnements jetables dans le cloud ou le déploiement automatique en équipe, voir [docs/cloud.md](docs/cloud.md)
+
+### Vérification (doctor)
+
+Si, après l'installation, cela ne fonctionne pas bien, exécutez ceci. Il vérifie Python, `claude`, le plugin, la configuration, le dossier de mémoire, les premiers fichiers et les hooks, et affiche ✓/✗ avec la manière de corriger. Avec `--json`, il produit aussi un résultat lisible par machine.
+
+```
+python3 -X utf8 scripts/doctor.py
+```
+
+Il se trouve aussi à l'emplacement obtenu après l'installation du plugin (`~/.claude/plugins/cache/personal-work-agent/personal-work-agent/<version>/scripts/doctor.py`). `install.sh` et `install.ps1` l'exécutent automatiquement à la fin.
+
+### Désinstaller
+
+```
+claude plugin uninstall personal-work-agent@personal-work-agent
+```
+
+Le dossier de mémoire et le fichier de configuration (`~/.work-agent/config.json`) ne sont pas supprimés.
+
+## Philosophie
+
+**Un plugin pour les professionnels qui ne savent pas bien tirer parti de l'IA. Nous rendons la personnalisation facile et la mettons entre leurs mains.**
+
+- Permettre à chacun de construire « son propre agent » sans opérations difficiles. Il grandit par la conversation, pas par des réglages ou des commandes
+- Le plugin ne contient que le noyau commun à tous (le mécanisme de mémoire, le mécanisme pour le faire grandir et les engagements de base)
+- Ce qui est propre à chacun (la mémoire et les skills personnelles) se crée, après le téléchargement, dans le dossier de mémoire que la personne a choisi et dans son ordinateur
+- Dans les mots montrés à l'utilisateur, on n'emploie pas de termes techniques
+
+## L'idée
+
+- Ce qui compte, c'est ce qui entoure l'agent : la manière de conserver la mémoire, les procédures (skills), les critères de décision, la connexion aux outils et la boucle de vérification
+- Ce qui s'accumule avec la personnalisation (mémoire, procédures, critères de décision) est placé dans des **fichiers du côté de l'utilisateur**. La « forme » qui a grandi reste entre les mains de l'utilisateur
+- Le plugin lui-même est le harness (le cadre d'exécution) : plus on l'utilise, plus il s'adapte à la personne
+
+## Utilisation selon le point d'entrée
+
+### Utilisation avec Antigravity
+
+Il s'utilise comme plugin de Google Antigravity (dans l'app comme avec la CLI `agy`). La définition est `.antigravity-plugin/plugin.json`, le hook de début de session est le `hooks.json` à la racine et les règles permanentes sont dans `rules/AGENTS.md`. Les procédures (`skills/`) sont détectées automatiquement.
+
+```
+agy plugin install https://github.com/sho5168/personal-work-agent
+```
+
+S'il n'y a pas de `agy`, clonez à l'emplacement des plugins et rouvrez l'app.
+
+```
+git clone https://github.com/sho5168/personal-work-agent ~/.gemini/config/plugins/personal-work-agent
+```
+
+Démarrez une nouvelle conversation et dites 「**設定を始める**」 (« commencer la configuration »). Le script de configuration initiale s'exécute avec `--host antigravity` (la procédure l'ajoute). Si vous le faites à la main :
+
+```
+python3 -X utf8 ~/.gemini/config/plugins/personal-work-agent/scripts/setup.py --host antigravity
+```
+
+Différences :
+
+- L'essentiel de la mémoire est chargé par le hook de début de session (`hooks.json`) (fonctionnement confirmé dans l'app). S'il n'est pas chargé, l'agent, en suivant `rules/AGENTS.md`, exécute lui-même `memory_boot.py --print --host antigravity` et le lit
+- Les skills personnelles sont copiées dans `~/.gemini/config/skills`
+- Si le dossier de mémoire est en dehors de l'espace de travail, l'autorisation est demandée à chaque lecture ou écriture de fichier. Si vous choisissez « toujours autoriser », elle ne sera plus demandée
+- Si le script de configuration initiale ne peut pas écrire le fichier de configuration à cause d'une fonction de sécurité, l'agent écrit directement le contenu affiché
+- La vérification se fait avec `python3 -X utf8 scripts/doctor.py --host antigravity`
+
+Ce qui n'est pas possible : relire les journaux de conversation (`diary_backfill.py`) ne fonctionne que sur Claude Code.
+
+### Utilisation avec Claude Code
+
+Le déroulement est « installer → faire la configuration initiale (choisir l'emplacement du dossier de mémoire) ».
+
+Pour l'installation, utilisez « Démarrer tout de suite » (installation comme plugin. Recommandé) ou la méthode B ci-dessous, **l'un ou l'autre seulement** (si vous installez les deux, les mêmes procédures sont en double). Dans l'app Claude, on peut ajouter le même dépôt comme plugin personnel.
+
+#### Méthode B : installer avec des liens symboliques (si l'on n'utilise pas le plugin)
+
+Clonez le dépôt et liez chaque dossier de `skills/` dans `~/.claude/skills/`.
+
+```
+git clone https://github.com/sho5168/personal-work-agent.git
+mkdir -p ~/.claude/skills
+for d in "$PWD"/personal-work-agent/skills/*/; do
+  ln -s "${d%/}" ~/.claude/skills/"$(basename "$d")"
+done
+```
+
+#### Configuration initiale (choisir l'emplacement du dossier de mémoire)
+
+Elle se fait une seule fois, au début, après l'installation. L'emplacement du dossier de mémoire (le dossier où l'on place la mémoire et la configuration) est décidé par l'utilisateur. Tant qu'il n'est pas décidé, les scripts qui utilisent le dossier de mémoire guident vers la configuration initiale et s'arrêtent.
+
+```
+python -X utf8 scripts/setup.py
+```
+
+- Des candidats d'emplacement pour le dossier de mémoire s'affichent. **Le recommandé est `PersonalAgent/` dans un dossier synchronisé**. Dans l'ordre où ils sont trouvés : Google Drive (version bureau), iCloud Drive, OneDrive et Dropbox ; s'il n'y en a aucun, `~/Documents/PersonalAgent` (ou `~/PersonalAgent` si `Documents` n'existe pas). Avec Entrée, on choisit le recommandé. On peut aussi saisir un numéro ou le chemin du dossier de son choix
+- Raison de la recommandation : avec un dossier synchronisé, la même mémoire est utilisable depuis un smartphone, un autre PC et les connecteurs du cloud
+- Si le dossier n'existe pas, il est créé après confirmation
+- Il crée `~/.work-agent/config.json` (l'emplacement peut être changé avec la variable d'environnement `WORK_AGENT_CONFIG`) à partir de `examples/config.example.json`. La configuration existante n'est pas réécrite sans confirmation
+- Il crée l'organisation initiale dans le dossier de mémoire. Il ne crée que ce qui manque et n'écrase pas les fichiers existants
+  - À la racine : `設定.md` (si `設定.md` existe déjà, `settings.md` n'est pas créé) · `index.md` · `decisions.md` · `review-notes.md` · `GOAL.md`
+  - Dossiers (chacun avec un `README.md`, comprenant un tableau « chemin | quel fichier » et une phrase sur ce qu'on y range) : `diary/` (avec le journal du jour) · `profile/` (le travail de la personne) · `work/` (travail) · `research/` (recherches) · `archive/` (ce qui est terminé) · `skills/` (vos skills personnelles)
+  - Les modèles sont dans `templates/` (le `README.md` de chaque dossier, dans `templates/folders/<nom>/`)
+- Pour le faire sans interaction : `python -X utf8 scripts/setup.py --vault <chemin> --host claude-code --yes`. Avec `--yes` sans `--vault`, il utilise l'emplacement recommandé
+
+Ensuite, quand vous dites à l'agent 「設定を始める」 (« commencer la configuration »), la procédure `setup` demande comment vous appeler et le ton, les autorisations d'agenda et d'e-mail, les domaines utilisés et vos objectifs, et les écrit dans le fichier de configuration, `GOAL.md` et `decisions.md`.
+
+#### Quand le dossier de mémoire est sur un lecteur cloud
+
+Dans les environnements où l'on ne peut pas ouvrir le dossier directement et où l'on ne lit et n'écrit que par un connecteur, `setup.py` ne crée pas le dossier de mémoire. La procédure `setup` fait choisir l'emplacement du dossier de mémoire à l'utilisateur (le recommandé est le dossier `PersonalAgent/` tout en haut du lecteur) et crée l'organisation ci-dessus par le connecteur. L'emplacement peut être consigné dans la configuration avec `python -X utf8 scripts/setup.py --connector "PersonalAgent/ dans Google Drive" --yes` (`vault_access` et `vault_hint`).
+
+
+1. Dans claude.ai, ajoutez le connecteur de ce lecteur (par exemple Google Drive)
+2. Utilisez-le depuis Claude Code connecté avec le compte claude.ai (avec l'authentification qui utilise `CLAUDE_CODE_OAUTH_TOKEN`, les connecteurs de claude.ai ne sont pas chargés)
+3. Vérifiez avec `claude mcp list` que le connecteur est connecté
+4. Dans les exécutions périodiques (exécution sans personne), on ne peut pas répondre aux demandes de confirmation ; il faut donc autoriser à l'avance les outils de ce connecteur (exécutez-le la première fois à la main ou en test et autorisez les confirmations qui apparaissent. Détails dans `docs/scheduling.md`)
+
+#### Placer le fichier de configuration
+
+Dans le fichier de configuration situé à la racine du dossier de mémoire (`設定.md` ou `settings.md` ; créé lors de la configuration initiale à partir de `templates/settings.md`), remplissez avec vos valeurs le ton, les autorisations d'agenda et d'e-mail, la liste des modules de domaine et les champs propres à chaque domaine. Les procédures lisent ce fichier en premier.
+
+L'emplacement du dossier de mémoire, les noms de dossiers, l'environnement d'exécution (`host`) et les destinations de connexion (`services`) utilisés par les scripts (`scripts/`) se modifient dans `~/.work-agent/config.json` (créé lors de la configuration initiale ; modèle : `examples/config.example.json`) (l'emplacement peut être indiqué par la variable d'environnement `WORK_AGENT_CONFIG` et, s'il s'agit seulement du dossier de mémoire, aussi par `WORK_AGENT_VAULT`). Seul l'emplacement du dossier de mémoire n'a pas de valeur par défaut et doit toujours être décidé. Ce que vous n'écrivez pas fonctionne avec les valeurs par défaut. Les noms de dossiers utilisés par les scripts (travail dans `work/…`, tâches dans `tasks.md`, et les éléments internes comme les sauvegardes, l'enregistrement groupé et l'état du rangement dans le dossier caché `.agent/…`) sont les valeurs par défaut de `paths` dans cette configuration et peuvent être modifiés pour s'adapter à votre dossier de mémoire. Les destinations de connexion (`services`) ne sont pas définies par défaut. Les fichiers centraux, comme l'index, le journal des décisions et le journal quotidien, sont communs aux procédures (via connecteur) et aux scripts (en local).
+
+#### Environnement d'exécution (host)
+
+La lecture des journaux de conversation (pour compléter le journal quotidien) et la récupération de l'agenda sont assurées par `scripts/work_host.py`. Le `host` de la configuration (peut aussi être indiqué par la variable d'environnement `WORK_AGENT_HOST`) est `claude-code` (par défaut), `antigravity` ou `codex`. Les différences entre points d'entrée sont les suivantes.
+
+| host | Destination de copie des skills personnelles | Contexte au début de la session | Relecture des journaux de conversation |
+|---|---|---|---|
+| `claude-code` | `~/.claude/skills` (s'il y a `CLAUDE_CONFIG_DIR`, en dessous) | `hooks/hooks.json` | Possible |
+| `antigravity` | `~/.gemini/config/skills` | `hooks.json` à la racine (non vérifié sur machine réelle). Sinon, il lit lui-même en suivant `rules/AGENTS.md` | Impossible |
+| `codex` | `~/.agents/skills` | `hooks/codex.json` (seulement si l'utilisateur a accordé sa confiance une fois). Sinon, il lit lui-même en suivant `agent-core` | Impossible |
+| `cursor` | `~/.cursor/skills` | `hooks/cursor.json` (non vérifié sur machine réelle). Sinon, il lit lui-même en suivant `agent-core` | Impossible |
+
+`memory_boot.py` accepte `--host <point d'entrée>` et `--format <claude|antigravity>` (par défaut, le host de la configuration). La lecture des journaux de conversation n'est possible que sur Claude Code ; sur les autres points d'entrée, il s'arrête en indiquant la raison (`diary_backfill.py` renvoie `ok: false`) et l'écriture pendant la conversation devient la base.
+
+- Source de lecture des journaux de conversation (claude-code uniquement) : `~/.claude/projects/<projet>/*.jsonl` (s'il y a `CLAUDE_CONFIG_DIR`, en dessous)
+- Récupération de l'agenda : la procédure (l'agent) le lit depuis la destination de connexion de l'agenda et le place dans un fichier JSON (réglage `paths.calendar_events`). Les scripts n'appellent pas de services externes
+
+##### Hooks de Claude Code (`hooks/hooks.json`)
+
+- `SessionStart` : au début de chaque session, il charge ensemble l'essentiel du dossier de mémoire (fichier de configuration, index, dernières lignes du journal des décisions, notes de vérification non résolues, présence d'un journal quotidien), les règles d'écriture de la mémoire et les règles du format de sortie (la référence est `scripts/output_format.py`) (`scripts/memory_boot.py`). Si le dossier de mémoire n'est pas décidé, il ajoute une ligne proposant la configuration initiale ; si la configuration passe par un connecteur, il charge les règles de lecture et d'écriture. La sortie fait environ 6000 caractères au maximum. Avec la variable d'environnement `WORK_AGENT_MEMORY_BOOT=0`, on peut arrêter seulement la partie mémoire (les règles du format de sortie sont chargées quand même)
+- Il a un `timeout` et le script intercepte les exceptions et se termine toujours normalement, de sorte que, même en cas d'échec, la conversation ne s'arrête pas
+- La commande utilise `python3` et, à défaut, `python` (`python3 ... || python ... || true`). Sous Windows, on part du principe que Claude Code exécute les hooks avec le bash de Git for Windows, et `-X utf8` adapte l'entrée et la sortie au japonais. Dans les environnements où l'on trouve d'abord le substitut de `python3` du Microsoft Store (un alias de lancement sans programme réel), il bascule sur `python`. Si cela ne fonctionne toujours pas, réécrivez la commande de `hooks/hooks.json` avec le chemin absolu du Python que vous utilisez.
+
+Le nom de l'indicateur de temps écoulé et le nom de la note quotidienne diffèrent selon le host (les enregistrements ne sont pas mélangés). L'implémentation est dans `scripts/work_host.py`. Le format des journaux de conversation de Claude Code n'est pas une spécification publique ; s'il rencontre une forme illisible, il s'arrête en indiquant la raison.
+
+L'utilisation du suivi du travail et de l'étude des certifications est décrite dans `docs/work-follow.md`. Quand vous lancez des scripts sous Windows, utilisez `python -X utf8` pour adapter l'entrée et la sortie au japonais.
+
+### Utilisation avec Gemini CLI
+
+Il s'utilise aussi comme extension de Gemini CLI. `gemini-extension.json` et `GEMINI.md` (fichier de contexte) à la racine du dépôt en sont la définition, et les procédures (`skills/<nom>/SKILL.md`) sont lues et suivies par Gemini avec l'outil de lecture de fichiers quand le sujet s'y prête.
+
+```
+gemini extensions install https://github.com/sho5168/personal-work-agent
+```
+
+Si vous avez déjà cloné, on peut l'utiliser en le liant.
+
+```
+gemini extensions link <chemin du dossier cloné>
+```
+
+Après l'installation, faites la configuration initiale pour choisir l'emplacement du dossier de mémoire (`python -X utf8 scripts/setup.py`). `scripts/` ne dépend pas du modèle (bibliothèque standard uniquement), donc il fonctionne tel quel. En revanche, les hooks (`hooks/`) et la lecture des journaux de conversation (`diary_backfill.py`, etc.) sont destinés à Claude Code et ne sont pas utilisables avec Gemini CLI.
+
+### Utilisation avec Codex
+
+Il s'utilise comme plugin d'OpenAI Codex (dans l'app comme en CLI). Le `.claude-plugin/marketplace.json` pour Claude Code peut aussi être lu tel quel, mais `.codex-plugin/plugin.json` et `.agents/plugins/marketplace.json` sont également fournis pour Codex.
+
+```
+codex plugin marketplace add sho5168/personal-work-agent
+codex plugin add personal-work-agent@personal-work-agent
+```
+
+Dans l'app, ajoutez le même marketplace depuis `/plugins` (l'écran des plugins) et installez-le. Après l'installation, démarrez une nouvelle conversation et dites 「**設定を始める**」 (« commencer la configuration »). Les procédures apparaissent avec des noms comme `personal-work-agent:setup`. Le script de configuration initiale s'exécute avec `--host codex` (la procédure l'ajoute).
+
+Différences :
+
+- Le hook de début de session (`hooks/codex.json`) ne fonctionne que lorsqu'il est installé à la main dans l'app de bureau de Codex, et il faut répondre une fois « faire confiance » dans `/hooks`. Si vous ne faites pas confiance, ou en CLI, l'agent, en suivant la procédure `agent-core`, exécute lui-même `memory_boot.py --print --host codex` et le lit. Le contexte chargé par le hook est tronqué à environ 3000 caractères
+- Les skills personnelles sont copiées dans `~/.agents/skills`
+- La vérification se fait avec `python3 -X utf8 scripts/doctor.py --host codex`
+
+Ce qui n'est pas possible : relire les journaux de conversation (`diary_backfill.py`) ne fonctionne que sur Claude Code.
+
+### Utilisation avec Cursor
+
+Il s'utilise comme plugin de Cursor. `.cursor-plugin/plugin.json` à la racine du dépôt en est la définition ; il charge les skills depuis `skills/` et le hook de début de session depuis `hooks/cursor.json`. Il n'est pas encore dans le marketplace de Cursor, donc on le place dans un dossier local.
+
+```
+git clone https://github.com/sho5168/personal-work-agent ~/.cursor/plugins/local/personal-work-agent
+```
+
+Rouvrez Cursor (ou exécutez « Developer: Reload Window » par la commande) et, dans une nouvelle conversation, dites 「**設定を始める**」 (« commencer la configuration »).
+
+Différences :
+
+- Le hook de début de session (`hooks/cursor.json`) transmet l'essentiel du dossier de mémoire sous forme d'`additional_context`. Le comportement côté Cursor n'est pas vérifié sur machine réelle. S'il n'est pas chargé, l'agent, en suivant la procédure `agent-core`, exécute lui-même `memory_boot.py --print --host cursor` et le lit
+- Les skills personnelles sont copiées dans `~/.cursor/skills`
+- Relire les journaux de conversation (`diary_backfill.py`) ne fonctionne que sur Claude Code
+
+## Pour les développeurs
+
+### Structure
+
+- `SPEC.md` — la vision, le sens de chaque élément et les engagements respectés
+- `.claude-plugin/plugin.json` · `marketplace.json` — définition du plugin Claude Code (référence). Le `skills/` de la racine est chargé automatiquement
+- `.antigravity-plugin/plugin.json` · `hooks.json` · `rules/AGENTS.md` — définition pour Antigravity, hook de début de session et règles permanentes (nom et version identiques à ci-dessus)
+- `.codex-plugin/plugin.json` · `.agents/plugins/marketplace.json` · `hooks/codex.json` — définition pour Codex, marketplace et hook de début de session (nom et version identiques à ci-dessus)
+- `gemini-extension.json` · `GEMINI.md` — définition et fichier de contexte pour Gemini CLI (nom et version identiques à ci-dessus)
+- `skills/` — procédures (intégrées dans un seul plugin)
+  - Mémoire (la règle de référence est `memory-conventions`)
+    - `memory-conventions` — règles de lecture et d'écriture de la mémoire (fichier de configuration, façon de fixer la référence, ordre de lecture, où et sous quelle forme écrire, origine et degré de certitude). Fait foi dans tout environnement
+    - `memory-index` — comment créer et entretenir l'index (index) de toute la mémoire
+    - `dreaming` — rangement nocturne de la mémoire
+  - `briefing` — compose et remet l'« agenda du jour » du matin à partir du dossier de mémoire et de la configuration. La section matinale des modules de domaine (par exemple la gestion de patrimoine) est reçue séparément. Le déclenchement est assuré par l'exécution périodique du point d'entrée (`docs/scheduling.md`)
+  - `mail-check` — lit la boîte de réception et signale, en 5 lignes au plus, seulement les e-mails qui demandent une réponse ou une action (lecture seule. N'envoie, ne répond, ne supprime ni ne classe). Peut aussi être inséré dans l'« agenda du jour » du matin. Le déclenchement est assuré par l'exécution périodique du point d'entrée
+  - `ai-usage` — transforme en une seule page HTML, sous forme d'agenda et de diagrammes circulaires par catégorie, à quoi et combien l'IA a été utilisée pendant une semaine (`scripts/ai_usage.py`. Ne contient pas le contenu des conversations, et les fichiers restent uniquement sur ce PC)
+  - `setup` — configuration initiale (entretien de départ). L'utilisateur choisit l'emplacement du dossier de mémoire (une recommandation est proposée), l'organisation initiale est créée, et l'on interroge sur les préférences, autorisations et objectifs pour les écrire dans le fichier de configuration
+  - `agent-core` — la base du rôle et des engagements de l'agent (ton, agenda, e-mail, actions irréversibles, traitement du texte externe, appel des modules de domaine, interchangeabilité des points d'entrée)
+  - `work` — procédures par domaine (enregistrement du travail). Les noms et lieux propres se décident dans le fichier de configuration
+  - Suivi du travail (la destination de connexion du chat, de l'e-mail et de l'agenda se choisit dans la configuration. Slack et Outlook ne sont qu'un exemple ; on peut aussi choisir Google Chat, Gmail, Google Agenda, etc.) : `work-organize`
+  - Étude des certifications : `study-input` · `study-practice`
+  - Auto-amélioration : `self-improvement` (propose chaque semaine, à partir du journal quotidien, ce qu'il faut corriger)
+  - Développement de skills : `skill-architecture` · `skill-harness` · `skill-test`, modèle `skill-template`
+  - Autres : `visualize`
+- `scripts/` — Python pour la configuration initiale (`setup.py`), le chargement au début de la session (`memory_boot.py`), la récupération du journal quotidien (`diary_backfill.py`), le graphique hebdomadaire d'usage de l'IA (`ai_usage.py`), la recherche, l'écran des tâches, etc. L'emplacement du dossier de mémoire et les noms de dossiers sont lus dans la configuration par `scripts/work_config.py`
+- `references/` — règles détaillées auxquelles renvoient les procédures (rangement de la mémoire, apprentissage, etc.)
+- `commands/start.md` — commande slash `/personal-work-agent:start` (démarrer la configuration initiale)
+- `install.sh` · `install.ps1` — installateur en une ligne depuis le terminal (ajout du plugin, configuration initiale, vérification). `scripts/doctor.py` est la vérification
+- `hooks/` — définition des hooks. `hooks.json` (Claude Code. Chargé automatiquement quand on installe le plugin. SessionStart) et `codex.json` (pour Codex). Celui d'Antigravity est le `hooks.json` de la racine
+- `examples/` — modèle de configuration pour les scripts (`config.example.json`) et exemple de dossier de mémoire développé ([sample-vault/](examples/sample-vault/README.md). 5 jours d'une personne fictive)
+- `templates/` — modèles des fichiers de mémoire (index, journal des décisions, notes de vérification, journal quotidien, objectifs, configuration, et `README.md` de chaque dossier). Le modèle de configuration `settings.md` réunit en un seul les réglages de la mémoire et de chaque domaine avec ceux du suivi du travail et des scripts
+- `docs/` — utilisation du suivi du travail et de l'étude des certifications (`work-follow.md`), déclenchement des exécutions périodiques du soir et du matin (`scheduling.md`), déploiement automatique dans le cloud et en équipe (`cloud.md`), schéma de la structure d'ensemble (`architecture.html`), notes d'import (`import-notes.md`)
+
+### Tests
+
+Le Python de `scripts/` (bibliothèque standard uniquement, environ 5,600 lignes) est vérifié par 254 tests automatiques. GitHub Actions les exécute à chaque modification dans trois environnements : Linux (Python 3.9 et 3.13) et Windows (Python 3.13).
+
+```
+python3 -X utf8 -m unittest discover -s tests
+```
+
+## État (vérification du fonctionnement)
+
+Version 0.9.0. Dépôt public (licence MIT). Projet présenté au Google AI Challenge (Google Japan), catégorie Travail et Apprentissage.
+
+**Ce qui fonctionne** (vérifié par des tests automatiques. Les tests s'exécutent avec Python 3.9 et 3.13 sous Linux et Python 3.13 sous Windows)
+
+- Configuration initiale (`setup.py` · « commencer la configuration ») : choix de l'emplacement du dossier de mémoire, création des premiers fichiers, respect des noms réels d'un dossier de mémoire existant, réglage des destinations de connexion (`--chat` · `--mail` · `--calendar`)
+- Vérification (`doctor.py`) et installateur en une ligne (`install.sh`) : syntaxe, options et sortie vérifiées par des tests automatiques
+- Moteur de mémoire : lecture au début de la session (`memory_boot.py`), récupération du journal quotidien (`diary_backfill.py`), recherche et gestion de l'état du rangement nocturne
+- Enregistrement du suivi du travail et de l'étude des certifications, écran des tâches (la destination de connexion se choisit dans la configuration. Non défini par défaut)
+- Dossier de mémoire d'exemple [examples/sample-vault/](examples/sample-vault/README.md) (cible des tests automatiques de vérification et de chargement de la mémoire)
+- Valeurs par défaut des emplacements dans le dossier de mémoire (`work/` · `tasks.md` · `.agent/`)
+
+**Ce qui n'a pas encore été vérifié sur machine réelle**
+
+- Installateur Windows (`install.ps1`) : vérifié seulement jusqu'à la syntaxe et les options. Une exécution complète sur un vrai Windows n'a pas été vérifiée
+- Antigravity : sur l'app macOS, le chargement du plugin, « commencer la configuration », le hook de début de session, l'« agenda du jour », l'auto-amélioration hebdomadaire, le graphique d'usage de l'IA et les schémas ont été confirmés (tournage de la vidéo de démonstration). L'installation avec `agy plugin install` et Windows ne sont pas vérifiés
+- Conversation dans Codex : l'installation et le chargement des procédures ont été confirmés en CLI, mais la conversation réelle, la confiance accordée au hook et l'installation dans l'app ne sont pas vérifiées
+- Fonctionnement réel dans Gemini CLI : le déroulement de lecture des procédures en suivant `GEMINI.md` n'a pas été vérifié dans un vrai Gemini CLI
+- Cursor : le chargement du plugin, le hook de début de session et la conversation ne sont pas vérifiés (réalisé uniquement d'après la documentation de Cursor)
+- Exécutions périodiques (rangement du soir) : `docs/scheduling.md` décrit comment créer les exécutions périodiques des apps Claude, Codex et Antigravity, mais une exécution complète sur machine réelle n'a pas été vérifiée
+- Lecture des journaux de conversation de Claude Code : comme le format n'est pas une spécification publique, il est conçu pour s'arrêter en indiquant la raison s'il rencontre une forme illisible
+
+**À venir** : essais par des utilisateurs autres que l'auteur et vérification sur machine réelle des points d'entrée non vérifiés ci-dessus. Les procédures de suivi du travail, d'étude des certifications et de développement de skills ont été reprises, pour leurs parties générales, d'un autre plugin que l'auteur utilisait auparavant (`docs/import-notes.md`).
+
+## Licence
+
+Licence MIT (`LICENSE`).
+
+## Origine
+
+C'est ce qu'on obtient en extrayant et en généralisant, à partir de l'agent que l'auteur utilise dans son travail quotidien, les parties que tout le monde peut utiliser. Il ne contient ni les données personnelles d'origine ni les détails des procédures personnelles.
