@@ -409,7 +409,7 @@ Cursor를 다시 열고(또는 "Developer: Reload Window" 실행), 새 대화에
 
 ### 테스트
 
-`scripts/`의 Python(표준 라이브러리만 사용, 약 5,800줄)을 자동 테스트 279건으로 확인하고 있습니다. GitHub Actions에서 Linux(Python 3.9·3.13)와 Windows(Python 3.13)의 3개 환경에서 매번 실행합니다.
+`scripts/`의 Python(표준 라이브러리만 사용, 약 6,900줄)을 자동 테스트 331건으로 확인하고 있습니다. GitHub Actions에서 Linux(Python 3.9·3.13)와 Windows(Python 3.13)의 3개 환경에서 매번 실행합니다.
 
 ```
 python3 -X utf8 -m unittest discover -s tests

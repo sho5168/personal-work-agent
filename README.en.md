@@ -406,7 +406,7 @@ Differences:
 
 ### Tests
 
-The Python in `scripts/` (standard library only, about 5,800 lines) is covered by 279 automated tests. GitHub Actions runs them on every push in three environments: Linux (Python 3.9, 3.13) and Windows (Python 3.13).
+The Python in `scripts/` (standard library only, about 6,900 lines) is covered by 331 automated tests. GitHub Actions runs them on every push in three environments: Linux (Python 3.9, 3.13) and Windows (Python 3.13).
 
 ```
 python3 -X utf8 -m unittest discover -s tests

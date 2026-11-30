@@ -409,7 +409,7 @@ Cursor को दोबारा खोलें (या कमांड से 
 
 ### परीक्षण
 
-`scripts/` का Python (केवल मानक लाइब्रेरी, लगभग 5,800 पंक्तियाँ) 279 स्वचालित परीक्षणों से जाँचा जाता है। GitHub Actions इन्हें हर बार तीन परिवेशों में चलाता है: Linux (Python 3.9 और 3.13) तथा Windows (Python 3.13)।
+`scripts/` का Python (केवल मानक लाइब्रेरी, लगभग 6,900 पंक्तियाँ) 331 स्वचालित परीक्षणों से जाँचा जाता है। GitHub Actions इन्हें हर बार तीन परिवेशों में चलाता है: Linux (Python 3.9 और 3.13) तथा Windows (Python 3.13)।
 
 ```
 python3 -X utf8 -m unittest discover -s tests

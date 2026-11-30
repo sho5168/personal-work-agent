@@ -411,7 +411,7 @@ Cursor を開き直す（またはコマンドで「Developer: Reload Window」�
 
 ### テスト
 
-`scripts/` の Python（標準ライブラリだけ、約5,800行）を、自動テスト279件で確かめている。GitHub Actions で、Linux（Python 3.9・3.13）と Windows（Python 3.13）の3つの環境で毎回動かす。
+`scripts/` の Python（標準ライブラリだけ、約6,900行）を、自動テスト331件で確かめている。GitHub Actions で、Linux（Python 3.9・3.13）と Windows（Python 3.13）の3つの環境で毎回動かす。
 
 ```
 python3 -X utf8 -m unittest discover -s tests

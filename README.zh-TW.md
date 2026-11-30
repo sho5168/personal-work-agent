@@ -409,7 +409,7 @@ git clone https://github.com/sho5168/personal-work-agent ~/.cursor/plugins/local
 
 ### 測試
 
-`scripts/` 的 Python（只用標準庫，約 5,800 行），由 279 個自動測試來驗證。透過 GitHub Actions，每次都在 Linux（Python 3.9・3.13）和 Windows（Python 3.13）這 3 個環境中執行。
+`scripts/` 的 Python（只用標準庫，約 6,900 行），由 331 個自動測試來驗證。透過 GitHub Actions，每次都在 Linux（Python 3.9・3.13）和 Windows（Python 3.13）這 3 個環境中執行。
 
 ```
 python3 -X utf8 -m unittest discover -s tests

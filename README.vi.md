@@ -409,7 +409,7 @@ Mở lại Cursor (hoặc chạy «Developer: Reload Window» bằng lệnh), r�
 
 ### Kiểm thử
 
-Python trong `scripts/` (chỉ dùng thư viện chuẩn, khoảng 5,800 dòng) được xác nhận bằng 279 bài kiểm thử tự động. GitHub Actions chạy chúng mỗi lần trong ba môi trường: Linux (Python 3.9 và 3.13) và Windows (Python 3.13).
+Python trong `scripts/` (chỉ dùng thư viện chuẩn, khoảng 6,900 dòng) được xác nhận bằng 331 bài kiểm thử tự động. GitHub Actions chạy chúng mỗi lần trong ba môi trường: Linux (Python 3.9 và 3.13) và Windows (Python 3.13).
 
 ```
 python3 -X utf8 -m unittest discover -s tests

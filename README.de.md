@@ -409,7 +409,7 @@ Unterschiede:
 
 ### Tests
 
-Das Python in `scripts/` (nur Standardbibliothek, etwa 5,800 Zeilen) wird durch 279 automatische Tests geprüft. GitHub Actions führt sie bei jeder Änderung in drei Umgebungen aus: Linux (Python 3.9 und 3.13) und Windows (Python 3.13).
+Das Python in `scripts/` (nur Standardbibliothek, etwa 6,900 Zeilen) wird durch 331 automatische Tests geprüft. GitHub Actions führt sie bei jeder Änderung in drei Umgebungen aus: Linux (Python 3.9 und 3.13) und Windows (Python 3.13).
 
 ```
 python3 -X utf8 -m unittest discover -s tests

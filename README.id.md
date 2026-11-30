@@ -409,7 +409,7 @@ Perbedaannya:
 
 ### Pengujian
 
-Python di `scripts/` (hanya pustaka standar, sekitar 5,800 baris) diperiksa dengan 279 uji otomatis. GitHub Actions menjalankannya setiap kali di tiga lingkungan: Linux (Python 3.9 dan 3.13) dan Windows (Python 3.13).
+Python di `scripts/` (hanya pustaka standar, sekitar 6,900 baris) diperiksa dengan 331 uji otomatis. GitHub Actions menjalankannya setiap kali di tiga lingkungan: Linux (Python 3.9 dan 3.13) dan Windows (Python 3.13).
 
 ```
 python3 -X utf8 -m unittest discover -s tests
