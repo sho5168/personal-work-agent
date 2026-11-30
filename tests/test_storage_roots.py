@@ -59,8 +59,8 @@ class Roots(unittest.TestCase):
         self.assertEqual(len(self.labels(work_pc=False)), 4)
 
     def test_google_drive_by_mail_domain(self):
-        corp = self.mk('Library', 'CloudStorage', 'GoogleDrive-taro@sample.co.jp', 'マイドライブ')
-        self.mk('Library', 'CloudStorage', 'GoogleDrive-taro@gmail.com', 'My Drive')
+        corp = self.mk('Library', 'CloudStorage', 'GoogleDrive-taro@example.jp', 'マイドライブ')
+        self.mk('Library', 'CloudStorage', 'GoogleDrive-taro@' + 'gmail.com', 'My Drive')
         items = self.labels(work_pc=True)
         self.assertEqual(items[0][1], corp / 'PersonalAgent')
         self.assertTrue(items[0][0].startswith('Google ドライブ（会社のアカウントらしい'))

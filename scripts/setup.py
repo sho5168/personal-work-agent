@@ -495,12 +495,37 @@ def plugin_findable_by_launcher(config_dir=None, root=None):
     return False
 
 
-def autoload_command(script, root=None):
-    """Windows（Git for Windows の bash）でも通るよう、区切りは / にして二重引用符で囲む。
+def usable_python(executable=None):
+    """フックに埋め込む Python の絶対パス（/ 区切り）。実在しない・Windows の Microsoft Store の「別名」（本物ではない）なら None。"""
+    exe = executable if executable is not None else sys.executable
+    if not exe:
+        return None
+    try:
+        path = Path(exe)
+        if not path.is_file():
+            return None
+    except OSError:
+        return None
+    lowered = str(path).replace('\\', '/').lower()
+    if '/windowsapps/' in lowered and 'pythonsoftwarefoundation' not in lowered:
+        return None
+    return path.as_posix()
+
+
+def autoload_command(script, root=None, python_exe=None):
+    """Windows（Git for Windows の bash）でも通るよう、区切りは / にして二重引用符で囲む（空白・日本語のフォルダ名でも通る）。
+    使う Python は、この設定を行っている Python の絶対パスを先頭に埋め込み、だめなら py -3・python3・python の順に試す
+    （`py` だけが入っている PC・Microsoft Store の別名だけがある PC でも、何も起きないまま終わらない）。
     root を渡すと、起動役にプラグインの場所を環境変数 WORK_AGENT_ROOT で教える（キャッシュの外に入れたとき用）。"""
     quoted = '"%s"' % Path(script).as_posix()
     prefix = 'WORK_AGENT_ROOT="%s" ' % Path(root).as_posix() if root else ''
-    return ('%spython3 -X utf8 %s 2>/dev/null || %spython -X utf8 %s 2>/dev/null || true' % (prefix, quoted, prefix, quoted))
+    interpreters = []
+    exe = usable_python(python_exe)
+    if exe:
+        interpreters.append('"%s"' % exe)
+    interpreters.extend(['python3', 'py -3', 'python'])
+    parts = ['%s%s -X utf8 %s 2>/dev/null' % (prefix, name, quoted) for name in interpreters]
+    return ' || '.join(parts + ['true'])
 
 
 def is_autoload_command(command):
@@ -539,6 +564,16 @@ def _our_hooks(groups):
                 if isinstance(hook, dict) and is_autoload_command(hook.get('command', '')):
                     found.append((group, hook))
     return found
+
+
+def registered_autoload_command(config_dir=None):
+    """登録されているフックのコマンド文字列。登録が無ければ None。設定ファイルを読めないときは SetupError。"""
+    settings, _ = autoload_paths(config_dir)
+    data = _read_settings(settings)
+    hooks = data.get('hooks')
+    groups = hooks.get('SessionStart') if isinstance(hooks, dict) else None
+    found = _our_hooks(groups) if isinstance(groups, list) else []
+    return str(found[0][1].get('command', '')) if found else None
 
 
 def autoload_status(config_dir=None):
