@@ -5,7 +5,7 @@
 
 [日本語](README.md) | [English](README.en.md)
 
-**A plugin that lets business people who can't yet get the most out of AI have their own AI agent, in their own environment, through conversation alone.**
+**A plugin that lets business people who can't yet get the most out of AI build their own dedicated AI agent, in their own environment.**
 
 It learns your work from everyday conversations, builds its own skills, and becomes more yours the more you use it. It remembers only your work and work-related learning (such as exam study), not your private life. It works as a plugin for Antigravity, Claude Code, and Codex, and as a Gemini CLI extension.
 
@@ -173,7 +173,7 @@ Your memory folder and your settings file (`~/.work-agent/config.json`) are *not
 
 **A plugin for business people who can't get the most out of AI. It makes personalization easy.**
 
-- Anyone should be able to have "their own agent" without difficult operations. It grows through conversation, not settings files or commands
+- Anyone should be able to build "their own agent" without difficult operations. It grows through conversation, not settings files or commands
 - The plugin itself contains only the common core: how memory works, how the agent improves itself, and the basic promises it keeps
 - What is unique to you — your memory and your own personal skills — is created after installation, in a memory folder and on a computer that *you* choose
 - Words shown to users avoid jargon
