@@ -314,6 +314,64 @@ class PersonalSkills(BootBase):
         self.assertEqual((self.copied() / 'SKILL.md').read_text(encoding='utf-8'), '利用者の別のスキル\n')
         self.assertFalse((self.copied() / '.from-vault').exists())
 
+    def test_interrupted_copy_leaves_no_half_folder_and_recovers(self):
+        import memory_boot
+        skill = {'dir': 'meeting-notes', 'name': 'meeting-notes', 'path': self.vault_skill}
+        target = self.target_home / 'skills'
+        target.mkdir(parents=True)
+        original = memory_boot.write_marker
+
+        def broken(*args, **kwargs):
+            raise OSError('ウイルス対策ソフトがロックした')
+        memory_boot.write_marker = broken
+        try:
+            self.assertEqual(memory_boot.sync_skills([skill], target), ([], [], []))
+        finally:
+            memory_boot.write_marker = original
+        self.assertFalse((target / 'meeting-notes').exists())
+        self.assertEqual([p.name for p in target.iterdir()], [])        # 一時フォルダも残らない
+        self.assertEqual(memory_boot.sync_skills([skill], target)[0], ['meeting-notes'])
+
+    def test_unmarked_half_copy_of_the_vault_skill_is_completed(self):
+        (self.vault_skill / 'extra.md').write_text('追加の資料\n', encoding='utf-8')
+        self.copied().mkdir(parents=True)
+        (self.copied() / 'SKILL.md').write_bytes((self.vault_skill / 'SKILL.md').read_bytes())   # 途中で止まった写し（印なし・extra.md なし）
+        text = self.run_boot()
+        self.assertNotIn('写さなかったスキル', text)
+        self.assertTrue((self.copied() / '.from-vault').is_file())
+        self.assertTrue((self.copied() / 'extra.md').is_file())
+
+    def test_synced_update_with_old_mtime_is_not_missed(self):
+        self.run_boot()
+        changed = self.vault_skill / 'SKILL.md'
+        changed.write_text('---\nname: meeting-notes\ndescription: 古い日付で届いた版\n---\n', encoding='utf-8')
+        os.utime(str(changed), (1000000000, 1000000000))
+        text = self.run_boot()
+        self.assertIn('内容を更新したスキル: meeting-notes', text)
+        self.assertIn('古い日付で届いた版', (self.copied() / 'SKILL.md').read_text(encoding='utf-8'))
+        self.assertNotIn('内容を更新したスキル', self.run_boot())
+
+    def test_old_style_marker_is_upgraded_without_copying(self):
+        self.run_boot()
+        (self.copied() / '.from-vault').write_text('記憶フォルダから写したスキルです。\n', encoding='utf-8')
+        text = self.run_boot()
+        self.assertNotIn('内容を更新したスキル', text)
+        self.assertIn('hash:', (self.copied() / '.from-vault').read_text(encoding='utf-8'))
+
+    def test_leftover_temp_folders_are_cleaned_and_old_version_restored(self):
+        import memory_boot
+        target = self.target_home / 'skills'
+        target.mkdir(parents=True)
+        stale = target / '.meeting-notes.from-vault-tmp-1-2'
+        stale.mkdir()
+        (stale / 'SKILL.md').write_text('途中\n', encoding='utf-8')
+        old = target / '.other.from-vault-old-1-2'
+        old.mkdir()
+        (old / 'SKILL.md').write_text('古い版\n', encoding='utf-8')
+        memory_boot.clean_leftovers(target, now=stale.stat().st_mtime + 3600)
+        self.assertFalse(stale.exists())
+        self.assertEqual((target / 'other' / 'SKILL.md').read_text(encoding='utf-8'), '古い版\n')
+
     def test_sync_can_be_disabled_but_list_stays(self):
         text = self.run_boot(WORK_AGENT_SKILL_SYNC='0')
         self.assertIn('meeting-notes', text)

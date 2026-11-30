@@ -19,12 +19,14 @@
     Codex の文脈は約 CODEX_CAP 文字までに切る。
 """
 import argparse
+import hashlib
 import json
 import os
 import re
 import shutil
 import sys
 import threading
+import time
 from datetime import date, timedelta
 from pathlib import Path
 
@@ -257,30 +259,167 @@ def newest(folder):
     return latest
 
 
+MARKER_TEXT = '記憶フォルダから写したスキルです。記憶フォルダ側を直すと、次の会話で更新されます。\n'
+TEMP_MARK = '.from-vault-tmp-'
+OLD_MARK = '.from-vault-old-'
+STALE_SECONDS = 600
+
+
+def _files_of(folder):
+    """フォルダの中のファイルの (相対パス, Path) を、名前順で。印のファイルは含めない。"""
+    found = []
+    for path in sorted(Path(folder).rglob('*')):
+        try:
+            if path.is_file() and path.name != SKILL_MARKER:
+                found.append((path.relative_to(folder).as_posix(), path))
+        except OSError:
+            continue
+    return found
+
+
+def skill_hash(folder):
+    """スキルのフォルダの中身の指紋（ファイル名と中身。印のファイルと更新日時は含めない）。"""
+    digest = hashlib.sha256()
+    for rel, path in _files_of(folder):
+        digest.update(rel.encode('utf-8') + b'\0')
+        digest.update(path.read_bytes())
+        digest.update(b'\0')
+    return digest.hexdigest()
+
+
+def skill_signature(folder):
+    """中身を読まずに分かる目印（ファイル名・大きさ・更新日時）。変わっていなければ指紋の計算を省く。"""
+    digest = hashlib.sha256()
+    for rel, path in _files_of(folder):
+        stat = path.stat()
+        digest.update(('%s|%d|%d\n' % (rel, stat.st_size, stat.st_mtime_ns)).encode('utf-8'))
+    return digest.hexdigest()
+
+
+def read_marker(destination):
+    """印のファイルから {'hash': …, 'sig': …}。印が無ければ None。古い形の印（行が無い）は空の辞書。"""
+    try:
+        text = (destination / SKILL_MARKER).read_text(encoding='utf-8')
+    except OSError:
+        return None
+    fields = {}
+    for line in text.splitlines():
+        key, sep, value = line.partition(':')
+        if sep and key.strip() in ('hash', 'sig'):
+            fields[key.strip()] = value.strip()
+    return fields
+
+
+def write_marker(destination, digest, signature):
+    (destination / SKILL_MARKER).write_text('%shash: %s\nsig: %s\n' % (MARKER_TEXT, digest, signature), encoding='utf-8')
+
+
+def is_partial_copy(destination, source):
+    """印の無いフォルダが、途中で止まった写しか。中のファイルが全部、元と同じ場所に同じ中身で在るときだけ True（利用者の別のスキルではない）。"""
+    mine = _files_of(destination)
+    if not mine:
+        return True
+    for rel, path in mine:
+        original = Path(source) / rel
+        try:
+            if not original.is_file() or original.read_bytes() != path.read_bytes():
+                return False
+        except OSError:
+            return False
+    return True
+
+
+def clean_leftovers(target, now=None):
+    """途中で止まった写しの一時フォルダを片づける。写し替え中に止まって本物が消えていたら、古い版を戻す。"""
+    now = now if now is not None else time.time()
+    try:
+        entries = sorted(target.iterdir())
+    except OSError:
+        return
+    for path in entries:
+        name = path.name
+        try:
+            if OLD_MARK in name and name.startswith('.'):
+                real = target / name[1:name.index(OLD_MARK)]
+                if not real.exists():
+                    path.rename(real)      # 写し替えの途中で止まった: 古い版を戻す
+                    continue
+            if (TEMP_MARK in name or OLD_MARK in name) and name.startswith('.') and path.is_dir() \
+                    and now - path.stat().st_mtime > STALE_SECONDS:
+                shutil.rmtree(str(path), ignore_errors=True)
+        except OSError:
+            continue
+
+
+def copy_skill_atomically(source, destination, digest, signature, replace=False):
+    """一時フォルダへ写し、印を付けてから、名前を付け替える（途中で止まっても、本物のフォルダは半端な形にならない）。"""
+    token = '%d-%d' % (os.getpid(), int(time.time() * 1000))
+    temp = destination.parent / ('.%s%s%s' % (destination.name, TEMP_MARK, token))
+    old = None
+    try:
+        shutil.copytree(str(source), str(temp))
+        stray = temp / SKILL_MARKER
+        if stray.exists():
+            stray.unlink()
+        write_marker(temp, digest, signature)
+        if replace and destination.exists():
+            old = destination.parent / ('.%s%s%s' % (destination.name, OLD_MARK, token))
+            destination.rename(old)
+        temp.rename(destination)
+    except BaseException:
+        if old is not None and old.exists() and not destination.exists():
+            old.rename(destination)
+            old = None
+        shutil.rmtree(str(temp), ignore_errors=True)
+        raise
+    if old is not None:
+        shutil.rmtree(str(old), ignore_errors=True)
+
+
 def sync_skills(skills, target=None, host=None):
-    """記憶フォルダのスキルを、その入口の個人用スキルの置き場へ写す。消さない。印の無い同名フォルダには触らない。
-    戻り値は (新しく写した名前, 更新した名前, 名前が重なって写さなかった名前)。"""
+    """記憶フォルダのスキルを、その入口の個人用スキルの置き場へ写す。利用者のものは消さない・触らない。
+    戻り値は (新しく写した名前, 更新した名前, 名前が重なって写さなかった名前)。
+    - 写すときは一時フォルダへ写して印（中身の指紋つき）を付けてから名前を付け替える。途中で止まっても印の無い半端なフォルダは残らない
+    - 変わったかは中身の指紋で比べる（同期で更新日時が古いまま届いても見逃さない）
+    - 途中で止まった昔の写し（印が無く、中身が元の一部と同じ）は、完成させて印を付ける。利用者の別のスキルには触らない"""
     target = target or skills_target(host)
     core = core_skill_names()
     added, updated, clashed = [], [], []
+    clean_leftovers(target)
     for skill in skills:
         if skill['dir'] in core or skill['name'] in core:
             continue
         destination = target / skill['dir']
-        marker = destination / SKILL_MARKER
         try:
+            source = skill['path']
             if not destination.exists():
-                shutil.copytree(str(skill['path']), str(destination))
-                marker.write_text('記憶フォルダから写したスキルです。記憶フォルダ側を直すと、次の会話で更新されます。\n', encoding='utf-8')
+                digest = skill_hash(source)
+                copy_skill_atomically(source, destination, digest, skill_signature(source))
                 added.append(skill['dir'])
-            elif marker.is_file():
-                if newest(skill['path']) > marker.stat().st_mtime:
-                    shutil.copytree(str(skill['path']), str(destination), dirs_exist_ok=True)
-                    marker.write_text('記憶フォルダから写したスキルです。記憶フォルダ側を直すと、次の会話で更新されます。\n', encoding='utf-8')
-                    updated.append(skill['dir'])
+                continue
+            marker = read_marker(destination)
+            if marker is None:
+                if is_partial_copy(destination, source):
+                    digest = skill_hash(source)
+                    copy_skill_atomically(source, destination, digest, skill_signature(source), replace=True)
+                    added.append(skill['dir'])
+                else:
+                    clashed.append(skill['dir'])
+                continue
+            signature = skill_signature(source)
+            if marker.get('sig') == signature and marker.get('hash'):
+                continue                                   # 元が変わっていない
+            digest = skill_hash(source)
+            if marker.get('hash'):
+                changed = digest != marker['hash']
+            else:                                          # 古い形の印: 中身が同じなら印だけ直す。違えば元が新しいときだけ更新する
+                changed = digest != skill_hash(destination) and newest(source) > (destination / SKILL_MARKER).stat().st_mtime
+            if changed:
+                copy_skill_atomically(source, destination, digest, signature, replace=True)
+                updated.append(skill['dir'])
             else:
-                clashed.append(skill['dir'])
-        except OSError:
+                write_marker(destination, marker.get('hash') or digest, signature)
+        except (OSError, shutil.Error):
             continue
     return added, updated, clashed
 
