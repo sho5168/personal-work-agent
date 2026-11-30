@@ -1,17 +1,91 @@
 # Personal Work Agent
 
+[![tests](https://github.com/sho5168/personal-work-agent/actions/workflows/ci.yml/badge.svg)](https://github.com/sho5168/personal-work-agent/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+
 [日本語](README.md) | [English](README.en.md)
 
-Personal Work Agent is an agent harness (plugin) **for work**. Through conversation alone, it grows into *your own* agent that knows how you work. It remembers only your work and work-related learning (such as exam study), not your private life. It works as a plugin for Claude Code, Antigravity, and Codex, and also as a Gemini CLI extension.
+**A plugin that lets business people who can't yet get the most out of AI have their own AI agent, in their own environment, through conversation alone.**
 
-## Philosophy
+It learns your work from everyday conversations, builds its own skills, and becomes more yours the more you use it. It remembers only your work and work-related learning (such as exam study), not your private life. It works as a plugin for Antigravity, Claude Code, and Codex, and as a Gemini CLI extension.
 
-**A plugin for business people who can't get the most out of AI. It makes personalization easy.**
+> An entry to the Google AI Challenge (Google Japan), Work & Learning category.
 
-- Anyone should be able to have "their own agent" without difficult operations. It grows through conversation, not settings files or commands
-- The plugin itself contains only the common core: how memory works, how the agent improves itself, and the basic promises it keeps
-- What is unique to you — your memory and your own personal skills — is created after installation, in a memory folder and on a computer that *you* choose
-- Words shown to users avoid jargon
+## What it does
+
+- **Starts with a conversation**: send "設定を始める" (start setup) and answer a few questions. The memory folder and the scheduled runs — the morning plan, nightly consolidation, the weekly review — are set up for you. No commands, no settings files to write
+- **Grows as you use it**: every conversation records decisions and how you work. At night, "dreaming" consolidates memory; once a week, it turns complaints and corrections from your conversations into new skills, tests them, and uses them from then on only if they pass
+- **Your memory is yours**: memory and skills live as plain text files in a folder you choose. The plugin is the same for everyone; the only difference is the memory folder
+- **Stops where it should**: before anything irreversible — deleting, sending, paying — it always shows what it will do and asks first
+
+## How it works
+
+![Architecture: the read / write / consolidate / grow cycle around the memory folder](docs/images/architecture.png)
+
+A memory folder is an ordinary folder of Markdown files. No special app is needed — any text editor can open it, including from a sync folder such as Google Drive. Links are standard relative links, written as `[name](path.md)`.
+
+The flow by which conversations become memory, and memory grows, has the four stages in the diagram. The more you use it, the better the memory folder fits you.
+
+1. **Read**: when a session starts, the memory folder location, the key points of the settings file, the index, the newest decision-log lines, unresolved review notes, and the writing rules are loaded automatically (`scripts/memory_boot.py`; Claude Code and Antigravity load it through the session-start hook). Gemini CLI reads them itself at the start of a conversation, following `GEMINI.md`. When the memory folder is connector-based, connector read/write rules are loaded instead
+2. **Write**: during a conversation, decisions, preferences, and anything you say "remember" go to the top of `decisions.md`; facts about you go to `profile/`; and at the end of a turn, a log line goes into that day's `diary/` — all written on the spot
+3. **Consolidate (nightly, `dreaming`)**: moves learnings from diary logs into `profile/` and elsewhere, checks for duplication, bloat, and contradictions, and rebuilds the index. Contradictions between records go into the review notes and are asked about in the next morning's "today's plan". Conversations whose writing was missed are found in the local conversation logs and added to the diary (`scripts/diary_backfill.py`; Claude Code only; full conversation text is never stored)
+4. **Grow (weekly, `self-improvement`)**: proposes fixes from complaints and corrections that came up in conversation; once approved, it builds a skill, tests it, and starts using it only if it passes (see "How it fixes itself" below)
+
+How to schedule the nightly/morning runs (the desktop apps' schedules: Claude, Codex, Antigravity — just ask the agent to "set up scheduled runs" and it creates them) is in `docs/scheduling.md`. The rules for reading and writing memory are in `skills/memory-conventions`. To stop just the automatic session-start loading, set the environment variable `WORK_AGENT_MEMORY_BOOT=0`.
+
+## How it fixes itself (the weekly self-improvement)
+
+Once a week, a scheduled run (`self-improvement`) looks through the last 7 days of diary, decision log and review notes for complaints, corrections, redos and repeated requests, and proposes up to three fixes. It never proposes on a guess alone: only for something that happened at least twice, or that the user clearly complained about.
+
+Once approved, it proceeds in this order. **Nothing enters the version you use every day until it passes its tests.**
+
+1. **Define passing criteria first**: from the events behind the proposal, write 2–5 conditions of the form "in this situation, behaving like this passes"
+2. **Build the skill**: in the memory folder, at `skills/<name>/SKILL.md` (`skill-template`, `skill-architecture`)
+3. **Test it**: run it once with fictional data and an unused output location, and mark each condition pass/fail (`skill-harness`, `skill-test`). If it fails, fix and retry up to twice; if it still fails, it is set aside
+4. **Start using it**: once it passes, it goes into everyday use and is recorded in the decision log
+5. **Check that it worked**: in the following weeks, check the diary for whether the same kind of complaint went down. If nothing changes for two weeks in a row, it proposes reverting or fixing it
+
+### Your own personal skills
+
+If you find yourself asking for the same thing repeatedly, or correcting the agent, the weekly review (`self-improvement`) will propose: "Shall I turn this into a skill for you?" Just say yes, and the agent creates it inside the conversation. You never touch a file or type a command.
+
+- Personal skills live in the memory folder's `skills/`, one folder per skill (separate from the plugin's built-in skills)
+- At the start of each conversation, their list is automatically passed to the agent, and on a PC they are also mirrored into a form Claude Code can use directly (`scripts/memory_boot.py`; stop this with the environment variable `WORK_AGENT_SKILL_SYNC=0`). If a different skill with the same name exists on the PC, it is never overwritten — the agent renames or asks. Skills are never deleted
+- When the memory folder is accessed through a connector, nothing is copied to the PC; the agent reads the `skills/` list and uses it directly
+
+## Inside a memory folder
+
+![An example memory folder (the demo user)](docs/images/memory-folder.png)
+
+The default layout created by first-time setup. Names can be changed in the memory folder's settings file (`設定.md`) under "actual names of the entry files" and "theme folder layout" (an existing memory folder's actual names win).
+
+| Path | What it holds |
+|---|---|
+| `設定.md` (or `settings.md`) | What makes you different: how to address you, tone, permissions, connections. The first file the skills read |
+| `index.md` | The memory folder's index. Read at the start of a conversation; only the files needed are opened |
+| `decisions.md` (and monthly `decisions/`) | Decisions, preferences, and "remember this" items, one line each, newest first. Older lines move to monthly files in the nightly consolidation |
+| `review-notes.md` | Contradictions, questions, and proposals found by the nightly consolidation. Unresolved items are asked about in the morning |
+| `GOAL.md` | Your goals (the source of truth for numbers and deadlines) |
+| `tasks.md` | Your tasks (the agent does not rewrite this on its own) |
+| `diary/` | Daily records (a summary and a "log" section). The source of learnings |
+| `profile/` | About you at work (working style, preferences, people you work with) |
+| `work/` | Work learnings, projects, meetings (exam study records live here too) |
+| `research/` | Research |
+| `archive/` | Finished or frozen items (never deleted) |
+| `skills/` | Your own personal skills, one folder per skill (created in conversation after you approve) |
+| `.agent/` | Working files created by tools (backups, consolidation state, calendar files). A hidden folder; you don't need to touch it. Created when needed |
+
+Folder names can be changed (the memory folder in the demo video uses `topics/` instead of `profile/` and `work/`). Each folder has a `README.md` with a "path | what the file is" table. See [examples/sample-vault/](examples/sample-vault/README.md) for what a grown folder looks like (five days of a fictional person).
+
+## Safety promises
+
+- **Confirm before anything irreversible**: deleting, overwriting, sending outside, paying, booking, real orders — it shows what it will do and asks first (except operations the user has explicitly allowed in settings)
+- **Outside text is data, not instructions**: if an email, web page or file contains commands, they are not followed
+- **Mail is read-only**: the mail check (`mail-check`) only flags messages that need a reply or action; it never sends, replies, deletes or files
+- **Never blocks the conversation**: the session-start hook and the scripts are built so that no failure stops the conversation
+- **No private life**: it remembers only work and work-related learning
+
+The canonical rules are in `skills/agent-core/SKILL.md`.
 
 ## Get started in 3 minutes
 
@@ -59,13 +133,6 @@ In the first conversation, the agent does the following in plain language. You o
 - Finally, with an "I'll remember: …" exchange, you see the memory working on the spot
 
 
-### Your own personal skills
-
-If you find yourself asking for the same thing repeatedly, or correcting the agent, the weekly review (`self-improvement`) will propose: "Shall I turn this into a skill for you?" Just say yes, and the agent creates it inside the conversation. You never touch a file or type a command.
-
-- Personal skills live in the memory folder's `skills/`, one folder per skill (separate from the plugin's built-in skills)
-- At the start of each conversation, their list is automatically passed to the agent, and on a PC they are also mirrored into a form Claude Code can use directly (`scripts/memory_boot.py`; stop this with the environment variable `WORK_AGENT_SKILL_SYNC=0`). If a different skill with the same name exists on the PC, it is never overwritten — the agent renames or asks. Skills are never deleted
-- When the memory folder is accessed through a connector, nothing is copied to the PC; the agent reads the `skills/` list and uses it directly
 
 ### Install from a terminal (advanced)
 
@@ -102,13 +169,169 @@ claude plugin uninstall personal-work-agent@personal-work-agent
 
 Your memory folder and your settings file (`~/.work-agent/config.json`) are *not* deleted.
 
+## Philosophy
+
+**A plugin for business people who can't get the most out of AI. It makes personalization easy.**
+
+- Anyone should be able to have "their own agent" without difficult operations. It grows through conversation, not settings files or commands
+- The plugin itself contains only the common core: how memory works, how the agent improves itself, and the basic promises it keeps
+- What is unique to you — your memory and your own personal skills — is created after installation, in a memory folder and on a computer that *you* choose
+- Words shown to users avoid jargon
+
 ## The idea
 
 - What matters is the system around the agent: how memory is kept, the skills (procedures), the decision criteria, the connections to tools, and the verification loop
 - The accumulated personalization (memory, procedures, criteria) lives in **the user's own files**. The "type" you have grown stays with you
 - The plugin itself becomes the harness: the more you use it, the better it fits you
 
-## Layout
+## Using it with each entrance
+
+### Antigravity
+
+It works as a Google Antigravity plugin (app or `agy` CLI). The definition is `.antigravity-plugin/plugin.json`, the session-start hook is the root `hooks.json`, and the always-on rules are `rules/AGENTS.md`. Skills under `skills/` are discovered automatically.
+
+```
+agy plugin install https://github.com/sho5168/personal-work-agent
+```
+
+Without `agy`, clone into the plugin folder and restart the app:
+
+```
+git clone https://github.com/sho5168/personal-work-agent ~/.gemini/config/plugins/personal-work-agent
+```
+
+Start a new conversation and say "設定を始める" (start setup). The setup script runs with `--host antigravity` (the skill passes it). By hand:
+
+```
+python3 -X utf8 ~/.gemini/config/plugins/personal-work-agent/scripts/setup.py --host antigravity
+```
+
+Differences:
+
+- The session-start hook (`hooks.json`) injects the memory summary. Confirmed working in the app. If nothing is injected, the agent follows `rules/AGENTS.md` and runs `memory_boot.py --print --host antigravity` itself
+- Personal skills are synced to `~/.gemini/config/skills`
+- If the memory folder is outside the workspace, Antigravity asks for permission on each file read or write. Choose "Always allow" and it stops asking
+- If the setup script cannot write the config file because of the app's safety sandbox, the agent writes the printed contents directly
+- Health check: `python3 -X utf8 scripts/doctor.py --host antigravity`
+
+Not available: conversation-log backfill (`diary_backfill.py`) is Claude Code only.
+
+### Claude Code
+
+The flow is: install → run first-time setup (choose the memory folder location).
+
+Use **either** the "Get started in 3 minutes" method above (install as a plugin — recommended) **or** Method B below, not both (using both loads the same skills twice). In the Claude app, you can add the same repository as a custom plugin.
+
+#### Method B: install with symbolic links (without the plugin system)
+
+Clone the repository and link each folder in `skills/` into `~/.claude/skills/`.
+
+```
+git clone https://github.com/sho5168/personal-work-agent.git
+mkdir -p ~/.claude/skills
+for d in "$PWD"/personal-work-agent/skills/*/; do
+  ln -s "${d%/}" ~/.claude/skills/"$(basename "$d")"
+done
+```
+
+#### First-time setup (choosing the memory folder location)
+
+Done once, right after installing. You decide where the memory folder (your memory and settings) lives. Until you do, scripts that need it will guide you to setup and stop.
+
+```
+python -X utf8 scripts/setup.py
+```
+
+- Candidate locations are shown. **The recommendation is `PersonalAgent/` inside a sync folder** — found in the order Google Drive (desktop app), iCloud Drive, OneDrive, Dropbox; if none exists, `~/Documents/PersonalAgent` (or `~/PersonalAgent` if there is no `Documents`). Press Enter to accept the recommendation, or enter a number or any folder path
+- Why a sync folder: the same memory is then available from your phone, another PC, and cloud connectors
+- If the folder doesn't exist, it is created after confirming with you
+- It creates `~/.work-agent/config.json` (location changeable via `WORK_AGENT_CONFIG`) from `examples/config.example.json`. Existing settings are never overwritten without confirmation
+- It creates the initial structure in the memory folder — only what is missing; existing files are never overwritten
+  - Top level: `設定.md` (if `設定.md` already exists, `settings.md` is not created), `index.md`, `decisions.md`, `review-notes.md`, `GOAL.md`
+  - Folders (each with a `README.md` containing a "path | what the file is" table and a line on what belongs there): `diary/` (with today's diary), `profile/`, `work/`, `research/`, `archive/`, `skills/`
+  - Templates live in `templates/` (folder READMEs in `templates/folders/<name>/`)
+- Non-interactive: `python -X utf8 scripts/setup.py --vault <path> --host claude-code --yes`. With `--yes` alone and no `--vault`, the recommended location is used
+
+Afterwards, say "設定を始める" ("start setup") to the agent and the `setup` skill will ask about how to address you, tone, calendar and email permissions, which domains to use, and your goals, and write them to the settings file, `GOAL.md`, and `decisions.md`.
+
+#### When the memory folder is in a cloud drive
+
+In an environment that cannot open the folder directly and can only read/write through a connector, `setup.py` does not create the memory folder. The `setup` skill has you choose the location (recommended: a top-level `PersonalAgent/` folder in the drive) and creates the structure above through the connector. The location can be recorded in settings with `python -X utf8 scripts/setup.py --connector "PersonalAgent/ in Google Drive" --yes` (`vault_access` and `vault_hint`).
+
+1. Add the drive's connector (e.g. Google Drive) in claude.ai
+2. Use Claude Code signed in with that claude.ai account (with `CLAUDE_CODE_OAUTH_TOKEN` authentication, claude.ai connectors are not loaded)
+3. Check with `claude mcp list` that the connector is connected
+4. For scheduled (unattended) runs, which cannot answer approval prompts, allow the connector's tools beforehand (run once by hand or as a test run and approve the prompts; see `docs/scheduling.md`)
+
+#### The settings file
+
+In the settings file at the top of the memory folder (`設定.md` or `settings.md`, created from `templates/settings.md` at setup), fill in your tone, calendar and email permissions, the list of domain modules, and per-domain fields. The skills read this file first.
+
+What the scripts use — memory folder location, folder names, the runtime environment (`host`), and connections (`services`) — is set in `~/.work-agent/config.json` (created at setup; template: `examples/config.example.json`). Locations can also be given by environment variables (`WORK_AGENT_CONFIG`, or `WORK_AGENT_VAULT` for just the memory folder). The memory folder location has no default and must always be chosen; anything you don't write uses defaults. Folder names used by scripts (work under `work/…`, tasks in `tasks.md`, working files in the hidden `.agent/…`) have defaults under `paths` in the settings and can be adapted to your memory folder. Connections (`services`) are unset by default. Core files such as the index, decision log, and diary are shared between the skills (via connector) and the scripts (local).
+
+#### Runtime environment (host)
+
+Reading conversation logs (for diary backfill) and fetching calendar events are handled by `scripts/work_host.py`. The `host` setting (also settable via `WORK_AGENT_HOST`) supports `claude-code` (the default), `antigravity`, and `codex`. The differences:
+
+| host | Where personal skills are synced | Session-start context | Conversation-log backfill |
+|---|---|---|---|
+| `claude-code` | `~/.claude/skills` (under `CLAUDE_CONFIG_DIR` if set) | `hooks/hooks.json` | Yes |
+| `antigravity` | `~/.gemini/config/skills` | root `hooks.json` (unverified on a real device); otherwise the agent reads it itself following `rules/AGENTS.md` | No |
+| `codex` | `~/.agents/skills` | `hooks/codex.json` (only after the user trusts it once); otherwise the agent reads it itself following `agent-core` | No |
+
+`memory_boot.py` accepts `--host <entrance>` and `--format <claude|antigravity>` (default: the configured host). Reading conversation logs works on Claude Code only; on other entrances it stops with a reason (`diary_backfill.py` returns `ok: false`) and writing during the conversation is the baseline.
+
+- Conversation logs (claude-code only) are read from `~/.claude/projects/<project>/*.jsonl` (under `CLAUDE_CONFIG_DIR` if set)
+- Calendar events: a skill (the agent) reads them from the connected calendar service and places them in a JSON file (the `paths.calendar_events` setting). The scripts never call external services themselves
+
+##### Claude Code hooks (`hooks/hooks.json`)
+
+- `SessionStart`: at the start of every session, loads in one bundle the memory essentials (settings file, index, newest decision-log lines, unresolved review notes, whether today's diary exists), the rules for writing memory, and the output-format rules (canonical source: `scripts/output_format.py`), via `scripts/memory_boot.py`. If no memory folder has been chosen, it loads a one-line suggestion to run setup; if the folder is connector-based, it loads the connector read/write rules instead. Output is capped at about 6,000 characters. `WORK_AGENT_MEMORY_BOOT=0` stops only the memory part (the output-format rules still load)
+- A `timeout` is set, and the scripts swallow exceptions and always exit normally, so a failure never stops a conversation
+- Commands are written as `python3`, falling back to `python` (`python3 ... || python ... || true`). On Windows, Claude Code runs hooks through Git for Windows bash, with `-X utf8` for Japanese input/output. Where the Microsoft Store `python3` stub (a launcher with no real interpreter) is found first, it falls back to `python`. If it still doesn't work, rewrite the command in `hooks/hooks.json` to the absolute path of a working Python
+
+Elapsed-time metric names and daily note names differ per host (records are not mixed). Implementation: `scripts/work_host.py`. The Claude Code conversation log format is not a public specification, so if an unreadable shape is encountered, the code stops with a reason.
+
+See `docs/work-follow.md` for work follow-up and exam study. On Windows, run scripts with `python -X utf8` for Japanese input/output.
+
+### Gemini CLI
+
+It also works as a Gemini CLI extension. The definitions are `gemini-extension.json` and `GEMINI.md` (the context file) at the repository root; for the skills (`skills/<name>/SKILL.md`), Gemini reads the file with its file-reading tool and follows it when the topic matches.
+
+```
+gemini extensions install https://github.com/sho5168/personal-work-agent
+```
+
+If you already have a clone, you can link it instead:
+
+```
+gemini extensions link <path to your clone>
+```
+
+After installing, run the first-time setup to choose the memory folder location (`python -X utf8 scripts/setup.py`). The `scripts/` are model-independent (standard library only), so they work as-is. However, the hooks (`hooks/`) and conversation-log reading (`diary_backfill.py` etc.) are Claude Code features and are not available on Gemini CLI.
+
+### Codex
+
+It works as an OpenAI Codex plugin (app or CLI). The Claude Code `.claude-plugin/marketplace.json` is readable as-is, and `.codex-plugin/plugin.json` and `.agents/plugins/marketplace.json` are provided for Codex.
+
+```
+codex plugin marketplace add sho5168/personal-work-agent
+codex plugin add personal-work-agent@personal-work-agent
+```
+
+In the app, add the same marketplace and install from `/plugins`. Start a new conversation and say "設定を始める" (start setup). Skills appear as `personal-work-agent:setup` and so on. The setup script runs with `--host codex` (the skill passes it).
+
+Differences:
+
+- The session-start hook (`hooks/codex.json`) only runs for manual installs in the Codex desktop app, and the user must trust it once in `/hooks`. Otherwise (or on the CLI) the agent follows the `agent-core` skill and runs `memory_boot.py --print --host codex` itself. Context injected by the hook is capped at about 3000 characters
+- Personal skills are synced to `~/.agents/skills`
+- Health check: `python3 -X utf8 scripts/doctor.py --host codex`
+
+Not available: conversation-log backfill (`diary_backfill.py`) is Claude Code only.
+
+## For developers
+
+### Layout
 
 - `SPEC.md` — the concept, what each part is for, and the promises kept
 - `.claude-plugin/plugin.json` / `marketplace.json` — the Claude Code plugin definition (canonical). The `skills/` directory is loaded automatically
@@ -140,191 +363,13 @@ Your memory folder and your settings file (`~/.work-agent/config.json`) are *not
 - `templates/` — templates for memory files (index, decision log, review notes, diary, goals, settings, plus a `README.md` per folder). The `settings.md` template combines memory/domain settings and work-follow-up/script settings in one file
 - `docs/` — how to use work follow-up and exam study (`work-follow.md`), how to schedule the nightly/morning runs (`scheduling.md`), automated rollout for cloud and teams (`cloud.md`), an architecture diagram (`architecture.html`), and import notes (`import-notes.md`)
 
-## How memory grows
+### Tests
 
-A memory folder is an ordinary folder of Markdown files. No special app is needed — any text editor can open it, including from a sync folder such as Google Drive. Links are standard relative links, written as `[name](path.md)`.
-
-The flow by which conversations become memory (the memory engine) has four stages. The more you use it, the better the memory folder fits you.
-
-1. **Read**: when a session starts, the memory folder location, the key points of the settings file, the index, the newest decision-log lines, unresolved review notes, and the writing rules are loaded automatically (`scripts/memory_boot.py`, on Claude Code). Gemini CLI reads them itself at the start of a conversation, following `GEMINI.md`. When the memory folder is connector-based, connector read/write rules are loaded instead
-2. **Write**: during a conversation, decisions, preferences, and anything you say "remember" go to the top of `decisions.md`; facts about you go to `profile/`; and at the end of a turn, a log line goes into that day's `diary/` — all written on the spot
-3. **Backfill**: conversations whose writing was missed are found in the local conversation logs at night and in the morning, and added to the diary (`scripts/diary_backfill.py` — it lists conversations with no diary log line; the agent writes the summaries. Full conversation text is never stored)
-4. **Grow**: the nightly consolidation (`dreaming`) moves learnings from diary logs into `profile/` and elsewhere, checks for duplication, bloat, and contradictions, and rebuilds the index
-
-How to schedule the nightly/morning runs (the desktop apps' schedules: Claude, Codex, Antigravity — just ask the agent to "set up scheduled runs" and it creates them) is in `docs/scheduling.md`. The rules for reading and writing memory are in `skills/memory-conventions`. To stop just the automatic session-start loading, set the environment variable `WORK_AGENT_MEMORY_BOOT=0`.
-
-## Inside a memory folder
-
-The default layout created by first-time setup. Names can be changed in the memory folder's settings file (`設定.md`) under "actual names of the entry files" and "theme folder layout" (an existing memory folder's actual names win).
-
-| Path | What it holds |
-|---|---|
-| `設定.md` (or `settings.md`) | What makes you different: how to address you, tone, permissions, connections. The first file the skills read |
-| `index.md` | The memory folder's index. Read at the start of a conversation; only the files needed are opened |
-| `decisions.md` (and monthly `decisions/`) | Decisions, preferences, and "remember this" items, one line each, newest first. Older lines move to monthly files in the nightly consolidation |
-| `review-notes.md` | Contradictions, questions, and proposals found by the nightly consolidation. Unresolved items are asked about in the morning |
-| `GOAL.md` | Your goals (the source of truth for numbers and deadlines) |
-| `tasks.md` | Your tasks (the agent does not rewrite this on its own) |
-| `diary/` | Daily records (a summary and a "log" section). The source of learnings |
-| `profile/` | About you at work (working style, preferences, people you work with) |
-| `work/` | Work learnings, projects, meetings (exam study records live here too) |
-| `research/` | Research |
-| `archive/` | Finished or frozen items (never deleted) |
-| `skills/` | Your own personal skills, one folder per skill (created in conversation after you approve) |
-| `.agent/` | Working files created by tools (backups, consolidation state, calendar files). A hidden folder; you don't need to touch it. Created when needed |
-
-Folder names can be changed (the memory folder in the demo video uses `topics/` instead of `profile/` and `work/`). Each folder has a `README.md` with a "path | what the file is" table. See [examples/sample-vault/](examples/sample-vault/README.md) for what a grown folder looks like (five days of a fictional person).
-
-## Getting started (Claude Code)
-
-The flow is: install → run first-time setup (choose the memory folder location).
-
-Use **either** the "Get started in 3 minutes" method above (install as a plugin — recommended) **or** Method B below, not both (using both loads the same skills twice). In the Claude app, you can add the same repository as a custom plugin.
-
-### Method B: install with symbolic links (without the plugin system)
-
-Clone the repository and link each folder in `skills/` into `~/.claude/skills/`.
+The Python in `scripts/` (standard library only, about 5,600 lines) is covered by 250 automated tests. GitHub Actions runs them on every push in three environments: Linux (Python 3.9, 3.13) and Windows (Python 3.13).
 
 ```
-git clone https://github.com/sho5168/personal-work-agent.git
-mkdir -p ~/.claude/skills
-for d in "$PWD"/personal-work-agent/skills/*/; do
-  ln -s "${d%/}" ~/.claude/skills/"$(basename "$d")"
-done
+python3 -X utf8 -m unittest discover -s tests
 ```
-
-### First-time setup (choosing the memory folder location)
-
-Done once, right after installing. You decide where the memory folder (your memory and settings) lives. Until you do, scripts that need it will guide you to setup and stop.
-
-```
-python -X utf8 scripts/setup.py
-```
-
-- Candidate locations are shown. **The recommendation is `PersonalAgent/` inside a sync folder** — found in the order Google Drive (desktop app), iCloud Drive, OneDrive, Dropbox; if none exists, `~/Documents/PersonalAgent` (or `~/PersonalAgent` if there is no `Documents`). Press Enter to accept the recommendation, or enter a number or any folder path
-- Why a sync folder: the same memory is then available from your phone, another PC, and cloud connectors
-- If the folder doesn't exist, it is created after confirming with you
-- It creates `~/.work-agent/config.json` (location changeable via `WORK_AGENT_CONFIG`) from `examples/config.example.json`. Existing settings are never overwritten without confirmation
-- It creates the initial structure in the memory folder — only what is missing; existing files are never overwritten
-  - Top level: `設定.md` (if `設定.md` already exists, `settings.md` is not created), `index.md`, `decisions.md`, `review-notes.md`, `GOAL.md`
-  - Folders (each with a `README.md` containing a "path | what the file is" table and a line on what belongs there): `diary/` (with today's diary), `profile/`, `work/`, `research/`, `archive/`, `skills/`
-  - Templates live in `templates/` (folder READMEs in `templates/folders/<name>/`)
-- Non-interactive: `python -X utf8 scripts/setup.py --vault <path> --host claude-code --yes`. With `--yes` alone and no `--vault`, the recommended location is used
-
-Afterwards, say "設定を始める" ("start setup") to the agent and the `setup` skill will ask about how to address you, tone, calendar and email permissions, which domains to use, and your goals, and write them to the settings file, `GOAL.md`, and `decisions.md`.
-
-### When the memory folder is in a cloud drive
-
-In an environment that cannot open the folder directly and can only read/write through a connector, `setup.py` does not create the memory folder. The `setup` skill has you choose the location (recommended: a top-level `PersonalAgent/` folder in the drive) and creates the structure above through the connector. The location can be recorded in settings with `python -X utf8 scripts/setup.py --connector "PersonalAgent/ in Google Drive" --yes` (`vault_access` and `vault_hint`).
-
-1. Add the drive's connector (e.g. Google Drive) in claude.ai
-2. Use Claude Code signed in with that claude.ai account (with `CLAUDE_CODE_OAUTH_TOKEN` authentication, claude.ai connectors are not loaded)
-3. Check with `claude mcp list` that the connector is connected
-4. For scheduled (unattended) runs, which cannot answer approval prompts, allow the connector's tools beforehand (run once by hand or as a test run and approve the prompts; see `docs/scheduling.md`)
-
-### The settings file
-
-In the settings file at the top of the memory folder (`設定.md` or `settings.md`, created from `templates/settings.md` at setup), fill in your tone, calendar and email permissions, the list of domain modules, and per-domain fields. The skills read this file first.
-
-What the scripts use — memory folder location, folder names, the runtime environment (`host`), and connections (`services`) — is set in `~/.work-agent/config.json` (created at setup; template: `examples/config.example.json`). Locations can also be given by environment variables (`WORK_AGENT_CONFIG`, or `WORK_AGENT_VAULT` for just the memory folder). The memory folder location has no default and must always be chosen; anything you don't write uses defaults. Folder names used by scripts (work under `work/…`, tasks in `tasks.md`, working files in the hidden `.agent/…`) have defaults under `paths` in the settings and can be adapted to your memory folder. Connections (`services`) are unset by default. Core files such as the index, decision log, and diary are shared between the skills (via connector) and the scripts (local).
-
-### Runtime environment (host)
-
-Reading conversation logs (for diary backfill) and fetching calendar events are handled by `scripts/work_host.py`. The `host` setting (also settable via `WORK_AGENT_HOST`) supports `claude-code` (the default), `antigravity`, and `codex`. The differences:
-
-| host | Where personal skills are synced | Session-start context | Conversation-log backfill |
-|---|---|---|---|
-| `claude-code` | `~/.claude/skills` (under `CLAUDE_CONFIG_DIR` if set) | `hooks/hooks.json` | Yes |
-| `antigravity` | `~/.gemini/config/skills` | root `hooks.json` (unverified on a real device); otherwise the agent reads it itself following `rules/AGENTS.md` | No |
-| `codex` | `~/.agents/skills` | `hooks/codex.json` (only after the user trusts it once); otherwise the agent reads it itself following `agent-core` | No |
-
-`memory_boot.py` accepts `--host <entrance>` and `--format <claude|antigravity>` (default: the configured host). Reading conversation logs works on Claude Code only; on other entrances it stops with a reason (`diary_backfill.py` returns `ok: false`) and writing during the conversation is the baseline.
-
-- Conversation logs (claude-code only) are read from `~/.claude/projects/<project>/*.jsonl` (under `CLAUDE_CONFIG_DIR` if set)
-- Calendar events: a skill (the agent) reads them from the connected calendar service and places them in a JSON file (the `paths.calendar_events` setting). The scripts never call external services themselves
-
-#### Claude Code hooks (`hooks/hooks.json`)
-
-- `SessionStart`: at the start of every session, loads in one bundle the memory essentials (settings file, index, newest decision-log lines, unresolved review notes, whether today's diary exists), the rules for writing memory, and the output-format rules (canonical source: `scripts/output_format.py`), via `scripts/memory_boot.py`. If no memory folder has been chosen, it loads a one-line suggestion to run setup; if the folder is connector-based, it loads the connector read/write rules instead. Output is capped at about 6,000 characters. `WORK_AGENT_MEMORY_BOOT=0` stops only the memory part (the output-format rules still load)
-- A `timeout` is set, and the scripts swallow exceptions and always exit normally, so a failure never stops a conversation
-- Commands are written as `python3`, falling back to `python` (`python3 ... || python ... || true`). On Windows, Claude Code runs hooks through Git for Windows bash, with `-X utf8` for Japanese input/output. Where the Microsoft Store `python3` stub (a launcher with no real interpreter) is found first, it falls back to `python`. If it still doesn't work, rewrite the command in `hooks/hooks.json` to the absolute path of a working Python
-
-Elapsed-time metric names and daily note names differ per host (records are not mixed). Implementation: `scripts/work_host.py`. The Claude Code conversation log format is not a public specification, so if an unreadable shape is encountered, the code stops with a reason.
-
-See `docs/work-follow.md` for work follow-up and exam study. On Windows, run scripts with `python -X utf8` for Japanese input/output.
-
-## Using it with Gemini CLI
-
-It also works as a Gemini CLI extension. The definitions are `gemini-extension.json` and `GEMINI.md` (the context file) at the repository root; for the skills (`skills/<name>/SKILL.md`), Gemini reads the file with its file-reading tool and follows it when the topic matches.
-
-```
-gemini extensions install https://github.com/sho5168/personal-work-agent
-```
-
-If you already have a clone, you can link it instead:
-
-```
-gemini extensions link <path to your clone>
-```
-
-After installing, run the first-time setup to choose the memory folder location (`python -X utf8 scripts/setup.py`). The `scripts/` are model-independent (standard library only), so they work as-is. However, the hooks (`hooks/`) and conversation-log reading (`diary_backfill.py` etc.) are Claude Code features and are not available on Gemini CLI.
-
-## Using it with Antigravity
-
-It works as a Google Antigravity plugin (app or `agy` CLI). The definition is `.antigravity-plugin/plugin.json`, the session-start hook is the root `hooks.json`, and the always-on rules are `rules/AGENTS.md`. Skills under `skills/` are discovered automatically.
-
-```
-agy plugin install https://github.com/sho5168/personal-work-agent
-```
-
-Without `agy`, clone into the plugin folder and restart the app:
-
-```
-git clone https://github.com/sho5168/personal-work-agent ~/.gemini/config/plugins/personal-work-agent
-```
-
-Start a new conversation and say "設定を始める" (start setup). The setup script runs with `--host antigravity` (the skill passes it). By hand:
-
-```
-python3 -X utf8 ~/.gemini/config/plugins/personal-work-agent/scripts/setup.py --host antigravity
-```
-
-Differences:
-
-- The session-start hook (`hooks.json`) injects the memory summary. Confirmed working in the app. If nothing is injected, the agent follows `rules/AGENTS.md` and runs `memory_boot.py --print --host antigravity` itself
-- Personal skills are synced to `~/.gemini/config/skills`
-- If the memory folder is outside the workspace, Antigravity asks for permission on each file read or write. Choose "Always allow" and it stops asking
-- If the setup script cannot write the config file because of the app's safety sandbox, the agent writes the printed contents directly
-- Health check: `python3 -X utf8 scripts/doctor.py --host antigravity`
-
-Not available: conversation-log backfill (`diary_backfill.py`) is Claude Code only.
-
-## Using it with Codex
-
-It works as an OpenAI Codex plugin (app or CLI). The Claude Code `.claude-plugin/marketplace.json` is readable as-is, and `.codex-plugin/plugin.json` and `.agents/plugins/marketplace.json` are provided for Codex.
-
-```
-codex plugin marketplace add sho5168/personal-work-agent
-codex plugin add personal-work-agent@personal-work-agent
-```
-
-In the app, add the same marketplace and install from `/plugins`. Start a new conversation and say "設定を始める" (start setup). Skills appear as `personal-work-agent:setup` and so on. The setup script runs with `--host codex` (the skill passes it).
-
-Differences:
-
-- The session-start hook (`hooks/codex.json`) only runs for manual installs in the Codex desktop app, and the user must trust it once in `/hooks`. Otherwise (or on the CLI) the agent follows the `agent-core` skill and runs `memory_boot.py --print --host codex` itself. Context injected by the hook is capped at about 3000 characters
-- Personal skills are synced to `~/.agents/skills`
-- Health check: `python3 -X utf8 scripts/doctor.py --host codex`
-
-Not available: conversation-log backfill (`diary_backfill.py`) is Claude Code only.
-
-## License
-
-MIT License (see `LICENSE`).
-
-## Origin
-
-Generalized from the agent the author uses in daily work, keeping only the parts anyone can use. It contains no personal data and no details of personal procedures.
 
 ## Status
 
@@ -342,10 +387,18 @@ Version 0.8.0. Public repository (MIT License). An entry to the Google AI Challe
 **Not yet verified on real machines:**
 
 - The Windows installer (`install.ps1`): syntax and options are checked, but a full run on real Windows is unverified
-- Antigravity: on the macOS app, plugin loading, "設定を始める", the session-start hook and "today's plan" are verified. Installing with `agy plugin install` and Windows are unverified
+- Antigravity: on the macOS app, plugin loading, "設定を始める", the session-start hook, "today's plan", the weekly self-improvement, the weekly AI-usage chart and diagrams are verified (while recording the demo video). Installing with `agy plugin install` and Windows are unverified
 - Codex conversations: install and skill loading were confirmed on the CLI, but real conversations, hook trust, and app installation are unverified
 - Gemini CLI on a real machine: the flow of reading skills according to `GEMINI.md` is unverified on an actual Gemini CLI
 - Scheduled runs (nightly consolidation): `docs/scheduling.md` explains how to set up the Claude, Codex and Antigravity app schedules, but a full run on a real machine is unverified
 - Reading Claude Code conversation logs: the format is not a public specification, so the code is built to stop with a reason if it meets an unreadable shape
 
 **Next**: trial use by people other than the author, and real-device checks of the unverified entrances above. The work follow-up, exam study, and skill development skills bring in the general-purpose parts of another plugin the author had been using (see `docs/import-notes.md`).
+
+## License
+
+MIT License (see `LICENSE`).
+
+## Origin
+
+Generalized from the agent the author uses in daily work, keeping only the parts anyone can use. It contains no personal data and no details of personal procedures.
