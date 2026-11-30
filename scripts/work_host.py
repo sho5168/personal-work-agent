@@ -1,10 +1,10 @@
 """実行環境（host）ごとの違いを閉じ込める層。
 
-host は work_config.host()（環境変数 WORK_AGENT_HOST／設定の "host"。claude-code / antigravity / codex）。
+host は work_config.host()（環境変数 WORK_AGENT_HOST／設定の "host"。claude-code / antigravity / codex / cursor）。
 入口ごとの違いをこの層に閉じ込める。呼び出し側（diary_backfill.py・memory_boot.py・doctor.py）は入口の違いを意識しない。
 
 - 会話の記録の読み取り: その日に始まった応答回（activity_turns。作業フォルダ cwd も付く）。読めるのは claude-code だけ。他の入口は HostError（理由つき）
-- あなた専用スキルの写し先（skills_dir）: claude-code は ~/.claude/skills、antigravity は ~/.gemini/config/skills、codex は ~/.agents/skills
+- あなた専用スキルの写し先（skills_dir）: claude-code は ~/.claude/skills、antigravity は ~/.gemini/config/skills、codex は ~/.agents/skills、cursor は ~/.cursor/skills
 - このプラグインの入っていそうな場所（plugin_dirs）: doctor や案内が使う
 
 会話ログ: ~/.claude/projects/<プロジェクト>/*.jsonl（JSON Lines）を読む。環境変数 CLAUDE_CONFIG_DIR があればそこを使う。
@@ -53,6 +53,8 @@ def skills_dir(host=None):
         return Path.home() / '.gemini' / 'config' / 'skills'
     if host == 'codex':
         return Path.home() / '.agents' / 'skills'
+    if host == 'cursor':
+        return Path.home() / '.cursor' / 'skills'
     return home(host) / 'skills'
 
 
@@ -61,6 +63,8 @@ def plugin_dirs(host=None):
     host = _check(host)
     if host == 'antigravity':
         found = [Path.home() / '.gemini' / 'config' / 'plugins' / 'personal-work-agent']
+    elif host == 'cursor':
+        found = [Path.home() / '.cursor' / 'plugins' / 'local' / 'personal-work-agent']
     else:
         if host == 'codex':
             base = Path(os.environ.get('CODEX_HOME') or Path.home() / '.codex')

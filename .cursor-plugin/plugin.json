@@ -1,0 +1,20 @@
+{
+  "name": "personal-work-agent",
+  "description": "話すだけで、使うほどあなた専用になる仕事のエージェント。好み・決めたこと・仕事の進め方を自分のフォルダに覚えて育て、資格の勉強を手伝う。「設定を始める」と話しかければ数分で使い始められる。",
+  "version": "0.9.0",
+  "author": {
+    "name": "personal-work-agent maintainers"
+  },
+  "license": "MIT",
+  "homepage": "https://github.com/sho5168/personal-work-agent",
+  "repository": "https://github.com/sho5168/personal-work-agent",
+  "keywords": [
+    "personal-agent",
+    "memory",
+    "briefing",
+    "study",
+    "japanese"
+  ],
+  "skills": "./skills/",
+  "hooks": "./hooks/cursor.json"
+}

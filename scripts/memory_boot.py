@@ -11,7 +11,8 @@
     python scripts/memory_boot.py --print     # 設定済みの記憶フォルダから作る文脈を、手で見る・フックの無い入口に渡すために表示する
 
 入口（host）ごとの違い（work_host.py が持つ）:
-    --host claude-code|antigravity|codex   この実行だけ入口を決める（省略は設定の host）。専用スキルの写し先が変わる
+    --host claude-code|antigravity|codex|cursor   この実行だけ入口を決める（省略は設定の host）。専用スキルの写し先が変わる
+    --format cursor        Cursor のフックの形式。{"additional_context": 文脈} を出す。
     --format claude        （既定）Claude Code / Codex のフックの形式。{"hookSpecificOutput": {...}} を出す
     --format antigravity   Antigravity のフックの形式。{"injectSteps": [{"systemMessage": {"systemMessage": 文脈}}]} を出す。
                            入力は読むが、項目は要らない。失敗しても {} を出して終了コード0
@@ -373,11 +374,11 @@ def parse_args(argv):
     parser = argparse.ArgumentParser(add_help=False)
     parser.add_argument('--print', dest='show', action='store_true')
     parser.add_argument('--host', choices=work_config.HOSTS)
-    parser.add_argument('--format', dest='fmt', choices=('claude', 'antigravity'), default='claude')
+    parser.add_argument('--format', dest='fmt', choices=('claude', 'antigravity', 'cursor'), default='claude')
     try:
         args, _ = parser.parse_known_args(argv)
     except SystemExit:  # 値が不正でも会話を止めない
-        args = argparse.Namespace(show='--print' in argv, host=None, fmt='antigravity' if 'antigravity' in argv else 'claude')
+        args = argparse.Namespace(show='--print' in argv, host=None, fmt='antigravity' if 'antigravity' in argv else ('cursor' if 'cursor' in argv else 'claude'))
     return args
 
 
@@ -412,6 +413,17 @@ def main_antigravity(host):
     return 0
 
 
+def main_cursor(host):
+    read_payload()  # 入力は読むだけ（sessionStart の項目は要らない）
+    try:
+        out = {'additional_context': combined(host=host)}
+    except Exception:
+        out = {}
+    print(json.dumps(out, ensure_ascii=False))
+    sys.stdout.flush()
+    return 0
+
+
 def main(argv=None):
     argv = list(sys.argv[1:] if argv is None else argv)
     try:
@@ -422,6 +434,8 @@ def main(argv=None):
             return 0
         if args.fmt == 'antigravity':
             return main_antigravity(host)
+        if args.fmt == 'cursor':
+            return main_cursor(host)
         if sys.stdin is None or sys.stdin.isatty():
             sys.stderr.write('フックの入力（JSON）が無いので何もしません。手で見るときは --print を付けてください。\n')
             return 0
@@ -437,7 +451,7 @@ def main(argv=None):
         print(json.dumps(out, ensure_ascii=False))
         sys.stdout.flush()
     except Exception:
-        if '--format' in argv and 'antigravity' in argv:
+        if '--format' in argv and ('antigravity' in argv or 'cursor' in argv):
             try:
                 print('{}')
             except Exception:

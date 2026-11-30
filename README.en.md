@@ -99,6 +99,7 @@ Supported entrances (all use the same skills; per-entrance differences are kept 
 | Claude Code (desktop app, CLI) | plugin | Covered by automated tests and an end-to-end run |
 | Codex (app, CLI) | plugin | Install and skill loading confirmed on the CLI; conversation awaiting real-device check |
 | Gemini CLI | extension | Awaiting real-device check |
+| Cursor | plugin | Awaiting real-device check (built to Cursor's plugin format) |
 
 **What you get:** an agent that remembers your preferences, your decisions, and how you like to work, as notes in a memory folder. The more you talk, the more those notes grow. The notes are your own files, so they survive even if you later switch models or services.
 
@@ -288,6 +289,7 @@ Reading conversation logs (for diary backfill) and fetching calendar events are 
 | `claude-code` | `~/.claude/skills` (under `CLAUDE_CONFIG_DIR` if set) | `hooks/hooks.json` | Yes |
 | `antigravity` | `~/.gemini/config/skills` | root `hooks.json` (unverified on a real device); otherwise the agent reads it itself following `rules/AGENTS.md` | No |
 | `codex` | `~/.agents/skills` | `hooks/codex.json` (only after the user trusts it once); otherwise the agent reads it itself following `agent-core` | No |
+| `cursor` | `~/.cursor/skills` | `hooks/cursor.json` (unverified on a real machine); otherwise the agent follows `agent-core` and reads it itself | No |
 
 `memory_boot.py` accepts `--host <entrance>` and `--format <claude|antigravity>` (default: the configured host). Reading conversation logs works on Claude Code only; on other entrances it stops with a reason (`diary_backfill.py` returns `ok: false`) and writing during the conversation is the baseline.
 
@@ -339,6 +341,22 @@ Differences:
 
 Not available: conversation-log backfill (`diary_backfill.py`) is Claude Code only.
 
+### Cursor
+
+It works as a Cursor plugin. `.cursor-plugin/plugin.json` at the repository root is the definition; it loads the skills from `skills/` and the session-start hook from `hooks/cursor.json`. It is not in the Cursor Marketplace yet, so you place it in a local folder.
+
+```
+git clone https://github.com/sho5168/personal-work-agent ~/.cursor/plugins/local/personal-work-agent
+```
+
+Restart Cursor (or run "Developer: Reload Window"), then start a new chat and say "**Start setup**" (設定を始める).
+
+Differences:
+
+- The session-start hook (`hooks/cursor.json`) passes the memory folder's key points as `additional_context`. How Cursor handles it is unverified on a real machine. If nothing is injected, the agent follows the `agent-core` skill and runs `memory_boot.py --print --host cursor` itself
+- Your own personal skills are copied to `~/.cursor/skills`
+- Re-reading conversation logs (`diary_backfill.py`) works only on Claude Code
+
 ## For developers
 
 ### Layout
@@ -383,7 +401,7 @@ python3 -X utf8 -m unittest discover -s tests
 
 ## Status
 
-Version 0.8.0. Public repository (MIT License). An entry to the Google AI Challenge (Google Japan), Work & Learning category.
+Version 0.9.0. Public repository (MIT License). An entry to the Google AI Challenge (Google Japan), Work & Learning category.
 
 **Working** (verified by automated tests, which run on Linux with Python 3.9 and 3.13, and on Windows with Python 3.13):
 
@@ -400,6 +418,7 @@ Version 0.8.0. Public repository (MIT License). An entry to the Google AI Challe
 - Antigravity: on the macOS app, plugin loading, "設定を始める", the session-start hook, "today's plan", the weekly self-improvement, the weekly AI-usage chart and diagrams are verified (while recording the demo video). Installing with `agy plugin install` and Windows are unverified
 - Codex conversations: install and skill loading were confirmed on the CLI, but real conversations, hook trust, and app installation are unverified
 - Gemini CLI on a real machine: the flow of reading skills according to `GEMINI.md` is unverified on an actual Gemini CLI
+- Cursor: plugin loading, the session-start hook, and conversations are unverified (built only from Cursor's documentation)
 - Scheduled runs (nightly consolidation): `docs/scheduling.md` explains how to set up the Claude, Codex and Antigravity app schedules, but a full run on a real machine is unverified
 - Reading Claude Code conversation logs: the format is not a public specification, so the code is built to stop with a reason if it meets an unreadable shape
 

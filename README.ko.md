@@ -101,6 +101,7 @@
 | Claude Code(데스크톱 앱·CLI) | 플러그인 | 자동 테스트와 전체 흐름 확인 완료 |
 | Codex(앱·CLI) | 플러그인 | CLI에서 설치와 절차서 로딩을 확인. 대화는 실기 확인 대기 |
 | Gemini CLI | 확장 기능 | 실기 확인 대기 |
+| Cursor | 플러그인 | 실기 확인 대기(Cursor의 플러그인 형식에 맞춰 제작) |
 
 **얻을 수 있는 것**: 당신의 취향·결정한 일·업무 방식을 기억 폴더의 메모로 기억해 주는 에이전트. 대화할수록 그 메모가 자랍니다. 메모는 내 파일이므로, 나중에 모델이나 서비스를 바꿔도 남습니다.
 
@@ -291,6 +292,7 @@ python -X utf8 scripts/setup.py
 | `claude-code` | `~/.claude/skills`(`CLAUDE_CONFIG_DIR`가 있으면 그 아래) | `hooks/hooks.json` | 가능 |
 | `antigravity` | `~/.gemini/config/skills` | 최상위의 `hooks.json`(실기 미확인). 없으면 `rules/AGENTS.md`에 따라 스스로 읽음 | 불가 |
 | `codex` | `~/.agents/skills` | `hooks/codex.json`(사용자가 한 번 신뢰했을 때만). 없으면 `agent-core`에 따라 스스로 읽음 | 불가 |
+| `cursor` | `~/.cursor/skills` | `hooks/cursor.json`(실기 미확인). 없으면 `agent-core`에 따라 직접 읽음 | 불가 |
 
 `memory_boot.py`는 `--host <진입점>`과 `--format <claude|antigravity>`를 받습니다(생략하면 설정의 host). 대화 로그 읽기는 Claude Code만 가능하며, 다른 진입점에서는 이유를 붙여 멈추고(`diary_backfill.py`는 `ok: false`) 대화 중의 기록이 기본이 됩니다.
 
@@ -342,6 +344,22 @@ codex plugin add personal-work-agent@personal-work-agent
 
 할 수 없는 것: 대화 로그 보충(`diary_backfill.py`)은 Claude Code 전용입니다.
 
+### Cursor에서 사용하기
+
+Cursor 플러그인으로 사용할 수 있습니다. 저장소 최상위의 `.cursor-plugin/plugin.json`이 정의 파일이며, 스킬은 `skills/`, 세션 시작 훅은 `hooks/cursor.json`을 읽습니다. 아직 Cursor 마켓플레이스에는 올라 있지 않으므로 로컬 폴더에 두고 사용합니다.
+
+```
+git clone https://github.com/sho5168/personal-work-agent ~/.cursor/plugins/local/personal-work-agent
+```
+
+Cursor를 다시 열고(또는 "Developer: Reload Window" 실행), 새 대화에서 "**설정 시작**"이라고 말을 겁니다.
+
+다른 점:
+
+- 세션 시작 훅(`hooks/cursor.json`)은 기억 폴더의 요점을 `additional_context`로 전달합니다. Cursor 쪽 동작은 실기에서 확인하지 못했습니다. 들어오지 않으면 에이전트가 `agent-core` 절차서에 따라 `memory_boot.py --print --host cursor`를 직접 실행해 읽습니다
+- 나만의 스킬의 복사 위치는 `~/.cursor/skills`입니다
+- 대화 로그 다시 읽기(`diary_backfill.py`)는 Claude Code에서만 가능합니다
+
 ## 개발자용
 
 ### 구성
@@ -386,7 +404,7 @@ python3 -X utf8 -m unittest discover -s tests
 
 ## 상태(동작 확인)
 
-버전 0.8.0. 공개 저장소(MIT 라이선스). Google AI Challenge(Google Japan) 일하기·배우기 부문 응모작.
+버전 0.9.0. 공개 저장소(MIT 라이선스). Google AI Challenge(Google Japan) 일하기·배우기 부문 응모작.
 
 **동작하는 것**(자동 테스트로 확인. 테스트는 Linux의 Python 3.9·3.13과 Windows의 Python 3.13에서 실행됨)
 
@@ -403,6 +421,7 @@ python3 -X utf8 -m unittest discover -s tests
 - Antigravity: macOS 앱에서 플러그인 로딩·"설정 시작"·세션 시작 훅·"오늘의 일정"·주간 자기 개선·AI 사용 그림·도해까지는 확인 완료(데모 영상 촬영). `agy plugin install`로의 설치와 Windows는 미확인
 - Codex에서의 대화: CLI에서 설치와 절차서 로딩까지는 확인했으나, 실제 대화·훅의 신뢰·앱에서의 설치는 미확인
 - Gemini CLI에서의 실기 동작: `GEMINI.md`에 따라 절차서를 읽는 흐름은 실제 Gemini CLI에서 미확인
+- Cursor: 플러그인 로딩·세션 시작 훅·대화는 확인하지 못했습니다(Cursor 문서에 맞춰 만들기만 했습니다)
 - 정기 실행(밤 정리): `docs/scheduling.md`에 Claude·Codex·Antigravity 앱의 정기 실행 만드는 법을 적어 두었지만, 실기에서의 전체 실행은 미확인
 - Claude Code 대화 로그 읽기: 형식이 공개 사양이 아니므로, 읽을 수 없는 형식을 만나면 이유를 붙여 멈추도록 만들어 두었습니다
 

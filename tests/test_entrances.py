@@ -1,4 +1,4 @@
-"""入口（Claude Code・Antigravity・Codex）ごとの定義ファイルと、入口の違いを吸収する層の点検（標準ライブラリだけ）。
+"""入口（Claude Code・Antigravity・Codex・Cursor）ごとの定義ファイルと、入口の違いを吸収する層の点検（標準ライブラリだけ）。
 
     python -m unittest discover -s tests
 """
@@ -37,7 +37,7 @@ def run(args, stdin='', env_extra=None):
 class Manifests(unittest.TestCase):
     def test_names_and_versions_match(self):
         plugin = load('.claude-plugin/plugin.json')
-        for relative in ('.antigravity-plugin/plugin.json', '.codex-plugin/plugin.json', 'gemini-extension.json'):
+        for relative in ('.antigravity-plugin/plugin.json', '.codex-plugin/plugin.json', '.cursor-plugin/plugin.json', 'gemini-extension.json'):
             with self.subTest(relative):
                 data = load(relative)
                 self.assertEqual(data['name'], plugin['name'])
@@ -104,6 +104,18 @@ class HookFiles(unittest.TestCase):
             self.script_in(entry['command'])
             self.assertIn('--host codex', entry['command'])
 
+    def test_cursor_manifest_and_hooks(self):
+        data = load('.cursor-plugin/plugin.json')
+        self.assertRegex(data['name'], r'^[a-z0-9]+(-[a-z0-9]+)*$')
+        self.assertEqual(data['skills'], './skills/')
+        self.assertEqual(data['description'], load('.claude-plugin/plugin.json')['description'])
+        self.assertTrue((ROOT / data['hooks']).is_file())
+        hooks = load('hooks/cursor.json')
+        self.assertEqual(hooks['version'], 1)
+        for entry in hooks['hooks']['sessionStart']:
+            self.script_in(entry['command'])
+            self.assertIn('--host cursor --format cursor', entry['command'])
+
     def test_claude_hooks_unchanged_in_shape(self):
         data = load('hooks/hooks.json')
         command = data['hooks']['SessionStart'][0]['hooks'][0]['command']
@@ -141,6 +153,15 @@ class MemoryBootEntrances(unittest.TestCase):
                 text = out['injectSteps'][0]['systemMessage']['systemMessage']
                 self.assertIn(output_format.INSTRUCTION, text)
                 self.assertIn('記憶フォルダの場所がまだ決まっていません', text)
+
+    def test_cursor_format_returns_additional_context(self):
+        for stdin in ('', json.dumps({'session_id': 'x', 'is_background_agent': False}), 'not json'):
+            with self.subTest(stdin=stdin):
+                done = run([SCRIPTS / 'memory_boot.py', '--host', 'cursor', '--format', 'cursor'], stdin, self.env)
+                self.assertEqual(done.returncode, 0, done.stderr.decode('utf-8', 'replace'))
+                out = json.loads(done.stdout.decode('utf-8'))
+                self.assertIn(output_format.INSTRUCTION, out['additional_context'])
+                self.assertIn('記憶フォルダの場所がまだ決まっていません', out['additional_context'])
 
     def test_codex_accepts_camel_case_event_and_caps_text(self):
         vault = self.base / 'vault'
@@ -201,6 +222,7 @@ class WorkHostEntrances(unittest.TestCase):
         self.assertEqual(work_host.skills_dir('claude-code'), self.home / '.claude' / 'skills')
         self.assertEqual(work_host.skills_dir('antigravity'), self.home / '.gemini' / 'config' / 'skills')
         self.assertEqual(work_host.skills_dir('codex'), self.home / '.agents' / 'skills')
+        self.assertEqual(work_host.skills_dir('cursor'), self.home / '.cursor' / 'skills')
         os.environ['CLAUDE_CONFIG_DIR'] = str(self.home / 'cc')
         self.assertEqual(work_host.skills_dir('claude-code'), self.home / 'cc' / 'skills')
         with self.assertRaises(work_host.HostError):
@@ -216,9 +238,13 @@ class WorkHostEntrances(unittest.TestCase):
         cache.mkdir(parents=True)
         self.assertEqual(work_host.plugin_dirs('codex'), [cache])
         self.assertEqual(work_host.plugin_dirs('claude-code'), [])
+        self.assertEqual(work_host.plugin_dirs('cursor'), [])
+        local = self.home / '.cursor' / 'plugins' / 'local' / 'personal-work-agent'
+        local.mkdir(parents=True)
+        self.assertEqual(work_host.plugin_dirs('cursor'), [local])
 
     def test_transcripts_only_for_claude_code(self):
-        for host in ('antigravity', 'codex'):
+        for host in ('antigravity', 'codex', 'cursor'):
             with self.subTest(host):
                 with self.assertRaises(work_host.HostError) as caught:
                     work_host.activity_turns(0, 1, host=host)

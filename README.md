@@ -99,6 +99,7 @@
 | Claude Code（デスクトップアプリ・CLI） | プラグイン | 自動テストと通し確認済み |
 | Codex（アプリ・CLI） | プラグイン | CLI で導入と手順書の読み込みを確認。会話は実機確認待ち |
 | Gemini CLI | 拡張機能 | 実機確認待ち |
+| Cursor | プラグイン | 実機確認待ち（Cursor のプラグインの定義に沿って作ってある） |
 
 **手に入るもの**：あなたの好み・決めたこと・仕事の進め方を、記憶フォルダのメモとして覚えてくれるエージェント。会話するほど、そのメモが育つ。メモは自分のファイルなので、あとでモデルやサービスを変えても残る。
 
@@ -289,6 +290,7 @@ python -X utf8 scripts/setup.py
 | `claude-code` | `~/.claude/skills`（`CLAUDE_CONFIG_DIR` があればその下） | `hooks/hooks.json` | できる |
 | `antigravity` | `~/.gemini/config/skills` | 直下の `hooks.json`（実機未確認）。無ければ `rules/AGENTS.md` に従って自分で読む | できない |
 | `codex` | `~/.agents/skills` | `hooks/codex.json`（利用者が1度信頼したときだけ）。無ければ `agent-core` に従って自分で読む | できない |
+| `cursor` | `~/.cursor/skills` | `hooks/cursor.json`（実機未確認）。無ければ `agent-core` に従って自分で読む | できない |
 
 `memory_boot.py` は `--host <入口>` と `--format <claude|antigravity>` を受け取る（省略は設定の host）。会話ログの読み取りは Claude Code だけで、ほかの入口では理由つきで止まり（`diary_backfill.py` は `ok: false`）、会話中の書き込みが基本になる。
 
@@ -340,6 +342,22 @@ codex plugin add personal-work-agent@personal-work-agent
 
 できないこと: 会話ログの拾い直し（`diary_backfill.py`）は Claude Code だけ。
 
+### Cursor で使う
+
+Cursor のプラグインとして使える。リポジトリ直下の `.cursor-plugin/plugin.json` が定義で、スキルは `skills/`、セッション開始のフックは `hooks/cursor.json` を読む。Cursor のマーケットプレイスにはまだ載っていないので、手元のフォルダに置いて使う。
+
+```
+git clone https://github.com/sho5168/personal-work-agent ~/.cursor/plugins/local/personal-work-agent
+```
+
+Cursor を開き直す（またはコマンドで「Developer: Reload Window」）。新しい会話で「**設定を始める**」と話しかける。
+
+違うところ:
+
+- セッション開始のフック（`hooks/cursor.json`）は、記憶フォルダの要点を `additional_context` として渡す。Cursor 側の動きは実機で未確認。入らないときは、`agent-core` の手順書に従ってエージェントが `memory_boot.py --print --host cursor` を自分で実行して読む
+- あなた専用のスキルの写し先は `~/.cursor/skills`
+- 会話ログの拾い直し（`diary_backfill.py`）は Claude Code だけ
+
 ## 開発者向け
 
 ### 構成
@@ -384,7 +402,7 @@ python3 -X utf8 -m unittest discover -s tests
 
 ## 状態（動作確認）
 
-バージョン 0.8.0。公開リポジトリ（MIT ライセンス）。Google AI Challenge（Google Japan）はたらく・まなぶ部門への応募作品。
+バージョン 0.9.0。公開リポジトリ（MIT ライセンス）。Google AI Challenge（Google Japan）はたらく・まなぶ部門への応募作品。
 
 **動くもの**（自動テストで確かめている。テストは Linux の Python 3.9・3.13 と Windows の Python 3.13 で動く）
 
@@ -401,6 +419,7 @@ python3 -X utf8 -m unittest discover -s tests
 - Antigravity：macOS のアプリで、プラグインの読み込み・「設定を始める」・セッション開始のフック・「今日の予定」・週次の自己改善・AI利用の図・図解までは確認済み（デモ動画の撮影）。`agy plugin install` での導入と Windows は未確認
 - Codex での会話：CLI で導入と手順書の読み込みまでは確認したが、実際の会話・フックの信頼・アプリでの導入は未確認
 - Gemini CLI での実機動作：`GEMINI.md` に従って手順書を読む流れは、実際の Gemini CLI で未確認
+- Cursor：プラグインの読み込み・セッション開始のフック・会話は未確認（Cursor のドキュメントに沿って作っただけ）
 - 定期実行（夜の整理）：`docs/scheduling.md` に Claude・Codex・Antigravity のアプリの定期実行の作り方を書いたが、実機での通し実行は未確認
 - Claude Code の会話ログの読み取り：形式が公開仕様でないため、読めない形に当たったときは理由つきで止まる作りにしてある
 

@@ -101,6 +101,7 @@
 | Claude Code（桌面应用・CLI） | 插件 | 已通过自动测试和完整流程验证 |
 | Codex（应用・CLI） | 插件 | 已在 CLI 中确认安装和操作手册的载入。对话等待实机验证 |
 | Gemini CLI | 扩展 | 等待实机验证 |
+| Cursor | 插件 | 等待实机验证（按 Cursor 的插件格式制作） |
 
 **你能得到什么**：一个把你的偏好、已决定的事项、工作方式记成记忆文件夹中笔记的智能体。聊得越多，笔记就越丰富。笔记是你自己的文件，所以之后更换模型或服务，它们依然保留。
 
@@ -291,6 +292,7 @@ python -X utf8 scripts/setup.py
 | `claude-code` | `~/.claude/skills`（有 `CLAUDE_CONFIG_DIR` 时在其下） | `hooks/hooks.json` | 可以 |
 | `antigravity` | `~/.gemini/config/skills` | 根目录的 `hooks.json`（未经实机验证）。没有时按照 `rules/AGENTS.md` 自己读取 | 不可以 |
 | `codex` | `~/.agents/skills` | `hooks/codex.json`（仅在用户信任一次后生效）。没有时按照 `agent-core` 自己读取 | 不可以 |
+| `cursor` | `~/.cursor/skills` | `hooks/cursor.json`（尚未实机验证）。没有时按 `agent-core` 自己读取 | 不能 |
 
 `memory_boot.py` 接受 `--host <入口>` 和 `--format <claude|antigravity>`（省略时用设置中的 host）。对话日志的读取只有 Claude Code 能做，其他入口会附上理由停止（`diary_backfill.py` 返回 `ok: false`），以对话中的写入为基本方式。
 
@@ -342,6 +344,22 @@ codex plugin add personal-work-agent@personal-work-agent
 
 做不到的事：对话日志的补读（`diary_backfill.py`）仅限 Claude Code。
 
+### 在 Cursor 中使用
+
+可以作为 Cursor 的插件使用。仓库根目录的 `.cursor-plugin/plugin.json` 是定义文件，技能读取 `skills/`，会话开始的钩子读取 `hooks/cursor.json`。目前还没有上架 Cursor 的插件市场，所以放到本地文件夹中使用。
+
+```
+git clone https://github.com/sho5168/personal-work-agent ~/.cursor/plugins/local/personal-work-agent
+```
+
+重新打开 Cursor（或运行"Developer: Reload Window"），在新对话中说"**开始设置**"。
+
+不同之处：
+
+- 会话开始的钩子（`hooks/cursor.json`）会把记忆文件夹的要点作为 `additional_context` 传入。Cursor 一侧的行为尚未实机验证。如果没有传入，智能体会按 `agent-core` 的操作手册自己运行 `memory_boot.py --print --host cursor` 来读取
+- 专属技能的复制目标是 `~/.cursor/skills`
+- 重新读取对话日志（`diary_backfill.py`）仅限 Claude Code
+
 ## 面向开发者
 
 ### 结构
@@ -386,7 +404,7 @@ python3 -X utf8 -m unittest discover -s tests
 
 ## 状态（运行验证）
 
-版本 0.8.0。公开仓库（MIT 许可证）。参赛作品：Google AI Challenge（Google Japan）「工作・学习」部门。
+版本 0.9.0。公开仓库（MIT 许可证）。参赛作品：Google AI Challenge（Google Japan）「工作・学习」部门。
 
 **可以运行的部分**（由自动测试验证。测试在 Linux 的 Python 3.9・3.13 和 Windows 的 Python 3.13 上运行）
 
@@ -403,6 +421,7 @@ python3 -X utf8 -m unittest discover -s tests
 - Antigravity：在 macOS 应用上，已确认插件的载入・"开始设置"・会话开始的钩子・"今日日程"・每周自我改进・AI 使用图・图解（演示视频的拍摄）。通过 `agy plugin install` 安装以及 Windows 尚未验证
 - Codex 中的对话：在 CLI 中已确认安装和操作手册的载入，但实际对话・钩子的信任・在应用中的安装尚未验证
 - Gemini CLI 的实机运行：按照 `GEMINI.md` 读取操作手册的流程，尚未在真实的 Gemini CLI 中验证
+- Cursor：插件的载入、会话开始的钩子和对话均未验证（仅按 Cursor 的文档制作）
 - 定期任务（夜间整理）：`docs/scheduling.md` 中写了 Claude・Codex・Antigravity 应用的定期任务创建方法，但实机的完整运行尚未验证
 - Claude Code 对话日志的读取：因为格式不是公开规范，遇到无法读取的格式时，被设计为附上理由停止
 
