@@ -2,6 +2,8 @@
 
 業務フォロー・資格学習・スキル開発・記憶管理のスキルと土台のスクリプト群は、作者が以前から使っていた別のプラグインから汎用部分を取り込み、2026-11-21 に `skills/`・`scripts/`・`references/`・`hooks/`・`examples/` へ統合した（1つのプラグインにした）。
 
+現在の状態：Codex は入口として戻した（`.codex-plugin/`）。`hooks/` は Codex（`codex.json`）と Cursor（`cursor.json`）用で、Claude Code の自動読み込みは「設定を始める」のとき `setup.py --claude-autoload` が利用者の設定に登録する。
+
 ## 取り込まなかったもの
 
 - 特定の組織・環境に固有のスキル

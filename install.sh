@@ -122,7 +122,7 @@ if [ "$HOST" = "antigravity" ]; then
     [ -f "$SOURCE/.antigravity-plugin/plugin.json" ] || die "プラグインの定義が見つからない: $SOURCE/.antigravity-plugin/plugin.json"
   fi
   if command -v agy >/dev/null 2>&1; then
-    agy plugin install "$SOURCE" || die "agy plugin install が失敗した。GitHub への接続（非公開の間は、このリポジトリを読める GitHub アカウント）を確かめる"
+    agy plugin install "$SOURCE" || die "agy plugin install が失敗した。GitHub への接続を確かめる"
   elif [ "$LOCAL" = 1 ]; then
     mkdir -p "$(dirname "$PLUGIN_DIR")"
     if [ -e "$PLUGIN_DIR" ]; then
@@ -139,7 +139,7 @@ if [ "$HOST" = "antigravity" ]; then
     elif [ -e "$PLUGIN_DIR" ]; then
       say "  既にある: $PLUGIN_DIR（git のフォルダではないので、そのまま使う）"
     else
-      git clone "$URL" "$PLUGIN_DIR" || die "git clone が失敗した。GitHub への接続（非公開の間は認証）を確かめる"
+      git clone "$URL" "$PLUGIN_DIR" || die "git clone が失敗した。GitHub への接続を確かめる"
     fi
   fi
   VERSION="$("$PY" -c 'import json,sys; print(json.load(open(sys.argv[1], encoding="utf-8-sig")).get("version", ""))' "$PLUGIN_DIR/.antigravity-plugin/plugin.json" 2>/dev/null || true)"
@@ -151,7 +151,7 @@ elif [ "$HOST" = "codex" ]; then
     [ -f "$SOURCE/.claude-plugin/marketplace.json" ] || die "プラグインの定義が見つからない: $SOURCE/.claude-plugin/marketplace.json"
   fi
   codex plugin marketplace add "$SOURCE" || say "  （追加できなかった、または既に追加済み。続ける）"
-  codex plugin add "$PLUGIN_ID" || die "プラグインを入れられなかった（codex plugin add）。GitHub への接続（非公開の間は認証）を確かめる"
+  codex plugin add "$PLUGIN_ID" || die "プラグインを入れられなかった（codex plugin add）。GitHub への接続を確かめる"
   PLUGIN_DIR="$(ls -d "${CODEX_HOME:-$HOME/.codex}"/plugins/cache/"$PLUGIN"/"$PLUGIN"/*/ 2>/dev/null | sort | tail -n 1 || true)"
   PLUGIN_DIR="${PLUGIN_DIR%/}"
   VERSION="$(basename "${PLUGIN_DIR:-?}")"
@@ -168,7 +168,7 @@ fi
 say "▶ マーケットプレイスを追加する（$SOURCE）"
 if ! claude plugin marketplace add "$SOURCE"; then
   say "  追加できなかったので、既にある定義を更新する"
-  claude plugin marketplace update "$PLUGIN" || die "マーケットプレイスを追加も更新もできない。GitHub への接続（非公開の間は、このリポジトリを読める GitHub アカウント）を確かめる"
+  claude plugin marketplace update "$PLUGIN" || die "マーケットプレイスを追加も更新もできない。GitHub への接続を確かめる"
 else
   # 既にあるときも最新にしておく（失敗しても続ける）
   claude plugin marketplace update "$PLUGIN" >/dev/null 2>&1 || true

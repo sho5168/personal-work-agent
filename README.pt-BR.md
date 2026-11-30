@@ -9,7 +9,7 @@
 
 ![Arquitetura: o ciclo de ler, escrever, organizar e fazer crescer, em torno da pasta de memória](docs/images/architecture.png)
 
-Ele aprende o seu trabalho a partir das conversas do dia a dia, cria skills (procedimentos) por conta própria e fica cada vez mais seu quanto mais você usa. Ele memoriza apenas o seu trabalho e o aprendizado relacionado a ele (como o estudo para uma certificação), e não trata da sua vida pessoal. Funciona como plugin do Antigravity, do Claude Code e do Codex, e como extensão do Gemini CLI.
+Ele aprende o seu trabalho a partir das conversas do dia a dia, cria skills (procedimentos) por conta própria e fica cada vez mais seu quanto mais você usa. Ele memoriza apenas o seu trabalho e o aprendizado relacionado a ele (como o estudo para uma certificação), e não trata da sua vida pessoal. Funciona como plugin do Antigravity, do Claude Code, do Codex e do Cursor (aguardando verificação em equipamento real), e como extensão do Gemini CLI.
 
 > Projeto inscrito no Google AI Challenge (Google Japan), categoria Trabalho e Aprendizado.
 
@@ -32,7 +32,7 @@ A pasta de memória é uma pasta comum com arquivos Markdown. Não é preciso ne
 
 O caminho pelo qual a conversa vira memória e vai crescendo é formado pelas quatro etapas do diagrama. Quanto mais você usa, mais a pasta de memória se ajusta a você.
 
-1. **Ler**: ao iniciar a sessão, entram automaticamente a localização da pasta de memória, o essencial do arquivo de configuração, o índice, as linhas mais recentes do registro de decisões, as notas de revisão não resolvidas e as regras de escrita (`scripts/memory_boot.py`. No Claude Code e no Antigravity, entra pelo hook de início de sessão). O Gemini CLI lê por conta própria no começo da conversa, seguindo o `GEMINI.md`. Quando a pasta de memória é acessada por um conector, entra a regra para lê-la pelo conector
+1. **Ler**: ao iniciar a sessão, entram automaticamente a localização da pasta de memória, o essencial do arquivo de configuração, o índice, as linhas mais recentes do registro de decisões, as notas de revisão não resolvidas e as regras de escrita (`scripts/memory_boot.py`. No Claude Code, entra quando o carregamento automático está registrado; no Antigravity, no Codex e no Cursor, pelo hook de cada entrada). O Gemini CLI lê por conta própria no começo da conversa, seguindo o `GEMINI.md`. Quando a pasta de memória é acessada por um conector, entra a regra para lê-la pelo conector
 2. **Escrever**: durante a conversa, escreve na hora o que foi decidido, as preferências e os «lembre-se disto» no início do `decisions.md`; o que diz respeito ao trabalho da pessoa em `profile/`; e, ao fim de cada turno, na seção «Registro» do diário em `diary/`
 3. **Organizar (noite · `dreaming`)**: move o que foi aprendido no registro do diário para `profile/` e outros lugares, verifica duplicidades, excesso de tamanho e contradições, e refaz o índice. As incoerências entre registros são anotadas nas notas de revisão e perguntadas ao usuário na «agenda de hoje» da manhã seguinte. As conversas que ficaram sem registro são procuradas no registro local de conversas e acrescentadas ao diário (`scripts/diary_backfill.py`. Somente Claude Code. O texto integral das conversas não é guardado)
 4. **Fazer crescer (semanal · `self-improvement`)**: propõe melhorias a partir das reclamações e correções das conversas; se forem aprovadas, cria e testa a skill, e só começa a usar a que passa no teste (veja «Como ele se corrige sozinho», abaixo)
@@ -58,7 +58,7 @@ Depois de aprovada, o processo segue nesta ordem. **Até passar no teste, não e
 Se você faz repetidamente o mesmo pedido ou diz que algo precisa ser corrigido, a revisão semanal (`self-improvement`) propõe: «que tal criar um procedimento para isso?». Basta responder «por favor» e o agente o cria dentro da conversa. O usuário não precisa mexer em arquivos nem digitar comandos.
 
 - As skills próprias ficam em `skills/` da pasta de memória, uma pasta por skill (separadas das skills padrão do plugin)
-- A cada início de conversa, a lista é informada automaticamente ao agente e copiada, em um formato que o Claude Code do PC também possa usar automaticamente (`scripts/memory_boot.py`. Para desativar, a variável de ambiente `WORK_AGENT_SKILL_SYNC=0`). Se no PC já existir outra skill com o mesmo nome, ela não é sobrescrita: pergunta-se se o nome deve ser trocado. Nada é apagado
+- A cada início de conversa, a lista é informada automaticamente ao agente e copiada, em um formato que a entrada atual possa usar diretamente, no local de skills pessoais dela (o local está na tabela de host abaixo; no Claude Code, só quando o carregamento automático está registrado) (`scripts/memory_boot.py`. Para desativar, a variável de ambiente `WORK_AGENT_SKILL_SYNC=0`). Se no PC já existir outra skill com o mesmo nome, ela não é sobrescrita: pergunta-se se o nome deve ser trocado. Nada é apagado
 - Quando a pasta de memória é acessada por um conector, não é copiada para o PC: o agente lê a lista de `skills/` e as usa
 
 ## Conteúdo da pasta de memória
@@ -147,7 +147,7 @@ Na primeira conversa, o agente faz o seguinte, em palavras simples. Você só pr
 
 
 
-### Outros agentes (Cursor, GitHub Copilot e outros)
+### Outros agentes (GitHub Copilot e outros)
 
 Se você quiser só as skills (os procedimentos), o instalador do [skills.sh](https://skills.sh) também permite instalá-las em outros agentes.
 
@@ -169,7 +169,8 @@ curl -fsSL https://raw.githubusercontent.com/sho5168/personal-work-agent/main/in
 irm https://raw.githubusercontent.com/sho5168/personal-work-agent/main/install.ps1 | iex
 ```
 
-- Pré-requisitos: Claude Code (comando `claude`) e Python 3.9 ou superior. Se faltar algo, mostra uma orientação e para. Não usa permissões de administrador (sudo)
+- Pré-requisitos: Python 3.9 ou superior e o comando da entrada em que se instala (por padrão, `claude` do Claude Code; com `--host`, `codex` para o Codex, `agy` ou git para o Antigravity). Se faltar algo, mostra uma orientação e para. Não usa permissões de administrador (sudo)
+- Ao instalar no Claude Code, também registra o carregamento automático no início da conversa (para desativar: `setup.py --claude-autoload off`)
 - Se você já clonou, `bash install.sh --local` (no Windows, `.\install.ps1 -Local`) instala a partir desse clone
 - Para instalar sem interação, use `--yes` (usa a localização recomendada) ou `--vault <caminho>` (no Windows, `-Yes` · `-Vault`). Para instalar no Antigravity ou no Codex, `--host antigravity` · `--host codex` (no Windows, `-Entrance`). Para uma pasta de memória por conector, `--connector "<descrição da localização>"`
 - Para ambientes descartáveis na nuvem ou instalação automática em equipes, veja [docs/cloud.md](docs/cloud.md)
@@ -297,16 +298,16 @@ A localização da pasta de memória, os nomes das pastas, o ambiente de execuç
 
 #### Ambiente de execução (host)
 
-A leitura dos registros de conversa (para completar o diário) e a obtenção da agenda ficam a cargo de `scripts/work_host.py`. O `host` da configuração (também pode ser indicado pela variável de ambiente `WORK_AGENT_HOST`) é `claude-code` (padrão), `antigravity` ou `codex`. As diferenças entre as entradas são as seguintes.
+A leitura dos registros de conversa (para completar o diário) e a obtenção da agenda ficam a cargo de `scripts/work_host.py`. O `host` da configuração (também pode ser indicado pela variável de ambiente `WORK_AGENT_HOST`) é `claude-code` (padrão), `antigravity`, `codex` ou `cursor`. As diferenças entre as entradas são as seguintes.
 
 | host | Destino de cópia das skills próprias | Contexto no início da sessão | Reler registros de conversa |
 |---|---|---|---|
 | `claude-code` | `~/.claude/skills` (se houver `CLAUDE_CONFIG_DIR`, dentro dele) | hook que pode ser registrado em «iniciar a configuração» (opcional; `~/.claude/settings.json`). Se não houver, lê por conta própria seguindo `agent-core` | Sim |
-| `antigravity` | `~/.gemini/config/skills` | `hooks.json` da raiz (não verificado em equipamento real). Se não houver, lê por conta própria seguindo `rules/AGENTS.md` | Não |
+| `antigravity` | `~/.gemini/config/skills` | `hooks.json` da raiz (verificado; app do macOS). Se não houver, lê por conta própria seguindo `rules/AGENTS.md` | Não |
 | `codex` | `~/.agents/skills` | `hooks/codex.json` (somente se o usuário der confiança uma vez). Se não houver, lê por conta própria seguindo `agent-core` | Não |
 | `cursor` | `~/.cursor/skills` | `hooks/cursor.json` (não verificado em equipamento real). Se não houver, lê por conta própria seguindo `agent-core` | Não |
 
-O `memory_boot.py` aceita `--host <entrada>` e `--format <claude|antigravity>` (se omitidos, usa o host da configuração). A leitura dos registros de conversa só é possível no Claude Code; nas outras entradas ele para informando o motivo (`diary_backfill.py` devolve `ok: false`) e o básico passa a ser escrever durante a conversa.
+O `memory_boot.py` aceita `--host <entrada>` e `--format <claude|antigravity|cursor>` (se omitidos, usa o host da configuração). A leitura dos registros de conversa só é possível no Claude Code; nas outras entradas ele para informando o motivo (`diary_backfill.py` devolve `ok: false`) e o básico passa a ser escrever durante a conversa.
 
 - Origem da leitura dos registros de conversa (somente claude-code): `~/.claude/projects/<projeto>/*.jsonl` (se houver `CLAUDE_CONFIG_DIR`, dentro dele)
 - Obtenção da agenda: o procedimento (o agente) a lê do destino de conexão da agenda e a coloca em um arquivo JSON (configuração `paths.calendar_events`). Os scripts não chamam serviços externos
@@ -335,7 +336,7 @@ Se já tiver clonado, pode usar criando um link.
 gemini extensions link <caminho da pasta clonada>
 ```
 
-Depois de instalar, faça a configuração inicial para escolher a localização da pasta de memória (`python -X utf8 scripts/setup.py`). O `scripts/` não depende do modelo (só biblioteca padrão), então funciona como está. Porém, os hooks (`hooks/`) e a leitura dos registros de conversa (`diary_backfill.py` etc.) são para o Claude Code e não podem ser usados no Gemini CLI.
+Depois de instalar, faça a configuração inicial para escolher a localização da pasta de memória (`python -X utf8 scripts/setup.py`). O `scripts/` não depende do modelo (só biblioteca padrão), então funciona como está. Porém, o Gemini CLI não tem hooks e a leitura dos registros de conversa (`diary_backfill.py` etc.) é só do Claude Code, então não podem ser usados no Gemini CLI.
 
 ### Usar com o Codex
 
@@ -408,7 +409,7 @@ Diferenças:
 
 ### Testes
 
-O Python de `scripts/` (só biblioteca padrão, cerca de 5,600 linhas) é verificado por 254 testes automáticos. O GitHub Actions os executa a cada alteração em três ambientes: Linux (Python 3.9 e 3.13) e Windows (Python 3.13).
+O Python de `scripts/` (só biblioteca padrão, cerca de 5,800 linhas) é verificado por 276 testes automáticos. O GitHub Actions os executa a cada alteração em três ambientes: Linux (Python 3.9 e 3.13) e Windows (Python 3.13).
 
 ```
 python3 -X utf8 -m unittest discover -s tests

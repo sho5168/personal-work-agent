@@ -652,7 +652,7 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('command', nargs='?', choices=['self-test'])
     parser.add_argument('--vault', help='記憶フォルダ。省略すると対話で聞く')
-    parser.add_argument('--host', choices=work_config.HOSTS, help='使う入口（claude-code / antigravity / codex。既定は claude-code）')
+    parser.add_argument('--host', choices=work_config.HOSTS, help='使う入口（claude-code / antigravity / codex / cursor。既定は claude-code）')
     parser.add_argument('--connector', metavar='説明', help='記憶フォルダがコネクタ経由のとき、その場所の説明（例: "Google Drive の PersonalAgent/"）を設定に書く')
     parser.add_argument('--yes', action='store_true', help='フォルダの作成などの確認に「はい」と答える（対話なし）')
     parser.add_argument('--dry-run', action='store_true', help='何も書かず、作る予定だけを表示する')

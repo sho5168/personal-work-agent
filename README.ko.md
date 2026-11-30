@@ -9,7 +9,7 @@
 
 ![전체 구성: 읽기·쓰기·정리·키우기의 순환과 중심의 기억 폴더](docs/images/architecture.png)
 
-일상 대화에서 업무를 기억하고, 스킬을 자동으로 만들어, 쓸수록 나만의 에이전트로 성장합니다. 기억하는 것은 업무와 업무에 관련된 학습(자격증 공부 등)뿐이며, 사생활은 다루지 않습니다. Antigravity·Claude Code·Codex의 플러그인으로, 그리고 Gemini CLI의 확장 기능으로 사용할 수 있습니다.
+일상 대화에서 업무를 기억하고, 스킬을 자동으로 만들어, 쓸수록 나만의 에이전트로 성장합니다. 기억하는 것은 업무와 업무에 관련된 학습(자격증 공부 등)뿐이며, 사생활은 다루지 않습니다. Antigravity·Claude Code·Codex·Cursor(실기 확인 대기)의 플러그인으로, 그리고 Gemini CLI의 확장 기능으로 사용할 수 있습니다.
 
 > Google AI Challenge(Google Japan) 일하기·배우기 부문 응모작.
 
@@ -32,7 +32,7 @@
 
 대화가 기억이 되고 성장해 가는 흐름은 그림의 네 단계로 이루어져 있습니다. 쓸수록 기억 폴더가 사용자에게 맞춰집니다.
 
-1. **읽기**: 세션을 시작하면 기억 폴더의 위치·설정 파일의 요점·목차·결정 로그의 최근 줄·확인 메모의 미해결 항목·쓰기 규칙이 자동으로 들어갑니다(`scripts/memory_boot.py`. Claude Code와 Antigravity는 세션 시작 훅으로 들어갑니다). Gemini CLI는 `GEMINI.md`에 따라 대화 처음에 스스로 읽습니다. 기억 폴더가 커넥터를 통하는 경우에는 커넥터로 읽는 규칙이 들어갑니다
+1. **읽기**: 세션을 시작하면 기억 폴더의 위치·설정 파일의 요점·목차·결정 로그의 최근 줄·확인 메모의 미해결 항목·쓰기 규칙이 자동으로 들어갑니다(`scripts/memory_boot.py`. Claude Code는 자동 읽기를 등록했을 때, Antigravity·Codex·Cursor는 각 진입점의 훅으로 들어갑니다). Gemini CLI는 `GEMINI.md`에 따라 대화 처음에 스스로 읽습니다. 기억 폴더가 커넥터를 통하는 경우에는 커넥터로 읽는 규칙이 들어갑니다
 2. **쓰기**: 대화 중에 결정된 일·취향·"기억해줘"는 `decisions.md`의 맨 앞에, 본인의 업무 관련 내용은 `profile/`에, 턴이 끝날 때 `diary/` 일기의 "로그" 절에 그 자리에서 씁니다
 3. **정리(밤·`dreaming`)**: 일기 로그에서 배운 점을 `profile/` 등으로 옮기고, 중복·비대화·모순을 점검하여 목차를 다시 만듭니다. 기록의 불일치는 확인 메모에 적어 두고, 다음 날 아침 "오늘의 일정"에서 사용자에게 묻습니다. 기록하지 못한 대화는 로컬 대화 로그에서 찾아 일기에 보충합니다(`scripts/diary_backfill.py`. Claude Code 전용. 대화 전문은 저장하지 않음)
 4. **키우기(주 1회·`self-improvement`)**: 대화에서 나온 불만이나 정정 사항을 바탕으로 개선안을 제안하고, 승인되면 스킬을 만들어 테스트하여 통과한 것만 사용하기 시작합니다(아래 "스스로 고치는 구조")
@@ -58,7 +58,7 @@
 같은 부탁을 여러 번 하거나 고쳐 달라고 전하면, 매주 점검(`self-improvement`)이 "이런 절차서를 만들까요?"라고 제안합니다. "부탁해요"라고 답하기만 하면 에이전트가 대화 속에서 만듭니다. 사용자가 파일을 만지거나 명령어를 입력할 필요는 없습니다.
 
 - 전용 스킬은 기억 폴더의 `skills/`에 스킬 하나당 폴더 하나로 놓입니다(플러그인의 표준 스킬과는 별도)
-- 대화를 시작할 때마다 목록이 에이전트에게 자동으로 전달되고, PC의 Claude Code에서도 자동으로 쓸 수 있는 형태로 복사됩니다(`scripts/memory_boot.py`. 멈추고 싶을 때는 환경 변수 `WORK_AGENT_SKILL_SYNC=0`). PC에 같은 이름의 다른 스킬이 있으면 덮어쓰지 않고 이름을 바꿀지 확인합니다. 삭제는 하지 않습니다
+- 대화를 시작할 때마다 목록이 에이전트에게 자동으로 전달되고, 현재 진입점의 개인 스킬 위치(위치는 아래 host 표)에도 바로 쓸 수 있는 형태로 복사됩니다(`scripts/memory_boot.py`. Claude Code에서는 자동 읽기를 등록했을 때만. 멈추고 싶을 때는 환경 변수 `WORK_AGENT_SKILL_SYNC=0`). PC에 같은 이름의 다른 스킬이 있으면 덮어쓰지 않고 이름을 바꿀지 확인합니다. 삭제는 하지 않습니다
 - 기억 폴더가 커넥터를 통하는 경우에는 PC에 복사하지 않고, 에이전트가 `skills/` 목록을 읽어서 사용합니다
 
 ## 기억 폴더의 내용
@@ -147,7 +147,7 @@ Codex 설치 방법은 아래 "Codex에서 사용하기"를 보세요.
 
 
 
-### 다른 에이전트(Cursor·GitHub Copilot 등)
+### 다른 에이전트(GitHub Copilot 등)
 
 스킬(절차서)만 필요하다면 [skills.sh](https://skills.sh) 방식으로 다른 에이전트에도 설치할 수 있습니다.
 
@@ -169,7 +169,8 @@ curl -fsSL https://raw.githubusercontent.com/sho5168/personal-work-agent/main/in
 irm https://raw.githubusercontent.com/sho5168/personal-work-agent/main/install.ps1 | iex
 ```
 
-- 전제 조건은 Claude Code(`claude` 명령)와 Python 3.9 이상입니다. 없으면 안내를 표시하고 멈춥니다. 관리자 권한(sudo)은 사용하지 않습니다
+- 전제 조건은 Python 3.9 이상과, 설치할 진입점의 명령입니다(기본은 Claude Code의 `claude`. `--host`로 고르면 Codex는 `codex`, Antigravity는 `agy` 또는 git). 없으면 안내를 표시하고 멈춥니다. 관리자 권한(sudo)은 사용하지 않습니다
+- Claude Code에 설치하면 대화 시작 때의 자동 읽기도 등록합니다(끄려면 `setup.py --claude-autoload off`)
 - 이미 클론했다면 `bash install.sh --local`(Windows는 `.\install.ps1 -Local`)로 그 클론에서 설치합니다
 - 대화 없이 설치할 때는 `--yes`(추천 위치 사용)나 `--vault <경로>`(Windows는 `-Yes`·`-Vault`)를 씁니다. Antigravity·Codex에 설치할 때는 `--host antigravity`·`--host codex`(Windows는 `-Entrance`). 커넥터를 통하는 기억 폴더는 `--connector "<위치 설명>"`
 - 클라우드의 일회용 환경이나 팀에서의 자동 도입은 [docs/cloud.md](docs/cloud.md)
@@ -297,16 +298,16 @@ python -X utf8 scripts/setup.py
 
 #### 실행 환경(host)
 
-대화 로그 읽기(일기 보충용)와 일정 가져오기는 `scripts/work_host.py`가 담당합니다. 설정의 `host`(환경 변수 `WORK_AGENT_HOST`로도 지정 가능)는 `claude-code`(기본)·`antigravity`·`codex`입니다. 진입점별 차이는 다음과 같습니다.
+대화 로그 읽기(일기 보충용)와 일정 가져오기는 `scripts/work_host.py`가 담당합니다. 설정의 `host`(환경 변수 `WORK_AGENT_HOST`로도 지정 가능)는 `claude-code`(기본)·`antigravity`·`codex`·`cursor`입니다. 진입점별 차이는 다음과 같습니다.
 
 | host | 전용 스킬의 복사 위치 | 세션 시작 시의 컨텍스트 | 대화 로그 보충 |
 |---|---|---|---|
 | `claude-code` | `~/.claude/skills`(`CLAUDE_CONFIG_DIR`가 있으면 그 아래) | "설정을 시작해" 때 등록할 수 있는 훅(선택, `~/.claude/settings.json`). 없으면 `agent-core`에 따라 직접 읽음 | 가능 |
-| `antigravity` | `~/.gemini/config/skills` | 최상위의 `hooks.json`(실기 미확인). 없으면 `rules/AGENTS.md`에 따라 스스로 읽음 | 불가 |
+| `antigravity` | `~/.gemini/config/skills` | 최상위의 `hooks.json`(확인됨. macOS 앱). 없으면 `rules/AGENTS.md`에 따라 스스로 읽음 | 불가 |
 | `codex` | `~/.agents/skills` | `hooks/codex.json`(사용자가 한 번 신뢰했을 때만). 없으면 `agent-core`에 따라 스스로 읽음 | 불가 |
 | `cursor` | `~/.cursor/skills` | `hooks/cursor.json`(실기 미확인). 없으면 `agent-core`에 따라 직접 읽음 | 불가 |
 
-`memory_boot.py`는 `--host <진입점>`과 `--format <claude|antigravity>`를 받습니다(생략하면 설정의 host). 대화 로그 읽기는 Claude Code만 가능하며, 다른 진입점에서는 이유를 붙여 멈추고(`diary_backfill.py`는 `ok: false`) 대화 중의 기록이 기본이 됩니다.
+`memory_boot.py`는 `--host <진입점>`과 `--format <claude|antigravity|cursor>`를 받습니다(생략하면 설정의 host). 대화 로그 읽기는 Claude Code만 가능하며, 다른 진입점에서는 이유를 붙여 멈추고(`diary_backfill.py`는 `ok: false`) 대화 중의 기록이 기본이 됩니다.
 
 - 대화 기록의 읽기 위치(claude-code만): `~/.claude/projects/<프로젝트>/*.jsonl`(`CLAUDE_CONFIG_DIR`가 있으면 그 아래)
 - 일정 가져오기: 절차서(에이전트)가 일정 연결 대상에서 읽어 JSON 파일(설정 `paths.calendar_events`)에 둡니다. 스크립트는 외부 서비스를 호출하지 않습니다
@@ -335,7 +336,7 @@ gemini extensions install https://github.com/sho5168/personal-work-agent
 gemini extensions link <클론한 폴더의 경로>
 ```
 
-설치한 뒤에는 기억 폴더의 위치를 고르는 초기 설정(`python -X utf8 scripts/setup.py`)을 합니다. `scripts/`는 모델에 의존하지 않으므로(표준 라이브러리만 사용) 그대로 동작합니다. 다만 hooks(`hooks/`)와 대화 로그 읽기(`diary_backfill.py` 등)는 Claude Code용이므로 Gemini CLI에서는 쓸 수 없습니다.
+설치한 뒤에는 기억 폴더의 위치를 고르는 초기 설정(`python -X utf8 scripts/setup.py`)을 합니다. `scripts/`는 모델에 의존하지 않으므로(표준 라이브러리만 사용) 그대로 동작합니다. 다만 Gemini CLI에는 훅이 없고, 대화 로그 읽기(`diary_backfill.py` 등)는 Claude Code만 가능하므로 Gemini CLI에서는 쓸 수 없습니다.
 
 ### Codex에서 사용하기
 
@@ -408,7 +409,7 @@ Cursor를 다시 열고(또는 "Developer: Reload Window" 실행), 새 대화에
 
 ### 테스트
 
-`scripts/`의 Python(표준 라이브러리만 사용, 약 5,600줄)을 자동 테스트 254건으로 확인하고 있습니다. GitHub Actions에서 Linux(Python 3.9·3.13)와 Windows(Python 3.13)의 3개 환경에서 매번 실행합니다.
+`scripts/`의 Python(표준 라이브러리만 사용, 약 5,800줄)을 자동 테스트 276건으로 확인하고 있습니다. GitHub Actions에서 Linux(Python 3.9·3.13)와 Windows(Python 3.13)의 3개 환경에서 매번 실행합니다.
 
 ```
 python3 -X utf8 -m unittest discover -s tests

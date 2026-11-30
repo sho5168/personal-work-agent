@@ -90,7 +90,7 @@ if ($Target -eq 'antigravity') {
     }
     if (Get-Command agy -ErrorAction SilentlyContinue) {
         & agy plugin install $Source
-        if ($LASTEXITCODE -ne 0) { Die 'agy plugin install が失敗した。GitHub への接続（非公開の間は認証）を確かめる' }
+        if ($LASTEXITCODE -ne 0) { Die 'agy plugin install が失敗した。GitHub への接続を確かめる' }
     } elseif ($Local) {
         New-Item -ItemType Directory -Force (Split-Path $PluginDir) | Out-Null
         if (Test-Path $PluginDir) { Say "  既にある: $PluginDir（そのまま使う）" }
@@ -105,7 +105,7 @@ if ($Target -eq 'antigravity') {
             Say "  既にある: $PluginDir（git のフォルダではないので、そのまま使う）"
         } else {
             & git clone $Url $PluginDir
-            if ($LASTEXITCODE -ne 0) { Die 'git clone が失敗した。GitHub への接続（非公開の間は認証）を確かめる' }
+            if ($LASTEXITCODE -ne 0) { Die 'git clone が失敗した。GitHub への接続を確かめる' }
         }
     }
     $Version = ''
@@ -120,7 +120,7 @@ if ($Target -eq 'antigravity') {
     & codex plugin marketplace add $Source
     if ($LASTEXITCODE -ne 0) { Say '  （追加できなかった、または既に追加済み。続ける）' }
     & codex plugin add $PluginId
-    if ($LASTEXITCODE -ne 0) { Die 'プラグインを入れられなかった（codex plugin add）。GitHub への接続（非公開の間は認証）を確かめる' }
+    if ($LASTEXITCODE -ne 0) { Die 'プラグインを入れられなかった（codex plugin add）。GitHub への接続を確かめる' }
     $codexHome = $env:CODEX_HOME
     if (-not $codexHome) { $codexHome = Join-Path $HOME '.codex' }
     $found = Get-ChildItem -Directory (Join-Path $codexHome "plugins/cache/$Plugin/$Plugin") -ErrorAction SilentlyContinue | Sort-Object Name | Select-Object -Last 1
@@ -140,7 +140,7 @@ Say "▶ マーケットプレイスを追加する（$Source）"
 if ($LASTEXITCODE -ne 0) {
     Say '  追加できなかったので、既にある定義を更新する'
     & claude plugin marketplace update $Plugin
-    if ($LASTEXITCODE -ne 0) { Die 'マーケットプレイスを追加も更新もできない。GitHub への接続（非公開の間は、このリポジトリを読める GitHub アカウント）を確かめる' }
+    if ($LASTEXITCODE -ne 0) { Die 'マーケットプレイスを追加も更新もできない。GitHub への接続を確かめる' }
 } else {
     & claude plugin marketplace update $Plugin *> $null
 }

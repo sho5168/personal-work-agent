@@ -9,7 +9,7 @@
 
 ![Kiến trúc: vòng lặp đọc, ghi, sắp xếp và nuôi lớn quanh thư mục bộ nhớ](docs/images/architecture.png)
 
-Nó học công việc của bạn từ những cuộc trò chuyện hằng ngày, tự tạo ra các skill (quy trình) và càng dùng càng trở thành của riêng bạn. Nó chỉ ghi nhớ công việc và những điều học liên quan đến công việc (như ôn thi chứng chỉ), không đụng đến đời sống riêng tư. Có thể dùng như plugin của Antigravity, Claude Code và Codex, và như tiện ích mở rộng của Gemini CLI.
+Nó học công việc của bạn từ những cuộc trò chuyện hằng ngày, tự tạo ra các skill (quy trình) và càng dùng càng trở thành của riêng bạn. Nó chỉ ghi nhớ công việc và những điều học liên quan đến công việc (như ôn thi chứng chỉ), không đụng đến đời sống riêng tư. Có thể dùng như plugin của Antigravity, Claude Code, Codex và Cursor (đang chờ kiểm tra trên máy thật), và như tiện ích mở rộng của Gemini CLI.
 
 > Tác phẩm dự thi Google AI Challenge (Google Japan), hạng mục Làm việc và Học tập.
 
@@ -32,7 +32,7 @@ Thư mục bộ nhớ là một thư mục bình thường chứa các tệp Mar
 
 Quá trình trò chuyện trở thành bộ nhớ và lớn dần gồm bốn bước trong sơ đồ. Càng dùng nhiều, thư mục bộ nhớ càng khớp với bạn.
 
-1. **Đọc**: khi bắt đầu phiên, vị trí thư mục bộ nhớ, các điểm chính của tệp cấu hình, mục lục, các dòng mới nhất của nhật ký quyết định, các ghi chú kiểm tra chưa giải quyết và quy tắc ghi được nạp tự động (`scripts/memory_boot.py`. Với Claude Code và Antigravity, nạp qua hook lúc bắt đầu phiên). Gemini CLI tự đọc ở đầu cuộc trò chuyện theo `GEMINI.md`. Khi thư mục bộ nhớ dùng qua trình kết nối, quy tắc đọc qua trình kết nối sẽ được nạp
+1. **Đọc**: khi bắt đầu phiên, vị trí thư mục bộ nhớ, các điểm chính của tệp cấu hình, mục lục, các dòng mới nhất của nhật ký quyết định, các ghi chú kiểm tra chưa giải quyết và quy tắc ghi được nạp tự động (`scripts/memory_boot.py`. Với Claude Code, nạp khi đã đăng ký nạp tự động; với Antigravity, Codex và Cursor, nạp qua hook của từng điểm vào). Gemini CLI tự đọc ở đầu cuộc trò chuyện theo `GEMINI.md`. Khi thư mục bộ nhớ dùng qua trình kết nối, quy tắc đọc qua trình kết nối sẽ được nạp
 2. **Ghi**: trong lúc trò chuyện, nó ghi ngay những điều đã quyết, sở thích và các «hãy nhớ điều này» vào đầu `decisions.md`; những điều về công việc của bản thân vào `profile/`; và cuối mỗi lượt vào mục «Nhật ký» của nhật ký ngày trong `diary/`
 3. **Sắp xếp (buổi tối · `dreaming`)**: chuyển những điều học được từ nhật ký sang `profile/` và các nơi khác, kiểm tra trùng lặp, phình to và mâu thuẫn, rồi dựng lại mục lục. Những chỗ ghi chép không khớp được ghi vào ghi chú kiểm tra và hỏi người dùng trong «lịch hôm nay» sáng hôm sau. Những cuộc trò chuyện quên ghi được tìm trong nhật ký trò chuyện cục bộ rồi bổ sung vào nhật ký ngày (`scripts/diary_backfill.py`. Chỉ Claude Code. Toàn văn cuộc trò chuyện không được lưu)
 4. **Nuôi lớn (hằng tuần · `self-improvement`)**: đề xuất cách sửa từ những phàn nàn và chỉnh sửa trong trò chuyện; nếu được duyệt thì tạo skill, kiểm thử, và chỉ bắt đầu dùng những skill đạt (xem «Cơ chế tự sửa» bên dưới)
@@ -58,7 +58,7 @@ Sau khi được duyệt, quy trình tiến hành theo thứ tự sau. **Cho đ�
 Khi bạn nhờ cùng một việc nhiều lần hoặc nói rằng cần sửa gì đó, bước kiểm tra hằng tuần (`self-improvement`) sẽ đề xuất «bạn có muốn tạo một quy trình như thế này không?». Chỉ cần trả lời «nhờ bạn» là tác tử tạo trong lúc trò chuyện. Người dùng không cần chạm vào tệp hay gõ lệnh.
 
 - Skill riêng được đặt trong `skills/` của thư mục bộ nhớ, mỗi skill một thư mục (tách biệt với các skill chuẩn của plugin)
-- Mỗi lần bắt đầu trò chuyện, danh sách được tự động báo cho tác tử và được sao chép sang dạng mà Claude Code trên máy tính cũng có thể tự động dùng (`scripts/memory_boot.py`. Muốn dừng, biến môi trường `WORK_AGENT_SKILL_SYNC=0`). Nếu trên máy đã có skill khác trùng tên, nó không ghi đè mà hỏi xem có đổi tên không. Không bao giờ xóa
+- Mỗi lần bắt đầu trò chuyện, danh sách được tự động báo cho tác tử và được sao chép sang dạng mà điểm vào hiện tại có thể dùng trực tiếp, tại nơi đặt skill cá nhân của nó (nơi đặt xem bảng host bên dưới; với Claude Code, chỉ khi đã đăng ký nạp tự động) (`scripts/memory_boot.py`. Muốn dừng, biến môi trường `WORK_AGENT_SKILL_SYNC=0`). Nếu trên máy đã có skill khác trùng tên, nó không ghi đè mà hỏi xem có đổi tên không. Không bao giờ xóa
 - Khi thư mục bộ nhớ dùng qua trình kết nối, không sao chép sang máy tính mà tác tử đọc danh sách trong `skills/` rồi dùng
 
 ## Nội dung thư mục bộ nhớ
@@ -147,7 +147,7 @@ Trong cuộc trò chuyện đầu tiên, tác tử làm những việc sau bằn
 
 
 
-### Các tác tử khác (Cursor, GitHub Copilot, v.v.)
+### Các tác tử khác (GitHub Copilot, v.v.)
 
 Nếu chỉ cần các skill (quy trình), cách cài của [skills.sh](https://skills.sh) cũng cho phép cài vào các tác tử khác.
 
@@ -169,7 +169,8 @@ curl -fsSL https://raw.githubusercontent.com/sho5168/personal-work-agent/main/in
 irm https://raw.githubusercontent.com/sho5168/personal-work-agent/main/install.ps1 | iex
 ```
 
-- Điều kiện là có Claude Code (lệnh `claude`) và Python 3.9 trở lên. Nếu thiếu, nó đưa ra hướng dẫn và dừng. Không dùng quyền quản trị (sudo)
+- Điều kiện là có Python 3.9 trở lên và lệnh của điểm vào cần cài (mặc định là `claude` của Claude Code; chọn bằng `--host` thì Codex là `codex`, Antigravity là `agy` hoặc git). Nếu thiếu, nó đưa ra hướng dẫn và dừng. Không dùng quyền quản trị (sudo)
+- Khi cài cho Claude Code, nó cũng đăng ký việc nạp tự động lúc bắt đầu trò chuyện (muốn tắt thì dùng `setup.py --claude-autoload off`)
 - Nếu đã clone, `bash install.sh --local` (Windows là `.\install.ps1 -Local`) sẽ cài từ bản clone đó
 - Khi cài không qua hội thoại, dùng `--yes` (dùng vị trí được gợi ý) hoặc `--vault <đường-dẫn>` (Windows là `-Yes` · `-Vault`). Khi cài vào Antigravity hoặc Codex, dùng `--host antigravity` · `--host codex` (Windows là `-Entrance`). Với thư mục bộ nhớ qua trình kết nối, dùng `--connector "<mô tả vị trí>"`
 - Về môi trường dùng một lần trên đám mây hoặc triển khai tự động cho nhóm, xem [docs/cloud.md](docs/cloud.md)
@@ -297,16 +298,16 @@ Vị trí thư mục bộ nhớ, tên thư mục, môi trường chạy (`host`)
 
 #### Môi trường chạy (host)
 
-Việc đọc nhật ký trò chuyện (để bổ sung nhật ký ngày) và lấy lịch do `scripts/work_host.py` đảm nhiệm. `host` trong cấu hình (cũng có thể chỉ định bằng biến môi trường `WORK_AGENT_HOST`) là `claude-code` (mặc định), `antigravity` hoặc `codex`. Sự khác biệt giữa các điểm vào như sau.
+Việc đọc nhật ký trò chuyện (để bổ sung nhật ký ngày) và lấy lịch do `scripts/work_host.py` đảm nhiệm. `host` trong cấu hình (cũng có thể chỉ định bằng biến môi trường `WORK_AGENT_HOST`) là `claude-code` (mặc định), `antigravity`, `codex` hoặc `cursor`. Sự khác biệt giữa các điểm vào như sau.
 
 | host | Nơi sao chép skill riêng | Ngữ cảnh khi bắt đầu phiên | Đọc lại nhật ký trò chuyện |
 |---|---|---|---|
 | `claude-code` | `~/.claude/skills` (nếu có `CLAUDE_CONFIG_DIR` thì nằm dưới đó) | hook có thể đăng ký khi "bắt đầu thiết lập" (tùy chọn; `~/.claude/settings.json`). Nếu không có thì tự đọc theo `agent-core` | Được |
-| `antigravity` | `~/.gemini/config/skills` | `hooks.json` ở thư mục gốc (chưa kiểm tra trên máy thật). Nếu không có thì tự đọc theo `rules/AGENTS.md` | Không được |
+| `antigravity` | `~/.gemini/config/skills` | `hooks.json` ở thư mục gốc (đã xác nhận; ứng dụng macOS). Nếu không có thì tự đọc theo `rules/AGENTS.md` | Không được |
 | `codex` | `~/.agents/skills` | `hooks/codex.json` (chỉ khi người dùng đã tin cậy một lần). Nếu không có thì tự đọc theo `agent-core` | Không được |
 | `cursor` | `~/.cursor/skills` | `hooks/cursor.json` (chưa kiểm tra trên máy thật). Nếu không có thì tự đọc theo `agent-core` | Không được |
 
-`memory_boot.py` nhận `--host <điểm vào>` và `--format <claude|antigravity>` (nếu bỏ qua thì dùng host trong cấu hình). Việc đọc nhật ký trò chuyện chỉ có ở Claude Code; ở các điểm vào khác, nó dừng kèm lý do (`diary_backfill.py` trả về `ok: false`) và việc ghi trong lúc trò chuyện là cách cơ bản.
+`memory_boot.py` nhận `--host <điểm vào>` và `--format <claude|antigravity|cursor>` (nếu bỏ qua thì dùng host trong cấu hình). Việc đọc nhật ký trò chuyện chỉ có ở Claude Code; ở các điểm vào khác, nó dừng kèm lý do (`diary_backfill.py` trả về `ok: false`) và việc ghi trong lúc trò chuyện là cách cơ bản.
 
 - Nguồn đọc nhật ký trò chuyện (chỉ claude-code): `~/.claude/projects/<dự-án>/*.jsonl` (nếu có `CLAUDE_CONFIG_DIR` thì nằm dưới đó)
 - Lấy lịch: quy trình (tác tử) đọc từ nơi kết nối lịch và đặt vào một tệp JSON (cấu hình `paths.calendar_events`). Các script không gọi dịch vụ bên ngoài
@@ -335,7 +336,7 @@ Nếu đã clone, có thể liên kết để dùng.
 gemini extensions link <đường dẫn thư mục đã clone>
 ```
 
-Sau khi cài, thực hiện thiết lập ban đầu để chọn vị trí thư mục bộ nhớ (`python -X utf8 scripts/setup.py`). `scripts/` không phụ thuộc mô hình (chỉ dùng thư viện chuẩn) nên chạy được nguyên trạng. Tuy nhiên, hook (`hooks/`) và việc đọc nhật ký trò chuyện (`diary_backfill.py` v.v.) dành cho Claude Code, không dùng được trên Gemini CLI.
+Sau khi cài, thực hiện thiết lập ban đầu để chọn vị trí thư mục bộ nhớ (`python -X utf8 scripts/setup.py`). `scripts/` không phụ thuộc mô hình (chỉ dùng thư viện chuẩn) nên chạy được nguyên trạng. Tuy nhiên, Gemini CLI không có hook, và việc đọc nhật ký trò chuyện (`diary_backfill.py` v.v.) chỉ có ở Claude Code, nên không dùng được trên Gemini CLI.
 
 ### Dùng với Codex
 
@@ -408,7 +409,7 @@ Mở lại Cursor (hoặc chạy «Developer: Reload Window» bằng lệnh), r�
 
 ### Kiểm thử
 
-Python trong `scripts/` (chỉ dùng thư viện chuẩn, khoảng 5,600 dòng) được xác nhận bằng 254 bài kiểm thử tự động. GitHub Actions chạy chúng mỗi lần trong ba môi trường: Linux (Python 3.9 và 3.13) và Windows (Python 3.13).
+Python trong `scripts/` (chỉ dùng thư viện chuẩn, khoảng 5,800 dòng) được xác nhận bằng 276 bài kiểm thử tự động. GitHub Actions chạy chúng mỗi lần trong ba môi trường: Linux (Python 3.9 và 3.13) và Windows (Python 3.13).
 
 ```
 python3 -X utf8 -m unittest discover -s tests

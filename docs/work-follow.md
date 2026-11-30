@@ -28,7 +28,7 @@
 
 資格演習の回答画面と記憶の定期整理にはローカルのPythonを使います。スキルの新規作成・修正や指示文の評価は、このプラグインの skill-architecture・skill-harness・skill-test で行います（利用環境に skill-creator や writing-for-agents などを別に入れている場合は、それらも併用できます）。図解やPDFの読み取りも、それぞれの操作を依頼したときに利用環境の対応機能を使います。
 
-Windowsで同梱スクリプトを起動するときは、日本語の入出力に合わせて `python -X utf8` を使います。実行環境は設定の `host`（`claude-code`・`antigravity`・`codex`。既定は `claude-code`）です。Claude Code では、プラグインを入れると `hooks/hooks.json` が自動で効きます。詳しくは README の「実行環境（host）」を見てください。記憶整理の前後でエージェントの回答を比較する場合は、プロジェクトの評価ツールも指定します。
+Windowsで同梱スクリプトを起動するときは、日本語の入出力に合わせて `python -X utf8` を使います。実行環境は設定の `host`（`claude-code`・`antigravity`・`codex`・`cursor`。既定は `claude-code`）です。Claude Code では、「設定を始める」で自動読み込みを登録したとき（`setup.py --claude-autoload on`）だけ、会話の始めに記憶の要点が自動で入ります。詳しくは README の「実行環境（host）」を見てください。記憶整理の前後でエージェントの回答を比較する場合は、プロジェクトの評価ツールも指定します。
 
 タスクと記憶の更新は、利用者が内容を確認した項目に適用します。既存の管理表がある場合は、別の一覧を作る前に、その表の所在と書式を指定してください。
 

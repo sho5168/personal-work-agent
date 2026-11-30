@@ -9,7 +9,7 @@
 
 ![Architecture: the read / write / consolidate / grow cycle around the memory folder](docs/images/architecture.png)
 
-It learns your work from everyday conversations, builds its own skills, and becomes more yours the more you use it. It remembers only your work and work-related learning (such as exam study), not your private life. It works as a plugin for Antigravity, Claude Code, and Codex, and as a Gemini CLI extension.
+It learns your work from everyday conversations, builds its own skills, and becomes more yours the more you use it. It remembers only your work and work-related learning (such as exam study), not your private life. It works as a plugin for Antigravity, Claude Code, Codex, and Cursor (awaiting real-device check), and as a Gemini CLI extension.
 
 > An entry to the Google AI Challenge (Google Japan), Work & Learning category.
 
@@ -30,7 +30,7 @@ A memory folder is an ordinary folder of Markdown files. No special app is neede
 
 The flow by which conversations become memory, and memory grows, has the four stages in the diagram. The more you use it, the better the memory folder fits you.
 
-1. **Read**: when a session starts, the memory folder location, the key points of the settings file, the index, the newest decision-log lines, unresolved review notes, and the writing rules are loaded automatically (`scripts/memory_boot.py`; Claude Code and Antigravity load it through the session-start hook). Gemini CLI reads them itself at the start of a conversation, following `GEMINI.md`. When the memory folder is connector-based, connector read/write rules are loaded instead
+1. **Read**: when a session starts, the memory folder location, the key points of the settings file, the index, the newest decision-log lines, unresolved review notes, and the writing rules are loaded automatically (`scripts/memory_boot.py`; Claude Code loads it once its automatic loading is registered, and Antigravity, Codex, and Cursor load it through their own hooks). Gemini CLI reads them itself at the start of a conversation, following `GEMINI.md`. When the memory folder is connector-based, connector read/write rules are loaded instead
 2. **Write**: during a conversation, decisions, preferences, and anything you say "remember" go to the top of `decisions.md`; facts about you go to `profile/`; and at the end of a turn, a log line goes into that day's `diary/` — all written on the spot
 3. **Consolidate (nightly, `dreaming`)**: moves learnings from diary logs into `profile/` and elsewhere, checks for duplication, bloat, and contradictions, and rebuilds the index. Contradictions between records go into the review notes and are asked about in the next morning's "today's plan". Conversations whose writing was missed are found in the local conversation logs and added to the diary (`scripts/diary_backfill.py`; Claude Code only; full conversation text is never stored)
 4. **Grow (weekly, `self-improvement`)**: proposes fixes from complaints and corrections that came up in conversation; once approved, it builds a skill, tests it, and starts using it only if it passes (see "How it fixes itself" below)
@@ -56,7 +56,7 @@ Once approved, it proceeds in this order. **Nothing enters the version you use e
 If you find yourself asking for the same thing repeatedly, or correcting the agent, the weekly review (`self-improvement`) will propose: "Shall I turn this into a skill for you?" Just say yes, and the agent creates it inside the conversation. You never touch a file or type a command.
 
 - Personal skills live in the memory folder's `skills/`, one folder per skill (separate from the plugin's built-in skills)
-- At the start of each conversation, their list is automatically passed to the agent, and on a PC they are also mirrored into a form Claude Code can use directly (`scripts/memory_boot.py`; stop this with the environment variable `WORK_AGENT_SKILL_SYNC=0`). If a different skill with the same name exists on the PC, it is never overwritten — the agent renames or asks. Skills are never deleted
+- At the start of each conversation, their list is automatically passed to the agent, and they are also copied into a form the current entrance can use directly, in its personal-skills location (see the host table below; on Claude Code only when the automatic loading is registered) (`scripts/memory_boot.py`; stop this with the environment variable `WORK_AGENT_SKILL_SYNC=0`). If a different skill with the same name exists on the PC, it is never overwritten — the agent renames or asks. Skills are never deleted
 - When the memory folder is accessed through a connector, nothing is copied to the PC; the agent reads the `skills/` list and uses it directly
 
 ## Inside a memory folder
@@ -145,7 +145,7 @@ In the first conversation, the agent does the following in plain language. You o
 
 
 
-### Other agents (Cursor, GitHub Copilot, and more)
+### Other agents (GitHub Copilot, and more)
 
 If you only want the skills, the [skills.sh](https://skills.sh) installer works with other agents too.
 
@@ -167,7 +167,8 @@ curl -fsSL https://raw.githubusercontent.com/sho5168/personal-work-agent/main/in
 irm https://raw.githubusercontent.com/sho5168/personal-work-agent/main/install.ps1 | iex
 ```
 
-- Requires Claude Code (the `claude` command) and Python 3.9+. If either is missing, it explains and stops. It never uses administrator rights (sudo)
+- Requires Python 3.9+ and the command of the entrance you install into (by default the `claude` command of Claude Code; with `--host`, `codex` for Codex, `agy` or git for Antigravity). If one is missing, it explains and stops. It never uses administrator rights (sudo)
+- When installed for Claude Code, it also registers Claude Code's automatic loading at the start of a conversation (turn it off with `setup.py --claude-autoload off`)
 - If you already have a clone, use `bash install.sh --local` (Windows: `.\install.ps1 -Local`) to install from that clone
 - Non-interactive options: `--yes` (use the recommended location) and `--vault <path>` (Windows: `-Yes`, `-Vault`). For a connector-based memory folder, use `--connector "<description of the location>"`. To install into Antigravity or Codex, use `--host antigravity` or `--host codex` (Windows: `-Entrance`)
 - For disposable cloud environments and team rollouts, see [docs/cloud.md](docs/cloud.md)
@@ -294,16 +295,16 @@ What the scripts use — memory folder location, folder names, the runtime envir
 
 #### Runtime environment (host)
 
-Reading conversation logs (for diary backfill) and fetching calendar events are handled by `scripts/work_host.py`. The `host` setting (also settable via `WORK_AGENT_HOST`) supports `claude-code` (the default), `antigravity`, and `codex`. The differences:
+Reading conversation logs (for diary backfill) and fetching calendar events are handled by `scripts/work_host.py`. The `host` setting (also settable via `WORK_AGENT_HOST`) supports `claude-code` (the default), `antigravity`, `codex`, and `cursor`. The differences:
 
 | host | Where personal skills are synced | Session-start context | Conversation-log backfill |
 |---|---|---|---|
 | `claude-code` | `~/.claude/skills` (under `CLAUDE_CONFIG_DIR` if set) | hook you can register during "start setup" (optional; `~/.claude/settings.json`); without it the agent reads it itself following `agent-core` | Yes |
-| `antigravity` | `~/.gemini/config/skills` | root `hooks.json` (unverified on a real device); otherwise the agent reads it itself following `rules/AGENTS.md` | No |
+| `antigravity` | `~/.gemini/config/skills` | root `hooks.json` (confirmed; macOS app); otherwise the agent reads it itself following `rules/AGENTS.md` | No |
 | `codex` | `~/.agents/skills` | `hooks/codex.json` (only after the user trusts it once); otherwise the agent reads it itself following `agent-core` | No |
 | `cursor` | `~/.cursor/skills` | `hooks/cursor.json` (unverified on a real machine); otherwise the agent follows `agent-core` and reads it itself | No |
 
-`memory_boot.py` accepts `--host <entrance>` and `--format <claude|antigravity>` (default: the configured host). Reading conversation logs works on Claude Code only; on other entrances it stops with a reason (`diary_backfill.py` returns `ok: false`) and writing during the conversation is the baseline.
+`memory_boot.py` accepts `--host <entrance>` and `--format <claude|antigravity|cursor>` (default: the configured host). Reading conversation logs works on Claude Code only; on other entrances it stops with a reason (`diary_backfill.py` returns `ok: false`) and writing during the conversation is the baseline.
 
 - Conversation logs (claude-code only) are read from `~/.claude/projects/<project>/*.jsonl` (under `CLAUDE_CONFIG_DIR` if set)
 - Calendar events: a skill (the agent) reads them from the connected calendar service and places them in a JSON file (the `paths.calendar_events` setting). The scripts never call external services themselves
@@ -332,7 +333,7 @@ If you already have a clone, you can link it instead:
 gemini extensions link <path to your clone>
 ```
 
-After installing, run the first-time setup to choose the memory folder location (`python -X utf8 scripts/setup.py`). The `scripts/` are model-independent (standard library only), so they work as-is. However, the hooks (`hooks/`) and conversation-log reading (`diary_backfill.py` etc.) are Claude Code features and are not available on Gemini CLI.
+After installing, run the first-time setup to choose the memory folder location (`python -X utf8 scripts/setup.py`). The `scripts/` are model-independent (standard library only), so they work as-is. However, Gemini CLI has no hooks, and conversation-log reading (`diary_backfill.py` etc.) is Claude Code only, so it is not available on Gemini CLI.
 
 ### Codex
 
@@ -405,7 +406,7 @@ Differences:
 
 ### Tests
 
-The Python in `scripts/` (standard library only, about 5,600 lines) is covered by 254 automated tests. GitHub Actions runs them on every push in three environments: Linux (Python 3.9, 3.13) and Windows (Python 3.13).
+The Python in `scripts/` (standard library only, about 5,800 lines) is covered by 276 automated tests. GitHub Actions runs them on every push in three environments: Linux (Python 3.9, 3.13) and Windows (Python 3.13).
 
 ```
 python3 -X utf8 -m unittest discover -s tests

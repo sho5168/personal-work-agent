@@ -270,7 +270,7 @@ class WorkHostEntrances(unittest.TestCase):
 
 class SetupAndDoctor(unittest.TestCase):
     def test_setup_accepts_new_hosts(self):
-        for host in ('antigravity', 'codex'):
+        for host in ('antigravity', 'codex', 'cursor'):
             with self.subTest(host), tempfile.TemporaryDirectory() as folder:
                 base = Path(folder)
                 env = {'WORK_AGENT_CONFIG': str(base / 'c.json'), 'HOME': folder, 'USERPROFILE': folder}
@@ -306,6 +306,23 @@ class SetupAndDoctor(unittest.TestCase):
             self.assertFalse(items['codex']['ok'])
             self.assertFalse(items['plugin']['ok'])
             self.assertIn('codex plugin add', items['plugin']['hint'])
+
+    def test_doctor_cursor_checks_plugin_folder(self):
+        with tempfile.TemporaryDirectory() as folder:
+            env = {'WORK_AGENT_CONFIG': str(Path(folder) / 'none.json'), 'HOME': folder, 'USERPROFILE': folder}
+            result = json.loads(run([SCRIPTS / 'doctor.py', '--host', 'cursor', '--json'], '', env).stdout.decode('utf-8'))
+            items = {i['key']: i for i in result['items']}
+            self.assertFalse(items['plugin']['ok'])
+            self.assertIn('.cursor/plugins/local', items['plugin']['hint'])
+            self.assertNotIn('claude', items)
+            self.assertNotIn('Claude Code', items['plugin']['hint'])
+            target = Path(folder) / '.cursor' / 'plugins' / 'local' / 'personal-work-agent' / '.cursor-plugin'
+            target.mkdir(parents=True)
+            (target / 'plugin.json').write_text(json.dumps({'name': 'personal-work-agent', 'version': '9.9.9'}), encoding='utf-8')
+            result = json.loads(run([SCRIPTS / 'doctor.py', '--host', 'cursor', '--json'], '', env).stdout.decode('utf-8'))
+            items = {i['key']: i for i in result['items']}
+            self.assertTrue(items['plugin']['ok'])
+            self.assertIn('9.9.9', items['plugin']['detail'])
 
 
 if __name__ == '__main__':

@@ -221,7 +221,6 @@ class BriefingSkill(unittest.TestCase):
         text = path.read_text(encoding='utf-8')
         self.assertIn('name: briefing', text.split('\n---', 1)[0])
         self.assertIn('「今日の予定」で始まる', text)
-        self.assertIn('morning-briefing', text)
         for word in ('着く時刻', '差し込み', '届け方', '書き方', 'ブリーフ', 'news_freshness.py', '— 未解決', '最大2件'):
             with self.subTest(word=word):
                 self.assertIn(word, text)

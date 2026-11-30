@@ -27,7 +27,7 @@
 
 - 入口は「起こす役」でしかない。手順書は入口の名前や仕様に依存しない
 - 利用者ごとの違いは、記憶フォルダの設定ファイルだけで表す。プラグイン本体は誰にとっても同じ
-- 投資などの専門分野は、別のモジュール（別のプラグインや MCP）として外に置き、設定から呼ぶ
+- 経理・法務などの専門分野は、別のモジュール（別のプラグインや MCP）として外に置き、設定から呼ぶ
 
 ## パーツ
 
@@ -45,8 +45,8 @@
 | 分野別の手順 | `skills/work`・`study-*`・`work-*` など | 分野ごとの固有の手順だけを持つ。土台の作法は持たず、記憶の作法を借りる |
 | スキルを育てる道具 | `skills/skill-*`・`self-improvement` | 週次に日記から不満・訂正・繰り返しを見つけて直し所を提案し、承認されたら手順書を試して直す。エージェントが使うほど合っていく仕組み |
 | 雛形 | `templates/`・`examples/` | 使い始めの記憶フォルダと設定ファイルのひな形 |
-| 環境の差を吸収する層 | `scripts/work_config.py`・`work_host.py`・`file_lock.py`、`hooks/` | 実行環境（Claude Code・Antigravity・Codex）、OS、接続先の違いをここに閉じ込め、ほかのスクリプトと手順書を環境から切り離す |
-| 定義ファイル | `.claude-plugin/`（正）・`.antigravity-plugin/`・`.codex-plugin/`・`gemini-extension.json` と `GEMINI.md`・`rules/AGENTS.md`・`hooks.json`・`hooks/`（Claude Code 用のフックは本体のプラグインに置かない。利用者の設定に `setup.py --claude-autoload` が登録する） | 入口ごとに入れるための名札と文脈ファイル（Antigravity・Codex・Gemini CLI）。手順書は入口で分けない。名前と版はそろえる |
+| 環境の差を吸収する層 | `scripts/work_config.py`・`work_host.py`・`file_lock.py`、`hooks/` | 実行環境（Claude Code・Antigravity・Codex・Cursor）、OS、接続先の違いをここに閉じ込め、ほかのスクリプトと手順書を環境から切り離す |
+| 定義ファイル | `.claude-plugin/`（正）・`.antigravity-plugin/`・`.codex-plugin/`・`.cursor-plugin/`・`gemini-extension.json` と `GEMINI.md`・`rules/AGENTS.md`・`hooks.json`・`hooks/`（Claude Code 用のフックは本体のプラグインに置かない。利用者の設定に `setup.py --claude-autoload` が登録する） | 入口ごとに入れるための名札と文脈ファイル（Antigravity・Codex・Cursor・Gemini CLI）。手順書は入口で分けない。名前と版はそろえる |
 
 使い方の説明は `README.md`、業務フォローの詳しい使い方は `docs/work-follow.md`。
 

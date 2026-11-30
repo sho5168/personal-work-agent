@@ -23,7 +23,7 @@ body:
     id: version
     attributes:
       label: バージョン
-      description: 分かれば。例は 0.8.0
+      description: 分かれば。例は 0.10.0
   - type: textarea
     id: steps
     attributes:

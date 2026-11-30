@@ -1,6 +1,6 @@
 # タスクと記憶の確定
 
-Windowsでは [同梱スクリプト](../../../scripts/work_records.py)を使う。操作ごとに一時JSONを作り、`python -X utf8 <work_records.py> prepare --vault <記憶フォルダの絶対パス> <入力.json>` で変更を用意する。
+[同梱スクリプト](../../../scripts/work_records.py)を使う（OSを問わず同じ）。操作ごとに一時JSONを作り、`python -X utf8 <work_records.py> prepare --vault <記憶フォルダの絶対パス> <入力.json>` で変更を用意する。
 
 - タスク入力は `kind: "task"`、タスク一覧の絶対パス `path`、`edit` を持つ。編集項目は `id`、`title`、`status`（todo/doing/waiting/done/cancelled）、`priority`（high/normal/low）、`due`（日付またはnull）、`project`（案件またはnull）、`source`（根拠）。新規は `id: null` を渡す。タスク一覧は現行の `task-memory:v1` 形式を使う。未作成の場合は利用者が保存先と書式を確認してから初期化する。
 - 記憶入力は `kind: "note"`、記憶フォルダからの相対パス `path`、最終Markdown本文 `content` を持つ。

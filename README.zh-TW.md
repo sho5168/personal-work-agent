@@ -9,7 +9,7 @@
 
 ![整體結構：讀取、寫入、整理、培養的循環，以及位於中心的記憶資料夾](docs/images/architecture.png)
 
-它從日常對話中記住你的工作，自動生成技能，越用越貼合你。它只記住工作，以及與工作相關的學習（例如備考資格證），不涉及私人生活。可作為 Antigravity、Claude Code、Codex 的外掛使用，也可作為 Gemini CLI 的擴充功能使用。
+它從日常對話中記住你的工作，自動生成技能，越用越貼合你。它只記住工作，以及與工作相關的學習（例如備考資格證），不涉及私人生活。可作為 Antigravity、Claude Code、Codex、Cursor（等待實機驗證）的外掛使用，也可作為 Gemini CLI 的擴充功能使用。
 
 > 參賽作品：Google AI Challenge（Google Japan）「工作・學習」部門。
 
@@ -32,7 +32,7 @@
 
 對話變成記憶並不斷成長的過程，由圖中的四個環節組成。用得越多，記憶資料夾就越貼合你。
 
-1. **讀取**：會話開始時，記憶資料夾的位置、設定檔案的要點、目錄、決定日誌的最新幾行、確認備忘中未解決的事項，以及寫入規則，會自動載入（`scripts/memory_boot.py`。Claude Code 和 Antigravity 透過會話開始時的掛鉤載入）。Gemini CLI 則按照 `GEMINI.md` 在對話開頭自己去讀。記憶資料夾透過連接器訪問時，載入的是透過連接器讀取的規則
+1. **讀取**：會話開始時，記憶資料夾的位置、設定檔案的要點、目錄、決定日誌的最新幾行、確認備忘中未解決的事項，以及寫入規則，會自動載入（`scripts/memory_boot.py`。Claude Code 在登記了自動讀取時、Antigravity・Codex・Cursor 透過各自入口的掛鉤載入）。Gemini CLI 則按照 `GEMINI.md` 在對話開頭自己去讀。記憶資料夾透過連接器訪問時，載入的是透過連接器讀取的規則
 2. **寫入**：對話中，已決定的事項、偏好和"請記住"的內容寫到 `decisions.md` 的開頭；與本人工作相關的內容寫到 `profile/`；每輪結束時寫入 `diary/` 日記的"日誌"一節，當場完成
 3. **整理（夜間・`dreaming`）**：把日記日誌中的收獲移入 `profile/` 等位置，檢查重複、臃腫和矛盾，並重建目錄。記錄之間的不一致會寫進確認備忘，第二天早上在"今日行程"中詢問你。漏寫的對話，會從本地的對話日誌中查找並補進日記（`scripts/diary_backfill.py`。僅限 Claude Code。不保存對話全文）
 4. **培養（每週一次・`self-improvement`）**：根據對話中出現的不滿和糾正提出改進方案，獲準後創建技能並測試，只有透過的才開始使用（見下文"自我改進的機制"）
@@ -58,7 +58,7 @@
 當你多次提出同樣的請求，或告訴它"請改進一下"，每週的檢查（`self-improvement`）會建議"要不要做一份這樣的操作手冊？"。你只需回答"好的"，智慧代理就會在對話中完成創建。使用者不需要動檔案，也不需要輸入指令。
 
 - 專屬技能放在記憶資料夾的 `skills/` 中，每個技能一個資料夾（與外掛自帶的標準技能分開）
-- 每次開始對話時，技能清單會自動告知智慧代理，並被複製成電腦上的 Claude Code 也能自動使用的形式（`scripts/memory_boot.py`。想停用時設定環境變量 `WORK_AGENT_SKILL_SYNC=0`）。電腦上已有同名的其他技能時，不會覆蓋，而是確認是否改名。絕不會刪除
+- 每次開始對話時，技能清單會自動告知智慧代理，並被複製到目前入口的專屬技能存放位置，成為可直接使用的形式（位置見下方 host 的表；Claude Code 僅在已登記自動讀取時）（`scripts/memory_boot.py`。想停用時設定環境變量 `WORK_AGENT_SKILL_SYNC=0`）。電腦上已有同名的其他技能時，不會覆蓋，而是確認是否改名。絕不會刪除
 - 記憶資料夾透過連接器訪問時，不會複製到電腦，而是由智慧代理讀取 `skills/` 的清單來使用
 
 ## 記憶資料夾裡有什麼
@@ -147,7 +147,7 @@ Codex 的安裝方法請看下文"在 Codex 中使用"。
 
 
 
-### 其他智慧代理（Cursor・GitHub Copilot 等）
+### 其他智慧代理（GitHub Copilot 等）
 
 如果只需要技能（操作手冊），可以用 [skills.sh](https://skills.sh) 的方式安裝到其他智慧代理。
 
@@ -169,7 +169,8 @@ curl -fsSL https://raw.githubusercontent.com/sho5168/personal-work-agent/main/in
 irm https://raw.githubusercontent.com/sho5168/personal-work-agent/main/install.ps1 | iex
 ```
 
-- 前提是 Claude Code（`claude` 指令）和 Python 3.9 以上。缺少時會給出提示並停止。不使用管理員權限（sudo）
+- 前提是 Python 3.9 以上，以及要安裝的入口的指令（預設是 Claude Code 的 `claude`；用 `--host` 選擇時，Codex 是 `codex`，Antigravity 是 `agy` 或 git）。缺少時會給出提示並停止。不使用管理員權限（sudo）
+- 安裝到 Claude Code 時，也會登記會話開始時的自動讀取（想關閉時用 `setup.py --claude-autoload off`）
 - 已複製的話，用 `bash install.sh --local`（Windows 為 `.\install.ps1 -Local`），從該複製安裝
 - 不使用交互方式安裝時，用 `--yes`（使用推薦位置）或 `--vault <路徑>`（Windows 為 `-Yes`・`-Vault`）。安裝到 Antigravity・Codex 時用 `--host antigravity`・`--host codex`（Windows 為 `-Entrance`）。透過連接器訪問的記憶資料夾用 `--connector "<位置說明>"`
 - 雲端一次性環境或團隊的自動部署，請看 [docs/cloud.md](docs/cloud.md)
@@ -297,16 +298,16 @@ python -X utf8 scripts/setup.py
 
 #### 執行環境（host）
 
-對話日誌的讀取（用於補讀日記）和行程的獲取，由 `scripts/work_host.py` 負責。設定中的 `host`（也可用環境變量 `WORK_AGENT_HOST` 指定）有 `claude-code`（預設）・`antigravity`・`codex`。各入口的差異如下。
+對話日誌的讀取（用於補讀日記）和行程的獲取，由 `scripts/work_host.py` 負責。設定中的 `host`（也可用環境變量 `WORK_AGENT_HOST` 指定）有 `claude-code`（預設）・`antigravity`・`codex`・`cursor`。各入口的差異如下。
 
 | host | 專屬技能的複製目標 | 會話開始時的上下文 | 對話日誌的補讀 |
 |---|---|---|---|
 | `claude-code` | `~/.claude/skills`（有 `CLAUDE_CONFIG_DIR` 時在其下） | 「開始設定」時可登錄的掛鉤（選用；`~/.claude/settings.json`）。沒有時按照 `agent-core` 自己讀取 | 可以 |
-| `antigravity` | `~/.gemini/config/skills` | 根目錄的 `hooks.json`（未經實機驗證）。沒有時按照 `rules/AGENTS.md` 自己讀取 | 不可以 |
+| `antigravity` | `~/.gemini/config/skills` | 根目錄的 `hooks.json`（已確認。macOS 應用程式）。沒有時按照 `rules/AGENTS.md` 自己讀取 | 不可以 |
 | `codex` | `~/.agents/skills` | `hooks/codex.json`（僅在使用者信任一次後生效）。沒有時按照 `agent-core` 自己讀取 | 不可以 |
 | `cursor` | `~/.cursor/skills` | `hooks/cursor.json`（尚未實機驗證）。沒有時按 `agent-core` 自己讀取 | 不能 |
 
-`memory_boot.py` 接受 `--host <入口>` 和 `--format <claude|antigravity>`（省略時用設定中的 host）。對話日誌的讀取只有 Claude Code 能做，其他入口會附上理由停止（`diary_backfill.py` 返回 `ok: false`），以對話中的寫入為基本方式。
+`memory_boot.py` 接受 `--host <入口>` 和 `--format <claude|antigravity|cursor>`（省略時用設定中的 host）。對話日誌的讀取只有 Claude Code 能做，其他入口會附上理由停止（`diary_backfill.py` 返回 `ok: false`），以對話中的寫入為基本方式。
 
 - 對話記錄的讀取來源（僅 claude-code）：`~/.claude/projects/<項目>/*.jsonl`（有 `CLAUDE_CONFIG_DIR` 時在其下）
 - 行程的獲取：操作手冊（智慧代理）從行程的連接目標讀取，放進 JSON 檔案（設定 `paths.calendar_events`）。腳本不調用外部服務
@@ -335,7 +336,7 @@ gemini extensions install https://github.com/sho5168/personal-work-agent
 gemini extensions link <複製所在資料夾的路徑>
 ```
 
-安裝後，進行選擇記憶資料夾位置的首次設定（`python -X utf8 scripts/setup.py`）。`scripts/` 不依賴模型（只用標準庫），所以可以直接執行。但是，hooks（`hooks/`）和對話日誌的讀取（`diary_backfill.py` 等）是為 Claude Code 準備的，在 Gemini CLI 中無法使用。
+安裝後，進行選擇記憶資料夾位置的首次設定（`python -X utf8 scripts/setup.py`）。`scripts/` 不依賴模型（只用標準庫），所以可以直接執行。但是，Gemini CLI 沒有掛鉤，而且對話日誌的讀取（`diary_backfill.py` 等）只有 Claude Code 能做，所以在 Gemini CLI 中無法使用。
 
 ### 在 Codex 中使用
 
@@ -404,11 +405,11 @@ git clone https://github.com/sho5168/personal-work-agent ~/.cursor/plugins/local
 - `hooks/` — 掛鉤的定義。`codex.json`（Codex 用）和 `cursor.json`（Cursor 用）。Claude Code 用的掛鉤不放在外掛裡，可在「開始設定」時登錄到你自己的設定中（`scripts/boot_launcher.py`）。Antigravity 用的是根目錄的 `hooks.json`
 - `examples/` — 腳本用的設定範本（`config.example.json`），以及成長之後的記憶資料夾範例（[sample-vault/](examples/sample-vault/README.md)。虛構人物的 5 天記錄）
 - `templates/` — 記憶檔案的範本（目錄・決定日誌・確認備忘・日記・目標・設定，以及各資料夾的 `README.md`）。設定的範本 `settings.md`，把記憶・各領域的設定和工作跟進・腳本的設定合並成了一份
-- `docs/` — 工作跟進・資格學習的用法（`work-follow.md`），夜間・早晨定期任務的喚醒方式（`scheduling.md`），雲端・團隊的自動部署（`cloud.md`），整體結構圖（`architecture.html`），導入筆記（`import-notes.md`）
+- `docs/` — 工作跟進・資格學習的用法（`work-follow.md`），夜間・早晨定期任務的喚醒方式（`scheduling.md`），雲端・團隊的自動部署（`cloud.md`），整體結構圖（`images/architecture.png`），導入筆記（`import-notes.md`）
 
 ### 測試
 
-`scripts/` 的 Python（只用標準庫，約 5,600 行），由 254 個自動測試來驗證。透過 GitHub Actions，每次都在 Linux（Python 3.9・3.13）和 Windows（Python 3.13）這 3 個環境中執行。
+`scripts/` 的 Python（只用標準庫，約 5,800 行），由 276 個自動測試來驗證。透過 GitHub Actions，每次都在 Linux（Python 3.9・3.13）和 Windows（Python 3.13）這 3 個環境中執行。
 
 ```
 python3 -X utf8 -m unittest discover -s tests

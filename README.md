@@ -13,7 +13,7 @@
 
 音声つきの全編（約90秒）は、画像をクリックすると見られる。
 
-日々の会話から仕事を覚え、スキルを自動で作って、使うほど自分専用に育つ。記憶するのは仕事と、仕事に関わる学び（資格の勉強など）だけで、私生活のことは扱わない。Antigravity・Claude Code・Codex のプラグインとして、Gemini CLI の拡張機能として使える。
+日々の会話から仕事を覚え、スキルを自動で作って、使うほど自分専用に育つ。記憶するのは仕事と、仕事に関わる学び（資格の勉強など）だけで、私生活のことは扱わない。Antigravity・Claude Code・Codex・Cursor（実機確認待ち）のプラグインとして、Gemini CLI の拡張機能として使える。
 
 > Google AI Challenge（Google Japan）はたらく・まなぶ部門への応募作品。
 
@@ -34,7 +34,7 @@
 
 会話が記憶になり、育っていく流れは、図の4つの段でできている。使い込むほど、記憶フォルダが利用者に合っていく。
 
-1. **読む**：セッションを始めると、記憶フォルダの場所・設定ファイルの要点・目次・決定ログの新しい行・確認メモの未解決・書く規則が、自動で入る（`scripts/memory_boot.py`。Claude Code と Antigravity はセッション開始のフックで入る）。Gemini CLI は、`GEMINI.md` に従って会話の最初に自分で読む。記憶フォルダがコネクタ経由のときは、コネクタで読む規則が入る
+1. **読む**：セッションを始めると、記憶フォルダの場所・設定ファイルの要点・目次・決定ログの新しい行・確認メモの未解決・書く規則が、自動で入る（`scripts/memory_boot.py`。Claude Code は自動読み込みを登録したとき、Antigravity・Codex・Cursor は各入口のフックで入る）。Gemini CLI は、`GEMINI.md` に従って会話の最初に自分で読む。記憶フォルダがコネクタ経由のときは、コネクタで読む規則が入る
 2. **書く**：会話中に、決まったこと・好み・「覚えて」は `decisions.md` の先頭へ、本人の仕事のことは `profile/` へ、ターンの終わりに `diary/` の日記の「ログ」節へ、その場で書く
 3. **整理（夜・`dreaming`）**：日記のログから学びを `profile/` などへ移し、重複・肥大・矛盾を点検して、目次を作り直す。記録の食い違いは確認メモに書き、翌朝の「今日の予定」で利用者に聞く。書き忘れた会話は、ローカルの会話ログから探して日記に補う（`scripts/diary_backfill.py`。Claude Code のみ。会話の全文は保存しない）
 4. **育てる（週1・`self-improvement`）**：会話で出た不満や訂正から直し方を提案し、承認されたらスキルを作ってテストし、通ったものだけを使い始める（下の「自分で自分を直す仕組み」）
@@ -60,7 +60,7 @@
 同じ頼みを何度もしたり、直してほしいと伝えたりすると、毎週の点検（`self-improvement`）が「こういう手順書を作りませんか」と提案する。「お願いします」と答えるだけで、エージェントが会話の中で作る。利用者がファイルを触ったり、コマンドを打ったりする必要はない。
 
 - 専用のスキルは、記憶フォルダの `skills/` に1スキル1フォルダで置かれる（プラグインの標準のスキルとは別）
-- 会話を始めるたびに、一覧がエージェントへ自動で伝わり、PC の Claude Code にも自動で使える形に写される（`scripts/memory_boot.py`。止めたいときは環境変数 `WORK_AGENT_SKILL_SYNC=0`）。PC に同じ名前の別のスキルがあるときは、上書きせず、名前を変えるか確かめる。消すことはしない
+- 会話を始めるたびに、一覧がエージェントへ自動で伝わり、いまの入口の、あなた専用のスキルの置き場（場所は下の「実行環境（host）」の表）にも使える形に写される（`scripts/memory_boot.py`。Claude Code では自動読み込みを登録したときだけ。止めたいときは環境変数 `WORK_AGENT_SKILL_SYNC=0`）。PC に同じ名前の別のスキルがあるときは、上書きせず、名前を変えるか確かめる。消すことはしない
 - 記憶フォルダがコネクタ経由のときは、PC には写さず、エージェントが `skills/` の一覧を読んで使う
 
 ## 記憶フォルダの中身
@@ -149,7 +149,7 @@ Codex の入れ方は、下の「Codex で使う」を見る。
 
 
 
-### その他のエージェント（Cursor・GitHub Copilot など）
+### その他のエージェント（GitHub Copilot など）
 
 スキル（手順書）だけなら、[skills.sh](https://skills.sh) の入れ方で、ほかのエージェントにも入れられる。
 
@@ -171,7 +171,8 @@ curl -fsSL https://raw.githubusercontent.com/sho5168/personal-work-agent/main/in
 irm https://raw.githubusercontent.com/sho5168/personal-work-agent/main/install.ps1 | iex
 ```
 
-- 前提は Claude Code（`claude` コマンド）と Python 3.9 以上。無ければ、案内を出して止まる。管理者権限（sudo）は使わない
+- 前提は Python 3.9 以上と、入れる入口のコマンド（既定は Claude Code の `claude`。`--host` で選ぶと、Codex は `codex`、Antigravity は `agy` か git）。無ければ、案内を出して止まる。管理者権限（sudo）は使わない
+- Claude Code に入れたときは、会話の始めの自動読み込みも登録する（やめるときは `setup.py --claude-autoload off`）
 - クローン済みなら `bash install.sh --local`（Windows は `.\install.ps1 -Local`）で、そのクローンから入れる
 - 対話なしで入れるときは `--yes`（おすすめの場所を使う）や `--vault <パス>`（Windows は `-Yes`・`-Vault`）。Antigravity・Codex に入れるときは `--host antigravity`・`--host codex`（Windows は `-Entrance`）。コネクタ経由の記憶フォルダは `--connector "<場所の説明>"`
 - クラウドの使い捨て環境やチームでの自動導入は [docs/cloud.md](docs/cloud.md)
@@ -299,16 +300,16 @@ python -X utf8 scripts/setup.py
 
 #### 実行環境（host）
 
-会話ログの読み取り（日記の拾い直し用）・予定の取得は、`scripts/work_host.py` が受け持つ。設定の `host`（環境変数 `WORK_AGENT_HOST` でも指定できる）は `claude-code`（既定）・`antigravity`・`codex`。入口ごとの違いは次のとおり。
+会話ログの読み取り（日記の拾い直し用）・予定の取得は、`scripts/work_host.py` が受け持つ。設定の `host`（環境変数 `WORK_AGENT_HOST` でも指定できる）は `claude-code`（既定）・`antigravity`・`codex`・`cursor`。入口ごとの違いは次のとおり。
 
 | host | 専用スキルの写し先 | セッション開始の文脈 | 会話ログの拾い直し |
 |---|---|---|---|
 | `claude-code` | `~/.claude/skills`（`CLAUDE_CONFIG_DIR` があればその下） | 「設定を始める」のときに登録できるフック（任意。`~/.claude/settings.json`）。登録していなければ `agent-core` に従って自分で読む | できる |
-| `antigravity` | `~/.gemini/config/skills` | 直下の `hooks.json`（実機未確認）。無ければ `rules/AGENTS.md` に従って自分で読む | できない |
+| `antigravity` | `~/.gemini/config/skills` | 直下の `hooks.json`（確認済み。macOS アプリ）。無ければ `rules/AGENTS.md` に従って自分で読む | できない |
 | `codex` | `~/.agents/skills` | `hooks/codex.json`（利用者が1度信頼したときだけ）。無ければ `agent-core` に従って自分で読む | できない |
 | `cursor` | `~/.cursor/skills` | `hooks/cursor.json`（実機未確認）。無ければ `agent-core` に従って自分で読む | できない |
 
-`memory_boot.py` は `--host <入口>` と `--format <claude|antigravity>` を受け取る（省略は設定の host）。会話ログの読み取りは Claude Code だけで、ほかの入口では理由つきで止まり（`diary_backfill.py` は `ok: false`）、会話中の書き込みが基本になる。
+`memory_boot.py` は `--host <入口>` と `--format <claude|antigravity|cursor>` を受け取る（省略は設定の host）。会話ログの読み取りは Claude Code だけで、ほかの入口では理由つきで止まり（`diary_backfill.py` は `ok: false`）、会話中の書き込みが基本になる。
 
 - 会話の記録の読み取り元（claude-code のみ）：`~/.claude/projects/<プロジェクト>/*.jsonl`（`CLAUDE_CONFIG_DIR` があればその下）
 - 予定の取得：手順書（エージェント）が予定の接続先から読み、JSON ファイル（設定 `paths.calendar_events`）に置く。スクリプトは外部サービスを呼ばない
@@ -337,7 +338,7 @@ gemini extensions install https://github.com/sho5168/personal-work-agent
 gemini extensions link <クローンしたフォルダのパス>
 ```
 
-入れたあとは、記憶フォルダの場所を選ぶ初回設定（`python -X utf8 scripts/setup.py`）を行う。`scripts/` はモデルに依存しない（標準ライブラリだけ）ので、そのまま動く。ただし、hooks（`hooks/`）と会話ログの読み取り（`diary_backfill.py` など）は Claude Code 用で、Gemini CLI では使えない。
+入れたあとは、記憶フォルダの場所を選ぶ初回設定（`python -X utf8 scripts/setup.py`）を行う。`scripts/` はモデルに依存しない（標準ライブラリだけ）ので、そのまま動く。ただし、Gemini CLI にはフックが無く、会話ログの読み取り（`diary_backfill.py` など）は Claude Code だけなので、Gemini CLI では使えない。
 
 ### Codex で使う
 
@@ -406,11 +407,11 @@ Cursor を開き直す（またはコマンドで「Developer: Reload Window」�
 - `hooks/` — フックの定義。`codex.json`（Codex 用）と `cursor.json`（Cursor 用）。Claude Code 用のフックは、プラグインには置かず、「設定を始める」のときに利用者の設定へ登録できる（`scripts/boot_launcher.py`）。Antigravity 用は直下の `hooks.json`
 - `examples/` — スクリプト用の設定の雛形（`config.example.json`）、育った記憶フォルダの見本（[sample-vault/](examples/sample-vault/README.md)。架空の人物の5日分）
 - `templates/` — 記憶ファイルの雛形（目次・決定ログ・確認メモ・日記・目標・設定、フォルダごとの `README.md`）。設定の雛形 `settings.md` は、記憶・分野別の設定と業務フォロー・スクリプトの設定を1本にまとめてある
-- `docs/` — 業務フォロー・資格学習の使い方（`work-follow.md`）、夜間・朝の定期実行の起こし方（`scheduling.md`）、クラウド・チームでの自動導入（`cloud.md`）、全体構成図（`architecture.html`）、取り込みメモ（`import-notes.md`）
+- `docs/` — 業務フォロー・資格学習の使い方（`work-follow.md`）、夜間・朝の定期実行の起こし方（`scheduling.md`）、クラウド・チームでの自動導入（`cloud.md`）、全体構成図（`images/architecture.png`）、取り込みメモ（`import-notes.md`）
 
 ### テスト
 
-`scripts/` の Python（標準ライブラリだけ、約5,600行）を、自動テスト254件で確かめている。GitHub Actions で、Linux（Python 3.9・3.13）と Windows（Python 3.13）の3つの環境で毎回動かす。
+`scripts/` の Python（標準ライブラリだけ、約5,800行）を、自動テスト276件で確かめている。GitHub Actions で、Linux（Python 3.9・3.13）と Windows（Python 3.13）の3つの環境で毎回動かす。
 
 ```
 python3 -X utf8 -m unittest discover -s tests

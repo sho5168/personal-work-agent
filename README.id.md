@@ -9,7 +9,7 @@
 
 ![Arsitektur: siklus membaca, menulis, merapikan, dan menumbuhkan di sekitar folder memori](docs/images/architecture.png)
 
-Ia mempelajari pekerjaan Anda dari percakapan sehari-hari, membuat skill (prosedur) sendiri, dan makin menjadi milik Anda seiring pemakaian. Ia hanya mengingat pekerjaan dan hal-hal yang dipelajari terkait pekerjaan (seperti belajar untuk sertifikasi), dan tidak menangani kehidupan pribadi. Bisa digunakan sebagai plugin Antigravity, Claude Code, dan Codex, serta sebagai ekstensi Gemini CLI.
+Ia mempelajari pekerjaan Anda dari percakapan sehari-hari, membuat skill (prosedur) sendiri, dan makin menjadi milik Anda seiring pemakaian. Ia hanya mengingat pekerjaan dan hal-hal yang dipelajari terkait pekerjaan (seperti belajar untuk sertifikasi), dan tidak menangani kehidupan pribadi. Bisa digunakan sebagai plugin Antigravity, Claude Code, Codex, dan Cursor (menunggu pengecekan di perangkat nyata), serta sebagai ekstensi Gemini CLI.
 
 > Karya peserta Google AI Challenge (Google Japan), kategori Bekerja dan Belajar.
 
@@ -32,7 +32,7 @@ Folder memori adalah folder biasa yang berisi berkas Markdown. Tidak perlu aplik
 
 Alur percakapan menjadi memori dan terus tumbuh terdiri atas empat tahap pada diagram. Makin sering dipakai, folder memori makin sesuai dengan Anda.
 
-1. **Membaca**: saat sesi dimulai, lokasi folder memori, poin utama berkas pengaturan, daftar isi, baris terbaru log keputusan, catatan pemeriksaan yang belum selesai, dan aturan penulisan dimuat otomatis (`scripts/memory_boot.py`. Pada Claude Code dan Antigravity, dimuat lewat hook awal sesi). Gemini CLI membaca sendiri di awal percakapan sesuai `GEMINI.md`. Jika folder memori digunakan lewat konektor, aturan membaca lewat konektor yang dimuat
+1. **Membaca**: saat sesi dimulai, lokasi folder memori, poin utama berkas pengaturan, daftar isi, baris terbaru log keputusan, catatan pemeriksaan yang belum selesai, dan aturan penulisan dimuat otomatis (`scripts/memory_boot.py`. Pada Claude Code, dimuat saat pemuatan otomatis sudah didaftarkan; pada Antigravity, Codex, dan Cursor, lewat hook pintu masuk masing-masing). Gemini CLI membaca sendiri di awal percakapan sesuai `GEMINI.md`. Jika folder memori digunakan lewat konektor, aturan membaca lewat konektor yang dimuat
 2. **Menulis**: selama percakapan, ia langsung menulis hal yang diputuskan, preferensi, dan «tolong ingat ini» di bagian atas `decisions.md`; hal terkait pekerjaan pribadi ke `profile/`; dan di akhir setiap giliran ke bagian «Log» pada buku harian di `diary/`
 3. **Merapikan (malam · `dreaming`)**: memindahkan hal yang dipelajari dari log buku harian ke `profile/` dan tempat lain, memeriksa duplikasi, pembengkakan, dan kontradiksi, lalu menyusun ulang daftar isi. Ketidakcocokan antarcatatan ditulis di catatan pemeriksaan dan ditanyakan kepada pengguna di «agenda hari ini» keesokan paginya. Percakapan yang lupa dicatat dicari dari log percakapan lokal dan ditambahkan ke buku harian (`scripts/diary_backfill.py`. Hanya Claude Code. Teks lengkap percakapan tidak disimpan)
 4. **Menumbuhkan (mingguan · `self-improvement`)**: mengusulkan perbaikan dari keluhan dan koreksi dalam percakapan; jika disetujui, membuat dan menguji skill, dan hanya mulai memakai yang lolos (lihat «Mekanisme memperbaiki diri» di bawah)
@@ -58,7 +58,7 @@ Setelah disetujui, proses berjalan dengan urutan berikut. **Sebelum lolos uji, t
 Jika Anda meminta hal yang sama berkali-kali atau menyampaikan bahwa sesuatu perlu diperbaiki, pemeriksaan mingguan (`self-improvement`) akan mengusulkan «maukah dibuatkan prosedur seperti ini?». Cukup jawab «tolong ya», dan agen membuatnya di dalam percakapan. Pengguna tidak perlu menyentuh berkas atau mengetik perintah.
 
 - Skill khusus ditempatkan di `skills/` pada folder memori, satu folder per skill (terpisah dari skill standar plugin)
-- Setiap kali percakapan dimulai, daftarnya otomatis disampaikan ke agen dan disalin ke bentuk yang juga dapat dipakai otomatis oleh Claude Code di PC (`scripts/memory_boot.py`. Untuk menghentikannya, variabel lingkungan `WORK_AGENT_SKILL_SYNC=0`). Jika di PC sudah ada skill lain dengan nama sama, tidak ditimpa; ditanyakan apakah namanya diganti. Tidak pernah menghapus
+- Setiap kali percakapan dimulai, daftarnya otomatis disampaikan ke agen dan disalin ke bentuk yang dapat langsung dipakai pintu masuk saat ini, di lokasi skill pribadinya (lokasinya ada di tabel host di bawah; pada Claude Code, hanya saat pemuatan otomatis sudah didaftarkan) (`scripts/memory_boot.py`. Untuk menghentikannya, variabel lingkungan `WORK_AGENT_SKILL_SYNC=0`). Jika di PC sudah ada skill lain dengan nama sama, tidak ditimpa; ditanyakan apakah namanya diganti. Tidak pernah menghapus
 - Jika folder memori digunakan lewat konektor, tidak disalin ke PC; agen membaca daftar di `skills/` lalu memakainya
 
 ## Isi folder memori
@@ -147,7 +147,7 @@ Pada percakapan pertama, agen melakukan hal berikut dengan bahasa yang mudah dip
 
 
 
-### Agen lain (Cursor, GitHub Copilot, dan lainnya)
+### Agen lain (GitHub Copilot, dan lainnya)
 
 Jika hanya ingin skill (prosedur), cara pemasangan [skills.sh](https://skills.sh) juga bisa memasangnya ke agen lain.
 
@@ -169,7 +169,8 @@ curl -fsSL https://raw.githubusercontent.com/sho5168/personal-work-agent/main/in
 irm https://raw.githubusercontent.com/sho5168/personal-work-agent/main/install.ps1 | iex
 ```
 
-- Prasyaratnya adalah Claude Code (perintah `claude`) dan Python 3.9 atau lebih baru. Jika tidak ada, ia menampilkan petunjuk lalu berhenti. Tidak memakai hak administrator (sudo)
+- Prasyaratnya adalah Python 3.9 atau lebih baru dan perintah pintu masuk tempat memasang (bawaan: `claude` dari Claude Code; dengan `--host`, `codex` untuk Codex, `agy` atau git untuk Antigravity). Jika tidak ada, ia menampilkan petunjuk lalu berhenti. Tidak memakai hak administrator (sudo)
+- Saat dipasang untuk Claude Code, ia juga mendaftarkan pemuatan otomatis di awal percakapan (untuk mematikannya: `setup.py --claude-autoload off`)
 - Jika sudah di-clone, `bash install.sh --local` (di Windows `.\install.ps1 -Local`) memasang dari clone tersebut
 - Untuk memasang tanpa interaksi, gunakan `--yes` (memakai lokasi yang direkomendasikan) atau `--vault <jalur>` (di Windows `-Yes` · `-Vault`). Untuk memasang ke Antigravity atau Codex, `--host antigravity` · `--host codex` (di Windows `-Entrance`). Untuk folder memori lewat konektor, `--connector "<deskripsi lokasi>"`
 - Untuk lingkungan sekali pakai di cloud atau pemasangan otomatis di tim, lihat [docs/cloud.md](docs/cloud.md)
@@ -297,16 +298,16 @@ Lokasi folder memori, nama folder, lingkungan eksekusi (`host`), dan tujuan kone
 
 #### Lingkungan eksekusi (host)
 
-Pembacaan log percakapan (untuk melengkapi buku harian) dan pengambilan agenda ditangani oleh `scripts/work_host.py`. `host` pada pengaturan (dapat juga ditentukan dengan variabel lingkungan `WORK_AGENT_HOST`) adalah `claude-code` (bawaan), `antigravity`, atau `codex`. Perbedaan antarpintu masuk adalah sebagai berikut.
+Pembacaan log percakapan (untuk melengkapi buku harian) dan pengambilan agenda ditangani oleh `scripts/work_host.py`. `host` pada pengaturan (dapat juga ditentukan dengan variabel lingkungan `WORK_AGENT_HOST`) adalah `claude-code` (bawaan), `antigravity`, `codex`, atau `cursor`. Perbedaan antarpintu masuk adalah sebagai berikut.
 
 | host | Tujuan salinan skill khusus | Konteks saat awal sesi | Membaca ulang log percakapan |
 |---|---|---|---|
 | `claude-code` | `~/.claude/skills` (jika ada `CLAUDE_CONFIG_DIR`, di bawahnya) | hook yang dapat didaftarkan saat "mulai pengaturan" (opsional; `~/.claude/settings.json`). Jika tidak ada, membaca sendiri mengikuti `agent-core` | Bisa |
-| `antigravity` | `~/.gemini/config/skills` | `hooks.json` di direktori utama (belum dicek di perangkat nyata). Jika tidak ada, membaca sendiri mengikuti `rules/AGENTS.md` | Tidak bisa |
+| `antigravity` | `~/.gemini/config/skills` | `hooks.json` di direktori utama (sudah dikonfirmasi; aplikasi macOS). Jika tidak ada, membaca sendiri mengikuti `rules/AGENTS.md` | Tidak bisa |
 | `codex` | `~/.agents/skills` | `hooks/codex.json` (hanya jika pengguna sudah mempercayainya sekali). Jika tidak ada, membaca sendiri mengikuti `agent-core` | Tidak bisa |
 | `cursor` | `~/.cursor/skills` | `hooks/cursor.json` (belum dicek di perangkat nyata). Jika tidak ada, membaca sendiri mengikuti `agent-core` | Tidak bisa |
 
-`memory_boot.py` menerima `--host <pintu masuk>` dan `--format <claude|antigravity>` (jika dihilangkan, host pada pengaturan). Pembacaan log percakapan hanya bisa di Claude Code; di pintu masuk lain ia berhenti disertai alasan (`diary_backfill.py` mengembalikan `ok: false`) dan penulisan selama percakapan menjadi dasar.
+`memory_boot.py` menerima `--host <pintu masuk>` dan `--format <claude|antigravity|cursor>` (jika dihilangkan, host pada pengaturan). Pembacaan log percakapan hanya bisa di Claude Code; di pintu masuk lain ia berhenti disertai alasan (`diary_backfill.py` mengembalikan `ok: false`) dan penulisan selama percakapan menjadi dasar.
 
 - Sumber pembacaan catatan percakapan (hanya claude-code): `~/.claude/projects/<proyek>/*.jsonl` (jika ada `CLAUDE_CONFIG_DIR`, di bawahnya)
 - Pengambilan agenda: prosedur (agen) membacanya dari tujuan koneksi agenda dan menaruhnya di berkas JSON (pengaturan `paths.calendar_events`). Skrip tidak memanggil layanan eksternal
@@ -335,7 +336,7 @@ Jika sudah di-clone, dapat dipakai dengan menautkannya.
 gemini extensions link <jalur folder hasil clone>
 ```
 
-Setelah dipasang, lakukan pengaturan awal untuk memilih lokasi folder memori (`python -X utf8 scripts/setup.py`). `scripts/` tidak bergantung pada model (hanya pustaka standar) sehingga langsung berjalan. Namun, hook (`hooks/`) dan pembacaan log percakapan (`diary_backfill.py` dan lainnya) untuk Claude Code, dan tidak dapat dipakai di Gemini CLI.
+Setelah dipasang, lakukan pengaturan awal untuk memilih lokasi folder memori (`python -X utf8 scripts/setup.py`). `scripts/` tidak bergantung pada model (hanya pustaka standar) sehingga langsung berjalan. Namun, Gemini CLI tidak punya hook, dan pembacaan log percakapan (`diary_backfill.py` dan lainnya) hanya ada di Claude Code, sehingga tidak dapat dipakai di Gemini CLI.
 
 ### Menggunakan dengan Codex
 
@@ -408,7 +409,7 @@ Perbedaannya:
 
 ### Pengujian
 
-Python di `scripts/` (hanya pustaka standar, sekitar 5,600 baris) diperiksa dengan 254 uji otomatis. GitHub Actions menjalankannya setiap kali di tiga lingkungan: Linux (Python 3.9 dan 3.13) dan Windows (Python 3.13).
+Python di `scripts/` (hanya pustaka standar, sekitar 5,800 baris) diperiksa dengan 276 uji otomatis. GitHub Actions menjalankannya setiap kali di tiga lingkungan: Linux (Python 3.9 dan 3.13) dan Windows (Python 3.13).
 
 ```
 python3 -X utf8 -m unittest discover -s tests

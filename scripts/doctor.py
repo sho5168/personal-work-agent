@@ -2,7 +2,7 @@
 
     python3 -X utf8 scripts/doctor.py          # 点検して表示する
     python3 -X utf8 scripts/doctor.py --json   # 結果を JSON で表示する
-    python3 -X utf8 scripts/doctor.py --host antigravity   # 入口を指定する（claude-code / antigravity / codex。既定は設定の host）
+    python3 -X utf8 scripts/doctor.py --host antigravity   # 入口を指定する（claude-code / antigravity / codex / cursor。既定は設定の host）
 
 - 必須の点検がすべて通れば終了コード 0、1つでも落ちれば 1。任意の点検（gemini）は終了コードに影響しない。
 - 何も書き換えない。記憶フォルダの中身は、ファイルがあるかだけを見る。
@@ -209,6 +209,27 @@ def check_antigravity_plugin():
     return item('plugin', label, False, '', ANTIGRAVITY_FIX)
 
 
+CURSOR_PLUGIN_DIR = '~/.cursor/plugins/local/personal-work-agent'
+CURSOR_FIX = ('git clone https://github.com/sho5168/personal-work-agent %s'
+              '（Cursor はまだ公式の一覧に無いので、ローカルのフォルダに置く）。入れたあと Cursor を再起動するか「Developer: Reload Window」を実行する'
+              % CURSOR_PLUGIN_DIR)
+
+
+def check_cursor_plugin():
+    label = 'プラグインのフォルダがある（Cursor）'
+    if not (ROOT / '.cursor-plugin' / 'plugin.json').is_file():
+        return item('plugin', label, False, str(ROOT), '.cursor-plugin/plugin.json が無い。入れ直す: ' + CURSOR_FIX)
+    for folder in work_host.plugin_dirs('cursor'):
+        manifest = folder / '.cursor-plugin' / 'plugin.json'
+        if manifest.is_file():
+            try:
+                version = str(json.loads(manifest.read_text(encoding='utf-8-sig')).get('version') or '')
+            except (OSError, ValueError, AttributeError):
+                return item('plugin', label, False, str(manifest), 'plugin.json を読めない。入れ直す: ' + CURSOR_FIX)
+            return item('plugin', label, True, 'v%s  %s' % (version, folder))
+    return item('plugin', label, False, '', CURSOR_FIX)
+
+
 def check_codex_cli():
     path = shutil.which('codex')
     return item('codex', 'Codex（codex コマンド）', path, path or '',
@@ -245,6 +266,15 @@ def run_checks(host='claude-code'):
             check_starters(),
             check_skills(host),
             check_optional('agy', 'agy コマンド（任意。無くてもアプリだけで使える）'),
+        ]
+    if host == 'cursor':
+        return [
+            check_python(),
+            check_cursor_plugin(),
+            check_config(),
+            check_vault(),
+            check_starters(),
+            check_skills(host),
         ]
     if host == 'codex':
         codex = shutil.which('codex')
