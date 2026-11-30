@@ -134,6 +134,16 @@ In the first conversation, the agent does the following in plain language. You o
 
 
 
+### Other agents (Cursor, GitHub Copilot, and more)
+
+If you only want the skills, the [skills.sh](https://skills.sh) installer works with other agents too.
+
+```
+npx skills add sho5168/personal-work-agent
+```
+
+This route installs the skills only. The session-start hook that loads your memory folder automatically does not run, so the agent has to read `agent-core` and load the memory itself. For the full experience, including automatic memory loading, use one of the "plugin" entrances in the table above.
+
 ### Install from a terminal (advanced)
 
 One pasted line installs the plugin, runs the first-time setup, and checks the result. You choose the memory folder location interactively.

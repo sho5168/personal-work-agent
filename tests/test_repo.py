@@ -170,6 +170,24 @@ class Skills(unittest.TestCase):
                 self.assertEqual(fields.get('name', '').strip('"\''), path.parent.name)
                 self.assertTrue(fields.get('description', '').strip('"\''), 'description がありません')
 
+    def test_skills_follow_agent_skills_spec(self):
+        """Agent Skills 仕様（agentskills.io）の上限。skills.sh など他のエージェントの取り込みで必要。"""
+        for path in sorted(ROOT.glob('skills/*/SKILL.md')):
+            with self.subTest(skill=path.parent.name):
+                fields = front_matter(path)
+                name = fields.get('name', '').strip('"\'')
+                description = fields.get('description', '').strip('"\'')
+                self.assertRegex(name, r'^[a-z0-9]+(-[a-z0-9]+)*$')
+                self.assertLessEqual(len(name), 64)
+                self.assertEqual(name, path.parent.name)
+                self.assertTrue(description)
+                self.assertLessEqual(len(description), 1024)
+                raw = fields.get('description', '')
+                if not raw.startswith(('"', "'")):
+                    # 「: 」や「 #」を引用符なしで書くと、厳密な YAML では読めずスキルが飛ばされる
+                    self.assertNotIn(': ', raw)
+                    self.assertNotIn(' #', raw)
+
     def test_gemini_context_lists_every_skill(self):
         text = (ROOT / 'GEMINI.md').read_text(encoding='utf-8')
         for path in sorted(ROOT.glob('skills/*/SKILL.md')):

@@ -1,6 +1,6 @@
 ---
-name: "work-organize"
-description: "利用者が確認した対応候補をタスク一覧に反映し、決定事項や知見をMarkdownの記憶へ保存・整理する。"
+name: work-organize
+description: 利用者が確認した対応候補をタスク一覧に反映し、決定事項や知見をMarkdownの記憶へ保存・整理する。
 ---
 
 # タスクと記憶の整理
