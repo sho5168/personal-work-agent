@@ -79,7 +79,7 @@ def rules(names=None, banned=None):
 RULES = rules()
 
 NOT_CONFIGURED = ('[記憶] 記憶フォルダの場所がまだ決まっていません。利用者自身のこと・「覚えて」・日記など記憶に関わる作業の前に、'
-                  '初回設定（setup 手順書）を利用者に提案すること。場所は利用者が決める（おすすめは同期フォルダの PersonalAgent/）。')
+                  '初回設定（setup 手順書）を利用者に提案すること。場所は利用者が決める（見つかった候補を並べるだけで、おすすめはしない）。')
 
 
 def clip(text, limit):
@@ -196,7 +196,7 @@ def review_summary(vault, names=None):
     if not open_lines:
         return '確認メモ（%s）: 未解決なし' % names['review']
     shown = '\n'.join('  ' + clip(l, 130) for l in open_lines[:UNRESOLVED_SHOWN])
-    return '確認メモ（%s）: 未解決 %d 件。朝などに、最大2件まで利用者に聞く:\n%s' % (names['review'], len(open_lines), shown)
+    return '確認メモ（%s）: 未解決 %d 件。朝などに、最大2件まで利用者に聞く（[提案] 自己改善 に承認が出たら self-improvement の「直す」へ）:\n%s' % (names['review'], len(open_lines), shown)
 
 
 def diary_summary(vault, today, names=None):

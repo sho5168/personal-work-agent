@@ -13,7 +13,11 @@ description: 週次の自己改善の点検。直近7日の日記・決定ログ
 
 ## 数字で見る（先に）
 
-`scripts/` を実行できる環境では、先に `python -X utf8 scripts/growth_report.py`（読み取り専用。Windows は `python` か `py -3`）を実行し、出た文を報告の冒頭に「成長の数字」として載せる（「訂正」「不満」の印の増減・決定ログに足した行・新しく入れた専用スキルと「効いた」判定・同じ依頼の繰り返し）。数字は事実としてそのまま使い、良し悪しの判断と提案は下の手順で行う。実行できない環境では、この節は飛ばす。
+`scripts/` を実行できる環境では、先に `python -X utf8 scripts/growth_report.py`（読み取り専用。Windows は `python` か `py -3`。スクリプトはプラグインのフォルダにある（見つからなければ `${CLAUDE_PLUGIN_ROOT}/scripts/`、`~/.gemini/config/plugins/personal-work-agent/scripts/`（Antigravity）、`~/.codex/plugins/cache/personal-work-agent/`（Codex）、`~/.cursor/plugins/local/personal-work-agent/`（Cursor）の下））を実行し、出た文を報告の冒頭に「成長の数字」として載せる（「訂正」「不満」の印の増減・決定ログに足した行・新しく入れた専用スキルと「効いた」判定・同じ依頼の繰り返し）。数字は事実としてそのまま使い、良し悪しの判断と提案は下の手順で行う。実行できない環境では、この節は飛ばす。
+
+## 入れた改善の効果（先に）
+
+直近4週の決定ログの「自己改善:」の行について、「直す」の手順6の判定（効いた／変わらない／まだ使われていない）を行い、出力と決定ログに残す（詳細は手順6）。該当の行が無ければ飛ばす。
 
 ## 見つける
 

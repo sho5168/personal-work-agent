@@ -225,6 +225,27 @@ class BriefingSkill(unittest.TestCase):
             with self.subTest(word=word):
                 self.assertIn(word, text)
 
+    def test_weekly_self_improvement_runs_to_the_end(self):
+        guide = '見つからなければ `${CLAUDE_PLUGIN_ROOT}/scripts/`'
+        for name in ('self-improvement', 'dreaming'):
+            with self.subTest(name=name):
+                self.assertIn(guide, self.read('skills/%s/SKILL.md' % name))
+        text = self.read('skills/self-improvement/SKILL.md')
+        self.assertIn('## 入れた改善の効果（先に）', text)
+        self.assertLess(text.index('## 数字で見る'), text.index('## 入れた改善の効果（先に）'))
+        self.assertLess(text.index('## 入れた改善の効果（先に）'), text.index('## 見つける'))
+        self.assertIn('手順5（入れたあと）か手順4（見送り）', self.read('skills/briefing/SKILL.md'))
+        self.assertIn('self-improvement の「直す」へ', self.read('scripts/memory_boot.py'))
+        self.assertIn('`[不満]` か `[訂正]`', self.read('skills/dreaming/SKILL.md'))
+
+    def test_no_temporary_repeats_and_no_recommended_vault(self):
+        for path in ('skills/setup/SKILL.md', 'docs/scheduling.md'):
+            with self.subTest(path=path):
+                self.assertIn('CronCreate', self.read(path))
+        import memory_boot
+        self.assertNotIn('おすすめは同期', memory_boot.NOT_CONFIGURED)
+        self.assertIn('おすすめはしない', memory_boot.NOT_CONFIGURED)
+
     def test_template_has_the_section_with_five_fields(self):
         text = self.read('templates/settings.md')
         self.assertIn('## 今日の予定（briefing）', text)
