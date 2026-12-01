@@ -368,6 +368,8 @@ class SchedulingViaDesktopApps(unittest.TestCase):
 
     def test_scheduling_doc_is_about_desktop_apps_not_os_schedulers(self):
         text = self.read('docs/scheduling.md')
+        self.assertIn('CLI（ターミナルの Claude Code・Gemini CLI・Antigravity の CLI など）と Cursor での定期実行は想定しない', text)
+        self.assertIn('CLI と Cursor の入口では聞かず', self.read('skills/setup/SKILL.md'))
         for word in ('Claude', 'Codex', 'Antigravity', '/automation', 'Automations', 'PCを起こして'):
             with self.subTest(word=word):
                 self.assertIn(word, text)
