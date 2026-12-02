@@ -10,6 +10,7 @@
 - 新しい専用スキル: 決定ログの「自己改善:」の行のうち「スキル」を含み、「効果」を含まない行
 - 「効いた」の判定: 決定ログの「自己改善の効果:」の行のうち、「効いた」「変わらない」「まだ使われていない」（自己改善の手順が書く）
 - 繰り返された依頼: 日記のログの話題（「—」より前）が、同じ週に2回以上あるもの
+- 台帳モード（記憶フォルダに ledger/ がある）では、決定ログ・日記へまだ合流していない台帳の件も、同じに数える
 
 読み取り専用。記憶フォルダがローカルでないときは ok を false にして理由を出し、終了コード 1。
 """
@@ -20,6 +21,7 @@ import sys
 from datetime import date, timedelta
 from pathlib import Path
 
+import ledger
 import vault_names
 import vault_tools
 
@@ -119,6 +121,20 @@ def build(root, today, weeks=4):
             except OSError:
                 continue
     decisions = decision_lines(root, names)
+    if ledger.enabled(root, names):
+        # 台帳モード: 決定ログ・日記へまだ合流していない件も数える（置き換えられた件は除く）
+        gone = ledger.superseded(ledger.read_atoms(root, names))
+        for atom in ledger.unfolded(root, names, since=first.isoformat()):
+            if atom['id'] in gone:
+                continue
+            try:
+                day = vault_tools.parse_date(atom['date'])
+            except ValueError:
+                continue
+            if atom['kind'] == 'decision':
+                decisions.append((day, ledger.view_line(atom)))
+            elif first <= day <= today:
+                diary_by_day.setdefault(day, []).append(ledger.view_line(atom))
     rows = [count_week(a, b, diary_by_day, decisions) for a, b in week_ranges(today, weeks)]
     return {'ok': True, 'today': today.isoformat(), 'weeks': rows, 'diary_days': len(diary_by_day)}
 

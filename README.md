@@ -34,12 +34,14 @@
 
 会話が記憶になり、育っていく流れは、図の4つの段でできている。使い込むほど、記憶フォルダが利用者に合っていく。
 
-1. **読む**：セッションを始めると、記憶フォルダの場所・設定ファイルの要点・目次・決定ログの新しい行・確認メモの未解決・書く規則が、自動で入る（`scripts/memory_boot.py`。Claude Code はプラグインの `hooks/hooks.json`、Antigravity・Codex・Cursor は各入口のフックで入る）。Gemini CLI は、`GEMINI.md` に従って会話の最初に自分で読む。記憶フォルダがコネクタ経由のときは、コネクタで読む規則が入る
+1. **読む**：セッションを始めると、記憶フォルダの場所・設定ファイルの要点・目次・決定ログの新しい行・確認メモの未解決・書く規則が、自動で入る（`scripts/memory_boot.py`。Claude Code はプラグインの `hooks/hooks.json`、Antigravity・Codex・Cursor は各入口のフックで入る）。Gemini CLI は、`GEMINI.md` に従って会話の最初に自分で読む。記憶フォルダがコネクタ経由のときは、コネクタで読む規則が入る。さらに、依頼のたびに、索引（夜と追記のあとに `scripts/memory_compile.py` が `.agent/build/` へ作る）から関係しそうな記憶の行を最大3行だけ先回りで渡す（`scripts/memory_recall.py`。候補なので外れていたら無視される。止めるには環境変数 `WORK_AGENT_RECALL=0`）
 2. **書く**：会話中に、決まったこと・好み・「覚えて」は `decisions.md` の先頭へ、本人の仕事のことは `profile/` へ、ターンの終わりに `diary/` の日記の「ログ」節へ、その場で書く
 3. **整理（夜・`dreaming`）**：日記のログから学びを `profile/` などへ移し、重複・肥大・矛盾を点検して、目次を作り直す。記録の食い違いは確認メモに書き、翌朝の「今日の予定」で利用者に聞く。書き忘れた会話は、ローカルの会話ログから探して日記に補う（`scripts/diary_backfill.py`。Claude Code のみ。会話の全文は保存しない）
 4. **育てる（週1・`self-improvement`）**：会話で出た不満や訂正から直し方を提案し、承認されたらスキルを作ってテストし、通ったものだけを使い始める（下の「自分で自分を直す仕組み」）
 
 夜間・朝の起こし方（Claude・Codex・Antigravity のデスクトップアプリの定期実行。「定期実行を設定して」と頼めば、エージェントが作る）は `docs/scheduling.md`。記憶の読み書きの作法は `skills/memory-conventions`。止めたいときは、環境変数 `WORK_AGENT_MEMORY_BOOT=0`（セッション開始の自動の読み込みだけ止まる）。
+
+複数のPCから同期フォルダの同じ記憶フォルダを使うときは、記憶フォルダに `ledger/` を作ると「台帳モード」になる。昼間の書き込み（決定ログ・日記のログ）は、端末ごとの自分のファイル（`ledger/YYYY-MM/<端末名>.md`）への追記だけになり、共有のファイルに触らないので、同期の競合コピーができない。夜に **1台だけ** が決定ログ・日記へ合流する（`scripts/ledger_fold.py`。夜間の整理が行う）ので、夜間の定期実行は1台にだけ設定する。合流前の行も、セッション開始の要点・索引・拾い直し・AI利用の図・成長の数字は読む。新しい記憶フォルダには初回設定が `ledger/` を作る。既存のフォルダでは `python -X utf8 scripts/setup.py --vault <パス> --ledger on`（`ledger/` を足すだけ）。端末の名前は設定の `device`（環境変数 `WORK_AGENT_DEVICE`。無ければホスト名）。`ledger/` が無い記憶フォルダは、今までどおり動く。
 
 ## 自分で自分を直す仕組み（週次の自己改善）
 
@@ -415,7 +417,7 @@ python3 -X utf8 -m unittest discover -s tests
 
 ## 状態（動作確認）
 
-バージョン 0.11.0。公開リポジトリ（MIT ライセンス）。Google AI Challenge（Google Japan）はたらく・まなぶ部門への応募作品。
+バージョン 0.12.0。公開リポジトリ（MIT ライセンス）。Google AI Challenge（Google Japan）はたらく・まなぶ部門への応募作品。
 
 **動くもの**（自動テストで確かめている。テストは Linux の Python 3.9・3.13 と Windows の Python 3.13 で動く）
 

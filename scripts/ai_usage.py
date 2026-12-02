@@ -24,6 +24,7 @@ import sys
 from datetime import date, datetime, time, timedelta
 from pathlib import Path
 
+import ledger
 import vault_names
 import vault_tools
 import work_config
@@ -92,11 +93,12 @@ DIARY_LINE = re.compile(
 TAG = re.compile(r'^\[(不満|訂正)\]\s*')
 
 
-def diary_lines(text):
+def diary_lines(text, extra=()):
     """日記の本文から「ログ」節の行を読み、[{'start': 分, 'end': 分 or None, 'category': 分類 or '', 'tag': 印, 'body': 内容}, …]。
-    形は「- HH:MM〜HH:MM（分類）[不満|訂正] 話題 — 内容」。古い形「- HH:MM 内容」は end・category が空。時刻のおかしい行は読み飛ばす。"""
+    形は「- HH:MM〜HH:MM（分類）[不満|訂正] 話題 — 内容」。古い形「- HH:MM 内容」は end・category が空。時刻のおかしい行は読み飛ばす。
+    extra は、日記へまだ合流していない台帳のログの行（台帳モード）。"""
     found = []
-    for line in vault_tools.log_lines(text or ''):
+    for line in list(vault_tools.log_lines(text or '')) + list(extra):
         match = DIARY_LINE.match(line)
         if not match:
             continue
@@ -171,7 +173,14 @@ def collect(start_day, days=7, vault=None, user_rules=None, private_words=None, 
     known = known_categories(user_rules, uncounted)
     blocks = []
     if root is not None:
-        diary_dir = root / vault_names.load(root)['diary']
+        names = vault_names.load(root)
+        diary_dir = root / names['diary']
+        waiting = {}   # 台帳モード: 日記へまだ合流していないログの行（日付ごと）
+        if ledger.enabled(root, names):
+            gone = ledger.superseded(ledger.read_atoms(root, names))
+            for atom in ledger.unfolded(root, names, kind='log', since=start_day.isoformat()):
+                if atom['id'] not in gone:
+                    waiting.setdefault(atom['date'], []).append(ledger.view_line(atom))
         for offset in range(days):
             day = start_day + timedelta(days=offset)
             path = diary_dir / (day.isoformat() + '.md')
@@ -180,7 +189,7 @@ def collect(start_day, days=7, vault=None, user_rules=None, private_words=None, 
             except OSError:
                 notes.append('日記を読めない日があります（%s）' % day.isoformat())
                 continue
-            blocks.extend(build_diary_blocks(day, diary_lines(text), user_rules, private_words, known))
+            blocks.extend(build_diary_blocks(day, diary_lines(text, waiting.get(day.isoformat(), ())), user_rules, private_words, known))
     blocks = [b for b in blocks if counts(b, uncounted)]
     blocks.sort(key=lambda b: (b['start'], b['end']))
     open_ended = len([b for b in blocks if b['open_ended']])

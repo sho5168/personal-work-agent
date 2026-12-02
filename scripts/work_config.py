@@ -13,11 +13,14 @@
 - 接続先（services）: 設定の "services" に chat・mail・calendar を書く（例: {"chat": "slack", "mail": "outlook",
   "calendar": "google-calendar"}）。値は名前の文字列か、その配列。既定は未設定（""）。未設定の接続先が要る道具は、
   「接続先が未設定です。…」と案内して止まる（ServicesNotSet）。
+- 端末の名前（台帳の書き先のファイル名。記憶フォルダに ledger/ があるときだけ使う）: 環境変数 WORK_AGENT_DEVICE、または設定の "device"。
+  どちらも無いときは、このPCのホスト名を小文字の英数字とハイフンだけ・24文字までにしたもの（取れなければ "device"）。
 - 記憶フォルダの中の置き場（paths）: 設定に書いたものが最優先。書いていないときは新しい既定（work/・tasks.md・.agent/）。
 """
 import json
 import os
 import re
+import socket
 import sys
 from pathlib import Path
 
@@ -215,6 +218,29 @@ def host():
     if value not in HOSTS:
         raise ValueError('host には %s のどれかを指定してください（指定値: %s）' % (' / '.join(HOSTS), value))
     return value
+
+
+DEVICE_MAX = 24
+DEVICE_FALLBACK = 'device'
+
+
+def sanitize_device(name):
+    """端末名を、ファイル名に使える形（小文字の英数字とハイフンだけ・24文字まで）にする。空になるときは空文字。"""
+    text = re.sub(r'[^a-z0-9]+', '-', str(name or '').strip().lower()).strip('-')
+    return text[:DEVICE_MAX].strip('-')
+
+
+def device():
+    """この端末の名前。環境変数 WORK_AGENT_DEVICE > 設定の device > ホスト名。どれも使えなければ "device"。"""
+    candidates = [os.environ.get('WORK_AGENT_DEVICE'), load().get('device')]
+    try:
+        candidates.append(socket.gethostname().split('.')[0])
+    except OSError:
+        pass
+    for value in candidates:
+        if isinstance(value, str) and sanitize_device(value):
+            return sanitize_device(value)
+    return DEVICE_FALLBACK
 
 
 def _service_name(value):
