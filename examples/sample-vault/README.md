@@ -19,13 +19,13 @@ python3 -X utf8 scripts/doctor.py                  # 記憶フォルダの点検
 |---|---|---|
 | 1. 話した | 山田さんが「提案資料は結論のスライドを先頭に」「12時台に会議を入れたくない」などと話した | 会話（記憶フォルダには残らない） |
 | 2. 日記ログ | エージェントが、ターンの終わりに要点を日記の「ログ」節へ1行ずつ追記した | [diary/2026-11-24.md](diary/2026-11-24.md)・[diary/2026-11-26.md](diary/2026-11-26.md) |
-| 3. 夜の整理 | 夜間の整理（dreaming）が、日記のログから暗黙の好みを拾い、本人のことは `profile/` へ、決まったことは決定ログへ移した。食い違いは確認メモに残した（直さない） | [profile/好み.md](profile/好み.md)・[decisions.md](decisions.md)・[review-notes.md](review-notes.md) |
+| 3. 夜の整理 | 夜間の整理（dreaming）が、日記のログから暗黙の好みを拾い、本人のことは `profile/` へ、決まったことは決定ログへ移した。食い違いは確認メモに残した（直さない） | [profile/preferences.md](profile/preferences.md)・[decisions.md](decisions.md)・[review-notes.md](review-notes.md) |
 | 4. 次の会話の前提 | 翌朝のセッション開始で、決定ログの新しい行と確認メモの未解決が自動で入った。言い直さなくても、12時台に会議を入れない決定が前提になっている | [diary/2026-11-27.md](diary/2026-11-27.md) の 07:30 のログ |
 
 見分け方のコツ：
 
 - **出どころ**：好み・決定の行の末尾に、出どころが付いています。「日記のログ、ドリーミングで拾った」は、本人が「覚えて」と言ったのではなく、日記のログから夜の整理が拾ったもの。「覚えて」「初期インタビュー」は、本人が直接言ったもの
-- **育ち方**：[profile/好み.md](profile/好み.md) の各行から、リンクの日記へたどれます。同じ日記の行が、[decisions.md](decisions.md) にも1行あるものと、好みだけにあるものがあります
+- **育ち方**：[profile/preferences.md](profile/preferences.md) の各行から、リンクの日記へたどれます。同じ日記の行が、[decisions.md](decisions.md) にも1行あるものと、好みだけにあるものがあります
 - **直さない矛盾**：好みの「資料は5点」と「メールは3つまで」の食い違いは、片方を書き換えず、[review-notes.md](review-notes.md) に未解決として残してあります。会話の中で本人に聞き、答えが出たら「— 解決: …」に変わります
 - **目次と案内**：[index.md](index.md) は会話の最初に読む目次。各フォルダの `README.md` の表が、中身の案内です
 
@@ -33,7 +33,7 @@ python3 -X utf8 scripts/doctor.py                  # 記憶フォルダの点検
 
 | パス | 何のファイルか |
 |---|---|
-| [設定.md](設定.md) | 初回設定で埋めた設定（口調・権限・接続先） |
+| [settings.md](settings.md) | 初回設定で埋めた設定（口調・権限・接続先） |
 | [index.md](index.md) | 目次 |
 | [decisions.md](decisions.md) | 決定ログ（8行。新しい順、出どころつき） |
 | [review-notes.md](review-notes.md) | 確認メモ（未解決1件・解決済み1件） |

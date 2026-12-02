@@ -65,11 +65,11 @@
 
 ![기억 폴더 내용의 예(데모용 사용자)](docs/images/memory-folder.png)
 
-초기 설정이 만드는 기본 배치입니다. 이름은 기억 폴더의 설정 파일(`設定.md`)에 있는 "시작 파일의 실제 이름", "주제별 폴더 구성"에서 바꿀 수 있습니다(이미 있는 기억 폴더는 그 실제 이름을 따릅니다).
+초기 설정이 만드는 기본 배치입니다. 이름은 기억 폴더의 설정 파일(`settings.md`)에 있는 "시작 파일의 실제 이름", "주제별 폴더 구성"에서 바꿀 수 있습니다(이미 있는 기억 폴더는 그 실제 이름을 따릅니다).
 
 | 경로 | 들어 있는 것 |
 |---|---|
-| `設定.md`(또는 `settings.md`) | 사람마다 다른 부분: 호칭·말투·권한·연결 대상. 절차서가 가장 먼저 읽음 |
+| `settings.md` | 사람마다 다른 부분: 호칭·말투·권한·연결 대상. 절차서가 가장 먼저 읽음 |
 | `index.md` | 기억 폴더의 목차. 대화 처음에 읽고 필요한 파일만 엶 |
 | `decisions.md`(및 월별 `decisions/`) | 결정한 일·취향·"기억해줘"의 한 줄. 최신 순. 오래된 줄은 밤 정리에서 월별 파일로 이동 |
 | `review-notes.md` | 밤 정리가 발견한 모순·확인·제안. 미해결 항목은 아침에 물음 |
@@ -273,7 +273,7 @@ python -X utf8 scripts/setup.py
 - 폴더가 없으면 확인한 뒤에 만듭니다
 - `~/.work-agent/config.json`(환경 변수 `WORK_AGENT_CONFIG`로 위치를 바꿀 수 있음)을 `examples/config.example.json`을 바탕으로 만듭니다. 기존 설정은 확인 없이 고쳐 쓰지 않습니다
 - 기억 폴더에 첫 구성을 만듭니다. 없는 것만 만들고, 기존 파일은 덮어쓰지 않습니다
-  - 최상위: `設定.md`(`設定.md`가 이미 있으면 `settings.md`는 만들지 않음)·`index.md`·`decisions.md`·`review-notes.md`·`GOAL.md`
+  - 최상위: `settings.md`(`設定.md`가 이미 있으면 `settings.md`는 만들지 않음)·`index.md`·`decisions.md`·`review-notes.md`·`GOAL.md`
   - 폴더(각각 `README.md`가 있고, "경로｜어떤 파일인가" 표와 무엇을 두는지 한 문장이 붙음): `diary/`(오늘 일기 포함)·`profile/`(본인의 업무)·`work/`(업무)·`research/`(조사)·`archive/`(끝난 것)·`skills/`(나만의 스킬)
   - 틀은 `templates/`(폴더의 `README.md`는 `templates/folders/<이름>/`)
 - 대화 없이 할 때는 `python -X utf8 scripts/setup.py --vault <경로> --host claude-code --yes`. `--vault` 없이 `--yes`만 쓰면 위치를 고르지 않고 멈춥니다(위치는 사용자가 정합니다)
@@ -292,7 +292,7 @@ python -X utf8 scripts/setup.py
 
 #### 설정 파일 두기
 
-기억 폴더 최상위의 설정 파일(`設定.md` 또는 `settings.md`. 초기 설정에서 `templates/settings.md`로부터 만들어짐)에 말투, 일정과 메일의 권한, 분야 모듈의 목록, 분야별 항목을 자신의 값으로 채웁니다. 절차서는 이 파일을 가장 먼저 읽습니다.
+기억 폴더 최상위의 설정 파일(`settings.md`. 초기 설정에서 `templates/settings.md`로부터 만들어짐)에 말투, 일정과 메일의 권한, 분야 모듈의 목록, 분야별 항목을 자신의 값으로 채웁니다. 절차서는 이 파일을 가장 먼저 읽습니다.
 
 스크립트(`scripts/`)가 사용하는 기억 폴더의 위치·폴더 이름·실행 환경(`host`)·연결 대상(`services`)은 `~/.work-agent/config.json`(초기 설정에서 만들어짐. 틀은 `examples/config.example.json`)에서 고칩니다(위치는 환경 변수 `WORK_AGENT_CONFIG`, 기억 폴더만이라면 `WORK_AGENT_VAULT`로도 지정할 수 있음). 기억 폴더의 위치만은 기본값이 없어 반드시 정해야 합니다. 그 외에 쓰지 않은 항목은 기본값으로 동작합니다. 스크립트가 사용하는 폴더 이름(업무는 `work/…`, 작업은 `tasks.md`, 백업·일괄 저장·정리 상태 등의 뒷단은 숨김 폴더 `.agent/…`)은 이 설정의 `paths` 기본값이며, 기억 폴더에 맞춰 바꿀 수 있습니다. 연결 대상(`services`)은 기본적으로 미설정입니다. 목차·결정 로그·일기 같은 핵심 파일은 절차서(커넥터 경유)와 스크립트(로컬)에서 공통입니다.
 

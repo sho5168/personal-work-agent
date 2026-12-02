@@ -6,5 +6,5 @@
 | 目標 | 現在地 | 期限・節目 | 詳細 |
 |---|---|---|---|
 | 新規の提案を3件出す（今四半期） | 1件提出済み | 2026-12-25 | [work/README.md](work/README.md) |
-| 提案資料の型を1つに整える | 結論スライドを先頭に置くと決めた | 2026-12-15 | [profile/好み.md](profile/好み.md) |
-| 仕事の学びを週3件ためる | 今週3件 | 毎週金曜 | [work/学び.md](work/学び.md) |
+| 提案資料の型を1つに整える | 結論スライドを先頭に置くと決めた | 2026-12-15 | [profile/preferences.md](profile/preferences.md) |
+| 仕事の学びを週3件ためる | 今週3件 | 毎週金曜 | [work/learnings.md](work/learnings.md) |

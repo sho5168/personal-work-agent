@@ -9,7 +9,7 @@
   "paths": {
     "business_root": "work",
     "task_list": "tasks.md",
-    "exam_records": "work/資格/学習データ",
+    "exam_records": "work/exams/records",
     "task_backups": ".agent/backups/tasks",
     "memory_backups": ".agent/backups/memory",
     "memory_batch": ".agent/batch",

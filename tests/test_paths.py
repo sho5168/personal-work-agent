@@ -52,7 +52,7 @@ class NewDefaults(PathsBase):
     def test_defaults_live_under_the_new_layout(self):
         expected = {
             'business_root': 'work', 'task_list': 'tasks.md',
-            'exam_records': 'work/資格/学習データ', 'task_backups': '.agent/backups/tasks',
+            'exam_records': 'work/exams/records', 'task_backups': '.agent/backups/tasks',
             'memory_backups': '.agent/backups/memory', 'memory_batch': '.agent/batch', 'memory_review': '.agent/review',
             'memory_search': '.agent/search', 'calendar_events': '.agent/calendar.json',
         }
@@ -76,7 +76,13 @@ class NewDefaults(PathsBase):
             work_config.rel('nothing')
 
     def test_exam_records_helper_uses_the_vault(self):
-        self.assertEqual(work_config.exam_records(self.vault), self.vault / 'work' / '資格' / '学習データ')
+        self.assertEqual(work_config.exam_records(self.vault), self.vault / 'work' / 'exams' / 'records')
+
+    def test_exam_records_falls_back_to_the_old_japanese_folder(self):
+        (self.vault / 'work' / '資格' / '学習データ').mkdir(parents=True)
+        self.assertEqual(work_config.rel('exam_records', self.vault), 'work/資格/学習データ')
+        (self.vault / 'work' / 'exams' / 'records').mkdir(parents=True)
+        self.assertEqual(work_config.rel('exam_records', self.vault), 'work/exams/records')
 
     def test_setup_does_not_create_old_folders(self):
         vault = self.base / 'fresh'
@@ -112,7 +118,7 @@ class NewDefaults(PathsBase):
         self.write_config({'vault': str(self.vault)})
         self.assertEqual(work_config.rel('task_list'), 'Tasks/やること.md')
         self.assertEqual(work_config.rel('business_root'), 'Work')
-        self.assertEqual(work_config.rel('exam_records'), 'Work/資格/学習データ')
+        self.assertEqual(work_config.rel('exam_records'), 'Work/exams/records')
         self.assertEqual(work_config.rel('memory_review'), '.agent/review')
 
 
@@ -140,7 +146,7 @@ class ConfigOverride(PathsBase):
 
     def test_explicit_business_root_moves_the_derived_defaults(self):
         self.write_config({'vault': str(self.vault), 'paths': {'business_root': 'Job'}})
-        self.assertEqual(work_config.rel('exam_records'), 'Job/資格/学習データ')
+        self.assertEqual(work_config.rel('exam_records'), 'Job/exams/records')
 
 
 class ScriptsFollowTheLayout(PathsBase):

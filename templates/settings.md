@@ -1,6 +1,6 @@
 # 設定（利用者ごとの設定ファイル）
 
-記憶フォルダの直下に置く（`設定.md` でも `settings.md` でもよい）。ここに書いたものは、手順書（memory-conventions・memory-index・dreaming）の既定名・既定値より優先される。使わない項目は消してよい。
+記憶フォルダの直下に置く（旧名の `設定.md` も読む）。ここに書いたものは、手順書（memory-conventions・memory-index・dreaming）の既定名・既定値より優先される。使わない項目は消してよい。
 
 ## 起点ファイルの実名
 
@@ -134,7 +134,7 @@
 
 ## work（仕事）
 
-- 保管先：（例）`work/`（案内＝README.md、学び.md・キャリア.md・案件/・会議/・人.md）
+- 保管先：（例）`work/`（案内＝README.md、learnings.md・career.md・projects/・meetings/・people.md）
 - 社外秘の扱い：（例）話されたことだけを書く。記憶フォルダの外に出さない
 
 ---

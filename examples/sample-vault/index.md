@@ -6,7 +6,7 @@
 ## 直下（毎回の起点）
 | パス | 何のファイルか |
 |---|---|
-| [設定.md](設定.md) | 呼び名・口調・権限・接続先の設定 |
+| [settings.md](settings.md) | 呼び名・口調・権限・接続先の設定 |
 | [GOAL.md](GOAL.md) | 目標の一覧（現在地と期限） |
 | [decisions.md](decisions.md) | 決定・好み・「覚えて」の1行（新しい順、[分野]つき） |
 | [review-notes.md](review-notes.md) | 夜間の整理で見つけた矛盾・確認（未解決を朝に聞く） |

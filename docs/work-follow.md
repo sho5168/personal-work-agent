@@ -6,7 +6,7 @@
 
 ## 利用前の準備
 
-1. チャットやメールを扱うときだけ、利用者本人の接続を用意します（Slack・Google Chat・Teams などのチャット、Outlook・Gmail などのメール、Outlook・Google カレンダーなどの予定。接続先の選び方は下の「接続先の選び方」）。資格学習には教材フォルダと学習記録の保存先を指定します。記憶管理では、記憶フォルダの設定ファイル（`設定.md` / `settings.md`）に記憶フォルダと保存方針を記載します。
+1. チャットやメールを扱うときだけ、利用者本人の接続を用意します（Slack・Google Chat・Teams などのチャット、Outlook・Gmail などのメール、Outlook・Google カレンダーなどの予定。接続先の選び方は下の「接続先の選び方」）。資格学習には教材フォルダと学習記録の保存先を指定します。記憶管理では、記憶フォルダの設定ファイル（`settings.md`）に記憶フォルダと保存方針を記載します。
 2. [設定ひな形](../templates/settings.md)を利用者が選んだ保存先にコピーし、設定ファイルの絶対パスをチャットで指定します。記憶フォルダの場所・フォルダ名をスクリプトに伝えるには、初回設定（`python -X utf8 scripts/setup.py`）で作られる `~/.work-agent/config.json`（[設定の雛形](../examples/config.example.json)がもと）を直します（置き場は環境変数 `WORK_AGENT_CONFIG`、記憶フォルダだけなら `WORK_AGENT_VAULT` でも指定できます。書かない項目は既定値で動きます）。タスクと記憶はMarkdownで管理でき、通常のテキストエディターで確認できます。
 3. 定期実行を使う場合は、エージェントに「定期実行を設定して」と頼みます（Claude・Codex・Antigravity のアプリの定期実行を、エージェントが作ります。[定期実行の設定](scheduling.md)）。自動化を実行する環境から接続先と保存先を使えることを、本人が確認してください。
 
@@ -78,7 +78,7 @@ Windowsで同梱スクリプトを起動するときは、日本語の入出力�
 |---|---|---|
 | `business_root` | `work/` | 仕事の学び・案件・会議。記憶フォルダの設定ファイルのテーマ別フォルダに「仕事」の行があれば、その実名 |
 | `task_list` | `tasks.md` | タスク一覧。設定ファイルの「タスク管理ファイル」に実名があればそれ |
-| `exam_records` | `work/資格/学習データ/` | 資格学習の記録（`<試験>_<版>/学習記録.json`） |
+| `exam_records` | `work/exams/records/` | 資格学習の記録（`<試験>_<版>/study-log.json`） |
 | `task_backups` | `.agent/backups/tasks/` | タスク一覧の保存前バックアップ |
 | `memory_backups` | `.agent/backups/memory/` | 記憶の保存前バックアップ |
 | `memory_batch` | `.agent/batch/` | 記憶の一括保存の記録 |
