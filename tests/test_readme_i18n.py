@@ -18,8 +18,8 @@ TRANSLATIONS = (
     'README.pt-BR.md', 'README.fr.md', 'README.de.md', 'README.vi.md', 'README.id.md', 'README.hi.md',
 )
 ALL = (SOURCE,) + TRANSLATIONS
-# 日本語版だけに置くリンク先（デモ動画は日本語の音声なので、翻訳版には載せない）
-SOURCE_ONLY_LINKS = ('docs/images/demo.gif', 'docs/images/demo.mp4')
+# 日本語版だけに置くリンク先
+SOURCE_ONLY_LINKS = ()
 
 
 def read(name):
