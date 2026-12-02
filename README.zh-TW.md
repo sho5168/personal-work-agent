@@ -413,7 +413,7 @@ python3 -X utf8 -m unittest discover -s tests
 
 ## 狀態（執行驗證）
 
-版本 0.11.0。公開儲存庫（MIT 許可證）。參賽作品：Google AI Challenge（Google Japan）「工作・學習」部門。
+版本 0.12.0。公開儲存庫（MIT 許可證）。參賽作品：Google AI Challenge（Google Japan）「工作・學習」部門。
 
 **可以執行的部分**（由自動測試驗證。測試在 Linux 的 Python 3.9・3.13 和 Windows 的 Python 3.13 上執行）
 

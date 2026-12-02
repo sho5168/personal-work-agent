@@ -12,6 +12,8 @@
   会社の OneDrive・個人の OneDrive・iCloud・Google ドライブ・Dropbox・このPCの中だけ、のどれにするかは利用者の環境しだい。同期フォルダなら、別の PC・クラウドのコネクタからも同じ記憶を使える。
 - 設定ファイルは ~/.work-agent/config.json（環境変数 WORK_AGENT_CONFIG があればその場所）。examples/config.example.json をもとにする。
 - 記憶フォルダに既に中身があるときは「既存の記憶フォルダ」として、設定ファイルの実名（起点ファイルの実名・テーマ別フォルダの構成）に従い、足りないものだけ作る。--dry-run で作る予定だけを見られる。
+- 台帳（ledger/。端末ごとの追記だけのファイル。複数のPCで同期フォルダを使うときの、同期の競合よけ）: 新しい記憶フォルダには作る。
+  既存の記憶フォルダには作らない（今までどおり動く）。`--ledger on` で作れる（既存のフォルダにも）。`--ledger off` で、新しいフォルダにも作らない。
 - templates/ の雛形（直下のファイルと diary/・profile/・work/・research/・archive/・skills/ の README）は、記憶フォルダに無いものだけ作る。既存のファイルは上書きしない。
 - 接続先（チャット・メール・予定）は既定で未設定。--chat（slack・google-chat・teams）・--mail（gmail・outlook）・--calendar
   （google-calendar・outlook）を付けると、設定ファイルの services に書く（複数はカンマ区切り。書いていない種類は今のまま。"" で未設定にもどす）。
@@ -46,6 +48,7 @@ SETTINGS_NAMES = ('settings.md', '設定.md')
 STARTER_FOLDERS = ('diary', 'profile', 'work', 'research', 'archive', 'skills')
 DEFAULT_THEMES = vault_names.DEFAULT_THEME_FOLDERS
 VAULT_FOLDER_NAME = 'PersonalAgent'
+LEDGER_TEMPLATE = 'ledger'   # 台帳フォルダの README の雛形（フォルダの実名は設定の「台帳フォルダ」）
 
 
 def sync_roots(home=None, windows_drives=None):
@@ -256,10 +259,11 @@ def _index_text(names, custom):
     return text
 
 
-def copy_starters(vault, names=None, dry_run=False):
+def copy_starters(vault, names=None, dry_run=False, ledger=False):
     """雛形を、無いときだけ記憶フォルダへ写す。(作ったもの, 既にあって残したもの) を返す。dry_run なら何も書かず、作る予定を返す。
 
     記憶フォルダに設定ファイルがあれば、その「起点ファイルの実名」「テーマ別フォルダの構成」に従う（既定名のファイル・フォルダは作らない）。
+    ledger=True のときだけ、台帳フォルダ（と README）も作る。
     """
     names = names or vault_names.load(vault)
     custom = names['settings_file'] is not None
@@ -294,6 +298,8 @@ def copy_starters(vault, names=None, dry_run=False):
         folders += [(f, f if f in DEFAULT_THEMES else None) for f in names['themes']]
     else:
         folders += [(f, f) for f in DEFAULT_THEMES]
+    if ledger:
+        folders.append((names['ledger'], LEDGER_TEMPLATE))
     for real, template in folders:
         target = vault / real
         if target.exists() and not target.is_dir():
@@ -337,7 +343,8 @@ def has_content(vault):
 
 
 def run(vault_arg=None, host_arg=None, assume_yes=False, overwrite_config=False, input_fn=input, out=print, connector_arg=None,
-        dry_run=False, services_arg=None, work_pc=None):
+        dry_run=False, services_arg=None, work_pc=None, ledger_arg=None):
+    """ledger_arg: 'on'（台帳フォルダを作る。既存のフォルダにも）／'off'（作らない）／None（新しい記憶フォルダには作り、既存のフォルダには作らない）。"""
     config_file = work_config.config_path()
     services_arg = services_arg or {}
     if connector_arg is not None:
@@ -362,12 +369,13 @@ def run(vault_arg=None, host_arg=None, assume_yes=False, overwrite_config=False,
     if host not in work_config.HOSTS:
         raise SetupError('host には %s のどれかを指定してください（指定値: %s）' % (' / '.join(work_config.HOSTS), host))
     existing = has_content(vault)
+    ledger = ledger_arg == 'on' or (ledger_arg is None and not existing)
     if existing:
         names = vault_names.load(vault)
         out('既存の記憶フォルダを見つけました。設定の実名に従い、足りないものだけ作ります')
         if names['settings_file'] is None:
             out('（設定ファイルが無いので、既定の名前で足りないものを作ります）')
-        planned, kept = copy_starters(vault, names, dry_run=True)
+        planned, kept = copy_starters(vault, names, dry_run=True, ledger=ledger)
         for name in planned:
             out('作る予定: %s' % name)
         if not planned:
@@ -379,7 +387,7 @@ def run(vault_arg=None, host_arg=None, assume_yes=False, overwrite_config=False,
         if services_arg:
             out(write_services(config_file, services_arg))
         if planned and confirm('上のものを作ります。よいですか', assume_yes, input_fn):
-            created, kept = copy_starters(vault, names)
+            created, kept = copy_starters(vault, names, ledger=ledger)
             for name in created:
                 out('作成: %s' % name)
         elif planned:
@@ -389,7 +397,7 @@ def run(vault_arg=None, host_arg=None, assume_yes=False, overwrite_config=False,
     else:
         if dry_run:
             out('新しい記憶フォルダとして作る予定です: %s' % vault)
-            planned, _ = copy_starters(vault, vault_names.parse(''), dry_run=True) if vault.is_dir() else ([], [])
+            planned, _ = copy_starters(vault, vault_names.parse(''), dry_run=True, ledger=ledger) if vault.is_dir() else ([], [])
             for name in planned or ['%s ほか既定の雛形' % ', '.join(n for _, n in STARTER_FILES)]:
                 out('作る予定: %s' % name)
             out('--dry-run のため、何も書いていません')
@@ -400,11 +408,13 @@ def run(vault_arg=None, host_arg=None, assume_yes=False, overwrite_config=False,
         out('設定ファイル  ' + write_config(config_file, vault, host, assume_yes, overwrite_config, input_fn))
         if services_arg:
             out(write_services(config_file, services_arg))
-        created, kept = copy_starters(vault)
+        created, kept = copy_starters(vault, ledger=ledger)
         for name in created:
             out('作成: %s' % name)
         for name in kept:
             out('既にあるので残しました: %s' % name)
+    if ledger and not dry_run:
+        out('台帳モード: この端末の名前は「%s」です（設定の device か環境変数 WORK_AGENT_DEVICE で変えられます）。夜間の整理は1台だけに設定してください' % work_config.device())
     out('')
     out('初回設定が終わりました。記憶フォルダ: %s' % vault)
     out('次は、エージェントに「設定を始める」と話しかけると、呼び名・口調・権限・目標などを聞いて設定ファイルに書きます（setup 手順書）。')
@@ -553,6 +563,7 @@ def self_test():
             for name in STARTER_FOLDERS:
                 readme = (vault / name / 'README.md').read_text(encoding='utf-8')
                 assert '| パス | 何のファイルか |' in readme, name
+            assert (vault / 'ledger' / 'README.md').is_file()   # 新しい記憶フォルダには台帳フォルダを作る
             assert '## ログ' in next((vault / 'diary').glob('2*.md')).read_text(encoding='utf-8')
             assert list((vault / 'diary').glob('*.md'))
             # 2回目: 既存のファイルは上書きしない
@@ -612,6 +623,8 @@ def main(argv=None):
     for kind in ('chat', 'mail', 'calendar'):
         parser.add_argument('--' + kind, metavar='名前', help='%sの接続先を設定の services に書く（%s。複数はカンマ区切り）'
                             % (work_config.SERVICE_KINDS_JA[kind], ' / '.join(work_config.SERVICE_CHOICES[kind])))
+    parser.add_argument('--ledger', choices=['on', 'off'],
+                        help='台帳フォルダ（ledger/。端末ごとの追記だけのファイル。複数のPCでの同期の競合よけ）。on は既存の記憶フォルダにも作る。off は新しい記憶フォルダにも作らない。省略は、新しい記憶フォルダだけに作る')
     parser.add_argument('--overwrite-config', action='store_true', help='既存の設定ファイルの記憶フォルダを書き換える')
     parser.add_argument('--claude-autoload', choices=['off'],
                         help='旧方式の自動読み込み（利用者の settings.json への登録）を外す(off)。今はプラグインのフックが行う。これだけを行う')
@@ -629,7 +642,7 @@ def main(argv=None):
     try:
         services_arg = parse_services(args.chat, args.mail, args.calendar)
         run(args.vault, args.host, args.yes, args.overwrite_config, connector_arg=args.connector, dry_run=args.dry_run,
-            services_arg=services_arg)
+            services_arg=services_arg, ledger_arg=args.ledger)
     except SetupError as error:
         sys.stderr.write(str(error) + '\n')
         return 1
