@@ -51,7 +51,7 @@ UNRESOLVED_SHOWN = 2
 # 設定ファイルから拾う節の見出しの先頭（それ以外の節は入れない）
 KEY_HEADINGS = ('起点ファイルの実名', 'タスク管理ファイルの例外', '口調と呼び方', '予定', 'メールの権限', '取り消せない操作',
                 '分野の一覧', 'テーマ別フォルダの構成', 'ストレージ固有')
-SETTINGS_NAMES = ('設定.md', 'settings.md')
+SETTINGS_NAMES = ('settings.md', '設定.md')
 DATED_LINE = re.compile(r'^\s*-\s+\d{4}-\d{2}-\d{2}\b')
 TABLE_RULE = re.compile(r'^\|[\s:|-]+\|?$')
 LINK = re.compile(r'\[([^\]]*)\]\([^)]*\)')
@@ -477,7 +477,7 @@ def local_context(vault, today=None, sync=True, host=None):
 def connector_context(hint):
     where = clip(hint, 200) if hint else '（場所は設定の vault_hint に無いので、利用者に聞く）'
     head = ('[記憶フォルダ] コネクタ経由。場所: %s\n'
-            '会話の最初に、コネクタで 設定ファイル（設定.md / settings.md）を先に読み、その「起点ファイルの実名」の目次・決定ログ（既定名は index.md・decisions.md）の先頭を読んでから答える。既定名のファイルを新しく作らない。'
+            '会話の最初に、コネクタで 設定ファイル（settings.md。旧名の 設定.md も読む）を先に読み、その「起点ファイルの実名」の目次・決定ログ（既定名は index.md・decisions.md）の先頭を読んでから答える。既定名のファイルを新しく作らない。'
             '上書きできないコネクタでは、memory-conventions の「ストレージで中身を上書きできないときの手順」で書く。'
             'あなた専用のスキルは、記憶フォルダの skills/ フォルダの一覧をコネクタで読み、話題に合うものの SKILL.md を開いて使う（PC には写せない）。' % where)
     return head + '\n\n' + RULES

@@ -65,11 +65,11 @@
 
 ![記憶資料夾內容範例（演示使用者）](docs/images/memory-folder.png)
 
-這是首次設定生成的預設布局。名稱可以透過記憶資料夾的設定檔案（`設定.md`）中的"起點檔案的實際名稱"和"主題資料夾的結構"來更改（已有的記憶資料夾會沿用其實際名稱）。
+這是首次設定生成的預設布局。名稱可以透過記憶資料夾的設定檔案（`settings.md`）中的"起點檔案的實際名稱"和"主題資料夾的結構"來更改（已有的記憶資料夾會沿用其實際名稱）。
 
 | 路徑 | 內容 |
 |---|---|
-| `設定.md`（或 `settings.md`） | 因人而異的部分：稱呼、語氣、權限、連接目標。操作手冊最先讀取它 |
+| `settings.md` | 因人而異的部分：稱呼、語氣、權限、連接目標。操作手冊最先讀取它 |
 | `index.md` | 記憶資料夾的目錄。對話開始時讀取，只打開需要的檔案 |
 | `decisions.md`（以及按月劃分的 `decisions/`） | 已決定的事項、偏好、"請記住"的一行內容。最新的在前。舊的行會在夜間整理時移到按月檔案中 |
 | `review-notes.md` | 夜間整理發現的矛盾、待確認事項和建議。早上詢問未解決的部分 |
@@ -273,7 +273,7 @@ python -X utf8 scripts/setup.py
 - 資料夾不存在時，確認後再創建
 - 參照 `examples/config.example.json` 創建 `~/.work-agent/config.json`（可用環境變量 `WORK_AGENT_CONFIG` 更改位置）。已有的設定不經確認不會改寫
 - 在記憶資料夾中創建最初的結構。只創建缺少的，已有的檔案不會覆蓋
-  - 根目錄：`設定.md`（已有 `設定.md` 時不創建 `settings.md`）・`index.md`・`decisions.md`・`review-notes.md`・`GOAL.md`
+  - 根目錄：`settings.md`（已有 `設定.md` 時不創建 `settings.md`）・`index.md`・`decisions.md`・`review-notes.md`・`GOAL.md`
   - 資料夾（每個都有 `README.md`，附"路徑｜是什麼檔案"的表格和一句說明放什麼）：`diary/`（附今天的日記）・`profile/`（本人的工作情況）・`work/`（工作）・`research/`（調查）・`archive/`（已結束的內容）・`skills/`（你專屬的技能）
   - 範本在 `templates/`（資料夾的 `README.md` 在 `templates/folders/<名稱>/`）
 - 不使用交互方式時，執行 `python -X utf8 scripts/setup.py --vault <路徑> --host claude-code --yes`。只加 `--yes` 而不加 `--vault`，則會停下而不是替你選位置（位置由你決定）
@@ -292,7 +292,7 @@ python -X utf8 scripts/setup.py
 
 #### 放置設定檔案
 
-在記憶資料夾根目錄的設定檔案（`設定.md` 或 `settings.md`。首次設定時由 `templates/settings.md` 生成）中，填入你自己的語氣、行程和郵件的權限、領域模塊的清單、各領域的欄目。操作手冊最先讀取這個檔案。
+在記憶資料夾根目錄的設定檔案（`settings.md`。首次設定時由 `templates/settings.md` 生成）中，填入你自己的語氣、行程和郵件的權限、領域模塊的清單、各領域的欄目。操作手冊最先讀取這個檔案。
 
 腳本（`scripts/`）使用的記憶資料夾位置、資料夾名稱、執行環境（`host`）、連接目標（`services`），在 `~/.work-agent/config.json`（首次設定時創建。範本是 `examples/config.example.json`）中修改（存放位置可用環境變量 `WORK_AGENT_CONFIG` 指定，只指定記憶資料夾的話也可以用 `WORK_AGENT_VAULT`）。只有記憶資料夾的位置沒有預設值，必須決定。其他不寫的項目按預設值執行。腳本使用的資料夾名稱（工作是 `work/…`，任務是 `tasks.md`，備份・批量保存・整理狀態等幕後檔案放在隱藏資料夾 `.agent/…`）是此設定中 `paths` 的預設值，可以配合記憶資料夾更改。連接目標（`services`）預設未設定。目錄・決定日誌・日記等核心檔案，由操作手冊（透過連接器）和腳本（本地）共用。
 

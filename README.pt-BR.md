@@ -65,11 +65,11 @@ Se você faz repetidamente o mesmo pedido ou diz que algo precisa ser corrigido,
 
 ![Exemplo do conteúdo de uma pasta de memória (usuário de demonstração)](docs/images/memory-folder.png)
 
-É a estrutura padrão criada pela configuração inicial. Os nomes podem ser alterados em «nome real dos arquivos de partida» e «estrutura das pastas por tema» no arquivo de configuração da pasta de memória (`設定.md`) (uma pasta de memória já existente respeita os nomes reais).
+É a estrutura padrão criada pela configuração inicial. Os nomes podem ser alterados em «nome real dos arquivos de partida» e «estrutura das pastas por tema» no arquivo de configuração da pasta de memória (`settings.md`) (uma pasta de memória já existente respeita os nomes reais).
 
 | Caminho | O que contém |
 |---|---|
-| `設定.md` (ou `settings.md`) | O que diferencia cada pessoa: como chamá-la, tom, permissões, destinos de conexão. Os procedimentos o leem primeiro |
+| `settings.md` | O que diferencia cada pessoa: como chamá-la, tom, permissões, destinos de conexão. Os procedimentos o leem primeiro |
 | `index.md` | Índice da pasta de memória. É lido no começo da conversa e só os arquivos necessários são abertos |
 | `decisions.md` (e `decisions/` por mês) | Uma linha para cada decisão, preferência ou «lembre-se disto». As mais novas primeiro. As linhas antigas passam para os arquivos mensais na organização da noite |
 | `review-notes.md` | Contradições, verificações e propostas encontradas pela organização da noite. O que está sem resolução é perguntado de manhã |
@@ -273,7 +273,7 @@ python -X utf8 scripts/setup.py
 - Se a pasta não existir, ela é criada depois de uma confirmação
 - Cria `~/.work-agent/config.json` (a localização pode ser alterada com a variável de ambiente `WORK_AGENT_CONFIG`) a partir de `examples/config.example.json`. A configuração existente não é reescrita sem confirmação
 - Cria a estrutura inicial na pasta de memória. Só cria o que falta e não sobrescreve arquivos existentes
-  - Na raiz: `設定.md` (se `設定.md` já existir, `settings.md` não é criado) · `index.md` · `decisions.md` · `review-notes.md` · `GOAL.md`
+  - Na raiz: `settings.md` (se `設定.md` já existir, `settings.md` não é criado) · `index.md` · `decisions.md` · `review-notes.md` · `GOAL.md`
   - Pastas (cada uma com um `README.md`, com uma tabela de «caminho | que arquivo é» e uma frase sobre o que guardar): `diary/` (com o diário de hoje) · `profile/` (o trabalho da pessoa) · `work/` (trabalho) · `research/` (pesquisas) · `archive/` (o que terminou) · `skills/` (suas skills próprias)
   - Os modelos ficam em `templates/` (o `README.md` de cada pasta, em `templates/folders/<nome>/`)
 - Para fazer sem interação: `python -X utf8 scripts/setup.py --vault <caminho> --host claude-code --yes`. Com `--yes` sem `--vault`, para sem escolher um local (você decide)
@@ -292,7 +292,7 @@ Em ambientes onde não é possível abrir a pasta diretamente e só se lê e esc
 
 #### Colocar o arquivo de configuração
 
-No arquivo de configuração que fica na raiz da pasta de memória (`設定.md` ou `settings.md`; criado na configuração inicial a partir de `templates/settings.md`), preencha com seus valores o tom, as permissões de agenda e e-mail, a lista de módulos de área e os campos de cada área. Os procedimentos leem este arquivo primeiro.
+No arquivo de configuração que fica na raiz da pasta de memória (`settings.md`; criado na configuração inicial a partir de `templates/settings.md`), preencha com seus valores o tom, as permissões de agenda e e-mail, a lista de módulos de área e os campos de cada área. Os procedimentos leem este arquivo primeiro.
 
 A localização da pasta de memória, os nomes das pastas, o ambiente de execução (`host`) e os destinos de conexão (`services`) que os scripts (`scripts/`) usam são ajustados em `~/.work-agent/config.json` (criado na configuração inicial; modelo: `examples/config.example.json`) (a localização pode ser indicada pela variável de ambiente `WORK_AGENT_CONFIG` e, se for só a pasta de memória, também por `WORK_AGENT_VAULT`). Apenas a localização da pasta de memória não tem valor padrão e sempre precisa ser decidida. O que mais você não escrever funciona com os valores padrão. Os nomes de pastas usados pelos scripts (trabalho em `work/…`, tarefas em `tasks.md` e o que é interno, como backup, salvamento em lote e estado da organização, na pasta oculta `.agent/…`) são os valores padrão de `paths` nesta configuração e podem ser alterados para se ajustar à sua pasta de memória. Os destinos de conexão (`services`) vêm não definidos por padrão. Os arquivos centrais, como o índice, o registro de decisões e o diário, são comuns aos procedimentos (via conector) e aos scripts (locais).
 

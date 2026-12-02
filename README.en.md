@@ -63,11 +63,11 @@ If you find yourself asking for the same thing repeatedly, or correcting the age
 
 ![An example memory folder (the demo user)](docs/images/memory-folder.png)
 
-The default layout created by first-time setup. Names can be changed in the memory folder's settings file (`設定.md`) under "actual names of the entry files" and "theme folder layout" (an existing memory folder's actual names win).
+The default layout created by first-time setup. Names can be changed in the memory folder's settings file (`settings.md`) under "actual names of the entry files" and "theme folder layout" (an existing memory folder's actual names win).
 
 | Path | What it holds |
 |---|---|
-| `設定.md` (or `settings.md`) | What makes you different: how to address you, tone, permissions, connections. The first file the skills read |
+| `settings.md` (or `settings.md`) | What makes you different: how to address you, tone, permissions, connections. The first file the skills read |
 | `index.md` | The memory folder's index. Read at the start of a conversation; only the files needed are opened |
 | `decisions.md` (and monthly `decisions/`) | Decisions, preferences, and "remember this" items, one line each, newest first. Older lines move to monthly files in the nightly consolidation |
 | `review-notes.md` | Contradictions, questions, and proposals found by the nightly consolidation. Unresolved items are asked about in the morning |
@@ -271,7 +271,7 @@ python -X utf8 scripts/setup.py
 - If the folder doesn't exist, it is created after confirming with you
 - It creates `~/.work-agent/config.json` (location changeable via `WORK_AGENT_CONFIG`) from `examples/config.example.json`. Existing settings are never overwritten without confirmation
 - It creates the initial structure in the memory folder — only what is missing; existing files are never overwritten
-  - Top level: `設定.md` (if `設定.md` already exists, `settings.md` is not created), `index.md`, `decisions.md`, `review-notes.md`, `GOAL.md`
+  - Top level: `settings.md` (if `設定.md` already exists, `settings.md` is not created), `index.md`, `decisions.md`, `review-notes.md`, `GOAL.md`
   - Folders (each with a `README.md` containing a "path | what the file is" table and a line on what belongs there): `diary/` (with today's diary), `profile/`, `work/`, `research/`, `archive/`, `skills/`
   - Templates live in `templates/` (folder READMEs in `templates/folders/<name>/`)
 - Non-interactive: `python -X utf8 scripts/setup.py --vault <path> --host claude-code --yes`. With `--yes` alone and no `--vault`, it stops instead of choosing a location (you decide where)
@@ -289,7 +289,7 @@ In an environment that cannot open the folder directly and can only read/write t
 
 #### The settings file
 
-In the settings file at the top of the memory folder (`設定.md` or `settings.md`, created from `templates/settings.md` at setup), fill in your tone, calendar and email permissions, the list of domain modules, and per-domain fields. The skills read this file first.
+In the settings file at the top of the memory folder (`settings.md`, created from `templates/settings.md` at setup), fill in your tone, calendar and email permissions, the list of domain modules, and per-domain fields. The skills read this file first.
 
 What the scripts use — memory folder location, folder names, the runtime environment (`host`), and connections (`services`) — is set in `~/.work-agent/config.json` (created at setup; template: `examples/config.example.json`). Locations can also be given by environment variables (`WORK_AGENT_CONFIG`, or `WORK_AGENT_VAULT` for just the memory folder). The memory folder location has no default and must always be chosen; anything you don't write uses defaults. Folder names used by scripts (work under `work/…`, tasks in `tasks.md`, working files in the hidden `.agent/…`) have defaults under `paths` in the settings and can be adapted to your memory folder. Connections (`services`) are unset by default. Core files such as the index, decision log, and diary are shared between the skills (via connector) and the scripts (local).
 

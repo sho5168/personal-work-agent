@@ -65,11 +65,11 @@ Khi bạn nhờ cùng một việc nhiều lần hoặc nói rằng cần sửa 
 
 ![Ví dụ nội dung thư mục bộ nhớ (người dùng minh họa)](docs/images/memory-folder.png)
 
-Đây là bố cục mặc định do bước thiết lập ban đầu tạo ra. Có thể đổi tên ở mục «tên thật của các tệp khởi đầu» và «cấu trúc thư mục theo chủ đề» trong tệp cấu hình của thư mục bộ nhớ (`設定.md`) (thư mục bộ nhớ đã có sẽ theo tên thật của nó).
+Đây là bố cục mặc định do bước thiết lập ban đầu tạo ra. Có thể đổi tên ở mục «tên thật của các tệp khởi đầu» và «cấu trúc thư mục theo chủ đề» trong tệp cấu hình của thư mục bộ nhớ (`settings.md`) (thư mục bộ nhớ đã có sẽ theo tên thật của nó).
 
 | Đường dẫn | Chứa gì |
 |---|---|
-| `設定.md` (hoặc `settings.md`) | Phần khác nhau giữa mỗi người: cách xưng hô, giọng điệu, quyền hạn, nơi kết nối. Các quy trình đọc nó đầu tiên |
+| `settings.md` | Phần khác nhau giữa mỗi người: cách xưng hô, giọng điệu, quyền hạn, nơi kết nối. Các quy trình đọc nó đầu tiên |
 | `index.md` | Mục lục của thư mục bộ nhớ. Đọc lúc đầu cuộc trò chuyện và chỉ mở các tệp cần thiết |
 | `decisions.md` (và `decisions/` theo tháng) | Một dòng cho mỗi điều đã quyết, sở thích hoặc «hãy nhớ điều này». Mới nhất ở trên. Các dòng cũ chuyển sang tệp theo tháng khi sắp xếp buổi tối |
 | `review-notes.md` | Mâu thuẫn, điều cần xác nhận và đề xuất mà bước sắp xếp buổi tối tìm thấy. Phần chưa giải quyết được hỏi vào buổi sáng |
@@ -273,7 +273,7 @@ python -X utf8 scripts/setup.py
 - Nếu chưa có thư mục, nó sẽ hỏi xác nhận rồi tạo
 - Tạo `~/.work-agent/config.json` (có thể đổi vị trí bằng biến môi trường `WORK_AGENT_CONFIG`) dựa trên `examples/config.example.json`. Cấu hình hiện có không bị ghi đè khi chưa xác nhận
 - Tạo cấu trúc ban đầu trong thư mục bộ nhớ. Chỉ tạo những gì còn thiếu, không ghi đè các tệp đã có
-  - Ở thư mục gốc: `設定.md` (nếu đã có `設定.md` thì không tạo `settings.md`) · `index.md` · `decisions.md` · `review-notes.md` · `GOAL.md`
+  - Ở thư mục gốc: `settings.md` (nếu đã có `設定.md` thì không tạo `settings.md`) · `index.md` · `decisions.md` · `review-notes.md` · `GOAL.md`
   - Các thư mục (mỗi thư mục có `README.md`, kèm bảng «đường dẫn | là tệp gì» và một câu nói thư mục này đặt gì): `diary/` (kèm nhật ký hôm nay) · `profile/` (công việc của bản thân) · `work/` (công việc) · `research/` (tìm hiểu) · `archive/` (những thứ đã xong) · `skills/` (skill riêng của bạn)
   - Các mẫu nằm ở `templates/` (`README.md` của từng thư mục ở `templates/folders/<tên>/`)
 - Khi làm không qua hội thoại: `python -X utf8 scripts/setup.py --vault <đường-dẫn> --host claude-code --yes`. Nếu chỉ có `--yes` mà không có `--vault` thì dừng lại, không chọn vị trí (bạn quyết định)
@@ -292,7 +292,7 @@ Trong môi trường không mở trực tiếp được thư mục mà chỉ đ�
 
 #### Đặt tệp cấu hình
 
-Trong tệp cấu hình ở thư mục gốc của thư mục bộ nhớ (`設定.md` hoặc `settings.md`; được tạo từ `templates/settings.md` khi thiết lập ban đầu), hãy điền giá trị của bạn cho giọng điệu, quyền về lịch và thư, danh sách các mô-đun lĩnh vực và các mục theo từng lĩnh vực. Các quy trình đọc tệp này đầu tiên.
+Trong tệp cấu hình ở thư mục gốc của thư mục bộ nhớ (`settings.md`; được tạo từ `templates/settings.md` khi thiết lập ban đầu), hãy điền giá trị của bạn cho giọng điệu, quyền về lịch và thư, danh sách các mô-đun lĩnh vực và các mục theo từng lĩnh vực. Các quy trình đọc tệp này đầu tiên.
 
 Vị trí thư mục bộ nhớ, tên thư mục, môi trường chạy (`host`) và nơi kết nối (`services`) mà các script (`scripts/`) dùng được chỉnh trong `~/.work-agent/config.json` (được tạo khi thiết lập ban đầu; mẫu là `examples/config.example.json`) (nơi đặt có thể chỉ định bằng biến môi trường `WORK_AGENT_CONFIG`, nếu chỉ là thư mục bộ nhớ thì cũng có thể dùng `WORK_AGENT_VAULT`). Chỉ riêng vị trí thư mục bộ nhớ là không có giá trị mặc định và nhất định phải quyết định. Các mục khác không ghi thì chạy theo giá trị mặc định. Tên thư mục mà script dùng (công việc là `work/…`, tác vụ là `tasks.md`, phần hậu trường như sao lưu, lưu hàng loạt, trạng thái sắp xếp nằm trong thư mục ẩn `.agent/…`) là giá trị mặc định của `paths` trong cấu hình này, có thể đổi cho khớp với thư mục bộ nhớ. Nơi kết nối (`services`) mặc định là chưa đặt. Các tệp cốt lõi như mục lục, nhật ký quyết định, nhật ký ngày dùng chung giữa quy trình (qua trình kết nối) và script (cục bộ).
 

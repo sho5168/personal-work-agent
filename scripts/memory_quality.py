@@ -61,7 +61,7 @@ def search(vault, query, scope=None, limit=10, include_inactive=False):
         snippets = [dict(line=n, text=line[:240]) for n, line in enumerate(text.splitlines(), 1)
                     if any(t in line.casefold() for t in terms)][:3]
         rank = ({'現行':0, '未分類':1, '要再確認':2, '廃止':3}[meta['status']],
-                path.name != '_索引.md', '学び' not in path.parts, relative)
+                path.name not in ('_index.md', '_索引.md'), not ({'learnings', '学び'} & set(path.parts)), relative)
         found.append((rank, dict(path=str(path), status=meta['status'], successor=meta['successor'], snippets=snippets)))
     found.sort(key=lambda x:x[0])
     return dict(matches=[x[1] for x in found[:limit]], total=len(found), limit=limit,

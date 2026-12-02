@@ -65,11 +65,11 @@
 
 ![记忆文件夹内容示例（演示用户）](docs/images/memory-folder.png)
 
-这是首次设置生成的默认布局。名称可以通过记忆文件夹的设置文件（`設定.md`）中的"起点文件的实际名称"和"主题文件夹的结构"来更改（已有的记忆文件夹会沿用其实际名称）。
+这是首次设置生成的默认布局。名称可以通过记忆文件夹的设置文件（`settings.md`）中的"起点文件的实际名称"和"主题文件夹的结构"来更改（已有的记忆文件夹会沿用其实际名称）。
 
 | 路径 | 内容 |
 |---|---|
-| `設定.md`（或 `settings.md`） | 因人而异的部分：称呼、语气、权限、连接目标。操作手册最先读取它 |
+| `settings.md` | 因人而异的部分：称呼、语气、权限、连接目标。操作手册最先读取它 |
 | `index.md` | 记忆文件夹的目录。对话开始时读取，只打开需要的文件 |
 | `decisions.md`（以及按月划分的 `decisions/`） | 已决定的事项、偏好、"请记住"的一行内容。最新的在前。旧的行会在夜间整理时移到按月文件中 |
 | `review-notes.md` | 夜间整理发现的矛盾、待确认事项和建议。早上询问未解决的部分 |
@@ -273,7 +273,7 @@ python -X utf8 scripts/setup.py
 - 文件夹不存在时，确认后再创建
 - 参照 `examples/config.example.json` 创建 `~/.work-agent/config.json`（可用环境变量 `WORK_AGENT_CONFIG` 更改位置）。已有的设置不经确认不会改写
 - 在记忆文件夹中创建最初的结构。只创建缺少的，已有的文件不会覆盖
-  - 根目录：`設定.md`（已有 `設定.md` 时不创建 `settings.md`）・`index.md`・`decisions.md`・`review-notes.md`・`GOAL.md`
+  - 根目录：`settings.md`（已有 `設定.md` 时不创建 `settings.md`）・`index.md`・`decisions.md`・`review-notes.md`・`GOAL.md`
   - 文件夹（每个都有 `README.md`，附"路径｜是什么文件"的表格和一句说明放什么）：`diary/`（附今天的日记）・`profile/`（本人的工作情况）・`work/`（工作）・`research/`（调研）・`archive/`（已结束的内容）・`skills/`（你专属的技能）
   - 模板在 `templates/`（文件夹的 `README.md` 在 `templates/folders/<名称>/`）
 - 不使用交互方式时，运行 `python -X utf8 scripts/setup.py --vault <路径> --host claude-code --yes`。只加 `--yes` 而不加 `--vault`，则会停下而不是替你选位置（位置由你决定）
@@ -292,7 +292,7 @@ python -X utf8 scripts/setup.py
 
 #### 放置设置文件
 
-在记忆文件夹根目录的设置文件（`設定.md` 或 `settings.md`。首次设置时由 `templates/settings.md` 生成）中，填入你自己的语气、日程和邮件的权限、领域模块的清单、各领域的栏目。操作手册最先读取这个文件。
+在记忆文件夹根目录的设置文件（`settings.md`。首次设置时由 `templates/settings.md` 生成）中，填入你自己的语气、日程和邮件的权限、领域模块的清单、各领域的栏目。操作手册最先读取这个文件。
 
 脚本（`scripts/`）使用的记忆文件夹位置、文件夹名称、运行环境（`host`）、连接目标（`services`），在 `~/.work-agent/config.json`（首次设置时创建。模板是 `examples/config.example.json`）中修改（存放位置可用环境变量 `WORK_AGENT_CONFIG` 指定，只指定记忆文件夹的话也可以用 `WORK_AGENT_VAULT`）。只有记忆文件夹的位置没有默认值，必须决定。其他不写的项目按默认值运行。脚本使用的文件夹名称（工作是 `work/…`，任务是 `tasks.md`，备份・批量保存・整理状态等幕后文件放在隐藏文件夹 `.agent/…`）是此设置中 `paths` 的默认值，可以配合记忆文件夹更改。连接目标（`services`）默认未设置。目录・决定日志・日记等核心文件，由操作手册（通过连接器）和脚本（本地）共用。
 

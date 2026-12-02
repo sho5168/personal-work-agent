@@ -67,11 +67,11 @@
 
 ![記憶フォルダの中身の例（デモ用の利用者）](docs/images/memory-folder.png)
 
-初回設定が作る既定の配置。名前は、記憶フォルダの設定ファイル（`設定.md`）の「起点ファイルの実名」「テーマ別フォルダの構成」で変えられる（既にある記憶フォルダは、その実名に従う）。
+初回設定が作る既定の配置。名前は、記憶フォルダの設定ファイル（`settings.md`）の「起点ファイルの実名」「テーマ別フォルダの構成」で変えられる（既にある記憶フォルダは、その実名に従う）。
 
 | パス | 何が入っているか |
 |---|---|
-| `設定.md`（または `settings.md`） | その人の違い：呼び名・口調・権限・接続先。手順書が最初に読む |
+| `settings.md` | その人の違い：呼び名・口調・権限・接続先。手順書が最初に読む（旧名の `設定.md` も読む） |
 | `index.md` | 記憶フォルダの目次。会話の最初に読み、必要なファイルだけ開く |
 | `decisions.md`（と月別の `decisions/`） | 決めたこと・好み・「覚えて」の1行。新しい順。古い行は夜間の整理で月別へ移る |
 | `review-notes.md` | 夜間の整理が見つけた矛盾・確認・提案。未解決を朝に聞く |
@@ -275,7 +275,7 @@ python -X utf8 scripts/setup.py
 - フォルダが無ければ、確認してから作る
 - `~/.work-agent/config.json`（環境変数 `WORK_AGENT_CONFIG` で場所を変えられる）を、`examples/config.example.json` をもとに作る。既存の設定は、確認なしに書き換えない
 - 記憶フォルダに、最初の構成を作る。無いものだけ作り、既存のファイルは上書きしない
-  - 直下：`設定.md`（`設定.md` が既にあれば `settings.md` は作らない）・`index.md`・`decisions.md`・`review-notes.md`・`GOAL.md`
+  - 直下：`settings.md`（`設定.md` が既にあれば `settings.md` は作らない）・`index.md`・`decisions.md`・`review-notes.md`・`GOAL.md`
   - フォルダ（それぞれに `README.md`。「パス｜何のファイルか」の表と、何を置くかの一文つき）：`diary/`（今日の日記つき）・`profile/`（本人の仕事のこと）・`work/`（仕事）・`research/`（調べもの）・`archive/`（終わったもの）・`skills/`（あなた専用のスキル）
   - 雛形は `templates/`（フォルダの `README.md` は `templates/folders/<名前>/`）
 - 対話なしで行うときは `python -X utf8 scripts/setup.py --vault <パス> --host claude-code --yes`。`--vault` を付けずに `--yes` だけなら、場所を選ばずに止まる（場所は利用者が決める）
@@ -294,7 +294,7 @@ python -X utf8 scripts/setup.py
 
 #### 設定ファイルを置く
 
-記憶フォルダの直下の設定ファイル（`設定.md` または `settings.md`。初回設定で `templates/settings.md` から作られる）に、口調、予定とメールの権限、分野モジュールの一覧、分野別の欄を自分の値で埋める。手順書はこのファイルを最初に読む。
+記憶フォルダの直下の設定ファイル（`settings.md`。初回設定で `templates/settings.md` から作られる）に、口調、予定とメールの権限、分野モジュールの一覧、分野別の欄を自分の値で埋める。手順書はこのファイルを最初に読む。
 
 スクリプト（`scripts/`）が使う記憶フォルダの場所・フォルダ名・実行環境（`host`）・接続先（`services`）は、`~/.work-agent/config.json`（初回設定で作られる。雛形は `examples/config.example.json`）で直す（置き場は環境変数 `WORK_AGENT_CONFIG`、記憶フォルダだけなら `WORK_AGENT_VAULT` でも指定できる）。記憶フォルダの場所だけは既定値が無く、必ず決める。それ以外の書かない項目は既定値で動く。スクリプトが使うフォルダ名（仕事は `work/…`、タスクは `tasks.md`、バックアップ・一括保存・整理の状態などの裏方は隠しフォルダ `.agent/…`）は、この設定の `paths` の既定値で、記憶フォルダに合わせて変えられる。接続先（`services`）は既定で未設定。目次・決定ログ・日記などの核になるファイルは、手順書（コネクタ経由）とスクリプト（ローカル）で共通。
 

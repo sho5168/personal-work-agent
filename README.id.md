@@ -65,11 +65,11 @@ Jika Anda meminta hal yang sama berkali-kali atau menyampaikan bahwa sesuatu per
 
 ![Contoh isi folder memori (pengguna demonstrasi)](docs/images/memory-folder.png)
 
-Ini tata letak bawaan yang dibuat oleh pengaturan awal. Namanya bisa diubah pada «nama sebenarnya dari berkas awal» dan «susunan folder per tema» di berkas pengaturan folder memori (`設定.md`) (folder memori yang sudah ada mengikuti nama sebenarnya).
+Ini tata letak bawaan yang dibuat oleh pengaturan awal. Namanya bisa diubah pada «nama sebenarnya dari berkas awal» dan «susunan folder per tema» di berkas pengaturan folder memori (`settings.md`) (folder memori yang sudah ada mengikuti nama sebenarnya).
 
 | Jalur | Isinya |
 |---|---|
-| `設定.md` (atau `settings.md`) | Perbedaan tiap orang: sebutan, nada bicara, wewenang, tujuan koneksi. Prosedur membacanya lebih dulu |
+| `settings.md` | Perbedaan tiap orang: sebutan, nada bicara, wewenang, tujuan koneksi. Prosedur membacanya lebih dulu |
 | `index.md` | Daftar isi folder memori. Dibaca di awal percakapan dan hanya berkas yang diperlukan yang dibuka |
 | `decisions.md` (dan `decisions/` per bulan) | Satu baris untuk tiap keputusan, preferensi, atau «tolong ingat ini». Yang terbaru di atas. Baris lama dipindahkan ke berkas bulanan saat perapian malam |
 | `review-notes.md` | Kontradiksi, hal yang perlu dipastikan, dan usulan yang ditemukan perapian malam. Yang belum selesai ditanyakan pada pagi hari |
@@ -273,7 +273,7 @@ python -X utf8 scripts/setup.py
 - Jika folder belum ada, dibuat setelah konfirmasi
 - Membuat `~/.work-agent/config.json` (lokasinya dapat diubah dengan variabel lingkungan `WORK_AGENT_CONFIG`) berdasarkan `examples/config.example.json`. Pengaturan yang sudah ada tidak ditulis ulang tanpa konfirmasi
 - Membuat susunan awal di folder memori. Hanya membuat yang belum ada, dan tidak menimpa berkas yang sudah ada
-  - Di direktori utama: `設定.md` (jika `設定.md` sudah ada, `settings.md` tidak dibuat) · `index.md` · `decisions.md` · `review-notes.md` · `GOAL.md`
+  - Di direktori utama: `settings.md` (jika `設定.md` sudah ada, `settings.md` tidak dibuat) · `index.md` · `decisions.md` · `review-notes.md` · `GOAL.md`
   - Folder (masing-masing dengan `README.md`, berisi tabel «jalur | berkas apa» dan satu kalimat tentang apa yang ditaruh): `diary/` (disertai buku harian hari ini) · `profile/` (pekerjaan pribadi) · `work/` (pekerjaan) · `research/` (riset) · `archive/` (yang sudah selesai) · `skills/` (skill khusus milik Anda)
   - Templat ada di `templates/` (`README.md` tiap folder di `templates/folders/<nama>/`)
 - Jika dilakukan tanpa interaksi: `python -X utf8 scripts/setup.py --vault <jalur> --host claude-code --yes`. Jika hanya `--yes` tanpa `--vault`, berhenti, tidak memilih lokasi (Anda yang menentukan)
@@ -292,7 +292,7 @@ Di lingkungan yang tidak dapat membuka folder secara langsung dan hanya membaca 
 
 #### Menaruh berkas pengaturan
 
-Pada berkas pengaturan di direktori utama folder memori (`設定.md` atau `settings.md`; dibuat dari `templates/settings.md` saat pengaturan awal), isi dengan nilai Anda sendiri untuk nada bicara, wewenang agenda dan surel, daftar modul bidang, dan kolom per bidang. Prosedur membaca berkas ini lebih dulu.
+Pada berkas pengaturan di direktori utama folder memori (`settings.md`; dibuat dari `templates/settings.md` saat pengaturan awal), isi dengan nilai Anda sendiri untuk nada bicara, wewenang agenda dan surel, daftar modul bidang, dan kolom per bidang. Prosedur membaca berkas ini lebih dulu.
 
 Lokasi folder memori, nama folder, lingkungan eksekusi (`host`), dan tujuan koneksi (`services`) yang dipakai skrip (`scripts/`) diubah di `~/.work-agent/config.json` (dibuat saat pengaturan awal; templat: `examples/config.example.json`) (lokasinya dapat ditentukan dengan variabel lingkungan `WORK_AGENT_CONFIG`, dan jika hanya folder memori, dapat juga dengan `WORK_AGENT_VAULT`). Hanya lokasi folder memori yang tidak punya nilai bawaan dan harus selalu ditentukan. Butir lain yang tidak ditulis berjalan dengan nilai bawaan. Nama folder yang dipakai skrip (pekerjaan di `work/…`, tugas di `tasks.md`, dan bagian di balik layar seperti cadangan, penyimpanan massal, dan status perapian di folder tersembunyi `.agent/…`) adalah nilai bawaan `paths` pada pengaturan ini dan dapat diubah menyesuaikan folder memori. Tujuan koneksi (`services`) secara bawaan belum diatur. Berkas inti seperti daftar isi, log keputusan, dan buku harian dipakai bersama oleh prosedur (lewat konektor) dan skrip (lokal).
 

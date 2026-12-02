@@ -136,7 +136,7 @@ def check_starters():
     if not (vault / names['decisions']).is_file():
         missing.append(names['decisions'])
     if names['settings_file'] is None:
-        missing.append('設定.md（settings.md）')
+        missing.append('settings.md')
     if not (vault / names['diary']).is_dir():
         missing.append(names['diary'] + '/')
     label = '最初のファイル（目次・決定ログ・設定・日記）'

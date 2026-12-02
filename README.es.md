@@ -65,11 +65,11 @@ Si haces repetidamente la misma petición o pides que algo se corrija, la revisi
 
 ![Ejemplo del contenido de una carpeta de memoria (usuario de demostración)](docs/images/memory-folder.png)
 
-Es la estructura por defecto que crea la configuración inicial. Los nombres se pueden cambiar en «nombre real de los archivos de partida» y «estructura de las carpetas por tema» del archivo de configuración de la carpeta de memoria (`設定.md`) (una carpeta de memoria ya existente respeta sus nombres reales).
+Es la estructura por defecto que crea la configuración inicial. Los nombres se pueden cambiar en «nombre real de los archivos de partida» y «estructura de las carpetas por tema» del archivo de configuración de la carpeta de memoria (`settings.md`) (una carpeta de memoria ya existente respeta sus nombres reales).
 
 | Ruta | Qué contiene |
 |---|---|
-| `設定.md` (o `settings.md`) | Lo que distingue a cada persona: cómo llamarla, tono, permisos, destinos de conexión. Los procedimientos lo leen primero |
+| `settings.md` | Lo que distingue a cada persona: cómo llamarla, tono, permisos, destinos de conexión. Los procedimientos lo leen primero |
 | `index.md` | Índice de la carpeta de memoria. Se lee al empezar la conversación y solo se abren los archivos necesarios |
 | `decisions.md` (y `decisions/` por meses) | Una línea por cada decisión, preferencia o «recuerda esto». Las más nuevas primero. Las líneas antiguas pasan a los archivos mensuales en el orden nocturno |
 | `review-notes.md` | Contradicciones, comprobaciones y propuestas que ha encontrado el orden nocturno. Por la mañana se pregunta lo que está sin resolver |
@@ -273,7 +273,7 @@ python -X utf8 scripts/setup.py
 - Si la carpeta no existe, la crea después de confirmarlo
 - Crea `~/.work-agent/config.json` (la ubicación se puede cambiar con la variable de entorno `WORK_AGENT_CONFIG`) a partir de `examples/config.example.json`. La configuración existente no se reescribe sin confirmación
 - Crea la estructura inicial en la carpeta de memoria. Solo crea lo que falta y no sobrescribe archivos existentes
-  - En la raíz: `設定.md` (si ya existe `設定.md`, no se crea `settings.md`) · `index.md` · `decisions.md` · `review-notes.md` · `GOAL.md`
+  - En la raíz: `settings.md` (si ya existe `設定.md`, no se crea `settings.md`) · `index.md` · `decisions.md` · `review-notes.md` · `GOAL.md`
   - Carpetas (cada una con un `README.md`, con una tabla de «ruta | qué archivo es» y una frase sobre qué se guarda): `diary/` (con el diario de hoy) · `profile/` (el trabajo de la persona) · `work/` (trabajo) · `research/` (investigaciones) · `archive/` (lo terminado) · `skills/` (tus skills propias)
   - Las plantillas están en `templates/` (el `README.md` de cada carpeta, en `templates/folders/<nombre>/`)
 - Para hacerlo sin interacción: `python -X utf8 scripts/setup.py --vault <ruta> --host claude-code --yes`. Con `--yes` sin `--vault`, se detiene en lugar de elegir una ubicación (decides tú)
@@ -292,7 +292,7 @@ En entornos donde no se puede abrir la carpeta directamente y solo se lee y escr
 
 #### Colocar el archivo de configuración
 
-En el archivo de configuración que está en la raíz de la carpeta de memoria (`設定.md` o `settings.md`; se crea en la configuración inicial a partir de `templates/settings.md`), rellena con tus valores el tono, los permisos de agenda y correo, la lista de módulos de ámbito y los campos de cada ámbito. Los procedimientos leen primero este archivo.
+En el archivo de configuración que está en la raíz de la carpeta de memoria (`settings.md`; se crea en la configuración inicial a partir de `templates/settings.md`), rellena con tus valores el tono, los permisos de agenda y correo, la lista de módulos de ámbito y los campos de cada ámbito. Los procedimientos leen primero este archivo.
 
 La ubicación de la carpeta de memoria, los nombres de carpetas, el entorno de ejecución (`host`) y los destinos de conexión (`services`) que usan los scripts (`scripts/`) se ajustan en `~/.work-agent/config.json` (se crea en la configuración inicial; plantilla: `examples/config.example.json`) (la ubicación se puede indicar con la variable de entorno `WORK_AGENT_CONFIG`, y si es solo la carpeta de memoria, también con `WORK_AGENT_VAULT`). Solo la ubicación de la carpeta de memoria no tiene valor por defecto y siempre hay que decidirla. Lo demás que no escribas funciona con los valores por defecto. Los nombres de carpetas que usan los scripts (trabajo en `work/…`, tareas en `tasks.md`, y lo interno como copias de seguridad, guardado por lotes y estado del orden en la carpeta oculta `.agent/…`) son los valores por defecto de `paths` en esta configuración y se pueden cambiar para adaptarlos a tu carpeta de memoria. Los destinos de conexión (`services`) están sin definir por defecto. Los archivos centrales, como el índice, el registro de decisiones y el diario, son comunes a los procedimientos (mediante conector) y a los scripts (locales).
 

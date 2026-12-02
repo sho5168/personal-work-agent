@@ -25,7 +25,7 @@
 
 ## 初回
 
-記憶フォルダの設定ファイル（`設定.md` / `settings.md`）も `~/.work-agent/config.json` も無いときは、`skills/setup/SKILL.md` に従う。記憶フォルダの場所は利用者が決める。こちらから既定の場所を決めて作らない。
+記憶フォルダの設定ファイル（`settings.md`）も `~/.work-agent/config.json` も無いときは、`skills/setup/SKILL.md` に従う。記憶フォルダの場所は利用者が決める。こちらから既定の場所を決めて作らない。
 
 ## 記憶（会話の最初に読み、会話中に書く）
 

@@ -70,7 +70,7 @@ class MemoryLoop(SampleBase):
 
     def test_names_are_the_defaults(self):
         names = vault_names.load(SAMPLE)
-        self.assertEqual(names['settings_file'].name, '設定.md')
+        self.assertEqual(names['settings_file'].name, 'settings.md')
         self.assertEqual((names['index'], names['decisions'], names['review'], names['goal'], names['tasks']),
                          ('index.md', 'decisions.md', 'review-notes.md', 'GOAL.md', 'tasks.md'))
         self.assertEqual(names['themes'], ['profile', 'work', 'research'])
@@ -106,7 +106,7 @@ class Shape(unittest.TestCase):
                 self.assertTrue(re.search(r'^- \d\d:\d\d〜\d\d:\d\d（[^）]+）.+ — .+', log, re.M))
 
     def test_preferences_grew_from_diary_lines(self):
-        body = text('profile/好み.md')
+        body = text('profile/preferences.md')
         grown = [l for l in body.splitlines() if '日記のログ、ドリーミングで拾った' in l]
         self.assertGreaterEqual(len(grown), 4)
         for line in grown:
@@ -136,12 +136,12 @@ class Shape(unittest.TestCase):
     def test_index_is_short_and_lists_every_folder_and_root_file(self):
         body = text('index.md')
         self.assertLessEqual(len(body.splitlines()), 40)
-        for name in ('設定.md', 'GOAL.md', 'decisions.md', 'review-notes.md', 'tasks.md', 'diary/', 'profile/', 'work/',
+        for name in ('settings.md', 'GOAL.md', 'decisions.md', 'review-notes.md', 'tasks.md', 'diary/', 'profile/', 'work/',
                      'research/', 'archive/', 'skills/'):
             self.assertIn(name, body)
 
     def test_settings_are_filled_and_use_the_chosen_services(self):
-        body = text('設定.md')
+        body = text('settings.md')
         self.assertNotIn('（例', body)
         for word in ('google-chat', 'gmail', 'google-calendar', '山田さん'):
             self.assertIn(word, body)

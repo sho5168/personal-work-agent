@@ -65,11 +65,11 @@ Wenn Sie dieselbe Bitte mehrfach äußern oder sagen, dass etwas verbessert werd
 
 ![Beispiel für den Inhalt eines Gedächtnisordners (Demo-Nutzer)](docs/images/memory-folder.png)
 
-Das ist die Standardaufteilung, die die Ersteinrichtung anlegt. Die Namen lassen sich in der Konfigurationsdatei des Gedächtnisordners (`設定.md`) unter „tatsächliche Namen der Ausgangsdateien“ und „Aufbau der Themenordner“ ändern (ein bereits vorhandener Gedächtnisordner folgt seinen tatsächlichen Namen).
+Das ist die Standardaufteilung, die die Ersteinrichtung anlegt. Die Namen lassen sich in der Konfigurationsdatei des Gedächtnisordners (`settings.md`) unter „tatsächliche Namen der Ausgangsdateien“ und „Aufbau der Themenordner“ ändern (ein bereits vorhandener Gedächtnisordner folgt seinen tatsächlichen Namen).
 
 | Pfad | Was darin liegt |
 |---|---|
-| `設定.md` (oder `settings.md`) | Was jede Person unterscheidet: Anrede, Tonfall, Berechtigungen, Verbindungsziele. Die Arbeitsanleitungen lesen sie zuerst |
+| `settings.md` | Was jede Person unterscheidet: Anrede, Tonfall, Berechtigungen, Verbindungsziele. Die Arbeitsanleitungen lesen sie zuerst |
 | `index.md` | Inhaltsverzeichnis des Gedächtnisordners. Wird zu Gesprächsbeginn gelesen, danach werden nur die nötigen Dateien geöffnet |
 | `decisions.md` (und monatliche `decisions/`) | Eine Zeile pro Entscheidung, Vorliebe oder „merk dir das“. Neueste zuerst. Alte Zeilen wandern beim abendlichen Aufräumen in die Monatsdateien |
 | `review-notes.md` | Widersprüche, Prüfpunkte und Vorschläge, die das abendliche Aufräumen gefunden hat. Ungeklärtes wird morgens erfragt |
@@ -273,7 +273,7 @@ python -X utf8 scripts/setup.py
 - Gibt es den Ordner nicht, wird er nach Rückfrage angelegt
 - Er erstellt `~/.work-agent/config.json` (der Ort lässt sich mit der Umgebungsvariable `WORK_AGENT_CONFIG` ändern) auf Grundlage von `examples/config.example.json`. Eine vorhandene Konfiguration wird nicht ohne Rückfrage überschrieben
 - Er legt im Gedächtnisordner den Grundaufbau an. Es wird nur angelegt, was fehlt; vorhandene Dateien werden nicht überschrieben
-  - Im Hauptverzeichnis: `設定.md` (gibt es `設定.md` schon, wird `settings.md` nicht angelegt) · `index.md` · `decisions.md` · `review-notes.md` · `GOAL.md`
+  - Im Hauptverzeichnis: `settings.md` (gibt es `設定.md` schon, wird `settings.md` nicht angelegt) · `index.md` · `decisions.md` · `review-notes.md` · `GOAL.md`
   - Ordner (jeweils mit einer `README.md`, mit einer Tabelle „Pfad | welche Datei“ und einem Satz dazu, was hineingehört): `diary/` (mit dem heutigen Tagebuch) · `profile/` (die Arbeit der Person) · `work/` (Arbeit) · `research/` (Recherchen) · `archive/` (Abgeschlossenes) · `skills/` (Ihre eigenen Skills)
   - Die Vorlagen liegen in `templates/` (die `README.md` der Ordner in `templates/folders/<Name>/`)
 - Ohne Dialog: `python -X utf8 scripts/setup.py --vault <Pfad> --host claude-code --yes`. Mit `--yes` ohne `--vault` bricht es ab, statt einen Ort zu wählen (Sie entscheiden)
@@ -292,7 +292,7 @@ In Umgebungen, in denen man den Ordner nicht direkt öffnen kann und nur über e
 
 #### Konfigurationsdatei ablegen
 
-In der Konfigurationsdatei im Hauptverzeichnis des Gedächtnisordners (`設定.md` oder `settings.md`; bei der Ersteinrichtung aus `templates/settings.md` erstellt) tragen Sie mit Ihren eigenen Werten Tonfall, Berechtigungen für Termine und E-Mails, die Liste der Bereichsmodule und die Felder je Bereich ein. Die Arbeitsanleitungen lesen diese Datei zuerst.
+In der Konfigurationsdatei im Hauptverzeichnis des Gedächtnisordners (`settings.md`; bei der Ersteinrichtung aus `templates/settings.md` erstellt) tragen Sie mit Ihren eigenen Werten Tonfall, Berechtigungen für Termine und E-Mails, die Liste der Bereichsmodule und die Felder je Bereich ein. Die Arbeitsanleitungen lesen diese Datei zuerst.
 
 Ort des Gedächtnisordners, Ordnernamen, Ausführungsumgebung (`host`) und Verbindungsziele (`services`), die die Skripte (`scripts/`) verwenden, werden in `~/.work-agent/config.json` angepasst (bei der Ersteinrichtung erstellt; Vorlage: `examples/config.example.json`) (der Speicherort lässt sich über die Umgebungsvariable `WORK_AGENT_CONFIG` angeben, nur der Gedächtnisordner auch über `WORK_AGENT_VAULT`). Nur für den Ort des Gedächtnisordners gibt es keinen Standardwert; er muss immer festgelegt werden. Alles andere, was Sie nicht eintragen, läuft mit den Standardwerten. Die von den Skripten verwendeten Ordnernamen (Arbeit unter `work/…`, Aufgaben in `tasks.md`, Internes wie Sicherungen, Sammelspeichern und der Zustand des Aufräumens im versteckten Ordner `.agent/…`) sind die Standardwerte von `paths` in dieser Konfiguration und lassen sich an Ihren Gedächtnisordner anpassen. Die Verbindungsziele (`services`) sind standardmäßig nicht gesetzt. Die Kerndateien wie Inhaltsverzeichnis, Entscheidungsprotokoll und Tagebuch sind für die Arbeitsanleitungen (über Konnektor) und die Skripte (lokal) gemeinsam.
 

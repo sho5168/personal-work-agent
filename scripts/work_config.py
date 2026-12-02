@@ -28,7 +28,7 @@ import vault_names
 DEFAULT_PATHS = {
     'business_root': 'work',
     'task_list': 'tasks.md',
-    'exam_records': 'work/資格/学習データ',
+    'exam_records': 'work/exams/records',
     'task_backups': '.agent/backups/tasks',
     'memory_backups': '.agent/backups/memory',
     'memory_batch': '.agent/batch',
@@ -38,7 +38,9 @@ DEFAULT_PATHS = {
 }
 
 # 既定の置き場が business_root の下にあるもの（business_root を変えたら一緒に動く）
-UNDER_BUSINESS = {'exam_records': '資格/学習データ'}
+UNDER_BUSINESS = {'exam_records': 'exams/records'}
+# 旧い既定名（既存の記憶フォルダにあるときだけ読む）
+LEGACY_UNDER_BUSINESS = {'exam_records': '資格/学習データ'}
 
 HOSTS = ('claude-code', 'antigravity', 'codex', 'cursor')
 DEFAULT_HOST = 'claude-code'
@@ -184,7 +186,11 @@ def rel(key, vault=None):
     root = _vault_or_none(vault)
     names = vault_names.load(root) if root is not None else None
     if key in UNDER_BUSINESS:
-        new = rel('business_root', root) + '/' + UNDER_BUSINESS[key]
+        base = rel('business_root', root)
+        new = base + '/' + UNDER_BUSINESS[key]
+        old = base + '/' + LEGACY_UNDER_BUSINESS[key]
+        if root is not None and not (Path(root) / new).exists() and (Path(root) / old).exists():
+            new = old
     else:
         new = DEFAULT_PATHS[key]
         if names is not None and key == 'task_list' and 'tasks' in names['declared']:

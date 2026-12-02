@@ -65,11 +65,11 @@ Si vous faites plusieurs fois la même demande ou dites qu'il faut corriger quel
 
 ![Exemple du contenu d'un dossier de mémoire (utilisateur de démonstration)](docs/images/memory-folder.png)
 
-C'est l'organisation par défaut créée par la configuration initiale. Les noms peuvent être modifiés dans « nom réel des fichiers de départ » et « organisation des dossiers par thème » du fichier de configuration du dossier de mémoire (`設定.md`) (un dossier de mémoire déjà existant respecte ses noms réels).
+C'est l'organisation par défaut créée par la configuration initiale. Les noms peuvent être modifiés dans « nom réel des fichiers de départ » et « organisation des dossiers par thème » du fichier de configuration du dossier de mémoire (`settings.md`) (un dossier de mémoire déjà existant respecte ses noms réels).
 
 | Chemin | Contenu |
 |---|---|
-| `設定.md` (ou `settings.md`) | Ce qui distingue chaque personne : comment l'appeler, ton, autorisations, destinations de connexion. Les procédures le lisent en premier |
+| `settings.md` | Ce qui distingue chaque personne : comment l'appeler, ton, autorisations, destinations de connexion. Les procédures le lisent en premier |
 | `index.md` | Index du dossier de mémoire. Lu au début de la conversation ; seuls les fichiers nécessaires sont ouverts |
 | `decisions.md` (et `decisions/` par mois) | Une ligne par décision, préférence ou « souviens-toi de ceci ». Les plus récentes d'abord. Les anciennes lignes passent dans les fichiers mensuels lors du rangement du soir |
 | `review-notes.md` | Contradictions, points à vérifier et propositions trouvés par le rangement du soir. Ce qui reste non résolu est demandé le matin |
@@ -273,7 +273,7 @@ python -X utf8 scripts/setup.py
 - Si le dossier n'existe pas, il est créé après confirmation
 - Il crée `~/.work-agent/config.json` (l'emplacement peut être changé avec la variable d'environnement `WORK_AGENT_CONFIG`) à partir de `examples/config.example.json`. La configuration existante n'est pas réécrite sans confirmation
 - Il crée l'organisation initiale dans le dossier de mémoire. Il ne crée que ce qui manque et n'écrase pas les fichiers existants
-  - À la racine : `設定.md` (si `設定.md` existe déjà, `settings.md` n'est pas créé) · `index.md` · `decisions.md` · `review-notes.md` · `GOAL.md`
+  - À la racine : `settings.md` (si `設定.md` existe déjà, `settings.md` n'est pas créé) · `index.md` · `decisions.md` · `review-notes.md` · `GOAL.md`
   - Dossiers (chacun avec un `README.md`, comprenant un tableau « chemin | quel fichier » et une phrase sur ce qu'on y range) : `diary/` (avec le journal du jour) · `profile/` (le travail de la personne) · `work/` (travail) · `research/` (recherches) · `archive/` (ce qui est terminé) · `skills/` (vos skills personnelles)
   - Les modèles sont dans `templates/` (le `README.md` de chaque dossier, dans `templates/folders/<nom>/`)
 - Pour le faire sans interaction : `python -X utf8 scripts/setup.py --vault <chemin> --host claude-code --yes`. Avec `--yes` sans `--vault`, il s'arrête au lieu de choisir un emplacement (c'est vous qui décidez)
@@ -292,7 +292,7 @@ Dans les environnements où l'on ne peut pas ouvrir le dossier directement et o�
 
 #### Placer le fichier de configuration
 
-Dans le fichier de configuration situé à la racine du dossier de mémoire (`設定.md` ou `settings.md` ; créé lors de la configuration initiale à partir de `templates/settings.md`), remplissez avec vos valeurs le ton, les autorisations d'agenda et d'e-mail, la liste des modules de domaine et les champs propres à chaque domaine. Les procédures lisent ce fichier en premier.
+Dans le fichier de configuration situé à la racine du dossier de mémoire (`settings.md` ; créé lors de la configuration initiale à partir de `templates/settings.md`), remplissez avec vos valeurs le ton, les autorisations d'agenda et d'e-mail, la liste des modules de domaine et les champs propres à chaque domaine. Les procédures lisent ce fichier en premier.
 
 L'emplacement du dossier de mémoire, les noms de dossiers, l'environnement d'exécution (`host`) et les destinations de connexion (`services`) utilisés par les scripts (`scripts/`) se modifient dans `~/.work-agent/config.json` (créé lors de la configuration initiale ; modèle : `examples/config.example.json`) (l'emplacement peut être indiqué par la variable d'environnement `WORK_AGENT_CONFIG` et, s'il s'agit seulement du dossier de mémoire, aussi par `WORK_AGENT_VAULT`). Seul l'emplacement du dossier de mémoire n'a pas de valeur par défaut et doit toujours être décidé. Ce que vous n'écrivez pas fonctionne avec les valeurs par défaut. Les noms de dossiers utilisés par les scripts (travail dans `work/…`, tâches dans `tasks.md`, et les éléments internes comme les sauvegardes, l'enregistrement groupé et l'état du rangement dans le dossier caché `.agent/…`) sont les valeurs par défaut de `paths` dans cette configuration et peuvent être modifiés pour s'adapter à votre dossier de mémoire. Les destinations de connexion (`services`) ne sont pas définies par défaut. Les fichiers centraux, comme l'index, le journal des décisions et le journal quotidien, sont communs aux procédures (via connecteur) et aux scripts (en local).
 
