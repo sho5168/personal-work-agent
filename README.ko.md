@@ -32,7 +32,7 @@
 
 대화가 기억이 되고 성장해 가는 흐름은 그림의 네 단계로 이루어져 있습니다. 쓸수록 기억 폴더가 사용자에게 맞춰집니다.
 
-1. **읽기**: 세션을 시작하면 기억 폴더의 위치·설정 파일의 요점·목차·결정 로그의 최근 줄·확인 메모의 미해결 항목·쓰기 규칙이 자동으로 들어갑니다(`scripts/memory_boot.py`. Claude Code는 자동 읽기를 등록했을 때, Antigravity·Codex·Cursor는 각 진입점의 훅으로 들어갑니다). Gemini CLI는 `GEMINI.md`에 따라 대화 처음에 스스로 읽습니다. 기억 폴더가 커넥터를 통하는 경우에는 커넥터로 읽는 규칙이 들어갑니다
+1. **읽기**: 세션을 시작하면 기억 폴더의 위치·설정 파일의 요점·목차·결정 로그의 최근 줄·확인 메모의 미해결 항목·쓰기 규칙이 자동으로 들어갑니다(`scripts/memory_boot.py`. Claude Code는 플러그인의 `hooks/hooks.json`으로, Antigravity·Codex·Cursor는 각 진입점의 훅으로 들어갑니다). Gemini CLI는 `GEMINI.md`에 따라 대화 처음에 스스로 읽습니다. 기억 폴더가 커넥터를 통하는 경우에는 커넥터로 읽는 규칙이 들어갑니다
 2. **쓰기**: 대화 중에 결정된 일·취향·"기억해줘"는 `decisions.md`의 맨 앞에, 본인의 업무 관련 내용은 `profile/`에, 턴이 끝날 때 `diary/` 일기의 "로그" 절에 그 자리에서 씁니다
 3. **정리(밤·`dreaming`)**: 일기 로그에서 배운 점을 `profile/` 등으로 옮기고, 중복·비대화·모순을 점검하여 목차를 다시 만듭니다. 기록의 불일치는 확인 메모에 적어 두고, 다음 날 아침 "오늘의 일정"에서 사용자에게 묻습니다. 기록하지 못한 대화는 로컬 대화 로그에서 찾아 일기에 보충합니다(`scripts/diary_backfill.py`. Claude Code 전용. 대화 전문은 저장하지 않음)
 4. **키우기(주 1회·`self-improvement`)**: 대화에서 나온 불만이나 정정 사항을 바탕으로 개선안을 제안하고, 승인되면 스킬을 만들어 테스트하여 통과한 것만 사용하기 시작합니다(아래 "스스로 고치는 구조")
@@ -58,7 +58,7 @@
 같은 부탁을 여러 번 하거나 고쳐 달라고 전하면, 매주 점검(`self-improvement`)이 "이런 절차서를 만들까요?"라고 제안합니다. "부탁해요"라고 답하기만 하면 에이전트가 대화 속에서 만듭니다. 사용자가 파일을 만지거나 명령어를 입력할 필요는 없습니다.
 
 - 전용 스킬은 기억 폴더의 `skills/`에 스킬 하나당 폴더 하나로 놓입니다(플러그인의 표준 스킬과는 별도)
-- 대화를 시작할 때마다 목록이 에이전트에게 자동으로 전달되고, 현재 진입점의 개인 스킬 위치(위치는 아래 host 표)에도 바로 쓸 수 있는 형태로 복사됩니다(`scripts/memory_boot.py`. Claude Code에서는 자동 읽기를 등록했을 때만. 멈추고 싶을 때는 환경 변수 `WORK_AGENT_SKILL_SYNC=0`). PC에 같은 이름의 다른 스킬이 있으면 덮어쓰지 않고 이름을 바꿀지 확인합니다. 삭제는 하지 않습니다
+- 대화를 시작할 때마다 목록이 에이전트에게 자동으로 전달되고, 현재 진입점의 개인 스킬 위치(위치는 아래 host 표)에도 바로 쓸 수 있는 형태로 복사됩니다(`scripts/memory_boot.py`. 멈추고 싶을 때는 환경 변수 `WORK_AGENT_SKILL_SYNC=0`). PC에 같은 이름의 다른 스킬이 있으면 덮어쓰지 않고 이름을 바꿀지 확인합니다. 삭제는 하지 않습니다
 - 기억 폴더가 커넥터를 통하는 경우에는 PC에 복사하지 않고, 에이전트가 `skills/` 목록을 읽어서 사용합니다
 
 ## 기억 폴더의 내용
@@ -132,8 +132,6 @@ Codex 설치 방법은 아래 "Codex에서 사용하기"를 보세요.
    /plugin install personal-work-agent@personal-work-agent
    ```
 
-   "설정을 시작해" 하고 말하면 Claude Code가 대화를 시작할 때마다 기억 폴더의 요점을 자동으로 불러올지 묻습니다(권장). "예"라고 하면 본인의 Claude 설정(`~/.claude/settings.json`)에 항목이 하나만 추가됩니다. 거절해도 에이전트가 대화 시작 때 기억 폴더를 직접 읽습니다.
-
 2. Claude Code를 다시 엽니다(새 세션으로 시작)
 3. 「**設定を始める**」("설정을 시작해줘")라고 말을 겁니다(`/personal-work-agent:start`도 같습니다)
 
@@ -170,7 +168,7 @@ irm https://raw.githubusercontent.com/sho5168/personal-work-agent/main/install.p
 ```
 
 - 전제 조건은 Python 3.9 이상과, 설치할 진입점의 명령입니다(기본은 Claude Code의 `claude`. `--host`로 고르면 Codex는 `codex`, Antigravity는 `agy` 또는 git, Cursor는 git). 없으면 안내를 표시하고 멈춥니다. 관리자 권한(sudo)은 사용하지 않습니다
-- Claude Code에 설치하면 대화 시작 때의 자동 읽기도 등록합니다(끄려면 `setup.py --claude-autoload off`. 처음부터 등록하지 않으려면 `--no-autoload`, Windows는 `-NoAutoload`)
+- Claude Code의 대화 시작 때 자동 읽기는 플러그인의 `hooks/hooks.json`이 합니다. 이전 버전에서 본인의 설정(`~/.claude/settings.json`)에 등록해 두었다면, 중복해서 불러오지 않도록 `install.sh` / `install.ps1`이 제거합니다(직접 제거하려면 `setup.py --claude-autoload off`)
 - 이미 클론했다면 `bash install.sh --local`(Windows는 `.\install.ps1 -Local`)로 그 클론에서 설치합니다
 - 대화 없이 설치할 때는 `--vault <경로>`(`--yes`만으로는 위치를 고르지 않음)(Windows는 `-Yes`·`-Vault`)를 씁니다. Antigravity·Codex·Cursor에 설치할 때는 `--host antigravity`·`--host codex`·`--host cursor`(Windows는 `-Entrance`. Cursor는 `~/.cursor/plugins/local/personal-work-agent`에 둡니다). 커넥터를 통하는 기억 폴더는 `--connector "<위치 설명>"`
 - 클라우드의 일회용 환경이나 팀에서의 자동 도입은 [docs/cloud.md](docs/cloud.md)
@@ -188,8 +186,6 @@ python3 -X utf8 scripts/doctor.py
 ### 삭제할 때
 
 ```
-# Claude Code 자동 불러오기를 등록했다면 먼저 해제
-python3 -X utf8 ~/.claude/plugins/cache/personal-work-agent/personal-work-agent/<버전>/scripts/setup.py --claude-autoload off
 claude plugin uninstall personal-work-agent@personal-work-agent
 ```
 
@@ -302,7 +298,7 @@ python -X utf8 scripts/setup.py
 
 | host | 전용 스킬의 복사 위치 | 세션 시작 시의 컨텍스트 | 대화 로그 보충 |
 |---|---|---|---|
-| `claude-code` | `~/.claude/skills`(`CLAUDE_CONFIG_DIR`가 있으면 그 아래) | "설정을 시작해" 때 등록할 수 있는 훅(선택, `~/.claude/settings.json`). 없으면 `agent-core`에 따라 직접 읽음 | 가능 |
+| `claude-code` | `~/.claude/skills`(`CLAUDE_CONFIG_DIR`가 있으면 그 아래) | 플러그인의 `hooks/hooks.json`. 훅이 동작하지 않으면 `agent-core`에 따라 직접 읽음 | 가능 |
 | `antigravity` | `~/.gemini/config/skills` | 최상위의 `hooks.json`(확인됨. macOS 앱). 없으면 `rules/AGENTS.md`에 따라 스스로 읽음 | 불가 |
 | `codex` | `~/.agents/skills` | `hooks/codex.json`(사용자가 한 번 신뢰했을 때만). 없으면 `agent-core`에 따라 스스로 읽음 | 불가 |
 | `cursor` | `~/.cursor/skills` | `hooks/cursor.json`(실기 미확인). 없으면 `agent-core`에 따라 직접 읽음 | 불가 |
@@ -312,11 +308,11 @@ python -X utf8 scripts/setup.py
 - 대화 기록의 읽기 위치(claude-code만): `~/.claude/projects/<프로젝트>/*.jsonl`(`CLAUDE_CONFIG_DIR`가 있으면 그 아래)
 - 일정 가져오기: 절차서(에이전트)가 일정 연결 대상에서 읽어 JSON 파일(설정 `paths.calendar_events`)에 둡니다. 스크립트는 외부 서비스를 호출하지 않습니다
 
-##### Claude Code의 hooks(`~/.claude/settings.json`)
+##### Claude Code의 hooks(`hooks/hooks.json`)
 
-- `SessionStart`: 매번 세션을 시작할 때 기억 폴더의 요점(설정 파일·목차·결정 로그의 최근 줄·확인 메모의 미해결 항목·일기 유무)과 기억을 쓰는 규칙, 출력 형식 규칙(원본은 `scripts/output_format.py`)을 하나로 묶어 넣습니다(`scripts/memory_boot.py`). 기억 폴더가 정해지지 않았다면 초기 설정 제안을 한 줄, 커넥터를 통하는 설정이라면 읽기·쓰기 규칙을 넣습니다. 출력은 약 6000자까지입니다. 환경 변수 `WORK_AGENT_MEMORY_BOOT=0`으로 기억 부분만 멈출 수 있습니다(출력 형식 규칙은 들어갑니다)
+- `SessionStart`: 매번 세션을 시작할 때 기억 폴더의 요점(설정 파일·목차·결정 로그의 최근 줄·확인 메모의 미해결 항목·일기 유무)과 기억을 쓰는 규칙, 출력 형식 규칙(원본은 `scripts/output_format.py`)을 하나로 묶어 넣습니다(`scripts/memory_boot.py`). 기억 폴더가 정해지지 않았다면 대화 시작에 초기 설정(setup 절차서)을 시작하라는 지시를 한 줄, 커넥터를 통하는 설정이라면 읽기·쓰기 규칙을 넣습니다. 출력은 약 6000자까지입니다. 환경 변수 `WORK_AGENT_MEMORY_BOOT=0`으로 기억 부분만 멈출 수 있습니다(출력 형식 규칙은 들어갑니다)
 - `timeout`을 걸고, 스크립트 쪽에서 예외를 잡아 항상 정상 종료하므로 실패해도 대화는 멈추지 않습니다
-- 명령은 `python3`를, 없으면 `python`을 쓰는 방식입니다(`python3 ... || python ... || true`). Windows에서는 Claude Code가 hooks를 Git for Windows의 bash로 실행한다는 전제이며, `-X utf8`로 일본어 입출력에 맞춥니다. Microsoft Store의 `python3` 대용(실체가 없는 실행용 별칭)이 먼저 발견되는 환경에서는 `python`으로 전환됩니다. 그래도 동작하지 않을 때는 `~/.claude/settings.json`의 명령을 사용하는 Python의 절대 경로로 고쳐 쓰세요.
+- 명령은 `python3`를, 없으면 `python`을 쓰는 방식입니다(`python3 ... || python ... || true`). Windows에서는 Claude Code가 hooks를 Git for Windows의 bash로 실행한다는 전제이며, `-X utf8`로 일본어 입출력에 맞춥니다. Microsoft Store의 `python3` 대용(실체가 없는 실행용 별칭)이 먼저 발견되는 환경에서는 `python`으로 전환됩니다. `${CLAUDE_PLUGIN_ROOT}`는 플러그인의 위치로 바뀝니다. 이전 방식으로 `~/.claude/settings.json`에 등록한 항목이 남아 있으면 기억의 요점이 두 번 들어가므로 `setup.py --claude-autoload off`로 제거하세요(`doctor.py`가 알려 줍니다).
 
 경과 시간의 지표 이름과 일일 노트의 이름은 host별로 다릅니다(기록은 섞지 않음). 구현은 `scripts/work_host.py`. Claude Code의 대화 로그 형식은 공개 사양이 아니므로, 읽을 수 없는 형식을 만나면 이유를 붙여 멈춥니다.
 
@@ -402,7 +398,7 @@ Cursor를 다시 열고(또는 "Developer: Reload Window" 실행), 새 대화에
 - `references/` — 절차서가 참조하는 세부 규칙(기억 정리·학습 등)
 - `commands/start.md` — 슬래시 명령 `/personal-work-agent:start`(초기 설정 시작)
 - `install.sh`·`install.ps1` — 터미널에서 설치하는 한 줄 설치 프로그램(플러그인 추가·초기 설정·점검). `scripts/doctor.py`는 점검
-- `hooks/` — 훅의 정의. `codex.json`(Codex용)과 `cursor.json`(Cursor용). Claude Code용 훅은 플러그인에 두지 않고, "설정을 시작해" 때 본인의 설정에 등록할 수 있음(`scripts/boot_launcher.py`). Antigravity용은 최상위의 `hooks.json`
+- `hooks/` — 훅의 정의. `codex.json`(Codex용)과 `cursor.json`(Cursor용). `hooks.json`(Claude Code용. 플러그인을 설치하면 자동으로 읽힘). Antigravity용은 최상위의 `hooks.json`
 - `examples/` — 스크립트용 설정의 틀(`config.example.json`), 성장한 기억 폴더의 견본([sample-vault/](examples/sample-vault/README.md). 가상 인물의 5일치)
 - `templates/` — 기억 파일의 틀(목차·결정 로그·확인 메모·일기·목표·설정, 폴더별 `README.md`). 설정의 틀 `settings.md`는 기억·분야별 설정과 업무 후속 관리·스크립트의 설정을 한 파일로 합쳐 두었습니다
 - `docs/` — 업무 후속 관리·자격증 학습의 사용법(`work-follow.md`), 밤·아침 정기 실행의 실행 방법(`scheduling.md`), 클라우드·팀에서의 자동 도입(`cloud.md`), 전체 구성도(`images/architecture.png`), 도입 메모(`import-notes.md`)
@@ -417,7 +413,7 @@ python3 -X utf8 -m unittest discover -s tests
 
 ## 상태(동작 확인)
 
-버전 0.10.0. 공개 저장소(MIT 라이선스). Google AI Challenge(Google Japan) 일하기·배우기 부문 응모작.
+버전 0.11.0. 공개 저장소(MIT 라이선스). Google AI Challenge(Google Japan) 일하기·배우기 부문 응모작.
 
 **동작하는 것**(자동 테스트로 확인. 테스트는 Linux의 Python 3.9·3.13과 Windows의 Python 3.13에서 실행됨)
 

@@ -5,8 +5,7 @@
     python -X utf8 scripts/setup.py --connector "Google Drive の PersonalAgent/" --yes   # コネクタ経由の記憶フォルダを設定に書く
     python -X utf8 scripts/setup.py --vault PATH --dry-run   # 何も書かず、作る予定だけを表示する
     python -X utf8 scripts/setup.py --yes --chat google-chat --mail gmail --calendar google-calendar   # 接続先を設定に書く
-    python -X utf8 scripts/setup.py --claude-autoload on    # Claude Code: 会話の始めに記憶フォルダの要点を自動で読み込む設定を、利用者の settings.json に登録する
-    python -X utf8 scripts/setup.py --claude-autoload off   # 上の登録を外す（やめるとき）
+    python -X utf8 scripts/setup.py --claude-autoload off   # 旧方式（利用者の settings.json に登録した自動読み込み）を外す。今はプラグインの hooks/hooks.json が行うので、二重にならないよう外す
     python -X utf8 scripts/setup.py self-test             # 一時フォルダでの自己点検
 
 - 記憶フォルダの場所は利用者が決める。見つかった同期フォルダとこのPCの中のフォルダを、それぞれ何かを書いて中立に並べ、番号か好きなパスで選んでもらう（おすすめ・自動の選択はしない。--yes だけでは場所を選ばず、--vault PATH を求めて止まる）。
@@ -16,10 +15,9 @@
 - templates/ の雛形（直下のファイルと diary/・profile/・work/・research/・archive/・skills/ の README）は、記憶フォルダに無いものだけ作る。既存のファイルは上書きしない。
 - 接続先（チャット・メール・予定）は既定で未設定。--chat（slack・google-chat・teams）・--mail（gmail・outlook）・--calendar
   （google-calendar・outlook）を付けると、設定ファイルの services に書く（複数はカンマ区切り。書いていない種類は今のまま。"" で未設定にもどす）。
-- --claude-autoload は、これだけを行う（記憶フォルダの設定は触らない）。起動役 scripts/boot_launcher.py を ~/.claude/personal-work-agent/boot.py
-  （CLAUDE_CONFIG_DIR があればその下）に写し、利用者の Claude 設定 settings.json の hooks.SessionStart に1件足す。何度実行しても1件のまま、
-  他の設定は変えない。最初の1回だけ元を settings.json.bak に残す。off で外す。
-  プラグインをキャッシュの外（クローン・シンボリックリンク）に入れているときは、起動役が探せないので、フックに WORK_AGENT_ROOT=<プラグインの場所> を付けて登録する。プラグイン本体には、Claude Code のフックを置かない。
+- --claude-autoload off は、これだけを行う（記憶フォルダの設定は触らない）。旧方式で ~/.claude/personal-work-agent/boot.py
+  （CLAUDE_CONFIG_DIR があればその下）と利用者の Claude 設定 settings.json の hooks.SessionStart に登録した1件を外す。他の設定は変えない。
+  最初の1回だけ元を settings.json.bak に残す。会話の始めの自動読み込みは、プラグインの hooks/hooks.json（SessionStart）が行う。
 - クラウドドライブのコネクタだけで記憶フォルダを扱う環境（フォルダを直接開けない）では、このスクリプトではなく setup 手順書に従う。
 """
 import argparse
@@ -430,8 +428,8 @@ def run_connector(hint, host_arg, config_file, assume_yes, overwrite_config, inp
     return None
 
 
-# --- Claude Code: 会話の始めの自動読み込み（利用者の settings.json に登録する。任意） ---
-LAUNCHER_SOURCE = ROOT / 'scripts' / 'boot_launcher.py'
+# --- 旧方式の自動読み込み（利用者の settings.json に登録していたもの）を外す ---
+# 今は、プラグインの hooks/hooks.json が会話の始めに記憶の要点を入れる。旧方式の登録が残ると二重に入るので、外せるようにしておく。
 AUTOLOAD_DIR_NAME = 'personal-work-agent'
 AUTOLOAD_FILE_NAME = 'boot.py'
 
@@ -444,53 +442,6 @@ def claude_config_dir():
 def autoload_paths(config_dir=None):
     base = Path(config_dir) if config_dir else claude_config_dir()
     return base / 'settings.json', base / AUTOLOAD_DIR_NAME / AUTOLOAD_FILE_NAME
-
-
-def plugin_findable_by_launcher(config_dir=None, root=None):
-    """起動役（boot_launcher.py）が、このプラグインを自力で見つけられる場所か。
-    Claude のプラグインのキャッシュか、マーケットプレイスの下なら True。クローンやリンクで入れた（方法B など）ときは False。"""
-    base = (Path(config_dir) if config_dir else claude_config_dir()) / 'plugins'
-    target = Path(root or ROOT).resolve()
-    for sub in ('cache', 'marketplaces'):
-        try:
-            target.relative_to((base / sub).resolve())
-            return True
-        except ValueError:
-            continue
-    return False
-
-
-def usable_python(executable=None):
-    """フックに埋め込む Python の絶対パス（/ 区切り）。実在しない・Windows の Microsoft Store の「別名」（本物ではない）なら None。"""
-    exe = executable if executable is not None else sys.executable
-    if not exe:
-        return None
-    try:
-        path = Path(exe)
-        if not path.is_file():
-            return None
-    except OSError:
-        return None
-    lowered = str(path).replace('\\', '/').lower()
-    if '/windowsapps/' in lowered and 'pythonsoftwarefoundation' not in lowered:
-        return None
-    return path.as_posix()
-
-
-def autoload_command(script, root=None, python_exe=None):
-    """Windows（Git for Windows の bash）でも通るよう、区切りは / にして二重引用符で囲む（空白・日本語のフォルダ名でも通る）。
-    使う Python は、この設定を行っている Python の絶対パスを先頭に埋め込み、だめなら py -3・python3・python の順に試す
-    （`py` だけが入っている PC・Microsoft Store の別名だけがある PC でも、何も起きないまま終わらない）。
-    root を渡すと、起動役にプラグインの場所を環境変数 WORK_AGENT_ROOT で教える（キャッシュの外に入れたとき用）。"""
-    quoted = '"%s"' % Path(script).as_posix()
-    prefix = 'WORK_AGENT_ROOT="%s" ' % Path(root).as_posix() if root else ''
-    interpreters = []
-    exe = usable_python(python_exe)
-    if exe:
-        interpreters.append('"%s"' % exe)
-    interpreters.extend(['python3', 'py -3', 'python'])
-    parts = ['%s%s -X utf8 %s 2>/dev/null' % (prefix, name, quoted) for name in interpreters]
-    return ' || '.join(parts + ['true'])
 
 
 def is_autoload_command(command):
@@ -553,36 +504,6 @@ def autoload_status(config_dir=None):
     return bool(isinstance(groups, list) and _our_hooks(groups))
 
 
-def enable_autoload(config_dir=None, out=print):
-    settings, script = autoload_paths(config_dir)
-    if not LAUNCHER_SOURCE.is_file():
-        raise SetupError('起動役が見つかりません: %s' % LAUNCHER_SOURCE)
-    data = _read_settings(settings)
-    hooks = data.setdefault('hooks', {})
-    if not isinstance(hooks, dict):
-        raise SetupError('Claude の設定ファイルの hooks の形が想定と違うので、触らずに止めました: %s' % settings)
-    groups = hooks.setdefault('SessionStart', [])
-    if not isinstance(groups, list):
-        raise SetupError('Claude の設定ファイルの hooks.SessionStart の形が想定と違うので、触らずに止めました: %s' % settings)
-    script.parent.mkdir(parents=True, exist_ok=True)
-    shutil.copyfile(str(LAUNCHER_SOURCE), str(script))
-    command = autoload_command(script, None if plugin_findable_by_launcher(config_dir) else ROOT)
-    ours = _our_hooks(groups)
-    if ours:
-        for _, hook in ours:
-            hook['command'] = command
-            hook['type'] = 'command'
-            hook['timeout'] = 5
-        for group, hook in ours[1:]:  # 重複は1件にする
-            group['hooks'].remove(hook)
-        groups[:] = [g for g in groups if not (isinstance(g, dict) and g.get('hooks') == [])]
-    else:
-        groups.append({'hooks': [{'type': 'command', 'command': command, 'timeout': 5}]})
-    _write_settings(settings, data)
-    out('会話の始めに記憶フォルダの要点を自動で読み込む設定を登録しました（Claude Code。新しい会話から効きます）: %s' % settings)
-    return script
-
-
 def disable_autoload(config_dir=None, out=print):
     settings, script = autoload_paths(config_dir)
     removed = False
@@ -607,7 +528,7 @@ def disable_autoload(config_dir=None, out=print):
             script.parent.rmdir()
         except OSError:
             pass
-    out('自動読み込みの登録を外しました: %s' % settings if removed else '自動読み込みは登録されていませんでした')
+    out('旧方式の自動読み込みの登録を外しました（今はプラグインのフックが行います）: %s' % settings if removed else '旧方式の自動読み込みは登録されていませんでした')
     return removed
 
 
@@ -692,12 +613,12 @@ def main(argv=None):
         parser.add_argument('--' + kind, metavar='名前', help='%sの接続先を設定の services に書く（%s。複数はカンマ区切り）'
                             % (work_config.SERVICE_KINDS_JA[kind], ' / '.join(work_config.SERVICE_CHOICES[kind])))
     parser.add_argument('--overwrite-config', action='store_true', help='既存の設定ファイルの記憶フォルダを書き換える')
-    parser.add_argument('--claude-autoload', choices=['on', 'off'],
-                        help='Claude Code: 会話の始めに記憶フォルダの要点を自動で読み込む設定を、利用者の settings.json に登録する(on)・外す(off)。これだけを行う')
+    parser.add_argument('--claude-autoload', choices=['off'],
+                        help='旧方式の自動読み込み（利用者の settings.json への登録）を外す(off)。今はプラグインのフックが行う。これだけを行う')
     args = parser.parse_args(argv)
     if args.claude_autoload:
         try:
-            enable_autoload() if args.claude_autoload == 'on' else disable_autoload()
+            disable_autoload()
         except (SetupError, OSError) as error:
             sys.stderr.write(str(error) + '\n')
             return 1

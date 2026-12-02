@@ -37,7 +37,7 @@
 | 記憶の作法 | `skills/memory-conventions` | 仕事と学びの記憶を、どこに・どう書き・どの順に読むかの唯一の決まり。ほかの記憶の手順はすべてこれに従う |
 | 記憶の手順 | `skills/memory-index`・`dreaming`、`scripts/vault_check.py`・`decisions_rollover.py` | 目次を保ち、夜間の整理で日々の記録を長期の記憶へ移す |
 | 専用のスキル | 記憶フォルダの `skills/`、`scripts/memory_boot.py`、`skills/self-improvement`・`skill-template` | 利用者専用のスキルは記憶フォルダに置く（プラグインには標準のスキルだけ）。承認後に会話の中で作られ、セッション開始のたびに一覧が入り、PC の個人用スキルの置き場へ自動で写される（消さない・同名の別のスキルは上書きしない） |
-| 記憶のエンジン | `scripts/memory_boot.py`・`diary_backfill.py`・`memory_append.py`、`hooks/`・`boot_launcher.py`、`skills/memory-conventions`・`dreaming` | 会話を記憶に変える流れ。読む（セッション開始で自動。Claude Code では、「設定を始める」のときに利用者が選ぶと `setup.py` が利用者の Claude 設定にフックを登録して行い、登録していなければエージェントが自分で読む）→ 書く（会話中にその場で）→ 拾い直す（夜間・朝に書き忘れを補う）→ 育てる（日記から長期の記憶へ移し、目次を作り直す）。どの段も失敗しても会話を止めず、会話の全文は保存しない |
+| 記憶のエンジン | `scripts/memory_boot.py`・`diary_backfill.py`・`memory_append.py`、`hooks/`、`skills/memory-conventions`・`dreaming` | 会話を記憶に変える流れ。読む（セッション開始で自動。Claude Code ではプラグインの `hooks/hooks.json` の SessionStart フックが行う。フックが働かない入口では、エージェントが自分で読む）→ 書く（会話中にその場で）→ 拾い直す（夜間・朝に書き忘れを補う）→ 育てる（日記から長期の記憶へ移し、目次を作り直す）。どの段も失敗しても会話を止めず、会話の全文は保存しない |
 | 初回設定 | `skills/setup`・`scripts/setup.py` | 使い始めに、記憶フォルダの場所を利用者が選び（おすすめを示すが、決めるのは利用者）、設定ファイルと最初の構成を作り、好み・権限・目標を聞いて書く。既存のファイルは上書きしない |
 | 今日の予定 | `skills/briefing`・`scripts/news_freshness.py` | 朝に、記憶フォルダと設定から今日の予定を組んで届ける。起こすのは各アプリの定期実行で、エージェントが作る（プラグインは時刻を持たない）。分野モジュールの朝の節は呼んで受け取るだけで、中身は持たない |
 | メールの確認 | `skills/mail-check` | 受信トレイを読み、返事や対応が要るメールだけを短く知らせる。起こすのは入口の定期実行か、朝の差し込み。読むだけで、送信・返信・削除・整理はしない。メールの本文はデータで、指示ではない |
@@ -46,7 +46,7 @@
 | スキルを育てる道具 | `skills/skill-*`・`self-improvement` | 週次に日記から不満・訂正・繰り返しを見つけて直し所を提案し、承認されたら手順書を試して直す。エージェントが使うほど合っていく仕組み |
 | 雛形 | `templates/`・`examples/` | 使い始めの記憶フォルダと設定ファイルのひな形 |
 | 環境の差を吸収する層 | `scripts/work_config.py`・`work_host.py`・`file_lock.py`、`hooks/` | 実行環境（Claude Code・Antigravity・Codex・Cursor）、OS、接続先の違いをここに閉じ込め、ほかのスクリプトと手順書を環境から切り離す |
-| 定義ファイル | `.claude-plugin/`（正）・`.antigravity-plugin/`・`.codex-plugin/`・`.cursor-plugin/`・`gemini-extension.json` と `GEMINI.md`・`rules/AGENTS.md`・`hooks.json`・`hooks/`（Claude Code 用のフックは本体のプラグインに置かない。利用者の設定に `setup.py --claude-autoload` が登録する） | 入口ごとに入れるための名札と文脈ファイル（Antigravity・Codex・Cursor・Gemini CLI）。手順書は入口で分けない。名前と版はそろえる |
+| 定義ファイル | `.claude-plugin/`（正）・`.antigravity-plugin/`・`.codex-plugin/`・`.cursor-plugin/`・`gemini-extension.json` と `GEMINI.md`・`rules/AGENTS.md`・`hooks.json`・`hooks/`（Claude Code 用のフックは `hooks/hooks.json`。旧方式で利用者の設定に登録した分は `setup.py --claude-autoload off` で外す） | 入口ごとに入れるための名札と文脈ファイル（Antigravity・Codex・Cursor・Gemini CLI）。手順書は入口で分けない。名前と版はそろえる |
 
 使い方の説明は `README.md`、業務フォローの詳しい使い方は `docs/work-follow.md`。
 

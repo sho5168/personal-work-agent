@@ -32,7 +32,7 @@ A pasta de memória é uma pasta comum com arquivos Markdown. Não é preciso ne
 
 O caminho pelo qual a conversa vira memória e vai crescendo é formado pelas quatro etapas do diagrama. Quanto mais você usa, mais a pasta de memória se ajusta a você.
 
-1. **Ler**: ao iniciar a sessão, entram automaticamente a localização da pasta de memória, o essencial do arquivo de configuração, o índice, as linhas mais recentes do registro de decisões, as notas de revisão não resolvidas e as regras de escrita (`scripts/memory_boot.py`. No Claude Code, entra quando o carregamento automático está registrado; no Antigravity, no Codex e no Cursor, pelo hook de cada entrada). O Gemini CLI lê por conta própria no começo da conversa, seguindo o `GEMINI.md`. Quando a pasta de memória é acessada por um conector, entra a regra para lê-la pelo conector
+1. **Ler**: ao iniciar a sessão, entram automaticamente a localização da pasta de memória, o essencial do arquivo de configuração, o índice, as linhas mais recentes do registro de decisões, as notas de revisão não resolvidas e as regras de escrita (`scripts/memory_boot.py`. No Claude Code, entra pelo `hooks/hooks.json` do plugin; no Antigravity, no Codex e no Cursor, pelo hook de cada entrada). O Gemini CLI lê por conta própria no começo da conversa, seguindo o `GEMINI.md`. Quando a pasta de memória é acessada por um conector, entra a regra para lê-la pelo conector
 2. **Escrever**: durante a conversa, escreve na hora o que foi decidido, as preferências e os «lembre-se disto» no início do `decisions.md`; o que diz respeito ao trabalho da pessoa em `profile/`; e, ao fim de cada turno, na seção «Registro» do diário em `diary/`
 3. **Organizar (noite · `dreaming`)**: move o que foi aprendido no registro do diário para `profile/` e outros lugares, verifica duplicidades, excesso de tamanho e contradições, e refaz o índice. As incoerências entre registros são anotadas nas notas de revisão e perguntadas ao usuário na «agenda de hoje» da manhã seguinte. As conversas que ficaram sem registro são procuradas no registro local de conversas e acrescentadas ao diário (`scripts/diary_backfill.py`. Somente Claude Code. O texto integral das conversas não é guardado)
 4. **Fazer crescer (semanal · `self-improvement`)**: propõe melhorias a partir das reclamações e correções das conversas; se forem aprovadas, cria e testa a skill, e só começa a usar a que passa no teste (veja «Como ele se corrige sozinho», abaixo)
@@ -58,7 +58,7 @@ Depois de aprovada, o processo segue nesta ordem. **Até passar no teste, não e
 Se você faz repetidamente o mesmo pedido ou diz que algo precisa ser corrigido, a revisão semanal (`self-improvement`) propõe: «que tal criar um procedimento para isso?». Basta responder «por favor» e o agente o cria dentro da conversa. O usuário não precisa mexer em arquivos nem digitar comandos.
 
 - As skills próprias ficam em `skills/` da pasta de memória, uma pasta por skill (separadas das skills padrão do plugin)
-- A cada início de conversa, a lista é informada automaticamente ao agente e copiada, em um formato que a entrada atual possa usar diretamente, no local de skills pessoais dela (o local está na tabela de host abaixo; no Claude Code, só quando o carregamento automático está registrado) (`scripts/memory_boot.py`. Para desativar, a variável de ambiente `WORK_AGENT_SKILL_SYNC=0`). Se no PC já existir outra skill com o mesmo nome, ela não é sobrescrita: pergunta-se se o nome deve ser trocado. Nada é apagado
+- A cada início de conversa, a lista é informada automaticamente ao agente e copiada, em um formato que a entrada atual possa usar diretamente, no local de skills pessoais dela (o local está na tabela de host abaixo) (`scripts/memory_boot.py`. Para desativar, a variável de ambiente `WORK_AGENT_SKILL_SYNC=0`). Se no PC já existir outra skill com o mesmo nome, ela não é sobrescrita: pergunta-se se o nome deve ser trocado. Nada é apagado
 - Quando a pasta de memória é acessada por um conector, não é copiada para o PC: o agente lê a lista de `skills/` e as usa
 
 ## Conteúdo da pasta de memória
@@ -132,8 +132,6 @@ Para instalar no Codex, consulte «Usar com o Codex», mais abaixo.
    /plugin install personal-work-agent@personal-work-agent
    ```
 
-   Ao dizer «iniciar a configuração», o Claude Code pergunta se os pontos principais da pasta de memória devem ser carregados sozinhos no início de cada conversa (recomendado). Se responder sim, uma única entrada é adicionada às suas próprias configurações do Claude (`~/.claude/settings.json`). Se recusar, o agente lê a pasta de memória por conta própria no início.
-
 2. Abra o Claude Code de novo (comece uma nova sessão)
 3. Diga 「**設定を始める**」 («iniciar a configuração») (`/personal-work-agent:start` faz o mesmo)
 
@@ -170,7 +168,7 @@ irm https://raw.githubusercontent.com/sho5168/personal-work-agent/main/install.p
 ```
 
 - Pré-requisitos: Python 3.9 ou superior e o comando da entrada em que se instala (por padrão, `claude` do Claude Code; com `--host`, `codex` para o Codex, `agy` ou git para o Antigravity, git para o Cursor). Se faltar algo, mostra uma orientação e para. Não usa permissões de administrador (sudo)
-- Ao instalar no Claude Code, também registra o carregamento automático no início da conversa (para desativar: `setup.py --claude-autoload off`; para não registrar desde o início, `--no-autoload`, no Windows `-NoAutoload`)
+- O carregamento automático do Claude Code no início da conversa é feito pelo `hooks/hooks.json` do plugin. Se uma versão anterior o registrou nas suas próprias configurações (`~/.claude/settings.json`), `install.sh` / `install.ps1` o removem para que não seja carregado duas vezes (para remover por conta própria: `setup.py --claude-autoload off`)
 - Se você já clonou, `bash install.sh --local` (no Windows, `.\install.ps1 -Local`) instala a partir desse clone
 - Para instalar sem interação, use `--vault <caminho>` (`--yes` sozinho nunca escolhe um local) (no Windows, `-Yes` · `-Vault`). Para instalar no Antigravity, no Codex ou no Cursor, `--host antigravity` · `--host codex` · `--host cursor` (no Windows, `-Entrance`; o Cursor fica em `~/.cursor/plugins/local/personal-work-agent`). Para uma pasta de memória por conector, `--connector "<descrição da localização>"`
 - Para ambientes descartáveis na nuvem ou instalação automática em equipes, veja [docs/cloud.md](docs/cloud.md)
@@ -188,8 +186,6 @@ Também existe no local posterior à instalação do plugin (`~/.claude/plugins/
 ### Desinstalar
 
 ```
-# Se você registrou o carregamento automático do Claude Code, remova-o primeiro
-python3 -X utf8 ~/.claude/plugins/cache/personal-work-agent/personal-work-agent/<versão>/scripts/setup.py --claude-autoload off
 claude plugin uninstall personal-work-agent@personal-work-agent
 ```
 
@@ -302,7 +298,7 @@ A leitura dos registros de conversa (para completar o diário) e a obtenção da
 
 | host | Destino de cópia das skills próprias | Contexto no início da sessão | Reler registros de conversa |
 |---|---|---|---|
-| `claude-code` | `~/.claude/skills` (se houver `CLAUDE_CONFIG_DIR`, dentro dele) | hook que pode ser registrado em «iniciar a configuração» (opcional; `~/.claude/settings.json`). Se não houver, lê por conta própria seguindo `agent-core` | Sim |
+| `claude-code` | `~/.claude/skills` (se houver `CLAUDE_CONFIG_DIR`, dentro dele) | o `hooks/hooks.json` do plugin; se o hook não rodar, lê por conta própria seguindo `agent-core` | Sim |
 | `antigravity` | `~/.gemini/config/skills` | `hooks.json` da raiz (verificado; app do macOS). Se não houver, lê por conta própria seguindo `rules/AGENTS.md` | Não |
 | `codex` | `~/.agents/skills` | `hooks/codex.json` (somente se o usuário der confiança uma vez). Se não houver, lê por conta própria seguindo `agent-core` | Não |
 | `cursor` | `~/.cursor/skills` | `hooks/cursor.json` (não verificado em equipamento real). Se não houver, lê por conta própria seguindo `agent-core` | Não |
@@ -312,11 +308,11 @@ O `memory_boot.py` aceita `--host <entrada>` e `--format <claude|antigravity|cur
 - Origem da leitura dos registros de conversa (somente claude-code): `~/.claude/projects/<projeto>/*.jsonl` (se houver `CLAUDE_CONFIG_DIR`, dentro dele)
 - Obtenção da agenda: o procedimento (o agente) a lê do destino de conexão da agenda e a coloca em um arquivo JSON (configuração `paths.calendar_events`). Os scripts não chamam serviços externos
 
-##### Hooks do Claude Code (`~/.claude/settings.json`)
+##### Hooks do Claude Code (`hooks/hooks.json`)
 
-- `SessionStart`: no início de cada sessão, carrega juntos o essencial da pasta de memória (arquivo de configuração, índice, linhas mais recentes do registro de decisões, notas de revisão não resolvidas, se há diário), as regras para escrever a memória e as regras do formato de saída (a fonte de referência é `scripts/output_format.py`) (`scripts/memory_boot.py`). Se a pasta de memória não estiver decidida, acrescenta uma linha propondo a configuração inicial; se a configuração for por conector, carrega as regras de leitura e escrita. A saída tem no máximo cerca de 6000 caracteres. Com a variável de ambiente `WORK_AGENT_MEMORY_BOOT=0` é possível parar só a parte da memória (as regras do formato de saída continuam sendo carregadas)
+- `SessionStart`: no início de cada sessão, carrega juntos o essencial da pasta de memória (arquivo de configuração, índice, linhas mais recentes do registro de decisões, notas de revisão não resolvidas, se há diário), as regras para escrever a memória e as regras do formato de saída (a fonte de referência é `scripts/output_format.py`) (`scripts/memory_boot.py`). Se a pasta de memória não estiver decidida, acrescenta uma linha instruindo a iniciar a configuração inicial (o procedimento setup) no começo da conversa; se a configuração for por conector, carrega as regras de leitura e escrita. A saída tem no máximo cerca de 6000 caracteres. Com a variável de ambiente `WORK_AGENT_MEMORY_BOOT=0` é possível parar só a parte da memória (as regras do formato de saída continuam sendo carregadas)
 - Tem `timeout` e o script captura as exceções e sempre termina normalmente, de modo que, mesmo que falhe, a conversa não para
-- O comando usa `python3` e, se não existir, `python` (`python3 ... || python ... || true`). No Windows, parte-se do princípio de que o Claude Code executa os hooks com o bash do Git for Windows, e com `-X utf8` ajusta-se à entrada e saída em japonês. Em ambientes em que primeiro se encontra o substituto do `python3` da Microsoft Store (um alias de inicialização sem programa real), muda para `python`. Se mesmo assim não funcionar, reescreva o comando de `~/.claude/settings.json` com o caminho absoluto do Python que você usa.
+- O comando usa `python3` e, se não existir, `python` (`python3 ... || python ... || true`). No Windows, parte-se do princípio de que o Claude Code executa os hooks com o bash do Git for Windows, e com `-X utf8` ajusta-se à entrada e saída em japonês. Em ambientes em que primeiro se encontra o substituto do `python3` da Microsoft Store (um alias de inicialização sem programa real), muda para `python`. `${CLAUDE_PLUGIN_ROOT}` é substituído pela localização do plugin. Se restar uma entrada registrada pelo método antigo em `~/.claude/settings.json`, o essencial da memória é carregado duas vezes; remova-a com `setup.py --claude-autoload off` (o `doctor.py` avisa).
 
 O nome do indicador de tempo decorrido e o nome da nota diária são diferentes em cada host (os registros não se misturam). A implementação está em `scripts/work_host.py`. O formato dos registros de conversa do Claude Code não é uma especificação pública, então, se encontrar uma forma ilegível, ele para informando o motivo.
 
@@ -402,7 +398,7 @@ Diferenças:
 - `references/` — normas detalhadas às quais os procedimentos remetem (organização da memória, aprendizado etc.)
 - `commands/start.md` — comando de barra `/personal-work-agent:start` (iniciar a configuração inicial)
 - `install.sh` · `install.ps1` — instalador de uma linha pelo terminal (adicionar o plugin, configuração inicial, verificação). `scripts/doctor.py` é a verificação
-- `hooks/` — definição dos hooks. `codex.json` (para o Codex) e `cursor.json` (para o Cursor). O hook do Claude Code não fica no plugin; pode ser registrado nas suas próprias configurações em «iniciar a configuração» (`scripts/boot_launcher.py`). O do Antigravity é o `hooks.json` da raiz
+- `hooks/` — definição dos hooks. `codex.json` (para o Codex) e `cursor.json` (para o Cursor). `hooks.json` (para o Claude Code; lido automaticamente ao instalar o plugin). O do Antigravity é o `hooks.json` da raiz
 - `examples/` — modelo de configuração para os scripts (`config.example.json`) e um exemplo de pasta de memória já crescida ([sample-vault/](examples/sample-vault/README.md). 5 dias de uma pessoa fictícia)
 - `templates/` — modelos dos arquivos de memória (índice, registro de decisões, notas de revisão, diário, metas, configuração e o `README.md` de cada pasta). O modelo de configuração `settings.md` reúne em um só os ajustes de memória e de cada área com os do acompanhamento do trabalho e dos scripts
 - `docs/` — uso do acompanhamento do trabalho e do estudo de certificações (`work-follow.md`), como acionar as execuções periódicas da noite e da manhã (`scheduling.md`), instalação automática na nuvem e em equipes (`cloud.md`), diagrama da estrutura geral (`images/architecture.png`), notas de incorporação (`import-notes.md`)
@@ -417,7 +413,7 @@ python3 -X utf8 -m unittest discover -s tests
 
 ## Situação (verificação de funcionamento)
 
-Versão 0.10.0. Repositório público (licença MIT). Projeto inscrito no Google AI Challenge (Google Japan), categoria Trabalho e Aprendizado.
+Versão 0.11.0. Repositório público (licença MIT). Projeto inscrito no Google AI Challenge (Google Japan), categoria Trabalho e Aprendizado.
 
 **O que funciona** (verificado por testes automáticos. Os testes são executados em Python 3.9 e 3.13 no Linux e em Python 3.13 no Windows)
 

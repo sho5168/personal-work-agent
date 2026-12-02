@@ -32,7 +32,7 @@
 
 對話變成記憶並不斷成長的過程，由圖中的四個環節組成。用得越多，記憶資料夾就越貼合你。
 
-1. **讀取**：會話開始時，記憶資料夾的位置、設定檔案的要點、目錄、決定日誌的最新幾行、確認備忘中未解決的事項，以及寫入規則，會自動載入（`scripts/memory_boot.py`。Claude Code 在登記了自動讀取時、Antigravity・Codex・Cursor 透過各自入口的掛鉤載入）。Gemini CLI 則按照 `GEMINI.md` 在對話開頭自己去讀。記憶資料夾透過連接器訪問時，載入的是透過連接器讀取的規則
+1. **讀取**：會話開始時，記憶資料夾的位置、設定檔案的要點、目錄、決定日誌的最新幾行、確認備忘中未解決的事項，以及寫入規則，會自動載入（`scripts/memory_boot.py`。Claude Code 透過外掛的 `hooks/hooks.json`、Antigravity・Codex・Cursor 透過各自入口的掛鉤載入）。Gemini CLI 則按照 `GEMINI.md` 在對話開頭自己去讀。記憶資料夾透過連接器訪問時，載入的是透過連接器讀取的規則
 2. **寫入**：對話中，已決定的事項、偏好和"請記住"的內容寫到 `decisions.md` 的開頭；與本人工作相關的內容寫到 `profile/`；每輪結束時寫入 `diary/` 日記的"日誌"一節，當場完成
 3. **整理（夜間・`dreaming`）**：把日記日誌中的收獲移入 `profile/` 等位置，檢查重複、臃腫和矛盾，並重建目錄。記錄之間的不一致會寫進確認備忘，第二天早上在"今日行程"中詢問你。漏寫的對話，會從本地的對話日誌中查找並補進日記（`scripts/diary_backfill.py`。僅限 Claude Code。不保存對話全文）
 4. **培養（每週一次・`self-improvement`）**：根據對話中出現的不滿和糾正提出改進方案，獲準後創建技能並測試，只有透過的才開始使用（見下文"自我改進的機制"）
@@ -58,7 +58,7 @@
 當你多次提出同樣的請求，或告訴它"請改進一下"，每週的檢查（`self-improvement`）會建議"要不要做一份這樣的操作手冊？"。你只需回答"好的"，智慧代理就會在對話中完成創建。使用者不需要動檔案，也不需要輸入指令。
 
 - 專屬技能放在記憶資料夾的 `skills/` 中，每個技能一個資料夾（與外掛自帶的標準技能分開）
-- 每次開始對話時，技能清單會自動告知智慧代理，並被複製到目前入口的專屬技能存放位置，成為可直接使用的形式（位置見下方 host 的表；Claude Code 僅在已登記自動讀取時）（`scripts/memory_boot.py`。想停用時設定環境變量 `WORK_AGENT_SKILL_SYNC=0`）。電腦上已有同名的其他技能時，不會覆蓋，而是確認是否改名。絕不會刪除
+- 每次開始對話時，技能清單會自動告知智慧代理，並被複製到目前入口的專屬技能存放位置，成為可直接使用的形式（位置見下方 host 的表）（`scripts/memory_boot.py`。想停用時設定環境變量 `WORK_AGENT_SKILL_SYNC=0`）。電腦上已有同名的其他技能時，不會覆蓋，而是確認是否改名。絕不會刪除
 - 記憶資料夾透過連接器訪問時，不會複製到電腦，而是由智慧代理讀取 `skills/` 的清單來使用
 
 ## 記憶資料夾裡有什麼
@@ -132,8 +132,6 @@ Codex 的安裝方法請看下文"在 Codex 中使用"。
    /plugin install personal-work-agent@personal-work-agent
    ```
 
-   說「開始設定」後，Claude Code 會詢問是否在每次對話開始時自動載入記憶資料夾的要點（建議）。選「是」，只會在你自己的 Claude 設定（`~/.claude/settings.json`）中加入一筆。拒絕的話，智慧代理會在對話開始時自己讀取記憶資料夾。
-
 2. 重新打開 Claude Code（開啟新會話）
 3. 說「**設定を始める**」（"開始設定"）（用 `/personal-work-agent:start` 效果相同）
 
@@ -170,7 +168,7 @@ irm https://raw.githubusercontent.com/sho5168/personal-work-agent/main/install.p
 ```
 
 - 前提是 Python 3.9 以上，以及要安裝的入口的指令（預設是 Claude Code 的 `claude`；用 `--host` 選擇時，Codex 是 `codex`，Antigravity 是 `agy` 或 git，Cursor 是 git）。缺少時會給出提示並停止。不使用管理員權限（sudo）
-- 安裝到 Claude Code 時，也會登記會話開始時的自動讀取（想關閉時用 `setup.py --claude-autoload off`；一開始就不登記的話，用 `--no-autoload`，Windows 為 `-NoAutoload`）
+- Claude Code 在對話開始時的自動讀取，由外掛的 `hooks/hooks.json` 完成。如果舊版本曾把它登錄在你自己的設定（`~/.claude/settings.json`）中，`install.sh` / `install.ps1` 會把它移除，以免重複載入（想自己移除時用 `setup.py --claude-autoload off`）
 - 已複製的話，用 `bash install.sh --local`（Windows 為 `.\install.ps1 -Local`），從該複製安裝
 - 不使用交互方式安裝時，用 `--vault <路徑>`（只加 `--yes` 不會選擇位置）（Windows 為 `-Yes`・`-Vault`）。安裝到 Antigravity・Codex・Cursor 時用 `--host antigravity`・`--host codex`・`--host cursor`（Windows 為 `-Entrance`。Cursor 放在 `~/.cursor/plugins/local/personal-work-agent`）。透過連接器訪問的記憶資料夾用 `--connector "<位置說明>"`
 - 雲端一次性環境或團隊的自動部署，請看 [docs/cloud.md](docs/cloud.md)
@@ -188,8 +186,6 @@ python3 -X utf8 scripts/doctor.py
 ### 卸載
 
 ```
-# 如果登錄過 Claude Code 的自動載入，請先取消
-python3 -X utf8 ~/.claude/plugins/cache/personal-work-agent/personal-work-agent/<版本>/scripts/setup.py --claude-autoload off
 claude plugin uninstall personal-work-agent@personal-work-agent
 ```
 
@@ -302,7 +298,7 @@ python -X utf8 scripts/setup.py
 
 | host | 專屬技能的複製目標 | 會話開始時的上下文 | 對話日誌的補讀 |
 |---|---|---|---|
-| `claude-code` | `~/.claude/skills`（有 `CLAUDE_CONFIG_DIR` 時在其下） | 「開始設定」時可登錄的掛鉤（選用；`~/.claude/settings.json`）。沒有時按照 `agent-core` 自己讀取 | 可以 |
+| `claude-code` | `~/.claude/skills`（有 `CLAUDE_CONFIG_DIR` 時在其下） | 外掛的 `hooks/hooks.json`。掛鉤沒有執行時，按照 `agent-core` 自己讀取 | 可以 |
 | `antigravity` | `~/.gemini/config/skills` | 根目錄的 `hooks.json`（已確認。macOS 應用程式）。沒有時按照 `rules/AGENTS.md` 自己讀取 | 不可以 |
 | `codex` | `~/.agents/skills` | `hooks/codex.json`（僅在使用者信任一次後生效）。沒有時按照 `agent-core` 自己讀取 | 不可以 |
 | `cursor` | `~/.cursor/skills` | `hooks/cursor.json`（尚未實機驗證）。沒有時按 `agent-core` 自己讀取 | 不能 |
@@ -312,11 +308,11 @@ python -X utf8 scripts/setup.py
 - 對話記錄的讀取來源（僅 claude-code）：`~/.claude/projects/<項目>/*.jsonl`（有 `CLAUDE_CONFIG_DIR` 時在其下）
 - 行程的獲取：操作手冊（智慧代理）從行程的連接目標讀取，放進 JSON 檔案（設定 `paths.calendar_events`）。腳本不調用外部服務
 
-##### Claude Code 的 hooks（`~/.claude/settings.json`）
+##### Claude Code 的 hooks（`hooks/hooks.json`）
 
-- `SessionStart`：每次會話開始時，把記憶資料夾的要點（設定檔案・目錄・決定日誌的最新幾行・確認備忘中未解決的事項・有無日記）、寫入記憶的規則、輸出格式的規則（正本是 `scripts/output_format.py`），匯總成一份載入（`scripts/memory_boot.py`）。如果記憶資料夾尚未確定，會給出一行首次設定的建議；如果是透過連接器的設定，則載入讀寫規則。輸出最多約 6000 個字符。用環境變量 `WORK_AGENT_MEMORY_BOOT=0` 可以只停止記憶部分（輸出格式的規則仍會載入）
+- `SessionStart`：每次會話開始時，把記憶資料夾的要點（設定檔案・目錄・決定日誌的最新幾行・確認備忘中未解決的事項・有無日記）、寫入記憶的規則、輸出格式的規則（正本是 `scripts/output_format.py`），匯總成一份載入（`scripts/memory_boot.py`）。如果記憶資料夾尚未確定，會載入一行指示，要求在對話開頭開始首次設定（setup 手冊）；如果是透過連接器的設定，則載入讀寫規則。輸出最多約 6000 個字符。用環境變量 `WORK_AGENT_MEMORY_BOOT=0` 可以只停止記憶部分（輸出格式的規則仍會載入）
 - 設定了 `timeout`，腳本一側會捕獲異常並始終正常退出，所以即使失敗也不會中斷對話
-- 指令的寫法是使用 `python3`，沒有的話用 `python`（`python3 ... || python ... || true`）。在 Windows 上，以 Claude Code 透過 Git for Windows 的 bash 執行 hooks 為前提，並用 `-X utf8` 適配日語的輸入輸出。在先找到 Microsoft Store 的 `python3` 替身（沒有實體的啟動用別名）的環境中，會切換為 `python`。仍無法執行時，請把 `~/.claude/settings.json` 中的指令改寫為所用 Python 的絕對路徑。
+- 指令的寫法是使用 `python3`，沒有的話用 `python`（`python3 ... || python ... || true`）。在 Windows 上，以 Claude Code 透過 Git for Windows 的 bash 執行 hooks 為前提，並用 `-X utf8` 適配日語的輸入輸出。在先找到 Microsoft Store 的 `python3` 替身（沒有實體的啟動用別名）的環境中，會切換為 `python`。`${CLAUDE_PLUGIN_ROOT}` 會被取代為外掛所在位置。如果舊方式登錄在 `~/.claude/settings.json` 中的內容還留著，記憶要點會被載入兩次，請用 `setup.py --claude-autoload off` 移除（`doctor.py` 會提示）。
 
 經過時間的指標名和每日筆記的名稱因 host 而異（記錄不混用）。實現在 `scripts/work_host.py`。Claude Code 的對話日誌格式不是公開規範，所以遇到無法讀取的格式時，會附上理由停止。
 
@@ -402,7 +398,7 @@ git clone https://github.com/sho5168/personal-work-agent ~/.cursor/plugins/local
 - `references/` — 操作手冊引用的細則（記憶整理・學習等）
 - `commands/start.md` — 斜槓指令 `/personal-work-agent:start`（開始首次設定）
 - `install.sh`・`install.ps1` — 從終端機安裝的一行安裝器（添加外掛・首次設定・檢查）。`scripts/doctor.py` 用於檢查
-- `hooks/` — 掛鉤的定義。`codex.json`（Codex 用）和 `cursor.json`（Cursor 用）。Claude Code 用的掛鉤不放在外掛裡，可在「開始設定」時登錄到你自己的設定中（`scripts/boot_launcher.py`）。Antigravity 用的是根目錄的 `hooks.json`
+- `hooks/` — 掛鉤的定義。`codex.json`（Codex 用）和 `cursor.json`（Cursor 用）。`hooks.json`（Claude Code 用，安裝外掛後會自動讀取）。Antigravity 用的是根目錄的 `hooks.json`
 - `examples/` — 腳本用的設定範本（`config.example.json`），以及成長之後的記憶資料夾範例（[sample-vault/](examples/sample-vault/README.md)。虛構人物的 5 天記錄）
 - `templates/` — 記憶檔案的範本（目錄・決定日誌・確認備忘・日記・目標・設定，以及各資料夾的 `README.md`）。設定的範本 `settings.md`，把記憶・各領域的設定和工作跟進・腳本的設定合並成了一份
 - `docs/` — 工作跟進・資格學習的用法（`work-follow.md`），夜間・早晨定期任務的喚醒方式（`scheduling.md`），雲端・團隊的自動部署（`cloud.md`），整體結構圖（`images/architecture.png`），導入筆記（`import-notes.md`）
@@ -417,7 +413,7 @@ python3 -X utf8 -m unittest discover -s tests
 
 ## 狀態（執行驗證）
 
-版本 0.10.0。公開儲存庫（MIT 許可證）。參賽作品：Google AI Challenge（Google Japan）「工作・學習」部門。
+版本 0.11.0。公開儲存庫（MIT 許可證）。參賽作品：Google AI Challenge（Google Japan）「工作・學習」部門。
 
 **可以執行的部分**（由自動測試驗證。測試在 Linux 的 Python 3.9・3.13 和 Windows 的 Python 3.13 上執行）
 

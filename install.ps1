@@ -1,7 +1,7 @@
 ﻿# Personal Work Agent のインストーラ（Windows PowerShell）。
 #
 #   irm https://raw.githubusercontent.com/sho5168/personal-work-agent/main/install.ps1 | iex
-#   .\install.ps1 [-Local] [-Vault PATH] [-Connector 説明] [-Entrance claude-code|antigravity|codex|cursor] [-Yes] [-OverwriteConfig] [-NoDoctor] [-NoAutoload]
+#   .\install.ps1 [-Local] [-Vault PATH] [-Connector 説明] [-Entrance claude-code|antigravity|codex|cursor] [-Yes] [-OverwriteConfig] [-NoDoctor]
 #
 # 引数を付けて GitHub から直接実行するとき:
 #   & ([scriptblock]::Create((irm https://raw.githubusercontent.com/sho5168/personal-work-agent/main/install.ps1))) -Vault "$HOME\Documents\PersonalAgent" -Yes
@@ -17,8 +17,7 @@ param(
     [string]$HostName = '',
     [switch]$Yes,
     [switch]$OverwriteConfig,
-    [switch]$NoDoctor,
-    [switch]$NoAutoload
+    [switch]$NoDoctor
 )
 
 $ErrorActionPreference = 'Stop'
@@ -223,10 +222,10 @@ if ($OverwriteConfig) { $SetupArgs += '--overwrite-config' }
 Py (Join-Path $Scripts 'setup.py') @SetupArgs
 if ($LASTEXITCODE -ne 0) { Die "初回設定が終わらなかった。もう一度: python -X utf8 `"$(Join-Path $Scripts 'setup.py')`"" }
 
-# --- 会話の始めの自動読み込み（Claude Code のみ。任意。失敗しても続ける。-NoAutoload で登録しない。やめるときは --claude-autoload off） ---
-if ($Target -eq 'claude-code' -and -not $NoAutoload) {
-    Py (Join-Path $Scripts 'setup.py') --claude-autoload on
-    if ($LASTEXITCODE -ne 0) { Say '  （会話の始めの自動読み込みは登録できなかった。無くても使える。あとで「設定を始める」で登録できる）' }
+# --- 旧方式の自動読み込み（利用者の settings.json の登録）の移行（Claude Code のみ。失敗しても続ける） ---
+# 会話の始めの自動読み込みは、プラグインの hooks/hooks.json が行う。旧方式の登録が残っていると二重に入るので、あれば外す。
+if ($Target -eq 'claude-code') {
+    Py (Join-Path $Scripts 'setup.py') --claude-autoload off
 }
 
 # --- 点検 ---

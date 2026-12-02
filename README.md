@@ -34,7 +34,7 @@
 
 会話が記憶になり、育っていく流れは、図の4つの段でできている。使い込むほど、記憶フォルダが利用者に合っていく。
 
-1. **読む**：セッションを始めると、記憶フォルダの場所・設定ファイルの要点・目次・決定ログの新しい行・確認メモの未解決・書く規則が、自動で入る（`scripts/memory_boot.py`。Claude Code は自動読み込みを登録したとき、Antigravity・Codex・Cursor は各入口のフックで入る）。Gemini CLI は、`GEMINI.md` に従って会話の最初に自分で読む。記憶フォルダがコネクタ経由のときは、コネクタで読む規則が入る
+1. **読む**：セッションを始めると、記憶フォルダの場所・設定ファイルの要点・目次・決定ログの新しい行・確認メモの未解決・書く規則が、自動で入る（`scripts/memory_boot.py`。Claude Code はプラグインの `hooks/hooks.json`、Antigravity・Codex・Cursor は各入口のフックで入る）。Gemini CLI は、`GEMINI.md` に従って会話の最初に自分で読む。記憶フォルダがコネクタ経由のときは、コネクタで読む規則が入る
 2. **書く**：会話中に、決まったこと・好み・「覚えて」は `decisions.md` の先頭へ、本人の仕事のことは `profile/` へ、ターンの終わりに `diary/` の日記の「ログ」節へ、その場で書く
 3. **整理（夜・`dreaming`）**：日記のログから学びを `profile/` などへ移し、重複・肥大・矛盾を点検して、目次を作り直す。記録の食い違いは確認メモに書き、翌朝の「今日の予定」で利用者に聞く。書き忘れた会話は、ローカルの会話ログから探して日記に補う（`scripts/diary_backfill.py`。Claude Code のみ。会話の全文は保存しない）
 4. **育てる（週1・`self-improvement`）**：会話で出た不満や訂正から直し方を提案し、承認されたらスキルを作ってテストし、通ったものだけを使い始める（下の「自分で自分を直す仕組み」）
@@ -60,7 +60,7 @@
 同じ頼みを何度もしたり、直してほしいと伝えたりすると、毎週の点検（`self-improvement`）が「こういう手順書を作りませんか」と提案する。「お願いします」と答えるだけで、エージェントが会話の中で作る。利用者がファイルを触ったり、コマンドを打ったりする必要はない。
 
 - 専用のスキルは、記憶フォルダの `skills/` に1スキル1フォルダで置かれる（プラグインの標準のスキルとは別）
-- 会話を始めるたびに、一覧がエージェントへ自動で伝わり、いまの入口の、あなた専用のスキルの置き場（場所は下の「実行環境（host）」の表）にも使える形に写される（`scripts/memory_boot.py`。Claude Code では自動読み込みを登録したときだけ。止めたいときは環境変数 `WORK_AGENT_SKILL_SYNC=0`）。PC に同じ名前の別のスキルがあるときは、上書きせず、名前を変えるか確かめる。消すことはしない
+- 会話を始めるたびに、一覧がエージェントへ自動で伝わり、いまの入口の、あなた専用のスキルの置き場（場所は下の「実行環境（host）」の表）にも使える形に写される（`scripts/memory_boot.py`。止めたいときは環境変数 `WORK_AGENT_SKILL_SYNC=0`）。PC に同じ名前の別のスキルがあるときは、上書きせず、名前を変えるか確かめる。消すことはしない
 - 記憶フォルダがコネクタ経由のときは、PC には写さず、エージェントが `skills/` の一覧を読んで使う
 
 ## 記憶フォルダの中身
@@ -134,9 +134,7 @@ Codex の入れ方は、下の「Codex で使う」を見る。
    /plugin install personal-work-agent@personal-work-agent
    ```
 
-   「設定を始める」と話しかけると、Claude Code では「会話を始めるたびに、記憶フォルダの要点を自動で読み込みますか（おすすめ）」と聞かれる。「はい」なら、あなたの Claude の設定（`~/.claude/settings.json`）に1件だけ足す。断っても、エージェントが会話の始めに自分で記憶フォルダを読む。
-
-2. Claude Code を開き直す（新しいセッションにする）
+   2. Claude Code を開き直す（新しいセッションにする）
 3. 「**設定を始める**」と話しかける（`/personal-work-agent:start` でも同じ）
 
 最初の会話で、エージェントがやさしい言葉で次のことをする。あなたが答えるだけでよい。
@@ -172,7 +170,7 @@ irm https://raw.githubusercontent.com/sho5168/personal-work-agent/main/install.p
 ```
 
 - 前提は Python 3.9 以上と、入れる入口のコマンド（既定は Claude Code の `claude`。`--host` で選ぶと、Codex は `codex`、Antigravity は `agy` か git、Cursor は git）。無ければ、案内を出して止まる。管理者権限（sudo）は使わない
-- Claude Code に入れたときは、会話の始めの自動読み込みも登録する（やめるときは `setup.py --claude-autoload off`。最初から登録しないなら `--no-autoload`、Windows は `-NoAutoload`）
+- Claude Code の会話の始めの自動読み込みは、プラグインの `hooks/hooks.json` が行う。以前の版で利用者の設定（`~/.claude/settings.json`）に登録していたときは、二重にならないよう `install.sh` / `install.ps1` が外す（自分で外すなら `setup.py --claude-autoload off`）
 - クローン済みなら `bash install.sh --local`（Windows は `.\install.ps1 -Local`）で、そのクローンから入れる
 - 対話なしで入れるときは `--vault <パス>`（`--yes` だけでは場所を選ばない）（Windows は `-Yes`・`-Vault`）。Antigravity・Codex・Cursor に入れるときは `--host antigravity`・`--host codex`・`--host cursor`（Windows は `-Entrance`。Cursor は `~/.cursor/plugins/local/personal-work-agent` に置く）。コネクタ経由の記憶フォルダは `--connector "<場所の説明>"`
 - クラウドの使い捨て環境やチームでの自動導入は [docs/cloud.md](docs/cloud.md)
@@ -190,8 +188,6 @@ python3 -X utf8 scripts/doctor.py
 ### やめるとき
 
 ```
-# Claude Code の自動読み込みを登録したときは、先に外す
-python3 -X utf8 ~/.claude/plugins/cache/personal-work-agent/personal-work-agent/<版>/scripts/setup.py --claude-autoload off
 claude plugin uninstall personal-work-agent@personal-work-agent
 ```
 
@@ -304,7 +300,7 @@ python -X utf8 scripts/setup.py
 
 | host | 専用スキルの写し先 | セッション開始の文脈 | 会話ログの拾い直し |
 |---|---|---|---|
-| `claude-code` | `~/.claude/skills`（`CLAUDE_CONFIG_DIR` があればその下） | 「設定を始める」のときに登録できるフック（任意。`~/.claude/settings.json`）。登録していなければ `agent-core` に従って自分で読む | できる |
+| `claude-code` | `~/.claude/skills`（`CLAUDE_CONFIG_DIR` があればその下） | プラグインの `hooks/hooks.json`。フックが働かないときは `agent-core` に従って自分で読む | できる |
 | `antigravity` | `~/.gemini/config/skills` | 直下の `hooks.json`（確認済み。macOS アプリ）。無ければ `rules/AGENTS.md` に従って自分で読む | できない |
 | `codex` | `~/.agents/skills` | `hooks/codex.json`（利用者が1度信頼したときだけ）。無ければ `agent-core` に従って自分で読む | できない |
 | `cursor` | `~/.cursor/skills` | `hooks/cursor.json`（実機未確認）。無ければ `agent-core` に従って自分で読む | できない |
@@ -314,11 +310,11 @@ python -X utf8 scripts/setup.py
 - 会話の記録の読み取り元（claude-code のみ）：`~/.claude/projects/<プロジェクト>/*.jsonl`（`CLAUDE_CONFIG_DIR` があればその下）
 - 予定の取得：手順書（エージェント）が予定の接続先から読み、JSON ファイル（設定 `paths.calendar_events`）に置く。スクリプトは外部サービスを呼ばない
 
-##### Claude Code の hooks（`~/.claude/settings.json`）
+##### Claude Code の hooks（`hooks/hooks.json`）
 
-- `SessionStart`: 毎回のセッション開始で、記憶フォルダの要点（設定ファイル・目次・決定ログの新しい行・確認メモの未解決・日記の有無）と記憶を書く規則、出力形式の規則（`scripts/output_format.py` が正本）を、1つにまとめて入れる（`scripts/memory_boot.py`）。記憶フォルダが決まっていなければ初回設定の提案を1行、コネクタ経由の設定なら読む・書く規則を入れる。出力は約6000文字まで。環境変数 `WORK_AGENT_MEMORY_BOOT=0` で記憶の部分だけ止められる（出力形式の規則は入る）
+- `SessionStart`: 毎回のセッション開始で、記憶フォルダの要点（設定ファイル・目次・決定ログの新しい行・確認メモの未解決・日記の有無）と記憶を書く規則、出力形式の規則（`scripts/output_format.py` が正本）を、1つにまとめて入れる（`scripts/memory_boot.py`）。記憶フォルダが決まっていなければ、会話の始めに初回設定（setup 手順書）を始めるよう指示する1行、コネクタ経由の設定なら読む・書く規則を入れる。出力は約6000文字まで。環境変数 `WORK_AGENT_MEMORY_BOOT=0` で記憶の部分だけ止められる（出力形式の規則は入る）
 - `timeout` を付け、スクリプト側で例外を握って常に正常終了するので、失敗しても会話は止まらない
-- コマンドは `python3`、無ければ `python` を使う書き方（`python3 ... || python ... || true`）。Windows では Claude Code が hooks を Git for Windows の bash で実行する前提で、`-X utf8` で日本語の入出力に合わせている。Microsoft Store の `python3` の代替（実体のない起動用の別名）が先に見つかる環境では、`python` に切り替わる。それでも動かないときは、`~/.claude/settings.json` のコマンドを使う Python の絶対パスに書き換える。
+- コマンドは `python3`、無ければ `python` を使う書き方（`python3 ... || python ... || true`）。Windows では Claude Code が hooks を Git for Windows の bash で実行する前提で、`-X utf8` で日本語の入出力に合わせている。Microsoft Store の `python3` の代替（実体のない起動用の別名）が先に見つかる環境では、`python` に切り替わる。`${CLAUDE_PLUGIN_ROOT}` はプラグインの場所に置き換わる。旧方式で `~/.claude/settings.json` に登録した分が残ると記憶の要点が二重に入るので、`setup.py --claude-autoload off` で外す（`doctor.py` が知らせる）。
 
 経過時間の指標名と日次ノートの名前は host ごとに別（記録は混ぜない）。実装は `scripts/work_host.py`。Claude Code の会話ログの形式は公開仕様ではないため、読めない形に当たったときは理由つきで止まる。
 
@@ -404,7 +400,7 @@ Cursor を開き直す（またはコマンドで「Developer: Reload Window」�
 - `references/` — 手順書から参照する細則（記憶の整理・学習など）
 - `commands/start.md` — スラッシュコマンド `/personal-work-agent:start`（初回設定を始める）
 - `install.sh`・`install.ps1` — 端末から入れる1行インストーラ（プラグインの追加・初回設定・点検）。`scripts/doctor.py` は点検
-- `hooks/` — フックの定義。`codex.json`（Codex 用）と `cursor.json`（Cursor 用）。Claude Code 用のフックは、プラグインには置かず、「設定を始める」のときに利用者の設定へ登録できる（`scripts/boot_launcher.py`）。Antigravity 用は直下の `hooks.json`
+- `hooks/` — フックの定義。`hooks.json`（Claude Code 用。プラグインを入れると自動で読まれる）・`codex.json`（Codex 用）・`cursor.json`（Cursor 用）。Antigravity 用は直下の `hooks.json`
 - `examples/` — スクリプト用の設定の雛形（`config.example.json`）、育った記憶フォルダの見本（[sample-vault/](examples/sample-vault/README.md)。架空の人物の5日分）
 - `templates/` — 記憶ファイルの雛形（目次・決定ログ・確認メモ・日記・目標・設定、フォルダごとの `README.md`）。設定の雛形 `settings.md` は、記憶・分野別の設定と業務フォロー・スクリプトの設定を1本にまとめてある
 - `docs/` — 業務フォロー・資格学習の使い方（`work-follow.md`）、夜間・朝の定期実行の起こし方（`scheduling.md`）、クラウド・チームでの自動導入（`cloud.md`）、全体構成図（`images/architecture.png`）、取り込みメモ（`import-notes.md`）
@@ -419,7 +415,7 @@ python3 -X utf8 -m unittest discover -s tests
 
 ## 状態（動作確認）
 
-バージョン 0.10.0。公開リポジトリ（MIT ライセンス）。Google AI Challenge（Google Japan）はたらく・まなぶ部門への応募作品。
+バージョン 0.11.0。公開リポジトリ（MIT ライセンス）。Google AI Challenge（Google Japan）はたらく・まなぶ部門への応募作品。
 
 **動くもの**（自動テストで確かめている。テストは Linux の Python 3.9・3.13 と Windows の Python 3.13 で動く）
 

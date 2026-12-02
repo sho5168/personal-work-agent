@@ -1,7 +1,7 @@
 {
   "name": "personal-work-agent",
   "description": "話すだけで、使うほどあなた専用になる仕事のエージェント。好み・決めたこと・仕事の進め方を自分のフォルダに覚えて育て、資格の勉強を手伝う。「設定を始める」と話しかければ数分で使い始められる。",
-  "version": "0.10.0",
+  "version": "0.11.0",
   "author": {
     "name": "personal-work-agent maintainers"
   },
