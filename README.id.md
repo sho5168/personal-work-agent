@@ -32,7 +32,7 @@ Folder memori adalah folder biasa yang berisi berkas Markdown. Tidak perlu aplik
 
 Alur percakapan menjadi memori dan terus tumbuh terdiri atas empat tahap pada diagram. Makin sering dipakai, folder memori makin sesuai dengan Anda.
 
-1. **Membaca**: saat sesi dimulai, lokasi folder memori, poin utama berkas pengaturan, daftar isi, baris terbaru log keputusan, catatan pemeriksaan yang belum selesai, dan aturan penulisan dimuat otomatis (`scripts/memory_boot.py`. Pada Claude Code, dimuat saat pemuatan otomatis sudah didaftarkan; pada Antigravity, Codex, dan Cursor, lewat hook pintu masuk masing-masing). Gemini CLI membaca sendiri di awal percakapan sesuai `GEMINI.md`. Jika folder memori digunakan lewat konektor, aturan membaca lewat konektor yang dimuat
+1. **Membaca**: saat sesi dimulai, lokasi folder memori, poin utama berkas pengaturan, daftar isi, baris terbaru log keputusan, catatan pemeriksaan yang belum selesai, dan aturan penulisan dimuat otomatis (`scripts/memory_boot.py`. Pada Claude Code, dimuat lewat `hooks/hooks.json` plugin; pada Antigravity, Codex, dan Cursor, lewat hook pintu masuk masing-masing). Gemini CLI membaca sendiri di awal percakapan sesuai `GEMINI.md`. Jika folder memori digunakan lewat konektor, aturan membaca lewat konektor yang dimuat
 2. **Menulis**: selama percakapan, ia langsung menulis hal yang diputuskan, preferensi, dan «tolong ingat ini» di bagian atas `decisions.md`; hal terkait pekerjaan pribadi ke `profile/`; dan di akhir setiap giliran ke bagian «Log» pada buku harian di `diary/`
 3. **Merapikan (malam · `dreaming`)**: memindahkan hal yang dipelajari dari log buku harian ke `profile/` dan tempat lain, memeriksa duplikasi, pembengkakan, dan kontradiksi, lalu menyusun ulang daftar isi. Ketidakcocokan antarcatatan ditulis di catatan pemeriksaan dan ditanyakan kepada pengguna di «agenda hari ini» keesokan paginya. Percakapan yang lupa dicatat dicari dari log percakapan lokal dan ditambahkan ke buku harian (`scripts/diary_backfill.py`. Hanya Claude Code. Teks lengkap percakapan tidak disimpan)
 4. **Menumbuhkan (mingguan · `self-improvement`)**: mengusulkan perbaikan dari keluhan dan koreksi dalam percakapan; jika disetujui, membuat dan menguji skill, dan hanya mulai memakai yang lolos (lihat «Mekanisme memperbaiki diri» di bawah)
@@ -58,7 +58,7 @@ Setelah disetujui, proses berjalan dengan urutan berikut. **Sebelum lolos uji, t
 Jika Anda meminta hal yang sama berkali-kali atau menyampaikan bahwa sesuatu perlu diperbaiki, pemeriksaan mingguan (`self-improvement`) akan mengusulkan «maukah dibuatkan prosedur seperti ini?». Cukup jawab «tolong ya», dan agen membuatnya di dalam percakapan. Pengguna tidak perlu menyentuh berkas atau mengetik perintah.
 
 - Skill khusus ditempatkan di `skills/` pada folder memori, satu folder per skill (terpisah dari skill standar plugin)
-- Setiap kali percakapan dimulai, daftarnya otomatis disampaikan ke agen dan disalin ke bentuk yang dapat langsung dipakai pintu masuk saat ini, di lokasi skill pribadinya (lokasinya ada di tabel host di bawah; pada Claude Code, hanya saat pemuatan otomatis sudah didaftarkan) (`scripts/memory_boot.py`. Untuk menghentikannya, variabel lingkungan `WORK_AGENT_SKILL_SYNC=0`). Jika di PC sudah ada skill lain dengan nama sama, tidak ditimpa; ditanyakan apakah namanya diganti. Tidak pernah menghapus
+- Setiap kali percakapan dimulai, daftarnya otomatis disampaikan ke agen dan disalin ke bentuk yang dapat langsung dipakai pintu masuk saat ini, di lokasi skill pribadinya (lokasinya ada di tabel host di bawah) (`scripts/memory_boot.py`. Untuk menghentikannya, variabel lingkungan `WORK_AGENT_SKILL_SYNC=0`). Jika di PC sudah ada skill lain dengan nama sama, tidak ditimpa; ditanyakan apakah namanya diganti. Tidak pernah menghapus
 - Jika folder memori digunakan lewat konektor, tidak disalin ke PC; agen membaca daftar di `skills/` lalu memakainya
 
 ## Isi folder memori
@@ -132,8 +132,6 @@ Untuk cara memasang di Codex, lihat «Menggunakan dengan Codex» di bawah.
    /plugin install personal-work-agent@personal-work-agent
    ```
 
-   Saat Anda berkata "mulai pengaturan", Claude Code menanyakan apakah poin-poin penting folder memori dimuat otomatis di awal setiap percakapan (disarankan). Jika Anda menjawab ya, satu entri ditambahkan ke pengaturan Claude Anda sendiri (`~/.claude/settings.json`). Jika menolak, agen membaca sendiri folder memori di awal.
-
 2. Buka kembali Claude Code (mulai sesi baru)
 3. Katakan 「**設定を始める**」 («mulai pengaturan») (`/personal-work-agent:start` sama saja)
 
@@ -170,7 +168,7 @@ irm https://raw.githubusercontent.com/sho5168/personal-work-agent/main/install.p
 ```
 
 - Prasyaratnya adalah Python 3.9 atau lebih baru dan perintah pintu masuk tempat memasang (bawaan: `claude` dari Claude Code; dengan `--host`, `codex` untuk Codex, `agy` atau git untuk Antigravity, git untuk Cursor). Jika tidak ada, ia menampilkan petunjuk lalu berhenti. Tidak memakai hak administrator (sudo)
-- Saat dipasang untuk Claude Code, ia juga mendaftarkan pemuatan otomatis di awal percakapan (untuk mematikannya: `setup.py --claude-autoload off`; agar tidak didaftarkan sejak awal, `--no-autoload`, di Windows `-NoAutoload`)
+- Pemuatan otomatis Claude Code di awal percakapan dilakukan oleh `hooks/hooks.json` milik plugin. Jika versi sebelumnya mendaftarkannya di pengaturan Anda sendiri (`~/.claude/settings.json`), `install.sh` / `install.ps1` akan menghapusnya agar tidak dimuat dua kali (untuk menghapus sendiri: `setup.py --claude-autoload off`)
 - Jika sudah di-clone, `bash install.sh --local` (di Windows `.\install.ps1 -Local`) memasang dari clone tersebut
 - Untuk memasang tanpa interaksi, gunakan `--vault <jalur>` (`--yes` saja tidak pernah memilih lokasi) (di Windows `-Yes` · `-Vault`). Untuk memasang ke Antigravity, Codex, atau Cursor, `--host antigravity` · `--host codex` · `--host cursor` (di Windows `-Entrance`; Cursor ditempatkan di `~/.cursor/plugins/local/personal-work-agent`). Untuk folder memori lewat konektor, `--connector "<deskripsi lokasi>"`
 - Untuk lingkungan sekali pakai di cloud atau pemasangan otomatis di tim, lihat [docs/cloud.md](docs/cloud.md)
@@ -188,8 +186,6 @@ Ada juga di lokasi setelah plugin dipasang (`~/.claude/plugins/cache/personal-wo
 ### Saat ingin berhenti
 
 ```
-# Jika Anda mendaftarkan pemuatan otomatis Claude Code, lepas dulu
-python3 -X utf8 ~/.claude/plugins/cache/personal-work-agent/personal-work-agent/<versi>/scripts/setup.py --claude-autoload off
 claude plugin uninstall personal-work-agent@personal-work-agent
 ```
 
@@ -302,7 +298,7 @@ Pembacaan log percakapan (untuk melengkapi buku harian) dan pengambilan agenda d
 
 | host | Tujuan salinan skill khusus | Konteks saat awal sesi | Membaca ulang log percakapan |
 |---|---|---|---|
-| `claude-code` | `~/.claude/skills` (jika ada `CLAUDE_CONFIG_DIR`, di bawahnya) | hook yang dapat didaftarkan saat "mulai pengaturan" (opsional; `~/.claude/settings.json`). Jika tidak ada, membaca sendiri mengikuti `agent-core` | Bisa |
+| `claude-code` | `~/.claude/skills` (jika ada `CLAUDE_CONFIG_DIR`, di bawahnya) | `hooks/hooks.json` milik plugin; jika hook tidak berjalan, membaca sendiri mengikuti `agent-core` | Bisa |
 | `antigravity` | `~/.gemini/config/skills` | `hooks.json` di direktori utama (sudah dikonfirmasi; aplikasi macOS). Jika tidak ada, membaca sendiri mengikuti `rules/AGENTS.md` | Tidak bisa |
 | `codex` | `~/.agents/skills` | `hooks/codex.json` (hanya jika pengguna sudah mempercayainya sekali). Jika tidak ada, membaca sendiri mengikuti `agent-core` | Tidak bisa |
 | `cursor` | `~/.cursor/skills` | `hooks/cursor.json` (belum dicek di perangkat nyata). Jika tidak ada, membaca sendiri mengikuti `agent-core` | Tidak bisa |
@@ -312,11 +308,11 @@ Pembacaan log percakapan (untuk melengkapi buku harian) dan pengambilan agenda d
 - Sumber pembacaan catatan percakapan (hanya claude-code): `~/.claude/projects/<proyek>/*.jsonl` (jika ada `CLAUDE_CONFIG_DIR`, di bawahnya)
 - Pengambilan agenda: prosedur (agen) membacanya dari tujuan koneksi agenda dan menaruhnya di berkas JSON (pengaturan `paths.calendar_events`). Skrip tidak memanggil layanan eksternal
 
-##### Hook Claude Code (`~/.claude/settings.json`)
+##### Hook Claude Code (`hooks/hooks.json`)
 
-- `SessionStart`: setiap sesi dimulai, memuat sekaligus poin utama folder memori (berkas pengaturan, daftar isi, baris terbaru log keputusan, catatan pemeriksaan yang belum selesai, ada tidaknya buku harian), aturan menulis memori, dan aturan format keluaran (sumber acuannya `scripts/output_format.py`) (`scripts/memory_boot.py`). Jika folder memori belum ditentukan, ditambahkan satu baris usulan pengaturan awal; jika pengaturan lewat konektor, aturan membaca dan menulis dimuat. Keluaran maksimal sekitar 6000 karakter. Dengan variabel lingkungan `WORK_AGENT_MEMORY_BOOT=0`, hanya bagian memori yang dapat dihentikan (aturan format keluaran tetap dimuat)
+- `SessionStart`: setiap sesi dimulai, memuat sekaligus poin utama folder memori (berkas pengaturan, daftar isi, baris terbaru log keputusan, catatan pemeriksaan yang belum selesai, ada tidaknya buku harian), aturan menulis memori, dan aturan format keluaran (sumber acuannya `scripts/output_format.py`) (`scripts/memory_boot.py`). Jika folder memori belum ditentukan, ditambahkan satu baris instruksi untuk memulai pengaturan awal (panduan setup) di awal percakapan; jika pengaturan lewat konektor, aturan membaca dan menulis dimuat. Keluaran maksimal sekitar 6000 karakter. Dengan variabel lingkungan `WORK_AGENT_MEMORY_BOOT=0`, hanya bagian memori yang dapat dihentikan (aturan format keluaran tetap dimuat)
 - Diberi `timeout`, dan skrip menangkap pengecualian lalu selalu berakhir normal, sehingga meskipun gagal percakapan tidak berhenti
-- Perintahnya memakai `python3`, dan jika tidak ada memakai `python` (`python3 ... || python ... || true`). Di Windows, diasumsikan Claude Code menjalankan hook dengan bash Git for Windows, dan `-X utf8` menyesuaikan masukan dan keluaran bahasa Jepang. Di lingkungan yang lebih dulu menemukan pengganti `python3` dari Microsoft Store (alias peluncur tanpa program sesungguhnya), ia beralih ke `python`. Jika tetap tidak berjalan, tulis ulang perintah di `~/.claude/settings.json` dengan jalur absolut Python yang dipakai.
+- Perintahnya memakai `python3`, dan jika tidak ada memakai `python` (`python3 ... || python ... || true`). Di Windows, diasumsikan Claude Code menjalankan hook dengan bash Git for Windows, dan `-X utf8` menyesuaikan masukan dan keluaran bahasa Jepang. Di lingkungan yang lebih dulu menemukan pengganti `python3` dari Microsoft Store (alias peluncur tanpa program sesungguhnya), ia beralih ke `python`. `${CLAUDE_PLUGIN_ROOT}` diganti dengan lokasi plugin. Jika entri yang didaftarkan dengan cara lama di `~/.claude/settings.json` masih ada, poin utama memori dimuat dua kali; hapus dengan `setup.py --claude-autoload off` (`doctor.py` akan memberi tahu).
 
 Nama indikator waktu berlalu dan nama catatan harian berbeda untuk tiap host (catatan tidak dicampur). Implementasinya ada di `scripts/work_host.py`. Format log percakapan Claude Code bukan spesifikasi publik, sehingga jika menemui bentuk yang tidak terbaca, ia berhenti disertai alasan.
 
@@ -402,7 +398,7 @@ Perbedaannya:
 - `references/` — aturan terperinci yang dirujuk prosedur (perapian memori · pembelajaran, dan lainnya)
 - `commands/start.md` — perintah garis miring `/personal-work-agent:start` (memulai pengaturan awal)
 - `install.sh` · `install.ps1` — pemasang satu baris dari terminal (penambahan plugin · pengaturan awal · pemeriksaan). `scripts/doctor.py` adalah pemeriksaan
-- `hooks/` — definisi hook. `codex.json` (untuk Codex) dan `cursor.json` (untuk Cursor). Hook Claude Code tidak ada di plugin; dapat didaftarkan di pengaturan Anda sendiri saat "mulai pengaturan" (`scripts/boot_launcher.py`). Untuk Antigravity adalah `hooks.json` di direktori utama
+- `hooks/` — definisi hook. `codex.json` (untuk Codex) dan `cursor.json` (untuk Cursor). `hooks.json` (untuk Claude Code; dibaca otomatis saat plugin dipasang). Untuk Antigravity adalah `hooks.json` di direktori utama
 - `examples/` — templat pengaturan untuk skrip (`config.example.json`) dan contoh folder memori yang sudah berkembang ([sample-vault/](examples/sample-vault/README.md). 5 hari dari tokoh fiktif)
 - `templates/` — templat berkas memori (daftar isi · log keputusan · catatan pemeriksaan · buku harian · tujuan · pengaturan, dan `README.md` tiap folder). Templat pengaturan `settings.md` menyatukan pengaturan memori · per bidang dengan pengaturan penelusuran pekerjaan · skrip menjadi satu
 - `docs/` — cara memakai penelusuran pekerjaan dan belajar sertifikasi (`work-follow.md`), cara memicu eksekusi berkala malam dan pagi (`scheduling.md`), pemasangan otomatis di cloud dan tim (`cloud.md`), diagram struktur keseluruhan (`images/architecture.png`), catatan penyerapan (`import-notes.md`)
@@ -417,7 +413,7 @@ python3 -X utf8 -m unittest discover -s tests
 
 ## Status (pemeriksaan operasi)
 
-Versi 0.10.0. Repositori publik (lisensi MIT). Karya peserta Google AI Challenge (Google Japan), kategori Bekerja dan Belajar.
+Versi 0.11.0. Repositori publik (lisensi MIT). Karya peserta Google AI Challenge (Google Japan), kategori Bekerja dan Belajar.
 
 **Yang berjalan** (dipastikan dengan uji otomatis. Uji berjalan di Python 3.9 dan 3.13 pada Linux dan Python 3.13 pada Windows)
 

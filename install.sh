@@ -2,7 +2,7 @@
 # Personal Work Agent のインストーラ（macOS / Linux）。
 #
 #   curl -fsSL https://raw.githubusercontent.com/sho5168/personal-work-agent/main/install.sh | bash
-#   bash install.sh [--local] [--vault PATH] [--connector 説明] [--host claude-code|antigravity|codex|cursor] [--yes] [--overwrite-config] [--no-doctor] [--no-autoload]
+#   bash install.sh [--local] [--vault PATH] [--connector 説明] [--host claude-code|antigravity|codex|cursor] [--yes] [--overwrite-config] [--no-doctor]
 #
 # やること: 入口（既定は Claude Code。--host で Antigravity・Codex・Cursor も選べる）にプラグインを入れる（入っていれば更新）→ 初回設定（scripts/setup.py）→ 点検（scripts/doctor.py）。
 # sudo は使わない。記憶フォルダの場所は利用者が決める。
@@ -25,14 +25,12 @@ usage() {
   --yes                確認に「はい」と答える（対話なし。場所は --vault PATH で必ず指定する）
   --overwrite-config   既存の設定ファイルの記憶フォルダを書き換える
   --no-doctor          最後の点検を行わない
-  --no-autoload        Claude Code の会話の始めの自動読み込み（setup.py --claude-autoload on）を登録しない
   -h, --help           この説明
 USAGE
 }
 
 LOCAL=0
 DOCTOR=1
-AUTOLOAD=1
 YES=0
 HAVE_TARGET=0
 SETUP_ARGS=()
@@ -42,7 +40,6 @@ while [ $# -gt 0 ]; do
   case "$1" in
     --local) LOCAL=1 ;;
     --no-doctor) DOCTOR=0 ;;
-    --no-autoload) AUTOLOAD=0 ;;
     --yes|-y) YES=1; SETUP_ARGS+=(--yes) ;;
     --overwrite-config) SETUP_ARGS+=(--overwrite-config) ;;
     --vault|--connector|--host)
@@ -249,13 +246,10 @@ run_setup() {
 }
 run_setup || die "初回設定が終わらなかった。もう一度: $PY -X utf8 \"$PLUGIN_DIR/scripts/setup.py\""
 
-# --- 会話の始めの自動読み込み（Claude Code のみ。任意。失敗しても続ける。--no-autoload で登録しない。やめるときは --claude-autoload off） ---
-if [ "$HOST" = "claude-code" ] && [ "$AUTOLOAD" = 1 ]; then
-  if "$PY" -X utf8 "$PLUGIN_DIR/scripts/setup.py" --claude-autoload on; then
-    :
-  else
-    say "  （会話の始めの自動読み込みは登録できなかった。無くても使える。あとで「設定を始める」で登録できる）"
-  fi
+# --- 旧方式の自動読み込み（利用者の settings.json の登録）の移行（Claude Code のみ。失敗しても続ける） ---
+# 会話の始めの自動読み込みは、プラグインの hooks/hooks.json が行う。旧方式の登録が残っていると二重に入るので、あれば外す。
+if [ "$HOST" = "claude-code" ]; then
+  "$PY" -X utf8 "$PLUGIN_DIR/scripts/setup.py" --claude-autoload off || true
 fi
 
 # --- 点検 ---

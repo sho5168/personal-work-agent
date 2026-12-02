@@ -178,92 +178,28 @@ def check_hooks():
         ok = False
     if not ok:
         return item('hooks', label, False, '', 'scripts/memory_boot.py が動かない。Python のバージョンと、プラグインの入れ直しを試す')
-    return item('hooks', label, True, 'additionalContext %d 文字' % len(special['additionalContext']))
+    try:
+        plugin_hook = json.loads((ROOT / 'hooks' / 'hooks.json').read_text(encoding='utf-8'))['hooks']['SessionStart'][0]['hooks'][0]['command']
+        assert 'memory_boot.py' in plugin_hook
+    except (OSError, ValueError, KeyError, IndexError, TypeError, AssertionError):
+        return item('hooks', label, False, '', 'hooks/hooks.json（Claude Code 用のフック）が読めない。プラグインの入れ直しを試す')
+    return item('hooks', label, True, 'additionalContext %d 文字（Claude Code 用のフックはプラグインの hooks/hooks.json）' % len(special['additionalContext']))
 
 
-AUTOLOAD_FIX = ('「設定を始める」と話しかけると、登録し直せる。自分で行うなら: ' + 'python3 -X utf8 "%s" --claude-autoload on' % (ROOT / 'scripts' / 'setup.py')
-                + '（python3 が無い PC では python か py -3 で実行する）')
-VERSION_PROBE = 'import sys; print(sys.version_info[0] * 100 + sys.version_info[1])'
-SEGMENT = re.compile(r'^(?:\w+="[^"]*"\s+)?(?P<exe>"[^"]+"|py -3|\S+)\s+-X\s+utf8\s+(?P<script>"[^"]+")')
-
-
-def hook_shell():
-    """登録されたコマンド（bash の書き方）を実行できるシェル。無ければ None。Windows は Git for Windows の bash（WSL の bash は別のフォルダの見え方なので使わない）。"""
-    candidates = [shutil.which('bash'), shutil.which('sh')]
-    if os.name == 'nt':
-        candidates = [c for c in candidates if c and 'system32' not in c.replace('\\', '/').lower()]
-        for base in (os.environ.get('ProgramFiles'), os.environ.get('ProgramFiles(x86)'), os.environ.get('LocalAppData')):
-            if base:
-                candidates.append(os.path.join(base, 'Git', 'bin', 'bash.exe'))
-    for candidate in candidates:
-        if candidate and os.path.isfile(candidate):
-            return candidate
-    return None
-
-
-def inspect_command(command):
-    """登録されたコマンドの中の Python と起動役を、実行せずに調べる。(動く Python の名前のリスト, 問題の文)。"""
-    working, problems, scripts = [], [], set()
-    for part in command.split(' || '):
-        found = SEGMENT.match(part.strip())
-        if not found:
-            continue
-        scripts.add(found.group('script').strip('"'))
-        exe = found.group('exe').strip('"')
-        argv = ['py', '-3'] if exe == 'py -3' else [exe]
-        looks_like_path = '/' in exe or '\\' in exe
-        if looks_like_path and not os.path.isfile(exe):
-            problems.append('登録された Python が見つかりません（%s）。Python を入れ直した・移した可能性があります' % exe)
-            continue
-        if not looks_like_path and not shutil.which(argv[0]):
-            continue
-        done = run_quiet(argv + ['-c', VERSION_PROBE], timeout=15)
-        try:
-            version = int(done.stdout.decode('utf-8', 'replace').strip()) if done is not None and done.returncode == 0 else 0
-        except ValueError:
-            version = 0
-        if version >= MIN_PYTHON[0] * 100 + MIN_PYTHON[1]:
-            working.append(exe)
-        elif looks_like_path:
-            problems.append('登録された Python が動きません（%s）' % exe)
-    for script in scripts:
-        if not os.path.isfile(script):
-            problems.append('自動読み込みの起動用ファイルがありません（%s）' % script)
-    return working, problems
+AUTOLOAD_FIX = ('旧方式の登録を外す: python3 -X utf8 "%s" --claude-autoload off' % (ROOT / 'scripts' / 'setup.py')
+                + '（python3 が無い PC では python か py -3 で実行する）。外しても、プラグインのフックが会話の始めに記憶の要点を入れる')
 
 
 def check_autoload(config_dir=None):
-    """登録された自動読み込みのコマンド文字列そのものを調べる（Claude Code のとき）。登録が無ければ「未登録」で通す。登録されているのに動かないときは ✗。"""
-    label = '会話の始めの自動読み込み（Claude Code）'
+    """旧方式の自動読み込み（利用者の settings.json の登録）が残っていないか。残っていると、プラグインのフックと二重に入る。"""
+    label = '旧方式の自動読み込み（settings.json の登録）'
     try:
         command = setup.registered_autoload_command(config_dir)
     except setup.SetupError as error:
         return item('autoload', label, True, 'Claude の設定ファイルを読めないので確認できない（%s）' % error, required=False)
     if command is None:
-        return item('autoload', label, True, '未登録（「設定を始める」で登録できる。登録しなくても、会話の始めにエージェントが記憶フォルダを読む）', required=False)
-    working, problems = inspect_command(command)
-    shell = hook_shell()
-    if shell:
-        payload = json.dumps({'hook_event_name': 'SessionStart', 'session_id': 'doctor', 'source': 'startup'}).encode('utf-8')
-        env = dict(os.environ)
-        env['PYTHONUTF8'] = '1'
-        env.pop('WORK_AGENT_MEMORY_BOOT', None)
-        try:
-            done = subprocess.run([shell, '-c', command], input=payload, stdout=subprocess.PIPE, stderr=subprocess.PIPE, env=env, timeout=30)
-            out = json.loads(done.stdout.decode('utf-8'))
-            text = out['hookSpecificOutput']['additionalContext']
-            if isinstance(text, str) and text:
-                return item('autoload', label, True, '登録されたコマンドを実際に実行して、記憶の要点が入ることを確認した（%d 文字）' % len(text))
-        except (OSError, subprocess.SubprocessError, ValueError, KeyError, TypeError):
-            pass
-        reason = '、'.join(problems) if problems else (
-            '登録されたコマンドを実行しても、記憶の要点が出ません（プラグインの場所が見つからない・Python が動かない可能性があります）')
-        return item('autoload', label, False, reason, AUTOLOAD_FIX)
-    if working and not problems:
-        return item('autoload', label, True, '登録された Python は動く（%s）。コマンド自体の実行は、この PC では確認できない（bash が見つからない）' % working[0])
-    if not working:
-        problems.append('登録されたコマンドで使える Python が見つかりません（python3・py・python のどれも動きません）')
-    return item('autoload', label, not problems, '、'.join(problems), AUTOLOAD_FIX)
+        return item('autoload', label, True, '残っていない（会話の始めの自動読み込みは、プラグインのフックが行う）', required=False)
+    return item('autoload', label, False, '旧方式の自動読み込みが settings.json に残っています。プラグインのフックと二重に入ります', AUTOLOAD_FIX, required=False)
 
 
 def check_skills(host=None):

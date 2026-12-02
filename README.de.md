@@ -32,7 +32,7 @@ Der Gedächtnisordner ist ein ganz normaler Ordner mit Markdown-Dateien. Es ist 
 
 Der Weg, auf dem aus Gesprächen Gedächtnis wird und wächst, besteht aus den vier Stufen der Abbildung. Je mehr Sie ihn nutzen, desto besser passt sich der Gedächtnisordner an Sie an.
 
-1. **Lesen**: Beim Start der Sitzung werden der Ort des Gedächtnisordners, das Wichtigste aus der Konfigurationsdatei, das Inhaltsverzeichnis, die neuesten Zeilen des Entscheidungsprotokolls, ungeklärte Prüfnotizen und die Schreibregeln automatisch geladen (`scripts/memory_boot.py`. Bei Claude Code, wenn das automatische Laden registriert ist; bei Antigravity, Codex und Cursor über den Hook des jeweiligen Einstiegspunkts). Die Gemini CLI liest es zu Beginn des Gesprächs selbst, gemäß `GEMINI.md`. Wird der Gedächtnisordner über einen Konnektor genutzt, wird die Regel zum Lesen über den Konnektor geladen
+1. **Lesen**: Beim Start der Sitzung werden der Ort des Gedächtnisordners, das Wichtigste aus der Konfigurationsdatei, das Inhaltsverzeichnis, die neuesten Zeilen des Entscheidungsprotokolls, ungeklärte Prüfnotizen und die Schreibregeln automatisch geladen (`scripts/memory_boot.py`. Bei Claude Code über die `hooks/hooks.json` des Plugins; bei Antigravity, Codex und Cursor über den Hook des jeweiligen Einstiegspunkts). Die Gemini CLI liest es zu Beginn des Gesprächs selbst, gemäß `GEMINI.md`. Wird der Gedächtnisordner über einen Konnektor genutzt, wird die Regel zum Lesen über den Konnektor geladen
 2. **Schreiben**: Während des Gesprächs schreibt er Entschiedenes, Vorlieben und „merk dir das“ sofort an den Anfang von `decisions.md`, Arbeitsbezogenes über die Person nach `profile/` und am Ende jedes Durchgangs in den Abschnitt „Protokoll“ des Tagebuchs in `diary/`
 3. **Aufräumen (Abend · `dreaming`)**: Er verschiebt Gelerntes aus dem Tagebuchprotokoll nach `profile/` und anderswohin, prüft auf Doppeltes, Aufblähung und Widersprüche und baut das Inhaltsverzeichnis neu auf. Unstimmigkeiten zwischen Aufzeichnungen schreibt er in die Prüfnotizen und fragt die Nutzerin oder den Nutzer am nächsten Morgen im „Tagesplan“. Nicht festgehaltene Gespräche werden im lokalen Gesprächsprotokoll gesucht und ins Tagebuch ergänzt (`scripts/diary_backfill.py`. Nur Claude Code. Der vollständige Gesprächstext wird nicht gespeichert)
 4. **Wachsenlassen (wöchentlich · `self-improvement`)**: Er schlägt aus den im Gespräch geäußerten Beschwerden und Korrekturen Verbesserungen vor; bei Genehmigung erstellt und testet er den Skill und nimmt nur den in Gebrauch, der den Test besteht (siehe „So korrigiert er sich selbst“ weiter unten)
@@ -58,7 +58,7 @@ Nach der Genehmigung geht es in dieser Reihenfolge weiter. **Bis der Test bestan
 Wenn Sie dieselbe Bitte mehrfach äußern oder sagen, dass etwas verbessert werden soll, schlägt die wöchentliche Prüfung (`self-improvement`) vor: „Soll ich dafür eine Arbeitsanleitung erstellen?“ Es genügt, mit „Bitte“ zu antworten, dann erstellt der Agent sie im Gespräch. Die Nutzerin oder der Nutzer muss weder Dateien anfassen noch Befehle eingeben.
 
 - Eigene Skills liegen in `skills/` des Gedächtnisordners, ein Ordner pro Skill (getrennt von den Standard-Skills des Plugins)
-- Bei jedem Gesprächsbeginn wird die Liste automatisch dem Agenten mitgeteilt und in eine Form kopiert, die der aktuelle Einstiegspunkt direkt nutzen kann, an dessen Ort für persönliche Skills (der Ort steht in der Host-Tabelle unten; bei Claude Code nur, wenn das automatische Laden registriert ist) (`scripts/memory_boot.py`. Zum Abschalten die Umgebungsvariable `WORK_AGENT_SKILL_SYNC=0`). Gibt es auf dem PC schon einen anderen Skill mit demselben Namen, wird er nicht überschrieben, sondern gefragt, ob der Name geändert werden soll. Gelöscht wird nichts
+- Bei jedem Gesprächsbeginn wird die Liste automatisch dem Agenten mitgeteilt und in eine Form kopiert, die der aktuelle Einstiegspunkt direkt nutzen kann, an dessen Ort für persönliche Skills (der Ort steht in der Host-Tabelle unten) (`scripts/memory_boot.py`. Zum Abschalten die Umgebungsvariable `WORK_AGENT_SKILL_SYNC=0`). Gibt es auf dem PC schon einen anderen Skill mit demselben Namen, wird er nicht überschrieben, sondern gefragt, ob der Name geändert werden soll. Gelöscht wird nichts
 - Wird der Gedächtnisordner über einen Konnektor genutzt, wird nicht auf den PC kopiert, sondern der Agent liest die Liste in `skills/` und nutzt die Skills
 
 ## Inhalt des Gedächtnisordners
@@ -132,8 +132,6 @@ Zur Installation für Codex siehe weiter unten „Mit Codex nutzen“.
    /plugin install personal-work-agent@personal-work-agent
    ```
 
-   Wenn Sie „Einrichtung starten“ sagen, fragt Claude Code, ob das Wichtigste aus dem Gedächtnisordner zu Beginn jedes Gesprächs automatisch geladen werden soll (empfohlen). Bei „Ja“ wird genau ein Eintrag in Ihre eigenen Claude-Einstellungen (`~/.claude/settings.json`) eingetragen. Bei „Nein“ liest der Agent den Gedächtnisordner zu Beginn selbst.
-
 2. Öffnen Sie Claude Code neu (starten Sie eine neue Sitzung)
 3. Sagen Sie 「**設定を始める**」 („Einrichtung starten“) (`/personal-work-agent:start` bewirkt dasselbe)
 
@@ -170,7 +168,7 @@ irm https://raw.githubusercontent.com/sho5168/personal-work-agent/main/install.p
 ```
 
 - Voraussetzung sind Python 3.9 oder neuer und der Befehl des Einstiegspunkts, in den installiert wird (standardmäßig `claude` von Claude Code; mit `--host` `codex` für Codex, `agy` oder git für Antigravity, git für Cursor). Fehlt etwas, zeigt er einen Hinweis und hält an. Administratorrechte (sudo) werden nicht verwendet
-- Bei der Installation für Claude Code wird auch das automatische Laden zu Gesprächsbeginn registriert (abschalten mit `setup.py --claude-autoload off`; um es von vornherein nicht zu registrieren, `--no-autoload`, unter Windows `-NoAutoload`)
+- Das automatische Laden von Claude Code zu Gesprächsbeginn übernimmt die `hooks/hooks.json` des Plugins. Hat eine frühere Version es in Ihren eigenen Einstellungen (`~/.claude/settings.json`) eingetragen, entfernen `install.sh` / `install.ps1` den Eintrag, damit nicht doppelt geladen wird (zum selbst Entfernen: `setup.py --claude-autoload off`)
 - Wenn Sie schon geklont haben, installiert `bash install.sh --local` (unter Windows `.\install.ps1 -Local`) aus diesem Klon
 - Für eine Installation ohne Dialog nutzen Sie `--vault <Pfad>` (`--yes` allein wählt nie einen Ort) (unter Windows `-Yes` · `-Vault`). Für die Installation in Antigravity, Codex oder Cursor `--host antigravity` · `--host codex` · `--host cursor` (unter Windows `-Entrance`; Cursor liegt in `~/.cursor/plugins/local/personal-work-agent`). Für einen Gedächtnisordner über einen Konnektor `--connector "<Beschreibung des Orts>"`
 - Für Wegwerf-Umgebungen in der Cloud oder die automatische Einführung im Team siehe [docs/cloud.md](docs/cloud.md)
@@ -188,8 +186,6 @@ Es liegt auch an dem Ort nach der Plugin-Installation (`~/.claude/plugins/cache/
 ### Deinstallieren
 
 ```
-# Falls Sie das automatische Laden für Claude Code eingetragen haben, zuerst entfernen
-python3 -X utf8 ~/.claude/plugins/cache/personal-work-agent/personal-work-agent/<Version>/scripts/setup.py --claude-autoload off
 claude plugin uninstall personal-work-agent@personal-work-agent
 ```
 
@@ -302,7 +298,7 @@ Das Lesen der Gesprächsprotokolle (zum Nachtragen des Tagebuchs) und das Abrufe
 
 | host | Kopierziel eigener Skills | Kontext beim Sitzungsstart | Erneutes Einlesen der Gesprächsprotokolle |
 |---|---|---|---|
-| `claude-code` | `~/.claude/skills` (bei `CLAUDE_CONFIG_DIR` darunter) | Hook, der bei „Einrichtung starten“ eingetragen werden kann (optional; `~/.claude/settings.json`). Ohne ihn liest der Agent selbst gemäß `agent-core` | Möglich |
+| `claude-code` | `~/.claude/skills` (bei `CLAUDE_CONFIG_DIR` darunter) | die `hooks/hooks.json` des Plugins; läuft der Hook nicht, liest der Agent selbst gemäß `agent-core` | Möglich |
 | `antigravity` | `~/.gemini/config/skills` | `hooks.json` im Hauptverzeichnis (bestätigt; macOS-App). Ohne ihn liest er selbst gemäß `rules/AGENTS.md` | Nicht möglich |
 | `codex` | `~/.agents/skills` | `hooks/codex.json` (nur wenn die Nutzerin oder der Nutzer einmal vertraut hat). Ohne ihn liest er selbst gemäß `agent-core` | Nicht möglich |
 | `cursor` | `~/.cursor/skills` | `hooks/cursor.json` (auf echter Hardware nicht geprüft). Ohne ihn liest er selbst gemäß `agent-core` | Nicht möglich |
@@ -312,11 +308,11 @@ Das Lesen der Gesprächsprotokolle (zum Nachtragen des Tagebuchs) und das Abrufe
 - Quelle für das Lesen der Gesprächsaufzeichnungen (nur claude-code): `~/.claude/projects/<Projekt>/*.jsonl` (bei `CLAUDE_CONFIG_DIR` darunter)
 - Abrufen der Termine: Die Arbeitsanleitung (der Agent) liest sie vom Verbindungsziel für Termine und legt sie in einer JSON-Datei ab (Einstellung `paths.calendar_events`). Die Skripte rufen keine externen Dienste auf
 
-##### Hooks von Claude Code (`~/.claude/settings.json`)
+##### Hooks von Claude Code (`hooks/hooks.json`)
 
-- `SessionStart`: Bei jedem Sitzungsstart lädt er das Wichtigste aus dem Gedächtnisordner (Konfigurationsdatei, Inhaltsverzeichnis, neueste Zeilen des Entscheidungsprotokolls, ungeklärte Prüfnotizen, ob es ein Tagebuch gibt), die Schreibregeln für das Gedächtnis und die Regeln zum Ausgabeformat (maßgeblich ist `scripts/output_format.py`) gebündelt (`scripts/memory_boot.py`). Steht der Gedächtnisordner nicht fest, fügt er eine Zeile mit dem Vorschlag zur Ersteinrichtung hinzu; bei einer Konfiguration über Konnektor lädt er die Lese- und Schreibregeln. Die Ausgabe umfasst höchstens etwa 6000 Zeichen. Mit der Umgebungsvariable `WORK_AGENT_MEMORY_BOOT=0` lässt sich nur der Gedächtnisteil stoppen (die Regeln zum Ausgabeformat werden trotzdem geladen)
+- `SessionStart`: Bei jedem Sitzungsstart lädt er das Wichtigste aus dem Gedächtnisordner (Konfigurationsdatei, Inhaltsverzeichnis, neueste Zeilen des Entscheidungsprotokolls, ungeklärte Prüfnotizen, ob es ein Tagebuch gibt), die Schreibregeln für das Gedächtnis und die Regeln zum Ausgabeformat (maßgeblich ist `scripts/output_format.py`) gebündelt (`scripts/memory_boot.py`). Steht der Gedächtnisordner nicht fest, fügt er eine Zeile hinzu, die anweist, zu Gesprächsbeginn die Ersteinrichtung (die setup-Anleitung) zu starten; bei einer Konfiguration über Konnektor lädt er die Lese- und Schreibregeln. Die Ausgabe umfasst höchstens etwa 6000 Zeichen. Mit der Umgebungsvariable `WORK_AGENT_MEMORY_BOOT=0` lässt sich nur der Gedächtnisteil stoppen (die Regeln zum Ausgabeformat werden trotzdem geladen)
 - Es gibt ein `timeout`, und das Skript fängt Ausnahmen ab und endet immer normal, sodass das Gespräch auch bei einem Fehler nicht angehalten wird
-- Der Befehl nutzt `python3` und, falls es das nicht gibt, `python` (`python3 ... || python ... || true`). Unter Windows wird vorausgesetzt, dass Claude Code die Hooks mit der Bash von Git for Windows ausführt, und mit `-X utf8` wird die Ein- und Ausgabe an Japanisch angepasst. In Umgebungen, in denen zuerst der Ersatz für `python3` aus dem Microsoft Store gefunden wird (ein Startalias ohne eigentliches Programm), wird auf `python` gewechselt. Funktioniert es trotzdem nicht, schreiben Sie den Befehl in `~/.claude/settings.json` auf den absoluten Pfad des verwendeten Python um.
+- Der Befehl nutzt `python3` und, falls es das nicht gibt, `python` (`python3 ... || python ... || true`). Unter Windows wird vorausgesetzt, dass Claude Code die Hooks mit der Bash von Git for Windows ausführt, und mit `-X utf8` wird die Ein- und Ausgabe an Japanisch angepasst. In Umgebungen, in denen zuerst der Ersatz für `python3` aus dem Microsoft Store gefunden wird (ein Startalias ohne eigentliches Programm), wird auf `python` gewechselt. `${CLAUDE_PLUGIN_ROOT}` wird durch den Ort des Plugins ersetzt. Bleibt ein nach der alten Methode in `~/.claude/settings.json` eingetragener Eintrag bestehen, wird das Wichtigste aus dem Gedächtnis doppelt geladen; entfernen Sie ihn mit `setup.py --claude-autoload off` (`doctor.py` weist darauf hin).
 
 Der Name der Kennzahl für die verstrichene Zeit und der Name der Tagesnotiz unterscheiden sich je host (die Aufzeichnungen werden nicht vermischt). Die Umsetzung steht in `scripts/work_host.py`. Das Format der Gesprächsprotokolle von Claude Code ist keine öffentliche Spezifikation; stößt er auf eine nicht lesbare Form, hält er mit Begründung an.
 
@@ -402,7 +398,7 @@ Unterschiede:
 - `references/` — Detailregeln, auf die die Arbeitsanleitungen verweisen (Aufräumen des Gedächtnisses, Lernen usw.)
 - `commands/start.md` — Slash-Befehl `/personal-work-agent:start` (Ersteinrichtung starten)
 - `install.sh` · `install.ps1` — Einzeiler-Installer fürs Terminal (Plugin hinzufügen, Ersteinrichtung, Prüfung). `scripts/doctor.py` ist die Prüfung
-- `hooks/` — Definition der Hooks. `codex.json` (für Codex) und `cursor.json` (für Cursor). Der Hook für Claude Code liegt nicht im Plugin, sondern kann bei „Einrichtung starten“ in Ihren eigenen Einstellungen eingetragen werden (`scripts/boot_launcher.py`). Der für Antigravity ist die `hooks.json` im Hauptverzeichnis
+- `hooks/` — Definition der Hooks. `codex.json` (für Codex) und `cursor.json` (für Cursor). `hooks.json` (für Claude Code; wird bei der Installation des Plugins automatisch gelesen). Der für Antigravity ist die `hooks.json` im Hauptverzeichnis
 - `examples/` — Konfigurationsvorlage für die Skripte (`config.example.json`) und ein Muster eines gewachsenen Gedächtnisordners ([sample-vault/](examples/sample-vault/README.md). 5 Tage einer fiktiven Person)
 - `templates/` — Vorlagen für die Gedächtnisdateien (Inhaltsverzeichnis, Entscheidungsprotokoll, Prüfnotizen, Tagebuch, Ziele, Konfiguration und die `README.md` je Ordner). Die Konfigurationsvorlage `settings.md` fasst die Einstellungen für Gedächtnis und Bereiche mit denen der Arbeitsnachverfolgung und der Skripte in einer Datei zusammen
 - `docs/` — Nutzung der Arbeitsnachverfolgung und des Zertifizierungslernens (`work-follow.md`), Anstoßen der regelmäßigen Läufe am Abend und Morgen (`scheduling.md`), automatische Einführung in der Cloud und im Team (`cloud.md`), Gesamtstrukturdiagramm (`images/architecture.png`), Importnotizen (`import-notes.md`)
@@ -417,7 +413,7 @@ python3 -X utf8 -m unittest discover -s tests
 
 ## Stand (Funktionsprüfung)
 
-Version 0.10.0. Öffentliches Repository (MIT-Lizenz). Beitrag zum Google AI Challenge (Google Japan), Kategorie Arbeiten und Lernen.
+Version 0.11.0. Öffentliches Repository (MIT-Lizenz). Beitrag zum Google AI Challenge (Google Japan), Kategorie Arbeiten und Lernen.
 
 **Was funktioniert** (durch automatische Tests bestätigt. Die Tests laufen unter Linux mit Python 3.9 und 3.13 und unter Windows mit Python 3.13)
 

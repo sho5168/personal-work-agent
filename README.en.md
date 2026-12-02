@@ -30,7 +30,7 @@ A memory folder is an ordinary folder of Markdown files. No special app is neede
 
 The flow by which conversations become memory, and memory grows, has the four stages in the diagram. The more you use it, the better the memory folder fits you.
 
-1. **Read**: when a session starts, the memory folder location, the key points of the settings file, the index, the newest decision-log lines, unresolved review notes, and the writing rules are loaded automatically (`scripts/memory_boot.py`; Claude Code loads it once its automatic loading is registered, and Antigravity, Codex, and Cursor load it through their own hooks). Gemini CLI reads them itself at the start of a conversation, following `GEMINI.md`. When the memory folder is connector-based, connector read/write rules are loaded instead
+1. **Read**: when a session starts, the memory folder location, the key points of the settings file, the index, the newest decision-log lines, unresolved review notes, and the writing rules are loaded automatically (`scripts/memory_boot.py`; Claude Code loads it through the plugin's `hooks/hooks.json`, and Antigravity, Codex, and Cursor load it through their own hooks). Gemini CLI reads them itself at the start of a conversation, following `GEMINI.md`. When the memory folder is connector-based, connector read/write rules are loaded instead
 2. **Write**: during a conversation, decisions, preferences, and anything you say "remember" go to the top of `decisions.md`; facts about you go to `profile/`; and at the end of a turn, a log line goes into that day's `diary/` — all written on the spot
 3. **Consolidate (nightly, `dreaming`)**: moves learnings from diary logs into `profile/` and elsewhere, checks for duplication, bloat, and contradictions, and rebuilds the index. Contradictions between records go into the review notes and are asked about in the next morning's "today's plan". Conversations whose writing was missed are found in the local conversation logs and added to the diary (`scripts/diary_backfill.py`; Claude Code only; full conversation text is never stored)
 4. **Grow (weekly, `self-improvement`)**: proposes fixes from complaints and corrections that came up in conversation; once approved, it builds a skill, tests it, and starts using it only if it passes (see "How it fixes itself" below)
@@ -56,7 +56,7 @@ Once approved, it proceeds in this order. **Nothing enters the version you use e
 If you find yourself asking for the same thing repeatedly, or correcting the agent, the weekly review (`self-improvement`) will propose: "Shall I turn this into a skill for you?" Just say yes, and the agent creates it inside the conversation. You never touch a file or type a command.
 
 - Personal skills live in the memory folder's `skills/`, one folder per skill (separate from the plugin's built-in skills)
-- At the start of each conversation, their list is automatically passed to the agent, and they are also copied into a form the current entrance can use directly, in its personal-skills location (see the host table below; on Claude Code only when the automatic loading is registered) (`scripts/memory_boot.py`; stop this with the environment variable `WORK_AGENT_SKILL_SYNC=0`). If a different skill with the same name exists on the PC, it is never overwritten — the agent renames or asks. Skills are never deleted
+- At the start of each conversation, their list is automatically passed to the agent, and they are also copied into a form the current entrance can use directly, in its personal-skills location (see the host table below) (`scripts/memory_boot.py`; stop this with the environment variable `WORK_AGENT_SKILL_SYNC=0`). If a different skill with the same name exists on the PC, it is never overwritten — the agent renames or asks. Skills are never deleted
 - When the memory folder is accessed through a connector, nothing is copied to the PC; the agent reads the `skills/` list and uses it directly
 
 ## Inside a memory folder
@@ -130,8 +130,6 @@ For Codex, see "Using it with Codex" below.
    /plugin install personal-work-agent@personal-work-agent
    ```
 
-   When you say "start setup", Claude Code asks whether to load the key points of your memory folder automatically at the start of every conversation (recommended). If you say yes, one entry is added to your own Claude settings (`~/.claude/settings.json`). If you decline, the agent reads the memory folder itself at the start.
-
 2. Restart Claude Code (start a new session)
 3. Say "**設定を始める**" ("start setup"; or run `/personal-work-agent:start`)
 
@@ -168,7 +166,7 @@ irm https://raw.githubusercontent.com/sho5168/personal-work-agent/main/install.p
 ```
 
 - Requires Python 3.9+ and the command of the entrance you install into (by default the `claude` command of Claude Code; with `--host`, `codex` for Codex, `agy` or git for Antigravity, git for Cursor). If one is missing, it explains and stops. It never uses administrator rights (sudo)
-- When installed for Claude Code, it also registers Claude Code's automatic loading at the start of a conversation (turn it off with `setup.py --claude-autoload off`; to not register it in the first place, use `--no-autoload`, Windows: `-NoAutoload`)
+- Claude Code's automatic loading at the start of a conversation is done by the plugin's `hooks/hooks.json`. If an earlier version registered it in your own settings (`~/.claude/settings.json`), `install.sh` / `install.ps1` remove it so it is not loaded twice (to remove it yourself: `setup.py --claude-autoload off`)
 - If you already have a clone, use `bash install.sh --local` (Windows: `.\install.ps1 -Local`) to install from that clone
 - Non-interactive options: `--vault <path>` (`--yes` alone never picks a location) (Windows: `-Yes`, `-Vault`). For a connector-based memory folder, use `--connector "<description of the location>"`. To install into Antigravity, Codex, or Cursor, use `--host antigravity`, `--host codex`, or `--host cursor` (Windows: `-Entrance`; Cursor is placed in `~/.cursor/plugins/local/personal-work-agent`)
 - For disposable cloud environments and team rollouts, see [docs/cloud.md](docs/cloud.md)
@@ -186,8 +184,6 @@ A copy also exists where the plugin was installed (`~/.claude/plugins/cache/pers
 ### Uninstalling
 
 ```
-# If you registered the Claude Code auto-load, remove it first
-python3 -X utf8 ~/.claude/plugins/cache/personal-work-agent/personal-work-agent/<version>/scripts/setup.py --claude-autoload off
 claude plugin uninstall personal-work-agent@personal-work-agent
 ```
 
@@ -299,7 +295,7 @@ Reading conversation logs (for diary backfill) and fetching calendar events are 
 
 | host | Where personal skills are synced | Session-start context | Conversation-log backfill |
 |---|---|---|---|
-| `claude-code` | `~/.claude/skills` (under `CLAUDE_CONFIG_DIR` if set) | hook you can register during "start setup" (optional; `~/.claude/settings.json`); without it the agent reads it itself following `agent-core` | Yes |
+| `claude-code` | `~/.claude/skills` (under `CLAUDE_CONFIG_DIR` if set) | the plugin's `hooks/hooks.json`; if the hook does not run, the agent reads it itself following `agent-core` | Yes |
 | `antigravity` | `~/.gemini/config/skills` | root `hooks.json` (confirmed; macOS app); otherwise the agent reads it itself following `rules/AGENTS.md` | No |
 | `codex` | `~/.agents/skills` | `hooks/codex.json` (only after the user trusts it once); otherwise the agent reads it itself following `agent-core` | No |
 | `cursor` | `~/.cursor/skills` | `hooks/cursor.json` (unverified on a real machine); otherwise the agent follows `agent-core` and reads it itself | No |
@@ -309,11 +305,11 @@ Reading conversation logs (for diary backfill) and fetching calendar events are 
 - Conversation logs (claude-code only) are read from `~/.claude/projects/<project>/*.jsonl` (under `CLAUDE_CONFIG_DIR` if set)
 - Calendar events: a skill (the agent) reads them from the connected calendar service and places them in a JSON file (the `paths.calendar_events` setting). The scripts never call external services themselves
 
-##### Claude Code hooks (`~/.claude/settings.json`)
+##### Claude Code hooks (`hooks/hooks.json`)
 
-- `SessionStart`: at the start of every session, loads in one bundle the memory essentials (settings file, index, newest decision-log lines, unresolved review notes, whether today's diary exists), the rules for writing memory, and the output-format rules (canonical source: `scripts/output_format.py`), via `scripts/memory_boot.py`. If no memory folder has been chosen, it loads a one-line suggestion to run setup; if the folder is connector-based, it loads the connector read/write rules instead. Output is capped at about 6,000 characters. `WORK_AGENT_MEMORY_BOOT=0` stops only the memory part (the output-format rules still load)
+- `SessionStart`: at the start of every session, loads in one bundle the memory essentials (settings file, index, newest decision-log lines, unresolved review notes, whether today's diary exists), the rules for writing memory, and the output-format rules (canonical source: `scripts/output_format.py`), via `scripts/memory_boot.py`. If no memory folder has been chosen, it loads a one-line instruction to start the initial setup (the setup guide) at the beginning of the conversation; if the folder is connector-based, it loads the connector read/write rules instead. Output is capped at about 6,000 characters. `WORK_AGENT_MEMORY_BOOT=0` stops only the memory part (the output-format rules still load)
 - A `timeout` is set, and the scripts swallow exceptions and always exit normally, so a failure never stops a conversation
-- Commands are written as `python3`, falling back to `python` (`python3 ... || python ... || true`). On Windows, Claude Code runs hooks through Git for Windows bash, with `-X utf8` for Japanese input/output. Where the Microsoft Store `python3` stub (a launcher with no real interpreter) is found first, it falls back to `python`. If it still doesn't work, rewrite the command in `~/.claude/settings.json` to the absolute path of a working Python
+- Commands are written as `python3`, falling back to `python` (`python3 ... || python ... || true`). On Windows, Claude Code runs hooks through Git for Windows bash, with `-X utf8` for Japanese input/output. Where the Microsoft Store `python3` stub (a launcher with no real interpreter) is found first, it falls back to `python`. `${CLAUDE_PLUGIN_ROOT}` is replaced with the plugin's location. If an entry registered in `~/.claude/settings.json` by the old method remains, the memory essentials are loaded twice, so remove it with `setup.py --claude-autoload off` (`doctor.py` tells you).
 
 Elapsed-time metric names and daily note names differ per host (records are not mixed). Implementation: `scripts/work_host.py`. The Claude Code conversation log format is not a public specification, so if an unreadable shape is encountered, the code stops with a reason.
 
@@ -399,7 +395,7 @@ Differences:
 - `references/` — detailed rules referenced from the skills (memory consolidation, study, …)
 - `commands/start.md` — the slash command `/personal-work-agent:start` (starts first-time setup)
 - `install.sh` / `install.ps1` — one-line terminal installers (add the plugin, run setup, run the health check). `scripts/doctor.py` is the health check
-- `hooks/` — hook definitions. `codex.json` (for Codex) and `cursor.json` (for Cursor). The Claude Code hook is not in the plugin; it can be registered in your own settings during "start setup" (`scripts/boot_launcher.py`). The Antigravity hook is the root `hooks.json`
+- `hooks/` — hook definitions. `codex.json` (for Codex) and `cursor.json` (for Cursor). `hooks.json` (for Claude Code; read automatically when the plugin is installed). The Antigravity hook is the root `hooks.json`
 - `examples/` — a sample script config (`config.example.json`) and a sample grown memory folder ([sample-vault/](examples/sample-vault/README.md) — five days of a fictional person)
 - `templates/` — templates for memory files (index, decision log, review notes, diary, goals, settings, plus a `README.md` per folder). The `settings.md` template combines memory/domain settings and work-follow-up/script settings in one file
 - `docs/` — how to use work follow-up and exam study (`work-follow.md`), how to schedule the nightly/morning runs (`scheduling.md`), automated rollout for cloud and teams (`cloud.md`), an architecture diagram (`images/architecture.png`), and import notes (`import-notes.md`)
@@ -414,7 +410,7 @@ python3 -X utf8 -m unittest discover -s tests
 
 ## Status
 
-Version 0.10.0. Public repository (MIT License). An entry to the Google AI Challenge (Google Japan), Work & Learning category.
+Version 0.11.0. Public repository (MIT License). An entry to the Google AI Challenge (Google Japan), Work & Learning category.
 
 **Working** (verified by automated tests, which run on Linux with Python 3.9 and 3.13, and on Windows with Python 3.13):
 

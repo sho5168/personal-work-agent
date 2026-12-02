@@ -262,9 +262,17 @@ class MemoryBoot(BootBase):
         self.assertIn(str(self.vault), text)
         self.assertIn('記憶のルール', text)
 
-    def test_launcher_is_what_the_registered_hook_runs(self):
-        self.assertTrue((ROOT / 'scripts' / 'boot_launcher.py').is_file())
-        self.assertIn('boot_launcher.py', (ROOT / 'scripts' / 'setup.py').read_text(encoding='utf-8'))
+    def test_claude_code_session_start_without_vault_directs_setup(self):
+        payload = json.dumps({'hook_event_name': 'SessionStart', 'session_id': 's', 'source': 'startup'})
+        result = self.boot({}, stdin=payload, args=['--host', 'claude-code'])
+        self.assertEqual(result.returncode, 0)
+        out = json.loads(result.stdout.decode('utf-8'))
+        self.assertEqual(out['hookSpecificOutput']['hookEventName'], 'SessionStart')
+        text = out['hookSpecificOutput']['additionalContext']
+        self.assertIn('初回設定がまだ行われていません', text)
+        self.assertIn('setup 手順書に従って初回設定を始めること', text)
+        self.assertIn('おすすめはしない', text)
+        self.assertNotIn('提案すること', text)
 
 
 class PersonalSkills(BootBase):
