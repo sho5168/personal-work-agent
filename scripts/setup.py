@@ -24,6 +24,7 @@
 import argparse
 import json
 import os
+import re
 import shutil
 import sys
 import tempfile
@@ -146,6 +147,11 @@ def save_config(path, data):
                          % (path, error.__class__.__name__, text))
 
 
+def declined(result):
+    """write_config / write_connector_config の結果が「利用者が断ったので既存の設定を残した」か。同じ設定で変更なしの場合は含めない。"""
+    return result.startswith('変更なし（既存の設定ファイルを残しました')
+
+
 def write_config(path, vault, host, assume_yes=False, overwrite=False, input_fn=input):
     """設定ファイルを書く。既存の設定は、利用者の確認なしに消さない。結果の文字列を返す。"""
     existing = read_config(path)
@@ -159,7 +165,10 @@ def write_config(path, vault, host, assume_yes=False, overwrite=False, input_fn=
         current = data.get('vault')
         if isinstance(current, str) and current.strip() and Path(current).expanduser() == vault and data.get('host', host) == host:
             return '変更なし（既に同じ記憶フォルダが設定されています）'
-        if current and Path(str(current)).expanduser() != vault:
+        if isinstance(current, str) and current.strip() and Path(current).expanduser() == vault:
+            question = '設定ファイルの入口（host）を %s から %s に更新します。よいですか' % (data.get('host'), host)
+            ok = overwrite or confirm(question, assume_yes, input_fn)
+        elif current and Path(str(current)).expanduser() != vault:
             question = '設定ファイルには別の記憶フォルダ（%s）があります。この場所に書き換えますか' % current
             ok = overwrite or (not assume_yes and confirm(question, input_fn=input_fn))
         else:
@@ -168,7 +177,7 @@ def write_config(path, vault, host, assume_yes=False, overwrite=False, input_fn=
         if not ok:
             return '変更なし（既存の設定ファイルを残しました。直接 "vault" を書き換えるか、--overwrite-config を付けて再実行してください）'
         data['vault'] = str(vault)
-        data.setdefault('host', host)
+        data['host'] = host   # 入口を変えて設定し直したときも、設定ファイルの host を今の入口にそろえる
         if data.get('vault_access') == 'connector':
             data['vault_access'] = 'local'
             data.pop('vault_hint', None)
@@ -191,7 +200,7 @@ def write_connector_config(path, hint, host, assume_yes=False, overwrite=False, 
             return '変更なし（既に同じ設定です）'
         if not (overwrite or confirm('既存の設定ファイルにコネクタ経由の記憶フォルダ（%s）を書き足します。よいですか' % hint, assume_yes, input_fn)):
             return '変更なし（既存の設定ファイルを残しました）'
-        data.setdefault('host', host)
+        data['host'] = host
         action = '更新'
     data['vault_access'] = 'connector'
     data['vault_hint'] = hint
@@ -251,7 +260,7 @@ def copy_starters(vault, names=None, dry_run=False, ledger=False):
     starters = [('index.md', names['index']), ('decisions.md', names['decisions']), ('review-notes.md', names['review']),
                 ('GOAL.md', names['goal']), ('settings.md', 'settings.md')]
     for source_name, target_name in starters:
-        target = vault / target_name
+        target = vault_names.inside(vault, target_name)
         if source_name == 'settings.md' and names['settings_file'] is not None:
             kept.append(names['settings_file'].name)
             continue
@@ -277,7 +286,7 @@ def copy_starters(vault, names=None, dry_run=False, ledger=False):
     if ledger:
         folders.append((names['ledger'], LEDGER_TEMPLATE))
     for real, template in folders:
-        target = vault / real
+        target = vault_names.inside(vault, real)
         if target.exists() and not target.is_dir():
             raise SetupError('フォルダを作れません（同名のファイルがあります）: %s' % target)
         is_new = not target.is_dir()
@@ -297,7 +306,7 @@ def copy_starters(vault, names=None, dry_run=False, ledger=False):
             if not dry_run:
                 shutil.copyfile(str(source), str(readme))
             created.append(real + '/README.md')
-    diary = vault / names['diary']
+    diary = vault_names.inside(vault, names['diary'])
     today = datetime.now().astimezone().date().isoformat()
     example = diary / (today + '.md')
     if example.exists():
@@ -359,8 +368,9 @@ def run(vault_arg=None, host_arg=None, assume_yes=False, overwrite_config=False,
         if dry_run:
             out('--dry-run のため、何も書いていません')
             return vault
-        out('設定ファイル  ' + write_config(config_file, vault, host, assume_yes, overwrite_config, input_fn))
-        if after_setup:
+        result = write_config(config_file, vault, host, assume_yes, overwrite_config, input_fn)
+        out('設定ファイル  ' + result)
+        if after_setup and not declined(result):   # 断られて設定を書いていないときは、外側の追加の設定も書かない
             after_setup(config_file, out)
         if planned and confirm('上のものを作ります。よいですか', assume_yes, input_fn):
             created, kept = copy_starters(vault, names, ledger=ledger)
@@ -381,8 +391,9 @@ def run(vault_arg=None, host_arg=None, assume_yes=False, overwrite_config=False,
         created_folder = prepare_vault(vault, assume_yes, input_fn)
         if created_folder:
             out('フォルダを作りました: %s' % vault)
-        out('設定ファイル  ' + write_config(config_file, vault, host, assume_yes, overwrite_config, input_fn))
-        if after_setup:
+        result = write_config(config_file, vault, host, assume_yes, overwrite_config, input_fn)
+        out('設定ファイル  ' + result)
+        if after_setup and not declined(result):   # 断られて設定を書いていないときは、外側の追加の設定も書かない
             after_setup(config_file, out)
         created, kept = copy_starters(vault, ledger=ledger)
         for name in created:
@@ -404,8 +415,9 @@ def run_connector(hint, host_arg, config_file, assume_yes, overwrite_config, inp
     host = host_arg or work_config.DEFAULT_HOST
     if host not in work_config.HOSTS:
         raise SetupError('host には %s のどれかを指定してください（指定値: %s）' % (' / '.join(work_config.HOSTS), host))
-    out('設定ファイル  ' + write_connector_config(config_file, hint, host, assume_yes, overwrite_config, input_fn))
-    if after_setup:
+    result = write_connector_config(config_file, hint, host, assume_yes, overwrite_config, input_fn)
+    out('設定ファイル  ' + result)
+    if after_setup and not declined(result):   # 断られて設定を書いていないときは、外側の追加の設定も書かない
         after_setup(config_file, out)
     out('')
     out('記憶フォルダはコネクタ経由です（%s）。最初のファイルは、setup 手順書がコネクタ経由で作ります。' % hint)
@@ -460,17 +472,22 @@ def usable_python(executable=None):
     return path.as_posix()
 
 
+def shell_quote(text):
+    """bash の二重引用符の中で、そのままの文字として読まれるようにした文字列（\\ \" $ ` は \\ で打ち消す）。両端の " は付ける。"""
+    return '"%s"' % re.sub(r'([\\"$`])', r'\\\1', str(text))
+
+
 def autoload_command(script, root=None, python_exe=None):
     """Windows（Git for Windows の bash）でも通るよう、区切りは / にして二重引用符で囲む（空白・日本語のフォルダ名でも通る）。
     使う Python は、この設定を行っている Python の絶対パスを先頭に埋め込み、だめなら py -3・python3・python の順に試す
     （`py` だけが入っている PC・Microsoft Store の別名だけがある PC でも、何も起きないまま終わらない）。
     root を渡すと、起動役にプラグインの場所を環境変数 WORK_AGENT_ROOT で教える（キャッシュの外に入れたとき用）。"""
-    quoted = '"%s"' % Path(script).as_posix()
-    prefix = 'WORK_AGENT_ROOT="%s" ' % Path(root).as_posix() if root else ''
+    quoted = shell_quote(Path(script).as_posix())
+    prefix = 'WORK_AGENT_ROOT=%s ' % shell_quote(Path(root).as_posix()) if root else ''
     interpreters = []
     exe = usable_python(python_exe)
     if exe:
-        interpreters.append('"%s"' % exe)
+        interpreters.append(shell_quote(exe))
     interpreters.extend(['python3', 'py -3', 'python'])
     parts = ['%s%s -X utf8 %s 2>/dev/null' % (prefix, name, quoted) for name in interpreters]
     return ' || '.join(parts + ['true'])
