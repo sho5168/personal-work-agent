@@ -14,6 +14,8 @@ PLUGIN_ID="${PLUGIN}@${PLUGIN}"
 
 say() { printf '%s\n' "$*"; }
 die() { printf '✗ %s\n' "$*" >&2; exit 1; }
+# 行き先が消えた古いリンク（以前の --local で作ったもの）だけを外す。実体のフォルダや生きたリンクには触らない
+drop_broken_link() { if [ -L "$1" ] && [ ! -e "$1" ]; then rm -f "$1"; say "  壊れたリンクを外した: $1"; fi; }
 
 usage() {
   cat <<'USAGE'
@@ -140,6 +142,7 @@ if [ "$HOST" = "antigravity" ]; then
     agy plugin install "$SOURCE" || die "agy plugin install が失敗した。GitHub への接続を確かめる"
   elif [ "$LOCAL" = 1 ]; then
     mkdir -p "$(dirname "$PLUGIN_DIR")"
+    drop_broken_link "$PLUGIN_DIR"
     if [ -e "$PLUGIN_DIR" ]; then
       say "  既にある: $PLUGIN_DIR（そのまま使う）"
     else
@@ -148,6 +151,7 @@ if [ "$HOST" = "antigravity" ]; then
   else
     command -v git >/dev/null 2>&1 || die "git が見つからない。git を入れてから、もう一度実行する"
     mkdir -p "$(dirname "$PLUGIN_DIR")"
+    drop_broken_link "$PLUGIN_DIR"
     if [ -d "$PLUGIN_DIR/.git" ]; then
       say "  入っているので、更新する（git pull）"
       git -C "$PLUGIN_DIR" pull --ff-only || say "  （更新できなかった。入っているものをそのまま使う）"
@@ -163,6 +167,7 @@ elif [ "$HOST" = "cursor" ]; then
   PLUGIN_DIR="$HOME/.cursor/plugins/local/$PLUGIN"
   URL="https://github.com/$REPO"
   mkdir -p "$(dirname "$PLUGIN_DIR")"
+  drop_broken_link "$PLUGIN_DIR"
   if [ "$LOCAL" = 1 ]; then
     SOURCE="$(local_source)"
     [ -f "$SOURCE/.cursor-plugin/plugin.json" ] || die "プラグインの定義が見つからない: $SOURCE/.cursor-plugin/plugin.json"

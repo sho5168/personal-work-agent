@@ -10,7 +10,7 @@
 #!/bin/bash
 claude plugin marketplace add sho5168/personal-work-agent
 claude plugin install personal-work-agent@personal-work-agent
-dir="$(ls -d "$HOME"/.claude/plugins/cache/personal-work-agent/personal-work-agent/*/ | sort | tail -n 1)"
+dir="$(ls -d "$HOME"/.claude/plugins/cache/personal-work-agent/personal-work-agent/*/ | sort -V | tail -n 1)"
 python3 -X utf8 "${dir}scripts/setup.py" --connector "Google Drive の PersonalAgent/" --yes
 ```
 

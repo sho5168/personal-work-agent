@@ -34,7 +34,7 @@
 
 会話が記憶になり、育っていく流れは、図の4つの段でできている。使い込むほど、記憶フォルダが利用者に合っていく。
 
-1. **読む**：セッションを始めると、記憶フォルダの場所・設定ファイルの要点・目次・決定ログの新しい行・確認メモの未解決・書く規則が、自動で入る（`scripts/memory_boot.py`。Claude Code はプラグインの `hooks/hooks.json`、Antigravity・Codex・Cursor は各入口のフックで入る）。Gemini CLI は、`GEMINI.md` に従って会話の最初に自分で読む。記憶フォルダがコネクタ経由のときは、コネクタで読む規則が入る。さらに、依頼のたびに、索引（夜と追記のあとに `scripts/memory_compile.py` が `.agent/build/` へ作る）から関係しそうな記憶の行を最大3行だけ先回りで渡す（`scripts/memory_recall.py`。候補なので外れていたら無視される。止めるには環境変数 `WORK_AGENT_RECALL=0`）
+1. **読む**：セッションを始めると、記憶フォルダの場所・設定ファイルの要点・目次・決定ログの新しい行・確認メモの未解決・書く規則が、自動で入る（`scripts/memory_boot.py`。Claude Code はプラグインの `hooks/hooks.json`、Antigravity・Codex・Cursor は各入口のフックで入る）。Gemini CLI は、`GEMINI.md` に従って会話の最初に自分で読む。記憶フォルダがコネクタ経由のときは、コネクタで読む規則が入る。さらに、依頼のたびに、索引（夜と追記のあとに `scripts/memory_compile.py` が `.agent/build/` へ作る）から関係しそうな記憶の行を最大3行だけ先回りで渡す（`scripts/memory_recall.py`。この先回りは Claude Code と Codex だけで動く。候補なので外れていたら無視される。止めるには環境変数 `WORK_AGENT_RECALL=0`）
 2. **書く**：会話中に、決まったこと・好み・「覚えて」は `decisions.md` の先頭へ、本人の仕事のことは `profile/` へ、ターンの終わりに `diary/` の日記の「ログ」節へ、その場で書く
 3. **整理（夜・`dreaming`）**：日記のログから学びを `profile/` などへ移し、重複・肥大・矛盾を点検して、目次を作り直す。記録の食い違いは確認メモに書き、翌朝の「今日の予定」で利用者に聞く。書き忘れた会話は、ローカルの会話ログから探して日記に補う（`scripts/diary_backfill.py`。Claude Code のみ。会話の全文は保存しない）
 4. **育てる（週1・`self-improvement`）**：会話で出た不満や訂正から直し方を提案し、承認されたらスキルを作ってテストし、通ったものだけを使い始める（下の「自分で自分を直す仕組み」）
