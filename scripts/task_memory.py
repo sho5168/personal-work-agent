@@ -17,7 +17,11 @@ PRIORITIES = {'高': 'high', '通常': 'normal', '低': 'low'}
 FIELDS = {'状態', '優先度', '期限', '案件', '確認日', '根拠'}
 MARKER = '<!-- task-memory:v1 -->'
 
-JST = timezone(timedelta(hours=9))
+
+
+def now_local():
+    """利用者のローカル時刻（タイムゾーン付き）。"""
+    return datetime.now().astimezone()
 
 
 def vault_path(home):
@@ -101,7 +105,7 @@ def parse_tasks(text, path='タスク一覧', *, annotations=False):
 
 
 def now():
-    return datetime.now(JST).isoformat(timespec='seconds')
+    return now_local().isoformat(timespec='seconds')
 
 
 def snapshot(path):
@@ -145,7 +149,7 @@ def _save_task(path, backup_root, edit):
     task = next((t for t in data['tasks'] if t['id'] == task_id), None)
     if task_id is not None and task is None:
         raise ValueError('対象タスクがありません')
-    stamp = datetime.now(JST)
+    stamp = now_local()
     task_id = task_id or 'TASK-' + stamp.strftime('%Y%m%d-') + secrets.token_hex(4)
     source = line(edit.get('source') or (task['source'] if task else 'タスク画面でユーザーが登録'), '根拠', 4000)
     values = dict(title=title, status=status, priority=priority, due=due, project=None if project == '未設定' else project)
@@ -198,7 +202,7 @@ def _save_task(path, backup_root, edit):
     content = text.replace('\n', '\r\n' if b'\r\n' in before else '\n').encode('utf-8')
     if before.startswith(b'\xef\xbb\xbf'):
         content = b'\xef\xbb\xbf' + content
-    backup = Path(backup_root) / stamp.strftime('%Y%m%d_%H%M%S_%f_JST') / path.name
+    backup = Path(backup_root) / stamp.strftime('%Y%m%d_%H%M%S_%f') / path.name
     backup.parent.mkdir(parents=True, exist_ok=False)
     backup.write_bytes(before)
     if backup.read_bytes() != before:

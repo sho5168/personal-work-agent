@@ -183,7 +183,7 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('--vault', help='記憶フォルダ（省略すると設定から）')
     parser.add_argument('--weeks', type=int, default=4, help='何週間分か（既定 4。最大 26）')
-    parser.add_argument('--today', help='今日の日付 YYYY-MM-DD（試験用。既定は日本時間の今日）')
+    parser.add_argument('--today', help='今日の日付 YYYY-MM-DD（試験用。既定はローカル時刻の今日）')
     parser.add_argument('--json', action='store_true', help='JSON で出す（既定は平易な日本語）')
     args = parser.parse_args(argv)
     for stream in (sys.stdout, sys.stderr):
@@ -196,7 +196,7 @@ def main(argv=None):
         print(json.dumps(vault_tools.fail(reason), ensure_ascii=False) if args.json else '成長の数字を出せません: ' + reason)
         return 1
     try:
-        today = vault_tools.parse_date(args.today) if args.today else vault_tools.today_jst()
+        today = vault_tools.parse_date(args.today) if args.today else vault_tools.today_local()
         report = build(root, today, max(1, min(26, args.weeks)))
     except (OSError, ValueError) as error:
         print('成長の数字を出せません: %s' % error)

@@ -245,7 +245,7 @@ def main():
         elif args.command == 'lesson':
             data = lesson(data, json.loads(args.input.read_text(encoding='utf-8-sig')))
     if args.command == 'report':
-        print(json.dumps(report(data, datetime.now(timezone(timedelta(hours=9))).date()), ensure_ascii=True))
+        print(json.dumps(report(data, datetime.now().astimezone().date()), ensure_ascii=True))
     else:
         save(args.path, data, raw)
         print('saved')
