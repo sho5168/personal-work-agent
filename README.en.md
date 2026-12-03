@@ -61,6 +61,15 @@ If you find yourself asking for the same thing repeatedly, or correcting the age
 - At the start of each conversation, their list is automatically passed to the agent, and they are also copied into a form the current entrance can use directly, in its personal-skills location (see the host table below) (`scripts/memory_boot.py`; stop this with the environment variable `WORK_AGENT_SKILL_SYNC=0`). If a different skill with the same name exists on the PC, it is never overwritten — the agent renames or asks. Skills are never deleted
 - When the memory folder is accessed through a connector, nothing is copied to the PC; the agent reads the `skills/` list and uses it directly
 
+## Nested layout (bundles one-memory and memory-dreaming)
+
+![Nested relationship: personal-work-agent contains one-memory, which contains memory-dreaming (the dreaming skill and shared scripts). The inner repository is the source of truth and is copied outward. Install only one of the three](docs/images/nested.svg)
+
+The memory part (reading and writing memory, first-time setup, hooks, the nightly pass) is a verbatim copy of [one-memory](https://github.com/sho5168/one-memory), which itself bundles [memory-dreaming](https://github.com/sho5168/memory-dreaming). What only this plugin has is the work features: calendar, mail, tasks, personal skills, the AI-usage chart, self-improvement.
+
+- **Install only one of the three.** Stacking them puts two `dreaming` skills with the same name side by side. With this plugin installed you do not need one-memory or memory-dreaming
+- The source of truth for the memory part is one-memory (the shared scripts and `dreaming` come from memory-dreaming). It is not edited here; it is copied with `tools/sync_one_memory.py`
+
 ## Inside a memory folder
 
 ![An example memory folder (the demo user)](docs/images/memory-folder.png)

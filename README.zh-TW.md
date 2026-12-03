@@ -61,6 +61,15 @@
 - 每次開始對話時，技能清單會自動告知智慧代理，並被複製到目前入口的專屬技能存放位置，成為可直接使用的形式（位置見下方 host 的表）（`scripts/memory_boot.py`。想停用時設定環境變量 `WORK_AGENT_SKILL_SYNC=0`）。電腦上已有同名的其他技能時，不會覆蓋，而是確認是否改名。絕不會刪除
 - 記憶資料夾透過連接器訪問時，不會複製到電腦，而是由智慧代理讀取 `skills/` 的清單來使用
 
+## 巢狀結構（內含 one-memory 與 memory-dreaming）
+
+![巢狀關係：personal-work-agent 包含 one-memory，one-memory 包含 memory-dreaming（dreaming 技能與共用腳本）。內層儲存庫是正本，向外複製。三者只裝一個](docs/images/nested.svg)
+
+記憶部分（記憶的讀寫、首次設定、鉤子、夜間整理）原樣複製自 [one-memory](https://github.com/sho5168/one-memory)（它又內含 [memory-dreaming](https://github.com/sho5168/memory-dreaming)）。本外掛獨有的是工作功能：行程、郵件、任務、專用技能、AI 使用圖、自我改進。
+
+- **三者只裝一個。** 疊裝會出現兩個同名的 `dreaming`。裝了本外掛，就不需要 one-memory 與 memory-dreaming
+- 記憶部分的正本是 one-memory（共用腳本與 `dreaming` 來自 memory-dreaming）。這裡不直接修改，用 `tools/sync_one_memory.py` 複製
+
 ## 記憶資料夾裡有什麼
 
 ![記憶資料夾內容範例（演示使用者）](docs/images/memory-folder.png)

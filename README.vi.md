@@ -61,6 +61,15 @@ Khi bạn nhờ cùng một việc nhiều lần hoặc nói rằng cần sửa 
 - Mỗi lần bắt đầu trò chuyện, danh sách được tự động báo cho tác tử và được sao chép sang dạng mà điểm vào hiện tại có thể dùng trực tiếp, tại nơi đặt skill cá nhân của nó (nơi đặt xem bảng host bên dưới) (`scripts/memory_boot.py`. Muốn dừng, biến môi trường `WORK_AGENT_SKILL_SYNC=0`). Nếu trên máy đã có skill khác trùng tên, nó không ghi đè mà hỏi xem có đổi tên không. Không bao giờ xóa
 - Khi thư mục bộ nhớ dùng qua trình kết nối, không sao chép sang máy tính mà tác tử đọc danh sách trong `skills/` rồi dùng
 
+## Cấu trúc lồng nhau (gồm one-memory và memory-dreaming)
+
+![Quan hệ lồng nhau: personal-work-agent chứa one-memory, one-memory chứa memory-dreaming (skill dreaming và các script dùng chung). Kho bên trong là bản gốc và được sao ra ngoài. Chỉ cài một trong ba](docs/images/nested.svg)
+
+Phần bộ nhớ (đọc và ghi bộ nhớ, thiết lập lần đầu, hook, lượt dọn đêm) là bản sao nguyên văn của [one-memory](https://github.com/sho5168/one-memory), vốn lại chứa [memory-dreaming](https://github.com/sho5168/memory-dreaming). Riêng plugin này có các chức năng công việc: lịch, email, tác vụ, skill cá nhân, biểu đồ dùng AI, tự cải thiện.
+
+- **Chỉ cài một trong ba.** Cài chồng sẽ có hai skill `dreaming` trùng tên. Đã cài plugin này thì không cần one-memory và memory-dreaming
+- Bản gốc của phần bộ nhớ là one-memory (script dùng chung và `dreaming` đến từ memory-dreaming). Không sửa trực tiếp ở đây; sao chép bằng `tools/sync_one_memory.py`
+
 ## Nội dung thư mục bộ nhớ
 
 ![Ví dụ nội dung thư mục bộ nhớ (người dùng minh họa)](docs/images/memory-folder.png)

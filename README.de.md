@@ -61,6 +61,15 @@ Wenn Sie dieselbe Bitte mehrfach äußern oder sagen, dass etwas verbessert werd
 - Bei jedem Gesprächsbeginn wird die Liste automatisch dem Agenten mitgeteilt und in eine Form kopiert, die der aktuelle Einstiegspunkt direkt nutzen kann, an dessen Ort für persönliche Skills (der Ort steht in der Host-Tabelle unten) (`scripts/memory_boot.py`. Zum Abschalten die Umgebungsvariable `WORK_AGENT_SKILL_SYNC=0`). Gibt es auf dem PC schon einen anderen Skill mit demselben Namen, wird er nicht überschrieben, sondern gefragt, ob der Name geändert werden soll. Gelöscht wird nichts
 - Wird der Gedächtnisordner über einen Konnektor genutzt, wird nicht auf den PC kopiert, sondern der Agent liest die Liste in `skills/` und nutzt die Skills
 
+## Verschachtelter Aufbau (enthält one-memory und memory-dreaming)
+
+![Verschachtelung: personal-work-agent enthält one-memory, das memory-dreaming enthält (den dreaming-Skill und die gemeinsamen Skripte). Das innere Repository ist die Quelle der Wahrheit und wird nach außen kopiert. Installieren Sie nur eines der drei](docs/images/nested.svg)
+
+Der Gedächtnisteil (Gedächtnis lesen und schreiben, Ersteinrichtung, Hooks, der nächtliche Durchlauf) ist eine unveränderte Kopie von [one-memory](https://github.com/sho5168/one-memory), das seinerseits [memory-dreaming](https://github.com/sho5168/memory-dreaming) enthält. Nur dieses Plugin hat die Arbeitsfunktionen: Kalender, E-Mail, Aufgaben, persönliche Skills, die KI-Nutzungsgrafik und die Selbstverbesserung.
+
+- **Installieren Sie nur eines der drei.** Übereinander installiert, gäbe es zwei gleichnamige `dreaming`-Skills. Mit diesem Plugin brauchen Sie weder one-memory noch memory-dreaming
+- Die Quelle der Wahrheit für den Gedächtnisteil ist one-memory (die gemeinsamen Skripte und `dreaming` stammen aus memory-dreaming). Hier wird nichts direkt geändert; kopiert wird mit `tools/sync_one_memory.py`
+
 ## Inhalt des Gedächtnisordners
 
 ![Beispiel für den Inhalt eines Gedächtnisordners (Demo-Nutzer)](docs/images/memory-folder.png)

@@ -65,6 +65,15 @@
 - 会話を始めるたびに、一覧がエージェントへ自動で伝わり、いまの入口の、あなた専用のスキルの置き場（場所は下の「実行環境（host）」の表）にも使える形に写される（`scripts/memory_boot.py`。止めたいときは環境変数 `WORK_AGENT_SKILL_SYNC=0`）。PC に同じ名前の別のスキルがあるときは、上書きせず、名前を変えるか確かめる。消すことはしない
 - 記憶フォルダがコネクタ経由のときは、PC には写さず、エージェントが `skills/` の一覧を読んで使う
 
+## 入れ子の構成（one-memory と memory-dreaming を同梱）
+
+![入れ子の関係：personal-work-agent が one-memory を、one-memory が memory-dreaming（dreaming スキルと共有スクリプト）を含む。正本は内側のリポジトリで、外側へ写す。3つのうち1つだけ入れる](docs/images/nested.svg)
+
+記憶の部分（記憶の読み書き・初回設定・フック・夜間の整理）は、[one-memory](https://github.com/sho5168/one-memory) をそのまま写して同梱している（one-memory はさらに [memory-dreaming](https://github.com/sho5168/memory-dreaming) を同梱）。このプラグインだけが持つのは、予定・メール・タスク・専用スキル・AI利用の図・自己改善などの仕事の機能。
+
+- **3つのうち、どれか1つだけ入れる**。重ねると同じ名前の `dreaming` が2つ並ぶ。このプラグインを入れたら、one-memory と memory-dreaming は要らない
+- 記憶の部分の正本は one-memory（共有のスクリプトと `dreaming` は memory-dreaming）。ここでは直さず、`tools/sync_one_memory.py` で写す
+
 ## 記憶フォルダの中身
 
 ![記憶フォルダの中身の例（デモ用の利用者）](docs/images/memory-folder.png)

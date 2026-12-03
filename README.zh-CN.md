@@ -61,6 +61,15 @@
 - 每次开始对话时，技能清单会自动告知智能体，并被复制到当前入口的专属技能存放位置，成为可直接使用的形式（位置见下方 host 的表）（`scripts/memory_boot.py`。想停用时设置环境变量 `WORK_AGENT_SKILL_SYNC=0`）。电脑上已有同名的其他技能时，不会覆盖，而是确认是否改名。绝不会删除
 - 记忆文件夹通过连接器访问时，不会复制到电脑，而是由智能体读取 `skills/` 的清单来使用
 
+## 嵌套结构（内含 one-memory 和 memory-dreaming）
+
+![嵌套关系：personal-work-agent 包含 one-memory，one-memory 包含 memory-dreaming（dreaming 技能和共用脚本）。内层仓库是正本，向外复制。三者只装一个](docs/images/nested.svg)
+
+记忆部分（记忆的读写、首次设置、钩子、夜间整理）原样复制自 [one-memory](https://github.com/sho5168/one-memory)（它又内含 [memory-dreaming](https://github.com/sho5168/memory-dreaming)）。本插件独有的是工作功能：日程、邮件、任务、专用技能、AI 使用图、自我改进。
+
+- **三者只装一个。** 叠装会出现两个同名的 `dreaming`。装了本插件，就不需要 one-memory 和 memory-dreaming
+- 记忆部分的正本是 one-memory（共用脚本和 `dreaming` 来自 memory-dreaming）。这里不直接修改，用 `tools/sync_one_memory.py` 复制
+
 ## 记忆文件夹里有什么
 
 ![记忆文件夹内容示例（演示用户）](docs/images/memory-folder.png)
