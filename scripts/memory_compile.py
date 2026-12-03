@@ -11,7 +11,8 @@
   版・生成日時・元ファイルの指紋（パス・更新時刻・大きさ）つき。指紋で古さが分かる。
 - digest.md: テーマ別フォルダのファイルごとの「何が入っているか」（見出し＋先頭の箇条書き2行）。約 DIGEST_CAP 文字まで。会話の最初に渡す。
 - 行の上限（MAX_ATOMS）: 決定ログ・日記・台帳の行を先に全部入れ、残りの枠をテーマ別の行に使う（ファイルの更新が新しい順。並びはパス順のまま）。
-- cache.json: ファイルごとの（更新時刻・大きさ → 読んだ結果）。変わっていないファイルは開かない（クラウドドライブで速い）。使った分だけ残る作り物で、
+- cache.json: ファイルごとの（更新時刻・大きさ → 読んだ結果）。変わっていないファイルは開かない（クラウドドライブで速い）。
+  読んだとき更新時刻が「今」から2秒以内だったファイルだけ、中身の指紋も控えて確かめる（更新時刻が粗い環境で、同じ大きさの書き換えを見逃さない）。使った分だけ残る作り物で、
   無い・壊れている・版や禁止語が違うときは黙って全部読み直す。digest.md は DIGEST_CAP に届くところまでしかファイルを読まない。
 - 中身（生成日時を除く）が変わらないときは書き直さない。どんな失敗でも例外を出さない（常に終了コード0）。標準ライブラリだけ。
 """
@@ -21,6 +22,7 @@ import json
 import os
 import re
 import sys
+import time
 import unicodedata
 from datetime import timedelta
 from pathlib import Path
@@ -44,7 +46,10 @@ DIGEST_LINE = 150
 DIARY_DAYS = 30
 MAX_ATOMS = 20000       # 索引の行数の上限（超えたら更新の古いテーマ別ファイルの行から落とす）
 CACHE_NAME = 'cache.json'
-CACHE_VERSION = 1
+CACHE_VERSION = 2
+# 更新時刻が粗いファイルシステム・同期ツールでは、同じ大きさの書き換えで更新時刻が変わらないことがある（git の racy 問題と同じ）。
+# 読んだ時点で更新時刻が「今」に近かったファイルは、中身の短い指紋（h）も控え、次に使うときは指紋で確かめる（古いファイルは指紋なし＝今まで通り開かない）。
+RACY_NS = 2 * 10 ** 9
 MIN_ATOM_CHARS = 6
 
 DATE_HEAD = re.compile(r'^(\d{4}-\d{2}-\d{2})\b')
@@ -107,12 +112,15 @@ def _stat(path):
         return None
 
 
-def _scan_md(base, rel_base, prune, skip_readme):
-    """base の下の .md を、隠しファイル・隠しフォルダ・prune の名前のフォルダを除いて (rel, path, stat) で返す（順は不定）。"""
+def _scan_md(base, rel_base, prune, skip_readme, prune_rels=(), vault=None):
+    """base の下の .md を、隠しファイル・隠しフォルダ・prune の名前のフォルダを除いて (rel, path, stat) で返す（順は不定）。
+    シンボリックリンクは、行き先が記憶フォルダ（vault。省略時は base）の中のときだけ辿る。外を指すもの・輪になるもの（今いる場所の上の階層へ戻るもの）は辿らない。"""
     found = []
-    pending = [(base, rel_base)]
+    root_real = Path(vault if vault is not None else base).resolve()
+    base_real = Path(base).resolve()
+    pending = [(base, rel_base, base_real, frozenset([root_real, base_real]))]
     while pending:
-        folder, rel_folder = pending.pop()
+        folder, rel_folder, folder_real, chain = pending.pop()
         try:
             with os.scandir(folder) as handle:
                 children = list(handle)
@@ -123,9 +131,12 @@ def _scan_md(base, rel_base, prune, skip_readme):
             if name.startswith('.'):
                 continue
             try:
-                if child.is_dir():
-                    if name not in prune:
-                        pending.append((child.path, rel_folder + name + '/'))
+                real = vault_names.child_real(root_real, folder_real, child.path, name)
+                if real is None:
+                    continue
+                if child.is_dir():   # シンボリックリンクのフォルダは、記憶フォルダの中を指すときだけ辿る
+                    if real not in chain and name not in prune and (rel_folder + name) not in prune_rels:
+                        pending.append((child.path, rel_folder + name + '/', real, chain | {real}))
                     continue
                 if not name.endswith('.md') or (skip_readme and name.lower() == 'readme.md') or not child.is_file():
                     continue
@@ -149,14 +160,20 @@ def scan_sources(vault, names, today):
     skip = set([names['archive'], names['diary'], names['ledger']])
     skip.update(names[k] for k in vault_names.extra_folder_keys() if k in names)   # 外側のプラグインが足したフォルダ（記憶ではない）
     prune = set([names['archive']])
+    # decisions_rollover の月別ファイル（決定ログ名のフォルダ）は、置換済みの決定を含むので索引にしない（原本は決定ログ）
+    month_dir = Path(names['decisions'].replace('\\', '/')).with_suffix('').as_posix()
+    prune_rels = set([month_dir]) if '/' in month_dir else set()
+    if '/' not in month_dir:
+        skip.add(month_dir)
+    root_real = Path(vault).resolve()
     try:
         with os.scandir(vault) as handle:
-            tops = sorted(e.name for e in handle if not e.name.startswith('.') and e.name not in skip and _is_dir(e))
+            tops = sorted(e.name for e in handle if not e.name.startswith('.') and e.name not in skip and _is_dir(e, root_real))
     except OSError:
         tops = []
     theme = []
     for top in tops:
-        theme.extend(_scan_md(os.path.join(vault, top), top + '/', prune, True))
+        theme.extend(_scan_md(os.path.join(vault, top), top + '/', prune, True, prune_rels, vault))
     theme.sort(key=_by_parts)
     result['theme'] = [Source(rel, path, 'theme', None, st) for rel, path, st in theme]
     since, last = (today - timedelta(days=DIARY_DAYS)).isoformat(), today.isoformat()
@@ -174,15 +191,16 @@ def scan_sources(vault, names, today):
                 result['diary'].append(Source(names['diary'].replace('\\', '/').rstrip('/') + '/' + name, path, 'diary', match.group(1), st))
     ledger_dir = os.path.join(vault, names['ledger'])
     if os.path.isdir(ledger_dir):
-        found = _scan_md(ledger_dir, names['ledger'].replace('\\', '/').rstrip('/') + '/', (), True)
+        found = _scan_md(ledger_dir, names['ledger'].replace('\\', '/').rstrip('/') + '/', (), True, (), vault)
         found.sort(key=_by_parts)
         result['ledger'] = [Source(rel, path, 'ledger', None, st) for rel, path, st in found]
     return result
 
 
-def _is_dir(entry):
+def _is_dir(entry, root_real):
+    """トップのフォルダか。シンボリックリンクは行き先が記憶フォルダの中のときだけ。"""
     try:
-        return entry.is_dir()
+        return entry.is_dir() and (not entry.is_symlink() or vault_names.real_inside(root_real, entry.path) is not None)
     except OSError:
         return False
 
@@ -283,10 +301,24 @@ def parse_source(src, banned):
         repl = ledger.replaced_ids(body) if '置換' in body else []
         items.append([clipped, key, repl] if (key or repl) else clipped)
     entry = {'m': src.mtime_ns, 's': src.size, 'k': src.kind, 'a': items}
+    if src.mtime_ns >= time.time_ns() - RACY_NS:
+        digest = content_hash(src.path)
+        if digest is None:
+            return None
+        entry['h'] = digest
     if src.kind == 'theme':
         heading, bullets = digest_parts(text, banned)
         entry['d'] = [heading, bullets]
     return entry
+
+
+def content_hash(path):
+    """ファイルの中身の短い指紋（blake2b）。読めなければ None。"""
+    try:
+        with open(path, 'rb') as stream:
+            return hashlib.blake2b(stream.read(), digest_size=16).hexdigest()
+    except OSError:
+        return None
 
 
 def banned_signature(banned):
@@ -311,14 +343,24 @@ class Reader(object):
     def __init__(self, cache, banned):
         self.cache, self.banned, self.used = cache, banned, {}
 
+    @staticmethod
+    def _same_content(old, src):
+        """指紋つきの項目（読んだとき更新時刻が「今」に近かった）は、今の中身の指紋が同じときだけ使い回す。"""
+        if 'h' not in old:
+            return True
+        return content_hash(src.path) == old['h']
+
     def get(self, src):
         entry = self.used.get(src.rel)
         if entry is not None:
             return entry
         old = self.cache.get(src.rel)
         if (isinstance(old, dict) and old.get('m') == src.mtime_ns and old.get('s') == src.size and old.get('k') == src.kind
-                and isinstance(old.get('a'), list) and (src.kind != 'theme' or isinstance(old.get('d'), list))):
+                and isinstance(old.get('a'), list) and (src.kind != 'theme' or isinstance(old.get('d'), list))
+                and self._same_content(old, src)):
             entry = old
+            if 'h' in old and src.mtime_ns < time.time_ns() - RACY_NS:   # 確かめられて、もう「今」ではない。指紋は要らない
+                entry = {k: v for k, v in old.items() if k != 'h'}
         else:
             entry = parse_source(src, self.banned)
             if entry is None:
