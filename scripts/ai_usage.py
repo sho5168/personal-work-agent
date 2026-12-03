@@ -28,9 +28,10 @@ import ledger
 import vault_names
 import vault_tools
 import work_config
-from usage_categories import (AUTOMATED, DEFAULT_ORDER, DEFAULT_RULES, GAP_MINUTES, LABEL_LIMIT, MIN_BLOCK_MINUTES, OPEN_TURN_MINUTES,  # noqa: F401
+from ai_usage_categories import AUTOMATED, DEFAULT_ORDER, known_categories
+from usage_categories import (DEFAULT_RULES, GAP_MINUTES, LABEL_LIMIT, MIN_BLOCK_MINUTES, OPEN_TURN_MINUTES,  # noqa: F401
                               OTHER, PRIVATE, PRIVATE_WORDS, SETTING_PRIVATE, SETTING_UNCOUNTED, SETTINGS_HEADING, _hit, classify,
-                              clean_label, folder_name, is_private, known_categories, load_settings, parse_options, parse_rules)
+                              clean_label, folder_name, is_private, load_settings, parse_options, parse_rules)
 
 DIARY_BLOCK_MINUTES = 15    # 終わりの時刻が無い日記の行を何分の帯にするか
 MIN_START_HOUR, MIN_END_HOUR = 8, 20

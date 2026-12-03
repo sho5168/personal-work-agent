@@ -68,7 +68,7 @@ class LedgerCase(unittest.TestCase):
         return memory_append.append_decision(self.root, field, text, day, now=now or at(9, 0), device=device, **extra)
 
     def log(self, text, start='10:00', end='10:30', category='開発', device='pc-a', day=DAY, now=None, **extra):
-        return memory_append.append_log(self.root, text, start, day, extra.pop('tag', None), end, category, now=now or at(10, 31), device=device, **extra)
+        return memory_append.append_log(self.root, text, start, day, end, category, now=now or at(10, 31), device=device, **extra)
 
 
 class DeviceName(unittest.TestCase):
@@ -140,7 +140,7 @@ class Append(LedgerCase):
 
     def test_old_form_log_and_replaces_marker(self):
         self.on()
-        result = memory_append.append_log(self.root, '古い形の話題', '09:15', DAY, None, now=at(9, 16), device='pc-a')
+        result = memory_append.append_log(self.root, '古い形の話題', '09:15', DAY, now=at(9, 16), device='pc-a')
         self.assertIn(' log 09:15 古い形の話題 ^', read(result['path']))
         first = self.decision('仕事', '期限は金曜')
         second = self.decision('仕事', '期限は来週月曜に変更', replaces=first['id'], now=at(9, 5))
@@ -258,7 +258,7 @@ class Union(LedgerCase):
         self.assertEqual(sources['diary'], 0)
 
     def test_tag_is_kept_in_ledger_log(self):
-        result = self.log('不満の話題 — やった', tag='不満')
+        result = self.log('[不満] 不満の話題 — やった')   # 印は、文の頭に付ける（追記の道具に専用の引数は無い）
         self.assertIn('（開発）[不満] 不満の話題', read(result['path']))
 
 

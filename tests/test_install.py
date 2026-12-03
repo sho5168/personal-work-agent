@@ -14,7 +14,7 @@ sys.path.insert(0, str(ROOT / 'scripts'))
 
 import doctor  # noqa: E402
 
-KEYS = ['python', 'claude', 'plugin', 'config', 'vault', 'starters', 'storage', 'hooks', 'autoload', 'skills', 'gemini']
+KEYS = ['python', 'claude', 'plugin', 'config', 'vault', 'starters', 'storage', 'hooks', 'autoload', 'gemini', 'skills']
 
 
 def run_doctor(env_extra, *args):
@@ -173,9 +173,13 @@ class StartCommand(unittest.TestCase):
     def test_setup_skill_triggers_on_casual_phrases(self):
         text = (ROOT / 'skills' / 'setup' / 'SKILL.md').read_text(encoding='utf-8')
         head = text.split('---', 2)[1]
-        for phrase in ('設定を始める', '使い始めたい', '初期設定', 'セットアップ', '自分専用にして'):
+        for phrase in ('設定を始める', '使い始めたい', '初期設定', 'セットアップ'):
             self.assertIn(phrase, head)
         self.assertIn('最初の5分', text)
+        # 仕事のエージェント向けの追加の設定は work-setup（setup のあとに続けて行う）
+        extra = (ROOT / 'skills' / 'work-setup' / 'SKILL.md').read_text(encoding='utf-8').split('---', 2)[1]
+        for phrase in ('自分専用にして', '`setup` のあとに続けて行う'):
+            self.assertIn(phrase, extra)
 
 
 class ReadmeAndDocs(unittest.TestCase):

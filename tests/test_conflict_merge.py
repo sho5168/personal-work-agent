@@ -116,7 +116,7 @@ class Apply(unittest.TestCase):
         self.assertIn('会社PC', diary)
         self.assertIn('自宅PC', diary)
         self.assertFalse((self.root / 'decisions-LAPTOP-AB12.md').exists())
-        moved = self.root / 'archive' / '同期の競合（2026-11-29）'
+        moved = self.root / 'archive' / 'sync-conflicts-2026-11-29'
         self.assertEqual(sorted(p.name for p in moved.iterdir()), ['2026-11-28 (1).md', 'decisions-LAPTOP-AB12.md'])
         self.assertEqual((moved / 'decisions-LAPTOP-AB12.md').read_text(encoding='utf-8'), OTHER)
         review = (self.root / 'review-notes.md').read_text(encoding='utf-8').split('\n')

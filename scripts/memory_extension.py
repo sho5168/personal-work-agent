@@ -1,0 +1,165 @@
+"""personal-work-agent が、記憶の部分（one-memory から写したスクリプト）へ足す、このプラグインだけの機能。
+
+記憶の部分は直さない（正本は one-memory・memory-dreaming）。ここは、そのスクリプトが memory_hooks 経由で読む差し込み口を、
+このプラグインの分だけ埋める。契約は memory-dreaming の docs/extension.md。足すのは次の5つ。
+1. 専用スキルの写し（記憶フォルダの skills/ を PC の個人用スキルの置き場へ）: NAMES の「スキルフォルダ」・FOLDER_KEYS・context_sections・starter_folders・doctor_items
+2. タスク管理ファイル（tasks.md）: NAMES の「タスク管理ファイル」・ROOT_FILE_KEYS・KEY_HEADINGS・starter_text（目次の行・設定の節）
+3. 接続先（services: チャット・メール・予定）: add_arguments・prepare_setup（setup.py --chat/--mail/--calendar）。実体は agent_config.py
+4. AI利用の分類: 設定の節は旧い見出し「AI利用の分類」も読む（usage_categories の互換）。実体は ai_usage_categories.py
+5. 日記の不満・訂正の印: 追記の道具には足さず、行の頭に「[不満] 」「[訂正] 」を付けた文を渡す（手順書 work-conventions）
+
+この module は import 時に何も読み込まない（他の module と循環しないよう、必要なものは関数の中で import する）。
+"""
+
+# 設定ファイルの「起点ファイルの実名」の表に足す行（役割名: (キー, 既定名)）
+NAMES = {
+    'タスク管理ファイル': ('tasks', 'tasks.md'),
+    'スキルフォルダ': ('skills', 'skills'),
+}
+FOLDER_KEYS = ('skills',)        # 専用スキルの手順書は、記憶ではないので索引に入れない
+ROOT_FILE_KEYS = ('tasks',)      # 直下に置いてよい（余計なファイルにしない）
+# セッション開始の文脈に入れる設定の節
+KEY_HEADINGS = ('タスク管理ファイルの例外', '予定', 'メールの権限')
+VAULT_FOLDER_NAME = 'PersonalAgent'
+
+CONNECTOR_SKILLS_NOTE = ('あなた専用のスキルは、記憶フォルダの skills/ フォルダの一覧をコネクタで読み、話題に合うものの SKILL.md を開いて使う'
+                         '（PC には写せない）。')
+
+TAG_NOTE = '     不満・訂正は（分類）の後ろに [不満]・[訂正] を付ける'
+
+
+def additional_rules(names=None):
+    """このプラグインの追加の約束（記憶の書く規則に足す短い注意）。詳しくは skills/agent-core。"""
+    names = names or {}
+    return ('[追加の約束（%s）] 利用者のタスク管理ファイル（%s）は勝手に書き換えない（例外は設定の「タスク管理ファイルの例外」だけ）。'
+            '利用者が不満を言った・訂正した・やり直しを頼んだときは、日記のログの行の（分類）の後ろに [不満] か [訂正] を付ける'
+            '（追記の道具には、文の頭に付けて渡す。夜の拾い直しでも同じ）。専用スキルは記憶フォルダの %s/ に置く。詳しくは agent-core'
+            % (plugin_name(), names.get('tasks', 'tasks.md'), names.get('skills', 'skills')))
+
+
+def plugin_name():
+    import plugin_identity
+    return plugin_identity.name()
+
+
+def context_sections(vault, names, host, side_effects):
+    """文脈に足す文章。追加の約束と、専用スキルの一覧（と、写したもの）。コネクタ経由（vault が None）は、読み方だけ。"""
+    if vault is None:
+        return [additional_rules(), CONNECTOR_SKILLS_NOTE]
+    import work_skills
+    text = work_skills.skills_summary(vault, names, sync=side_effects, host=host)
+    return [text, additional_rules(names)] if text else [additional_rules(names)]
+
+
+def doctor_items(host):
+    import doctor
+    import work_skills
+    label = 'あなた専用のスキル（記憶フォルダの skills/）'
+    mode, vault, _ = doctor.vault_dir()
+    if mode != 'local' or not vault.is_dir():
+        return [doctor.item('skills', label, True, '記憶フォルダをこのPCで開けないため、ここでは確認しない', required=False)]
+    skills = work_skills.vault_skills(vault)
+    if not skills:
+        return [doctor.item('skills', label, True, 'まだありません', required=False)]
+    core = work_skills.core_skill_names()
+    target = work_skills.skills_target(host)
+    synced = [s['dir'] for s in skills if (target / s['dir'] / work_skills.SKILL_MARKER).is_file()]
+    waiting = [s['dir'] for s in skills if s['dir'] not in synced and s['dir'] not in core]
+    detail = '%d 件（PC に写し済み %d 件）' % (len(skills), len(synced))
+    if waiting:
+        detail += '。次の会話の開始時に写される: ' + '・'.join(waiting)
+    return [doctor.item('skills', label, True, detail, required=False)]
+
+
+# ---- setup.py: 接続先（チャット・メール・予定） ------------------------------------
+
+def add_arguments(parser):
+    import agent_config
+    for kind in ('chat', 'mail', 'calendar'):
+        parser.add_argument('--' + kind, metavar='名前', help='%sの接続先を設定の services に書く（%s。複数はカンマ区切り）'
+                            % (agent_config.SERVICE_KINDS_JA[kind], ' / '.join(agent_config.SERVICE_CHOICES[kind])))
+
+
+def parse_services(chat=None, mail=None, calendar=None):
+    """--chat・--mail・--calendar の値を {種類: [名前, …]} にする（指定した種類だけ）。選べない名前は SetupError。"""
+    import agent_config
+    import setup
+    result = {}
+    for kind, value in (('chat', chat), ('mail', mail), ('calendar', calendar)):
+        if value is None:
+            continue
+        names = [n.strip().lower().replace('_', '-').replace(' ', '-') for n in value.split(',') if n.strip()]
+        for name in names:
+            if name not in agent_config.SERVICE_CHOICES[kind]:
+                raise setup.SetupError('%s の接続先には %s のどれかを指定してください（指定値: %s）'
+                                       % (agent_config.SERVICE_KINDS_JA[kind], '・'.join(agent_config.SERVICE_CHOICES[kind]), name))
+        result[kind] = list(dict.fromkeys(names))
+    return result
+
+
+def write_services(path, services):
+    """設定ファイルの services に、指定した種類だけを書く（ほかの項目・種類は変えない）。結果の文字列を返す。"""
+    import json
+    import agent_config
+    import setup
+    if not services:
+        return None
+    data = setup.read_config(path)
+    if data is None:
+        data = json.loads(setup.EXAMPLE_CONFIG.read_text(encoding='utf-8'))
+        data.pop('vault', None)
+    current = data.get('services') if isinstance(data.get('services'), dict) else {}
+    for kind, names in services.items():
+        current[kind] = names[0] if len(names) == 1 else (names if names else '')
+    data['services'] = current
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+    return '接続先を書きました: ' + '・'.join('%s=%s' % (agent_config.SERVICE_KINDS_JA[k], '、'.join(v) or '未設定') for k, v in services.items())
+
+
+def prepare_setup(args):
+    """引数を検査し、設定ファイルを書いたあとに呼ぶ関数（config_file, out）を返す。"""
+    services = parse_services(getattr(args, 'chat', None), getattr(args, 'mail', None), getattr(args, 'calendar', None))
+
+    def after(config_file, out):
+        import agent_config
+        if services:
+            out(write_services(config_file, services))
+        elif not any(agent_config.services().values()):
+            out('チャット・メール・予定の接続先は未設定です（使うときに選べます。例: --chat google-chat --mail gmail --calendar google-calendar）。')
+    return after
+
+
+# ---- setup.py: 雛形 ------------------------------------------------------------
+
+def starter_folders(names):
+    return [(names.get('skills', 'skills'), 'skills')]
+
+
+def _after_line(text, prefix, new_lines):
+    """prefix で始まる最初の行の次に new_lines を入れる（見つからなければそのまま）。"""
+    lines = text.split('\n')
+    for index, line in enumerate(lines):
+        if line.startswith(prefix):
+            return '\n'.join(lines[:index + 1] + list(new_lines) + lines[index + 1:])
+    return text
+
+
+def starter_text(template_name, text, names):
+    """記憶の雛形に、このプラグインの分を足す（記憶の部分の雛形は、そのままの写し）。"""
+    tasks, skills = names.get('tasks', 'tasks.md'), names.get('skills', 'skills')
+    if template_name == 'index.md':
+        text = _after_line(text, '| review-notes.md |', ['| %s | 利用者のタスク（エージェントは書き換えない。例外は許可された範囲だけ） |' % tasks])
+        text = _after_line(text, '| archive/ |', ['| %s/ | あなた専用のスキル（1フォルダ1スキル）。一覧は README |' % skills])
+    elif template_name == 'settings.md':
+        text = _after_line(text, '| アーカイブフォルダ |', ['| タスク管理ファイル | %s |' % tasks, '| スキルフォルダ | %s/ |' % skills])
+        text = _after_line(text, '- （例）除外:', ['- （例）数えない: 家事（足した分類のうち、仕事・学びでないもの）',
+                                              '', '足した分類は、仕事・学びとして数える。数えるのは仕事と学びだけで、仕事・学びでない活動は図に入れない。'])
+        text = _after_line(text, '- 夜間の整理：', ['- 受け取るもの：（例）夜間の整理・今日の予定・週次の自己改善（ほかに、メールの確認・週次のAI利用の図。「なし」でもよい）',
+                                              '- 朝の時刻：（例）7:20', '- メールの確認の時刻：（例）毎日 9:00・12:00・18:00（既定）'])
+        from pathlib import Path
+        extra = (Path(__file__).resolve().parent.parent / 'templates' / 'settings-work.md').read_bytes().decode('utf-8')
+        text = text.rstrip('\n') + '\n\n' + extra
+    elif template_name == 'diary.md':
+        text = text.replace('（設定で足した分類も可）\n', '（設定で足した分類も可）。週次のAI利用の図は、この行だけから数える\n' + TAG_NOTE + '\n', 1)
+    return text

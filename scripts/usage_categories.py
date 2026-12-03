@@ -1,6 +1,6 @@
-"""AI利用の分類の共有部品（ai_usage.py と diary_backfill.py が使う）。標準ライブラリだけ。
+"""日記のログの分類の共有部品（diary_backfill.py が使う）。標準ライブラリだけ。
 
-- 分類は、キーワードで決める（Python。毎回同じ答え）。設定ファイルの「## AI利用の分類（ai-usage）」の行（「- 経理: 請求書, 仕訳」）が先、次に既定。
+- 分類は、キーワードで決める（Python。毎回同じ答え）。設定ファイルの「## ログの分類（log-categories）」の行（「- 経理: 請求書, 仕訳」）が先、次に既定。
   上から順に最初に合った分類になる。「プライベート」（ランニング・睡眠・食事・家族など）は数えない。
 - 同じ会話の応答回は、すき間が15分未満ならひとつの帯にまとめる（夜の拾い直しが、日記の行の始まり・終わりを決めるのに使う）。
 """
@@ -14,12 +14,13 @@ MIN_BLOCK_MINUTES = 5       # 帯の最短
 OPEN_TURN_MINUTES = 5       # 終わりの時刻が無い応答回の長さ
 LABEL_LIMIT = 20            # 題の最大の長さ
 
-SETTINGS_HEADING = 'AI利用の分類'
+SETTINGS_HEADING = 'ログの分類'
+LEGACY_HEADINGS = ('AI利用の分類',)   # 旧い見出し（既存の記憶フォルダが使っている）。「ログの分類」の節が無いときだけ読む
 OTHER = 'その他'
 
 # 既定の分類（上から順。最初に合ったもの）。英字だけの語は単語の切れ目で照合する。
 DEFAULT_RULES = [
-    ('予定・タスク', ['予定', 'スケジュール', 'カレンダー', 'タスク', 'やること', 'todo', 'リマインド', '日程', 'ブリーフィング',
+    ('予定・タスク', ['予定', 'スケジュール', 'カレンダー', 'タスク', 'やること', 'todo', 'リマインド', '日程',
                   'メール', 'schedule', 'calendar', 'task', 'inbox']),
     ('開発', ['コード', 'バグ', '実装', 'テスト', 'スクリプト', 'プログラム', 'エラー', '関数', 'デプロイ', 'リファクタ', 'ビルド',
             'python', 'git', 'github', 'commit', 'pr', 'pull request', 'bug', 'fix', 'refactor', 'build', 'deploy', 'test',
@@ -37,23 +38,30 @@ PRIVATE_WORDS = ['ランニング', 'ジョギング', '散歩', '睡眠', '就�
                  'running', 'jogging', 'sleep', 'gym']
 SETTING_PRIVATE = ('除外', 'プライベート')
 SETTING_UNCOUNTED = ('数えない',)
-DEFAULT_ORDER = [name for name, _ in DEFAULT_RULES] + [OTHER]
-AUTOMATED = '自動'          # 定期実行の行につける分類（数えない）
 
 
 def clean_label(text, limit=LABEL_LIMIT):
-    """図に出す短い題。タグ・改行を除き、limit 字までに切る（会話の中身は出さない）。"""
+    """短い題。タグ・改行を除き、limit 字までに切る。"""
     text = re.sub(r'<[^>]*>', ' ', text or '')
     text = re.sub(r'\s+', ' ', text).strip()
     return text if len(text) <= limit else text[:limit - 1] + '…'
 
 
+def _heading(settings_text):
+    """読む節の見出しの先頭。「ログの分類」があればそれ、無ければ旧い見出し（AI利用の分類）、どれも無ければ「ログの分類」。"""
+    titles = [line[3:].strip() for line in (settings_text or '').splitlines() if line.startswith('## ')]
+    for heading in (SETTINGS_HEADING,) + LEGACY_HEADINGS:
+        if any(title.startswith(heading) for title in titles):
+            return heading
+    return SETTINGS_HEADING
+
+
 def parse_rules(settings_text):
-    """設定ファイルの「## AI利用の分類（ai-usage）」の節から、[(分類, [キーワード, …]), …] を読む。「（例」の行は無視。"""
-    rules, inside = [], False
+    """設定ファイルの「## ログの分類（log-categories）」の節から、[(分類, [キーワード, …]), …] を読む。「（例」の行は無視。"""
+    rules, inside, heading = [], False, _heading(settings_text)
     for line in (settings_text or '').splitlines():
         if line.startswith('## '):
-            inside = line[3:].strip().startswith(SETTINGS_HEADING)
+            inside = line[3:].strip().startswith(heading)
             continue
         if not inside:
             continue
@@ -75,10 +83,10 @@ def parse_rules(settings_text):
 
 def parse_options(settings_text):
     """同じ節から、(足すプライベートの語, 数えない分類名) を読む。「- 除外: 語, 語」「- 数えない: 分類名, 分類名」。「（例」の行は無視。"""
-    private, uncounted, inside = [], [], False
+    private, uncounted, inside, heading = [], [], False, _heading(settings_text)
     for line in (settings_text or '').splitlines():
         if line.startswith('## '):
-            inside = line[3:].strip().startswith(SETTINGS_HEADING)
+            inside = line[3:].strip().startswith(heading)
             continue
         match = re.match(r'^\s*[-*]\s+(.+)$', line)
         if not inside or not match or '（例' in line or '(例' in line:
@@ -138,14 +146,6 @@ def load_settings(root):
         except OSError:
             notes.append('設定ファイルを読めないので、既定の分類で数えました')
     return rules, private, uncounted, notes
-
-
-def known_categories(user_rules=None, uncounted=None):
-    """日記の行の（分類）として認める名前。既定・利用者の分類・数えない分類・プライベート・自動。"""
-    names = set(DEFAULT_ORDER) | {PRIVATE, AUTOMATED}
-    names.update(name for name, _ in (user_rules or []))
-    names.update(uncounted or [])
-    return names
 
 
 def folder_name(cwd):

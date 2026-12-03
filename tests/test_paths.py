@@ -1,4 +1,4 @@
-"""スクリプトが使う記憶フォルダの中の置き場（work_config.rel）の点検（標準ライブラリだけ）。
+"""スクリプトが使う記憶フォルダの中の置き場（agent_config.rel）の点検（標準ライブラリだけ）。
 
 新しい配置（work/・tasks.md・.agent/）が既定で、設定の paths が最優先。ホームの設定は触らず、一時の WORK_AGENT_CONFIG を使う。
 """
@@ -15,6 +15,7 @@ ROOT = Path(__file__).resolve().parent.parent
 SCRIPTS = ROOT / 'scripts'
 sys.path.insert(0, str(SCRIPTS))
 
+import agent_config  # noqa: E402
 import setup as setup_module  # noqa: E402
 import work_config  # noqa: E402
 
@@ -56,33 +57,33 @@ class NewDefaults(PathsBase):
             'memory_backups': '.agent/backups/memory', 'memory_batch': '.agent/batch', 'memory_review': '.agent/review',
             'memory_search': '.agent/search', 'calendar_events': '.agent/calendar.json',
         }
-        self.assertEqual(sorted(expected), sorted(work_config.DEFAULT_PATHS))
+        self.assertEqual(sorted(expected), sorted(agent_config.DEFAULT_PATHS))
         self.write_config({'vault': str(self.vault)})
         for key, value in expected.items():
             with self.subTest(key):
-                self.assertEqual(work_config.rel(key), value)
-                self.assertEqual(work_config.rel(key, self.vault), value)
+                self.assertEqual(agent_config.rel(key), value)
+                self.assertEqual(agent_config.rel(key, self.vault), value)
 
     def test_no_vault_still_gives_new_defaults(self):
-        for key, value in work_config.DEFAULT_PATHS.items():
-            self.assertEqual(work_config.rel(key), value)
+        for key, value in agent_config.DEFAULT_PATHS.items():
+            self.assertEqual(agent_config.rel(key), value)
 
     def test_example_config_matches_defaults(self):
         example = json.loads((ROOT / 'examples' / 'config.example.json').read_text(encoding='utf-8'))
-        self.assertEqual(example['paths'], work_config.DEFAULT_PATHS)
+        self.assertEqual(example['paths'], agent_config.DEFAULT_PATHS)
 
     def test_unknown_key_is_an_error(self):
         with self.assertRaises(KeyError):
-            work_config.rel('nothing')
+            agent_config.rel('nothing')
 
     def test_exam_records_helper_uses_the_vault(self):
-        self.assertEqual(work_config.exam_records(self.vault), self.vault / 'work' / 'exams' / 'records')
+        self.assertEqual(agent_config.exam_records(self.vault), self.vault / 'work' / 'exams' / 'records')
 
     def test_exam_records_falls_back_to_the_old_japanese_folder(self):
         (self.vault / 'work' / '資格' / '学習データ').mkdir(parents=True)
-        self.assertEqual(work_config.rel('exam_records', self.vault), 'work/資格/学習データ')
+        self.assertEqual(agent_config.rel('exam_records', self.vault), 'work/資格/学習データ')
         (self.vault / 'work' / 'exams' / 'records').mkdir(parents=True)
-        self.assertEqual(work_config.rel('exam_records', self.vault), 'work/exams/records')
+        self.assertEqual(agent_config.rel('exam_records', self.vault), 'work/exams/records')
 
     def test_setup_does_not_create_old_folders(self):
         vault = self.base / 'fresh'
@@ -116,10 +117,10 @@ class NewDefaults(PathsBase):
 | 仕事・案件 | Work/ |
 ''')
         self.write_config({'vault': str(self.vault)})
-        self.assertEqual(work_config.rel('task_list'), 'Tasks/やること.md')
-        self.assertEqual(work_config.rel('business_root'), 'Work')
-        self.assertEqual(work_config.rel('exam_records'), 'Work/exams/records')
-        self.assertEqual(work_config.rel('memory_review'), '.agent/review')
+        self.assertEqual(agent_config.rel('task_list'), 'Tasks/やること.md')
+        self.assertEqual(agent_config.rel('business_root'), 'Work')
+        self.assertEqual(agent_config.rel('exam_records'), 'Work/exams/records')
+        self.assertEqual(agent_config.rel('memory_review'), '.agent/review')
 
 
 class DefaultNames(PathsBase):
@@ -127,12 +128,12 @@ class DefaultNames(PathsBase):
         self.write_config({'vault': str(self.vault)})
         self.touch('業務/タスク管理/タスク一覧.md')
         self.touch('添付/記憶整理/状態.json', '{}')
-        self.assertEqual(work_config.rel('task_list'), 'tasks.md')
-        self.assertEqual(work_config.rel('business_root'), 'work')
-        self.assertEqual(work_config.rel('memory_review'), '.agent/review')
+        self.assertEqual(agent_config.rel('task_list'), 'tasks.md')
+        self.assertEqual(agent_config.rel('business_root'), 'work')
+        self.assertEqual(agent_config.rel('memory_review'), '.agent/review')
 
     def test_unset_vault_object_gives_new_defaults(self):
-        self.assertEqual(work_config.rel('task_list', work_config.UnsetPath()), 'tasks.md')
+        self.assertEqual(agent_config.rel('task_list', agent_config.UnsetPath()), 'tasks.md')
 
 
 class ConfigOverride(PathsBase):
@@ -140,13 +141,13 @@ class ConfigOverride(PathsBase):
         self.touch('tasks.md')
         self.write_config({'vault': str(self.vault), 'paths': {'task_list': 'マイタスク.md', 'memory_review': 'ops/review',
                                                                'business_root': '  '}})
-        self.assertEqual(work_config.rel('task_list'), 'マイタスク.md')
-        self.assertEqual(work_config.rel('memory_review'), 'ops/review')
-        self.assertEqual(work_config.rel('business_root'), 'work')  # 空白だけの値は書いていないのと同じ
+        self.assertEqual(agent_config.rel('task_list'), 'マイタスク.md')
+        self.assertEqual(agent_config.rel('memory_review'), 'ops/review')
+        self.assertEqual(agent_config.rel('business_root'), 'work')  # 空白だけの値は書いていないのと同じ
 
     def test_explicit_business_root_moves_the_derived_defaults(self):
         self.write_config({'vault': str(self.vault), 'paths': {'business_root': 'Job'}})
-        self.assertEqual(work_config.rel('exam_records'), 'Job/exams/records')
+        self.assertEqual(agent_config.rel('exam_records'), 'Job/exams/records')
 
 
 class ScriptsFollowTheLayout(PathsBase):

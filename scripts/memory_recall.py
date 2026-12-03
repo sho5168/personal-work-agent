@@ -103,23 +103,12 @@ def context_text(atoms):
     return HEADER + '\n' + '\n'.join(lines) if lines else ''
 
 
-def local_vault():
-    """ローカルで読める記憶フォルダ。未設定・コネクタ経由（フォルダを直接開けない）・開けないときは None。"""
-    if not (os.environ.get('WORK_AGENT_VAULT') or '').strip() and work_config.vault_access() == 'connector':
-        return None
-    try:
-        vault = Path(work_config.vault_path())
-        return vault if vault.is_dir() else None
-    except Exception:
-        return None
-
-
 def build_context(prompt):
     """設定済みの記憶フォルダから、注入する文章を作る（無ければ空）。"""
     if (os.environ.get('WORK_AGENT_RECALL') or '').strip() == '0':
         return ''
-    vault = local_vault()
-    if vault is None:
+    state, vault = memory_boot.setup_state()
+    if state != 'ready' or vault is None:
         return ''
     return context_text(recall(vault, prompt))
 

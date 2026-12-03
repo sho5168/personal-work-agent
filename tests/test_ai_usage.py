@@ -107,9 +107,14 @@ class Classification(unittest.TestCase):
         self.assertEqual(ai_usage.classify(['株のテストを書いて']), '開発')
 
     def test_example_lines_in_the_template_are_ignored(self):
+        import memory_extension
+        import vault_names
         text = (ROOT / 'templates' / 'settings.md').read_text(encoding='utf-8')
-        self.assertIn('## AI利用の分類（ai-usage）', text)
+        text = memory_extension.starter_text('settings.md', text, vault_names.parse(''))   # このプラグインの雛形（記憶の雛形＋足した節）
+        self.assertIn('## ログの分類（log-categories）', text)
+        self.assertIn('（例）数えない: 家事', text)
         self.assertEqual(ai_usage.parse_rules(text), [])
+        self.assertEqual(ai_usage.parse_options(text), ([], []))
 
     def test_title_beats_the_body(self):
         run = usage_categories.merge_turns([turn('a', at(24, 10, 0), at(24, 10, 5), text='バグを直して'),

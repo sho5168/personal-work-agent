@@ -18,6 +18,7 @@ from pathlib import Path
 from urllib.parse import parse_qsl, urlsplit
 
 import task_board_page
+import agent_config
 import work_config
 from task_memory import (STATES, PRIORITIES, select_tasks, JST, VAULT, SOURCE, BACKUPS,
                          now, snapshot, line, save_task, _save_task)
@@ -164,20 +165,20 @@ def calendar_file(path):
 
 def calendar_label():
     """画面に出す予定の接続先の名前（記号などは除く）。"""
-    names = work_config.services()['calendar']
-    return (re.sub(r'[^\w\s\-・]', '', work_config.display_name(names[0])) if names else '') or '予定'
+    names = agent_config.services()['calendar']
+    return (re.sub(r'[^\w\s\-・]', '', agent_config.display_name(names[0])) if names else '') or '予定'
 
 
 def default_calendar_reader(source=None):
-    path = Path(source) if source else Path(VAULT) / work_config.rel('calendar_events', VAULT)
+    path = Path(source) if source else Path(VAULT) / agent_config.rel('calendar_events', VAULT)
     return lambda: calendar_file(path)
 
 
 def make_server(source=SOURCE, backups=BACKUPS, port=0, calendar_reader=None, calendar_source=None):
     if calendar_reader is None and calendar_source is None:
-        work_config.require_service('calendar')  # 予定の接続先が未設定なら、案内を出して止まる
+        agent_config.require_service('calendar')  # 予定の接続先が未設定なら、案内を出して止まる
     calendar_reader = calendar_reader or default_calendar_reader(calendar_source)
-    label, cal_url = calendar_label(), work_config.calendar_url()
+    label, cal_url = calendar_label(), agent_config.calendar_url()
     page_link = ('<a href="%s" target="_blank" rel="noopener noreferrer">%sを開く</a>' % (html.escape(cal_url, quote=True), html.escape(label))
                  if cal_url else '')
     prefix = '/' + secrets.token_urlsafe(24) + '/'

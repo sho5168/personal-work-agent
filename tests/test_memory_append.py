@@ -73,29 +73,29 @@ class Log(unittest.TestCase):
         return (self.root / 'diary' / '2026-11-28.md').read_bytes().decode('utf-8')
 
     def test_creates_diary_from_template(self):
-        result = memory_append.append_log(self.root, '話題 — やったこと', '09:05', DAY, None)
+        result = memory_append.append_log(self.root, '話題 — やったこと', '09:05', DAY)
         self.assertTrue(result['created'])
         text = self.diary()
         self.assertTrue(text.startswith('# 2026-11-28\n'))
         self.assertTrue(text.rstrip().endswith('- 09:05 話題 — やったこと'))
 
-    def test_appends_to_end_of_log_section_with_tag(self):
+    def test_appends_to_end_of_log_section(self):
         write(self.root / 'diary' / '2026-11-28.md', '# 2026-11-28\n\n要約\n\n## ログ\n- 08:00 a — b\n\n## メモ\n別の節\n')
-        memory_append.append_log(self.root, '直して — 訂正された', '10:00', DAY, '訂正')
-        self.assertEqual(self.diary(), '# 2026-11-28\n\n要約\n\n## ログ\n- 08:00 a — b\n- 10:00 [訂正] 直して — 訂正された\n\n## メモ\n別の節\n')
+        memory_append.append_log(self.root, '直して — やった', '10:00', DAY)
+        self.assertEqual(self.diary(), '# 2026-11-28\n\n要約\n\n## ログ\n- 08:00 a — b\n- 10:00 直して — やった\n\n## メモ\n別の節\n')
 
     def test_adds_section_when_missing_and_skips_duplicate(self):
         write(self.root / 'diary' / '2026-11-28.md', '# 2026-11-28\n\n要約\n')
-        memory_append.append_log(self.root, 'x — y', '7:30', DAY, None)
+        memory_append.append_log(self.root, 'x — y', '7:30', DAY)
         self.assertEqual(self.diary(), '# 2026-11-28\n\n要約\n\n## ログ\n- 07:30 x — y\n')
-        self.assertTrue(memory_append.append_log(self.root, 'x — y', '07:30', DAY, None)['duplicate'])
+        self.assertTrue(memory_append.append_log(self.root, 'x — y', '07:30', DAY)['duplicate'])
 
     def test_real_diary_folder_name_and_bad_time(self):
-        write(self.root / '設定.md', '## 起点ファイルの実名\n\n| 役割 | 実名 |\n|---|---|\n| 日記フォルダ | 日記/ |\n')
-        memory_append.append_log(self.root, 'a — b', '01:00', DAY, None)
+        write(self.root / 'settings.md', '## 起点ファイルの実名\n\n| 役割 | 実名 |\n|---|---|\n| 日記フォルダ | 日記/ |\n')
+        memory_append.append_log(self.root, 'a — b', '01:00', DAY)
         self.assertTrue((self.root / '日記' / '2026-11-28.md').is_file())
         with self.assertRaises(ValueError):
-            memory_append.append_log(self.root, 'a — b', '25:00', DAY, None)
+            memory_append.append_log(self.root, 'a — b', '25:00', DAY)
 
 
 class LogNewFormat(unittest.TestCase):
@@ -109,19 +109,19 @@ class LogNewFormat(unittest.TestCase):
     def diary(self):
         return (self.root / 'diary' / '2026-11-28.md').read_bytes().decode('utf-8')
 
-    def test_new_format_line_with_times_category_and_tag(self):
-        memory_append.append_log(self.root, '週報 — 下書きを直した', '9:05', DAY, None, '09:40', '文章・資料')
-        memory_append.append_log(self.root, '直して — 訂正された', '10:00', DAY, '訂正', '10:20', '開発')
+    def test_new_format_line_with_times_and_category(self):
+        memory_append.append_log(self.root, '週報 — 下書きを直した', '9:05', DAY, '09:40', '文章・資料')
+        memory_append.append_log(self.root, '直して — 確かめた', '10:00', DAY, '10:20', '開発')
         lines = self.diary().rstrip().split('\n')
-        self.assertEqual(lines[-2:], ['- 09:05〜09:40（文章・資料）週報 — 下書きを直した', '- 10:00〜10:20（開発）[訂正] 直して — 訂正された'])
+        self.assertEqual(lines[-2:], ['- 09:05〜09:40（文章・資料）週報 — 下書きを直した', '- 10:00〜10:20（開発）直して — 確かめた'])
 
     def test_duplicate_and_validation(self):
-        memory_append.append_log(self.root, 'a — b', '09:00', DAY, None, '09:10', '開発')
-        self.assertTrue(memory_append.append_log(self.root, 'a — b', '09:00', DAY, None, '09:10', '開発')['duplicate'])
+        memory_append.append_log(self.root, 'a — b', '09:00', DAY, '09:10', '開発')
+        self.assertTrue(memory_append.append_log(self.root, 'a — b', '09:00', DAY, '09:10', '開発')['duplicate'])
         for kwargs in ({'end_text': '09:10'}, {'category': '開発'}, {'end_text': '08:00', 'category': '開発'},
                        {'end_text': '25:00', 'category': '開発'}, {'end_text': '09:10', 'category': '開発（x）'}):
             with self.assertRaises(ValueError):
-                memory_append.append_log(self.root, 'a — b', '09:00', DAY, None, **kwargs)
+                memory_append.append_log(self.root, 'a — b', '09:00', DAY, **kwargs)
 
     def test_cli_start_end_category_and_old_behavior_without_start(self):
         env = dict(os.environ, PYTHONUTF8='1', PYTHONIOENCODING='utf-8')
@@ -129,9 +129,9 @@ class LogNewFormat(unittest.TestCase):
         def run(*args):
             return subprocess.run([sys.executable, '-X', 'utf8', str(SCRIPTS / 'memory_append.py'), '--vault', str(self.root), 'log',
                                    '--date', '2026-11-28'] + list(args), stdout=subprocess.PIPE, stderr=subprocess.PIPE, env=env)
-        done = run('--text', '提案 — 構成案', '--start', '13:00', '--end', '13:45', '--category', '文章・資料', '--tag', '不満')
+        done = run('--text', '提案 — 構成案', '--start', '13:00', '--end', '13:45', '--category', '文章・資料')
         self.assertEqual(done.returncode, 0, done.stderr.decode('utf-8', 'replace'))
-        self.assertEqual(json.loads(done.stdout.decode('utf-8'))['line'], '- 13:00〜13:45（文章・資料）[不満] 提案 — 構成案')
+        self.assertEqual(json.loads(done.stdout.decode('utf-8'))['line'], '- 13:00〜13:45（文章・資料）提案 — 構成案')
         default_end = run('--text', 'x — y', '--start', '00:00', '--category', '開発')  # --end の既定は今
         self.assertEqual(default_end.returncode, 0)
         self.assertRegex(json.loads(default_end.stdout.decode('utf-8'))['line'], r'^- 00:00〜\d\d:\d\d（開発）x — y$')

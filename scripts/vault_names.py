@@ -1,6 +1,6 @@
-"""記憶フォルダの設定ファイル（settings.md。旧名の 設定.md も読む）から、起点ファイルとフォルダの「実名」を読む共通モジュール。
+"""記憶フォルダの設定ファイル（settings.md。旧名の 設定.md も読める）から、起点ファイルとフォルダの「実名」を読む共通モジュール。
 
-- 「起点ファイルの実名」の表: 目次・決定ログ・確認メモ・目標・日記フォルダ・アーカイブフォルダ・タスク管理ファイル・スキルフォルダ・台帳フォルダ
+- 「起点ファイルの実名」の表: 目次・決定ログ・確認メモ・目標・日記フォルダ・アーカイブフォルダ・台帳フォルダ
 - 「テーマ別フォルダの構成」の表: 置く先に書かれたフォルダ（例: Personal/・Study/・Work/）
 - セルに注記が付いていてもよい（例: 「memory.md（作り方は…）」）。最初の .md か / で終わるパス風の語を実名にする。
 - 書いていない・空・「（例」を含む（雛形のまま）ときは未設定として、既定名にもどる。
@@ -9,6 +9,9 @@
 import re
 from pathlib import Path
 
+import memory_hooks
+
+# 設定ファイルの名前。settings.md が先（既定）。旧名の 設定.md も、あれば読む。
 SETTINGS_NAMES = ('settings.md', '設定.md')
 
 # 役割 -> (キー, 既定名)。フォルダの既定名は末尾の / なしで持つ。
@@ -19,11 +22,9 @@ ROLES = {
     '目標': ('goal', 'GOAL.md'),
     '日記フォルダ': ('diary', 'diary'),
     'アーカイブフォルダ': ('archive', 'archive'),
-    'タスク管理ファイル': ('tasks', 'tasks.md'),
-    'スキルフォルダ': ('skills', 'skills'),
     '台帳フォルダ': ('ledger', 'ledger'),
 }
-FOLDER_KEYS = ('diary', 'archive', 'skills', 'ledger')
+FOLDER_KEYS = ('diary', 'archive', 'ledger')
 DEFAULT_THEME_FOLDERS = ('profile', 'work', 'research')
 NAMES_HEADING = '起点ファイルの実名'
 THEMES_HEADING = 'テーマ別フォルダの構成'
@@ -32,8 +33,27 @@ _FILE_TOKEN = re.compile(r'[^\s（）()「」『』、，,；;|`*]+\.md')
 _DIR_TOKEN = re.compile(r'[^\s（）()「」『』、，,；;|`*]+/')
 
 
+def roles():
+    """役割名 -> (キー, 既定名)。外側のプラグインの差し込み（memory_extension.NAMES）を足したもの。"""
+    found = dict(ROLES)
+    extra = memory_hooks.get('NAMES') or {}
+    if isinstance(extra, dict):
+        found.update(extra)
+    return found
+
+
+def folder_keys():
+    """フォルダのキー（実名の末尾の / を取るもの）。差し込み（memory_extension.FOLDER_KEYS）を足したもの。"""
+    return tuple(FOLDER_KEYS) + tuple(k for k in (memory_hooks.get('FOLDER_KEYS') or ()) if k not in FOLDER_KEYS)
+
+
+def extra_folder_keys():
+    """差し込みで足されたフォルダのキー（記憶のテーマ別フォルダではないもの）。"""
+    return tuple(k for k in folder_keys() if k not in FOLDER_KEYS)
+
+
 def defaults():
-    return dict((key, default) for key, default in ROLES.values())
+    return dict((key, default) for key, default in roles().values())
 
 
 def settings_file(vault):
@@ -103,13 +123,14 @@ def parse(text):
     """設定ファイルの本文から {名前のキー: 実名, 'themes': [フォルダ, …], 'has_theme_table': bool, 'declared': {キー, …}} を返す。"""
     result = defaults()
     declared = set()
+    known, folders = roles(), folder_keys()
     sections = _tables(text or '')
     rows = _section(sections, NAMES_HEADING) or []
     for cells in rows:
-        if len(cells) < 2 or cells[0] not in ROLES:
+        if len(cells) < 2 or cells[0] not in known:
             continue
-        key, _ = ROLES[cells[0]]
-        value = first_path(cells[1], folder=key in FOLDER_KEYS)
+        key, _ = known[cells[0]]
+        value = first_path(cells[1], folder=key in folders)
         if value:
             result[key] = value
             declared.add(key)

@@ -36,6 +36,12 @@ def python_files():
     return sorted(set(SCRIPTS.glob('*.py')) | set(ROOT.glob('skills/*/scripts/*.py')))
 
 
+def work_settings():
+    """新しい記憶フォルダに写される設定ファイルの本文（記憶の雛形に、このプラグインの節を足したもの）。"""
+    import setup
+    return setup._read_template('settings.md')
+
+
 def run_script(args, stdin='', env_extra=None, remove=()):
     env = dict(os.environ)
     env['PYTHONUTF8'] = '1'
@@ -235,8 +241,8 @@ class BriefingSkill(unittest.TestCase):
         self.assertLess(text.index('## 数字で見る'), text.index('## 入れた改善の効果（先に）'))
         self.assertLess(text.index('## 入れた改善の効果（先に）'), text.index('## 見つける'))
         self.assertIn('手順5（入れたあと）か手順4（見送り）', self.read('skills/briefing/SKILL.md'))
-        self.assertIn('self-improvement の「直す」へ', self.read('scripts/memory_boot.py'))
-        self.assertIn('`[不満]` か `[訂正]`', self.read('skills/dreaming/SKILL.md'))
+        self.assertIn('`[不満]` か `[訂正]`', self.read('skills/agent-core/SKILL.md'))
+        self.assertIn('[不満]', self.read('scripts/memory_extension.py'))
 
     def test_no_temporary_repeats_and_no_recommended_vault(self):
         for path in ('skills/setup/SKILL.md', 'docs/scheduling.md'):
@@ -247,7 +253,7 @@ class BriefingSkill(unittest.TestCase):
         self.assertIn('おすすめはしない', memory_boot.NOT_CONFIGURED)
 
     def test_template_has_the_section_with_five_fields(self):
-        text = self.read('templates/settings.md')
+        text = work_settings()
         self.assertIn('## 今日の予定（briefing）', text)
         section = text.split('## 今日の予定', 1)[1].split('\n## ', 1)[0]
         for field in ('着く時刻：', '見るカレンダー：', '差し込み：', '届け方：', '書き方：'):
@@ -255,8 +261,8 @@ class BriefingSkill(unittest.TestCase):
                 self.assertIn(field, section)
 
     def test_dreaming_and_scheduling_point_to_briefing(self):
-        section = self.read('skills/dreaming/SKILL.md').split('## 朝との連携', 1)[1]
-        self.assertIn('briefing', section)
+        self.assertIn('確認メモ', self.read('skills/briefing/SKILL.md'))
+        self.assertIn('## 会話との連携', self.read('skills/dreaming/SKILL.md'))
         self.assertIn('briefing の手順で今日の予定を作って届けて', self.read('docs/scheduling.md'))
 
 
@@ -274,7 +280,7 @@ class MailCheckSkill(unittest.TestCase):
                 self.assertIn(word, text)
 
     def test_template_scheduling_and_core_know_mail_check(self):
-        section = self.read('templates/settings.md').split('## メールの確認', 1)[1].split('\n## ', 1)[0]
+        section = work_settings().split('## メールの確認', 1)[1].split('\n## ', 1)[0]
         for field in ('見る範囲：', '要対応の目安：', '届け方：', '除外する差出人：'):
             with self.subTest(field=field):
                 self.assertIn(field, section)
@@ -303,12 +309,12 @@ class SetupTriggerAndOrder(unittest.TestCase):
 
     def test_setup_asks_place_then_name_then_scheduling(self):
         setup = self.read('skills/setup/SKILL.md')
-        body = setup.split('## 手順', 1)[1].split('## 最初の5分', 1)[0]
-        place = body.index('記憶フォルダをどこに置くか')
+        self.assertIn('記憶フォルダをどこに置くか', setup)
+        # setup（記憶の部分）のあとに、work-setup が 呼び方 → 定期実行 → そのほか の順で聞く
+        body = self.read('skills/work-setup/SKILL.md').split('## 手順', 1)[1].split('## 追加の定期実行', 1)[0]
         name = body.index('呼び方を聞く')
         scheduling = body.index('定期実行を選んでもらう')
         rest = body.index('仕事について聞く')
-        self.assertLess(place, name)
         self.assertLess(name, scheduling)
         self.assertLess(scheduling, rest)
         order = self.read('commands/start.md').split('---', 2)[2]
@@ -316,11 +322,11 @@ class SetupTriggerAndOrder(unittest.TestCase):
         self.assertLess(order.index('呼び方'), order.index('定期実行'))
 
     def test_mail_check_default_times_include_nine(self):
-        for path in ('docs/scheduling.md', 'skills/mail-check/SKILL.md', 'skills/setup/SKILL.md'):
+        for path in ('docs/scheduling.md', 'skills/mail-check/SKILL.md', 'skills/work-setup/SKILL.md'):
             with self.subTest(path=path):
                 self.assertIn('9:00', self.read(path))
         self.assertIn('9:00・12:00・18:00', self.read('docs/scheduling.md'))
-        self.assertIn('9:00', self.read('templates/settings.md'))
+        self.assertIn('9:00', work_settings())
 
 
 class AiUsageSkill(unittest.TestCase):
@@ -352,16 +358,17 @@ class SchedulingViaDesktopApps(unittest.TestCase):
         return (ROOT / relative).read_text(encoding='utf-8')
 
     def test_setup_asks_one_schedule_question_and_writes_settings(self):
-        text = self.read('skills/setup/SKILL.md')
+        text = self.read('skills/setup/SKILL.md') + self.read('skills/work-setup/SKILL.md')
         for word in ('定期実行を設定して', '定期実行を変えて', '## 定期実行の設定', '定期実行（scheduling）',
                      '受け取るもの', '朝の時刻', '使うアプリ', 'あとで', '1回だけ見せ'):
             with self.subTest(word=word):
                 self.assertIn(word, text)
-        self.assertIn('定期実行を設定して', text.split('\n---', 1)[0])
+        self.assertIn('定期実行を設定して', self.read('skills/setup/SKILL.md').split('\n---', 1)[0])
+        self.assertIn('定期実行を設定して', self.read('skills/work-setup/SKILL.md').split('\n---', 1)[0])
         self.assertIn('定期実行（scheduling）', self.read('commands/start.md'))
 
     def test_template_has_scheduling_section(self):
-        section = self.read('templates/settings.md').split('## 定期実行（scheduling）', 1)[1].split('\n## ', 1)[0]
+        section = work_settings().split('## 定期実行（scheduling）', 1)[1].split('\n## ', 1)[0]
         for field in ('受け取るもの：', '朝の時刻：', '使うアプリ：', '（例'):
             with self.subTest(field=field):
                 self.assertIn(field, section)
@@ -534,9 +541,9 @@ class WorkOnlyMemory(unittest.TestCase):
     def test_briefing_has_no_anniversaries_and_reads_only_the_work_calendar(self):
         text = self.read('skills/briefing/SKILL.md')
         self.assertNotIn('記念日', text)
-        self.assertNotIn('記念日', self.read('templates/settings.md'))
+        self.assertNotIn('記念日', work_settings())
         self.assertIn('見るカレンダー', text)
-        self.assertIn('見るカレンダー', self.read('templates/settings.md'))
+        self.assertIn('見るカレンダー', work_settings())
         self.assertIn('記憶フォルダ', text.split('予定の中身', 1)[1][:80])
         self.assertIn('書き写さない', text)
 

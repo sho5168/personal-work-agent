@@ -18,6 +18,7 @@ sys.path.insert(0, str(SCRIPTS))
 import output_format  # noqa: E402
 import work_config  # noqa: E402
 import work_host  # noqa: E402
+import work_skills  # noqa: E402
 
 
 def load(relative):
@@ -208,6 +209,7 @@ class MemoryBootEntrances(unittest.TestCase):
     def test_skills_sync_goes_to_the_entrance_folder(self):
         vault = self.base / 'vault'
         (vault / 'skills' / 'my-skill').mkdir(parents=True)
+        (vault / 'settings.md').write_text('# 設定\n', encoding='utf-8')   # 設定ファイルがある（初回設定が済んだ）記憶フォルダ
         (vault / 'skills' / 'my-skill' / 'SKILL.md').write_text('---\nname: my-skill\ndescription: テスト\n---\n本文\n', encoding='utf-8')
         env = dict(self.env, WORK_AGENT_VAULT=str(vault))
         run([SCRIPTS / 'memory_boot.py', '--host', 'codex'], json.dumps({'hookEventName': 'SessionStart'}), env)
@@ -233,14 +235,14 @@ class WorkHostEntrances(unittest.TestCase):
         self.folder.cleanup()
 
     def test_skills_dir_per_host(self):
-        self.assertEqual(work_host.skills_dir('claude-code'), self.home / '.claude' / 'skills')
-        self.assertEqual(work_host.skills_dir('antigravity'), self.home / '.gemini' / 'config' / 'skills')
-        self.assertEqual(work_host.skills_dir('codex'), self.home / '.agents' / 'skills')
-        self.assertEqual(work_host.skills_dir('cursor'), self.home / '.cursor' / 'skills')
+        self.assertEqual(work_skills.skills_dir('claude-code'), self.home / '.claude' / 'skills')
+        self.assertEqual(work_skills.skills_dir('antigravity'), self.home / '.gemini' / 'config' / 'skills')
+        self.assertEqual(work_skills.skills_dir('codex'), self.home / '.agents' / 'skills')
+        self.assertEqual(work_skills.skills_dir('cursor'), self.home / '.cursor' / 'skills')
         os.environ['CLAUDE_CONFIG_DIR'] = str(self.home / 'cc')
-        self.assertEqual(work_host.skills_dir('claude-code'), self.home / 'cc' / 'skills')
+        self.assertEqual(work_skills.skills_dir('claude-code'), self.home / 'cc' / 'skills')
         with self.assertRaises(work_host.HostError):
-            work_host.skills_dir('unknown')
+            work_skills.skills_dir('unknown')
 
     def test_plugin_dirs_per_host(self):
         self.assertEqual(work_host.plugin_dirs('antigravity'), [])
