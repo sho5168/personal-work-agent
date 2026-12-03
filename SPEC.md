@@ -29,6 +29,20 @@
 - 利用者ごとの違いは、記憶フォルダの設定ファイルだけで表す。プラグイン本体は誰にとっても同じ
 - 経理・法務などの専門分野は、別のモジュール（別のプラグインや MCP）として外に置き、設定から呼ぶ
 
+## 入れ子（記憶の部分は one-memory の写し）
+
+入れ子は3段: personal-work-agent（このプラグイン。一番外側）⊃ [one-memory](https://github.com/sho5168/one-memory) ⊃ [memory-dreaming](https://github.com/sho5168/memory-dreaming)。このプラグインの記憶の部分（`scripts/` のうち one-memory にあるもの全部・`skills/` の `memory-core`・`memory-conventions`・`memory-index`・`setup`・`dreaming`・雛形 `templates/` の one-memory にあるもの）は、**one-memory の写しで、ここでは直さない**。正本は one-memory（夜間の整理の部分と共有の `scripts/` は、さらにその先の memory-dreaming）。`python tools/sync_one_memory.py --from <one-memory のチェックアウト>` で写し、`tools/ONE_MEMORY_UPSTREAM.json` が版・コミット・各ファイルのハッシュを持つ。`tests/test_one_memory_vendor.py` が食い違いを見つける（環境変数 `ONE_MEMORY_DIR` で正本との一致も確かめる）。3つのうち1つだけ入れる（重ねると `dreaming` が2つ並ぶ）。
+
+このプラグインだけの機能は、写したファイルに書かず、このプラグイン自身のファイルに置き、`scripts/memory_extension.py` から memory-dreaming の差し込み口（契約は `docs/extension.md`）で差し込む。持つのは次の5つだけ。
+
+1. 専用スキルの写し（記憶フォルダの `skills/` → PC の個人用スキルの置き場）: `scripts/work_skills.py`
+2. 利用者のタスク管理ファイル（`tasks.md`。勝手に書き換えない）
+3. 接続先（チャット・メール・予定。`services`）: `scripts/agent_config.py`、`setup.py --chat/--mail/--calendar`
+4. AI利用の分類: `scripts/ai_usage_categories.py`
+5. 日記の不満・訂正の印（行の頭の `[不満] `・`[訂正] `）と、週次の自己改善（`skills/self-improvement`）
+
+仕事のエージェント向けの追加の設定は `skills/work-setup`（記憶の `setup` のあとに続けて行う）、役割と約束は `skills/agent-core`（記憶の土台 `memory-core` に足す分だけ）が持つ。
+
 ## パーツ
 
 | パーツ | どこにあるか | 何のためにあるか |
