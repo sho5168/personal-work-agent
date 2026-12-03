@@ -2,10 +2,10 @@
 
     python -X utf8 scripts/setup.py                       # 対話で行う（見つかった場所の一覧から、利用者が選ぶ）
     python -X utf8 scripts/setup.py --vault PATH --host claude-code --yes   # 対話なし
-    python -X utf8 scripts/setup.py --connector "Google Drive の PersonalAgent/" --yes   # コネクタ経由の記憶フォルダを設定に書く
+    python -X utf8 scripts/setup.py --connector "Google Drive の AgentMemory/" --yes   # コネクタ経由の記憶フォルダを設定に書く
     python -X utf8 scripts/setup.py --vault PATH --dry-run   # 何も書かず、作る予定だけを表示する
-    python -X utf8 scripts/setup.py --yes --chat google-chat --mail gmail --calendar google-calendar   # 接続先を設定に書く
-    python -X utf8 scripts/setup.py --claude-autoload off   # 旧方式（利用者の settings.json に登録した自動読み込み）を外す。今はプラグインの hooks/hooks.json が行うので、二重にならないよう外す
+    python -X utf8 scripts/setup.py --claude-autoload on    # （0.2.0 以降は何もしない。プラグインのフックが読み込む）旧: 会話の始めに記憶フォルダの要点を自動で読み込む設定を、利用者の settings.json に登録する
+    python -X utf8 scripts/setup.py --claude-autoload off   # 上の登録を外す（やめるとき）
     python -X utf8 scripts/setup.py self-test             # 一時フォルダでの自己点検
 
 - 記憶フォルダの場所は利用者が決める。見つかった同期フォルダとこのPCの中のフォルダを、それぞれ何かを書いて中立に並べ、番号か好きなパスで選んでもらう（おすすめ・自動の選択はしない。--yes だけでは場所を選ばず、--vault PATH を求めて止まる）。
@@ -14,12 +14,11 @@
 - 記憶フォルダに既に中身があるときは「既存の記憶フォルダ」として、設定ファイルの実名（起点ファイルの実名・テーマ別フォルダの構成）に従い、足りないものだけ作る。--dry-run で作る予定だけを見られる。
 - 台帳（ledger/。端末ごとの追記だけのファイル。複数のPCで同期フォルダを使うときの、同期の競合よけ）: 新しい記憶フォルダには作る。
   既存の記憶フォルダには作らない（今までどおり動く）。`--ledger on` で作れる（既存のフォルダにも）。`--ledger off` で、新しいフォルダにも作らない。
-- templates/ の雛形（直下のファイルと diary/・profile/・work/・research/・archive/・skills/ の README）は、記憶フォルダに無いものだけ作る。既存のファイルは上書きしない。
-- 接続先（チャット・メール・予定）は既定で未設定。--chat（slack・google-chat・teams）・--mail（gmail・outlook）・--calendar
-  （google-calendar・outlook）を付けると、設定ファイルの services に書く（複数はカンマ区切り。書いていない種類は今のまま。"" で未設定にもどす）。
-- --claude-autoload off は、これだけを行う（記憶フォルダの設定は触らない）。旧方式で ~/.claude/personal-work-agent/boot.py
-  （CLAUDE_CONFIG_DIR があればその下）と利用者の Claude 設定 settings.json の hooks.SessionStart に登録した1件を外す。他の設定は変えない。
-  最初の1回だけ元を settings.json.bak に残す。会話の始めの自動読み込みは、プラグインの hooks/hooks.json（SessionStart）が行う。
+- templates/ の雛形（直下のファイルと diary/・profile/・work/・research/・archive/ の README）は、記憶フォルダに無いものだけ作る。既存のファイルは上書きしない。
+- --claude-autoload は、これだけを行う（記憶フォルダの設定は触らない）。起動役 scripts/boot_launcher.py を ~/.claude/one-memory/boot.py
+  （CLAUDE_CONFIG_DIR があればその下）に写し、利用者の Claude 設定 settings.json の hooks.SessionStart に1件足す。何度実行しても1件のまま、
+  他の設定は変えない。最初の1回だけ元を settings.json.bak に残す。off で外す。
+  プラグインをキャッシュの外（クローン・シンボリックリンク）に入れているときは、起動役が探せないので、フックに WORK_AGENT_ROOT=<プラグインの場所> を付けて登録する。プラグイン本体には、Claude Code のフックを置かない。
 - クラウドドライブのコネクタだけで記憶フォルダを扱う環境（フォルダを直接開けない）では、このスクリプトではなく setup 手順書に従う。
 """
 import argparse
@@ -31,6 +30,8 @@ import tempfile
 from datetime import date
 from pathlib import Path
 
+import memory_hooks
+import plugin_identity
 import storage_roots
 import vault_names
 import work_config
@@ -39,15 +40,15 @@ ROOT = Path(__file__).resolve().parent.parent
 TEMPLATES = ROOT / 'templates'
 EXAMPLE_CONFIG = ROOT / 'examples' / 'config.example.json'
 
-# 記憶フォルダの直下に置く雛形（雛形の名前, 記憶フォルダでの名前）。設定ファイルは設定.md が既にあれば作らない。
+# 記憶フォルダの直下に置く雛形（雛形の名前, 記憶フォルダでの名前）。設定ファイルは、旧名の 設定.md が既にあれば作らない。
 STARTER_FILES = [('index.md', 'index.md'), ('decisions.md', 'decisions.md'), ('review-notes.md', 'review-notes.md'),
                  ('GOAL.md', 'GOAL.md'), ('settings.md', 'settings.md')]
 SETTINGS_NAMES = ('settings.md', '設定.md')
 
 # 記憶フォルダの中に作るフォルダ（templates/folders/<名前>/README.md が雛形）
-STARTER_FOLDERS = ('diary', 'profile', 'work', 'research', 'archive', 'skills')
+STARTER_FOLDERS = ('diary', 'profile', 'work', 'research', 'archive')
 DEFAULT_THEMES = vault_names.DEFAULT_THEME_FOLDERS
-VAULT_FOLDER_NAME = 'PersonalAgent'
+VAULT_FOLDER_NAME = memory_hooks.get('VAULT_FOLDER_NAME') or 'AgentMemory'   # 外側のプラグインが決めてよい（memory_extension.VAULT_FOLDER_NAME）
 LEDGER_TEMPLATE = 'ledger'   # 台帳フォルダの README の雛形（フォルダの実名は設定の「台帳フォルダ」）
 
 
@@ -198,51 +199,25 @@ def write_connector_config(path, hint, host, assume_yes=False, overwrite=False, 
     return '%s: %s' % (action, path)
 
 
-def parse_services(chat=None, mail=None, calendar=None):
-    """--chat・--mail・--calendar の値を {種類: [名前, …]} にする（指定した種類だけ）。選べない名前は SetupError。"""
-    result = {}
-    for kind, value in (('chat', chat), ('mail', mail), ('calendar', calendar)):
-        if value is None:
-            continue
-        names = [n.strip().lower().replace('_', '-').replace(' ', '-') for n in value.split(',') if n.strip()]
-        for name in names:
-            if name not in work_config.SERVICE_CHOICES[kind]:
-                raise SetupError('%s の接続先には %s のどれかを指定してください（指定値: %s）'
-                                 % (work_config.SERVICE_KINDS_JA[kind], '・'.join(work_config.SERVICE_CHOICES[kind]), name))
-        result[kind] = list(dict.fromkeys(names))
-    return result
-
-
-def write_services(path, services):
-    """設定ファイルの services に、指定した種類だけを書く（ほかの項目・種類は変えない）。結果の文字列を返す。"""
-    if not services:
-        return None
-    data = read_config(path)
-    if data is None:
-        data = json.loads(EXAMPLE_CONFIG.read_text(encoding='utf-8'))
-        data.pop('vault', None)
-    current = data.get('services') if isinstance(data.get('services'), dict) else {}
-    for kind, names in services.items():
-        current[kind] = names[0] if len(names) == 1 else (names if names else '')
-    data['services'] = current
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
-    return '接続先を書きました: ' + '・'.join('%s=%s' % (work_config.SERVICE_KINDS_JA[k], '、'.join(v) or '未設定') for k, v in services.items())
+def _read_template(template_name, names=None):
+    """雛形の本文。外側のプラグインが加工できる（memory_extension.starter_text）。改行はそのまま。"""
+    text = (TEMPLATES / template_name).read_bytes().decode('utf-8')
+    changed = memory_hooks.call('starter_text', template_name, text, names or vault_names.parse(''))
+    return changed if isinstance(changed, str) else text
 
 
 def _rename_text(text, names):
     """雛形の本文の既定名を、設定の実名に置き換える（目次の雛形用）。"""
     for default, key in (('review-notes.md', 'review'), ('decisions.md', 'decisions'), ('GOAL.md', 'goal'),
-                         ('index.md', 'index'), ('tasks.md', 'tasks')):
+                         ('index.md', 'index')):
         text = text.replace(default, names[key])
     text = text.replace('| diary/ |', '| %s/ |' % names['diary']).replace('| archive/ |', '| %s/ |' % names['archive'])
-    text = text.replace('| skills/ |', '| %s/ |' % names['skills'])
     text = text.replace('へ archive/', 'へ %s/' % names['archive'])
     return text
 
 
 def _index_text(names, custom):
-    text = (TEMPLATES / 'index.md').read_text(encoding='utf-8')
+    text = _read_template('index.md', names)
     if not custom:
         return text
     text = _rename_text(text, names)
@@ -288,12 +263,13 @@ def copy_starters(vault, names=None, dry_run=False, ledger=False):
         if source_name == 'index.md':
             write(target, _index_text(names, custom))
         elif custom and source_name in ('decisions.md', 'review-notes.md', 'GOAL.md'):
-            write(target, _rename_text((TEMPLATES / source_name).read_text(encoding='utf-8'), names))
+            write(target, _rename_text(_read_template(source_name, names), names))
         elif not dry_run:
-            shutil.copyfile(str(TEMPLATES / source_name), str(target))
+            target.write_bytes(_read_template(source_name, names).encode('utf-8'))
         created.append(target_name)
     # フォルダ: (実名, 雛形のフォルダ名, 既存のフォルダにも README を足すか)
-    folders = [(names['diary'], 'diary'), (names['archive'], 'archive'), (names['skills'], 'skills')]
+    folders = [(names['diary'], 'diary'), (names['archive'], 'archive')]
+    folders += [(real, template) for real, template in (memory_hooks.call('starter_folders', names) or [])]   # 外側のプラグインが足すフォルダ
     if names['has_theme_table']:
         folders += [(f, f if f in DEFAULT_THEMES else None) for f in names['themes']]
     else:
@@ -327,7 +303,7 @@ def copy_starters(vault, names=None, dry_run=False, ledger=False):
     if example.exists():
         kept.append('%s/%s.md' % (names['diary'], today))
     elif not custom or not diary.is_dir():
-        text = (TEMPLATES / 'diary.md').read_text(encoding='utf-8').replace('YYYY-MM-DD', today, 1)
+        text = _read_template('diary.md', names).replace('YYYY-MM-DD', today, 1)
         if not dry_run:
             diary.mkdir(parents=True, exist_ok=True)
             example.write_text(text, encoding='utf-8')
@@ -343,12 +319,12 @@ def has_content(vault):
 
 
 def run(vault_arg=None, host_arg=None, assume_yes=False, overwrite_config=False, input_fn=input, out=print, connector_arg=None,
-        dry_run=False, services_arg=None, work_pc=None, ledger_arg=None):
-    """ledger_arg: 'on'（台帳フォルダを作る。既存のフォルダにも）／'off'（作らない）／None（新しい記憶フォルダには作り、既存のフォルダには作らない）。"""
+        dry_run=False, work_pc=None, ledger_arg=None, after_setup=None):
+    """ledger_arg: 'on'（台帳フォルダを作る。既存のフォルダにも）／'off'（作らない）／None（新しい記憶フォルダには作り、既存のフォルダには作らない）。
+    after_setup: 設定ファイルを書いたあとに呼ぶ関数 (設定ファイルの Path, out)。外側のプラグインの差し込み（memory_extension.prepare_setup）が渡す。"""
     config_file = work_config.config_path()
-    services_arg = services_arg or {}
     if connector_arg is not None:
-        return run_connector(connector_arg, host_arg, config_file, assume_yes, overwrite_config, input_fn, out, services_arg)
+        return run_connector(connector_arg, host_arg, config_file, assume_yes, overwrite_config, input_fn, out, after_setup)
     if vault_arg:
         vault_text = vault_arg
     elif assume_yes:
@@ -384,8 +360,8 @@ def run(vault_arg=None, host_arg=None, assume_yes=False, overwrite_config=False,
             out('--dry-run のため、何も書いていません')
             return vault
         out('設定ファイル  ' + write_config(config_file, vault, host, assume_yes, overwrite_config, input_fn))
-        if services_arg:
-            out(write_services(config_file, services_arg))
+        if after_setup:
+            after_setup(config_file, out)
         if planned and confirm('上のものを作ります。よいですか', assume_yes, input_fn):
             created, kept = copy_starters(vault, names, ledger=ledger)
             for name in created:
@@ -406,8 +382,8 @@ def run(vault_arg=None, host_arg=None, assume_yes=False, overwrite_config=False,
         if created_folder:
             out('フォルダを作りました: %s' % vault)
         out('設定ファイル  ' + write_config(config_file, vault, host, assume_yes, overwrite_config, input_fn))
-        if services_arg:
-            out(write_services(config_file, services_arg))
+        if after_setup:
+            after_setup(config_file, out)
         created, kept = copy_starters(vault, ledger=ledger)
         for name in created:
             out('作成: %s' % name)
@@ -417,30 +393,29 @@ def run(vault_arg=None, host_arg=None, assume_yes=False, overwrite_config=False,
         out('台帳モード: この端末の名前は「%s」です（設定の device か環境変数 WORK_AGENT_DEVICE で変えられます）。夜間の整理は1台だけに設定してください' % work_config.device())
     out('')
     out('初回設定が終わりました。記憶フォルダ: %s' % vault)
-    out('次は、エージェントに「設定を始める」と話しかけると、呼び名・口調・権限・目標などを聞いて設定ファイルに書きます（setup 手順書）。')
-    if not work_config.services()['chat'] and not work_config.services()['mail'] and not work_config.services()['calendar']:
-        out('チャット・メール・予定の接続先は未設定です（使うときに選べます。例: --chat google-chat --mail gmail --calendar google-calendar）。')
+    out('次は、エージェントに「設定を始める」と話しかけると、記憶の自動読み込みや夜間の整理（ドリーミング）の設定を案内します（setup 手順書）。')
     return vault
 
 
-def run_connector(hint, host_arg, config_file, assume_yes, overwrite_config, input_fn, out, services_arg=None):
+def run_connector(hint, host_arg, config_file, assume_yes, overwrite_config, input_fn, out, after_setup=None):
     hint = (hint or '').strip()
     if not hint:
-        raise SetupError('--connector には、記憶フォルダの場所の説明（例: "Google Drive の PersonalAgent/"）を付けてください')
+        raise SetupError('--connector には、記憶フォルダの場所の説明（例: "Google Drive の AgentMemory/"）を付けてください')
     host = host_arg or work_config.DEFAULT_HOST
     if host not in work_config.HOSTS:
         raise SetupError('host には %s のどれかを指定してください（指定値: %s）' % (' / '.join(work_config.HOSTS), host))
     out('設定ファイル  ' + write_connector_config(config_file, hint, host, assume_yes, overwrite_config, input_fn))
-    if services_arg:
-        out(write_services(config_file, services_arg))
+    if after_setup:
+        after_setup(config_file, out)
     out('')
     out('記憶フォルダはコネクタ経由です（%s）。最初のファイルは、setup 手順書がコネクタ経由で作ります。' % hint)
     return None
 
 
-# --- 旧方式の自動読み込み（利用者の settings.json に登録していたもの）を外す ---
-# 今は、プラグインの hooks/hooks.json が会話の始めに記憶の要点を入れる。旧方式の登録が残ると二重に入るので、外せるようにしておく。
-AUTOLOAD_DIR_NAME = 'personal-work-agent'
+# --- Claude Code: 会話の始めの自動読み込み（利用者の settings.json に登録する。任意） ---
+LAUNCHER_SOURCE = ROOT / 'scripts' / 'boot_launcher.py'
+AUTOLOAD_DIR_NAME = plugin_identity.name()                                  # 旧方式の登録先のフォルダ名（プラグインの名前）
+OLD_AUTOLOAD_DIR_NAMES = plugin_identity.LEGACY.get(AUTOLOAD_DIR_NAME, ())   # 旧名（one-memory の agent-memory-dreaming）。既存の登録を見分けて新しい名前に置き換える
 AUTOLOAD_FILE_NAME = 'boot.py'
 
 
@@ -454,9 +429,68 @@ def autoload_paths(config_dir=None):
     return base / 'settings.json', base / AUTOLOAD_DIR_NAME / AUTOLOAD_FILE_NAME
 
 
+def plugin_findable_by_launcher(config_dir=None, root=None):
+    """起動役（boot_launcher.py）が、このプラグインを自力で見つけられる場所か。
+    Claude のプラグインのキャッシュか、マーケットプレイスの下なら True。クローンやリンクで入れた（方法B など）ときは False。"""
+    base = (Path(config_dir) if config_dir else claude_config_dir()) / 'plugins'
+    target = Path(root or ROOT).resolve()
+    for sub in ('cache', 'marketplaces'):
+        try:
+            target.relative_to((base / sub).resolve())
+            return True
+        except ValueError:
+            continue
+    return False
+
+
+def usable_python(executable=None):
+    """フックに埋め込む Python の絶対パス（/ 区切り）。実在しない・Windows の Microsoft Store の「別名」（本物ではない）なら None。"""
+    exe = executable if executable is not None else sys.executable
+    if not exe:
+        return None
+    try:
+        path = Path(exe)
+        if not path.is_file():
+            return None
+    except OSError:
+        return None
+    lowered = str(path).replace('\\', '/').lower()
+    if '/windowsapps/' in lowered and 'pythonsoftwarefoundation' not in lowered:
+        return None
+    return path.as_posix()
+
+
+def autoload_command(script, root=None, python_exe=None):
+    """Windows（Git for Windows の bash）でも通るよう、区切りは / にして二重引用符で囲む（空白・日本語のフォルダ名でも通る）。
+    使う Python は、この設定を行っている Python の絶対パスを先頭に埋め込み、だめなら py -3・python3・python の順に試す
+    （`py` だけが入っている PC・Microsoft Store の別名だけがある PC でも、何も起きないまま終わらない）。
+    root を渡すと、起動役にプラグインの場所を環境変数 WORK_AGENT_ROOT で教える（キャッシュの外に入れたとき用）。"""
+    quoted = '"%s"' % Path(script).as_posix()
+    prefix = 'WORK_AGENT_ROOT="%s" ' % Path(root).as_posix() if root else ''
+    interpreters = []
+    exe = usable_python(python_exe)
+    if exe:
+        interpreters.append('"%s"' % exe)
+    interpreters.extend(['python3', 'py -3', 'python'])
+    parts = ['%s%s -X utf8 %s 2>/dev/null' % (prefix, name, quoted) for name in interpreters]
+    return ' || '.join(parts + ['true'])
+
+
 def is_autoload_command(command):
     text = str(command).replace('\\', '/')
-    return AUTOLOAD_DIR_NAME + '/' + AUTOLOAD_FILE_NAME in text
+    return any(d + '/' + AUTOLOAD_FILE_NAME in text for d in (AUTOLOAD_DIR_NAME,) + tuple(OLD_AUTOLOAD_DIR_NAMES))
+
+
+def _remove_old_launcher(config_dir=None):
+    base = Path(config_dir) if config_dir else claude_config_dir()
+    for name in OLD_AUTOLOAD_DIR_NAMES:
+        old = base / name / AUTOLOAD_FILE_NAME
+        if old.is_file():
+            try:
+                old.unlink()
+                old.parent.rmdir()
+            except OSError:
+                pass
 
 
 def _read_settings(path):
@@ -514,6 +548,37 @@ def autoload_status(config_dir=None):
     return bool(isinstance(groups, list) and _our_hooks(groups))
 
 
+def enable_autoload(config_dir=None, out=print):
+    settings, script = autoload_paths(config_dir)
+    if not LAUNCHER_SOURCE.is_file():
+        raise SetupError('起動役が見つかりません: %s' % LAUNCHER_SOURCE)
+    data = _read_settings(settings)
+    hooks = data.setdefault('hooks', {})
+    if not isinstance(hooks, dict):
+        raise SetupError('Claude の設定ファイルの hooks の形が想定と違うので、触らずに止めました: %s' % settings)
+    groups = hooks.setdefault('SessionStart', [])
+    if not isinstance(groups, list):
+        raise SetupError('Claude の設定ファイルの hooks.SessionStart の形が想定と違うので、触らずに止めました: %s' % settings)
+    script.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(str(LAUNCHER_SOURCE), str(script))
+    command = autoload_command(script, None if plugin_findable_by_launcher(config_dir) else ROOT)
+    ours = _our_hooks(groups)
+    if ours:
+        for _, hook in ours:
+            hook['command'] = command
+            hook['type'] = 'command'
+            hook['timeout'] = 5
+        for group, hook in ours[1:]:  # 重複は1件にする
+            group['hooks'].remove(hook)
+        groups[:] = [g for g in groups if not (isinstance(g, dict) and g.get('hooks') == [])]
+    else:
+        groups.append({'hooks': [{'type': 'command', 'command': command, 'timeout': 5}]})
+    _write_settings(settings, data)
+    _remove_old_launcher(config_dir)
+    out('会話の始めに記憶フォルダの要点を自動で読み込む設定を登録しました（Claude Code。新しい会話から効きます）: %s' % settings)
+    return script
+
+
 def disable_autoload(config_dir=None, out=print):
     settings, script = autoload_paths(config_dir)
     removed = False
@@ -538,7 +603,8 @@ def disable_autoload(config_dir=None, out=print):
             script.parent.rmdir()
         except OSError:
             pass
-    out('旧方式の自動読み込みの登録を外しました（今はプラグインのフックが行います）: %s' % settings if removed else '旧方式の自動読み込みは登録されていませんでした')
+    _remove_old_launcher(config_dir)
+    out('自動読み込みの登録を外しました: %s' % settings if removed else '自動読み込みは登録されていませんでした')
     return removed
 
 
@@ -617,21 +683,23 @@ def main(argv=None):
     parser.add_argument('command', nargs='?', choices=['self-test'])
     parser.add_argument('--vault', help='記憶フォルダ。省略すると対話で聞く')
     parser.add_argument('--host', choices=work_config.HOSTS, help='使う入口（claude-code / antigravity / codex / cursor。既定は claude-code）')
-    parser.add_argument('--connector', metavar='説明', help='記憶フォルダがコネクタ経由のとき、その場所の説明（例: "Google Drive の PersonalAgent/"）を設定に書く')
+    parser.add_argument('--connector', metavar='説明', help='記憶フォルダがコネクタ経由のとき、その場所の説明（例: "Google Drive の AgentMemory/"）を設定に書く')
     parser.add_argument('--yes', action='store_true', help='フォルダの作成などの確認に「はい」と答える（対話なし）')
     parser.add_argument('--dry-run', action='store_true', help='何も書かず、作る予定だけを表示する')
-    for kind in ('chat', 'mail', 'calendar'):
-        parser.add_argument('--' + kind, metavar='名前', help='%sの接続先を設定の services に書く（%s。複数はカンマ区切り）'
-                            % (work_config.SERVICE_KINDS_JA[kind], ' / '.join(work_config.SERVICE_CHOICES[kind])))
     parser.add_argument('--ledger', choices=['on', 'off'],
                         help='台帳フォルダ（ledger/。端末ごとの追記だけのファイル。複数のPCでの同期の競合よけ）。on は既存の記憶フォルダにも作る。off は新しい記憶フォルダにも作らない。省略は、新しい記憶フォルダだけに作る')
     parser.add_argument('--overwrite-config', action='store_true', help='既存の設定ファイルの記憶フォルダを書き換える')
-    parser.add_argument('--claude-autoload', choices=['off'],
-                        help='旧方式の自動読み込み（利用者の settings.json への登録）を外す(off)。今はプラグインのフックが行う。これだけを行う')
+    memory_hooks.call('add_arguments', parser)   # 外側のプラグインが足す引数
+    parser.add_argument('--claude-autoload', choices=['on', 'off'],
+                        help='Claude Code: on は何もしない（0.2.0 以降はプラグインのフックが読み込む）。off は、以前に利用者の settings.json へ登録した読み込みを外す')
     args = parser.parse_args(argv)
     if args.claude_autoload:
         try:
-            disable_autoload()
+            if args.claude_autoload == 'on':
+                print('0.2.0 から、会話の始めの読み込みはプラグイン自身のフック（hooks/hooks.json）が行うので、登録は要りません（何も変えていません）。'
+                      '以前の登録が残っているときは、--claude-autoload off で外せます（残っていても二重には出ません）。')
+            else:
+                disable_autoload()
         except (SetupError, OSError) as error:
             sys.stderr.write(str(error) + '\n')
             return 1
@@ -640,9 +708,10 @@ def main(argv=None):
         self_test()
         return 0
     try:
-        services_arg = parse_services(args.chat, args.mail, args.calendar)
-        run(args.vault, args.host, args.yes, args.overwrite_config, connector_arg=args.connector, dry_run=args.dry_run,
-            services_arg=services_arg, ledger_arg=args.ledger)
+        prepare = memory_hooks.get('prepare_setup')
+        after_setup = prepare(args) if callable(prepare) else None   # 引数の検査（SetupError で止める）。設定を書いたあとに呼ぶ関数を返す
+        run(args.vault, args.host, args.yes, args.overwrite_config, connector_arg=args.connector, dry_run=args.dry_run, ledger_arg=args.ledger,
+            after_setup=after_setup)
     except SetupError as error:
         sys.stderr.write(str(error) + '\n')
         return 1
@@ -653,4 +722,5 @@ def main(argv=None):
 
 
 if __name__ == '__main__':
+    sys.modules.setdefault('setup', sys.modules[__name__])   # 外側のプラグインの差し込みが import setup しても、同じモジュール（同じ SetupError）になる
     sys.exit(main())

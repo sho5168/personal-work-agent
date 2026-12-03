@@ -61,6 +61,15 @@ Jika Anda meminta hal yang sama berkali-kali atau menyampaikan bahwa sesuatu per
 - Setiap kali percakapan dimulai, daftarnya otomatis disampaikan ke agen dan disalin ke bentuk yang dapat langsung dipakai pintu masuk saat ini, di lokasi skill pribadinya (lokasinya ada di tabel host di bawah) (`scripts/memory_boot.py`. Untuk menghentikannya, variabel lingkungan `WORK_AGENT_SKILL_SYNC=0`). Jika di PC sudah ada skill lain dengan nama sama, tidak ditimpa; ditanyakan apakah namanya diganti. Tidak pernah menghapus
 - Jika folder memori digunakan lewat konektor, tidak disalin ke PC; agen membaca daftar di `skills/` lalu memakainya
 
+## Struktur bersarang (menyertakan one-memory dan memory-dreaming)
+
+![Hubungan bersarang: personal-work-agent memuat one-memory, yang memuat memory-dreaming (skill dreaming dan skrip bersama). Repositori bagian dalam adalah sumber utama dan disalin ke luar. Pasang hanya satu dari tiga](docs/images/nested.svg)
+
+Bagian memori (membaca dan menulis memori, pengaturan awal, hook, perapian malam) adalah salinan apa adanya dari [one-memory](https://github.com/sho5168/one-memory), yang sendiri memuat [memory-dreaming](https://github.com/sho5168/memory-dreaming). Yang hanya dimiliki plugin ini adalah fungsi kerja: kalender, email, tugas, skill pribadi, grafik penggunaan AI, dan perbaikan diri.
+
+- **Pasang hanya satu dari tiga.** Jika ditumpuk, ada dua skill `dreaming` bernama sama. Jika plugin ini terpasang, one-memory dan memory-dreaming tidak diperlukan
+- Sumber utama bagian memori adalah one-memory (skrip bersama dan `dreaming` berasal dari memory-dreaming). Di sini tidak diubah langsung; disalin dengan `tools/sync_one_memory.py`
+
 ## Isi folder memori
 
 ![Contoh isi folder memori (pengguna demonstrasi)](docs/images/memory-folder.png)
@@ -413,7 +422,7 @@ python3 -X utf8 -m unittest discover -s tests
 
 ## Status (pemeriksaan operasi)
 
-Versi 0.12.0. Repositori publik (lisensi MIT). Karya peserta Google AI Challenge (Google Japan), kategori Bekerja dan Belajar.
+Versi 0.13.0. Repositori publik (lisensi MIT). Karya peserta Google AI Challenge (Google Japan), kategori Bekerja dan Belajar.
 
 **Yang berjalan** (dipastikan dengan uji otomatis. Uji berjalan di Python 3.9 dan 3.13 pada Linux dan Python 3.13 pada Windows)
 

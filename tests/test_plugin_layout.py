@@ -41,7 +41,6 @@ class Layout(unittest.TestCase):
         # 他の入口は、自分のフックを明示して読む（hooks/hooks.json は読まない）
         self.assertEqual(json.loads((ROOT / '.codex-plugin' / 'plugin.json').read_text(encoding='utf-8'))['hooks'], './hooks/codex.json')
         self.assertEqual(json.loads((ROOT / '.cursor-plugin' / 'plugin.json').read_text(encoding='utf-8'))['hooks'], './hooks/cursor.json')
-        self.assertFalse((ROOT / 'scripts' / 'boot_launcher.py').exists())
         # 他の入口のフックは残す
         for relative in ('hooks/codex.json', 'hooks/cursor.json', 'hooks.json'):
             self.assertTrue((ROOT / relative).is_file(), relative)
@@ -127,14 +126,14 @@ class OldAutoloadMigration(unittest.TestCase):
             self.setup.disable_autoload(self.config, out=self.lines.append)
         self.assertEqual(self.settings.read_text(encoding='utf-8'), '{ not json')
 
-    def test_registration_path_is_gone(self):
-        self.assertFalse(hasattr(self.setup, 'enable_autoload'))
-        self.assertFalse(hasattr(self.setup, 'autoload_command'))
+    def test_on_does_nothing(self):
+        # 記憶の部分（one-memory から写したもの）に、旧方式の登録の部品は残っているが、--claude-autoload on は何もしない
         env = dict(os.environ, CLAUDE_CONFIG_DIR=str(self.config))
         done = subprocess.run([sys.executable, '-X', 'utf8', str(ROOT / 'scripts' / 'setup.py'), '--claude-autoload', 'on'],
                               stdout=subprocess.PIPE, stderr=subprocess.PIPE, env=env, timeout=60)
-        self.assertNotEqual(done.returncode, 0)
+        self.assertEqual(done.returncode, 0, done.stderr)
         self.assertFalse(self.settings.exists())
+        self.assertFalse((self.config / 'personal-work-agent').exists())
 
     def test_cli_off_uses_claude_config_dir(self):
         self.write_old()

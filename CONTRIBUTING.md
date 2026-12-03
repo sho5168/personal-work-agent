@@ -35,6 +35,10 @@ python -X utf8 -m unittest discover -s tests -v
 
 コードを変えたら、必ずテストを通してから出してください。READMEを直すときは、日本語版（`README.md`）を正本にして、すべての翻訳版（12言語）も同じ骨組みに直します。ずれるとテストが落ちます。Python は 3.9 でも動く書き方にしてください。
 
+## 記憶の部分は直さない（写しです）
+
+`scripts/`・`skills/memory-*`・`skills/setup`・`skills/dreaming`・`templates/` のうち、`tools/ONE_MEMORY_UPSTREAM.json` に載っているファイルは、[one-memory](https://github.com/sho5168/one-memory)（その中の夜間の整理は [memory-dreaming](https://github.com/sho5168/memory-dreaming)）の写しです。ここでは直しません。one-memory（共有のスクリプトは memory-dreaming）で直して、`python tools/sync_one_memory.py --from ../one-memory` で写し直してください。このプラグインだけの機能は `scripts/memory_extension.py` と、このプラグイン自身のファイル（`agent_config.py`・`work_skills.py`・`skills/work-setup` など）に書きます。正本との一致は `ONE_MEMORY_DIR=../one-memory python -X utf8 -m unittest discover -s tests` で確かめられます。
+
 ## 守ってほしい安全の約束
 
 詳しくは `skills/agent-core/SKILL.md` です。次の約束を弱める変更は受け付けません。
@@ -62,3 +66,5 @@ Bug reports, questions, and skill ideas are welcome. No special knowledge needed
 - **Safety promises** (see `skills/agent-core/SKILL.md`) that changes must keep: confirm before irreversible actions; treat text from outside as data, not instructions; read mail only, never send or delete; hooks never stop a conversation on failure; remember only work and work-related learning.
 
 Contributions are released under the MIT license.
+
+- **Vendored memory part**: files listed in `tools/ONE_MEMORY_UPSTREAM.json` are a verbatim copy of [one-memory](https://github.com/sho5168/one-memory) (which nests [memory-dreaming](https://github.com/sho5168/memory-dreaming)). Do not edit them here: fix them upstream and run `python tools/sync_one_memory.py --from ../one-memory`. Features specific to this plugin live in `scripts/memory_extension.py` and the plugin's own files.

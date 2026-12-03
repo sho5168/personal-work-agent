@@ -1,14 +1,14 @@
 """記憶への1行追記を、安全に行う（決定ログの先頭へ・日記の「ログ」節の末尾へ）。
 
     python -X utf8 scripts/memory_append.py decision --field 仕事 --text "週次会議は火曜に変更" [--date YYYY-MM-DD]
-    python -X utf8 scripts/memory_append.py log --text "話題 — やったこと" --start HH:MM [--end HH:MM] --category 開発 [--date YYYY-MM-DD] [--tag 不満|訂正]
-    python -X utf8 scripts/memory_append.py log --text "話題 — やったこと" [--time HH:MM] [--date YYYY-MM-DD] [--tag 不満|訂正]   # 古い形
+    python -X utf8 scripts/memory_append.py log --text "話題 — やったこと" --start HH:MM [--end HH:MM] --category 開発 [--date YYYY-MM-DD]
+    python -X utf8 scripts/memory_append.py log --text "話題 — やったこと" [--time HH:MM] [--date YYYY-MM-DD]   # 古い形
 
 - decision: 「- YYYY-MM-DD [分野] 内容」を決定ログへ足す。場所は、最初の日付の行の手前。日付の行が無ければ「<!-- ここから…」の注釈の直後、
   それも無ければ最初の「- 」の行の手前、どれも無ければ末尾（空行のあと）。決定ログが無ければ templates/decisions.md から作る。
   同じ行がすでにあれば何もせず duplicate を true にして返す。
-- log: 「- HH:MM〜HH:MM（分類）[タグ ]内容」（--start があるとき。--end の既定は日本時間の今、--category は必須）、または古い形の
-  「- HH:MM [タグ ]内容」（--start が無いとき）を、日記（日記フォルダ/YYYY-MM-DD.md）の「## ログ」節の末尾へ足す。日記が無ければ templates/diary.md から作り、
+- log: 「- HH:MM〜HH:MM（分類）内容」（--start があるとき。--end の既定は日本時間の今、--category は必須）、または古い形の
+  「- HH:MM 内容」（--start が無いとき）を、日記（日記フォルダ/YYYY-MM-DD.md）の「## ログ」節の末尾へ足す。日記が無ければ templates/diary.md から作り、
   節が無ければファイルの末尾に「## ログ」を足す。既存の行は書き換えない。同じ行が節にすでにあれば duplicate を true にして返す。
 - どちらも、ロックして、書く直前に読み直し、書いたあとに読み戻して確かめる（元の行が全部残っていること・足した行があること）。
 - 設定ファイルの「機密の扱い」の「禁止語」が --text（decision は --field も）に入っていると、書かずに止めて blocked を true にする（ok は false・終了コード 1。
@@ -29,8 +29,8 @@ import sys
 from collections import Counter
 from pathlib import Path
 
-import ledger
 import memory_boot
+import ledger
 import memory_compile
 import vault_names
 import vault_settings
@@ -174,12 +174,12 @@ def clock_of(value, label):
     return '%02d:%s' % (int(match.group(1)), match.group(2))
 
 
-def append_log(root, text, time_text, day, tag, end_text=None, category=None, now=None, device=None, replaces=None):
+def append_log(root, text, time_text, day, end_text=None, category=None, now=None, device=None, replaces=None):
     """end_text か category があれば新しい形「- 始まり〜終わり（分類）[タグ ]内容」。両方必要。無ければ古い形。"""
     names = vault_names.load(root)
     path = root / names['diary'] / (day.isoformat() + '.md')
     stamp = clock_of(time_text, '--time・--start')
-    body = '%s%s' % ('[%s] ' % tag if tag else '', one_line(text, '--text'))
+    body = one_line(text, '--text')
     if end_text is None and category is None:
         new_line = '- %s %s' % (stamp, body)
     else:
@@ -258,7 +258,6 @@ def main(argv=None):
     log.add_argument('--date', help='YYYY-MM-DD（既定は日本時間の今日）')
     log.add_argument('--replaces', metavar='ID', help='台帳モードのとき、置き換える前の行の ^ID（6桁）。前の行は消さない')
     log.add_argument('--mask', action='store_true', help='禁止語が入っているとき、止めずに「■■」に置き換えて書く')
-    log.add_argument('--tag', choices=['不満', '訂正'], help='不満・訂正の印')
     args = parser.parse_args(argv)
     root, reason = vault_tools.resolve_vault(args.vault)
     if root is None:
@@ -280,10 +279,10 @@ def main(argv=None):
             if args.start or args.end or args.category:
                 if not args.start or not args.category or args.time:
                     raise ValueError('新しい形は --start と --category が必要です（--time とは同時に使えません）')
-                report = append_log(root, args.text, args.start, day, args.tag, args.end or now.strftime('%H:%M'), args.category,
+                report = append_log(root, args.text, args.start, day, args.end or now.strftime('%H:%M'), args.category,
                                     now=now, replaces=args.replaces)
             else:
-                report = append_log(root, args.text, args.time or now.strftime('%H:%M'), day, args.tag, now=now, replaces=args.replaces)
+                report = append_log(root, args.text, args.time or now.strftime('%H:%M'), day, now=now, replaces=args.replaces)
         if masked:
             report['masked_words'] = masked
         if report.get('ok') and not report.get('duplicate'):

@@ -1,10 +1,9 @@
 """実行環境（host）ごとの違いを閉じ込める層。
 
 host は work_config.host()（環境変数 WORK_AGENT_HOST／設定の "host"。claude-code / antigravity / codex / cursor）。
-入口ごとの違いをこの層に閉じ込める。呼び出し側（diary_backfill.py・memory_boot.py・doctor.py）は入口の違いを意識しない。
+入口ごとの違いをこの層に閉じ込める。呼び出し側（diary_backfill.py・doctor.py）は入口の違いを意識しない。
 
 - 会話の記録の読み取り: その日に始まった応答回（activity_turns。作業フォルダ cwd も付く）。読めるのは claude-code だけ。他の入口は HostError（理由つき）
-- あなた専用スキルの写し先（skills_dir）: claude-code は ~/.claude/skills、antigravity は ~/.gemini/config/skills、codex は ~/.agents/skills、cursor は ~/.cursor/skills
 - このプラグインの入っていそうな場所（plugin_dirs）: doctor や案内が使う
 
 会話ログ: ~/.claude/projects/<プロジェクト>/*.jsonl（JSON Lines）を読む。環境変数 CLAUDE_CONFIG_DIR があればそこを使う。
@@ -18,6 +17,7 @@ from pathlib import Path
 import re
 import time
 
+import plugin_identity
 import work_config
 
 INTERRUPT_PREFIX = '[Request interrupted by user'
@@ -46,31 +46,21 @@ def _check(host):
     return host
 
 
-def skills_dir(host=None):
-    """あなた専用スキルの写し先（その入口が個人用スキルとして読む場所）。"""
-    host = _check(host)
-    if host == 'antigravity':
-        return Path.home() / '.gemini' / 'config' / 'skills'
-    if host == 'codex':
-        return Path.home() / '.agents' / 'skills'
-    if host == 'cursor':
-        return Path.home() / '.cursor' / 'skills'
-    return home(host) / 'skills'
-
-
 def plugin_dirs(host=None):
     """このプラグインが入っていそうな場所の候補（存在するものだけ。新しい版が後ろ）。"""
     host = _check(host)
     if host == 'antigravity':
-        found = [Path.home() / '.gemini' / 'config' / 'plugins' / 'personal-work-agent']
+        found = [Path.home() / '.gemini' / 'config' / 'plugins' / n for n in plugin_identity.install_names(own_first=True)]
     elif host == 'cursor':
-        found = [Path.home() / '.cursor' / 'plugins' / 'local' / 'personal-work-agent']
+        found = [Path.home() / '.cursor' / 'plugins' / 'local' / n for n in plugin_identity.install_names(own_first=True)]
     else:
         if host == 'codex':
             base = Path(os.environ.get('CODEX_HOME') or Path.home() / '.codex')
         else:
             base = home(host)
-        found = sorted((base / 'plugins' / 'cache' / 'personal-work-agent' / 'personal-work-agent').glob('*'))
+        found = []
+        for n in plugin_identity.install_names():  # 旧名を先に、新名を後ろ（新しい版が後ろ）
+            found += sorted((base / 'plugins' / 'cache' / n / n).glob('*'))
     return [p for p in found if p.is_dir()]
 
 

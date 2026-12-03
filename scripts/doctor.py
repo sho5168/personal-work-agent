@@ -17,7 +17,8 @@ import subprocess
 import sys
 from pathlib import Path
 
-import memory_boot
+import memory_hooks
+import plugin_identity
 import setup
 import vault_names
 import vault_settings
@@ -25,7 +26,10 @@ import work_config
 import work_host
 
 ROOT = Path(__file__).resolve().parent.parent
-PLUGIN_ID = 'personal-work-agent@personal-work-agent'
+NAME = plugin_identity.name()                       # このスクリプトを入れているプラグインの名前（plugin.json から読む）
+PLUGIN_ID = plugin_identity.plugin_id()
+ACCEPTED_IDS = plugin_identity.accepted_ids()       # 旧名で入っていれば入っているとみなす（one-memory の agent-memory-dreaming など）
+REPO = plugin_identity.repo() or ('sho5168/' + NAME)
 MIN_PYTHON = (3, 9)
 SETUP_COMMAND = 'python3 -X utf8 "%s"' % (ROOT / 'scripts' / 'setup.py')
 
@@ -67,7 +71,7 @@ def installed_plugin(claude_path):
     except ValueError:
         return None
     for entry in data if isinstance(data, list) else []:
-        if isinstance(entry, dict) and entry.get('id') == PLUGIN_ID:
+        if isinstance(entry, dict) and entry.get('id') in ACCEPTED_IDS:
             return {'version': str(entry.get('version') or ''), 'path': str(entry.get('readFromFolder') or entry.get('installPath') or ''),
                     'enabled': entry.get('enabled') is not False}
     return None
@@ -79,7 +83,7 @@ def check_plugin(claude_path):
     info = installed_plugin(claude_path)
     if info is None:
         return item('plugin', 'プラグインが入っている', False, '',
-                    'claude plugin marketplace add sho5168/personal-work-agent && claude plugin install %s' % PLUGIN_ID)
+                    'claude plugin marketplace add %s && claude plugin install %s' % (REPO, PLUGIN_ID))
     if not info['enabled']:
         return item('plugin', 'プラグインが入っている', False, 'v%s（無効）' % info['version'], 'claude plugin enable %s' % PLUGIN_ID)
     return item('plugin', 'プラグインが入っている', True, 'v%s' % info['version'])
@@ -178,54 +182,103 @@ def check_hooks():
         ok = False
     if not ok:
         return item('hooks', label, False, '', 'scripts/memory_boot.py が動かない。Python のバージョンと、プラグインの入れ直しを試す')
-    try:
-        plugin_hook = json.loads((ROOT / 'hooks' / 'hooks.json').read_text(encoding='utf-8'))['hooks']['SessionStart'][0]['hooks'][0]['command']
-        assert 'memory_boot.py' in plugin_hook
-    except (OSError, ValueError, KeyError, IndexError, TypeError, AssertionError):
-        return item('hooks', label, False, '', 'hooks/hooks.json（Claude Code 用のフック）が読めない。プラグインの入れ直しを試す')
-    return item('hooks', label, True, 'additionalContext %d 文字（Claude Code 用のフックはプラグインの hooks/hooks.json）' % len(special['additionalContext']))
+    return item('hooks', label, True, 'additionalContext %d 文字' % len(special['additionalContext']))
 
 
-AUTOLOAD_FIX = ('旧方式の登録を外す: python3 -X utf8 "%s" --claude-autoload off' % (ROOT / 'scripts' / 'setup.py')
-                + '（python3 が無い PC では python か py -3 で実行する）。外しても、プラグインのフックが会話の始めに記憶の要点を入れる')
+AUTOLOAD_FIX = ('以前の登録が壊れている。外すなら（外しても、プラグインのフックが読み込む）: ' + 'python3 -X utf8 "%s" --claude-autoload off' % (ROOT / 'scripts' / 'setup.py')
+                + '（python3 が無い PC では python か py -3 で実行する）')
+VERSION_PROBE = 'import sys; print(sys.version_info[0] * 100 + sys.version_info[1])'
+SEGMENT = re.compile(r'^(?:\w+="[^"]*"\s+)?(?P<exe>"[^"]+"|py -3|\S+)\s+-X\s+utf8\s+(?P<script>"[^"]+")')
+
+
+def hook_shell():
+    """登録されたコマンド（bash の書き方）を実行できるシェル。無ければ None。Windows は Git for Windows の bash（WSL の bash は別のフォルダの見え方なので使わない）。"""
+    candidates = [shutil.which('bash'), shutil.which('sh')]
+    if os.name == 'nt':
+        candidates = [c for c in candidates if c and 'system32' not in c.replace('\\', '/').lower()]
+        for base in (os.environ.get('ProgramFiles'), os.environ.get('ProgramFiles(x86)'), os.environ.get('LocalAppData')):
+            if base:
+                candidates.append(os.path.join(base, 'Git', 'bin', 'bash.exe'))
+    for candidate in candidates:
+        if candidate and os.path.isfile(candidate):
+            return candidate
+    return None
+
+
+def inspect_command(command):
+    """登録されたコマンドの中の Python と起動役を、実行せずに調べる。(動く Python の名前のリスト, 問題の文)。"""
+    working, problems, scripts = [], [], set()
+    for part in command.split(' || '):
+        found = SEGMENT.match(part.strip())
+        if not found:
+            continue
+        scripts.add(found.group('script').strip('"'))
+        exe = found.group('exe').strip('"')
+        argv = ['py', '-3'] if exe == 'py -3' else [exe]
+        looks_like_path = '/' in exe or '\\' in exe
+        if looks_like_path and not os.path.isfile(exe):
+            problems.append('登録された Python が見つかりません（%s）。Python を入れ直した・移した可能性があります' % exe)
+            continue
+        if not looks_like_path and not shutil.which(argv[0]):
+            continue
+        done = run_quiet(argv + ['-c', VERSION_PROBE], timeout=15)
+        try:
+            version = int(done.stdout.decode('utf-8', 'replace').strip()) if done is not None and done.returncode == 0 else 0
+        except ValueError:
+            version = 0
+        if version >= MIN_PYTHON[0] * 100 + MIN_PYTHON[1]:
+            working.append(exe)
+        elif looks_like_path:
+            problems.append('登録された Python が動きません（%s）' % exe)
+    for script in scripts:
+        if not os.path.isfile(script):
+            problems.append('自動読み込みの起動用ファイルがありません（%s）' % script)
+    return working, problems
 
 
 def check_autoload(config_dir=None):
-    """旧方式の自動読み込み（利用者の settings.json の登録）が残っていないか。残っていると、プラグインのフックと二重に入る。"""
-    label = '旧方式の自動読み込み（settings.json の登録）'
+    """登録された自動読み込みのコマンド文字列そのものを調べる（Claude Code のとき）。登録が無ければ「未登録」で通す。登録されているのに動かないときは ✗。"""
+    label = '会話の始めの自動読み込み（Claude Code）'
     try:
         command = setup.registered_autoload_command(config_dir)
     except setup.SetupError as error:
         return item('autoload', label, True, 'Claude の設定ファイルを読めないので確認できない（%s）' % error, required=False)
     if command is None:
-        return item('autoload', label, True, '残っていない（会話の始めの自動読み込みは、プラグインのフックが行う）', required=False)
-    return item('autoload', label, False, '旧方式の自動読み込みが settings.json に残っています。プラグインのフックと二重に入ります', AUTOLOAD_FIX, required=False)
+        if (ROOT / 'hooks' / 'hooks.json').is_file():
+            return item('autoload', label, True, 'プラグインのフック（hooks/hooks.json）が会話の始めに読み込む。個別の登録は要らない（初回設定の前は、設定の案内が入る）', required=False)
+        return item('autoload', label, True, '未登録（登録しなくても、会話の始めにエージェントが記憶フォルダを読む）', required=False)
+    working, problems = inspect_command(command)
+    shell = hook_shell()
+    if shell:
+        payload = json.dumps({'hook_event_name': 'SessionStart', 'session_id': 'doctor', 'source': 'startup'}).encode('utf-8')
+        env = dict(os.environ)
+        env['PYTHONUTF8'] = '1'
+        env.pop('WORK_AGENT_MEMORY_BOOT', None)
+        env['WORK_AGENT_FORCE_LAUNCHER'] = '1'  # 起動役は、プラグインのフックがあると黙る。ここは古い登録が動くかだけを見る
+        try:
+            done = subprocess.run([shell, '-c', command], input=payload, stdout=subprocess.PIPE, stderr=subprocess.PIPE, env=env, timeout=30)
+            out = json.loads(done.stdout.decode('utf-8'))
+            text = out['hookSpecificOutput']['additionalContext']
+            if isinstance(text, str) and text:
+                return item('autoload', label, True, '登録されたコマンドを実際に実行して、記憶の要点が入ることを確認した（%d 文字）' % len(text))
+        except (OSError, subprocess.SubprocessError, ValueError, KeyError, TypeError):
+            pass
+        reason = '、'.join(problems) if problems else (
+            '登録されたコマンドを実行しても、記憶の要点が出ません（プラグインの場所が見つからない・Python が動かない可能性があります）')
+        return item('autoload', label, False, reason, AUTOLOAD_FIX)
+    if working and not problems:
+        return item('autoload', label, True, '登録された Python は動く（%s）。コマンド自体の実行は、この PC では確認できない（bash が見つからない）' % working[0])
+    if not working:
+        problems.append('登録されたコマンドで使える Python が見つかりません（python3・py・python のどれも動きません）')
+    return item('autoload', label, not problems, '、'.join(problems), AUTOLOAD_FIX)
 
 
-def check_skills(host=None):
-    label = 'あなた専用のスキル（記憶フォルダの skills/）'
-    mode, vault, _ = vault_dir()
-    if mode != 'local' or not vault.is_dir():
-        return item('skills', label, True, '記憶フォルダをこのPCで開けないため、ここでは確認しない', required=False)
-    skills = memory_boot.vault_skills(vault)
-    if not skills:
-        return item('skills', label, True, 'まだありません', required=False)
-    core = memory_boot.core_skill_names()
-    target = memory_boot.skills_target(host)
-    synced = [s['dir'] for s in skills if (target / s['dir'] / memory_boot.SKILL_MARKER).is_file()]
-    waiting = [s['dir'] for s in skills if s['dir'] not in synced and s['dir'] not in core]
-    detail = '%d 件（PC に写し済み %d 件）' % (len(skills), len(synced))
-    if waiting:
-        detail += '。次の会話の開始時に写される: ' + '・'.join(waiting)
-    return item('skills', label, True, detail, required=False)
-
-
-ANTIGRAVITY_PLUGIN_DIR = '~/.gemini/config/plugins/personal-work-agent'
-ANTIGRAVITY_FIX = ('agy plugin install https://github.com/sho5168/personal-work-agent'
-                   '（agy が無ければ git clone https://github.com/sho5168/personal-work-agent %s）。入れたあとアプリを開き直す'
-                   % ANTIGRAVITY_PLUGIN_DIR)
-CODEX_FIX = ('codex plugin marketplace add sho5168/personal-work-agent && codex plugin add %s'
-             '（アプリなら /plugins から）。入れたあと新しい会話を開く' % PLUGIN_ID)
+ANTIGRAVITY_PLUGIN_DIR = '~/.gemini/config/plugins/' + NAME
+ANTIGRAVITY_FIX = ('agy plugin install https://github.com/%s'
+                   '（agy が無ければ git clone https://github.com/%s %s）。入れたあとアプリを開き直す'
+                   % (REPO, REPO, ANTIGRAVITY_PLUGIN_DIR))
+CODEX_FIX = ('codex plugin marketplace add %s && codex plugin add %s'
+             '（アプリなら /plugins から）。入れたあと新しい会話を開く' % (REPO, PLUGIN_ID))
 
 
 def check_antigravity_plugin():
@@ -242,10 +295,10 @@ def check_antigravity_plugin():
     return item('plugin', label, False, '', ANTIGRAVITY_FIX)
 
 
-CURSOR_PLUGIN_DIR = '~/.cursor/plugins/local/personal-work-agent'
-CURSOR_FIX = ('git clone https://github.com/sho5168/personal-work-agent %s'
+CURSOR_PLUGIN_DIR = '~/.cursor/plugins/local/' + NAME
+CURSOR_FIX = ('git clone https://github.com/%s %s'
               '（Cursor はまだ公式の一覧に無いので、ローカルのフォルダに置く）。入れたあと Cursor を再起動するか「Developer: Reload Window」を実行する'
-              % CURSOR_PLUGIN_DIR)
+              % (REPO, CURSOR_PLUGIN_DIR))
 
 
 def check_cursor_plugin():
@@ -275,7 +328,7 @@ def check_codex_plugin(codex_path):
         return item('plugin', label, False, '', 'Codex を入れてから: ' + CODEX_FIX)
     done = run_quiet([codex_path, 'plugin', 'list'])
     text = done.stdout.decode('utf-8', 'replace') if done is not None and done.returncode == 0 else ''
-    lines = [l for l in text.splitlines() if 'personal-work-agent@' in l]
+    lines = [l for l in text.splitlines() if any(i in l for i in ACCEPTED_IDS)]
     if not lines:
         return item('plugin', label, False, '', CODEX_FIX)
     lowered = lines[0].lower()
@@ -290,6 +343,14 @@ def check_optional(command, label):
 
 
 def run_checks(host='claude-code'):
+    """点検項目の一覧。外側のプラグインが足す項目（memory_extension.doctor_items）は末尾に付く。"""
+    items = list(_run_checks(host))
+    extra = memory_hooks.call('doctor_items', host)
+    items += [i for i in (extra or []) if isinstance(i, dict) and 'key' in i and 'ok' in i]
+    return items
+
+
+def _run_checks(host='claude-code'):
     if host == 'antigravity':
         return [
             check_python(),
@@ -298,7 +359,6 @@ def run_checks(host='claude-code'):
             check_vault(),
             check_starters(),
             check_storage(),
-            check_skills(host),
             check_optional('agy', 'agy コマンド（任意。無くてもアプリだけで使える）'),
         ]
     if host == 'cursor':
@@ -309,7 +369,6 @@ def run_checks(host='claude-code'):
             check_vault(),
             check_starters(),
             check_storage(),
-            check_skills(host),
         ]
     if host == 'codex':
         codex = shutil.which('codex')
@@ -321,7 +380,6 @@ def run_checks(host='claude-code'):
             check_vault(),
             check_starters(),
             check_storage(),
-            check_skills(host),
         ]
     claude = shutil.which('claude')
     return [
@@ -334,7 +392,6 @@ def run_checks(host='claude-code'):
         check_storage(),
         check_hooks(),
         check_autoload(),
-        check_skills(host),
         check_optional('gemini', 'Gemini CLI（任意）'),
     ]
 

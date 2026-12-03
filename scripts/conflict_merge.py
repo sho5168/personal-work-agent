@@ -14,7 +14,7 @@
 - 統合は「行の和集合」: 元のファイルの行は順番も内容もそのまま残し、コピーにだけある行を、コピーの中で直前にあった共通の行の次へ差し込む。
   同じ内容の行は1つにする（「- 」で始まる項目は、続きのインデント行も1まとまりで比べる）。空行は足さない。
 - 書いたあとに読み戻し、元の行とコピーの行が全部残っていることを確かめる。確かめられなければ何も動かさない。
-- コピーは消さない。`archive/同期の競合（YYYY-MM-DD）/` へ移す（同名があれば連番）。確認メモの先頭へ「- YYYY-MM-DD [確認] …」を1行足す。
+- コピーは消さない。`archive/sync-conflicts-YYYY-MM-DD/` へ移す（同名があれば連番）。確認メモの先頭へ「- YYYY-MM-DD [確認] …」を1行足す。
 - 書き込みはロックして行う。出力は JSON。記憶フォルダがローカルでないときは ok を false にして、終了コード 1。
 """
 import argparse
@@ -31,6 +31,7 @@ COPY_PREFIX = re.compile(r'^(?:copy of |コピー\s*[~～]\s*)', re.I)
 DROPBOX_SUFFIX = re.compile(r'\s*\([^()]*conflicted copy[^()]*\)\s*$|\s*\([^()]*case conflict[^()]*\)\s*$', re.I)
 JAPANESE_SUFFIX = re.compile(r'\s*[(（][^()（）]*競合[^()（）]*[)）]\s*$')
 # OneDrive: 元の名前 + "-" + PC の名前（英大文字を含む）
+UPPER = re.compile(r'[A-Z]')
 PC_SUFFIX = re.compile(r'^(?=.*[A-Z])[A-Za-z0-9][A-Za-z0-9_]*(?:-[A-Za-z0-9_]+)*$')
 
 
@@ -49,6 +50,11 @@ def strip_conflict(stem):
 def conflict_original(name, siblings=None):
     """ファイル名が同期の競合コピーなら、元のファイル名を返す。違えば None。
     OneDrive の「-PC名」の形は、同じフォルダ（siblings: ファイル名の集まり）に元のファイルがあるときだけ競合とみなす。"""
+    # 大半のファイル名は競合コピーの形ではない。正規表現や兄弟ファイルの表を作る前に、形のかけらも無い名前をはじく
+    maybe_copy = ')' in name or '）' in name or 'コピー' in name or 'copy' in name.lower()
+    maybe_pc = bool(siblings) and '-' in name and UPPER.search(name) is not None
+    if not (maybe_copy or maybe_pc):
+        return None
     path = Path(name)
     stem, suffix = path.stem, path.suffix
     base = strip_conflict(stem)
@@ -221,7 +227,7 @@ def merge_one(root, names, item, today, apply):
             vault_tools.write_doc(original_path, base_text, newline, bom)   # 元へ戻す
             entry['reason'] = '統合後の確認に失敗したので、何も動かしていません（両方残します）'
             return entry, False
-        folder = root / names['archive'] / ('同期の競合（%s）' % today.isoformat())
+        folder = root / names['archive'] / ('sync-conflicts-%s' % today.isoformat())
         folder.mkdir(parents=True, exist_ok=True)
         target = unique_target(folder, item['name'])
         copy_path.replace(target)

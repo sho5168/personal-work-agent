@@ -16,6 +16,7 @@ SCRIPTS = ROOT / 'scripts'
 sys.path.insert(0, str(SCRIPTS))
 
 import setup as setup_module  # noqa: E402
+import work_skills  # noqa: E402
 
 
 def run_script(args, stdin='', env_extra=None, remove=()):
@@ -262,18 +263,6 @@ class MemoryBoot(BootBase):
         self.assertIn(str(self.vault), text)
         self.assertIn('記憶のルール', text)
 
-    def test_claude_code_session_start_without_vault_directs_setup(self):
-        payload = json.dumps({'hook_event_name': 'SessionStart', 'session_id': 's', 'source': 'startup'})
-        result = self.boot({}, stdin=payload, args=['--host', 'claude-code'])
-        self.assertEqual(result.returncode, 0)
-        out = json.loads(result.stdout.decode('utf-8'))
-        self.assertEqual(out['hookSpecificOutput']['hookEventName'], 'SessionStart')
-        text = out['hookSpecificOutput']['additionalContext']
-        self.assertIn('初回設定がまだ行われていません', text)
-        self.assertIn('setup 手順書に従って初回設定を始めること', text)
-        self.assertIn('おすすめはしない', text)
-        self.assertNotIn('提案すること', text)
-
 
 class PersonalSkills(BootBase):
     """記憶フォルダの skills/ の一覧の注入と、PC の個人用スキルの置き場への自動の写し。"""
@@ -326,18 +315,18 @@ class PersonalSkills(BootBase):
         skill = {'dir': 'meeting-notes', 'name': 'meeting-notes', 'path': self.vault_skill}
         target = self.target_home / 'skills'
         target.mkdir(parents=True)
-        original = memory_boot.write_marker
+        original = work_skills.write_marker
 
         def broken(*args, **kwargs):
             raise OSError('ウイルス対策ソフトがロックした')
-        memory_boot.write_marker = broken
+        work_skills.write_marker = broken
         try:
-            self.assertEqual(memory_boot.sync_skills([skill], target), ([], [], []))
+            self.assertEqual(work_skills.sync_skills([skill], target), ([], [], []))
         finally:
-            memory_boot.write_marker = original
+            work_skills.write_marker = original
         self.assertFalse((target / 'meeting-notes').exists())
         self.assertEqual([p.name for p in target.iterdir()], [])        # 一時フォルダも残らない
-        self.assertEqual(memory_boot.sync_skills([skill], target)[0], ['meeting-notes'])
+        self.assertEqual(work_skills.sync_skills([skill], target)[0], ['meeting-notes'])
 
     def test_unmarked_half_copy_of_the_vault_skill_is_completed(self):
         (self.vault_skill / 'extra.md').write_text('追加の資料\n', encoding='utf-8')
@@ -375,7 +364,7 @@ class PersonalSkills(BootBase):
         old = target / '.other.from-vault-old-1-2'
         old.mkdir()
         (old / 'SKILL.md').write_text('古い版\n', encoding='utf-8')
-        memory_boot.clean_leftovers(target, now=stale.stat().st_mtime + 3600)
+        work_skills.clean_leftovers(target, now=stale.stat().st_mtime + 3600)
         self.assertFalse(stale.exists())
         self.assertEqual((target / 'other' / 'SKILL.md').read_text(encoding='utf-8'), '古い版\n')
 

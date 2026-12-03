@@ -8,6 +8,7 @@ from datetime import datetime
 from pathlib import Path
 
 import task_memory as tasks
+import agent_config
 import work_config
 from checked_storage import digest, lock, write_checked
 
@@ -21,11 +22,11 @@ def inside(root, name):
 
 def search_memory(vault, query, scope=None, limit=10, include_inactive=False):
     from memory_quality import search
-    return search(vault, query, scope or work_config.rel('business_root', vault), limit, include_inactive)
+    return search(vault, query, scope or agent_config.rel('business_root', vault), limit, include_inactive)
 
 
 def finish(vault, request):
-    with lock(Path(vault) / work_config.rel('memory_batch', vault) / '.lock'):
+    with lock(Path(vault) / agent_config.rel('memory_batch', vault) / '.lock'):
         return _finish(vault, request)
 
 
@@ -42,7 +43,7 @@ def _finish(vault, request):
     if task is not None and not re.fullmatch(r'[A-Za-z0-9-]+', task['id']):
         raise ValueError('タスクIDが不正です')
     key = task['id'] if task is not None else 'ノート/' + hashlib.sha256(str(path).encode()).hexdigest()
-    journal = vault / work_config.rel('memory_batch', vault) / (key + '.json')
+    journal = vault / agent_config.rel('memory_batch', vault) / (key + '.json')
     fingerprint = hashlib.sha256(json.dumps(request, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
     previous = json.loads(journal.read_text(encoding='utf-8')) if journal.exists() else None
     outputs = [(path, note['content'].encode('utf-8'), note['expected'])]
@@ -59,7 +60,7 @@ def _finish(vault, request):
     targets = sorted(str(p) for p, _, _ in outputs)
     if previous and not previous['complete'] and previous['request_hash'] != fingerprint and previous['targets'] != targets:
         raise ValueError('未完了保存と異なる保存先です。先に元の対象を解決してください')
-    source = vault / work_config.rel('task_list', vault)
+    source = vault / agent_config.rel('task_list', vault)
     if source in {p for p, _, _ in outputs}:
         raise ValueError('タスク正本は共通保存経路を使います')
     resuming = previous is not None and previous['request_hash'] == fingerprint
@@ -82,7 +83,7 @@ def _finish(vault, request):
             trial = Path(d) / source.name
             trial.write_bytes(source.read_bytes())
             tasks.save_task(trial, Path(d) / 'backups', task)
-    backup = vault / work_config.rel('memory_backups', vault) / datetime.now(tasks.JST).strftime('%Y%m%d_%H%M%S_%f_JST') / key
+    backup = vault / agent_config.rel('memory_backups', vault) / datetime.now(tasks.JST).strftime('%Y%m%d_%H%M%S_%f_JST') / key
     for p, _, expected in outputs:
         if p.is_file() and digest(p) == expected:
             b = backup / p.relative_to(vault)
@@ -98,7 +99,7 @@ def _finish(vault, request):
             continue
         write_checked(p, content, expected)
     if not already_saved:
-        tasks.save_task(source, vault / work_config.rel('task_backups', vault), task)
+        tasks.save_task(source, vault / agent_config.rel('task_backups', vault), task)
     if any(p.read_bytes() != content for p, content, _ in outputs):
         raise ValueError('終了前の読戻し不一致')
     if task is not None:

@@ -6,7 +6,7 @@ from pathlib import Path
 
 from agent_workflow import digest, finish, inside
 from task_memory import save_task, snapshot
-import work_config
+import agent_config
 
 
 def fingerprint(change):
@@ -52,7 +52,7 @@ def apply(vault, change, approved):
     if change["kind"] == "note":
         return finish(vault, {"note": change["note"]})
     if change["kind"] == "task":
-        backups = inside(vault, work_config.rel("task_backups", vault))
+        backups = inside(vault, agent_config.rel("task_backups", vault))
         return save_task(Path(change["path"]), backups, change["edit"])
     raise ValueError("未対応の変更です")
 

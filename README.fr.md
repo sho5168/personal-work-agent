@@ -61,6 +61,15 @@ Si vous faites plusieurs fois la même demande ou dites qu'il faut corriger quel
 - À chaque début de conversation, la liste est transmise automatiquement à l'agent et copiée sous une forme que le point d'entrée actuel peut utiliser directement, dans son emplacement de skills personnelles (l'emplacement figure dans le tableau des host plus bas) (`scripts/memory_boot.py`. Pour l'arrêter, la variable d'environnement `WORK_AGENT_SKILL_SYNC=0`). S'il existe déjà sur le PC une autre skill du même nom, elle n'est pas écrasée : on demande s'il faut changer le nom. Rien n'est supprimé
 - Quand le dossier de mémoire passe par un connecteur, il n'est pas copié sur le PC : l'agent lit la liste de `skills/` et les utilise
 
+## Structure imbriquée (inclut one-memory et memory-dreaming)
+
+![Relation imbriquée : personal-work-agent contient one-memory, qui contient memory-dreaming (la skill dreaming et les scripts partagés). Le dépôt intérieur est la source de vérité et est copié vers l’extérieur. N’installez qu’un seul des trois](docs/images/nested.svg)
+
+La partie mémoire (lecture et écriture de la mémoire, configuration initiale, hooks, passe nocturne) est une copie à l’identique de [one-memory](https://github.com/sho5168/one-memory), qui inclut lui-même [memory-dreaming](https://github.com/sho5168/memory-dreaming). Ce que seul ce plugin possède, ce sont les fonctions de travail : agenda, e-mail, tâches, skills personnelles, graphique d’usage de l’IA, auto-amélioration.
+
+- **N’installez qu’un seul des trois.** Empilés, ils font apparaître deux skills `dreaming` du même nom. Avec ce plugin installé, one-memory et memory-dreaming ne sont pas nécessaires
+- La source de vérité de la partie mémoire est one-memory (les scripts partagés et `dreaming` viennent de memory-dreaming). Elle n’est pas modifiée ici ; elle est copiée avec `tools/sync_one_memory.py`
+
 ## Contenu du dossier de mémoire
 
 ![Exemple du contenu d'un dossier de mémoire (utilisateur de démonstration)](docs/images/memory-folder.png)
@@ -413,7 +422,7 @@ python3 -X utf8 -m unittest discover -s tests
 
 ## État (vérification du fonctionnement)
 
-Version 0.12.0. Dépôt public (licence MIT). Projet présenté au Google AI Challenge (Google Japan), catégorie Travail et Apprentissage.
+Version 0.13.0. Dépôt public (licence MIT). Projet présenté au Google AI Challenge (Google Japan), catégorie Travail et Apprentissage.
 
 **Ce qui fonctionne** (vérifié par des tests automatiques. Les tests s'exécutent avec Python 3.9 et 3.13 sous Linux et Python 3.13 sous Windows)
 

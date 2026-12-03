@@ -3,7 +3,7 @@ import re
 from datetime import datetime, timezone, timedelta
 from pathlib import Path
 
-import work_config
+import agent_config
 
 WIKI = re.compile(r'\[\[([^\]\n]+)\]\]')
 JST = timezone(timedelta(hours=9))
@@ -44,7 +44,7 @@ def lifecycle(text, today=None):
 
 def search(vault, query, scope=None, limit=10, include_inactive=False):
     vault = Path(vault).resolve()
-    root = within(vault, scope or work_config.rel('business_root', vault))
+    root = within(vault, scope or agent_config.rel('business_root', vault))
     if not root.is_dir() or not query.strip() or not 1 <= limit <= 100:
         raise ValueError('検索範囲・語句・件数が不正です')
     terms = query.casefold().split()

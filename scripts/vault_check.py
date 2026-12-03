@@ -6,7 +6,7 @@
 何も書き換えない。結果は JSON で標準出力に出す。直すかどうかの判断と修正は、呼び出し側（AI）が行う。
 
 出力の項目:
-- root_extra: 直下にある、起点ファイル（目次・決定ログ・確認メモ・目標・タスク管理ファイル・設定ファイル）と README.md 以外のファイル
+- root_extra: 直下にある、起点ファイル（目次・決定ログ・確認メモ・目標・設定ファイル。外側のプラグインが足したものも）と README.md 以外のファイル
 - readme_missing: README.md の無いフォルダ（アーカイブの中の下のフォルダは見ない）
 - readme_mismatch: README の表の先頭の列に書かれたパスが実在しない（listed_missing）／実物が README のどこにも書かれていない（unlisted）
 - oversized: 行数が --max-lines（既定300）を超える .md
@@ -36,6 +36,7 @@ from pathlib import Path
 
 import conflict_merge
 import ledger
+import memory_hooks
 import vault_names
 import vault_settings
 import vault_tools
@@ -54,11 +55,19 @@ def visible(name):
     return not name.startswith('.')
 
 
+_ENTRIES = {}   # フォルダ -> 見えるものの一覧。1回の点検の間、中身は変わらない（読み取り専用）ので、同じフォルダを何度も読まない
+
+
 def entries(folder):
-    try:
-        return sorted((p for p in Path(folder).iterdir() if visible(p.name)), key=lambda p: p.name)
-    except OSError:
-        return []
+    key = str(folder)
+    found = _ENTRIES.get(key)
+    if found is None:
+        try:
+            found = sorted((p for p in Path(folder).iterdir() if visible(p.name)), key=lambda p: p.name)
+        except OSError:
+            found = []
+        _ENTRIES[key] = found
+    return found
 
 
 def walk_dirs(root, archive_name, ledger_name=None):
@@ -195,9 +204,11 @@ def count_lines(text):
 
 
 def build(root, today, max_lines=300, days=31, index_limit=40):
+    _ENTRIES.clear()
     names = vault_names.load(root)
-    root_files = set([names['index'], names['decisions'], names['review'], names['goal'], names['tasks'], 'README.md'])
+    root_files = set([names['index'], names['decisions'], names['review'], names['goal'], 'README.md'])
     root_files.update(vault_names.SETTINGS_NAMES)
+    root_files.update(names[k] for k in (memory_hooks.get('ROOT_FILE_KEYS') or ()) if k in names)   # 外側のプラグインが足した起点ファイル
     report = {'ok': True, 'vault': str(root), 'today': today.isoformat(), 'notes': []}
 
     conflicts = [c for c in conflict_merge.find_conflicts(root, names)]
