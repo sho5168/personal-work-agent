@@ -1,6 +1,6 @@
 """同梱した記憶の部分（one-memory から写したスクリプト・手順書・雛形）が、写したまま変わっていないことを確かめる。
 
-直すときは one-memory（共有のスクリプトなら memory-dreaming）で直し、tools/sync_one_memory.py で写す（ここで直接直さない）。
+直すときは one-memory で直し、tools/sync_one_memory.py で写す（ここで直接直さない）。
 このプラグイン自身のファイル（scripts/memory_extension.py など）は、写したものの一覧に載らず、ここでは見ない。
 環境変数 ONE_MEMORY_DIR に one-memory のチェックアウトを指すと、正本との一致も確かめる。
 """
@@ -23,7 +23,8 @@ class OneMemoryVendor(unittest.TestCase):
         self.assertTrue(data['version'])
         files = data['files']
         self.assertIn('skills/memory-core/SKILL.md', files)
-        self.assertIn('skills/dreaming/UPSTREAM.json', files)
+        self.assertIn('skills/dreaming/SKILL.md', files)
+        self.assertNotIn('skills/dreaming/UPSTREAM.json', files)
         self.assertTrue(any(f.startswith('scripts/') for f in files))
         self.assertTrue(any(f.startswith('templates/') for f in files))
         for rel, digest in files.items():
@@ -40,9 +41,8 @@ class OneMemoryVendor(unittest.TestCase):
                 if path.is_file() and '__pycache__' not in path.parts:
                     self.assertIn(path.relative_to(ROOT).as_posix(), listed)
 
-    def test_nested_dreaming_manifest_is_inside(self):
-        nested = json.loads((ROOT / 'skills' / 'dreaming' / 'UPSTREAM.json').read_text(encoding='utf-8'))
-        self.assertEqual(nested['source'], 'sho5168/memory-dreaming')
+    def test_no_third_level_manifest(self):
+        self.assertFalse((ROOT / 'skills' / 'dreaming' / 'UPSTREAM.json').exists())
 
     def test_own_files_are_not_vendored(self):
         listed = set(json.loads(MANIFEST.read_text(encoding='utf-8'))['files'])

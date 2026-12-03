@@ -61,14 +61,14 @@ Se você faz repetidamente o mesmo pedido ou diz que algo precisa ser corrigido,
 - A cada início de conversa, a lista é informada automaticamente ao agente e copiada, em um formato que a entrada atual possa usar diretamente, no local de skills pessoais dela (o local está na tabela de host abaixo) (`scripts/memory_boot.py`. Para desativar, a variável de ambiente `WORK_AGENT_SKILL_SYNC=0`). Se no PC já existir outra skill com o mesmo nome, ela não é sobrescrita: pergunta-se se o nome deve ser trocado. Nada é apagado
 - Quando a pasta de memória é acessada por um conector, não é copiada para o PC: o agente lê a lista de `skills/` e as usa
 
-## Estrutura aninhada (inclui one-memory e memory-dreaming)
+## Estrutura aninhada (inclui o one-memory)
 
-![Relação aninhada: personal-work-agent contém o one-memory, que contém o memory-dreaming (a skill dreaming e os scripts compartilhados). O repositório interno é a fonte da verdade e é copiado para fora. Instale apenas um dos três](docs/images/nested.svg)
+![Relação aninhada: o personal-work-agent contém o one-memory (com a skill dreaming e os scripts compartilhados). O one-memory é a fonte de verdade e é copiado para fora. Instale somente um dos dois](docs/images/nested.svg)
 
-A parte de memória (ler e escrever memória, configuração inicial, hooks, a revisão noturna) é uma cópia literal do [one-memory](https://github.com/sho5168/one-memory), que por sua vez inclui o [memory-dreaming](https://github.com/sho5168/memory-dreaming). O que só este plugin tem são as funções de trabalho: agenda, e-mail, tarefas, skills pessoais, o gráfico de uso de IA e a automelhoria.
+A parte de memória (leitura e escrita da memória, configuração inicial, hooks, a arrumação noturna) é uma cópia fiel do [one-memory](https://github.com/sho5168/one-memory). O que só este plugin tem são as funções de trabalho: agenda, e-mail, tarefas, skills próprias, o gráfico de uso de IA e a automelhoria.
 
-- **Instale apenas um dos três.** Empilhados, ficam duas skills `dreaming` com o mesmo nome. Com este plugin instalado, não são necessários o one-memory nem o memory-dreaming
-- A fonte da verdade da parte de memória é o one-memory (os scripts compartilhados e o `dreaming` vêm do memory-dreaming). Aqui ela não é editada; é copiada com `tools/sync_one_memory.py`
+- **Instale somente um dos dois.** Se sobrepostos, ficam dois `dreaming` com o mesmo nome. Com este plugin instalado, você não precisa do one-memory
+- A fonte de verdade da parte de memória é o one-memory (os scripts compartilhados e o `dreaming` também). Aqui não se edita; copia-se com `tools/sync_one_memory.py`
 
 ## Conteúdo da pasta de memória
 
@@ -422,7 +422,7 @@ python3 -X utf8 -m unittest discover -s tests
 
 ## Situação (verificação de funcionamento)
 
-Versão 0.13.0. Repositório público (licença MIT). Projeto inscrito no Google AI Challenge (Google Japan), categoria Trabalho e Aprendizado.
+Versão 0.14.0. Repositório público (licença MIT). Projeto inscrito no Google AI Challenge (Google Japan), categoria Trabalho e Aprendizado.
 
 **O que funciona** (verificado por testes automáticos. Os testes são executados em Python 3.9 e 3.13 no Linux e em Python 3.13 no Windows)
 

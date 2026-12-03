@@ -61,14 +61,14 @@
 - 대화를 시작할 때마다 목록이 에이전트에게 자동으로 전달되고, 현재 진입점의 개인 스킬 위치(위치는 아래 host 표)에도 바로 쓸 수 있는 형태로 복사됩니다(`scripts/memory_boot.py`. 멈추고 싶을 때는 환경 변수 `WORK_AGENT_SKILL_SYNC=0`). PC에 같은 이름의 다른 스킬이 있으면 덮어쓰지 않고 이름을 바꿀지 확인합니다. 삭제는 하지 않습니다
 - 기억 폴더가 커넥터를 통하는 경우에는 PC에 복사하지 않고, 에이전트가 `skills/` 목록을 읽어서 사용합니다
 
-## 중첩 구성(one-memory와 memory-dreaming 포함)
+## 중첩 구성(one-memory 포함)
 
-![중첩 관계: personal-work-agent가 one-memory를, one-memory가 memory-dreaming(dreaming 스킬과 공용 스크립트)을 포함한다. 안쪽 저장소가 원본이며 바깥쪽으로 복사한다. 셋 중 하나만 설치한다](docs/images/nested.svg)
+![중첩 관계: personal-work-agent가 one-memory(dreaming 스킬과 공용 스크립트 포함)를 포함. 원본은 one-memory이며 바깥쪽에 복사. 둘 중 하나만 설치](docs/images/nested.svg)
 
-기억 부분(기억 읽기·쓰기, 첫 설정, 훅, 야간 정리)은 [one-memory](https://github.com/sho5168/one-memory)를 그대로 복사해 포함한다(one-memory는 다시 [memory-dreaming](https://github.com/sho5168/memory-dreaming)을 포함). 이 플러그인만의 기능은 일정, 메일, 작업, 전용 스킬, AI 사용 그림, 자기 개선 같은 업무 기능이다.
+기억 부분(기억 읽기·쓰기, 첫 설정, 훅, 밤 정리)은 [one-memory](https://github.com/sho5168/one-memory)를 그대로 복사해 포함합니다. 이 플러그인만 가진 것은 일정·메일·작업·전용 스킬·AI 사용 도표·자기 개선 같은 업무 기능입니다.
 
-- **셋 중 하나만 설치한다.** 겹쳐 설치하면 같은 이름의 `dreaming`이 둘 생긴다. 이 플러그인을 설치했다면 one-memory와 memory-dreaming은 필요 없다
-- 기억 부분의 원본은 one-memory(공용 스크립트와 `dreaming`은 memory-dreaming). 여기서는 고치지 않고 `tools/sync_one_memory.py`로 복사한다
+- **둘 중 하나만 설치합니다**. 겹치면 같은 이름의 `dreaming`이 둘 나란히 놓입니다. 이 플러그인을 설치했다면 one-memory는 필요 없습니다
+- 기억 부분의 원본은 one-memory입니다(공용 스크립트와 `dreaming`도 one-memory). 여기서는 고치지 않고 `tools/sync_one_memory.py`로 복사합니다
 
 ## 기억 폴더의 내용
 
@@ -422,7 +422,7 @@ python3 -X utf8 -m unittest discover -s tests
 
 ## 상태(동작 확인)
 
-버전 0.13.0. 공개 저장소(MIT 라이선스). Google AI Challenge(Google Japan) 일하기·배우기 부문 응모작.
+버전 0.14.0. 공개 저장소(MIT 라이선스). Google AI Challenge(Google Japan) 일하기·배우기 부문 응모작.
 
 **동작하는 것**(자동 테스트로 확인. 테스트는 Linux의 Python 3.9·3.13과 Windows의 Python 3.13에서 실행됨)
 

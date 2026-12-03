@@ -31,9 +31,9 @@
 
 ## 入れ子（記憶の部分は one-memory の写し）
 
-入れ子は3段: personal-work-agent（このプラグイン。一番外側）⊃ [one-memory](https://github.com/sho5168/one-memory) ⊃ [memory-dreaming](https://github.com/sho5168/memory-dreaming)。このプラグインの記憶の部分（`scripts/` のうち one-memory にあるもの全部・`skills/` の `memory-core`・`memory-conventions`・`memory-index`・`setup`・`dreaming`・雛形 `templates/` の one-memory にあるもの）は、**one-memory の写しで、ここでは直さない**。正本は one-memory（夜間の整理の部分と共有の `scripts/` は、さらにその先の memory-dreaming）。`python tools/sync_one_memory.py --from <one-memory のチェックアウト>` で写し、`tools/ONE_MEMORY_UPSTREAM.json` が版・コミット・各ファイルのハッシュを持つ。`tests/test_one_memory_vendor.py` が食い違いを見つける（環境変数 `ONE_MEMORY_DIR` で正本との一致も確かめる）。3つのうち1つだけ入れる（重ねると `dreaming` が2つ並ぶ）。
+入れ子は2段: personal-work-agent（このプラグイン。外側）⊃ [one-memory](https://github.com/sho5168/one-memory)。このプラグインの記憶の部分（`scripts/` のうち one-memory にあるもの全部・`skills/` の `memory-core`・`memory-conventions`・`memory-index`・`setup`・`dreaming`・雛形 `templates/` の one-memory にあるもの）は、**one-memory の写しで、ここでは直さない**。正本は one-memory（夜間の整理の `dreaming` と共有の `scripts/` も one-memory）。`python tools/sync_one_memory.py --from <one-memory のチェックアウト>` で写し、`tools/ONE_MEMORY_UPSTREAM.json` が版・コミット・各ファイルのハッシュを持つ。`tests/test_one_memory_vendor.py` が食い違いを見つける（環境変数 `ONE_MEMORY_DIR` で正本との一致も確かめる）。2つのうち1つだけ入れる（重ねると `dreaming` が2つ並ぶ）。
 
-このプラグインだけの機能は、写したファイルに書かず、このプラグイン自身のファイルに置き、`scripts/memory_extension.py` から memory-dreaming の差し込み口（契約は `docs/extension.md`）で差し込む。持つのは次の5つだけ。
+このプラグインだけの機能は、写したファイルに書かず、このプラグイン自身のファイルに置き、`scripts/memory_extension.py` から one-memory の差し込み口（契約は one-memory の `docs/extension.md`）で差し込む。持つのは次の5つだけ。
 
 1. 専用スキルの写し（記憶フォルダの `skills/` → PC の個人用スキルの置き場）: `scripts/work_skills.py`
 2. 利用者のタスク管理ファイル（`tasks.md`。勝手に書き換えない）

@@ -1,5 +1,5 @@
 {
-  "commit": "ea493620b220c6078336504ef1e6932d8bd983c7",
+  "commit": "f8fcda6c98cdee44fb666a886fa369ace02f1cc4",
   "files": {
     "scripts/boot_launcher.py": "45daf59feaac98c829350429a224fd11dc263c86d41195251b625974ac2ec1de",
     "scripts/conflict_merge.py": "68739cc6eb4503bc76b88204d63c9ee02193fa764ca639a98e9d02a420ff42b0",
@@ -12,10 +12,10 @@
     "scripts/memory_append.py": "bc5b6f2fe4271e4651c98f61fa29fc9e77ab258189664032cfb8ccf4d1325bcf",
     "scripts/memory_boot.py": "90818eb24a7698c9117a7b736e63a82037e0e3cdd6fa70ced25bb297b191c3c4",
     "scripts/memory_compile.py": "319a7ba6aa9fc3289820fe308044cecfc956911c417f452e00ce4797c3bf1c68",
-    "scripts/memory_hooks.py": "d7af60392f5feebca277b63e1a64485b6b96a97a2d67e8826f3d65c5b3d610b3",
+    "scripts/memory_hooks.py": "bb52a7a1681f4927e8e7485bd31432b78e11c15f06165cd4527f3069e18f29d9",
     "scripts/memory_recall.py": "9256108657df23e1bbe712428e161a6ac642298a2e3cfcf737e4474d26e29baa",
     "scripts/output_format.py": "d9ddaf0299c1b037a03f89d34daae122acdad8a5468890e801550fa2483de37a",
-    "scripts/plugin_identity.py": "bc085234471b4af9b1a5dad8bf1428985b79d6cf5ee9aa9a57fcff1ccc120e39",
+    "scripts/plugin_identity.py": "7b026ebf24c3e766b61863c7e3b8282b9cef82a267732a8d46ecb1f61ed1f848",
     "scripts/setup.py": "c261f3a17d076fb4a4f16b8bf6839dd21954fb78cbc7f4cf8f38c772a7c095e5",
     "scripts/storage_roots.py": "3b88a6198d9bc435756a1574cc807864c0161988eab149d5b1772709fc3093c1",
     "scripts/usage_categories.py": "ed1a1cd5122b75e565fa8b298fa5691c1ee61efdbc986ab65588bdb4563180d4",
@@ -25,10 +25,9 @@
     "scripts/vault_tools.py": "a920064fbe49fe669e6aaf26f63dffb2dbe9cad58cd2e2a16496ff51183aabdd",
     "scripts/work_config.py": "ff55fc2687466ccd629057bcfef25158ac82b30c1051f55f552b87ac82fdd10e",
     "scripts/work_host.py": "eef6dce0f8671798eb46c6c617c98e87a9909037ef99855dc0207293d03d181b",
-    "skills/dreaming/SKILL.md": "5e1b66ae52bc4157806ba0fd7ff8bca52bc205fcc8f16b1d61695712ad7c978c",
-    "skills/dreaming/UPSTREAM.json": "423be193e421845cc36dad49f1feaebfeff672b5e1aac9bf88d7c0d3fe8bf79e",
-    "skills/dreaming/references/memory-conventions.md": "c88a0b1d34d6ad5c12ab104c6f98ce9573666a6299e3cbe2938d01631e551900",
-    "skills/dreaming/references/memory-index.md": "f7c5062b786ddbd1f6135a9c869fe4cfd10ded14fc713bb267e92fdcbea10111",
+    "skills/dreaming/SKILL.md": "1e9a8d58f07b85235fcd04649e578a6a9937656f2574d6ba3f80c2c7037d47b0",
+    "skills/dreaming/references/memory-conventions.md": "4b1755f6aa1d7f1917e14d35072b6b34954e4f91ff3c1b681e88bb0f9a6876ee",
+    "skills/dreaming/references/memory-index.md": "38aaf173dc67e1654c11971af5324f5d0d4bf2d0cfb758eac2abd46d6863eaf2",
     "skills/memory-conventions/SKILL.md": "90d6ea8776999bb597995e6c13e878a89c34f63ac3635871488652528d84216f",
     "skills/memory-core/SKILL.md": "b7b08d6539b176685935f8009c50b09dd0e3b5e28a8960341a1fd538672ab9bc",
     "skills/memory-index/SKILL.md": "4d5148bf68279256b276ee8b4e3b637bd27f67caf2b3c206b3eeb62c65adc5b0",
@@ -47,5 +46,5 @@
     "templates/settings.md": "33f9b7b7e5636e2947b2b5d52bdb1e1b3047d068a6da89eedb75cf6815056857"
   },
   "source": "sho5168/one-memory",
-  "version": "0.9.0"
+  "version": "0.10.0"
 }

@@ -37,7 +37,7 @@ python -X utf8 -m unittest discover -s tests -v
 
 ## 記憶の部分は直さない（写しです）
 
-`scripts/`・`skills/memory-*`・`skills/setup`・`skills/dreaming`・`templates/` のうち、`tools/ONE_MEMORY_UPSTREAM.json` に載っているファイルは、[one-memory](https://github.com/sho5168/one-memory)（その中の夜間の整理は [memory-dreaming](https://github.com/sho5168/memory-dreaming)）の写しです。ここでは直しません。one-memory（共有のスクリプトは memory-dreaming）で直して、`python tools/sync_one_memory.py --from ../one-memory` で写し直してください。このプラグインだけの機能は `scripts/memory_extension.py` と、このプラグイン自身のファイル（`agent_config.py`・`work_skills.py`・`skills/work-setup` など）に書きます。正本との一致は `ONE_MEMORY_DIR=../one-memory python -X utf8 -m unittest discover -s tests` で確かめられます。
+`scripts/`・`skills/memory-*`・`skills/setup`・`skills/dreaming`・`templates/` のうち、`tools/ONE_MEMORY_UPSTREAM.json` に載っているファイルは、[one-memory](https://github.com/sho5168/one-memory) の写しです。ここでは直しません。one-memory で直して、`python tools/sync_one_memory.py --from ../one-memory` で写し直してください。このプラグインだけの機能は `scripts/memory_extension.py` と、このプラグイン自身のファイル（`agent_config.py`・`work_skills.py`・`skills/work-setup` など）に書きます。正本との一致は `ONE_MEMORY_DIR=../one-memory python -X utf8 -m unittest discover -s tests` で確かめられます。
 
 ## 守ってほしい安全の約束
 
@@ -67,4 +67,4 @@ Bug reports, questions, and skill ideas are welcome. No special knowledge needed
 
 Contributions are released under the MIT license.
 
-- **Vendored memory part**: files listed in `tools/ONE_MEMORY_UPSTREAM.json` are a verbatim copy of [one-memory](https://github.com/sho5168/one-memory) (which nests [memory-dreaming](https://github.com/sho5168/memory-dreaming)). Do not edit them here: fix them upstream and run `python tools/sync_one_memory.py --from ../one-memory`. Features specific to this plugin live in `scripts/memory_extension.py` and the plugin's own files.
+- **Vendored memory part**: files listed in `tools/ONE_MEMORY_UPSTREAM.json` are a verbatim copy of [one-memory](https://github.com/sho5168/one-memory). Do not edit them here: fix them upstream and run `python tools/sync_one_memory.py --from ../one-memory`. Features specific to this plugin live in `scripts/memory_extension.py` and the plugin's own files.

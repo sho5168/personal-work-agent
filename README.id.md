@@ -61,14 +61,14 @@ Jika Anda meminta hal yang sama berkali-kali atau menyampaikan bahwa sesuatu per
 - Setiap kali percakapan dimulai, daftarnya otomatis disampaikan ke agen dan disalin ke bentuk yang dapat langsung dipakai pintu masuk saat ini, di lokasi skill pribadinya (lokasinya ada di tabel host di bawah) (`scripts/memory_boot.py`. Untuk menghentikannya, variabel lingkungan `WORK_AGENT_SKILL_SYNC=0`). Jika di PC sudah ada skill lain dengan nama sama, tidak ditimpa; ditanyakan apakah namanya diganti. Tidak pernah menghapus
 - Jika folder memori digunakan lewat konektor, tidak disalin ke PC; agen membaca daftar di `skills/` lalu memakainya
 
-## Struktur bersarang (menyertakan one-memory dan memory-dreaming)
+## Struktur bersarang (menyertakan one-memory)
 
-![Hubungan bersarang: personal-work-agent memuat one-memory, yang memuat memory-dreaming (skill dreaming dan skrip bersama). Repositori bagian dalam adalah sumber utama dan disalin ke luar. Pasang hanya satu dari tiga](docs/images/nested.svg)
+![Hubungan bersarang: personal-work-agent berisi one-memory (termasuk skill dreaming dan skrip bersama). one-memory adalah sumber utama dan disalin ke luar. Pasang hanya salah satu dari keduanya](docs/images/nested.svg)
 
-Bagian memori (membaca dan menulis memori, pengaturan awal, hook, perapian malam) adalah salinan apa adanya dari [one-memory](https://github.com/sho5168/one-memory), yang sendiri memuat [memory-dreaming](https://github.com/sho5168/memory-dreaming). Yang hanya dimiliki plugin ini adalah fungsi kerja: kalender, email, tugas, skill pribadi, grafik penggunaan AI, dan perbaikan diri.
+Bagian memori (membaca dan menulis memori, pengaturan awal, hook, perapian malam hari) adalah salinan apa adanya dari [one-memory](https://github.com/sho5168/one-memory). Yang hanya dimiliki plugin ini adalah fitur kerja: kalender, surel, tugas, skill khusus, grafik penggunaan AI, perbaikan diri.
 
-- **Pasang hanya satu dari tiga.** Jika ditumpuk, ada dua skill `dreaming` bernama sama. Jika plugin ini terpasang, one-memory dan memory-dreaming tidak diperlukan
-- Sumber utama bagian memori adalah one-memory (skrip bersama dan `dreaming` berasal dari memory-dreaming). Di sini tidak diubah langsung; disalin dengan `tools/sync_one_memory.py`
+- **Pasang hanya salah satu dari keduanya.** Jika ditumpuk, ada dua `dreaming` bernama sama berdampingan. Dengan plugin ini terpasang, one-memory tidak diperlukan
+- Sumber utama bagian memori adalah one-memory (termasuk skrip bersama dan `dreaming`). Tidak diubah di sini; disalin dengan `tools/sync_one_memory.py`
 
 ## Isi folder memori
 
@@ -422,7 +422,7 @@ python3 -X utf8 -m unittest discover -s tests
 
 ## Status (pemeriksaan operasi)
 
-Versi 0.13.0. Repositori publik (lisensi MIT). Karya peserta Google AI Challenge (Google Japan), kategori Bekerja dan Belajar.
+Versi 0.14.0. Repositori publik (lisensi MIT). Karya peserta Google AI Challenge (Google Japan), kategori Bekerja dan Belajar.
 
 **Yang berjalan** (dipastikan dengan uji otomatis. Uji berjalan di Python 3.9 dan 3.13 pada Linux dan Python 3.13 pada Windows)
 
