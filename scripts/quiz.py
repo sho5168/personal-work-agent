@@ -96,7 +96,7 @@ def make_server(ledger, session_id, port=0):
                     today = datetime.now().astimezone().date().isoformat()
                     for q, values in zip(updated['questions'], selected):
                         q['selected'] = values
-                        q['answered_on'] = q['answered_on'] or today
+                        q['answered_on'] = q.get('answered_on') or today
                     new = study.record(data, updated)
                     study.save(ledger, new, raw)
                     self.send(200, outcome(updated))

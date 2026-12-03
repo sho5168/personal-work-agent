@@ -3,6 +3,7 @@ import argparse
 import copy
 import json
 import os
+import secrets
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
@@ -143,7 +144,7 @@ def save(path, data, expected):
     if current is not None:
         stamp = datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%S%fZ')
         path.with_name(f'{path.stem}.{stamp}.bak').write_bytes(current)
-    temp = path.with_name(path.name + '.tmp')
+    temp = path.with_name(f'{path.name}.{os.getpid()}.{secrets.token_hex(4)}.tmp')  # 残骸があっても次の保存が失敗しない
     with temp.open('xb') as f:
         f.write(content)
     try:

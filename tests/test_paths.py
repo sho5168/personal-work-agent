@@ -68,9 +68,19 @@ class NewDefaults(PathsBase):
         for key, value in agent_config.DEFAULT_PATHS.items():
             self.assertEqual(agent_config.rel(key), value)
 
-    def test_example_config_matches_defaults(self):
+    def test_example_config_leaves_paths_empty(self):
+        # paths を埋めると、settings.md の実名（タスクファイル名・仕事のフォルダ）より優先されて黙って無視される
         example = json.loads((ROOT / 'examples' / 'config.example.json').read_text(encoding='utf-8'))
-        self.assertEqual(example['paths'], agent_config.DEFAULT_PATHS)
+        self.assertEqual(example['paths'], {})
+
+    def test_config_made_by_setup_does_not_override_settings_names(self):
+        vault = self.base / 'named'
+        vault.mkdir()
+        (vault / '設定.md').write_text('# 設定\n\n## 起点ファイルの実名\n\n| 役割 | 実名 |\n|---|---|\n| タスク管理ファイル | Tasks/やること.md |\n', encoding='utf-8')
+        setup_module.write_config(self.config, vault, 'claude-code', assume_yes=True)
+        saved = json.loads(self.config.read_text(encoding='utf-8'))
+        self.assertEqual(saved['paths'], {})
+        self.assertEqual(agent_config.rel('task_list', vault), 'Tasks/やること.md')
 
     def test_unknown_key_is_an_error(self):
         with self.assertRaises(KeyError):

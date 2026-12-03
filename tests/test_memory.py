@@ -310,6 +310,22 @@ class PersonalSkills(BootBase):
         self.assertEqual((self.copied() / 'SKILL.md').read_text(encoding='utf-8'), '利用者の別のスキル\n')
         self.assertFalse((self.copied() / '.from-vault').exists())
 
+    def test_symlinks_in_a_vault_skill_are_not_followed_or_copied(self):
+        outside = self.base / 'outside-secret.txt'
+        outside.write_text('持ち出してはいけない', encoding='utf-8')
+        (self.vault_skill / 'link.txt').symlink_to(outside)
+        (self.vault_skill / 'linkdir').symlink_to(self.base, target_is_directory=True)
+        names = [rel for rel, _ in work_skills._files_of(self.vault_skill)]
+        self.assertEqual(names, ['SKILL.md'])
+        target = self.target_home / 'skills'
+        target.mkdir(parents=True)
+        skill = {'dir': 'meeting-notes', 'name': 'meeting-notes', 'path': self.vault_skill}
+        self.assertEqual(work_skills.sync_skills([skill], target)[0], ['meeting-notes'])
+        copied = target / 'meeting-notes'
+        self.assertTrue((copied / 'SKILL.md').is_file())
+        self.assertFalse((copied / 'link.txt').exists() or (copied / 'link.txt').is_symlink())
+        self.assertFalse((copied / 'linkdir').exists() or (copied / 'linkdir').is_symlink())
+
     def test_interrupted_copy_leaves_no_half_folder_and_recovers(self):
         import memory_boot
         skill = {'dir': 'meeting-notes', 'name': 'meeting-notes', 'path': self.vault_skill}

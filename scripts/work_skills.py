@@ -97,11 +97,17 @@ OLD_MARK = '.from-vault-old-'
 STALE_SECONDS = 600
 
 
+def _skip_symlinks(directory, names):
+    return [n for n in names if (Path(directory) / n).is_symlink()]
+
+
 def _files_of(folder):
     """フォルダの中のファイルの (相対パス, Path) を、名前順で。印のファイルは含めない。"""
     found = []
     for path in sorted(Path(folder).rglob('*')):
         try:
+            if path.is_symlink():
+                continue  # symlink は辿らない（外のファイルを写し・指紋に入れない）
             if path.is_file() and path.name != SKILL_MARKER:
                 found.append((path.relative_to(folder).as_posix(), path))
         except OSError:
@@ -189,7 +195,7 @@ def copy_skill_atomically(source, destination, digest, signature, replace=False)
     temp = destination.parent / ('.%s%s%s' % (destination.name, TEMP_MARK, token))
     old = None
     try:
-        shutil.copytree(str(source), str(temp))
+        shutil.copytree(str(source), str(temp), ignore=_skip_symlinks)
         stray = temp / SKILL_MARKER
         if stray.exists():
             stray.unlink()

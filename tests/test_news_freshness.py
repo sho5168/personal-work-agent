@@ -30,6 +30,30 @@ def judge_at(ts, title='x'):
     return nf.judge({'title': title, 'url': 'u', 'feed_date': 'f'}, page(ts), NOW)
 
 
+class ReadScheme(unittest.TestCase):
+    def test_non_http_schemes_are_refused_without_opening(self):
+        from unittest import mock
+        with tempfile.TemporaryDirectory() as d:
+            f = Path(d) / 'secret.txt'
+            f.write_text('x')
+            with mock.patch.object(nf.urllib.request, 'urlopen') as opened:
+                self.assertIsNone(nf._read(f.as_uri()))
+                self.assertIsNone(nf._read('ftp://example.com/a'))
+                self.assertIsNone(nf._read('/etc/passwd'))
+                opened.assert_not_called()
+
+    def test_http_and_https_are_still_read(self):
+        from unittest import mock
+        resp = mock.MagicMock()
+        resp.__enter__.return_value = resp
+        resp.read.return_value = b'ok'
+        resp.headers.get_content_charset.return_value = 'utf-8'
+        with mock.patch.object(nf.urllib.request, 'urlopen', return_value=resp) as opened:
+            self.assertEqual(nf._read('https://example.com/a'), (b'ok', 'utf-8'))
+            self.assertEqual(nf._read('HTTP://example.com/a'), (b'ok', 'utf-8'))
+            self.assertEqual(opened.call_count, 2)
+
+
 class ExtractPublished(unittest.TestCase):
     def test_meta_article_published(self):
         h = '<head><meta property="article:published_time" content="2025-11-24T17:00:00Z"></head>'

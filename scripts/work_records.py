@@ -26,7 +26,7 @@ def prepare(vault, request):
         path = Path(request["path"])
         if not path.is_absolute():
             raise ValueError("タスク一覧の絶対パスを指定してください")
-        path = path.resolve()
+        path = inside(vault, path)  # note と同じく記憶フォルダの外は不可（.. や symlink も解決して確認）
         _, current = snapshot(path)
         values = {field: request["edit"][field]
                   for field in ("id", "title", "status", "priority", "due", "project", "source")}

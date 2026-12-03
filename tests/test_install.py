@@ -83,6 +83,34 @@ class InstallScripts(unittest.TestCase):
             self.assertTrue((target / '.cursor-plugin' / 'plugin.json').is_file())
             self.assertFalse((Path(folder) / '.claude').exists())
 
+    def test_install_sh_picks_latest_version_numerically(self):
+        bash = shutil.which('bash')
+        if not bash:
+            self.skipTest('bash が無い')
+        match = re.search(r'# latest_dir begin\n(.*?)# latest_dir end', self.sh, re.S)
+        self.assertIsNotNone(match)
+        self.assertNotIn('| sort', self.sh)
+        with tempfile.TemporaryDirectory() as folder:
+            for name in ('0.9.0', '0.14.2', '0.10.1'):
+                (Path(folder) / name).mkdir()
+            script = 'PY=%s\n%s\nlatest_dir "$1"/*/' % (sys.executable, match.group(1))
+            done = subprocess.run([bash, '-c', script, 'x', folder], stdout=subprocess.PIPE, timeout=60)
+        self.assertEqual(Path(done.stdout.decode('utf-8').strip()).name, '0.14.2')
+
+    def test_install_ps1_is_hardened(self):
+        text = (ROOT / 'install.ps1').read_text(encoding='utf-8-sig')
+        self.assertNotIn('Sort-Object Name', text)
+        self.assertIn('PadLeft', text)  # 版を数値で比べる
+        # Stop のまま標準エラーを捨てると 5.1 で例外になる。素の `2>$null` / `*> $null` は Invoke-Quiet の中だけ
+        for line in text.splitlines():
+            if line.lstrip().startswith('#'):
+                continue
+            if '2>$null' in line or '*> $null' in line:
+                with self.subTest(line=line.strip()):
+                    self.assertIn('Invoke-Quiet', line)
+        # codex で見つからないとき PluginDir が空のまま Join-Path に届かない
+        self.assertIn("if (-not $PluginDir -or -not (Test-Path (Join-Path $PluginDir 'scripts/setup.py')))", text)
+
     def test_install_ps1_exists_with_same_options(self):
         text = (ROOT / 'install.ps1').read_text(encoding='utf-8-sig')
         for token in ('param(', '$Local', '$Vault', '$Connector', '$Yes', 'claude plugin marketplace add', 'claude plugin install',

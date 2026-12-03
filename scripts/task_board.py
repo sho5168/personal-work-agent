@@ -26,7 +26,12 @@ from task_memory import (STATES, PRIORITIES, select_tasks, now_local, VAULT, SOU
 
 
 def outlook_time(value, *, all_day=False):
-    result = datetime.fromisoformat(value['dateTime'])
+    text = value['dateTime'].strip()
+    if text.endswith(('Z', 'z')):
+        text = text[:-1] + '+00:00'  # Python 3.9/3.10 の fromisoformat は Z を読めない
+    # Outlook は 7 桁の小数秒を返す。fromisoformat が読めるのは 6 桁まで
+    text = re.sub(r'(\.\d{6})\d+', r'\1', text)
+    result = datetime.fromisoformat(text)
     if result.tzinfo is None:
         # shortcut: refuse unrecognised zones; add a verified mapping if Outlook returns another zone.
         # 明示されたゾーン名は正しく読む（Tokyo は +9 のまま）。'local' は利用者のローカル時刻。

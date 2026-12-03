@@ -27,6 +27,7 @@ import json
 import os
 import re
 import sys
+import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
 from html.parser import HTMLParser
@@ -227,6 +228,8 @@ def judge(item: Dict, html_text: Optional[str], now: dt.datetime, max_age_days: 
 # ---- 取得（小さく保つ。テストは迂回できる） ----
 
 def _read(url: str) -> Optional[tuple]:
+    if urllib.parse.urlsplit(url).scheme.lower() not in ("http", "https"):
+        return None  # file:// などは読まない
     try:
         req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
         with urllib.request.urlopen(req, timeout=TIMEOUT) as r:

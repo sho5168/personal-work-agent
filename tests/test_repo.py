@@ -333,7 +333,7 @@ class AiUsageSkill(unittest.TestCase):
     def test_skill_runs_the_script_and_keeps_content_out_of_the_figure(self):
         text = (ROOT / 'skills' / 'ai-usage' / 'SKILL.md').read_text(encoding='utf-8')
         self.assertIn('name: ai-usage', text.split('\n---', 1)[0])
-        for word in ('scripts/ai_usage.py', '会話の中身を入れない', 'このパソコンの中だけ', 'AI利用の分類（ai-usage）'):
+        for word in ('scripts/ai_usage.py', '会話の中身を入れない', 'このパソコンの中だけ', 'ログの分類（log-categories）'):
             with self.subTest(word=word):
                 self.assertIn(word, text)
         self.assertTrue((SCRIPTS / 'ai_usage.py').is_file())

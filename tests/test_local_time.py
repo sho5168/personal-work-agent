@@ -65,6 +65,14 @@ class LocalTimeTest(unittest.TestCase):
         self.assertEqual(naive.utcoffset().total_seconds(), -8 * 3600)
         self.assertEqual((allday.date().isoformat(), allday.hour), ('2026-11-23', 0))
 
+    def test_outlook_time_accepts_z_and_seven_digit_fraction(self):
+        z = task_board.outlook_time(dict(dateTime='2026-11-23T10:00:00Z', timeZone='UTC'))
+        self.assertEqual(z.utctimetuple()[:4], (2026, 11, 23, 10))
+        seven = task_board.outlook_time(dict(dateTime='2026-11-23T10:00:00.0000000', timeZone='UTC'))
+        self.assertEqual(seven.utctimetuple()[:4], (2026, 11, 23, 10))
+        both = task_board.outlook_time(dict(dateTime='2026-11-23T10:00:00.1234567Z', timeZone='UTC'))
+        self.assertEqual(both.microsecond, 123456)
+
 
 if __name__ == '__main__':
     unittest.main()

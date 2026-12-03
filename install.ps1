@@ -33,6 +33,20 @@ $env:PYTHONUTF8 = '1'
 
 function Say([string]$Text) { Write-Host $Text }
 function Die([string]$Text) { Write-Host "✗ $Text" -ForegroundColor Red; exit 1 }
+# 外部コマンドの標準エラーを捨てて呼ぶ。Windows PowerShell 5.1 では、$ErrorActionPreference = 'Stop' のまま 2>$null で
+# 呼ぶと、コマンドが標準エラーに書いただけで例外になる（WindowsApps の python3 スタブなど）。ここで例外を止めて終了コードで判断する。
+function Invoke-Quiet([scriptblock]$Block) {
+    $saved = $ErrorActionPreference
+    $ErrorActionPreference = 'Continue'
+    $global:LASTEXITCODE = 1
+    try { & $Block } catch { $global:LASTEXITCODE = 1 } finally { $ErrorActionPreference = $saved }
+}
+# バージョン名のフォルダを、数値で比べて一番新しいものを返す（名前の辞書順だと 0.9.0 が 0.14.2 より新しいと誤る）
+function Get-LatestVersionDir([string]$Parent) {
+    Get-ChildItem -Directory $Parent -ErrorAction SilentlyContinue |
+        Sort-Object { [regex]::Replace($_.Name, '\d+', { param($m) $m.Value.PadLeft(10, '0') }) } |
+        Select-Object -Last 1
+}
 
 if ($Entrance -eq '') { $Entrance = $HostName }
 $Target = 'claude-code'
@@ -65,7 +79,7 @@ foreach ($candidate in @(@('py', '-3'), @('python3'), @('python'))) {
     if (-not (Get-Command $candidate[0] -ErrorAction SilentlyContinue)) { continue }
     $extra = @()
     if ($candidate.Count -gt 1) { $extra = @($candidate[1..($candidate.Count - 1)]) }
-    & $candidate[0] @extra -c 'import sys; sys.exit(0 if sys.version_info >= (3, 9) else 1)' 2>$null
+    Invoke-Quiet { & $candidate[0] @extra -c 'import sys; sys.exit(0 if sys.version_info >= (3, 9) else 1)' 2>$null } | Out-Null
     if ($LASTEXITCODE -eq 0) { $PyCommand = $candidate[0]; $PyPrefix = $extra; break }
 }
 if (-not $PyCommand) { Die 'Python 3.9 以上が見つからない。https://www.python.org/downloads/ から入れる（「Add python.exe to PATH」にチェック）' }
@@ -148,7 +162,7 @@ if ($Target -eq 'antigravity') {
     if ($LASTEXITCODE -ne 0) { Die 'プラグインを入れられなかった（codex plugin add）。GitHub への接続を確かめる' }
     $codexHome = $env:CODEX_HOME
     if (-not $codexHome) { $codexHome = Join-Path $HOME '.codex' }
-    $found = Get-ChildItem -Directory (Join-Path $codexHome "plugins/cache/$Plugin/$Plugin") -ErrorAction SilentlyContinue | Sort-Object Name | Select-Object -Last 1
+    $found = Get-LatestVersionDir (Join-Path $codexHome "plugins/cache/$Plugin/$Plugin")
     $PluginDir = ''
     $Version = ''
     if ($found) { $PluginDir = $found.FullName; $Version = $found.Name }
@@ -167,13 +181,13 @@ if ($LASTEXITCODE -ne 0) {
     & claude plugin marketplace update $Plugin
     if ($LASTEXITCODE -ne 0) { Die 'マーケットプレイスを追加も更新もできない。GitHub への接続を確かめる' }
 } else {
-    & claude plugin marketplace update $Plugin *> $null
+    Invoke-Quiet { & claude plugin marketplace update $Plugin *> $null } | Out-Null
 }
 
 # 入っているかは claude plugin list --json で確かめる
 function Get-Installed {
     try {
-        $text = (& claude plugin list --json 2>$null) -join "`n"
+        $text = (Invoke-Quiet { & claude plugin list --json 2>$null }) -join "`n"
         $data = $text | ConvertFrom-Json
     } catch { return $null }
     foreach ($entry in @($data)) {
@@ -200,15 +214,15 @@ $Info = Get-Installed
 if (-not $Info) { Die 'プラグインが入った記録が見つからない。claude plugin list で確かめる' }
 $Version = $Info.Version
 $PluginDir = $Info.Dir
-if (-not (Test-Path (Join-Path $PluginDir 'scripts/setup.py'))) {
+if (-not $PluginDir -or -not (Test-Path (Join-Path $PluginDir 'scripts/setup.py'))) {
     # 記録の場所に無いときは、既定の置き場所から最新を探す
     $configDir = $env:CLAUDE_CONFIG_DIR
     if (-not $configDir) { $configDir = Join-Path $HOME '.claude' }
-    $found = Get-ChildItem -Directory (Join-Path $configDir "plugins/cache/$Plugin/$Plugin") -ErrorAction SilentlyContinue | Sort-Object Name | Select-Object -Last 1
+    $found = Get-LatestVersionDir (Join-Path $configDir "plugins/cache/$Plugin/$Plugin")
     if ($found) { $PluginDir = $found.FullName }
 }
 }
-if (-not (Test-Path (Join-Path $PluginDir 'scripts/setup.py'))) { Die '入れたプラグインの場所が見つからない（scripts/setup.py）' }
+if (-not $PluginDir -or -not (Test-Path (Join-Path $PluginDir 'scripts/setup.py'))) { Die '入れたプラグインの場所が見つからない（scripts/setup.py）' }
 $Scripts = Join-Path $PluginDir 'scripts'
 
 # --- 初回設定 ---
@@ -248,7 +262,7 @@ try:
 except Exception:
     print('コネクタ経由（%s）' % work_config.vault_hint() if work_config.vault_access() == 'connector' else '未設定')
 '@
-$VaultText = (Py -c $code $Scripts 2>$null) -join ''
+$VaultText = (Invoke-Quiet { Py -c $code $Scripts 2>$null }) -join ''
 if (-not $VaultText) { $VaultText = '不明' }
 
 Say ''

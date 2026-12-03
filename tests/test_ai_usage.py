@@ -106,6 +106,18 @@ class Classification(unittest.TestCase):
         self.assertEqual(ai_usage.classify(['レシピの予定'], rules), '家事')
         self.assertEqual(ai_usage.classify(['株のテストを書いて']), '開発')
 
+    def test_log_categories_heading_is_the_documented_one(self):
+        # SKILL.md・docstring が案内する「ログの分類（log-categories）」で書いた行が効く。旧い見出しは新しい節が無いときだけ
+        new = '## ログの分類（log-categories）\n\n- 投資: 株, 銘柄\n- 除外: 送迎\n'
+        self.assertEqual(ai_usage.parse_rules(new), [('投資', ['株', '銘柄'])])
+        both = new + '\n## AI利用の分類（ai-usage）\n\n- 家事: レシピ\n'
+        self.assertEqual(ai_usage.parse_rules(both), [('投資', ['株', '銘柄'])])
+        legacy = '## AI利用の分類（ai-usage）\n\n- 家事: レシピ\n'
+        self.assertEqual(ai_usage.parse_rules(legacy), [('家事', ['レシピ'])])
+        for path in ((ROOT / 'skills' / 'ai-usage' / 'SKILL.md'), (ROOT / 'scripts' / 'ai_usage.py')):
+            with self.subTest(path=path.name):
+                self.assertIn('ログの分類（log-categories）', path.read_text(encoding='utf-8'))
+
     def test_example_lines_in_the_template_are_ignored(self):
         import memory_extension
         import vault_names

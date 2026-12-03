@@ -94,6 +94,18 @@ for candidate in python3 python; do
 done
 [ -n "$PY" ] || die "Python 3.9 以上（python3 または python）が見つからない。https://www.python.org/downloads/ から入れる"
 
+# バージョン名のフォルダ（0.9.0 と 0.14.2 など）から、数値で比べて一番新しいものを返す（辞書順だと 0.9.0 が新しいと誤る）
+# latest_dir begin
+latest_dir() {
+  "$PY" -c 'import re, sys
+def key(p):
+    return [int(n) for n in re.findall(r"\d+", p.rstrip("/").rsplit("/", 1)[-1])]
+paths = [p for p in sys.argv[1:] if p]
+if paths:
+    print(max(paths, key=key))' "$@" 2>/dev/null || true
+}
+# latest_dir end
+
 # 入力の元: 端末があればそこから聞く（curl | bash でも聞ける）。無ければ対話なしで決める必要がある
 INTERACTIVE=0
 TTY_IN=""
@@ -177,7 +189,7 @@ elif [ "$HOST" = "codex" ]; then
   fi
   codex plugin marketplace add "$SOURCE" || say "  （追加できなかった、または既に追加済み。続ける）"
   codex plugin add "$PLUGIN_ID" || die "プラグインを入れられなかった（codex plugin add）。GitHub への接続を確かめる"
-  PLUGIN_DIR="$(ls -d "${CODEX_HOME:-$HOME/.codex}"/plugins/cache/"$PLUGIN"/"$PLUGIN"/*/ 2>/dev/null | sort | tail -n 1 || true)"
+  PLUGIN_DIR="$(latest_dir "${CODEX_HOME:-$HOME/.codex}"/plugins/cache/"$PLUGIN"/"$PLUGIN"/*/)"
   PLUGIN_DIR="${PLUGIN_DIR%/}"
   VERSION="$(basename "${PLUGIN_DIR:-?}")"
 else
@@ -229,7 +241,7 @@ PLUGIN_DIR="${INFO#*$'\t'}"
 if [ ! -f "$PLUGIN_DIR/scripts/setup.py" ]; then
   # 記録の場所に無いときは、既定の置き場所から最新を探す
   CONFIG_DIR="${CLAUDE_CONFIG_DIR:-$HOME/.claude}"
-  PLUGIN_DIR="$(ls -d "$CONFIG_DIR"/plugins/cache/"$PLUGIN"/"$PLUGIN"/*/ 2>/dev/null | sort | tail -n 1 || true)"
+  PLUGIN_DIR="$(latest_dir "$CONFIG_DIR"/plugins/cache/"$PLUGIN"/"$PLUGIN"/*/)"
   PLUGIN_DIR="${PLUGIN_DIR%/}"
 fi
 fi
