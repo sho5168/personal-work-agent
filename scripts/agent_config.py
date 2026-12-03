@@ -101,7 +101,8 @@ def rel(key, vault=None):
     if key not in DEFAULT_PATHS:
         raise KeyError(key)
     explicit = (work_config.load().get('paths') or {}).get(key)
-    if isinstance(explicit, str) and explicit.strip():
+    # 旧い雛形が既定値をそのまま書いていたため、既定値と同じ値は「未指定」とみなす
+    if isinstance(explicit, str) and explicit.strip() and explicit != DEFAULT_PATHS[key]:
         return explicit
     root = _vault_or_none(vault)
     names = vault_names.load(root) if root is not None else None

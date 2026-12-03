@@ -82,6 +82,24 @@ class NewDefaults(PathsBase):
         self.assertEqual(saved['paths'], {})
         self.assertEqual(agent_config.rel('task_list', vault), 'Tasks/やること.md')
 
+    def _named_vault(self):
+        vault = self.base / 'named2'
+        vault.mkdir()
+        (vault / '設定.md').write_text('# 設定\n\n## 起点ファイルの実名\n\n| 役割 | 実名 |\n|---|---|\n| タスク管理ファイル | Tasks/やること.md |\n', encoding='utf-8')
+        return vault
+
+    def test_old_config_with_default_paths_does_not_override_settings_names(self):
+        vault = self._named_vault()
+        self.write_config({'paths': dict(agent_config.DEFAULT_PATHS)})
+        self.assertEqual(agent_config.rel('task_list', vault), 'Tasks/やること.md')
+        # 設定ファイルに実名が無ければ、同じ既定値に戻る
+        self.assertEqual(agent_config.rel('task_list', self.vault), agent_config.DEFAULT_PATHS['task_list'])
+
+    def test_explicit_non_default_path_still_wins(self):
+        vault = self._named_vault()
+        self.write_config({'paths': {**agent_config.DEFAULT_PATHS, 'task_list': 'my/tasks.md'}})
+        self.assertEqual(agent_config.rel('task_list', vault), 'my/tasks.md')
+
     def test_unknown_key_is_an_error(self):
         with self.assertRaises(KeyError):
             agent_config.rel('nothing')

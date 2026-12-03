@@ -2,6 +2,7 @@
 import json
 import os
 import re
+import shlex
 import shutil
 import subprocess
 import sys
@@ -83,6 +84,7 @@ class InstallScripts(unittest.TestCase):
             self.assertTrue((target / '.cursor-plugin' / 'plugin.json').is_file())
             self.assertFalse((Path(folder) / '.claude').exists())
 
+    @unittest.skipIf(os.name == 'nt', 'install.sh は Mac・Linux 用。Windows は install.ps1')
     def test_install_sh_picks_latest_version_numerically(self):
         bash = shutil.which('bash')
         if not bash:
@@ -93,7 +95,7 @@ class InstallScripts(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             for name in ('0.9.0', '0.14.2', '0.10.1'):
                 (Path(folder) / name).mkdir()
-            script = 'PY=%s\n%s\nlatest_dir "$1"/*/' % (sys.executable, match.group(1))
+            script = 'PY=%s\n%s\nlatest_dir "$1"/*/' % (shlex.quote(sys.executable), match.group(1))
             done = subprocess.run([bash, '-c', script, 'x', folder], stdout=subprocess.PIPE, timeout=60)
         self.assertEqual(Path(done.stdout.decode('utf-8').strip()).name, '0.14.2')
 

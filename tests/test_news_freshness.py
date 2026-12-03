@@ -36,11 +36,50 @@ class ReadScheme(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             f = Path(d) / 'secret.txt'
             f.write_text('x')
-            with mock.patch.object(nf.urllib.request, 'urlopen') as opened:
+            with mock.patch.object(nf, '_open') as opened:
                 self.assertIsNone(nf._read(f.as_uri()))
                 self.assertIsNone(nf._read('ftp://example.com/a'))
                 self.assertIsNone(nf._read('/etc/passwd'))
                 opened.assert_not_called()
+
+    def test_private_hosts_are_refused_without_opening(self):
+        from unittest import mock
+        with mock.patch.object(nf, '_open') as opened:
+            for url in ('http://127.0.0.1/', 'http://localhost/', 'http://169.254.169.254/',
+                        'http://10.0.0.1/', 'http://[::1]/', 'http://0.0.0.0/', 'http://224.0.0.1/'):
+                with self.subTest(url=url):
+                    self.assertFalse(nf._public_host(url))
+                    self.assertIsNone(nf._read(url))
+            opened.assert_not_called()
+
+    def test_host_resolving_to_a_private_address_is_refused(self):
+        from unittest import mock
+        fake = [(2, 1, 6, '', ('10.1.2.3', 80))]
+        with mock.patch.object(nf.socket, 'getaddrinfo', return_value=fake):
+            self.assertFalse(nf._public_host('http://example.com/'))
+        mixed = [(2, 1, 6, '', ('93.184.216.34', 80)), (2, 1, 6, '', ('127.0.0.1', 80))]
+        with mock.patch.object(nf.socket, 'getaddrinfo', return_value=mixed):
+            self.assertFalse(nf._public_host('http://example.com/'))
+
+    def test_public_host_is_allowed(self):
+        from unittest import mock
+        fake = [(2, 1, 6, '', ('93.184.216.34', 443))]
+        with mock.patch.object(nf.socket, 'getaddrinfo', return_value=fake):
+            self.assertTrue(nf._public_host('https://example.com/a'))
+
+    def test_redirect_to_a_private_address_is_refused(self):
+        import urllib.request
+        from unittest import mock
+        handler = nf._PublicRedirect()
+        req = urllib.request.Request('http://example.com/a')
+        fake = [(2, 1, 6, '', ('93.184.216.34', 80))]
+        # IPアドレスの直書きはそのまま判定される（名前解決のモックは使わない）
+        self.assertIsNone(handler.redirect_request(req, None, 302, 'Found', {}, 'http://127.0.0.1/admin'))
+        self.assertIsNone(handler.redirect_request(req, None, 302, 'Found', {}, 'http://169.254.169.254/'))
+        self.assertIsNone(handler.redirect_request(req, None, 302, 'Found', {}, 'file:///etc/passwd'))
+        with mock.patch.object(nf.socket, 'getaddrinfo', return_value=fake):
+            ok = handler.redirect_request(req, None, 302, 'Found', {}, 'http://example.com/b')
+        self.assertEqual(ok.full_url, 'http://example.com/b')
 
     def test_http_and_https_are_still_read(self):
         from unittest import mock
@@ -48,7 +87,8 @@ class ReadScheme(unittest.TestCase):
         resp.__enter__.return_value = resp
         resp.read.return_value = b'ok'
         resp.headers.get_content_charset.return_value = 'utf-8'
-        with mock.patch.object(nf.urllib.request, 'urlopen', return_value=resp) as opened:
+        with mock.patch.object(nf, '_public_host', return_value=True), \
+                mock.patch.object(nf, '_open', return_value=resp) as opened:
             self.assertEqual(nf._read('https://example.com/a'), (b'ok', 'utf-8'))
             self.assertEqual(nf._read('HTTP://example.com/a'), (b'ok', 'utf-8'))
             self.assertEqual(opened.call_count, 2)
