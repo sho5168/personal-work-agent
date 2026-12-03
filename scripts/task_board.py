@@ -20,7 +20,7 @@ from urllib.parse import parse_qsl, urlsplit
 import task_board_page
 import agent_config
 import work_config
-from task_memory import (STATES, PRIORITIES, select_tasks, JST, VAULT, SOURCE, BACKUPS,
+from task_memory import (STATES, PRIORITIES, select_tasks, now_local, VAULT, SOURCE, BACKUPS,
                          now, snapshot, line, save_task, _save_task)
 
 
@@ -29,15 +29,21 @@ def outlook_time(value, *, all_day=False):
     result = datetime.fromisoformat(value['dateTime'])
     if result.tzinfo is None:
         # shortcut: refuse unrecognised zones; add a verified mapping if Outlook returns another zone.
-        zones = {'UTC': timezone.utc, 'Tokyo Standard Time': JST, 'Asia/Tokyo': JST}
-        if value.get('timeZone') not in zones:
+        # 明示されたゾーン名は正しく読む（Tokyo は +9 のまま）。'local' は利用者のローカル時刻。
+        tokyo = timezone(timedelta(hours=9))
+        zones = {'UTC': timezone.utc, 'Tokyo Standard Time': tokyo, 'Asia/Tokyo': tokyo}
+        zone = value.get('timeZone')
+        if zone == 'local':
+            result = result.astimezone()  # 時刻だけの値はローカル時刻として扱う
+        elif zone not in zones:
             raise ValueError('Unsupported Outlook timezone')
-        result = result.replace(tzinfo=zones[value['timeZone']])
-    local = result.astimezone(JST)
+        else:
+            result = result.replace(tzinfo=zones[zone])
+    local = result.astimezone()
     if all_day:
-        # All-day midnight boundaries represent calendar dates, not a 09:00 JST appointment.
+        # 終日の 0:00 境界は予定の時刻ではなく、ローカルの暦の日付を表す。
         if not any((result.hour, result.minute, result.second, result.microsecond)):
-            return datetime.combine(result.date(), datetime.min.time(), tzinfo=JST)
+            return datetime.combine(result.date(), datetime.min.time()).astimezone()
         if any((local.hour, local.minute, local.second, local.microsecond)):
             raise ValueError('All-day dates require midnight boundaries; refresh the source snapshot')
     return local
@@ -120,7 +126,7 @@ def event_shortcut(event):
 
 def neutral_event(raw):
     """接続先に依らない予定1件（id・title・start・end・all_day・url・join_url・location・description）を画面の形にする。
-    start・end は ISO 8601。時刻にタイムゾーンが無ければ日本時間、終日は日付（YYYY-MM-DD）でもよい。"""
+    start・end は ISO 8601。時刻にタイムゾーンが無ければローカル時刻、終日は日付（YYYY-MM-DD）でもよい。"""
     if not isinstance(raw, dict):
         raise ValueError('予定の形式が不正です')
     event = dict(id=raw.get('id'), subject=raw.get('title'), isAllDay=bool(raw.get('all_day')),
@@ -129,7 +135,7 @@ def neutral_event(raw):
         value = raw.get(key)
         if not isinstance(value, str) or not value.strip():
             raise ValueError('予定の開始・終了時刻がありません')
-        event[key] = dict(dateTime=value.strip(), timeZone='Asia/Tokyo')
+        event[key] = dict(dateTime=value.strip(), timeZone='local')
     if 'description' in raw:
         event['body'] = dict(contentType='text', content=raw.get('description') or '')
     if 'location' in raw:
@@ -157,7 +163,7 @@ def calendar_file(path):
         ids.add(raw['id'])
         events.append(neutral_event(raw))
     events.sort(key=lambda e: e['start'])
-    today = datetime.now(JST).replace(hour=0, minute=0, second=0, microsecond=0)
+    today = now_local().replace(hour=0, minute=0, second=0, microsecond=0)
     fetched = data.get('fetched_at')
     return dict(events=events, checked_at=fetched if isinstance(fetched, str) and fetched else now(),
                 start=data.get('start') or today.isoformat(), end=data.get('end') or (today + timedelta(days=7)).isoformat())

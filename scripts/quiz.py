@@ -93,7 +93,7 @@ def make_server(ledger, session_id, port=0):
                 with lock:
                     raw, data, session = read()
                     updated = copy.deepcopy(session)
-                    today = datetime.now(timezone(timedelta(hours=9))).date().isoformat()
+                    today = datetime.now().astimezone().date().isoformat()
                     for q, values in zip(updated['questions'], selected):
                         q['selected'] = values
                         q['answered_on'] = q['answered_on'] or today

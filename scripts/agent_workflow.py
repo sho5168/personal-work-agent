@@ -83,7 +83,7 @@ def _finish(vault, request):
             trial = Path(d) / source.name
             trial.write_bytes(source.read_bytes())
             tasks.save_task(trial, Path(d) / 'backups', task)
-    backup = vault / agent_config.rel('memory_backups', vault) / datetime.now(tasks.JST).strftime('%Y%m%d_%H%M%S_%f_JST') / key
+    backup = vault / agent_config.rel('memory_backups', vault) / tasks.now_local().strftime('%Y%m%d_%H%M%S_%f') / key
     for p, _, expected in outputs:
         if p.is_file() and digest(p) == expected:
             b = backup / p.relative_to(vault)
