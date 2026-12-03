@@ -61,14 +61,14 @@ Khi bạn nhờ cùng một việc nhiều lần hoặc nói rằng cần sửa 
 - Mỗi lần bắt đầu trò chuyện, danh sách được tự động báo cho tác tử và được sao chép sang dạng mà điểm vào hiện tại có thể dùng trực tiếp, tại nơi đặt skill cá nhân của nó (nơi đặt xem bảng host bên dưới) (`scripts/memory_boot.py`. Muốn dừng, biến môi trường `WORK_AGENT_SKILL_SYNC=0`). Nếu trên máy đã có skill khác trùng tên, nó không ghi đè mà hỏi xem có đổi tên không. Không bao giờ xóa
 - Khi thư mục bộ nhớ dùng qua trình kết nối, không sao chép sang máy tính mà tác tử đọc danh sách trong `skills/` rồi dùng
 
-## Cấu trúc lồng nhau (gồm one-memory và memory-dreaming)
+## Cấu trúc lồng nhau (kèm one-memory)
 
-![Quan hệ lồng nhau: personal-work-agent chứa one-memory, one-memory chứa memory-dreaming (skill dreaming và các script dùng chung). Kho bên trong là bản gốc và được sao ra ngoài. Chỉ cài một trong ba](docs/images/nested.svg)
+![Quan hệ lồng nhau: personal-work-agent chứa one-memory (gồm kỹ năng dreaming và các script dùng chung). one-memory là bản gốc và được sao chép ra ngoài. Chỉ cài một trong hai](docs/images/nested.svg)
 
-Phần bộ nhớ (đọc và ghi bộ nhớ, thiết lập lần đầu, hook, lượt dọn đêm) là bản sao nguyên văn của [one-memory](https://github.com/sho5168/one-memory), vốn lại chứa [memory-dreaming](https://github.com/sho5168/memory-dreaming). Riêng plugin này có các chức năng công việc: lịch, email, tác vụ, skill cá nhân, biểu đồ dùng AI, tự cải thiện.
+Phần bộ nhớ (đọc và ghi bộ nhớ, thiết lập lần đầu, hook, dọn dẹp ban đêm) là bản sao nguyên vẹn của [one-memory](https://github.com/sho5168/one-memory). Chỉ plugin này mới có các chức năng công việc: lịch, thư, tác vụ, kỹ năng riêng, biểu đồ mức dùng AI, tự cải thiện.
 
-- **Chỉ cài một trong ba.** Cài chồng sẽ có hai skill `dreaming` trùng tên. Đã cài plugin này thì không cần one-memory và memory-dreaming
-- Bản gốc của phần bộ nhớ là one-memory (script dùng chung và `dreaming` đến từ memory-dreaming). Không sửa trực tiếp ở đây; sao chép bằng `tools/sync_one_memory.py`
+- **Chỉ cài một trong hai.** Cài chồng sẽ có hai `dreaming` trùng tên nằm cạnh nhau. Đã cài plugin này thì không cần one-memory
+- Bản gốc của phần bộ nhớ là one-memory (kể cả script dùng chung và `dreaming`). Ở đây không sửa; sao chép bằng `tools/sync_one_memory.py`
 
 ## Nội dung thư mục bộ nhớ
 
@@ -422,7 +422,7 @@ python3 -X utf8 -m unittest discover -s tests
 
 ## Tình trạng (xác nhận hoạt động)
 
-Phiên bản 0.13.0. Kho mã công khai (giấy phép MIT). Tác phẩm dự thi Google AI Challenge (Google Japan), hạng mục Làm việc và Học tập.
+Phiên bản 0.14.0. Kho mã công khai (giấy phép MIT). Tác phẩm dự thi Google AI Challenge (Google Japan), hạng mục Làm việc và Học tập.
 
 **Những phần chạy được** (đã xác nhận bằng kiểm thử tự động. Kiểm thử chạy trên Python 3.9 và 3.13 của Linux và Python 3.13 của Windows)
 

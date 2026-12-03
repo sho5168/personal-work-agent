@@ -1,16 +1,16 @@
 #!/usr/bin/env python3
 """one-memory の記憶の部分（スクリプト・手順書・雛形）を、このプラグインへそのまま写す（正本は one-memory）。
 
-入れ子: personal-work-agent ⊃ one-memory ⊃ memory-dreaming。one-memory は memory-dreaming を同じ仕組み（tools/sync_dreaming.py）で
-写している。ここはその1段外側。写したあとのファイルは、ここでは直さない（直すのは one-memory か、共有の scripts/ なら memory-dreaming）。
+入れ子: personal-work-agent ⊃ one-memory の2段。one-memory が dreaming と共有の scripts/ を含めた正本で、ここはその写し。
+写したあとのファイルは、ここでは直さない（直すのは one-memory）。
 
 使い方:
   python tools/sync_one_memory.py [--from ../one-memory]          写して tools/ONE_MEMORY_UPSTREAM.json を書く
   python tools/sync_one_memory.py [--from ../one-memory] --check  写さずに差を出す（差があれば終了コード1）
 
 写すもの（one-memory の中の）:
-  scripts/*.py の全部                    （memory-dreaming から写されたものも含む）
-  skills/<名前>/** の全部                 （memory-core・memory-conventions・memory-index・setup・dreaming。dreaming の UPSTREAM.json と references も）
+  scripts/*.py の全部
+  skills/<名前>/** の全部                 （memory-core・memory-conventions・memory-index・setup・dreaming。dreaming の references も）
   templates/** の全部
 写さないもの: hooks・commands・rules・docs・README・マニフェストなど、このプラグイン自身のもの。
 このプラグイン自身のファイルが、写すものと同じ階層に並んでよい（scripts/memory_extension.py や skills/work-setup など）。

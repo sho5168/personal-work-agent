@@ -61,14 +61,14 @@ Wenn Sie dieselbe Bitte mehrfach äußern oder sagen, dass etwas verbessert werd
 - Bei jedem Gesprächsbeginn wird die Liste automatisch dem Agenten mitgeteilt und in eine Form kopiert, die der aktuelle Einstiegspunkt direkt nutzen kann, an dessen Ort für persönliche Skills (der Ort steht in der Host-Tabelle unten) (`scripts/memory_boot.py`. Zum Abschalten die Umgebungsvariable `WORK_AGENT_SKILL_SYNC=0`). Gibt es auf dem PC schon einen anderen Skill mit demselben Namen, wird er nicht überschrieben, sondern gefragt, ob der Name geändert werden soll. Gelöscht wird nichts
 - Wird der Gedächtnisordner über einen Konnektor genutzt, wird nicht auf den PC kopiert, sondern der Agent liest die Liste in `skills/` und nutzt die Skills
 
-## Verschachtelter Aufbau (enthält one-memory und memory-dreaming)
+## Verschachtelter Aufbau (bringt one-memory mit)
 
-![Verschachtelung: personal-work-agent enthält one-memory, das memory-dreaming enthält (den dreaming-Skill und die gemeinsamen Skripte). Das innere Repository ist die Quelle der Wahrheit und wird nach außen kopiert. Installieren Sie nur eines der drei](docs/images/nested.svg)
+![Verschachtelte Beziehung: personal-work-agent enthält one-memory (mit dem Dreaming-Skill und den gemeinsamen Skripten). one-memory ist die maßgebliche Quelle und wird nach außen übernommen. Nur eines der beiden installieren](docs/images/nested.svg)
 
-Der Gedächtnisteil (Gedächtnis lesen und schreiben, Ersteinrichtung, Hooks, der nächtliche Durchlauf) ist eine unveränderte Kopie von [one-memory](https://github.com/sho5168/one-memory), das seinerseits [memory-dreaming](https://github.com/sho5168/memory-dreaming) enthält. Nur dieses Plugin hat die Arbeitsfunktionen: Kalender, E-Mail, Aufgaben, persönliche Skills, die KI-Nutzungsgrafik und die Selbstverbesserung.
+Der Gedächtnisteil (Gedächtnis lesen und schreiben, Ersteinrichtung, Hooks, die nächtliche Aufräumarbeit) ist eine unveränderte Kopie von [one-memory](https://github.com/sho5168/one-memory). Nur dieses Plugin hat die Arbeitsfunktionen: Kalender, Mail, Aufgaben, eigene Skills, das KI-Nutzungsdiagramm, Selbstverbesserung.
 
-- **Installieren Sie nur eines der drei.** Übereinander installiert, gäbe es zwei gleichnamige `dreaming`-Skills. Mit diesem Plugin brauchen Sie weder one-memory noch memory-dreaming
-- Die Quelle der Wahrheit für den Gedächtnisteil ist one-memory (die gemeinsamen Skripte und `dreaming` stammen aus memory-dreaming). Hier wird nichts direkt geändert; kopiert wird mit `tools/sync_one_memory.py`
+- **Installieren Sie nur eines der beiden.** Übereinander installiert, stünden zwei gleichnamige `dreaming` nebeneinander. Mit diesem Plugin brauchen Sie one-memory nicht
+- Maßgebliche Quelle des Gedächtnisteils ist one-memory (auch die gemeinsamen Skripte und `dreaming`). Hier wird nichts geändert; es wird mit `tools/sync_one_memory.py` kopiert
 
 ## Inhalt des Gedächtnisordners
 
@@ -422,7 +422,7 @@ python3 -X utf8 -m unittest discover -s tests
 
 ## Stand (Funktionsprüfung)
 
-Version 0.13.0. Öffentliches Repository (MIT-Lizenz). Beitrag zum Google AI Challenge (Google Japan), Kategorie Arbeiten und Lernen.
+Version 0.14.0. Öffentliches Repository (MIT-Lizenz). Beitrag zum Google AI Challenge (Google Japan), Kategorie Arbeiten und Lernen.
 
 **Was funktioniert** (durch automatische Tests bestätigt. Die Tests laufen unter Linux mit Python 3.9 und 3.13 und unter Windows mit Python 3.13)
 

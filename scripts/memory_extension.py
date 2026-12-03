@@ -1,7 +1,7 @@
 """personal-work-agent が、記憶の部分（one-memory から写したスクリプト）へ足す、このプラグインだけの機能。
 
-記憶の部分は直さない（正本は one-memory・memory-dreaming）。ここは、そのスクリプトが memory_hooks 経由で読む差し込み口を、
-このプラグインの分だけ埋める。契約は memory-dreaming の docs/extension.md。足すのは次の5つ。
+記憶の部分は直さない（正本は one-memory）。ここは、そのスクリプトが memory_hooks 経由で読む差し込み口を、
+このプラグインの分だけ埋める。契約は one-memory の docs/extension.md。足すのは次の5つ。
 1. 専用スキルの写し（記憶フォルダの skills/ を PC の個人用スキルの置き場へ）: NAMES の「スキルフォルダ」・FOLDER_KEYS・context_sections・starter_folders・doctor_items
 2. タスク管理ファイル（tasks.md）: NAMES の「タスク管理ファイル」・ROOT_FILE_KEYS・KEY_HEADINGS・starter_text（目次の行・設定の節）
 3. 接続先（services: チャット・メール・予定）: add_arguments・prepare_setup（setup.py --chat/--mail/--calendar）。実体は agent_config.py
