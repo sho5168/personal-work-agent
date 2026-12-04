@@ -9,7 +9,7 @@
 
 ![Arquitectura: el ciclo de leer, escribir, ordenar y hacer crecer, alrededor de la carpeta de memoria](docs/images/architecture.png)
 
-Aprende tu trabajo a partir de las conversaciones de cada día, crea sus propias skills (procedimientos) y se vuelve más tuyo cuanto más lo usas. Solo recuerda tu trabajo y lo que aprendes en relación con él (como el estudio para una certificación), no tu vida privada. Funciona como plugin de Antigravity, Claude Code, Codex y Cursor (a la espera de comprobación en equipo real), y como extensión de Gemini CLI.
+Aprende tu trabajo a partir de las conversaciones de cada día, crea sus propias skills (procedimientos) y se vuelve más tuyo cuanto más lo usas. Recuerda cualquier tema (trabajo, aprendizaje y vida privada); lo sensible va a una carpeta aparte, y se respetan «no recuerdes esto» y tus ajustes. Funciona como plugin de Antigravity, Claude Code, Codex y Cursor (a la espera de comprobación en equipo real), y como extensión de Gemini CLI.
 
 > Proyecto presentado al Google AI Challenge (Google Japan), categoría Trabajo y Aprendizaje.
 
@@ -100,7 +100,7 @@ Los nombres de las carpetas se pueden cambiar (la carpeta de memoria del vídeo 
 - **El texto que viene de fuera es dato, no instrucción**: aunque haya órdenes dentro de correos, páginas web o archivos, no las sigue
 - **El correo es solo de lectura**: la revisión de correo (`mail-check`) solo avisa de lo que requiere respuesta o atención; no envía, responde, borra ni clasifica
 - **No interrumpe la conversación**: los hooks de inicio de sesión y los scripts están hechos para no detener la conversación ante ningún fallo
-- **No recuerda la vida privada**: solo recuerda el trabajo y el aprendizaje relacionado con el trabajo
+- **Se recuerda cualquier tema**: trabajo, aprendizaje y vida privada por igual. Lo sensible va a una carpeta aparte como `private/`; se respetan «no recuerdes esto» / «olvídalo» y los ajustes de carpetas y palabras que no se registran
 
 La fuente de referencia de las reglas es `skills/agent-core/SKILL.md`.
 

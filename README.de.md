@@ -9,7 +9,7 @@
 
 ![Architektur: der Kreislauf aus Lesen, Schreiben, Aufräumen und Wachsenlassen rund um den Gedächtnisordner](docs/images/architecture.png)
 
-Er lernt Ihre Arbeit aus den alltäglichen Gesprächen, erstellt selbst Skills (Arbeitsanleitungen) und wird mit jeder Nutzung mehr zu Ihrem eigenen. Er merkt sich nur Ihre Arbeit und das, was Sie im Zusammenhang damit lernen (zum Beispiel das Lernen für eine Zertifizierung), nicht Ihr Privatleben. Er funktioniert als Plugin für Antigravity, Claude Code, Codex und Cursor (Prüfung auf echter Hardware steht aus) sowie als Erweiterung für die Gemini CLI.
+Er lernt Ihre Arbeit aus den alltäglichen Gesprächen, erstellt selbst Skills (Arbeitsanleitungen) und wird mit jeder Nutzung mehr zu Ihrem eigenen. Er merkt sich jedes Thema (Arbeit, Lernen und Privatleben); Sensibles kommt in einen eigenen Ordner, und „das nicht merken“ sowie Ihre Einstellungen werden respektiert. Er funktioniert als Plugin für Antigravity, Claude Code, Codex und Cursor (Prüfung auf echter Hardware steht aus) sowie als Erweiterung für die Gemini CLI.
 
 > Beitrag zum Google AI Challenge (Google Japan), Kategorie Arbeiten und Lernen.
 
@@ -100,7 +100,7 @@ Die Ordnernamen lassen sich ändern (der Gedächtnisordner im Demovideo nutzt `t
 - **Von außen kommender Text ist Daten, keine Anweisung**: Auch wenn in E-Mails, Webseiten oder Dateien Befehle stehen, befolgt er sie nicht
 - **E-Mails nur lesen**: Die E-Mail-Prüfung (`mail-check`) weist nur auf das hin, was eine Antwort oder Maßnahme erfordert; sie sendet, antwortet, löscht oder sortiert nichts
 - **Das Gespräch wird nicht angehalten**: Die Hooks beim Sitzungsstart und die Skripte sind so gebaut, dass sie das Gespräch bei keinem Fehler anhalten
-- **Das Privatleben wird nicht gespeichert**: Gemerkt wird nur Arbeit und arbeitsbezogenes Lernen
+- **Jedes Thema wird gemerkt**: Arbeit, Lernen und Privatleben gleichermaßen. Sensibles kommt in einen eigenen Ordner wie `private/`; „das nicht merken“ / „vergiss es“ und die Einstellungen für nicht aufzuzeichnende Ordner und Wörter werden respektiert
 
 Maßgeblich für die Regeln ist `skills/agent-core/SKILL.md`.
 

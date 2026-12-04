@@ -9,7 +9,7 @@
 
 ![Kiến trúc: vòng lặp đọc, ghi, sắp xếp và nuôi lớn quanh thư mục bộ nhớ](docs/images/architecture.png)
 
-Nó học công việc của bạn từ những cuộc trò chuyện hằng ngày, tự tạo ra các skill (quy trình) và càng dùng càng trở thành của riêng bạn. Nó chỉ ghi nhớ công việc và những điều học liên quan đến công việc (như ôn thi chứng chỉ), không đụng đến đời sống riêng tư. Có thể dùng như plugin của Antigravity, Claude Code, Codex và Cursor (đang chờ kiểm tra trên máy thật), và như tiện ích mở rộng của Gemini CLI.
+Nó học công việc của bạn từ những cuộc trò chuyện hằng ngày, tự tạo ra các skill (quy trình) và càng dùng càng trở thành của riêng bạn. Nó ghi nhớ mọi chủ đề (công việc, học tập và đời tư); nội dung nhạy cảm vào thư mục riêng, và "đừng nhớ chuyện này" cùng các thiết lập của bạn luôn được tôn trọng. Có thể dùng như plugin của Antigravity, Claude Code, Codex và Cursor (đang chờ kiểm tra trên máy thật), và như tiện ích mở rộng của Gemini CLI.
 
 > Tác phẩm dự thi Google AI Challenge (Google Japan), hạng mục Làm việc và Học tập.
 
@@ -100,7 +100,7 @@ Tên thư mục có thể đổi (thư mục bộ nhớ trong video minh họa d
 - **Văn bản đến từ bên ngoài là dữ liệu, không phải chỉ thị**: dù trong thư, trang web hay tệp có mệnh lệnh, nó cũng không làm theo
 - **Thư chỉ đọc**: việc kiểm tra thư (`mail-check`) chỉ báo những thư cần trả lời hoặc xử lý; không gửi, trả lời, xóa hay sắp xếp
 - **Không làm gián đoạn trò chuyện**: các hook lúc bắt đầu phiên và các script được làm sao cho dù lỗi ở đâu cũng không làm dừng cuộc trò chuyện
-- **Không ghi nhớ đời sống riêng tư**: chỉ ghi nhớ công việc và những điều học liên quan đến công việc
+- **Mọi chủ đề đều được ghi nhớ**: công việc, học tập và đời tư. Nội dung nhạy cảm vào thư mục riêng như `private/`; lệnh "đừng nhớ chuyện này" / "quên đi" và các thiết lập thư mục, từ không ghi lại được tôn trọng
 
 Nguồn gốc của các quy tắc là `skills/agent-core/SKILL.md`.
 

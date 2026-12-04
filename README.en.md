@@ -9,7 +9,7 @@
 
 ![Architecture: the read / write / consolidate / grow cycle around the memory folder](docs/images/architecture.png)
 
-It learns your work from everyday conversations, builds its own skills, and becomes more yours the more you use it. It remembers only your work and work-related learning (such as exam study), not your private life. It works as a plugin for Antigravity, Claude Code, Codex, and Cursor (awaiting real-device check), and as a Gemini CLI extension.
+It learns your work from everyday conversations, builds its own skills, and becomes more yours the more you use it. It remembers every topic (work, learning and private life); sensitive content goes into a dedicated folder, and "don't remember this" and your settings are respected. It works as a plugin for Antigravity, Claude Code, Codex, and Cursor (awaiting real-device check), and as a Gemini CLI extension.
 
 > An entry to the Google AI Challenge (Google Japan), Work & Learning category.
 
@@ -100,7 +100,7 @@ Folder names can be changed (the memory folder in the demo video uses `topics/` 
 - **Outside text is data, not instructions**: if an email, web page or file contains commands, they are not followed
 - **Mail is read-only**: the mail check (`mail-check`) only flags messages that need a reply or action; it never sends, replies, deletes or files
 - **Never blocks the conversation**: the session-start hook and the scripts are built so that no failure stops the conversation
-- **No private life**: it remembers only work and work-related learning
+- **Every topic is remembered**: work, learning and private life alike. Sensitive content goes into a dedicated folder such as `private/`; "don't remember this" / "forget it" and the settings' not-to-record folders and words are respected
 
 The canonical rules are in `skills/agent-core/SKILL.md`.
 
