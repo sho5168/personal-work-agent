@@ -108,11 +108,10 @@ class TranslationsFollowSource(unittest.TestCase):
                     expected.pop(only, None)
                 self.assertEqual(link_targets(text), expected)
 
-    def test_no_private_folder_or_scheduler_words(self):
+    def test_no_scheduler_words(self):
         for name in TRANSLATIONS:
             text = read(name)
             with self.subTest(name=name):
-                self.assertNotIn('private/', text)
                 self.assertNotIn('launchd', text)
                 self.assertNotIn('claude -p', text)
 

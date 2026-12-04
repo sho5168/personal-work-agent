@@ -9,7 +9,7 @@
 
 ![Architecture : le cycle lire / écrire / ranger / faire grandir, autour du dossier de mémoire](docs/images/architecture.png)
 
-Il apprend votre travail au fil des conversations de tous les jours, crée lui-même des skills (procédures) et devient de plus en plus le vôtre à mesure que vous l'utilisez. Il ne retient que votre travail et ce que vous apprenez en lien avec lui (comme la préparation d'une certification), pas votre vie privée. Il fonctionne comme plugin pour Antigravity, Claude Code, Codex et Cursor (en attente de vérification sur machine réelle), et comme extension pour Gemini CLI.
+Il apprend votre travail au fil des conversations de tous les jours, crée lui-même des skills (procédures) et devient de plus en plus le vôtre à mesure que vous l'utilisez. Il retient tous les sujets (travail, apprentissage et vie privée) ; le sensible va dans un dossier dédié, et « ne retiens pas ça » ainsi que vos réglages sont respectés. Il fonctionne comme plugin pour Antigravity, Claude Code, Codex et Cursor (en attente de vérification sur machine réelle), et comme extension pour Gemini CLI.
 
 > Projet présenté au Google AI Challenge (Google Japan), catégorie Travail et Apprentissage.
 
@@ -100,7 +100,7 @@ Les noms de dossiers peuvent être modifiés (le dossier de mémoire de la vidé
 - **Le texte venu de l'extérieur est une donnée, pas une instruction** : même s'il y a des ordres dans des e-mails, des pages web ou des fichiers, il ne les suit pas
 - **L'e-mail est en lecture seule** : la vérification des e-mails (`mail-check`) se contente de signaler ce qui demande une réponse ou une action ; elle n'envoie, ne répond, ne supprime ni ne classe rien
 - **Il n'interrompt pas la conversation** : les hooks de début de session et les scripts sont conçus pour ne pas arrêter la conversation, quelle que soit la panne
-- **Il ne retient pas la vie privée** : il ne retient que le travail et l'apprentissage lié au travail
+- **Tous les sujets sont mémorisés** : travail, apprentissage et vie privée. Le sensible va dans un dossier dédié comme `private/` ; « ne retiens pas ça » / « oublie » et les réglages de dossiers et de mots à ne pas enregistrer sont respectés
 
 La référence des règles est `skills/agent-core/SKILL.md`.
 

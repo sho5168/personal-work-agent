@@ -9,7 +9,7 @@
 
 ![Arquitetura: o ciclo de ler, escrever, organizar e fazer crescer, em torno da pasta de memória](docs/images/architecture.png)
 
-Ele aprende o seu trabalho a partir das conversas do dia a dia, cria skills (procedimentos) por conta própria e fica cada vez mais seu quanto mais você usa. Ele memoriza apenas o seu trabalho e o aprendizado relacionado a ele (como o estudo para uma certificação), e não trata da sua vida pessoal. Funciona como plugin do Antigravity, do Claude Code, do Codex e do Cursor (aguardando verificação em equipamento real), e como extensão do Gemini CLI.
+Ele aprende o seu trabalho a partir das conversas do dia a dia, cria skills (procedimentos) por conta própria e fica cada vez mais seu quanto mais você usa. Ele memoriza qualquer assunto (trabalho, aprendizado e vida pessoal); o sensível vai para uma pasta dedicada, e "não lembre disso" e suas configurações são respeitados. Funciona como plugin do Antigravity, do Claude Code, do Codex e do Cursor (aguardando verificação em equipamento real), e como extensão do Gemini CLI.
 
 > Projeto inscrito no Google AI Challenge (Google Japan), categoria Trabalho e Aprendizado.
 
@@ -100,7 +100,7 @@ Os nomes das pastas podem ser alterados (a pasta de memória do vídeo de demons
 - **Texto que vem de fora é dado, não instrução**: mesmo que haja ordens dentro de e-mails, páginas da web ou arquivos, ele não as segue
 - **E-mail só de leitura**: a verificação de e-mail (`mail-check`) apenas avisa o que exige resposta ou providência; não envia, não responde, não apaga nem organiza
 - **Não interrompe a conversa**: os hooks de início de sessão e os scripts são feitos para não interromper a conversa em nenhuma falha
-- **Não memoriza a vida pessoal**: só memoriza o trabalho e o aprendizado relacionado ao trabalho
+- **Qualquer assunto é memorizado**: trabalho, aprendizado e vida pessoal. O sensível vai para uma pasta dedicada como `private/`; "não lembre disso" / "esqueça" e as configurações de pastas e palavras que não se registram são respeitadas
 
 A fonte de referência das regras é `skills/agent-core/SKILL.md`.
 

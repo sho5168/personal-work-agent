@@ -9,7 +9,7 @@
 
 ![Arsitektur: siklus membaca, menulis, merapikan, dan menumbuhkan di sekitar folder memori](docs/images/architecture.png)
 
-Ia mempelajari pekerjaan Anda dari percakapan sehari-hari, membuat skill (prosedur) sendiri, dan makin menjadi milik Anda seiring pemakaian. Ia hanya mengingat pekerjaan dan hal-hal yang dipelajari terkait pekerjaan (seperti belajar untuk sertifikasi), dan tidak menangani kehidupan pribadi. Bisa digunakan sebagai plugin Antigravity, Claude Code, Codex, dan Cursor (menunggu pengecekan di perangkat nyata), serta sebagai ekstensi Gemini CLI.
+Ia mempelajari pekerjaan Anda dari percakapan sehari-hari, membuat skill (prosedur) sendiri, dan makin menjadi milik Anda seiring pemakaian. Ia mengingat semua topik (pekerjaan, pembelajaran, dan kehidupan pribadi); yang sensitif masuk ke folder khusus, dan "jangan ingat ini" serta pengaturan Anda dihormati. Bisa digunakan sebagai plugin Antigravity, Claude Code, Codex, dan Cursor (menunggu pengecekan di perangkat nyata), serta sebagai ekstensi Gemini CLI.
 
 > Karya peserta Google AI Challenge (Google Japan), kategori Bekerja dan Belajar.
 
@@ -100,7 +100,7 @@ Nama folder bisa diubah (folder memori dalam video demonstrasi memakai `topics/`
 - **Teks dari luar adalah data, bukan instruksi**: meskipun ada perintah di dalam surel, laman web, atau berkas, ia tidak mengikutinya
 - **Surel hanya dibaca**: pemeriksaan surel (`mail-check`) hanya memberi tahu surel yang perlu dibalas atau ditangani; tidak mengirim, membalas, menghapus, maupun merapikan
 - **Tidak menghentikan percakapan**: hook awal sesi dan skrip dibuat agar tidak menghentikan percakapan pada kegagalan apa pun
-- **Tidak mengingat kehidupan pribadi**: yang diingat hanya pekerjaan dan pembelajaran yang terkait pekerjaan
+- **Semua topik diingat**: pekerjaan, pembelajaran, dan kehidupan pribadi. Yang sensitif masuk ke folder khusus seperti `private/`; "jangan ingat ini" / "lupakan" dan pengaturan folder serta kata yang tidak dicatat dihormati
 
 Sumber acuan aturan adalah `skills/agent-core/SKILL.md`.
 
