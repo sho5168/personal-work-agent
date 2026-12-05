@@ -62,7 +62,7 @@
 | 環境の差を吸収する層 | `scripts/work_config.py`・`work_host.py`・`file_lock.py`、`hooks/` | 実行環境（Claude Code・Antigravity・Codex・Cursor）、OS、接続先の違いをここに閉じ込め、ほかのスクリプトと手順書を環境から切り離す |
 | 定義ファイル | `.claude-plugin/`（正）・`.antigravity-plugin/`・`.codex-plugin/`・`.cursor-plugin/`・`gemini-extension.json` と `GEMINI.md`・`rules/AGENTS.md`・`hooks.json`・`hooks/`（Claude Code 用のフックは `hooks/hooks.json`。旧方式で利用者の設定に登録した分は `setup.py --claude-autoload off` で外す） | 入口ごとに入れるための名札と文脈ファイル（Antigravity・Codex・Cursor・Gemini CLI）。手順書は入口で分けない。名前と版はそろえる |
 
-使い方の説明は `README.md`、業務フォローの詳しい使い方は `docs/work-follow.md`。
+使い方の説明は `README.ja.md`、業務フォローの詳しい使い方は `docs/work-follow.md`。
 
 ## 正本の置き場
 
@@ -95,7 +95,7 @@
 ## これから
 
 - 公開済みのオープンソースとして、作者が保守する。自分以外の利用者の声を、直す点の根拠にする
-- 実物での確認：Codex・Cursor・Gemini CLI の入口（まだ実機で確かめていない部分。入口ごとの状態は `README.md`）
+- 実物での確認：Codex・Cursor・Gemini CLI の入口（まだ実機で確かめていない部分。入口ごとの状態は `README.ja.md`）
 - Claude のディレクトリへの再申請：Verified にできるようになったときに行う
 
 ## このファイルの書き方

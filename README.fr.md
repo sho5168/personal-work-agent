@@ -3,7 +3,7 @@
 [![tests](https://github.com/sho5168/personal-work-agent/actions/workflows/ci.yml/badge.svg)](https://github.com/sho5168/personal-work-agent/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-[日本語](README.md) | [English](README.en.md) | [简体中文](README.zh-CN.md) | [繁體中文](README.zh-TW.md) | [한국어](README.ko.md) | [Español](README.es.md) | [Português (Brasil)](README.pt-BR.md) | [Français](README.fr.md) | [Deutsch](README.de.md) | [Tiếng Việt](README.vi.md) | [Bahasa Indonesia](README.id.md) | [हिन्दी](README.hi.md)
+[English](README.md) | [日本語](README.ja.md) | [简体中文](README.zh-CN.md) | [繁體中文](README.zh-TW.md) | [한국어](README.ko.md) | [Español](README.es.md) | [Português (Brasil)](README.pt-BR.md) | [Français](README.fr.md) | [Deutsch](README.de.md) | [Tiếng Việt](README.vi.md) | [Bahasa Indonesia](README.id.md) | [हिन्दी](README.hi.md)
 
 **Un plugin qui permet aux professionnels qui ne tirent pas encore le meilleur de l'IA de construire leur propre agent d'IA, dans leur propre environnement.**
 
@@ -13,7 +13,7 @@ Il apprend votre travail au fil des conversations de tous les jours, crée lui-m
 
 > Projet présenté au Google AI Challenge (Google Japan), catégorie Travail et Apprentissage.
 
-> Note de traduction : la version japonaise, [README.md](README.md), fait foi. Ce document en est une traduction et peut avoir un peu de retard.
+> Note de traduction : la version japonaise, [README.ja.md](README.ja.md), fait foi. Ce document en est une traduction et peut avoir un peu de retard.
 
 ## Ce qu'il peut faire
 

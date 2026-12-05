@@ -3,7 +3,7 @@
 [![tests](https://github.com/sho5168/personal-work-agent/actions/workflows/ci.yml/badge.svg)](https://github.com/sho5168/personal-work-agent/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-[日本語](README.md) | [English](README.en.md) | [简体中文](README.zh-CN.md) | [繁體中文](README.zh-TW.md) | [한국어](README.ko.md) | [Español](README.es.md) | [Português (Brasil)](README.pt-BR.md) | [Français](README.fr.md) | [Deutsch](README.de.md) | [Tiếng Việt](README.vi.md) | [Bahasa Indonesia](README.id.md) | [हिन्दी](README.hi.md)
+[English](README.md) | [日本語](README.ja.md) | [简体中文](README.zh-CN.md) | [繁體中文](README.zh-TW.md) | [한국어](README.ko.md) | [Español](README.es.md) | [Português (Brasil)](README.pt-BR.md) | [Français](README.fr.md) | [Deutsch](README.de.md) | [Tiếng Việt](README.vi.md) | [Bahasa Indonesia](README.id.md) | [हिन्दी](README.hi.md)
 
 **Plugin yang memungkinkan para pekerja yang belum mahir memanfaatkan AI untuk membangun agen AI khusus milik sendiri, di lingkungan mereka sendiri.**
 
@@ -13,7 +13,7 @@ Ia mempelajari pekerjaan Anda dari percakapan sehari-hari, membuat skill (prosed
 
 > Karya peserta Google AI Challenge (Google Japan), kategori Bekerja dan Belajar.
 
-> Catatan terjemahan: versi bahasa Jepang, [README.md](README.md), adalah naskah acuan. Dokumen ini adalah terjemahannya dan bisa sedikit tertinggal.
+> Catatan terjemahan: versi bahasa Jepang, [README.ja.md](README.ja.md), adalah naskah acuan. Dokumen ini adalah terjemahannya dan bisa sedikit tertinggal.
 
 ## Apa yang bisa dilakukan
 

@@ -3,7 +3,7 @@
 [![tests](https://github.com/sho5168/personal-work-agent/actions/workflows/ci.yml/badge.svg)](https://github.com/sho5168/personal-work-agent/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-[日本語](README.md) | [English](README.en.md) | [简体中文](README.zh-CN.md) | [繁體中文](README.zh-TW.md) | [한국어](README.ko.md) | [Español](README.es.md) | [Português (Brasil)](README.pt-BR.md) | [Français](README.fr.md) | [Deutsch](README.de.md) | [Tiếng Việt](README.vi.md) | [Bahasa Indonesia](README.id.md) | [हिन्दी](README.hi.md)
+[English](README.md) | [日本語](README.ja.md) | [简体中文](README.zh-CN.md) | [繁體中文](README.zh-TW.md) | [한국어](README.ko.md) | [Español](README.es.md) | [Português (Brasil)](README.pt-BR.md) | [Français](README.fr.md) | [Deutsch](README.de.md) | [Tiếng Việt](README.vi.md) | [Bahasa Indonesia](README.id.md) | [हिन्दी](README.hi.md)
 
 **一款外掛，讓還沒能用好 AI 的職場人，在自己的環境裡構建專屬的 AI 智慧代理。**
 
@@ -13,7 +13,7 @@
 
 > 參賽作品：Google AI Challenge（Google Japan）「工作・學習」部門。
 
-> 翻譯說明：日語版 [README.md](README.md) 是正本。本文是它的翻譯，更新可能稍有滯後。
+> 翻譯說明：日語版 [README.ja.md](README.ja.md) 是正本。本文是它的翻譯，更新可能稍有滯後。
 
 ## 能做什麼
 

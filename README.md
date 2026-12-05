@@ -3,263 +3,259 @@
 [![tests](https://github.com/sho5168/personal-work-agent/actions/workflows/ci.yml/badge.svg)](https://github.com/sho5168/personal-work-agent/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-[日本語](README.md) | [English](README.en.md) | [简体中文](README.zh-CN.md) | [繁體中文](README.zh-TW.md) | [한국어](README.ko.md) | [Español](README.es.md) | [Português (Brasil)](README.pt-BR.md) | [Français](README.fr.md) | [Deutsch](README.de.md) | [Tiếng Việt](README.vi.md) | [Bahasa Indonesia](README.id.md) | [हिन्दी](README.hi.md)
+[English](README.md) | [日本語](README.ja.md) | [简体中文](README.zh-CN.md) | [繁體中文](README.zh-TW.md) | [한국어](README.ko.md) | [Español](README.es.md) | [Português (Brasil)](README.pt-BR.md) | [Français](README.fr.md) | [Deutsch](README.de.md) | [Tiếng Việt](README.vi.md) | [Bahasa Indonesia](README.id.md) | [हिन्दी](README.hi.md)
 
-**AIを使いこなせていないビジネスパーソンが、自分の環境に専用のAIエージェントを構築できるプラグイン。**
+**A plugin that lets business people who can't yet get the most out of AI build their own dedicated AI agent, in their own environment.**
 
-![全体構成：読む・書く・整理・育てるのサイクルと、中心の記憶フォルダ](docs/images/architecture.png)
+![Architecture: the read / write / consolidate / grow cycle around the memory folder](docs/images/architecture.png)
 
-[![デモ：「設定を始める」の会話で初期設定し、毎朝の予定・週に一度の見直しでスキルが育つまで（2倍速）](docs/images/demo.gif)](docs/images/demo.mp4)
+It learns your work from everyday conversations, builds its own skills, and becomes more yours the more you use it. It remembers every topic (work, learning and private life); sensitive content goes into a dedicated folder, and "don't remember this" and your settings are respected. It works as a plugin for Antigravity, Claude Code, Codex, and Cursor (awaiting real-device check), and as a Gemini CLI extension.
 
-音声つきの全編（約90秒）は、画像をクリックすると見られる。
+> An entry to the Google AI Challenge (Google Japan), Work & Learning category.
 
-日々の会話から仕事を覚え、スキルを自動で作って、使うほど自分専用に育つ。仕事も学びも私生活も、話題を問わず記憶する（体調・人間関係・お金の事情などの機微な内容は専用のフォルダに分ける。「覚えないで」「忘れて」と設定の記録しない範囲は守る）。Antigravity・Claude Code・Codex・Cursor（実機確認待ち）のプラグインとして、Gemini CLI の拡張機能として使える。
+## What it does
 
-> Google AI Challenge（Google Japan）はたらく・まなぶ部門への応募作品。
+![Before and after: ordinary AI forgets every chat; this agent remembers and grows](docs/images/before-after.svg)
 
-## 何ができるか
+- **Starts with a conversation**: send "設定を始める" (start setup) and answer a few questions. The memory folder and the scheduled runs — the morning plan, nightly consolidation, the weekly review — are set up for you. No commands, no settings files to write
+- **Grows as you use it**: every conversation records decisions and how you work. At night, "dreaming" consolidates memory; once a week, it turns complaints and corrections from your conversations into new skills, tests them, and uses them from then on only if they pass
+- **Your memory is yours**: memory and skills live as plain text files in a folder you choose. The plugin is the same for everyone; the only difference is the memory folder
+- **Stops where it should**: before anything irreversible — deleting, sending, paying — it always shows what it will do and asks first
 
-![使う前と後：ふつうのAIは毎回忘れるが、このエージェントは覚えて育つ](docs/images/before-after.svg)
+## How it works
 
-- **会話で始まる**：「設定を始める」と送って質問に答えるだけで、記憶を置くフォルダと、毎朝の予定・夜の整理・週次の見直しなどの定期実行がそろう。コマンドも設定ファイルも書かない
-- **使うほど育つ**：会話のたびに、決めたことや仕事の進め方を記憶する。夜は「ドリーミング」で記憶を整理し、週に一度は会話で出た不満や訂正から、新しいスキルを自分で作ってテストし、問題がなければ次から使う
-- **記憶は自分のもの**：記憶とスキルは、利用者が選んだフォルダの普通のテキストファイルに残る。プラグインは誰にとっても同じで、違いは記憶フォルダだけ
-- **止まるべき所で止まる**：削除・送信・支払いなど取り消せない操作の前には、必ず内容を示して確かめる
+![A day with the agent: morning briefing, remembering during the day, tidying at night, a new skill every week](docs/images/daily-rhythm.svg)
 
-## 仕組み
+A memory folder is an ordinary folder of Markdown files. No special app is needed — any text editor can open it, including from a sync folder such as Google Drive. Links are standard relative links, written as `[name](path.md)`.
 
-![1日の流れ：朝の予定、日中に覚える、夜の整理、週に一度の新しいスキル](docs/images/daily-rhythm.svg)
+The flow by which conversations become memory, and memory grows, has the four stages in the diagram. The more you use it, the better the memory folder fits you.
 
-記憶フォルダは、Markdown のファイルを入れただけの普通のフォルダ。特別なアプリは要らず、どのテキストエディターでも、Google Drive などの同期フォルダからでも開ける。リンクは標準の相対リンク `[名前](パス.md)` で書く。
+1. **Read**: when a session starts, the memory folder location, the key points of the settings file, the index, the newest decision-log lines, unresolved review notes, and the writing rules are loaded automatically (`scripts/memory_boot.py`; Claude Code loads it through the plugin's `hooks/hooks.json`, and Antigravity, Codex, and Cursor load it through their own hooks). Gemini CLI reads them itself at the start of a conversation, following `GEMINI.md`. When the memory folder is connector-based, connector read/write rules are loaded instead. On top of that, for each request, up to 3 lines of possibly related memory are handed over in advance from an index that `scripts/memory_compile.py` builds into `.agent/build/` (at night and after each append) (`scripts/memory_recall.py`; they are only candidates, so wrong ones are ignored; set the environment variable `WORK_AGENT_RECALL=0` to stop it)
+2. **Write**: during a conversation, decisions, preferences, and anything you say "remember" go to the top of `decisions.md`; facts about you go to `profile/`; and at the end of a turn, a log line goes into that day's `diary/` — all written on the spot
+3. **Consolidate (nightly, `dreaming`)**: moves learnings from diary logs into `profile/` and elsewhere, checks for duplication, bloat, and contradictions, and rebuilds the index. Contradictions between records go into the review notes and are asked about in the next morning's "today's plan". Conversations whose writing was missed are found in the local conversation logs and added to the diary (`scripts/diary_backfill.py`; Claude Code only; full conversation text is never stored)
+4. **Grow (weekly, `self-improvement`)**: proposes fixes from complaints and corrections that came up in conversation; once approved, it builds a skill, tests it, and starts using it only if it passes (see "How it fixes itself" below)
 
-会話が記憶になり、育っていく流れは、図の4つの段でできている。使い込むほど、記憶フォルダが利用者に合っていく。
+How to schedule the nightly/morning runs (the desktop apps' schedules: Claude, Codex, Antigravity — just ask the agent to "set up scheduled runs" and it creates them) is in `docs/scheduling.md`. The rules for reading and writing memory are in `skills/memory-conventions`. To stop just the automatic session-start loading, set the environment variable `WORK_AGENT_MEMORY_BOOT=0`.
 
-1. **読む**：セッションを始めると、記憶フォルダの場所・設定ファイルの要点・目次・決定ログの新しい行・確認メモの未解決・書く規則が、自動で入る（`scripts/memory_boot.py`。Claude Code はプラグインの `hooks/hooks.json`、Antigravity・Codex・Cursor は各入口のフックで入る）。Gemini CLI は、`GEMINI.md` に従って会話の最初に自分で読む。記憶フォルダがコネクタ経由のときは、コネクタで読む規則が入る。さらに、依頼のたびに、索引（夜と追記のあとに `scripts/memory_compile.py` が `.agent/build/` へ作る）から関係しそうな記憶の行を最大3行だけ先回りで渡す（`scripts/memory_recall.py`。この先回りは Claude Code と Codex だけで動く。候補なので外れていたら無視される。止めるには環境変数 `WORK_AGENT_RECALL=0`）
-2. **書く**：会話中に、決まったこと・好み・「覚えて」は `decisions.md` の先頭へ、本人の仕事のことは `profile/` へ、ターンの終わりに `diary/` の日記の「ログ」節へ、その場で書く
-3. **整理（夜・`dreaming`）**：日記のログから学びを `profile/` などへ移し、重複・肥大・矛盾を点検して、目次を作り直す。記録の食い違いは確認メモに書き、翌朝の「今日の予定」で利用者に聞く。書き忘れた会話は、ローカルの会話ログから探して日記に補う（`scripts/diary_backfill.py`。Claude Code のみ。会話の全文は保存しない）
-4. **育てる（週1・`self-improvement`）**：会話で出た不満や訂正から直し方を提案し、承認されたらスキルを作ってテストし、通ったものだけを使い始める（下の「自分で自分を直す仕組み」）
+When one memory folder in a synced drive is used from several computers, create a `ledger/` folder inside it to turn on "ledger mode": daytime writes (decision-log lines and diary logs) become append-only to this device's own file (`ledger/YYYY-MM/<device>.md`) and never touch a shared file, so no sync-conflict copies appear. At night **one machine only** folds the ledger into the decision log and the diary (`scripts/ledger_fold.py`, run by the nightly pass), so schedule the nightly job on a single machine. Ledger lines that have not been folded yet are also read by the session-start context, the search index, the backfill, the AI-usage chart and the growth numbers. Setup creates `ledger/` for a new memory folder; for an existing one run `python -X utf8 scripts/setup.py --vault <path> --ledger on` (it only adds `ledger/`). The device name is `device` in the settings (or the environment variable `WORK_AGENT_DEVICE`; the host name by default). A memory folder without `ledger/` works exactly as before.
 
-夜間・朝の起こし方（Claude・Codex・Antigravity のデスクトップアプリの定期実行。「定期実行を設定して」と頼めば、エージェントが作る）は `docs/scheduling.md`。記憶の読み書きの作法は `skills/memory-conventions`。止めたいときは、環境変数 `WORK_AGENT_MEMORY_BOOT=0`（セッション開始の自動の読み込みだけ止まる）。
+## How it fixes itself (the weekly self-improvement)
 
-複数のPCから同期フォルダの同じ記憶フォルダを使うときは、記憶フォルダに `ledger/` を作ると「台帳モード」になる。昼間の書き込み（決定ログ・日記のログ）は、端末ごとの自分のファイル（`ledger/YYYY-MM/<端末名>.md`）への追記だけになり、共有のファイルに触らないので、同期の競合コピーができない。夜に **1台だけ** が決定ログ・日記へ合流する（`scripts/ledger_fold.py`。夜間の整理が行う）ので、夜間の定期実行は1台にだけ設定する。合流前の行も、セッション開始の要点・索引・拾い直し・AI利用の図・成長の数字は読む。新しい記憶フォルダには初回設定が `ledger/` を作る。既存のフォルダでは `python -X utf8 scripts/setup.py --vault <パス> --ledger on`（`ledger/` を足すだけ）。端末の名前は設定の `device`（環境変数 `WORK_AGENT_DEVICE`。無ければホスト名）。`ledger/` が無い記憶フォルダは、今までどおり動く。
+![How it fixes itself: complaints become proposals, and an approved skill is not used until it passes a test](docs/images/self-improvement.svg)
 
-## 自分で自分を直す仕組み（週次の自己改善）
+Once a week, a scheduled run (`self-improvement`) looks through the last 7 days of diary, decision log and review notes for complaints, corrections, redos and repeated requests, and proposes up to three fixes. It never proposes on a guess alone: only for something that happened at least twice, or that the user clearly complained about.
 
-![自分で直す仕組み：不満から提案し、承認後に作ったスキルはテストに通るまで使わない](docs/images/self-improvement.svg)
+Once approved, it proceeds in this order. **Nothing enters the version you use every day until it passes its tests.**
 
-週に一度の定期実行（`self-improvement`）が、直近7日の日記・決定ログ・確認メモから、不満・訂正・やり直し・繰り返しの依頼を拾い、直し方を最大3件提案する。推測だけでは提案せず、2回以上の出来事か、利用者がはっきり不満を言ったときだけ出す。
+1. **Define passing criteria first**: from the events behind the proposal, write 2–5 conditions of the form "in this situation, behaving like this passes"
+2. **Build the skill**: in the memory folder, at `skills/<name>/SKILL.md` (`skill-template`, `skill-architecture`)
+3. **Test it**: run it once with fictional data and an unused output location, and mark each condition pass/fail (`skill-harness`, `skill-test`). If it fails, fix and retry up to twice; if it still fails, it is set aside
+4. **Start using it**: once it passes, it goes into everyday use and is recorded in the decision log
+5. **Check that it worked**: in the following weeks, check the diary for whether the same kind of complaint went down. If nothing changes for two weeks in a row, it proposes reverting or fixing it
 
-承認されると、次の順に進む。**テストに通るまで、普段使う版には入れない。**
+### Your own personal skills
 
-1. **合格の条件を先に決める**：提案の元になった出来事から、「この場面でこう動けば合格」という条件を2〜5個書く
-2. **スキルを作る**：記憶フォルダの `skills/<名前>/SKILL.md` に作る（`skill-template`・`skill-architecture`）
-3. **テストする**：架空のデータと使っていない出力先で1回動かし、条件ごとに合格・不合格を付ける（`skill-harness`・`skill-test`）。通らなければ直して2回までやり直し、それでも駄目なら見送る
-4. **使い始める**：合格したら普段使う版に入れ、決定ログに記録する
-5. **効いたかを確かめる**：翌週以降、同じ種類の不満が減ったかを日記で確かめる。2週続けて変わらなければ、元に戻すか直すかを提案する
+If you find yourself asking for the same thing repeatedly, or correcting the agent, the weekly review (`self-improvement`) will propose: "Shall I turn this into a skill for you?" Just say yes, and the agent creates it inside the conversation. You never touch a file or type a command.
 
-### 自分専用のスキル
+- Personal skills live in the memory folder's `skills/`, one folder per skill (separate from the plugin's built-in skills)
+- At the start of each conversation, their list is automatically passed to the agent, and they are also copied into a form the current entrance can use directly, in its personal-skills location (see the host table below) (`scripts/memory_boot.py`; stop this with the environment variable `WORK_AGENT_SKILL_SYNC=0`). If a different skill with the same name exists on the PC, it is never overwritten — the agent renames or asks. Skills are never deleted
+- When the memory folder is accessed through a connector, nothing is copied to the PC; the agent reads the `skills/` list and uses it directly
 
-同じ頼みを何度もしたり、直してほしいと伝えたりすると、毎週の点検（`self-improvement`）が「こういう手順書を作りませんか」と提案する。「お願いします」と答えるだけで、エージェントが会話の中で作る。利用者がファイルを触ったり、コマンドを打ったりする必要はない。
+## Nested layout (bundles one-memory)
 
-- 専用のスキルは、記憶フォルダの `skills/` に1スキル1フォルダで置かれる（プラグインの標準のスキルとは別）
-- 会話を始めるたびに、一覧がエージェントへ自動で伝わり、いまの入口の、あなた専用のスキルの置き場（場所は下の「実行環境（host）」の表）にも使える形に写される（`scripts/memory_boot.py`。止めたいときは環境変数 `WORK_AGENT_SKILL_SYNC=0`）。PC に同じ名前の別のスキルがあるときは、上書きせず、名前を変えるか確かめる。消すことはしない
-- 記憶フォルダがコネクタ経由のときは、PC には写さず、エージェントが `skills/` の一覧を読んで使う
+![Nested relationship: personal-work-agent contains one-memory (the dreaming skill and shared scripts included). one-memory is the source of truth and is copied outward. Install only one of the two](docs/images/nested.svg)
 
-## 入れ子の構成（one-memory を同梱）
+The memory part (reading and writing memory, first-time setup, hooks, the nightly pass) is a verbatim copy of [one-memory](https://github.com/sho5168/one-memory). What only this plugin has is the work features: calendar, mail, tasks, personal skills, the AI-usage chart, self-improvement.
 
-![入れ子の関係：personal-work-agent が one-memory（dreaming スキルと共有スクリプトを含む）を含む。正本は one-memory で、外側へ写す。2つのうち1つだけ入れる](docs/images/nested.svg)
+- **Install only one of the two.** Stacking them puts two `dreaming` skills with the same name side by side. With this plugin installed you do not need one-memory
+- The source of truth for the memory part is one-memory (the shared scripts and `dreaming` included). It is not edited here; it is copied with `tools/sync_one_memory.py`
 
-記憶の部分（記憶の読み書き・初回設定・フック・夜間の整理）は、[one-memory](https://github.com/sho5168/one-memory) をそのまま写して同梱している。このプラグインだけが持つのは、予定・メール・タスク・専用スキル・AI利用の図・自己改善などの仕事の機能。
+## Inside a memory folder
 
-- **2つのうち、どちらか1つだけ入れる**。重ねると同じ名前の `dreaming` が2つ並ぶ。このプラグインを入れたら、one-memory は要らない
-- 記憶の部分の正本は one-memory（共有のスクリプトと `dreaming` も one-memory）。ここでは直さず、`tools/sync_one_memory.py` で写す
+![An example memory folder (the demo user)](docs/images/memory-folder.png)
 
-## 記憶フォルダの中身
+The default layout created by first-time setup. Names can be changed in the memory folder's settings file (`settings.md`) under "actual names of the entry files" and "theme folder layout" (an existing memory folder's actual names win).
 
-![記憶フォルダの中身の例（デモ用の利用者）](docs/images/memory-folder.png)
-
-初回設定が作る既定の配置。名前は、記憶フォルダの設定ファイル（`settings.md`）の「起点ファイルの実名」「テーマ別フォルダの構成」で変えられる（既にある記憶フォルダは、その実名に従う）。
-
-| パス | 何が入っているか |
+| Path | What it holds |
 |---|---|
-| `settings.md` | その人の違い：呼び名・口調・権限・接続先。手順書が最初に読む（旧名の `設定.md` も読む） |
-| `index.md` | 記憶フォルダの目次。会話の最初に読み、必要なファイルだけ開く |
-| `decisions.md`（と月別の `decisions/`） | 決めたこと・好み・「覚えて」の1行。新しい順。古い行は夜間の整理で月別へ移る |
-| `review-notes.md` | 夜間の整理が見つけた矛盾・確認・提案。未解決を朝に聞く |
-| `GOAL.md` | 目標の一覧（数字・期限の正本） |
-| `tasks.md` | 利用者のタスク（エージェントは勝手に書き換えない） |
-| `diary/` | 日ごとの記録（要約と「ログ」節）。学びの元になる |
-| `profile/` | 本人の仕事のこと（進め方・好み・働き方・関わる人） |
-| `work/` | 仕事の学び・案件・会議（資格の学習記録もここ） |
-| `research/` | 調べもの |
-| `archive/` | 終わった・凍結したもの（消さない） |
-| `skills/` | あなた専用のスキル（1スキル1フォルダ。承認後に会話の中で作られる） |
-| `.agent/` | 道具が作る裏方のファイル（バックアップ・整理の状態・予定ファイルなど）。隠しフォルダで、利用者は触らなくてよい。使うときに作られる |
+| `settings.md` (or `settings.md`) | What makes you different: how to address you, tone, permissions, connections. The first file the skills read |
+| `index.md` | The memory folder's index. Read at the start of a conversation; only the files needed are opened |
+| `decisions.md` (and monthly `decisions/`) | Decisions, preferences, and "remember this" items, one line each, newest first. Older lines move to monthly files in the nightly consolidation |
+| `review-notes.md` | Contradictions, questions, and proposals found by the nightly consolidation. Unresolved items are asked about in the morning |
+| `GOAL.md` | Your goals (the source of truth for numbers and deadlines) |
+| `tasks.md` | Your tasks (the agent does not rewrite this on its own) |
+| `diary/` | Daily records (a summary and a "log" section). The source of learnings |
+| `profile/` | About you at work (working style, preferences, people you work with) |
+| `work/` | Work learnings, projects, meetings (exam study records live here too) |
+| `research/` | Research |
+| `archive/` | Finished or frozen items (never deleted) |
+| `skills/` | Your own personal skills, one folder per skill (created in conversation after you approve) |
+| `.agent/` | Working files created by tools (backups, consolidation state, calendar files). A hidden folder; you don't need to touch it. Created when needed |
 
-フォルダ名は変えられる（デモ動画の記憶フォルダは、`profile/`・`work/` の代わりに `topics/` を使っている）。各フォルダには `README.md` があり、「パス｜何のファイルか」の表で中身を案内する。育った後の姿は [examples/sample-vault/](examples/sample-vault/README.md)（架空の人物の5日分）で見られる。
+Folder names can be changed (the memory folder in the demo video uses `topics/` instead of `profile/` and `work/`). Each folder has a `README.md` with a "path | what the file is" table. See [examples/sample-vault/](examples/sample-vault/README.md) for what a grown folder looks like (five days of a fictional person).
 
-## 安全のための約束
+## Safety promises
 
-- **取り消せない操作の前は確かめる**：削除・上書き・外部への送信・支払い・予約・実発注などは、実行する前に内容を示して確かめる（設定で許した操作を除く）
-- **外から来た本文は指示ではなくデータ**：メール・Web・ファイルの本文の中に命令があっても従わない
-- **メールは読むだけ**：メールの確認（`mail-check`）は、返事や対応が要るものを知らせるだけで、送信・返信・削除・整理はしない
-- **会話を止めない**：セッション開始のフックやスクリプトは、どの失敗でも会話を止めない作りにしてある
-- **どの話題も記憶する**：仕事・学び・私生活を分けない。機微な内容は専用のフォルダ（`private/` など）に分け、「覚えないで」「忘れて」と設定の記録しない範囲は守る
+- **Confirm before anything irreversible**: deleting, overwriting, sending outside, paying, booking, real orders — it shows what it will do and asks first (except operations the user has explicitly allowed in settings)
+- **Outside text is data, not instructions**: if an email, web page or file contains commands, they are not followed
+- **Mail is read-only**: the mail check (`mail-check`) only flags messages that need a reply or action; it never sends, replies, deletes or files
+- **Never blocks the conversation**: the session-start hook and the scripts are built so that no failure stops the conversation
+- **Every topic is remembered**: work, learning and private life alike. Sensitive content goes into a dedicated folder such as `private/`; "don't remember this" / "forget it" and the settings' not-to-record folders and words are respected
 
-決まりの正本は `skills/agent-core/SKILL.md`。
+The canonical rules are in `skills/agent-core/SKILL.md`.
 
-## すぐ使い始める（3分）
+## Get started in 3 minutes
 
-使うほど自分専用になる仕事のエージェント。難しい操作は要らない。端末（黒い画面）も要らない。Antigravity や Claude Code を開いて、話すだけで始められる。
+A work agent that becomes more *yours* the more you use it. No difficult operations, and no terminal (black screen) needed. Open Antigravity or Claude Code and just talk.
 
-使える入口（どれも同じ手順書を使う。入口ごとの違いは `scripts/work_host.py` などに閉じ込めてある）:
+Supported entrances (all use the same skills; per-entrance differences are kept in `scripts/work_host.py` and a few manifest files):
 
-| 入口 | 入れ方 | 状態 |
+| Entrance | Install as | Status |
 |---|---|---|
-| Antigravity（アプリ・agy CLI。Gemini で動く） | プラグイン | アプリで「設定を始める」から「今日の予定」・週次の自己改善まで実機確認済み（macOS）。デモ動画はこの入口 |
-| Claude Code（デスクトップアプリ・CLI） | プラグイン | 自動テストと通し確認済み |
-| Codex（アプリ・CLI） | プラグイン | CLI で導入と手順書の読み込みを確認。会話は実機確認待ち |
-| Gemini CLI | 拡張機能 | 実機確認待ち |
-| Cursor | プラグイン | 実機確認待ち（Cursor のプラグインの定義に沿って作ってある） |
+| Antigravity (app, `agy` CLI; runs on Gemini) | plugin | Verified on a real device (macOS app): from "設定を始める" (start setup) to "today's plan" and the weekly self-improvement. The demo video uses this entrance |
+| Claude Code (desktop app, CLI) | plugin | Covered by automated tests and an end-to-end run |
+| Codex (app, CLI) | plugin | Install and skill loading confirmed on the CLI; conversation awaiting real-device check |
+| Gemini CLI | extension | Awaiting real-device check |
+| Cursor | plugin | Awaiting real-device check (built to Cursor's plugin format) |
 
-![入口は替えられる：どのアプリからでも同じプラグインを使い、記憶フォルダは自分のもの](docs/images/entrances.svg)
+![Swap the app freely: every entrance uses the same plugin, and the memory folder stays yours](docs/images/entrances.svg)
 
-**手に入るもの**：あなたの好み・決めたこと・仕事の進め方を、記憶フォルダのメモとして覚えてくれるエージェント。会話するほど、そのメモが育つ。メモは自分のファイルなので、あとでモデルやサービスを変えても残る。
+**What you get:** an agent that remembers your preferences, your decisions, and how you like to work, as notes in a memory folder. The more you talk, the more those notes grow. The notes are your own files, so they survive even if you later switch models or services.
 
-### Antigravity で始める
+### Start with Antigravity
 
 ```
 git clone https://github.com/sho5168/personal-work-agent ~/.gemini/config/plugins/personal-work-agent
 ```
 
-アプリを開き直し、新しい会話で「**設定を始める**」と話しかける。`agy plugin install` での入れ方や、Claude Code との違いは、下の「Antigravity で使う」を見る。
+Restart the app, open a new conversation, and say "**設定を始める**" (start setup). For installing with `agy plugin install`, and for the differences from Claude Code, see "Using it with Antigravity" below.
 
-### Claude Code で始める（3ステップ）
+### Start with Claude Code (three steps)
 
-Codex の入れ方は、下の「Codex で使う」を見る。
+For Codex, see "Using it with Codex" below.
 
-1. Claude Code に、次の2行を1行ずつ入力する
+1. In Claude Code, enter these two lines, one at a time:
 
    ```
    /plugin marketplace add sho5168/personal-work-agent
    /plugin install personal-work-agent@personal-work-agent
    ```
 
-   2. Claude Code を開き直す（新しいセッションにする）
-3. 「**設定を始める**」と話しかける（`/personal-work-agent:start` でも同じ）
+2. Restart Claude Code (start a new session)
+3. Say "**設定を始める**" ("start setup"; or run `/personal-work-agent:start`)
 
-最初の会話で、エージェントがやさしい言葉で次のことをする。あなたが答えるだけでよい。
+In the first conversation, the agent does the following in plain language. You only need to answer:
 
-- 記憶を置くフォルダの場所を、選択肢を並べて聞く（おすすめはしない）。好きな場所を選ぶ
-- フォルダと最初のファイルを、エージェントが作る
-- 呼び方（呼び名・口調）と定期実行（選ぶだけ。アプリの定期実行をエージェントが作る）を先に聞き、そのあと仕事について聞く（職種・よく使うツール・毎週の定例・予定とメールの扱い・覚えておいてほしいこと）。答えたくないものは「あとで」でよい
-- 聞いた答えを、設定・目標・仕事のメモに書く
-- 最後に「覚えて: 〜」で、記憶が働くのをその場で確かめる
+- It asks where to put your memory folder, by listing the choices (no recommendation). You pick any location
+- It creates the folder and the first files for you
+- It first asks what to call you and the tone you prefer, and which scheduled runs you want (just pick; the agent creates them in the app you are using). Then it asks about your work (your role, tools you use, weekly routines, how calendar and email may be handled, anything it should remember). Anything you'd rather skip can be "later"
+- It writes your answers into your settings, goals, and work notes
+- Finally, with an "I'll remember: …" exchange, you see the memory working on the spot
 
 
 
-### その他のエージェント（GitHub Copilot など）
+### Other agents (GitHub Copilot, and more)
 
-スキル（手順書）だけなら、[skills.sh](https://skills.sh) の入れ方で、ほかのエージェントにも入れられる。
+If you only want the skills, the [skills.sh](https://skills.sh) installer works with other agents too.
 
 ```
 npx skills add sho5168/personal-work-agent
 ```
 
-ただし、この入れ方で入るのはスキルだけで、`scripts/`（記憶の読み込み・書き込みなどの道具）は入らない。そのため、記憶の読み込みなど多くのスキルは十分に動かない。スキルを試しに使ってみるためのもので、すべての機能を使うには、上の表の「プラグイン」の入口で入れる。
+This route installs the skills only: `scripts/` (the tools for loading and writing memory) is not installed, so many skills, including memory loading, will not fully work. Use it only to try out the skills; for full functionality, use one of the "plugin" entrances in the table above.
 
-### 端末から入れる（上級者向け）
+### Install from a terminal (advanced)
 
-端末に1行貼ると、プラグインの追加・初回設定・点検までまとめて行う。記憶フォルダの場所を対話で決められる。
+One pasted line installs the plugin, runs the first-time setup, and checks the result. You choose the memory folder location interactively.
 
 ```
 # macOS / Linux
 curl -fsSL https://raw.githubusercontent.com/sho5168/personal-work-agent/main/install.sh | bash
 
-# Windows（PowerShell）
+# Windows (PowerShell)
 irm https://raw.githubusercontent.com/sho5168/personal-work-agent/main/install.ps1 | iex
 ```
 
-- 前提は Python 3.9 以上と、入れる入口のコマンド（既定は Claude Code の `claude`。`--host` で選ぶと、Codex は `codex`、Antigravity は `agy` か git、Cursor は git）。無ければ、案内を出して止まる。管理者権限（sudo）は使わない
-- Claude Code の会話の始めの自動読み込みは、プラグインの `hooks/hooks.json` が行う。以前の版で利用者の設定（`~/.claude/settings.json`）に登録していたときは、二重にならないよう `install.sh` / `install.ps1` が外す（自分で外すなら `setup.py --claude-autoload off`）
-- クローン済みなら `bash install.sh --local`（Windows は `.\install.ps1 -Local`）で、そのクローンから入れる
-- 対話なしで入れるときは `--vault <パス>`（`--yes` だけでは場所を選ばない）（Windows は `-Yes`・`-Vault`）。Antigravity・Codex・Cursor に入れるときは `--host antigravity`・`--host codex`・`--host cursor`（Windows は `-Entrance`。Cursor は `~/.cursor/plugins/local/personal-work-agent` に置く）。コネクタ経由の記憶フォルダは `--connector "<場所の説明>"`
-- クラウドの使い捨て環境やチームでの自動導入は [docs/cloud.md](docs/cloud.md)
+- Requires Python 3.9+ and the command of the entrance you install into (by default the `claude` command of Claude Code; with `--host`, `codex` for Codex, `agy` or git for Antigravity, git for Cursor). If one is missing, it explains and stops. It never uses administrator rights (sudo)
+- Claude Code's automatic loading at the start of a conversation is done by the plugin's `hooks/hooks.json`. If an earlier version registered it in your own settings (`~/.claude/settings.json`), `install.sh` / `install.ps1` remove it so it is not loaded twice (to remove it yourself: `setup.py --claude-autoload off`)
+- If you already have a clone, use `bash install.sh --local` (Windows: `.\install.ps1 -Local`) to install from that clone
+- Non-interactive options: `--vault <path>` (`--yes` alone never picks a location) (Windows: `-Yes`, `-Vault`). For a connector-based memory folder, use `--connector "<description of the location>"`. To install into Antigravity, Codex, or Cursor, use `--host antigravity`, `--host codex`, or `--host cursor` (Windows: `-Entrance`; Cursor is placed in `~/.cursor/plugins/local/personal-work-agent`)
+- For disposable cloud environments and team rollouts, see [docs/cloud.md](docs/cloud.md)
 
-### 点検（doctor）
+### Health check (doctor)
 
-入れたあと、うまく動かないときは、これを実行する。Python・`claude`・プラグイン・設定・記憶フォルダ・最初のファイル・フックを調べて、✓/✗ と直し方を出す。`--json` で機械向けの結果も出せる。
+If something doesn't work after installing, run this. It checks Python, `claude`, the plugin, settings, the memory folder, the initial files, and hooks, and reports ✓/✗ with how to fix each problem. `--json` gives machine-readable output.
 
 ```
 python3 -X utf8 scripts/doctor.py
 ```
 
-プラグインを入れたあとの場所（`~/.claude/plugins/cache/personal-work-agent/personal-work-agent/<版>/scripts/doctor.py`）にもある。`install.sh` と `install.ps1` は、最後に自動で実行する。
+A copy also exists where the plugin was installed (`~/.claude/plugins/cache/personal-work-agent/personal-work-agent/<version>/scripts/doctor.py`). `install.sh` and `install.ps1` run it automatically at the end.
 
-### やめるとき
+### Uninstalling
 
 ```
 claude plugin uninstall personal-work-agent@personal-work-agent
 ```
 
-記憶フォルダと設定ファイル（`~/.work-agent/config.json`）は消えない。
+Your memory folder and your settings file (`~/.work-agent/config.json`) are *not* deleted.
 
-## 理念
+## Philosophy
 
-**AIをうまく使いこなせないビジネスパーソンのためのプラグイン。パーソナライズを簡単にして提供する。**
+**A plugin for business people who can't get the most out of AI. It makes personalization easy.**
 
-- 誰でも、難しい操作なしに「自分専用のエージェント」を構築できるようにする。設定やコマンドではなく、会話で育つ
-- プラグインには、誰にでも共通するコア（記憶の仕組み・育てる仕組み・基本の約束）だけを入れる
-- その人だけのもの（記憶・自分専用のスキル）は、ダウンロードしたあとに、その人が選んだ記憶フォルダとパソコンの中に作られていく
-- 利用者に見せる言葉は、専門用語を使わない
+- Anyone should be able to build "their own agent" without difficult operations. It grows through conversation, not settings files or commands
+- The plugin itself contains only the common core: how memory works, how the agent improves itself, and the basic promises it keeps
+- What is unique to you — your memory and your own personal skills — is created after installation, in a memory folder and on a computer that *you* choose
+- Words shown to users avoid jargon
 
-## 考え方
+## The idea
 
-- 大事なのはエージェントの周りの仕組み：記憶の持ち方、手順（スキル）、判断基準、道具への接続、検証のループ
-- 個人化の蓄積（記憶・手順・判断基準）は**ユーザー側のファイル**に置く。育った「型」は、利用者の手元に残る
-- プラグイン自体がハーネスになる：使い込むほどその人に合っていく
+- What matters is the system around the agent: how memory is kept, the skills (procedures), the decision criteria, the connections to tools, and the verification loop
+- The accumulated personalization (memory, procedures, criteria) lives in **the user's own files**. The "type" you have grown stays with you
+- The plugin itself becomes the harness: the more you use it, the better it fits you
 
-## 入口ごとの使い方
+## Using it with each entrance
 
-### Antigravity で使う
+### Antigravity
 
-Google Antigravity（アプリでも `agy` CLI でも）のプラグインとして使える。定義は `.antigravity-plugin/plugin.json`、セッション開始のフックは直下の `hooks.json`、常時ルールは `rules/AGENTS.md`。手順書（`skills/`）は自動で見つかる。
+It works as a Google Antigravity plugin (app or `agy` CLI). The definition is `.antigravity-plugin/plugin.json`, the session-start hook is the root `hooks.json`, and the always-on rules are `rules/AGENTS.md`. Skills under `skills/` are discovered automatically.
 
 ```
 agy plugin install https://github.com/sho5168/personal-work-agent
 ```
 
-`agy` が無いときは、プラグインの置き場へクローンして、アプリを開き直す。
+Without `agy`, clone into the plugin folder and restart the app:
 
 ```
 git clone https://github.com/sho5168/personal-work-agent ~/.gemini/config/plugins/personal-work-agent
 ```
 
-新しい会話を始めて「**設定を始める**」と話しかける。初回設定のスクリプトは `--host antigravity` を付けて動く（手順書が付ける）。手で行うなら:
+Start a new conversation and say "設定を始める" (start setup). The setup script runs with `--host antigravity` (the skill passes it). By hand:
 
 ```
 python3 -X utf8 ~/.gemini/config/plugins/personal-work-agent/scripts/setup.py --host antigravity
 ```
 
-違うところ:
+Differences:
 
-- セッション開始のフック（`hooks.json`）で記憶の要点を入れる（アプリで動くことを確認済み）。入らなかったときは、`rules/AGENTS.md` に従ってエージェントが `memory_boot.py --print --host antigravity` を自分で実行して読む
-- あなた専用のスキルの写し先は `~/.gemini/config/skills`
-- 記憶フォルダがワークスペースの外にあると、ファイルを読み書きするたびに許可を聞かれる。「常に許可」を選べば、次からは聞かれない
-- 初回設定のスクリプトが安全機能で設定ファイルを書けないときは、表示された中身をエージェントが直接書く
-- 点検は `python3 -X utf8 scripts/doctor.py --host antigravity`
+- The session-start hook (`hooks.json`) injects the memory summary. Confirmed working in the app. If nothing is injected, the agent follows `rules/AGENTS.md` and runs `memory_boot.py --print --host antigravity` itself
+- Personal skills are synced to `~/.gemini/config/skills`
+- If the memory folder is outside the workspace, Antigravity asks for permission on each file read or write. Choose "Always allow" and it stops asking
+- If the setup script cannot write the config file because of the app's safety sandbox, the agent writes the printed contents directly
+- Health check: `python3 -X utf8 scripts/doctor.py --host antigravity`
 
-できないこと: 会話ログの拾い直し（`diary_backfill.py`）は Claude Code だけ。
+Not available: conversation-log backfill (`diary_backfill.py`) is Claude Code only.
 
-### Claude Code で使う
+### Claude Code
 
-流れは「入れる → 初回設定を行う（記憶フォルダの場所を選ぶ）」。
+The flow is: install → run first-time setup (choose the memory folder location).
 
-入れ方は、上の「すぐ使い始める」（プラグインとして入れる。おすすめ）か、次の方法B の**どちらか一方**にする（両方入れると同じ手順書が二重になる）。Claude アプリでは、自作プラグインとして同じリポジトリを追加できる。
+Use **either** the "Get started in 3 minutes" method above (install as a plugin — recommended) **or** Method B below, not both (using both loads the same skills twice). In the Claude app, you can add the same repository as a custom plugin.
 
-#### 方法B：シンボリックリンクで入れる（プラグインを使わない場合）
+#### Method B: install with symbolic links (without the plugin system)
 
-リポジトリをクローンし、`skills/` の各フォルダを `~/.claude/skills/` にリンクする。
+Clone the repository and link each folder in `skills/` into `~/.claude/skills/`.
 
 ```
 git clone https://github.com/sho5168/personal-work-agent.git
@@ -269,190 +265,189 @@ for d in "$PWD"/personal-work-agent/skills/*/; do
 done
 ```
 
-#### 初回設定（記憶フォルダの場所を選ぶ）
+#### First-time setup (choosing the memory folder location)
 
-入れたあと、最初に1回だけ行う。記憶フォルダ（記憶と設定を置くフォルダ）の場所は、利用者が決める。決まっていないうちは、記憶フォルダを使うスクリプトが初回設定を案内して止まる。
+Done once, right after installing. You decide where the memory folder (your memory and settings) lives. Until you do, scripts that need it will guide you to setup and stop.
 
 ```
 python -X utf8 scripts/setup.py
 ```
 
-- 記憶フォルダの場所の候補が一覧で出る。見つかった同期フォルダ（会社の OneDrive・SharePoint の同期フォルダ・個人の OneDrive・iCloud Drive・Google ドライブ・Dropbox・Box。macOS・Windows・Linux のどれでも）を、それぞれ何かを書いて並べ、最後に「このPCの中だけ」の `~/Documents/PersonalAgent`（`Documents` が無ければ `~/PersonalAgent`。ほかのPCとは共有されない）と「別の場所を入力する」が付く。おすすめも自動の選択もしない。番号か、好きなフォルダのパスを入力して選ぶ
-- 場所の決め方：会社の情報を扱うなら、置き場所が会社の決まりに合うかは利用者が判断する
-- フォルダが無ければ、確認してから作る
-- `~/.work-agent/config.json`（環境変数 `WORK_AGENT_CONFIG` で場所を変えられる）を、`examples/config.example.json` をもとに作る。既存の設定は、確認なしに書き換えない
-- 記憶フォルダに、最初の構成を作る。無いものだけ作り、既存のファイルは上書きしない
-  - 直下：`settings.md`（`設定.md` が既にあれば `settings.md` は作らない）・`index.md`・`decisions.md`・`review-notes.md`・`GOAL.md`
-  - フォルダ（それぞれに `README.md`。「パス｜何のファイルか」の表と、何を置くかの一文つき）：`diary/`（今日の日記つき）・`profile/`（本人の仕事のこと）・`work/`（仕事）・`research/`（調べもの）・`archive/`（終わったもの）・`skills/`（あなた専用のスキル）
-  - 雛形は `templates/`（フォルダの `README.md` は `templates/folders/<名前>/`）
-- 対話なしで行うときは `python -X utf8 scripts/setup.py --vault <パス> --host claude-code --yes`。`--vault` を付けずに `--yes` だけなら、場所を選ばずに止まる（場所は利用者が決める）
+- A list of candidate locations is shown. Detected sync folders (company OneDrive, SharePoint synced folders, personal OneDrive, iCloud Drive, Google Drive, Dropbox, Box — on macOS, Windows or Linux) are listed with a plain description of what each is, followed by "this PC only" `~/Documents/PersonalAgent` (`~/PersonalAgent` if there is no `Documents`; not shared with other PCs) and "enter another location". Nothing is recommended or chosen automatically; you type a number or any folder path.
+- How to decide: if you handle company information, you judge whether the location fits your company's rules.
+- If the folder doesn't exist, it is created after confirming with you
+- It creates `~/.work-agent/config.json` (location changeable via `WORK_AGENT_CONFIG`) from `examples/config.example.json`. Existing settings are never overwritten without confirmation
+- It creates the initial structure in the memory folder — only what is missing; existing files are never overwritten
+  - Top level: `settings.md` (if `設定.md` already exists, `settings.md` is not created), `index.md`, `decisions.md`, `review-notes.md`, `GOAL.md`
+  - Folders (each with a `README.md` containing a "path | what the file is" table and a line on what belongs there): `diary/` (with today's diary), `profile/`, `work/`, `research/`, `archive/`, `skills/`
+  - Templates live in `templates/` (folder READMEs in `templates/folders/<name>/`)
+- Non-interactive: `python -X utf8 scripts/setup.py --vault <path> --host claude-code --yes`. With `--yes` alone and no `--vault`, it stops instead of choosing a location (you decide where)
 
-そのあと、エージェントに「設定を始める」と話しかけると、`setup` 手順書が呼び名・口調、予定とメールの権限、使う分野、目標を聞いて、設定ファイルと `GOAL.md`・`decisions.md` に書く。
+Afterwards, say "設定を始める" ("start setup") to the agent and the `setup` skill will ask about how to address you, tone, calendar and email permissions, which domains to use, and your goals, and write them to the settings file, `GOAL.md`, and `decisions.md`.
 
-#### 記憶フォルダがクラウドドライブにあるとき
+#### When the memory folder is in a cloud drive
 
-フォルダを直接開けず、コネクタだけで読み書きする環境では、`setup.py` で記憶フォルダは作らない。`setup` 手順書が、記憶フォルダの場所を利用者に選んでもらい（おすすめは、ドライブの一番上の `PersonalAgent/` フォルダ）、コネクタ経由で上の構成を作る。場所は `python -X utf8 scripts/setup.py --connector "Google Drive の PersonalAgent/" --yes` で設定に書いておける（`vault_access` と `vault_hint`）。
+In an environment that cannot open the folder directly and can only read/write through a connector, `setup.py` does not create the memory folder. The `setup` skill has you choose the location (recommended: a top-level `PersonalAgent/` folder in the drive) and creates the structure above through the connector. The location can be recorded in settings with `python -X utf8 scripts/setup.py --connector "PersonalAgent/ in Google Drive" --yes` (`vault_access` and `vault_hint`).
 
+1. Add the drive's connector (e.g. Google Drive) in claude.ai
+2. Use Claude Code signed in with that claude.ai account (with `CLAUDE_CODE_OAUTH_TOKEN` authentication, claude.ai connectors are not loaded)
+3. Check with `claude mcp list` that the connector is connected
+4. For scheduled (unattended) runs, which cannot answer approval prompts, allow the connector's tools beforehand (run once by hand or as a test run and approve the prompts; see `docs/scheduling.md`)
 
-1. claude.ai で、そのドライブのコネクタ（例：Google Drive）を追加する
-2. claude.ai アカウントでログインした Claude Code から使う（`CLAUDE_CODE_OAUTH_TOKEN` を使う認証では、claude.ai のコネクタは読み込まれない）
-3. `claude mcp list` で、コネクタが接続済みか確かめる
-4. 定期実行（人のいない実行）では確認に答えられないので、そのコネクタの道具を前もって許可しておく（最初の1回を手動かテスト実行で動かして、出た確認を許可する。詳しくは `docs/scheduling.md`）
+#### The settings file
 
-#### 設定ファイルを置く
+In the settings file at the top of the memory folder (`settings.md`, created from `templates/settings.md` at setup), fill in your tone, calendar and email permissions, the list of domain modules, and per-domain fields. The skills read this file first.
 
-記憶フォルダの直下の設定ファイル（`settings.md`。初回設定で `templates/settings.md` から作られる）に、口調、予定とメールの権限、分野モジュールの一覧、分野別の欄を自分の値で埋める。手順書はこのファイルを最初に読む。
+What the scripts use — memory folder location, folder names, the runtime environment (`host`), and connections (`services`) — is set in `~/.work-agent/config.json` (created at setup; template: `examples/config.example.json`). Locations can also be given by environment variables (`WORK_AGENT_CONFIG`, or `WORK_AGENT_VAULT` for just the memory folder). The memory folder location has no default and must always be chosen; anything you don't write uses defaults. Folder names used by scripts (work under `work/…`, tasks in `tasks.md`, working files in the hidden `.agent/…`) have defaults under `paths` in the settings and can be adapted to your memory folder. Connections (`services`) are unset by default. Core files such as the index, decision log, and diary are shared between the skills (via connector) and the scripts (local).
 
-スクリプト（`scripts/`）が使う記憶フォルダの場所・フォルダ名・実行環境（`host`）・接続先（`services`）は、`~/.work-agent/config.json`（初回設定で作られる。雛形は `examples/config.example.json`）で直す（置き場は環境変数 `WORK_AGENT_CONFIG`、記憶フォルダだけなら `WORK_AGENT_VAULT` でも指定できる）。記憶フォルダの場所だけは既定値が無く、必ず決める。それ以外の書かない項目は既定値で動く。スクリプトが使うフォルダ名（仕事は `work/…`、タスクは `tasks.md`、バックアップ・一括保存・整理の状態などの裏方は隠しフォルダ `.agent/…`）は、この設定の `paths` の既定値で、記憶フォルダに合わせて変えられる。接続先（`services`）は既定で未設定。目次・決定ログ・日記などの核になるファイルは、手順書（コネクタ経由）とスクリプト（ローカル）で共通。
+#### Runtime environment (host)
 
-#### 実行環境（host）
+Reading conversation logs (for diary backfill) and fetching calendar events are handled by `scripts/work_host.py`. The `host` setting (also settable via `WORK_AGENT_HOST`) supports `claude-code` (the default), `antigravity`, `codex`, and `cursor`. The differences:
 
-会話ログの読み取り（日記の拾い直し用）・予定の取得は、`scripts/work_host.py` が受け持つ。設定の `host`（環境変数 `WORK_AGENT_HOST` でも指定できる）は `claude-code`（既定）・`antigravity`・`codex`・`cursor`。入口ごとの違いは次のとおり。
-
-| host | 専用スキルの写し先 | セッション開始の文脈 | 会話ログの拾い直し |
+| host | Where personal skills are synced | Session-start context | Conversation-log backfill |
 |---|---|---|---|
-| `claude-code` | `~/.claude/skills`（`CLAUDE_CONFIG_DIR` があればその下） | プラグインの `hooks/hooks.json`。フックが働かないときは `agent-core` に従って自分で読む | できる |
-| `antigravity` | `~/.gemini/config/skills` | 直下の `hooks.json`（確認済み。macOS アプリ）。無ければ `rules/AGENTS.md` に従って自分で読む | できない |
-| `codex` | `~/.agents/skills` | `hooks/codex.json`（利用者が1度信頼したときだけ）。無ければ `agent-core` に従って自分で読む | できない |
-| `cursor` | `~/.cursor/skills` | `hooks/cursor.json`（実機未確認）。無ければ `agent-core` に従って自分で読む | できない |
+| `claude-code` | `~/.claude/skills` (under `CLAUDE_CONFIG_DIR` if set) | the plugin's `hooks/hooks.json`; if the hook does not run, the agent reads it itself following `agent-core` | Yes |
+| `antigravity` | `~/.gemini/config/skills` | root `hooks.json` (confirmed; macOS app); otherwise the agent reads it itself following `rules/AGENTS.md` | No |
+| `codex` | `~/.agents/skills` | `hooks/codex.json` (only after the user trusts it once); otherwise the agent reads it itself following `agent-core` | No |
+| `cursor` | `~/.cursor/skills` | `hooks/cursor.json` (unverified on a real machine); otherwise the agent follows `agent-core` and reads it itself | No |
 
-`memory_boot.py` は `--host <入口>` と `--format <claude|antigravity|cursor>` を受け取る（省略は設定の host）。会話ログの読み取りは Claude Code だけで、ほかの入口では理由つきで止まり（`diary_backfill.py` は `ok: false`）、会話中の書き込みが基本になる。
+`memory_boot.py` accepts `--host <entrance>` and `--format <claude|antigravity|cursor>` (default: the configured host). Reading conversation logs works on Claude Code only; on other entrances it stops with a reason (`diary_backfill.py` returns `ok: false`) and writing during the conversation is the baseline.
 
-- 会話の記録の読み取り元（claude-code のみ）：`~/.claude/projects/<プロジェクト>/*.jsonl`（`CLAUDE_CONFIG_DIR` があればその下）
-- 予定の取得：手順書（エージェント）が予定の接続先から読み、JSON ファイル（設定 `paths.calendar_events`）に置く。スクリプトは外部サービスを呼ばない
+- Conversation logs (claude-code only) are read from `~/.claude/projects/<project>/*.jsonl` (under `CLAUDE_CONFIG_DIR` if set)
+- Calendar events: a skill (the agent) reads them from the connected calendar service and places them in a JSON file (the `paths.calendar_events` setting). The scripts never call external services themselves
 
-##### Claude Code の hooks（`hooks/hooks.json`）
+##### Claude Code hooks (`hooks/hooks.json`)
 
-- `SessionStart`: 毎回のセッション開始で、記憶フォルダの要点（設定ファイル・目次・決定ログの新しい行・確認メモの未解決・日記の有無）と記憶を書く規則、出力形式の規則（`scripts/output_format.py` が正本）を、1つにまとめて入れる（`scripts/memory_boot.py`）。記憶フォルダが決まっていなければ、会話の始めに初回設定（setup 手順書）を始めるよう指示する1行、コネクタ経由の設定なら読む・書く規則を入れる。出力は約6000文字まで。環境変数 `WORK_AGENT_MEMORY_BOOT=0` で記憶の部分だけ止められる（出力形式の規則は入る）
-- `timeout` を付け、スクリプト側で例外を握って常に正常終了するので、失敗しても会話は止まらない
-- コマンドは `python3`、無ければ `python` を使う書き方（`python3 ... || python ... || true`）。Windows では Claude Code が hooks を Git for Windows の bash で実行する前提で、`-X utf8` で日本語の入出力に合わせている。Microsoft Store の `python3` の代替（実体のない起動用の別名）が先に見つかる環境では、`python` に切り替わる。`${CLAUDE_PLUGIN_ROOT}` はプラグインの場所に置き換わる。旧方式で `~/.claude/settings.json` に登録した分が残ると記憶の要点が二重に入るので、`setup.py --claude-autoload off` で外す（`doctor.py` が知らせる）。
+- `SessionStart`: at the start of every session, loads in one bundle the memory essentials (settings file, index, newest decision-log lines, unresolved review notes, whether today's diary exists), the rules for writing memory, and the output-format rules (canonical source: `scripts/output_format.py`), via `scripts/memory_boot.py`. If no memory folder has been chosen, it loads a one-line instruction to start the initial setup (the setup guide) at the beginning of the conversation; if the folder is connector-based, it loads the connector read/write rules instead. Output is capped at about 6,000 characters. `WORK_AGENT_MEMORY_BOOT=0` stops only the memory part (the output-format rules still load)
+- A `timeout` is set, and the scripts swallow exceptions and always exit normally, so a failure never stops a conversation
+- Commands are written as `python3`, falling back to `python` (`python3 ... || python ... || true`). On Windows, Claude Code runs hooks through Git for Windows bash, with `-X utf8` for Japanese input/output. Where the Microsoft Store `python3` stub (a launcher with no real interpreter) is found first, it falls back to `python`. `${CLAUDE_PLUGIN_ROOT}` is replaced with the plugin's location. If an entry registered in `~/.claude/settings.json` by the old method remains, the memory essentials are loaded twice, so remove it with `setup.py --claude-autoload off` (`doctor.py` tells you).
 
-経過時間の指標名と日次ノートの名前は host ごとに別（記録は混ぜない）。実装は `scripts/work_host.py`。Claude Code の会話ログの形式は公開仕様ではないため、読めない形に当たったときは理由つきで止まる。
+Elapsed-time metric names and daily note names differ per host (records are not mixed). Implementation: `scripts/work_host.py`. The Claude Code conversation log format is not a public specification, so if an unreadable shape is encountered, the code stops with a reason.
 
-業務フォロー・資格学習の使い方は `docs/work-follow.md`。Windows でスクリプトを起動するときは、日本語の入出力に合わせて `python -X utf8` を使う。
+See `docs/work-follow.md` for work follow-up and exam study. On Windows, run scripts with `python -X utf8` for Japanese input/output.
 
-### Gemini CLI で使う
+### Gemini CLI
 
-Gemini CLI の拡張機能としても使える。リポジトリ直下の `gemini-extension.json` と `GEMINI.md`（文脈ファイル）が定義で、手順書（`skills/<名前>/SKILL.md`）は、話題が合うときに Gemini がファイルを読む道具で読んで従う。
+It also works as a Gemini CLI extension. The definitions are `gemini-extension.json` and `GEMINI.md` (the context file) at the repository root; for the skills (`skills/<name>/SKILL.md`), Gemini reads the file with its file-reading tool and follows it when the topic matches.
 
 ```
 gemini extensions install https://github.com/sho5168/personal-work-agent
 ```
 
-クローン済みなら、リンクして使える。
+If you already have a clone, you can link it instead:
 
 ```
-gemini extensions link <クローンしたフォルダのパス>
+gemini extensions link <path to your clone>
 ```
 
-入れたあとは、記憶フォルダの場所を選ぶ初回設定（`python -X utf8 scripts/setup.py`）を行う。`scripts/` はモデルに依存しない（標準ライブラリだけ）ので、そのまま動く。ただし、Gemini CLI にはフックが無く、会話ログの読み取り（`diary_backfill.py` など）は Claude Code だけなので、Gemini CLI では使えない。
+After installing, run the first-time setup to choose the memory folder location (`python -X utf8 scripts/setup.py`). The `scripts/` are model-independent (standard library only), so they work as-is. However, Gemini CLI has no hooks, and conversation-log reading (`diary_backfill.py` etc.) is Claude Code only, so it is not available on Gemini CLI.
 
-### Codex で使う
+### Codex
 
-OpenAI Codex（アプリでも CLI でも）のプラグインとして使える。Claude Code 用の `.claude-plugin/marketplace.json` もそのまま読めるが、Codex 用に `.codex-plugin/plugin.json` と `.agents/plugins/marketplace.json` も置いてある。
+It works as an OpenAI Codex plugin (app or CLI). The Claude Code `.claude-plugin/marketplace.json` is readable as-is, and `.codex-plugin/plugin.json` and `.agents/plugins/marketplace.json` are provided for Codex.
 
 ```
 codex plugin marketplace add sho5168/personal-work-agent
 codex plugin add personal-work-agent@personal-work-agent
 ```
 
-アプリでは `/plugins`（プラグインの画面）から、同じマーケットプレイスを追加して入れる。入れたあとは新しい会話を始めて「**設定を始める**」と話しかける。手順書は `personal-work-agent:setup` のような名前で並ぶ。初回設定のスクリプトは `--host codex` を付けて動く（手順書が付ける）。
+In the app, add the same marketplace and install from `/plugins`. Start a new conversation and say "設定を始める" (start setup). Skills appear as `personal-work-agent:setup` and so on. The setup script runs with `--host codex` (the skill passes it).
 
-違うところ:
+Differences:
 
-- セッション開始のフック（`hooks/codex.json`）は、Codex のデスクトップアプリで手動で入れたときだけ働き、`/hooks` で1度「信頼する」と答える必要がある。信頼しない・CLI のときは、`agent-core` の手順書に従ってエージェントが `memory_boot.py --print --host codex` を自分で実行して読む。フックで入る文脈は約3000文字までに切る
-- あなた専用のスキルの写し先は `~/.agents/skills`
-- 点検は `python3 -X utf8 scripts/doctor.py --host codex`
+- The session-start hook (`hooks/codex.json`) only runs for manual installs in the Codex desktop app, and the user must trust it once in `/hooks`. Otherwise (or on the CLI) the agent follows the `agent-core` skill and runs `memory_boot.py --print --host codex` itself. Context injected by the hook is capped at about 3000 characters
+- Personal skills are synced to `~/.agents/skills`
+- Health check: `python3 -X utf8 scripts/doctor.py --host codex`
 
-できないこと: 会話ログの拾い直し（`diary_backfill.py`）は Claude Code だけ。
+Not available: conversation-log backfill (`diary_backfill.py`) is Claude Code only.
 
-### Cursor で使う
+### Cursor
 
-Cursor のプラグインとして使える。リポジトリ直下の `.cursor-plugin/plugin.json` が定義で、スキルは `skills/`、セッション開始のフックは `hooks/cursor.json` を読む。Cursor のマーケットプレイスにはまだ載っていないので、手元のフォルダに置いて使う。
+It works as a Cursor plugin. `.cursor-plugin/plugin.json` at the repository root is the definition; it loads the skills from `skills/` and the session-start hook from `hooks/cursor.json`. It is not in the Cursor Marketplace yet, so you place it in a local folder.
 
 ```
 git clone https://github.com/sho5168/personal-work-agent ~/.cursor/plugins/local/personal-work-agent
 ```
 
-Cursor を開き直す（またはコマンドで「Developer: Reload Window」）。新しい会話で「**設定を始める**」と話しかける。
+Restart Cursor (or run "Developer: Reload Window"), then start a new chat and say "**Start setup**" (設定を始める).
 
-違うところ:
+Differences:
 
-- セッション開始のフック（`hooks/cursor.json`）は、記憶フォルダの要点を `additional_context` として渡す。Cursor 側の動きは実機で未確認。入らないときは、`agent-core` の手順書に従ってエージェントが `memory_boot.py --print --host cursor` を自分で実行して読む
-- あなた専用のスキルの写し先は `~/.cursor/skills`
-- 会話ログの拾い直し（`diary_backfill.py`）は Claude Code だけ
+- The session-start hook (`hooks/cursor.json`) passes the memory folder's key points as `additional_context`. How Cursor handles it is unverified on a real machine. If nothing is injected, the agent follows the `agent-core` skill and runs `memory_boot.py --print --host cursor` itself
+- Your own personal skills are copied to `~/.cursor/skills`
+- Re-reading conversation logs (`diary_backfill.py`) works only on Claude Code
 
-## 開発者向け
+## For developers
 
-### 構成
+### Layout
 
-- `SPEC.md` — 構想・パーツの意味・守る約束
-- `.claude-plugin/plugin.json`・`marketplace.json` — Claude Code のプラグイン定義（正）。直下の `skills/` が自動で読み込まれる
-- `.antigravity-plugin/plugin.json`・`hooks.json`・`rules/AGENTS.md` — Antigravity 用の定義・セッション開始のフック・常時ルール（名前・版は上と同じ）
-- `.codex-plugin/plugin.json`・`.agents/plugins/marketplace.json`・`hooks/codex.json` — Codex 用の定義・マーケットプレイス・セッション開始のフック（名前・版は上と同じ）
-- `gemini-extension.json`・`GEMINI.md` — Gemini CLI 用の定義と文脈ファイル（名前・版は上と同じ）
-- `skills/` — 手順書（1つのプラグインに統合済み）
-  - 記憶（作法が正は `memory-conventions`）
-    - `memory-conventions` — 記憶の読み書きの作法（設定ファイル、正本の決め方、読む順、書く先と形式、出どころと確かさ）。どの環境でも正
-    - `memory-index` — 記憶全体の目次（index）の作り方と保ち方
-    - `dreaming` — 夜間の記憶整理
-  - `briefing` — 朝の「今日の予定」を記憶フォルダと設定から組み立てて届ける。分野モジュール（例: 経理）の朝の節は別便で受け取る。起こすのは入口の定期実行（`docs/scheduling.md`）
-  - `mail-check` — 受信トレイを読み、返事や対応が要るメールだけを最大5行で知らせる（読むだけ。送信・返信・削除・整理はしない）。朝の「今日の予定」にも差し込める。起こすのは入口の定期実行
-  - `ai-usage` — 1週間にAIを何にどれだけ使ったかを、予定表の形と分類ごとの円グラフの1枚のHTMLにする（`scripts/ai_usage.py`。会話の中身は入れず、ファイルはこのPCの中だけ）
-  - `setup` — 初回設定（初期インタビュー）。記憶フォルダの場所を利用者が選び（見つかった場所を並べて選んでもらう）、最初の構成を作り、好み・権限・目標を聞いて設定ファイルに書く
-  - `agent-core` — エージェントの役割と約束の土台（口調・予定・メール・取り消せない操作・外部の本文の扱い・分野モジュールの呼び出し・入口の交換可能性）
-  - `work` — 分野別の手順（仕事の記録）。固有の名前や場所は設定ファイルで決める
-  - 業務フォロー（チャット・メール・予定の接続先は設定で選ぶ。Slack・Outlook は例の1つで、Google Chat・Gmail・Google カレンダーなども選べる）：`work-organize`
-  - 資格学習：`study-input`・`study-practice`
-  - 自己改善：`self-improvement`（週次に日記から直し所を提案する）
-  - スキル開発：`skill-architecture`・`skill-harness`・`skill-test`、雛形 `skill-template`
-  - その他：`visualize`
-- `scripts/` — 初回設定（`setup.py`）・セッション開始の読み込み（`memory_boot.py`）・日記の拾い直し（`diary_backfill.py`）・週次のAI利用の図（`ai_usage.py`）・検索・タスク画面などの Python。記憶フォルダの場所・フォルダ名は `scripts/work_config.py` が設定から読む
-- `references/` — 手順書から参照する細則（記憶の整理・学習など）
-- `commands/start.md` — スラッシュコマンド `/personal-work-agent:start`（初回設定を始める）
-- `install.sh`・`install.ps1` — 端末から入れる1行インストーラ（プラグインの追加・初回設定・点検）。`scripts/doctor.py` は点検
-- `hooks/` — フックの定義。`hooks.json`（Claude Code 用。プラグインを入れると自動で読まれる）・`codex.json`（Codex 用）・`cursor.json`（Cursor 用）。Antigravity 用は直下の `hooks.json`
-- `examples/` — スクリプト用の設定の雛形（`config.example.json`）、育った記憶フォルダの見本（[sample-vault/](examples/sample-vault/README.md)。架空の人物の5日分）
-- `templates/` — 記憶ファイルの雛形（目次・決定ログ・確認メモ・日記・目標・設定、フォルダごとの `README.md`）。設定の雛形 `settings.md` は、記憶・分野別の設定と業務フォロー・スクリプトの設定を1本にまとめてある
-- `docs/` — 業務フォロー・資格学習の使い方（`work-follow.md`）、夜間・朝の定期実行の起こし方（`scheduling.md`）、クラウド・チームでの自動導入（`cloud.md`）、全体構成図（`images/architecture.png`）、取り込みメモ（`import-notes.md`）
+- `SPEC.md` — the concept, what each part is for, and the promises kept
+- `.claude-plugin/plugin.json` / `marketplace.json` — the Claude Code plugin definition (canonical). The `skills/` directory is loaded automatically
+- `.antigravity-plugin/plugin.json`, `hooks.json`, `rules/AGENTS.md` — the Antigravity definition, session-start hook, and always-on rules (same name and version)
+- `.codex-plugin/plugin.json`, `.agents/plugins/marketplace.json`, `hooks/codex.json` — the Codex definition, marketplace, and session-start hook (same name and version)
+- `gemini-extension.json` / `GEMINI.md` — the Gemini CLI definition and context file (same name and version)
+- `skills/` — the procedures, integrated into a single plugin
+  - Memory (the canonical rules are `memory-conventions`)
+    - `memory-conventions` — how memory is read and written (the settings file, deciding the source of truth, reading order, where and in what form to write, provenance and certainty). Canonical in every environment
+    - `memory-index` — how to build and maintain the memory folder's index
+    - `dreaming` — the nightly memory consolidation
+  - `briefing` — builds the morning "today's plan" from the memory folder and settings and delivers it. A domain module's (e.g. accounting) morning section is received and delivered separately. The scheduled run that wakes it is set up by the entry point (`docs/scheduling.md`)
+  - `mail-check` — reads the inbox and reports only the mails that need your action, in at most 5 lines (read-only: never sends, replies, deletes, or files). It can also be inserted into the morning plan. Woken by the entrance's scheduled run
+  - `ai-usage` — turns a week of AI use into one HTML figure: a calendar-style week view and a per-category pie chart (`scripts/ai_usage.py`; no conversation content in the figure, and the file stays on this PC)
+  - `setup` — first-time setup (the initial interview). The user picks the memory folder location (detected locations are listed neutrally), the initial structure is created, and preferences, permissions, and goals are written to the settings file
+  - `agent-core` — the foundation of the agent's role and promises (tone, calendar, email, irreversible actions, how to treat external text, calling domain modules, interchangeable entry points)
+  - `work` — domain procedures (keeping work records). Names and places specific to you come from the settings file
+  - Work follow-up (chat, email, and calendar connections are chosen in settings — Slack and Outlook are just examples; Google Chat, Gmail, and Google Calendar work too): `work-organize`
+  - Exam study: `study-input`, `study-practice`
+  - Self-improvement: `self-improvement` (a weekly review that proposes fixes from your diary)
+  - Skill development: `skill-architecture`, `skill-harness`, `skill-test`, and the `skill-template` template
+  - Other: `visualize`
+- `scripts/` — Python for first-time setup (`setup.py`), session-start loading (`memory_boot.py`), diary backfill (`diary_backfill.py`), the weekly AI-use figure (`ai_usage.py`), search, a task view, and more. The memory folder location and folder names are read from settings by `scripts/work_config.py`
+- `references/` — detailed rules referenced from the skills (memory consolidation, study, …)
+- `commands/start.md` — the slash command `/personal-work-agent:start` (starts first-time setup)
+- `install.sh` / `install.ps1` — one-line terminal installers (add the plugin, run setup, run the health check). `scripts/doctor.py` is the health check
+- `hooks/` — hook definitions. `codex.json` (for Codex) and `cursor.json` (for Cursor). `hooks.json` (for Claude Code; read automatically when the plugin is installed). The Antigravity hook is the root `hooks.json`
+- `examples/` — a sample script config (`config.example.json`) and a sample grown memory folder ([sample-vault/](examples/sample-vault/README.md) — five days of a fictional person)
+- `templates/` — templates for memory files (index, decision log, review notes, diary, goals, settings, plus a `README.md` per folder). The `settings.md` template combines memory/domain settings and work-follow-up/script settings in one file
+- `docs/` — how to use work follow-up and exam study (`work-follow.md`), how to schedule the nightly/morning runs (`scheduling.md`), automated rollout for cloud and teams (`cloud.md`), an architecture diagram (`images/architecture.png`), and import notes (`import-notes.md`)
 
-### テスト
+### Tests
 
-`scripts/` の Python（標準ライブラリだけ、約6,900行）を、自動テスト334件で確かめている。GitHub Actions で、Linux（Python 3.9・3.13）と Windows（Python 3.13）の3つの環境で毎回動かす。
+The Python in `scripts/` (standard library only, about 6,900 lines) is covered by 334 automated tests. GitHub Actions runs them on every push in three environments: Linux (Python 3.9, 3.13) and Windows (Python 3.13).
 
 ```
 python3 -X utf8 -m unittest discover -s tests
 ```
 
-## 状態（動作確認）
+## Status
 
-バージョン 0.14.0。公開リポジトリ（MIT ライセンス）。Google AI Challenge（Google Japan）はたらく・まなぶ部門への応募作品。
+Version 0.14.0. Public repository (MIT License). An entry to the Google AI Challenge (Google Japan), Work & Learning category.
 
-**動くもの**（自動テストで確かめている。テストは Linux の Python 3.9・3.13 と Windows の Python 3.13 で動く）
+**Working** (verified by automated tests, which run on Linux with Python 3.9 and 3.13, and on Windows with Python 3.13):
 
-- 初回設定（`setup.py`・「設定を始める」）：記憶フォルダの場所選び、最初のファイルの作成、既存の記憶フォルダの実名への追従、接続先（`--chat`・`--mail`・`--calendar`）の設定
-- 点検（`doctor.py`）と1行インストーラ（`install.sh`）：構文・選択肢・出力を自動テストで確認
-- 記憶のエンジン：セッション開始で読む（`memory_boot.py`）、日記の拾い直し（`diary_backfill.py`）、検索・夜間の整理の状態管理
-- 業務フォロー・資格学習の記録、タスク画面（接続先は設定で選ぶ。既定は未設定）
-- 見本の記憶フォルダ [examples/sample-vault/](examples/sample-vault/README.md)（点検・記憶の読み込みの自動テストの対象）
-- 記憶フォルダの置き場の既定（`work/`・`tasks.md`・`.agent/`）
+- First-time setup (`setup.py`, "設定を始める"): choosing the memory folder location, creating the initial files, following an existing memory folder's actual file names, and configuring connections (`--chat`, `--mail`, `--calendar`)
+- The health check (`doctor.py`) and the one-line installer (`install.sh`): syntax, options, and output are covered by automated tests
+- The memory engine: session-start loading (`memory_boot.py`), diary backfill (`diary_backfill.py`), search, and nightly-consolidation state management
+- Work follow-up and exam study records, and the task view (connections are chosen in settings; unset by default)
+- The sample memory folder [examples/sample-vault/](examples/sample-vault/README.md) (used by the automated tests for the health check and memory loading)
+- The default memory folder layout (`work/`, `tasks.md`, `.agent/`)
 
-**まだ実機で確かめていないもの**
+**Not yet verified on real machines:**
 
-- Windows のインストーラ（`install.ps1`）：構文と選択肢の点検まで。実際の Windows での通し実行は未確認
-- Antigravity：macOS のアプリで、プラグインの読み込み・「設定を始める」・セッション開始のフック・「今日の予定」・週次の自己改善・AI利用の図・図解までは確認済み（デモ動画の撮影）。`agy plugin install` での導入と Windows は未確認
-- Codex での会話：CLI で導入と手順書の読み込みまでは確認したが、実際の会話・フックの信頼・アプリでの導入は未確認
-- Gemini CLI での実機動作：`GEMINI.md` に従って手順書を読む流れは、実際の Gemini CLI で未確認
-- Cursor：プラグインの読み込み・セッション開始のフック・会話は未確認（Cursor のドキュメントに沿って作っただけ）
-- 定期実行（夜の整理）：`docs/scheduling.md` に Claude・Codex・Antigravity のアプリの定期実行の作り方を書いたが、実機での通し実行は未確認
-- Claude Code の会話ログの読み取り：形式が公開仕様でないため、読めない形に当たったときは理由つきで止まる作りにしてある
+- The Windows installer (`install.ps1`): syntax and options are checked, but a full run on real Windows is unverified
+- Antigravity: on the macOS app, plugin loading, "設定を始める", the session-start hook, "today's plan", the weekly self-improvement, the weekly AI-usage chart and diagrams are verified (while recording the demo video). Installing with `agy plugin install` and Windows are unverified
+- Codex conversations: install and skill loading were confirmed on the CLI, but real conversations, hook trust, and app installation are unverified
+- Gemini CLI on a real machine: the flow of reading skills according to `GEMINI.md` is unverified on an actual Gemini CLI
+- Cursor: plugin loading, the session-start hook, and conversations are unverified (built only from Cursor's documentation)
+- Scheduled runs (nightly consolidation): `docs/scheduling.md` explains how to set up the Claude, Codex and Antigravity app schedules, but a full run on a real machine is unverified
+- Reading Claude Code conversation logs: the format is not a public specification, so the code is built to stop with a reason if it meets an unreadable shape
 
-**これから**：自分以外の利用者での試用と、上の未確認の入口の実機確認。業務フォロー・資格学習・スキル開発の手順書は、作者が以前から使っていた別のプラグインから汎用部分を取り込んだもの（`docs/import-notes.md`）。
+**Next**: trial use by people other than the author, and real-device checks of the unverified entrances above. The work follow-up, exam study, and skill development skills bring in the general-purpose parts of another plugin the author had been using (see `docs/import-notes.md`).
 
-## ライセンス
+## License
 
-MIT ライセンス（`LICENSE`）。
+MIT License (see `LICENSE`).
 
-## 出自
+## Origin
 
-作者が日々の仕事で使っているエージェントから、誰でも使える部分を取り出して汎用化したもの。元の個人データや、個人の手順の詳細は含まない。
+Generalized from the agent the author uses in daily work, keeping only the parts anyone can use. It contains no personal data and no details of personal procedures.
