@@ -70,6 +70,21 @@ Phần bộ nhớ (đọc và ghi bộ nhớ, thiết lập lần đầu, hook, 
 - **Chỉ cài một trong hai.** Cài chồng sẽ có hai `dreaming` trùng tên nằm cạnh nhau. Đã cài plugin này thì không cần one-memory
 - Bản gốc của phần bộ nhớ là one-memory (kể cả script dùng chung và `dreaming`). Ở đây không sửa; sao chép bằng `tools/sync_one_memory.py`
 
+## Dọn bộ nhớ của chính Claude (kèm memory-dreaming)
+
+Plugin này đi kèm [memory-dreaming](https://github.com/sho5168/memory-dreaming), dùng để dọn bộ nhớ của chính Claude Code (auto memory: `MEMORY.md` và các tệp chủ đề trong `~/.claude/projects/`). Việc này khác với dọn thư mục bộ nhớ (`dreaming`).
+
+- Skill `dream`: kiểm tra, lập kế hoạch, phê duyệt, áp dụng. Mặc định là đề xuất rồi chờ bạn phê duyệt
+- Khi bắt đầu phiên, nó kiểm tra ở chế độ chỉ đọc và chỉ báo khi có điều đáng chú ý. Khi kết thúc phiên, nó chỉ ghi lại thời gian
+- Luôn sao lưu trước khi thay đổi. Không bao giờ xóa tệp, mà chuyển vào `archive/`
+- Để tắt hook, ghi `{"hooks": false}` vào `~/.claude/memory-dreaming/settings.json`
+
+Nếu trước đây bạn đã cài memory-dreaming riêng, hãy gỡ nó (dù cài cả hai, hook cũng không nhắc hai lần trong cùng một phiên, nhưng một bản là đủ).
+
+```
+claude plugin uninstall memory-dreaming@memory-dreaming
+```
+
 ## Nội dung thư mục bộ nhớ
 
 ![Ví dụ nội dung thư mục bộ nhớ (người dùng minh họa)](docs/images/memory-folder.png)
@@ -392,6 +407,7 @@ Mở lại Cursor (hoặc chạy «Developer: Reload Window» bằng lệnh), r�
     - `memory-conventions` — quy tắc đọc và ghi bộ nhớ (tệp cấu hình, cách xác định nguồn gốc, thứ tự đọc, nơi ghi và định dạng, nguồn gốc và độ chắc chắn). Là chuẩn trong mọi môi trường
     - `memory-index` — cách tạo và duy trì mục lục (index) của toàn bộ bộ nhớ
     - `dreaming` — sắp xếp bộ nhớ ban đêm
+    - `dream` — dọn bộ nhớ của chính Claude Code (auto memory; bản sao của memory-dreaming, khác với `dreaming` của thư mục bộ nhớ)
   - `briefing` — soạn và gửi «lịch hôm nay» buổi sáng từ thư mục bộ nhớ và cấu hình. Mục buổi sáng của các mô-đun lĩnh vực (ví dụ kế toán) được nhận riêng. Việc khởi chạy do chạy định kỳ của điểm vào đảm nhiệm (`docs/scheduling.md`)
   - `mail-check` — đọc hộp thư đến và chỉ báo trong tối đa 5 dòng những thư cần trả lời hoặc xử lý (chỉ đọc. Không gửi, trả lời, xóa hay sắp xếp). Cũng có thể chèn vào «lịch hôm nay» buổi sáng. Việc khởi chạy do chạy định kỳ của điểm vào đảm nhiệm
   - `ai-usage` — biến việc dùng AI vào việc gì và bao nhiêu trong một tuần thành một trang HTML dạng lịch kèm biểu đồ tròn theo phân loại (`scripts/ai_usage.py`. Không chứa nội dung trò chuyện, và tệp chỉ nằm trong máy tính này)

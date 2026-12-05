@@ -70,6 +70,21 @@
 - **兩者只安裝一個**。疊加安裝會出現兩個同名的 `dreaming`。安裝本外掛後不需要 one-memory
 - 記憶部分的正本是 one-memory（共用腳本與 `dreaming` 也在 one-memory）。這裡不修改，用 `tools/sync_one_memory.py` 複製
 
+## 整理 Claude 自己的記憶（內建 memory-dreaming）
+
+本外掛內建了 [memory-dreaming](https://github.com/sho5168/memory-dreaming)，用來整理 Claude Code 自身的記憶（auto memory：`~/.claude/projects/` 底下的 `MEMORY.md` 和主題檔案）。它與整理記憶資料夾的 `dreaming` 是兩回事。
+
+- 技能 `dream`：檢查 → 計畫 → 核准 → 套用。預設先提出方案，等你核准
+- 工作階段開始時做唯讀檢查，只在有值得注意的地方時才提示。工作階段結束時只記錄時間
+- 修改前一定先備份。不刪除檔案，而是移到 `archive/`
+- 要關閉 hook，請在 `~/.claude/memory-dreaming/settings.json` 寫入 `{"hooks": false}`
+
+如果你之前裝過單獨的 memory-dreaming，請解除安裝（即使兩者都裝了，hook 在同一個工作階段也不會重複提示，但一份就夠了）。
+
+```
+claude plugin uninstall memory-dreaming@memory-dreaming
+```
+
 ## 記憶資料夾裡有什麼
 
 ![記憶資料夾內容範例（演示使用者）](docs/images/memory-folder.png)
@@ -392,6 +407,7 @@ git clone https://github.com/sho5168/personal-work-agent ~/.cursor/plugins/local
     - `memory-conventions` — 記憶讀寫的規範（設定檔案、正本的確定方式、閱讀順序、寫入位置和格式、出處和可信度）。在任何環境中都以它為準
     - `memory-index` — 記憶整體目錄（index）的制作和維護方法
     - `dreaming` — 夜間記憶整理
+    - `dream` — 整理 Claude Code 自身的記憶（auto memory；memory-dreaming 的副本，與記憶資料夾的 `dreaming` 不同）
   - `briefing` — 根據記憶資料夾和設定，生成並送達早上的"今日行程"。領域模塊（例：會計）的早晨部分另行送達。喚醒由入口的定期任務負責（`docs/scheduling.md`）
   - `mail-check` — 讀取收件箱，只用最多 5 行告知需要回復或處理的郵件（只讀。不發送・回復・刪除・整理）。也可以插入早上的"今日行程"。喚醒由入口的定期任務負責
   - `ai-usage` — 把一週內在什麼事上花了多少 AI 的情況，做成行程表形式加按類別的餅圖的一頁 HTML（`scripts/ai_usage.py`。不包含對話內容，檔案只留在這台電腦內）

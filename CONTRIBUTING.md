@@ -37,7 +37,11 @@ python -X utf8 -m unittest discover -s tests -v
 
 ## 記憶の部分は直さない（写しです）
 
-`scripts/`・`skills/memory-*`・`skills/setup`・`skills/dreaming`・`templates/` のうち、`tools/ONE_MEMORY_UPSTREAM.json` に載っているファイルは、[one-memory](https://github.com/sho5168/one-memory) の写しです。ここでは直しません。one-memory で直して、`python tools/sync_one_memory.py --from ../one-memory` で写し直してください。このプラグインだけの機能は `scripts/memory_extension.py` と、このプラグイン自身のファイル（`agent_config.py`・`work_skills.py`・`skills/work-setup` など）に書きます。正本との一致は `ONE_MEMORY_DIR=../one-memory python -X utf8 -m unittest discover -s tests` で確かめられます。
+`scripts/`・`skills/memory-*`・`skills/setup`・`skills/dreaming`・`skills/dream`・`templates/` のうち、`tools/ONE_MEMORY_UPSTREAM.json` に載っているファイルは、[one-memory](https://github.com/sho5168/one-memory) の写しです。ここでは直しません。one-memory で直して、`python tools/sync_one_memory.py --from ../one-memory` で写し直してください。このプラグインだけの機能は `scripts/memory_extension.py` と、このプラグイン自身のファイル（`agent_config.py`・`work_skills.py`・`skills/work-setup` など）に書きます。正本との一致は `ONE_MEMORY_DIR=../one-memory python -X utf8 -m unittest discover -s tests` で確かめられます。
+
+## Claude のメモリ整理（dream）も写しです
+
+`skills/dream` と `scripts/claude_memory.py`・`memory_apply.py`・`memory_backup.py`・`memory_check.py`・`memory_hook.py` は、[memory-dreaming](https://github.com/sho5168/memory-dreaming) を one-memory が同梱したものの写しです。正本は memory-dreaming で、one-memory 経由で `tools/sync_one_memory.py` が写します。ここでは直しません。
 
 ## 守ってほしい安全の約束
 

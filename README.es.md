@@ -70,6 +70,21 @@ La parte de memoria (lectura y escritura de la memoria, configuración inicial, 
 - **Instala solo uno de los dos.** Si se superponen, quedan dos `dreaming` con el mismo nombre. Con este plugin instalado no necesitas one-memory
 - La fuente de verdad de la parte de memoria es one-memory (también los scripts compartidos y `dreaming`). Aquí no se edita; se copia con `tools/sync_one_memory.py`
 
+## Ordenar la memoria propia de Claude (incluye memory-dreaming)
+
+Este plugin incluye [memory-dreaming](https://github.com/sho5168/memory-dreaming), que ordena la memoria propia de Claude Code (auto memory: `MEMORY.md` y los archivos de temas bajo `~/.claude/projects/`). Es distinto de ordenar la carpeta de memoria (`dreaming`).
+
+- La skill `dream`: revisar, planificar, aprobar, aplicar. Por defecto propone y espera tu aprobación
+- Al iniciar la sesión hace una revisión de solo lectura y avisa únicamente si hay algo que atender. Al terminar la sesión solo registra la hora
+- Siempre hace una copia de seguridad antes de cambiar algo. Nunca borra archivos: los mueve a `archive/`
+- Para desactivar los hooks, escribe `{"hooks": false}` en `~/.claude/memory-dreaming/settings.json`
+
+Si tenías instalado memory-dreaming por separado, desinstálalo (aunque estén ambos, los hooks no avisan dos veces en la misma sesión, pero con una copia basta).
+
+```
+claude plugin uninstall memory-dreaming@memory-dreaming
+```
+
 ## Contenido de la carpeta de memoria
 
 ![Ejemplo del contenido de una carpeta de memoria (usuario de demostración)](docs/images/memory-folder.png)
@@ -392,6 +407,7 @@ Diferencias:
     - `memory-conventions` — normas para leer y escribir la memoria (archivo de configuración, cómo fijar la fuente de referencia, orden de lectura, dónde y en qué formato escribir, origen y grado de certeza). Es la referencia en cualquier entorno
     - `memory-index` — cómo crear y mantener el índice (index) de toda la memoria
     - `dreaming` — orden nocturno de la memoria
+    - `dream` — orden de la memoria propia de Claude Code (auto memory; copia de memory-dreaming, distinto del `dreaming` de la carpeta de memoria)
   - `briefing` — arma y entrega la «agenda de hoy» de la mañana a partir de la carpeta de memoria y la configuración. La sección matinal de los módulos de ámbito (por ejemplo, contabilidad) se recibe aparte. Lo activa la tarea periódica de la entrada (`docs/scheduling.md`)
   - `mail-check` — lee la bandeja de entrada y avisa, en 5 líneas como máximo, solo de los correos que requieren respuesta o atención (solo lectura. No envía, responde, borra ni clasifica). También se puede incluir en la «agenda de hoy» de la mañana. Lo activa la tarea periódica de la entrada
   - `ai-usage` — convierte en una sola página HTML, con forma de calendario y gráficos circulares por categoría, en qué y cuánto se ha usado la IA durante una semana (`scripts/ai_usage.py`. No incluye el contenido de las conversaciones y los archivos se quedan solo en este PC)

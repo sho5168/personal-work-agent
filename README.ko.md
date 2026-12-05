@@ -70,6 +70,21 @@
 - **둘 중 하나만 설치합니다**. 겹치면 같은 이름의 `dreaming`이 둘 나란히 놓입니다. 이 플러그인을 설치했다면 one-memory는 필요 없습니다
 - 기억 부분의 원본은 one-memory입니다(공용 스크립트와 `dreaming`도 one-memory). 여기서는 고치지 않고 `tools/sync_one_memory.py`로 복사합니다
 
+## Claude 자신의 메모리 정리(memory-dreaming 포함)
+
+이 플러그인에는 Claude Code 자신의 메모리(auto memory: `~/.claude/projects/` 아래의 `MEMORY.md`와 주제 파일)를 정리하는 [memory-dreaming](https://github.com/sho5168/memory-dreaming)이 들어 있습니다. 메모리 폴더를 정리하는 `dreaming`과는 별개입니다.
+
+- 스킬 `dream`: 점검 → 계획 → 승인 → 적용. 기본값은 제안하고 승인을 기다리는 것입니다
+- 세션 시작 때 읽기 전용 점검을 하고, 신경 쓸 점이 있을 때만 알립니다. 세션 종료 때는 시각만 기록합니다
+- 변경 전에 반드시 백업합니다. 파일은 지우지 않고 `archive/`로 옮깁니다
+- 훅을 끄려면 `~/.claude/memory-dreaming/settings.json`에 `{"hooks": false}`를 쓰세요
+
+예전에 단독 memory-dreaming을 설치했다면 제거하세요(둘 다 설치돼 있어도 훅이 같은 세션에서 두 번 안내하지는 않지만, 하나면 충분합니다).
+
+```
+claude plugin uninstall memory-dreaming@memory-dreaming
+```
+
 ## 기억 폴더의 내용
 
 ![기억 폴더 내용의 예(데모용 사용자)](docs/images/memory-folder.png)
@@ -392,6 +407,7 @@ Cursor를 다시 열고(또는 "Developer: Reload Window" 실행), 새 대화에
     - `memory-conventions` — 기억을 읽고 쓰는 규범(설정 파일, 원본을 정하는 방법, 읽는 순서, 쓰는 위치와 형식, 출처와 확실성). 어떤 환경에서도 원본
     - `memory-index` — 기억 전체의 목차(index)를 만들고 유지하는 방법
     - `dreaming` — 밤 기억 정리
+    - `dream` — Claude Code 자신의 메모리(auto memory) 정리(memory-dreaming의 사본. 메모리 폴더의 `dreaming`과는 별개)
   - `briefing` — 아침의 "오늘의 일정"을 기억 폴더와 설정으로 구성하여 전달합니다. 분야 모듈(예: 경리)의 아침 절은 별도로 받습니다. 실행시키는 것은 진입점의 정기 실행(`docs/scheduling.md`)
   - `mail-check` — 받은편지함을 읽고 답장이나 대응이 필요한 메일만 최대 5줄로 알려 줍니다(읽기만. 전송·답장·삭제·정리는 하지 않음). 아침의 "오늘의 일정"에도 끼워 넣을 수 있습니다. 실행시키는 것은 진입점의 정기 실행
   - `ai-usage` — 1주일 동안 AI를 무엇에 얼마나 썼는지를 일정표 형태와 분류별 원그래프의 HTML 한 장으로 만듭니다(`scripts/ai_usage.py`. 대화 내용은 넣지 않으며, 파일은 이 PC 안에만 있음)
