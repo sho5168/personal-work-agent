@@ -214,7 +214,7 @@ class StartCommand(unittest.TestCase):
 
 class ReadmeAndDocs(unittest.TestCase):
     def test_readme_quickstart_comes_first(self):
-        text = (ROOT / 'README.md').read_text(encoding='utf-8')
+        text = (ROOT / 'README.ja.md').read_text(encoding='utf-8')
         self.assertLess(text.index('## すぐ使い始める（3分）'), text.index('## 考え方'))
         for phrase in ('/plugin marketplace add', '/plugin install', '設定を始める', 'install.sh', 'install.ps1', 'doctor.py',
                        'claude plugin uninstall', 'docs/cloud.md'):
@@ -223,7 +223,7 @@ class ReadmeAndDocs(unittest.TestCase):
         self.assertLess(text.index('/plugin marketplace add'), text.index('curl -fsSL'))
 
     def test_readme_state_section_lists_unverified_items(self):
-        text = (ROOT / 'README.md').read_text(encoding='utf-8')
+        text = (ROOT / 'README.ja.md').read_text(encoding='utf-8')
         state = text[text.index('## 状態'):]
         for phrase in ('動くもの', 'まだ実機で確かめていない', 'install.ps1', 'Gemini CLI', '定期実行'):
             self.assertIn(phrase, state)

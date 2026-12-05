@@ -302,7 +302,7 @@ class SetupTriggerAndOrder(unittest.TestCase):
         self.assertLess(head.index('設定を始める'), head.index('はじめる'))
         self.assertEqual(setup.count('はじめる'), 1)  # 説明文の別名だけ
         self.assertIn('同じ意味の言葉', head)  # 言い方が違っても設定を始める
-        for path in ('README.md', 'commands/start.md', 'rules/AGENTS.md'):
+        for path in ('README.ja.md', 'commands/start.md', 'rules/AGENTS.md'):
             with self.subTest(path=path):
                 self.assertIn('設定を始める', self.read(path))
                 self.assertNotIn('はじめる', self.read(path))
@@ -383,7 +383,7 @@ class SchedulingViaDesktopApps(unittest.TestCase):
         for word in ('launchd', 'crontab', 'タスク スケジューラ', 'claude -p', 'StartCalendarInterval'):
             with self.subTest(word=word):
                 self.assertNotIn(word, text)
-        for relative in ('README.md', 'README.en.md', 'skills/agent-core/SKILL.md'):
+        for relative in ('README.ja.md', 'README.md', 'skills/agent-core/SKILL.md'):
             with self.subTest(relative=relative):
                 self.assertNotIn('launchd', self.read(relative))
                 self.assertNotIn('claude -p', self.read(relative))
@@ -406,7 +406,7 @@ class ObsidianNeutral(unittest.TestCase):
 class Links(unittest.TestCase):
     def test_relative_markdown_links_exist(self):
         targets = [p for p in tracked_files() if p.suffix == '.md' and p.is_file() and (
-            p == ROOT / 'README.md' or ROOT / 'skills' in p.parents or ROOT / 'references' in p.parents
+            p in (ROOT / 'README.ja.md', ROOT / 'README.md') or ROOT / 'skills' in p.parents or ROOT / 'references' in p.parents
             or ROOT / 'docs' in p.parents or ROOT / 'examples' / 'sample-vault' in p.parents)]
         self.assertTrue(targets)
         for path in targets:

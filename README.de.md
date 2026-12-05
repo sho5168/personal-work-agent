@@ -3,7 +3,7 @@
 [![tests](https://github.com/sho5168/personal-work-agent/actions/workflows/ci.yml/badge.svg)](https://github.com/sho5168/personal-work-agent/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-[日本語](README.md) | [English](README.en.md) | [简体中文](README.zh-CN.md) | [繁體中文](README.zh-TW.md) | [한국어](README.ko.md) | [Español](README.es.md) | [Português (Brasil)](README.pt-BR.md) | [Français](README.fr.md) | [Deutsch](README.de.md) | [Tiếng Việt](README.vi.md) | [Bahasa Indonesia](README.id.md) | [हिन्दी](README.hi.md)
+[English](README.md) | [日本語](README.ja.md) | [简体中文](README.zh-CN.md) | [繁體中文](README.zh-TW.md) | [한국어](README.ko.md) | [Español](README.es.md) | [Português (Brasil)](README.pt-BR.md) | [Français](README.fr.md) | [Deutsch](README.de.md) | [Tiếng Việt](README.vi.md) | [Bahasa Indonesia](README.id.md) | [हिन्दी](README.hi.md)
 
 **Ein Plugin, mit dem Berufstätige, die KI noch nicht gut nutzen können, in ihrer eigenen Umgebung einen eigenen KI-Agenten aufbauen können.**
 
@@ -13,7 +13,7 @@ Er lernt Ihre Arbeit aus den alltäglichen Gesprächen, erstellt selbst Skills (
 
 > Beitrag zum Google AI Challenge (Google Japan), Kategorie Arbeiten und Lernen.
 
-> Hinweis zur Übersetzung: Maßgeblich ist die japanische Fassung [README.md](README.md). Dieses Dokument ist eine Übersetzung und kann etwas hinterherhinken.
+> Hinweis zur Übersetzung: Maßgeblich ist die japanische Fassung [README.ja.md](README.ja.md). Dieses Dokument ist eine Übersetzung und kann etwas hinterherhinken.
 
 ## Was er kann
 

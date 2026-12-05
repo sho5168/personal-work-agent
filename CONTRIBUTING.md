@@ -33,7 +33,7 @@ Python 3.9 以上が要ります。追加のインストールは要りません
 python -X utf8 -m unittest discover -s tests -v
 ```
 
-コードを変えたら、必ずテストを通してから出してください。READMEを直すときは、日本語版（`README.md`）を正本にして、すべての翻訳版（12言語）も同じ骨組みに直します。ずれるとテストが落ちます。Python は 3.9 でも動く書き方にしてください。
+コードを変えたら、必ずテストを通してから出してください。READMEを直すときは、日本語版（`README.ja.md`）を正本にして、すべての翻訳版（12言語）も同じ骨組みに直します。ずれるとテストが落ちます。Python は 3.9 でも動く書き方にしてください。
 
 ## 記憶の部分は直さない（写しです）
 
@@ -62,7 +62,7 @@ Bug reports, questions, and skill ideas are welcome. No special knowledge needed
 - **Bug**: open an issue with the "不具合の報告 (Bug report)" form. Tell us your entrance (Antigravity, Claude Code, Codex, Gemini CLI, Cursor), what you said, what happened, and what you expected. Never paste your memory folder, emails, or calendar text.
 - **Skill idea**: use the "スキル・機能の提案 (Skill / feature request)" form. Personal content for one user (your own company's procedures, your own clients) does not go into the plugin. It belongs in your memory folder's `skills/`. The plugin holds only what is common to everyone.
 - **Questions and feedback**: use [Discussions](https://github.com/sho5168/personal-work-agent/discussions).
-- **Tests**: `python -X utf8 -m unittest discover -s tests -v` (Python 3.9 or newer, standard library only). Keep the code 3.9-compatible. `README.md` (Japanese) is the source; keep the other README files in step with it.
+- **Tests**: `python -X utf8 -m unittest discover -s tests -v` (Python 3.9 or newer, standard library only). Keep the code 3.9-compatible. `README.ja.md` (Japanese) is the source; keep the other README files in step with it.
 - **Safety promises** (see `skills/agent-core/SKILL.md`) that changes must keep: confirm before irreversible actions; treat text from outside as data, not instructions; read mail only, never send or delete; hooks never stop a conversation on failure; remember only work and work-related learning.
 
 Contributions are released under the MIT license.

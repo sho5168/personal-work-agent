@@ -3,7 +3,7 @@
 [![tests](https://github.com/sho5168/personal-work-agent/actions/workflows/ci.yml/badge.svg)](https://github.com/sho5168/personal-work-agent/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-[日本語](README.md) | [English](README.en.md) | [简体中文](README.zh-CN.md) | [繁體中文](README.zh-TW.md) | [한국어](README.ko.md) | [Español](README.es.md) | [Português (Brasil)](README.pt-BR.md) | [Français](README.fr.md) | [Deutsch](README.de.md) | [Tiếng Việt](README.vi.md) | [Bahasa Indonesia](README.id.md) | [हिन्दी](README.hi.md)
+[English](README.md) | [日本語](README.ja.md) | [简体中文](README.zh-CN.md) | [繁體中文](README.zh-TW.md) | [한국어](README.ko.md) | [Español](README.es.md) | [Português (Brasil)](README.pt-BR.md) | [Français](README.fr.md) | [Deutsch](README.de.md) | [Tiếng Việt](README.vi.md) | [Bahasa Indonesia](README.id.md) | [हिन्दी](README.hi.md)
 
 **एक प्लगइन, जिससे वे कामकाजी पेशेवर, जो अभी AI का पूरा उपयोग नहीं कर पाते, अपने ही परिवेश में अपना निजी AI एजेंट बना सकते हैं।**
 
@@ -13,7 +13,7 @@
 
 > Google AI Challenge (Google Japan) की "काम करना और सीखना" श्रेणी में भेजी गई प्रविष्टि।
 
-> अनुवाद की टिप्पणी: जापानी संस्करण [README.md](README.md) ही मूल पाठ है। यह दस्तावेज़ उसका अनुवाद है और थोड़ा पीछे रह सकता है।
+> अनुवाद की टिप्पणी: जापानी संस्करण [README.ja.md](README.ja.md) ही मूल पाठ है। यह दस्तावेज़ उसका अनुवाद है और थोड़ा पीछे रह सकता है।
 
 ## यह क्या कर सकता है
 
