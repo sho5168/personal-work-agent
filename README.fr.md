@@ -70,6 +70,21 @@ La partie mémoire (lecture et écriture de la mémoire, configuration initiale,
 - **N'installez qu'un des deux.** En les superposant, deux `dreaming` de même nom se retrouvent côte à côte. Avec ce plugin installé, one-memory est inutile
 - La source de vérité de la partie mémoire est one-memory (les scripts partagés et `dreaming` aussi). On ne la modifie pas ici ; on la copie avec `tools/sync_one_memory.py`
 
+## Ranger la mémoire propre de Claude (memory-dreaming inclus)
+
+Ce plugin inclut [memory-dreaming](https://github.com/sho5168/memory-dreaming), qui range la mémoire propre de Claude Code (auto memory : `MEMORY.md` et les fichiers de sujets sous `~/.claude/projects/`). C'est distinct du rangement du dossier de mémoire (`dreaming`).
+
+- La skill `dream` : vérifier, planifier, approuver, appliquer. Par défaut, elle propose et attend votre approbation
+- Au début de la session, elle fait une vérification en lecture seule et ne prévient que s'il y a quelque chose à voir. À la fin de la session, elle enregistre seulement l'heure
+- Elle fait toujours une sauvegarde avant de modifier quoi que ce soit. Elle ne supprime jamais de fichier : elle les déplace dans `archive/`
+- Pour désactiver les hooks, écrivez `{"hooks": false}` dans `~/.claude/memory-dreaming/settings.json`
+
+Si vous aviez installé memory-dreaming seul, désinstallez-le (même avec les deux installés, les hooks ne signalent pas deux fois dans la même session, mais une seule copie suffit).
+
+```
+claude plugin uninstall memory-dreaming@memory-dreaming
+```
+
 ## Contenu du dossier de mémoire
 
 ![Exemple du contenu d'un dossier de mémoire (utilisateur de démonstration)](docs/images/memory-folder.png)
@@ -392,6 +407,7 @@ Différences :
     - `memory-conventions` — règles de lecture et d'écriture de la mémoire (fichier de configuration, façon de fixer la référence, ordre de lecture, où et sous quelle forme écrire, origine et degré de certitude). Fait foi dans tout environnement
     - `memory-index` — comment créer et entretenir l'index (index) de toute la mémoire
     - `dreaming` — rangement nocturne de la mémoire
+    - `dream` — rangement de la mémoire propre de Claude Code (auto memory ; copie de memory-dreaming, distinct du `dreaming` du dossier de mémoire)
   - `briefing` — compose et remet l'« agenda du jour » du matin à partir du dossier de mémoire et de la configuration. La section matinale des modules de domaine (par exemple la comptabilité) est reçue séparément. Le déclenchement est assuré par l'exécution périodique du point d'entrée (`docs/scheduling.md`)
   - `mail-check` — lit la boîte de réception et signale, en 5 lignes au plus, seulement les e-mails qui demandent une réponse ou une action (lecture seule. N'envoie, ne répond, ne supprime ni ne classe). Peut aussi être inséré dans l'« agenda du jour » du matin. Le déclenchement est assuré par l'exécution périodique du point d'entrée
   - `ai-usage` — transforme en une seule page HTML, sous forme d'agenda et de diagrammes circulaires par catégorie, à quoi et combien l'IA a été utilisée pendant une semaine (`scripts/ai_usage.py`. Ne contient pas le contenu des conversations, et les fichiers restent uniquement sur ce PC)

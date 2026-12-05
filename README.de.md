@@ -70,6 +70,21 @@ Der Gedächtnisteil (Gedächtnis lesen und schreiben, Ersteinrichtung, Hooks, di
 - **Installieren Sie nur eines der beiden.** Übereinander installiert, stünden zwei gleichnamige `dreaming` nebeneinander. Mit diesem Plugin brauchen Sie one-memory nicht
 - Maßgebliche Quelle des Gedächtnisteils ist one-memory (auch die gemeinsamen Skripte und `dreaming`). Hier wird nichts geändert; es wird mit `tools/sync_one_memory.py` kopiert
 
+## Claudes eigenes Gedächtnis aufräumen (memory-dreaming enthalten)
+
+Dieses Plugin enthält [memory-dreaming](https://github.com/sho5168/memory-dreaming), das Claude Codes eigenes Gedächtnis aufräumt (Auto Memory: `MEMORY.md` und Themendateien unter `~/.claude/projects/`). Das ist etwas anderes als das Aufräumen des Gedächtnisordners (`dreaming`).
+
+- Der Skill `dream`: prüfen, planen, genehmigen, anwenden. Standardmäßig schlägt er vor und wartet auf Ihre Genehmigung
+- Beim Sitzungsstart macht er eine schreibgeschützte Prüfung und meldet sich nur, wenn etwas auffällt. Beim Sitzungsende speichert er nur die Uhrzeit
+- Vor jeder Änderung legt er immer eine Sicherung an. Er löscht keine Dateien, sondern verschiebt sie nach `archive/`
+- Zum Abschalten der Hooks schreiben Sie `{"hooks": false}` in `~/.claude/memory-dreaming/settings.json`
+
+Falls Sie das eigenständige memory-dreaming installiert hatten, deinstallieren Sie es (auch mit beiden installiert weisen die Hooks in derselben Sitzung nicht doppelt hin, aber eine Kopie genügt).
+
+```
+claude plugin uninstall memory-dreaming@memory-dreaming
+```
+
 ## Inhalt des Gedächtnisordners
 
 ![Beispiel für den Inhalt eines Gedächtnisordners (Demo-Nutzer)](docs/images/memory-folder.png)
@@ -392,6 +407,7 @@ Unterschiede:
     - `memory-conventions` — Regeln zum Lesen und Schreiben des Gedächtnisses (Konfigurationsdatei, wie die maßgebliche Quelle bestimmt wird, Lesereihenfolge, Schreibziel und Format, Herkunft und Gewissheit). In jeder Umgebung maßgeblich
     - `memory-index` — wie das Inhaltsverzeichnis (index) des gesamten Gedächtnisses erstellt und gepflegt wird
     - `dreaming` — nächtliches Aufräumen des Gedächtnisses
+    - `dream` — Claude Codes eigenes Gedächtnis aufräumen (Auto Memory; Kopie von memory-dreaming, getrennt vom `dreaming` des Gedächtnisordners)
   - `briefing` — stellt den „Tagesplan“ am Morgen aus Gedächtnisordner und Konfiguration zusammen und liefert ihn. Der Morgenabschnitt der Bereichsmodule (zum Beispiel Buchhaltung) wird separat empfangen. Angestoßen wird er vom regelmäßigen Lauf des Einstiegspunkts (`docs/scheduling.md`)
   - `mail-check` — liest den Posteingang und meldet in höchstens 5 Zeilen nur die E-Mails, die eine Antwort oder Maßnahme erfordern (nur lesen. Es wird nicht gesendet, geantwortet, gelöscht oder sortiert). Lässt sich auch in den „Tagesplan“ am Morgen einfügen. Angestoßen wird er vom regelmäßigen Lauf des Einstiegspunkts
   - `ai-usage` — macht daraus, wofür und wie viel die KI innerhalb einer Woche genutzt wurde, eine einzige HTML-Seite in Form eines Terminplans mit Kreisdiagrammen je Kategorie (`scripts/ai_usage.py`. Der Inhalt der Gespräche ist nicht enthalten, und die Dateien bleiben nur auf diesem PC)

@@ -70,6 +70,21 @@ The memory part (reading and writing memory, first-time setup, hooks, the nightl
 - **Install only one of the two.** Stacking them puts two `dreaming` skills with the same name side by side. With this plugin installed you do not need one-memory
 - The source of truth for the memory part is one-memory (the shared scripts and `dreaming` included). It is not edited here; it is copied with `tools/sync_one_memory.py`
 
+## Tidying Claude's own memory (memory-dreaming included)
+
+This plugin bundles [memory-dreaming](https://github.com/sho5168/memory-dreaming), which tidies Claude Code's own memory (auto memory: `MEMORY.md` and topic files under `~/.claude/projects/`). It is separate from tidying the memory folder (`dreaming`).
+
+- The `dream` skill: check, plan, approval, apply. By default it proposes and waits for your approval
+- At session start it runs a read-only check and speaks up only when something needs attention. At session end it only records the time
+- It always takes a backup before changing anything. It never deletes files; it moves them to `archive/`
+- To turn the hooks off, put `{"hooks": false}` in `~/.claude/memory-dreaming/settings.json`
+
+If you had the standalone memory-dreaming installed, uninstall it (the hooks do not nudge twice in the same session even if both are installed, but one copy is enough).
+
+```
+claude plugin uninstall memory-dreaming@memory-dreaming
+```
+
 ## Inside a memory folder
 
 ![An example memory folder (the demo user)](docs/images/memory-folder.png)
@@ -391,6 +406,7 @@ Differences:
     - `memory-conventions` — how memory is read and written (the settings file, deciding the source of truth, reading order, where and in what form to write, provenance and certainty). Canonical in every environment
     - `memory-index` — how to build and maintain the memory folder's index
     - `dreaming` — the nightly memory consolidation
+    - `dream` — tidying Claude Code's own memory (auto memory; a copy of memory-dreaming, separate from the memory folder's `dreaming`)
   - `briefing` — builds the morning "today's plan" from the memory folder and settings and delivers it. A domain module's (e.g. accounting) morning section is received and delivered separately. The scheduled run that wakes it is set up by the entry point (`docs/scheduling.md`)
   - `mail-check` — reads the inbox and reports only the mails that need your action, in at most 5 lines (read-only: never sends, replies, deletes, or files). It can also be inserted into the morning plan. Woken by the entrance's scheduled run
   - `ai-usage` — turns a week of AI use into one HTML figure: a calendar-style week view and a per-category pie chart (`scripts/ai_usage.py`; no conversation content in the figure, and the file stays on this PC)

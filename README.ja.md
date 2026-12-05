@@ -74,6 +74,21 @@
 - **2つのうち、どちらか1つだけ入れる**。重ねると同じ名前の `dreaming` が2つ並ぶ。このプラグインを入れたら、one-memory は要らない
 - 記憶の部分の正本は one-memory（共有のスクリプトと `dreaming` も one-memory）。ここでは直さず、`tools/sync_one_memory.py` で写す
 
+## Claude のメモリ整理（memory-dreaming を同梱）
+
+Claude Code 自身のメモリ（auto memory。`~/.claude/projects/` の `MEMORY.md` とトピックファイル）を整える [memory-dreaming](https://github.com/sho5168/memory-dreaming) を同梱している。記憶フォルダの整理（`dreaming`）とは別もの。
+
+- スキル `dream`：点検 → 計画 → 承認 → 適用。既定は、提案して承認を待つ
+- セッション開始に読み取り専用の点検をして、気になる点があるときだけ案内する。セッション終了は時刻を記録するだけ
+- 変更の前に必ず控えを取る。ファイルは消さず、`archive/` へ移す
+- 止めるときは `~/.claude/memory-dreaming/settings.json` に `{"hooks": false}`
+
+以前に単体の memory-dreaming を入れていたら、外す（入れたままでも、フックは同じセッションで二重には案内しないが、1つあれば足りる）。
+
+```
+claude plugin uninstall memory-dreaming@memory-dreaming
+```
+
 ## 記憶フォルダの中身
 
 ![記憶フォルダの中身の例（デモ用の利用者）](docs/images/memory-folder.png)
@@ -396,6 +411,7 @@ Cursor を開き直す（またはコマンドで「Developer: Reload Window」�
     - `memory-conventions` — 記憶の読み書きの作法（設定ファイル、正本の決め方、読む順、書く先と形式、出どころと確かさ）。どの環境でも正
     - `memory-index` — 記憶全体の目次（index）の作り方と保ち方
     - `dreaming` — 夜間の記憶整理
+    - `dream` — Claude Code 自身のメモリ（auto memory）の整理（memory-dreaming の写し。記憶フォルダの `dreaming` とは別）
   - `briefing` — 朝の「今日の予定」を記憶フォルダと設定から組み立てて届ける。分野モジュール（例: 経理）の朝の節は別便で受け取る。起こすのは入口の定期実行（`docs/scheduling.md`）
   - `mail-check` — 受信トレイを読み、返事や対応が要るメールだけを最大5行で知らせる（読むだけ。送信・返信・削除・整理はしない）。朝の「今日の予定」にも差し込める。起こすのは入口の定期実行
   - `ai-usage` — 1週間にAIを何にどれだけ使ったかを、予定表の形と分類ごとの円グラフの1枚のHTMLにする（`scripts/ai_usage.py`。会話の中身は入れず、ファイルはこのPCの中だけ）

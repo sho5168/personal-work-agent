@@ -24,6 +24,8 @@ class OneMemoryVendor(unittest.TestCase):
         files = data['files']
         self.assertIn('skills/memory-core/SKILL.md', files)
         self.assertIn('skills/dreaming/SKILL.md', files)
+        self.assertIn('skills/dream/SKILL.md', files)  # memory-dreaming（one-memory 経由）
+        self.assertIn('scripts/memory_hook.py', files)
         self.assertNotIn('skills/dreaming/UPSTREAM.json', files)
         self.assertTrue(any(f.startswith('scripts/') for f in files))
         self.assertTrue(any(f.startswith('templates/') for f in files))
