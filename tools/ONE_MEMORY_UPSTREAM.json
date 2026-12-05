@@ -1,5 +1,5 @@
 {
-  "commit": "65a44932f2f38a7729d59397e9b3c4bf541c511c",
+  "commit": "90c73abd7063f212a3b5d0961cf0bc5ea08adee5",
   "files": {
     "scripts/boot_launcher.py": "45daf59feaac98c829350429a224fd11dc263c86d41195251b625974ac2ec1de",
     "scripts/claude_memory.py": "1d9b5b0b673a9a9c09247e855df3c3395dd27b3edd2b6af46aeb19fb1ed309ba",
