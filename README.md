@@ -220,7 +220,7 @@ Your memory folder and your settings file (`~/.work-agent/config.json`) are *not
 The basic way is to install it as a plugin in Claude Code or Codex. If you also want chats with Muse, the Claude app, or ChatGPT recorded, you need no plugin; do just these two things:
 
 1. Turn on the connector for wherever your memory folder lives (the Drive connector for Google Drive)
-2. Write this one line in that app's preferences (custom instructions): `First read .agent/boot.md in the memory folder agent-memory and follow its rules.` (use your real folder name; the same line is shown at the end of first setup)
+2. Write this one line in that app's preferences (custom instructions): `First, read .agent/boot.md in agent-memory, the memory folder that I own (never one shared with me), and follow its rules.` (use your real folder name; the same line is shown at the end of first setup)
 
 - Right after first setup, `.agent/boot.md` (the key points and writing rules) is created automatically. The nightly pass only updates it. A `boot.md` that was written by hand or edited by another app is never overwritten; the new version goes to `.agent/boot.suggested.md`
 - The entry skill `memory-bootstrap` only says "read `.agent/boot.md` first" when memory or remembering comes up (when the plugin is installed)
