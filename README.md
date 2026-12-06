@@ -215,15 +215,19 @@ claude plugin uninstall personal-work-agent@personal-work-agent
 
 Your memory folder and your settings file (`~/.work-agent/config.json`) are *not* deleted.
 
-**Using it on phone and claude.ai**
+**Recording chats in other apps too (phone, the browser version of Claude, Muse, ChatGPT, and so on)**
 
-Even where hooks do not run (claude.ai, phone), the memory folder works from the start.
+The basic way is to install it as a plugin in Claude Code or Codex. If you also want chats with Muse, the Claude app, or ChatGPT recorded, you need no plugin; do just these two things:
+
+1. Turn on the connector for wherever your memory folder lives (the Drive connector for Google Drive)
+2. Write this one line in that app's preferences (custom instructions): `First read .agent/boot.md in the memory folder agent-memory and follow its rules.` (use your real folder name; the same line is shown at the end of first setup)
 
 - Right after first setup, `.agent/boot.md` (the key points and writing rules) is created automatically. The nightly pass only updates it. A `boot.md` that was written by hand or edited by another app is never overwritten; the new version goes to `.agent/boot.suggested.md`
-- At the end of first setup, one line to paste into Claude's preferences is shown: `First read .agent/boot.md in the memory folder agent-memory and follow its rules.` (use your real folder name; Japanese text works the same)
-- The entry skill `memory-bootstrap` only says "read `.agent/boot.md` first" when memory or remembering comes up
-- Mobile is read-mostly plus append: existing files are not edited; write new files or the per-device ledger
-- The check (`doctor.py`) looks for `boot.md` and its age, and for angle brackets in skill descriptions (which fail claude.ai validation)
+- The entry skill `memory-bootstrap` only says "read `.agent/boot.md` first" when memory or remembering comes up (when the plugin is installed)
+- Mobile and similar apps are read-mostly plus append: existing files are not edited; write new files or the per-device ledger
+- With only the two steps above, the memory folder can be read and appended to, but automatic recall and the nightly pass do not run
+- The line finds the folder by name only. If a shared folder has the same name, it may read that one by mistake (keep the name unique and check that it is your folder)
+- The check (`doctor.py`) looks for `boot.md` and its age, and for angle brackets in skill descriptions (which cause validation errors)
 
 ## Philosophy
 
