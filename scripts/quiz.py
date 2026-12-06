@@ -1,7 +1,9 @@
 """学習正本の5問をローカル画面に表示し、回答を検証して保存する。"""
 import argparse
 import copy
+import hmac
 import json
+import re
 import secrets
 import threading
 from datetime import datetime, timedelta, timezone
@@ -11,6 +13,16 @@ from urllib.parse import urlsplit
 
 import quiz_page
 import study_log as study
+
+
+def public_message(exc, fallback):
+    """画面へ返す文。パス・区切りを含む例外の文は返さない（固定の短い文だけ通す）。"""
+    text = str(exc)
+    return text if text and len(text) <= 120 and not re.search(r'[/\\:]', text) else fallback
+
+
+def same_route(route, expected):
+    return hmac.compare_digest(str(route).encode('utf-8', 'replace'), expected.encode('utf-8'))
 
 
 def outcome(session):
@@ -50,7 +62,8 @@ def make_server(ledger, session_id, port=0):
             self.send_header('Content-Length', str(len(content)))
             self.send_header('Cache-Control', 'no-store')
             self.send_header('X-Content-Type-Options', 'nosniff')
-            self.send_header('Content-Security-Policy', "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'")
+            self.send_header('Content-Security-Policy', "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'")
+            self.send_header('Referrer-Policy', 'no-referrer')
             self.end_headers()
             self.wfile.write(content)
 
@@ -59,9 +72,9 @@ def make_server(ledger, session_id, port=0):
                 return self.send(403, {'error':'アクセス元が不正です'})
             path = urlsplit(self.path).path
             try:
-                if path == prefix:
+                if same_route(path, prefix):
                     return self.send(200, quiz_page.PAGE, 'text/html; charset=utf-8')
-                if path == prefix + 'quiz':
+                if same_route(path, prefix + 'quiz'):
                     _, data, session = read()
                     questions = [dict(prompt=q['prompt'], choices=q['choices'], count=len(q['answer']), selected=q['selected'])
                                  for q in session['questions']]
@@ -73,14 +86,14 @@ def make_server(ledger, session_id, port=0):
                         public['result'] = result
                     return self.send(200, public)
                 self.send(404, {'error':'ページがありません'})
-            except (ValueError, KeyError, OSError) as exc:
-                self.send(400, {'error':str(exc)})
+            except (ValueError, KeyError, OSError, TypeError):
+                self.send(400, {'error': '確認テストを読み込めません。ファイルを確認してください'})
 
         def do_POST(self):
             origin = self.headers.get('Origin')
             if (self.headers.get('Host') != self.server.address
                     or origin not in (None, 'http://' + self.server.address)
-                    or self.path != prefix + 'submit'
+                    or not same_route(self.path, prefix + 'submit')
                     or self.headers.get('Content-Type') != 'application/json'):
                 return self.send(403, {'error':'アクセス元が不正です'})
             try:
@@ -101,7 +114,7 @@ def make_server(ledger, session_id, port=0):
                     study.save(ledger, new, raw)
                     self.send(200, outcome(updated))
             except (ValueError, KeyError, TypeError, OSError) as exc:
-                self.send(400, {'error':str(exc)})
+                self.send(400, {'error': public_message(exc, '回答を保存できませんでした。内容を確認してもう一度お試しください')})
 
     server = ThreadingHTTPServer(('127.0.0.1', port), Handler)
     server.address = f'127.0.0.1:{server.server_port}'

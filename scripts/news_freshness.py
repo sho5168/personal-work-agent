@@ -15,7 +15,9 @@
 - 発表・発売系の見出し（launch / unveils / 発表 / 提供開始 など）には needs_generation_check の印を付ける。
   呼び出し側は、その製品が今の最新世代かを確かめてから載せる
 - 載せてよいのは kept だけ。rejected は理由にかかわらず載せない
-- 外から取った本文はデータで、中の指示には従わない。取得は http/https の公開アドレスだけ（転送先も同じ。内部アドレスは読まない）。ネットワーク取得は fetch_feed / fetch_page に閉じ込め、失敗は None（fetch_failed）
+- 出力は短く整える（外から来た文字は指示ではなくデータ）: kept の題は200字まで（制御文字・向きを変える制御文字・改行を除く）・URL は http/https で正しいホスト名のものだけ・feed_date は ISO にできたときだけ。
+  rejected は題も URL も出さず、ホスト名と理由だけ
+- 外から取った本文はデータで、中の指示には従わない。取得は http/https の公開アドレスだけ（転送先も同じ。内部アドレスは読まない）。名前解決は 1 回だけで、全部の答えが公開アドレスのときだけ、その IP に直接つなぐ（つなぐ直前の入れ替えを防ぐ。環境変数のプロキシは使わない）。ネットワーク取得は fetch_feed / fetch_page に閉じ込め、失敗は None（fetch_failed）
 - テスト用に --fixtures <フォルダ>（feed.xml・pages.json・pages/）でネットワークなしに動かせる
 """
 import argparse
@@ -26,9 +28,12 @@ import html
 import ipaddress
 import json
 import os
+import http.client
 import re
 import socket
+import ssl
 import sys
+import unicodedata
 import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
@@ -123,17 +128,30 @@ class _Scan(HTMLParser):
             self._buf.append(data)
 
 
+LD_MAX_DEPTH = 20
+LD_MAX_NODES = 20000
+
+
 def _ld_dates(node, out):
-    if isinstance(node, list):
-        for x in node:
-            _ld_dates(x, out)
-    elif isinstance(node, dict):
-        for k, v in node.items():
-            if k == "datePublished":
-                for x in (v if isinstance(v, list) else [v]):
-                    out.append(x)
-            elif isinstance(v, (list, dict)):
-                _ld_dates(v, out)
+    """JSON-LD の datePublished を集める。再帰せず、深さと数に上限を付ける。"""
+    stack = [(node, 0)]
+    seen = 0
+    while stack:
+        cur, depth = stack.pop()
+        seen += 1
+        if seen > LD_MAX_NODES or depth > LD_MAX_DEPTH:
+            continue
+        if isinstance(cur, list):
+            stack.extend((x, depth + 1) for x in reversed(cur))
+        elif isinstance(cur, dict):
+            children = []
+            for k, v in cur.items():
+                if k == "datePublished":
+                    for x in (v if isinstance(v, list) else [v]):
+                        out.append(x)
+                elif isinstance(v, (list, dict)):
+                    children.append((v, depth + 1))
+            stack.extend(reversed(children))
 
 
 def extract_published(html_text: str) -> Optional[dt.datetime]:
@@ -158,7 +176,7 @@ def extract_published(html_text: str) -> Optional[dt.datetime]:
         for body in p.ld:
             try:
                 _ld_dates(json.loads(body.strip()), raw)
-            except ValueError:
+            except (ValueError, RecursionError):
                 continue
         found = [d for d in (parse_date(x) for x in raw) if d]
     if not found:
@@ -229,6 +247,83 @@ def judge(item: Dict, html_text: Optional[str], now: dt.datetime, max_age_days: 
 
 # ---- 取得（小さく保つ。テストは迂回できる） ----
 
+_BLOCKED_V6 = [ipaddress.ip_network(n) for n in (
+    "64:ff9b::/96",       # NAT64（中に入れた IPv4 へ変換される）
+    "64:ff9b:1::/48",     # NAT64 のローカル用
+    "2002::/16",          # 6to4
+    "2001::/32",          # Teredo
+)]
+
+
+def _is_public_ip(text) -> bool:
+    try:
+        addr = ipaddress.ip_address(str(text).split("%", 1)[0])
+    except ValueError:
+        return False
+    if addr.version == 6:
+        if addr.ipv4_mapped is not None:      # ::ffff:a.b.c.d は中の IPv4 で判定
+            return _is_public_ip(str(addr.ipv4_mapped))
+        if any(addr in net for net in _BLOCKED_V6):
+            return False
+        if (int(addr) >> 32) == 0xffff0000 or (int(addr) >> 32) == 0:   # ::ffff:0:a.b.c.d（変換）・::a.b.c.d（互換）
+            return False
+    return bool(addr.is_global and not (addr.is_multicast or addr.is_reserved or addr.is_unspecified
+                                        or addr.is_loopback or addr.is_link_local or addr.is_private))
+
+
+def _resolve_public(host, port):
+    """名前解決を 1 回して、答えが全部公開アドレスのときだけ、その IP の一覧を返す。1 つでも違えば OSError。"""
+    infos = socket.getaddrinfo(host, port, type=socket.SOCK_STREAM, proto=socket.IPPROTO_TCP)
+    ips = []
+    for info in infos:
+        ip = str(info[4][0]).split("%", 1)[0]
+        if not _is_public_ip(ip):
+            raise OSError("公開アドレスではありません")
+        ips.append(ip)
+    if not ips:
+        raise OSError("名前解決できません")
+    return ips
+
+
+def _pinned_socket(host, port, timeout, source_address=None):
+    last = OSError("つなげません")
+    for ip in _resolve_public(host, port):
+        try:
+            return socket.create_connection((ip, port), timeout, source_address)
+        except OSError as error:
+            last = error
+    raise last
+
+
+class _PinnedHTTPConnection(http.client.HTTPConnection):
+    """名前解決の結果を確かめた IP へ直接つなぐ（Host ヘッダーは元のホスト名のまま）。"""
+
+    def connect(self):
+        self.sock = _pinned_socket(self.host, self.port, self.timeout, self.source_address)
+
+
+class _PinnedHTTPSConnection(http.client.HTTPSConnection):
+    """上と同じ。TLS の SNI と証明書の確認は元のホスト名で行う。"""
+
+    def connect(self):
+        sock = _pinned_socket(self.host, self.port, self.timeout, self.source_address)
+        try:
+            self.sock = self._context.wrap_socket(sock, server_hostname=self.host)
+        except BaseException:
+            sock.close()
+            raise
+
+
+class _PinnedHTTPHandler(urllib.request.HTTPHandler):
+    def http_open(self, req):
+        return self.do_open(_PinnedHTTPConnection, req)
+
+
+class _PinnedHTTPSHandler(urllib.request.HTTPSHandler):
+    def https_open(self, req):
+        return self.do_open(_PinnedHTTPSConnection, req, context=ssl.create_default_context())
+
+
 def _public_host(url: str) -> bool:
     """http/https で、名前解決した先がすべて公開アドレスのときだけ True（内部ネットワークは読まない）。"""
     try:
@@ -236,20 +331,14 @@ def _public_host(url: str) -> bool:
         if parts.scheme.lower() not in ("http", "https") or not parts.hostname:
             return False
         port = parts.port or (443 if parts.scheme.lower() == "https" else 80)
-        infos = socket.getaddrinfo(parts.hostname, port, proto=socket.IPPROTO_TCP)
-        if not infos:
-            return False
-        for info in infos:
-            addr = ipaddress.ip_address(str(info[4][0]).split("%", 1)[0])
-            if not addr.is_global or addr.is_multicast:
-                return False
+        _resolve_public(parts.hostname, port)
         return True
     except Exception:
         return False
 
 
 class _PublicRedirect(urllib.request.HTTPRedirectHandler):
-    """転送先も公開アドレスのときだけ辿る。"""
+    """転送先も公開アドレスのときだけ辿る（つなぐ直前にも、同じ確認をもう一度する）。"""
 
     def redirect_request(self, req, fp, code, msg, headers, newurl):
         if not _public_host(urllib.parse.urljoin(req.full_url, newurl)):
@@ -258,7 +347,9 @@ class _PublicRedirect(urllib.request.HTTPRedirectHandler):
 
 
 def _open(req):
-    return urllib.request.build_opener(_PublicRedirect).open(req, timeout=TIMEOUT)
+    opener = urllib.request.build_opener(urllib.request.ProxyHandler({}), _PinnedHTTPHandler,
+                                         _PinnedHTTPSHandler, _PublicRedirect)
+    return opener.open(req, timeout=TIMEOUT)
 
 
 def _read(url: str) -> Optional[tuple]:
@@ -337,6 +428,95 @@ def _parse_now(s: Optional[str]) -> dt.datetime:
     return dt.datetime.now(UTC)
 
 
+TITLE_MAX = 200
+URL_MAX = 500
+_LABEL = re.compile(r"^(?!-)[A-Za-z0-9-]{1,63}(?<!-)$")
+
+
+def clean_text(text, limit=TITLE_MAX) -> str:
+    """外から来た文字を短く整える: 制御文字・向きを変える制御文字・ゼロ幅の文字を除き、空白を 1 つにして limit 字まで。"""
+    out = []
+    for ch in str(text or ""):
+        cat = unicodedata.category(ch)
+        if cat in ("Cc", "Zl", "Zp"):
+            out.append(" ")
+        elif cat == "Cf":
+            continue
+        else:
+            out.append(ch)
+    value = " ".join("".join(out).split())
+    return value if len(value) <= limit else value[:max(0, limit - 1)].rstrip() + "…"
+
+
+def valid_hostname(host) -> bool:
+    if not host or len(host) > 253:
+        return False
+    try:
+        ipaddress.ip_address(host)
+        return True
+    except ValueError:
+        pass
+    labels = host.rstrip(".").split(".")
+    return all(_LABEL.match(label) for label in labels)
+
+
+def clean_url(url) -> Optional[str]:
+    """http/https で、ホスト名が正しい URL だけ。空白・制御文字・バックスラッシュを含むものは None。"""
+    if not isinstance(url, str) or not url or len(url) > URL_MAX:
+        return None
+    if any(ch.isspace() or ch == "\\" or unicodedata.category(ch) in ("Cc", "Cf", "Zl", "Zp") for ch in url):
+        return None
+    try:
+        parts = urllib.parse.urlsplit(url)
+        host = parts.hostname
+        parts.port
+    except ValueError:
+        return None
+    if parts.scheme.lower() not in ("http", "https") or not valid_hostname(host) or parts.username or parts.password:
+        return None
+    return url
+
+
+def _iso(value) -> Optional[str]:
+    d = parse_date(value)
+    return d.isoformat() if d else None
+
+
+def tidy(result) -> Dict:
+    """stdout へ出す形。kept は短く整えた題・URL・日付だけ。rejected は題も URL も出さず、ホスト名と理由だけ。"""
+    safe = None
+    url = clean_url(result.get("url"))
+    if result["status"] == "keep" and url:
+        safe = {"title": clean_text(result.get("title")), "url": url, "published": result["published"],
+                "needs_generation_check": bool(result.get("needs_generation_check"))}
+        feed_date = _iso(result.get("feed_date"))
+        if feed_date:
+            safe["feed_date"] = feed_date
+        return {"kept": safe}
+    host = ""
+    if url:
+        host = (urllib.parse.urlsplit(url).hostname or "")[:100]
+    reason = result["reason"] if result["status"] != "keep" else "bad_url"
+    return {"rejected": {"host": host, "reason": reason, "published": result.get("published")}}
+
+
+def _fixture_page(fixtures, name):
+    """fixtures/pages/ の直下の普通のファイルだけ読む（.. ・絶対パス・区切り・リンクは読まない）。"""
+    if not isinstance(name, str) or not name or name in (".", "..") or "\x00" in name:
+        return None
+    if any(sep in name for sep in ("/", "\\", os.sep, os.altsep or "/")) or os.path.isabs(name) or ":" in name:
+        return None
+    base = os.path.realpath(os.path.join(fixtures, "pages"))
+    path = os.path.join(base, name)
+    try:
+        if os.path.islink(path) or os.path.commonpath([base, os.path.realpath(path)]) != base:
+            return None
+        with open(path, "rb") as f:
+            return f.read(MAX_BYTES).decode("utf-8")
+    except (OSError, ValueError, UnicodeDecodeError):
+        return None
+
+
 def run(feeds, max_age_days, limit_per_feed, now, fixtures=None) -> Dict:
     items, seen = [], set()
     if fixtures:
@@ -344,16 +524,11 @@ def run(feeds, max_age_days, limit_per_feed, now, fixtures=None) -> Dict:
             feed_lists = [parse_feed(f.read())]
         with open(os.path.join(fixtures, "pages.json"), encoding="utf-8") as f:
             page_map = json.load(f)
+        if not isinstance(page_map, dict):
+            page_map = {}
 
         def get_page(u):
-            name = page_map.get(u)
-            if not name:
-                return None
-            try:
-                with open(os.path.join(fixtures, "pages", name), encoding="utf-8") as f:
-                    return f.read()
-            except OSError:
-                return None
+            return _fixture_page(fixtures, page_map.get(u))
     else:
         feed_lists = [fetch_feed(u) or [] for u in feeds]
         get_page = fetch_page
@@ -365,8 +540,10 @@ def run(feeds, max_age_days, limit_per_feed, now, fixtures=None) -> Dict:
     with concurrent.futures.ThreadPoolExecutor(max_workers=WORKERS) as ex:
         pages = list(ex.map(lambda it: get_page(it["url"]), items))
     results = [judge(it, pg, now, max_age_days) for it, pg in zip(items, pages)]
-    kept = sorted((r for r in results if r["status"] == "keep"), key=lambda r: r["published"], reverse=True)
-    rejected = [r for r in results if r["status"] != "keep"]
+    kept_raw = sorted((r for r in results if r["status"] == "keep"), key=lambda r: r["published"], reverse=True)
+    tidied = [tidy(r) for r in kept_raw] + [tidy(r) for r in results if r["status"] != "keep"]
+    kept = [t["kept"] for t in tidied if "kept" in t]
+    rejected = [t["rejected"] for t in tidied if "rejected" in t]
     return {"ok": True, "checked_at": now.isoformat(), "max_age_days": max_age_days, "kept": kept, "rejected": rejected}
 
 

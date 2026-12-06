@@ -26,6 +26,7 @@ from pathlib import Path
 
 import ledger
 import vault_names
+import vault_settings
 import vault_tools
 import work_config
 from ai_usage_categories import AUTOMATED, DEFAULT_ORDER, known_categories
@@ -192,6 +193,10 @@ def collect(start_day, days=7, vault=None, user_rules=None, private_words=None, 
                 continue
             blocks.extend(build_diary_blocks(day, diary_lines(text, waiting.get(day.isoformat(), ())), user_rules, private_words, known))
     blocks = [b for b in blocks if counts(b, uncounted)]
+    banned = vault_settings.load(root)['banned'] if root is not None else []
+    if banned:      # 禁止語は、書き出す HTML の題（帯の名前・ツールチップ）にも出さない
+        for b in blocks:
+            b['label'] = vault_settings.mask(b['label'], banned)
     blocks.sort(key=lambda b: (b['start'], b['end']))
     open_ended = len([b for b in blocks if b['open_ended']])
     if open_ended:

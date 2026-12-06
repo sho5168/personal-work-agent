@@ -32,11 +32,24 @@ LOCAL_PATH = re.compile(
 INLINE_CODE = re.compile(r"`+.*?`+")
 
 
+def inside_root(root: Path, path: Path) -> bool:
+    """リンクでなく、実体も root の中にあるか（外を指すリンクは辿らない）。"""
+    try:
+        if path.is_symlink():
+            return False
+        real, base = path.resolve(), root.resolve()
+    except (OSError, RuntimeError, ValueError):
+        return False
+    return real == base or base in real.parents
+
+
 def relative_files(root: Path) -> list[Path]:
     return sorted(
         path.relative_to(root)
         for path in root.rglob("*")
-        if path.is_file() and not any(part in IGNORED_PARTS for part in path.parts)
+        if path.is_file()
+        and not any(part in IGNORED_PARTS for part in path.parts)
+        and inside_root(root, path)
     )
 
 

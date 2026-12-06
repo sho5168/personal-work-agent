@@ -23,6 +23,7 @@ from pathlib import Path
 
 import ledger
 import vault_names
+import vault_settings
 import vault_tools
 
 MARKS = ('訂正', '不満')
@@ -136,6 +137,11 @@ def build(root, today, weeks=4):
             elif first <= day <= today:
                 diary_by_day.setdefault(day, []).append(ledger.view_line(atom))
     rows = [count_week(a, b, diary_by_day, decisions) for a, b in week_ranges(today, weeks)]
+    banned = vault_settings.load(root)['banned']
+    if banned:      # 禁止語は、繰り返された依頼の話題にも出さない
+        for row in rows:
+            for item in row['repeated']:
+                item['topic'] = vault_settings.mask(item['topic'], banned)
     return {'ok': True, 'today': today.isoformat(), 'weeks': rows, 'diary_days': len(diary_by_day)}
 
 
