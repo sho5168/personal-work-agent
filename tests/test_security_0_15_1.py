@@ -1,4 +1,4 @@
-"""0.14.1 の監査の指摘: 禁止語は切る前に伏せる・boot.md はデータを区切りで囲む・ファイル名の禁止語も伏せる。"""
+"""0.15.1 の監査の指摘: 禁止語は切る前に伏せる・boot.md はデータを区切りで囲む・ファイル名の禁止語も伏せる。"""
 import json
 import os
 import shutil
@@ -165,7 +165,7 @@ class FileNamesMasked(Base):
 
 class DiaryBackfillFullTextExclusion(Base):
     def test_words_after_char_500_in_real_claude_log_are_excluded(self):
-        """work_host が依頼文を500字で切っても、除外語・記録しない語は全文で照合する（0.14.1）。"""
+        """work_host が依頼文を500字で切っても、除外語・記録しない語は全文で照合する（0.15.1）。"""
         config = Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, str(config), True)
         project = config / 'projects' / 'dummy-proj'

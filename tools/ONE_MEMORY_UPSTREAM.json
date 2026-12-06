@@ -1,5 +1,5 @@
 {
-  "commit": "128a9bf12db6be85a007f61da058e6d1a1fdff91",
+  "commit": "13e88ca628877f340e52c6928047202cbf733697",
   "files": {
     "scripts/boot_launcher.py": "45daf59feaac98c829350429a224fd11dc263c86d41195251b625974ac2ec1de",
     "scripts/claude_memory.py": "665bf2f3ef01085cd35c96e10e0f671bfcf19a49624cafaeab61a8046158048b",
@@ -13,12 +13,12 @@
     "scripts/memory_append.py": "5be8c051b4be03d1b2aab0df00e27024e8a926e3c624913497f8fb371f61ad47",
     "scripts/memory_apply.py": "0a9dded70356019e64ad7b475cd7b9c6104f39d2901dea1a31775ee7a6a1339a",
     "scripts/memory_backup.py": "edcbf36d7ceb75fced67bfbb4d8136528ed5fbb824ccebb3074bec190d0fb6da",
-    "scripts/memory_boot.py": "1d2aed1a6994979ccb8f50febd36ee8af33876fc328bd663b83b3d4c104d4e94",
+    "scripts/memory_boot.py": "bbc2b5de3b90adf6cbbc6c3eb8075f7d0f5aeb1889e538f3abf9a792c91e713e",
     "scripts/memory_check.py": "9ace2b1c5a6f625c7f66416ac9ae9206d21e59ff2a3c7d638fda3cc890f9de2d",
-    "scripts/memory_compile.py": "fa304f1b9fcfaa3ca6c195e6649db00b5d9ff2afa7e076b39d218cb3706cf348",
+    "scripts/memory_compile.py": "05441399ea8295581a1801b5ec56ed2ddc892425e64022efead5d7b4ca97e09d",
     "scripts/memory_hook.py": "972a8ad1b7846933d350075b2a7ff2bacf24a1fd1e31491b91cfa575a2cf1045",
     "scripts/memory_hooks.py": "bc38a0654b98dc0bda3a445e150df5381bc98ec791a1728397d03bc6df05adef",
-    "scripts/memory_recall.py": "faa189a176de5f8ec84f2adbedde13dda20c7daa809f394f5bc25c8a2ffcde85",
+    "scripts/memory_recall.py": "8ab74fe4d3c2884df2695205de8784beeb5e888e2eff8abc8fc1c9782518a8ca",
     "scripts/output_format.py": "d9ddaf0299c1b037a03f89d34daae122acdad8a5468890e801550fa2483de37a",
     "scripts/plugin_identity.py": "a853f629984f45d368539fe61dce932d6822b8e4710b2a9b3b89969704618ee1",
     "scripts/setup.py": "24df9f9f0be1f1c33417f4ef4df9e68265c3048e55569209d911ae6c1e06d917",
@@ -26,17 +26,18 @@
     "scripts/usage_categories.py": "5d291fe1d68483f704eeb1655fe243251dba851c5fc0987630e00d7a69575564",
     "scripts/vault_check.py": "2b3797877bc5b5f55ea37a6fbfe230837fce95d1831c9858430dbbd9195c4c07",
     "scripts/vault_frontmatter.py": "187bb2b9d1bab1978303c160aa000a67c18ef84bd9e2b0996128a7f0d275016a",
+    "scripts/vault_graph.py": "4603b48fc0a8f99b79100158031f7df80fae36e519ca92abc4b6d0e491516287",
     "scripts/vault_names.py": "59d9ba16db62ecfb1d72e02b5af69a24df404e76a1daac673b9aa220c2a9cd87",
     "scripts/vault_settings.py": "1a87fa8720fab1cccf54fc1a55e3b742001034b4a3af22d18e0f2219ac72230a",
     "scripts/vault_tools.py": "d2a96b2eafb6a2937fa813870864db0836e412bc18807ce5e3ec86ee872d85b9",
     "scripts/work_config.py": "ff55fc2687466ccd629057bcfef25158ac82b30c1051f55f552b87ac82fdd10e",
     "scripts/work_host.py": "759c19c5407eba55154586c582aac30edcf4dccccf1a3489b98bdbf0639ada89",
     "skills/dream/SKILL.md": "9dfcdb4408f975d5f40c928e16732e304b69c1b10063aacf569ba9c9b69ec23a",
-    "skills/dreaming/SKILL.md": "8e758ae85f2196c4ca68fa1e2d8c82fc443498ea9f517499d2835e0799220822",
-    "skills/dreaming/references/memory-conventions.md": "2047d49a59f8112a83e4180f74450d4f5839b2e4a20a1b296f95a1a9d29bdaed",
+    "skills/dreaming/SKILL.md": "ed1b02b91adbf56562fd16c0e2f4bc093dcbda34febe23f2da88d16ab60a2368",
+    "skills/dreaming/references/memory-conventions.md": "8d62b24de7733d84d88d2a12a01acc56ac39403519fc5f1c2e70e4c157cf4cff",
     "skills/dreaming/references/memory-index.md": "71670abbdb868444b27baa5f6560d7662e3f4333efd8343d53903cc35e05fb1d",
     "skills/memory-bootstrap/SKILL.md": "19b8acc8c53cf6d9c9eb190ddc830432270a0aeef8efc1c2a41e295edd7e4ff2",
-    "skills/memory-conventions/SKILL.md": "542c44fee4dd547ee1053fe90c2bb33fccb2692fae854e90ff9dfb3da8188b21",
+    "skills/memory-conventions/SKILL.md": "2c182ac242b7ef66907e56dbaac73c16b7fa95d603eae57bbb08232367f9b6c7",
     "skills/memory-core/SKILL.md": "3507fab6ebc276f71575f310b18098936e7ba2487f1108eb524e9af687ab49a0",
     "skills/memory-index/SKILL.md": "4d5148bf68279256b276ee8b4e3b637bd27f67caf2b3c206b3eeb62c65adc5b0",
     "skills/setup/SKILL.md": "6c784ff9d52fcb0c1e0666e364bd9c4b5a32dcec871ce19f85c17f31d59f2a6c",
@@ -54,5 +55,5 @@
     "templates/settings.md": "b702c087f4dc32516b54257803fe38f5521190b0dae0453c024904d718ab2c2c"
   },
   "source": "sho5168/one-memory",
-  "version": "0.14.1"
+  "version": "0.15.1"
 }
