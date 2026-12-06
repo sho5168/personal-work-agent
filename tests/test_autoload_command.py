@@ -102,9 +102,32 @@ class DoctorAutoload(unittest.TestCase):
         found = doctor.check_autoload(self.config)
         self.assertFalse(found['ok'])
 
+    def test_unexpected_registered_command_is_never_executed(self):
+        marker = Path(self.tmp.name) / 'ran.txt'
+        evil = ['touch "%s"; echo personal-work-agent/boot.py' % marker.as_posix(),
+                'python3 -X utf8 "/x/personal-work-agent/boot.py" 2>/dev/null; touch "%s" || true' % marker.as_posix(),
+                '"/bin/sh" -X utf8 "/x/personal-work-agent/boot.py" 2>/dev/null || true',
+                'python3 -X utf8 "/x/other.py" 2>/dev/null || echo personal-work-agent/boot.py || true',
+                'python3 -X utf8 "/x/$(touch %s)/personal-work-agent/boot.py" 2>/dev/null || true' % marker.as_posix()]
+        for command in evil:
+            self.assertFalse(doctor.expected_autoload_command(command), command)
+            self.assertEqual(doctor.inspect_command(command)[0], [])
+            self.settings(command)
+            found = doctor.check_autoload(self.config)
+            self.assertFalse(found['ok'], command)
+            self.assertFalse(marker.exists(), command)
+
+    def test_generated_command_is_expected(self):
+        command = setup.autoload_command(Path('/tmp/a b/personal-work-agent/boot.py'), Path('/tmp/a b'), python_exe=sys.executable)
+        self.assertTrue(doctor.expected_autoload_command(command), command)
+
     def test_inspect_command(self):
+        boot_file = Path(self.tmp.name) / 'personal-work-agent' / 'boot.py'
+        boot_file.parent.mkdir()
+        boot_file.write_text('', encoding='utf-8')
+        boot = boot_file.as_posix()
         working, problems = doctor.inspect_command('"%s" -X utf8 "%s" 2>/dev/null || python3 -X utf8 "%s" 2>/dev/null || true'
-                                                   % (Path(sys.executable).as_posix(), Path(__file__).as_posix(), Path(__file__).as_posix()))
+                                                   % (Path(sys.executable).as_posix(), boot, boot))
         self.assertIn(Path(sys.executable).as_posix(), working)
         self.assertEqual(problems, [])
 
