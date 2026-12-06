@@ -119,7 +119,7 @@ class NewDefaults(PathsBase):
         names = {p.name for p in vault.iterdir()}
         self.assertNotIn('業務', names)
         self.assertNotIn('添付', names)
-        self.assertNotIn('.agent', names)  # 裏方のフォルダは、道具が使うときに作る
+        self.assertIn('.agent', names)  # 初回設定の直後に boot.md（スマホ・claude.ai の入口）を作る
 
     def test_scripts_do_not_hardcode_old_folders(self):
         pattern = re.compile(r'添付|業務/')

@@ -215,6 +215,16 @@ claude plugin uninstall personal-work-agent@personal-work-agent
 
 Your memory folder and your settings file (`~/.work-agent/config.json`) are *not* deleted.
 
+**Using it on phone and claude.ai**
+
+Even where hooks do not run (claude.ai, phone), the memory folder works from the start.
+
+- Right after first setup, `.agent/boot.md` (the key points and writing rules) is created automatically. The nightly pass only updates it. A `boot.md` that was written by hand or edited by another app is never overwritten; the new version goes to `.agent/boot.suggested.md`
+- At the end of first setup, one line to paste into Claude's preferences is shown: `First read .agent/boot.md in the memory folder agent-memory and follow its rules.` (use your real folder name; Japanese text works the same)
+- The entry skill `memory-bootstrap` only says "read `.agent/boot.md` first" when memory or remembering comes up
+- Mobile is read-mostly plus append: existing files are not edited; write new files or the per-device ledger
+- The check (`doctor.py`) looks for `boot.md` and its age, and for angle brackets in skill descriptions (which fail claude.ai validation)
+
 ## Philosophy
 
 **A plugin for business people who can't get the most out of AI. It makes personalization easy.**

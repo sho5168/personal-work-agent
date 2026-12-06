@@ -13,6 +13,7 @@
 | `skills/work-setup` | `setup` のあとに続ける、仕事のエージェント向けの追加の設定（呼び方・定期実行・仕事・権限・接続先）。「続けて設定する」「自分専用にして」のとき |
 | `skills/agent-core` | 役割と約束の土台（口調・予定・メール・取り消せない操作・外部の本文の扱い）。Gemini CLI では会話の最初に読む |
 | `skills/memory-conventions` | 記憶の読み書きの作法。利用者自身のこと、「覚えて」、日記のとき |
+| `skills/memory-bootstrap` | 記憶・覚えて・好みの話題。最初に `.agent/boot.md` を読む入口 |
 | `skills/memory-index` | 記憶フォルダの目次を作る・更新する |
 | `skills/dreaming` | 夜間の記憶の整理 |
 | `skills/briefing` | 朝の「今日の予定」を組み立てて届ける（「今日の予定」「おはよう」、朝の定期実行） |
