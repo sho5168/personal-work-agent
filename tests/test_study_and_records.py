@@ -89,6 +89,37 @@ class TaskBoundary(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "記憶フォルダ外"):
                 work_records.prepare(vault.resolve(), self.request(link))
 
+    def test_apply_refuses_outside_and_relative_and_symlink(self):
+        with tempfile.TemporaryDirectory() as d:
+            vault = (Path(d) / 'vault')
+            vault.mkdir()
+            vault = vault.resolve()
+            outside = Path(d) / 'other' / 'tasks.md'
+            outside.parent.mkdir()
+            outside.write_text('', encoding='utf-8')
+            edit = self.request(outside)['edit']
+            edit['version'] = 'x'
+
+            def forged(path):
+                change = {'vault': str(vault), 'kind': 'task', 'path': str(path), 'edit': edit}
+                return change, work_records.fingerprint(change)
+
+            for path in (outside, 'tasks.md', vault / '..' / 'other' / 'tasks.md'):
+                change, approval = forged(path)
+                with self.assertRaises(ValueError):
+                    work_records.apply(vault, change, approval)
+            self.assertEqual(outside.read_text(encoding='utf-8'), '')
+            self.assertFalse(outside.with_suffix('.lock').exists())
+            link = vault / 'tasks.md'
+            try:
+                link.symlink_to(outside)
+            except (OSError, NotImplementedError):
+                return
+            change, approval = forged(link)
+            with self.assertRaises(ValueError):
+                work_records.apply(vault, change, approval)
+            self.assertFalse(outside.with_suffix('.lock').exists())
+
 
 if __name__ == '__main__':
     unittest.main()

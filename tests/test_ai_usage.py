@@ -377,6 +377,14 @@ class WorkAndLearningOnly(unittest.TestCase):
             (self.vault / 'settings.md').write_text(settings, encoding='utf-8')
         return ai_usage.collect(START, vault=self.vault)[0]
 
+    def test_banned_words_are_masked_in_the_html_export(self):
+        settings = '# 設定\n\n## 機密の扱い（confidentiality）\n\n- 禁止語：顧客A, SecretCo\n'
+        blocks = self.diary(['- 10:00〜11:00（開発） 顧客Aの請求書を直す — 作業', '- 13:00〜14:00（開発） SecretCo の移行 — 作業'], settings)
+        page = ai_usage.build_html(blocks, START)
+        for word in ('顧客A', 'SecretCo'):
+            self.assertNotIn(word, page)
+        self.assertIn('■', page)
+
     def test_private_diary_lines_are_not_counted(self):
         blocks = self.diary(['- 07:00 ランニング 5km', '- 10:00 提案書の構成を相談', '- 23:30 就寝'])
         self.assertEqual([b['label'] for b in blocks], ['提案書の構成を相談'])

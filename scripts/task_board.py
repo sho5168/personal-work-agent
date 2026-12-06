@@ -4,12 +4,15 @@
   JSON ファイル（既定は記憶フォルダの calendar_events。形式は calendar_file の説明）に置いたものを読む。
 """
 import argparse
+import hmac
 import html
+import ipaddress
 import json
 import re
 import secrets
 import threading
 import sys
+import unicodedata
 import webbrowser
 from datetime import datetime, timedelta, timezone
 from html.parser import HTMLParser
@@ -54,16 +57,46 @@ def outlook_time(value, *, all_day=False):
     return local
 
 
+_LABEL = re.compile(r'^(?!-)[a-z0-9-]{1,63}(?<!-)$')
+
+
+def valid_host(host):
+    """正しい DNS ラベルの並び、または IP アドレスのときだけ True（ブラウザが別の宛先と読む形を通さない）。"""
+    if not host or len(host) > 253:
+        return False
+    try:
+        ipaddress.ip_address(host)
+        return True
+    except ValueError:
+        pass
+    return all(_LABEL.match(label) for label in host.lower().rstrip('.').split('.'))
+
+
 def safe_url(value):
-    if not isinstance(value, str) or any(ord(c) <= 32 for c in value):
+    """http/https で、空白・制御文字・バックスラッシュが無く、ホスト名が正しい URL だけ返す。"""
+    if not isinstance(value, str) or not value:
+        return None
+    if any(ord(c) <= 32 or c == '\\' or c.isspace() or unicodedata.category(c) in ('Cc', 'Cf', 'Zl', 'Zp') for c in value):
         return None
     try:
         parsed = urlsplit(value)
-        if parsed.scheme.lower() in ('http', 'https') and parsed.hostname and not parsed.username and not parsed.password:
+        parsed.port
+        if (parsed.scheme.lower() in ('http', 'https') and valid_host(parsed.hostname)
+                and not parsed.username and not parsed.password):
             return value
     except ValueError:
         pass
     return None
+
+
+def public_message(exc, fallback='処理できませんでした。内容を確認してください'):
+    """画面へ返す文。パス・区切りを含む例外の文は返さない（固定の短い文だけ通す）。"""
+    text = str(exc)
+    return text if text and len(text) <= 120 and not re.search(r'[/\\:]', text) else fallback
+
+
+def same_route(route, expected):
+    return hmac.compare_digest(str(route).encode('utf-8', 'replace'), expected.encode('utf-8'))
 
 
 class BodyLinks(HTMLParser):
@@ -103,7 +136,7 @@ def event_shortcut(event):
             continue
         parsed = urlsplit(url)
         host = parsed.hostname.lower()
-        zoom = any(host == d or host.endswith('.' + d) for d in ('zoom.us', 'zoom.com'))
+        zoom = any(host == d or host.endswith('.' + d) for d in ('zoom.us', 'zoom.com'))  # 解析済みのホスト名だけで比べる
         if zoom and parsed.path.startswith('/static/'):
             continue
         zoom_join = zoom and re.match(r'^/(?:j|my|w|s)/[^/]+', parsed.path)
@@ -177,7 +210,7 @@ def calendar_file(path):
 def calendar_label():
     """画面に出す予定の接続先の名前（記号などは除く）。"""
     names = agent_config.services()['calendar']
-    return (re.sub(r'[^\w\s\-・]', '', agent_config.display_name(names[0])) if names else '') or '予定'
+    return (re.sub(r'[^\w \t\-・]', '', agent_config.display_name(names[0])) if names else '') or '予定'
 
 
 def default_calendar_reader(source=None):
@@ -189,7 +222,7 @@ def make_server(source=SOURCE, backups=BACKUPS, port=0, calendar_reader=None, ca
     if calendar_reader is None and calendar_source is None:
         agent_config.require_service('calendar')  # 予定の接続先が未設定なら、案内を出して止まる
     calendar_reader = calendar_reader or default_calendar_reader(calendar_source)
-    label, cal_url = calendar_label(), agent_config.calendar_url()
+    label, cal_url = calendar_label(), safe_url(agent_config.calendar_url())
     page_link = ('<a href="%s" target="_blank" rel="noopener noreferrer">%sを開く</a>' % (html.escape(cal_url, quote=True), html.escape(label))
                  if cal_url else '')
     prefix = '/' + secrets.token_urlsafe(24) + '/'
@@ -214,13 +247,13 @@ def make_server(source=SOURCE, backups=BACKUPS, port=0, calendar_reader=None, ca
                 return self.send(403, {'error': 'アクセス元が不正です'})
             route = urlsplit(self.path).path
             try:
-                if route == prefix:
+                if same_route(route, prefix):
                     page = task_board_page.PAGE
                     page = page.replace('{{CAL_LINK}}', page_link).replace('{{CAL}}', html.escape(label))
                     return self.send(200, page, 'text/html; charset=utf-8')
-                if route == prefix + 'tasks':
+                if same_route(route, prefix + 'tasks'):
                     return self.send(200, snapshot(source)[1])
-                if route == prefix + 'calendar':
+                if same_route(route, prefix + 'calendar'):
                     if not calendar_lock.acquire(blocking=False):
                         raise ValueError(label + 'を取得中です。少し待って更新してください')
                     try:
@@ -245,12 +278,12 @@ def make_server(source=SOURCE, backups=BACKUPS, port=0, calendar_reader=None, ca
                 if not 0 < length <= 16384:
                     raise ValueError('保存内容が大きすぎます')
                 data = json.loads(self.rfile.read(length))
-                if self.path == prefix + 'save':
+                if same_route(self.path, prefix + 'save'):
                     with write_lock:
                         return self.send(200, save_task(source, backups, data))
                 return self.send(404, {'error': 'ページがありません'})
             except (ValueError, TypeError, KeyError) as exc:
-                return self.send(409, {'error': str(exc)})
+                return self.send(409, {'error': public_message(exc)})
             except OSError:
                 return self.send(503, {'error': '正本へ保存できません。権限・使用中の状態を確認してください'})
 

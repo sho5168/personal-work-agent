@@ -52,6 +52,15 @@ class Growth(unittest.TestCase):
         self.assertEqual(report['weeks'][3]['decisions'], 0)
         self.assertEqual(report['diary_days'], 3)
 
+    def test_banned_words_are_masked_in_repeated_topics(self):
+        write(self.root / 'settings.md', '# 設定\n\n## 機密の扱い（confidentiality）\n\n- 禁止語：週報\n')
+        report = growth_report.build(self.root, TODAY, 4)
+        topics = [r['topic'] for week in report['weeks'] for r in week['repeated']]
+        self.assertTrue(topics)
+        self.assertTrue(all('週報' not in t for t in topics))
+        self.assertNotIn('週報', json.dumps(report, ensure_ascii=False))
+        self.assertNotIn('週報', growth_report.render(report))
+
     def test_render_is_plain_japanese(self):
         text = growth_report.render(growth_report.build(self.root, TODAY, 4))
         self.assertIn('「訂正」の印: 今週 1件、先週 2件 → 減りました（よい動きです）', text)

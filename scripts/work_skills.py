@@ -9,6 +9,7 @@ import os
 import re
 import shutil
 import time
+import unicodedata
 from pathlib import Path
 
 import memory_boot
@@ -43,34 +44,130 @@ def core_skill_names():
         return set()
 
 
-def front_matter(text):
+_KEY_LINE = re.compile(r'^([A-Za-z_][\w.-]*)[ \t]*:(?:[ \t]+(.*)|[ \t]*)$')
+_BLOCK = re.compile(r'^[|>][+-]?\d?$')
+_CONTROL = re.compile(r'[\x00-\x1f\x7f\u2028\u2029\u200e\u200f\u202a-\u202e\u2066-\u2069]')
+
+
+def _scalar(raw):
+    """1 行の値を読む。引用符つきは閉じ引用符までを値にする。引用符なしは " #" 以降の注釈を除く。読めないときは None。"""
+    raw = (raw or '').strip()
+    if not raw or raw.startswith('#'):
+        return ''
+    quote = raw[0]
+    if quote in ('"', "'"):
+        out, i = [], 1
+        while i < len(raw):
+            ch = raw[i]
+            if quote == '"' and ch == '\\' and i + 1 < len(raw):
+                out.append(raw[i + 1])
+                i += 2
+                continue
+            if ch == quote:
+                if quote == "'" and raw[i + 1:i + 2] == "'":
+                    out.append("'")
+                    i += 2
+                    continue
+                rest = raw[i + 1:].strip()
+                return ''.join(out) if not rest or rest.startswith('#') else None
+            out.append(ch)
+            i += 1
+        return None          # 閉じ引用符が無い
+    return re.split(r'\s#', raw, maxsplit=1)[0].strip()
+
+
+def parse_front(text):
+    """先頭の --- ... --- の、行頭のキーを {キー: 値} で読む。戻り値は (値の辞書, きれいに読めたか)。
+    ブロック（|, |-, >, >-）は、続くインデントの行を値にする。読めない値があれば、きれいではない。"""
     found = FRONT.match(text or '')
-    fields = {}
-    if found:
-        for line in found.group(1).splitlines():
-            key, sep, value = line.partition(':')
-            if sep and key.strip() in ('name', 'description'):
-                fields[key.strip()] = value.strip().strip('"\'')
-    return fields
+    fields, clean = {}, True
+    if not found:
+        return fields, clean
+    lines = found.group(1).splitlines()
+    i = 0
+    while i < len(lines):
+        match = _KEY_LINE.match(lines[i])
+        i += 1
+        if not match:
+            continue
+        key, raw = match.group(1), (match.group(2) or '').strip()
+        if raw and _BLOCK.match(_scalar(raw) or '') and not raw.startswith(('"', "'")):
+            body = []
+            while i < len(lines) and (not lines[i].strip() or lines[i][:1] in (' ', '\t')):
+                body.append(lines[i].strip())
+                i += 1
+            value = (' ' if raw.startswith('>') else '\n').join(body).strip()
+        else:
+            value = _scalar(raw)
+            if value is None:
+                clean = False
+                value = ''
+        fields.setdefault(key, []).append(value)
+    return fields, clean
+
+
+def front_matter(text):
+    fields, _ = parse_front(text)
+    return {key: values[-1] for key, values in fields.items() if key in ('name', 'description')}
+
+
+def normalize_name(value):
+    """名前の比べ用: 前後の空白・引用符・注釈を除き、小文字にそろえる。"""
+    value = unicodedata.normalize('NFKC', str(value or ''))
+    value = re.split(r'\s#', value, maxsplit=1)[0]
+    return value.strip().strip('"\'').strip().lower()
+
+
+def _name_values(text):
+    """front matter の「名前らしい」値（キーに name を含むもの）の全部と、名前がきれいに読めたか。"""
+    fields, clean = parse_front(text)
+    values = []
+    for key, items in fields.items():
+        if 'name' in key.lower():
+            values.extend(items)
+    names = fields.get('name', [])
+    if len(names) > 1 or any(_CONTROL.search(v) or '\n' in v for v in names):
+        clean = False
+    if 'name' in fields and not (names and names[-1]):
+        clean = False
+    return values, clean
 
 
 def vault_skills(vault, names=None):
-    """記憶フォルダの skills/ 直下の 1 スキル 1 フォルダから [{dir, name, description, path}] を読む。"""
+    """記憶フォルダの skills/ 直下の 1 スキル 1 フォルダから [{dir, name, description, path, aliases, clean}] を読む。
+    リンク（シンボリックリンク）は、フォルダも SKILL.md も読まない。記憶フォルダの外へ出るものも読まない。"""
     names = names or vault_names.load(vault)
-    root = vault / names['skills']
+    vault = Path(vault)
     found = []
+    top = names['skills']
+    if not vault_names.is_safe_name(top):
+        return found
+    root = vault / top
+    if root.is_symlink() or vault_names.safe_inside(vault, top) is None:
+        return found
     try:
         folders = sorted(p for p in root.iterdir() if p.is_dir() and not p.name.startswith('.'))
     except OSError:
         return found
     for folder in folders:
-        text = read_text(folder / 'SKILL.md', 20000)
+        skill_file = folder / 'SKILL.md'
+        if folder.is_symlink() or vault_names.safe_inside(vault, top, folder.name) is None:
+            continue
+        if skill_file.is_symlink() or vault_names.safe_inside(vault, top, folder.name, 'SKILL.md') is None:
+            continue
+        text = read_text(skill_file, 20000)
         if text is None:
             continue
         fields = front_matter(text)
+        aliases, clean = _name_values(text)
         found.append({'dir': folder.name, 'name': fields.get('name') or folder.name,
-                      'description': fields.get('description', ''), 'path': folder})
+                      'description': fields.get('description', ''), 'path': folder,
+                      'aliases': aliases, 'clean': clean})
     return found
+
+
+def one_line(text):
+    return ' '.join(_CONTROL.sub(' ', str(text or '')).split())
 
 
 def skills_target(host=None):
@@ -152,21 +249,6 @@ def write_marker(destination, digest, signature):
     (destination / SKILL_MARKER).write_text('%shash: %s\nsig: %s\n' % (MARKER_TEXT, digest, signature), encoding='utf-8')
 
 
-def is_partial_copy(destination, source):
-    """印の無いフォルダが、途中で止まった写しか。中のファイルが全部、元と同じ場所に同じ中身で在るときだけ True（利用者の別のスキルではない）。"""
-    mine = _files_of(destination)
-    if not mine:
-        return True
-    for rel, path in mine:
-        original = Path(source) / rel
-        try:
-            if not original.is_file() or original.read_bytes() != path.read_bytes():
-                return False
-        except OSError:
-            return False
-    return True
-
-
 def clean_leftovers(target, now=None):
     """途中で止まった写しの一時フォルダを片づける。写し替え中に止まって本物が消えていたら、古い版を戻す。"""
     now = now if now is not None else time.time()
@@ -191,6 +273,8 @@ def clean_leftovers(target, now=None):
 
 def copy_skill_atomically(source, destination, digest, signature, replace=False):
     """一時フォルダへ写し、印を付けてから、名前を付け替える（途中で止まっても、本物のフォルダは半端な形にならない）。"""
+    if Path(source).is_symlink() or (Path(source) / 'SKILL.md').is_symlink():
+        raise OSError('リンクのスキルは写さない')
     token = '%d-%d' % (os.getpid(), int(time.time() * 1000))
     temp = destination.parent / ('.%s%s%s' % (destination.name, TEMP_MARK, token))
     old = None
@@ -219,30 +303,27 @@ def sync_skills(skills, target=None, host=None):
     戻り値は (新しく写した名前, 更新した名前, 名前が重なって写さなかった名前)。
     - 写すときは一時フォルダへ写して印（中身の指紋つき）を付けてから名前を付け替える。途中で止まっても印の無い半端なフォルダは残らない
     - 変わったかは中身の指紋で比べる（同期で更新日時が古いまま届いても見逃さない）
-    - 途中で止まった昔の写し（印が無く、中身が元の一部と同じ）は、完成させて印を付ける。利用者の別のスキルには触らない"""
+    - 印（.from-vault）の無い同じ名前のフォルダは、利用者のものとして触らない（途中で止まった写しは、一時フォルダの名前で見分けて片づける）
+    - プラグインの標準のスキルと同じ名前（フォルダ名・name・名前らしい値。引用符や注釈を除いて比べる）や、名前がきれいに読めないものは写さない"""
     target = target or skills_target(host)
-    core = core_skill_names()
+    core = set(normalize_name(n) for n in core_skill_names())
     added, updated, clashed = [], [], []
     clean_leftovers(target)
     for skill in skills:
-        if skill['dir'] in core or skill['name'] in core:
+        labels = [skill['dir'], skill['name']] + list(skill.get('aliases') or [])
+        if not skill.get('clean', True) or any(normalize_name(label) in core for label in labels):
             continue
         destination = target / skill['dir']
         try:
             source = skill['path']
-            if not destination.exists():
+            if not os.path.lexists(str(destination)):
                 digest = skill_hash(source)
                 copy_skill_atomically(source, destination, digest, skill_signature(source))
                 added.append(skill['dir'])
                 continue
-            marker = read_marker(destination)
+            marker = None if destination.is_symlink() else read_marker(destination)
             if marker is None:
-                if is_partial_copy(destination, source):
-                    digest = skill_hash(source)
-                    copy_skill_atomically(source, destination, digest, skill_signature(source), replace=True)
-                    added.append(skill['dir'])
-                else:
-                    clashed.append(skill['dir'])
+                clashed.append(skill['dir'])
                 continue
             signature = skill_signature(source)
             if marker.get('sig') == signature and marker.get('hash'):
@@ -273,7 +354,7 @@ def skills_summary(vault, names=None, sync=True, host=None):
             added, updated, clashed = sync_skills(skills, host=host)
         except Exception:
             pass
-    items = ' / '.join('%s — %s' % (s['name'], clip(s['description'], 90)) if s['description'] else s['name'] for s in skills)
+    items = ' / '.join('%s — %s' % (one_line(s['name']), clip(one_line(s['description']), 90)) if s['description'] else one_line(s['name']) for s in skills)
     lines = ['あなた専用のスキル（記憶フォルダ %s/）: ' % names['skills'] + clip(items, SKILLS_CAP)]
     if added:
         lines.append('新しく使えるようにしたスキル: %s（次の会話から自動で候補に出る。今の会話では、記憶フォルダの %s/<名前>/SKILL.md を読んで使う）' % ('、'.join(added), names['skills']))

@@ -52,8 +52,14 @@ def apply(vault, change, approved):
     if change["kind"] == "note":
         return finish(vault, {"note": change["note"]})
     if change["kind"] == "task":
+        raw = Path(change["path"])
+        if not raw.is_absolute():
+            raise ValueError("タスク一覧の絶対パスを指定してください")
+        if raw.is_symlink():
+            raise ValueError("リンクのタスク一覧には保存しません")
+        path = inside(vault, raw)
         backups = inside(vault, agent_config.rel("task_backups", vault))
-        return save_task(Path(change["path"]), backups, change["edit"])
+        return save_task(path, backups, change["edit"])
     raise ValueError("未対応の変更です")
 
 

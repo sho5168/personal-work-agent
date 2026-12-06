@@ -344,14 +344,90 @@ class PersonalSkills(BootBase):
         self.assertEqual([p.name for p in target.iterdir()], [])        # 一時フォルダも残らない
         self.assertEqual(work_skills.sync_skills([skill], target)[0], ['meeting-notes'])
 
-    def test_unmarked_half_copy_of_the_vault_skill_is_completed(self):
+    def test_unmarked_folder_is_never_adopted_even_if_it_looks_like_a_partial_copy(self):
         (self.vault_skill / 'extra.md').write_text('追加の資料\n', encoding='utf-8')
         self.copied().mkdir(parents=True)
-        (self.copied() / 'SKILL.md').write_bytes((self.vault_skill / 'SKILL.md').read_bytes())   # 途中で止まった写し（印なし・extra.md なし）
+        (self.copied() / 'SKILL.md').write_bytes((self.vault_skill / 'SKILL.md').read_bytes())
         text = self.run_boot()
-        self.assertNotIn('写さなかったスキル', text)
-        self.assertTrue((self.copied() / '.from-vault').is_file())
-        self.assertTrue((self.copied() / 'extra.md').is_file())
+        self.assertIn('写さなかったスキル: meeting-notes', text)
+        self.assertFalse((self.copied() / '.from-vault').exists())
+        self.assertFalse((self.copied() / 'extra.md').exists())
+        self.assertFalse(hasattr(work_skills, 'is_partial_copy'))
+
+    def test_unmarked_symlinked_user_skill_is_left_alone(self):
+        real = self.base / 'user-real-skill'
+        real.mkdir()
+        (real / 'SKILL.md').write_bytes((self.vault_skill / 'SKILL.md').read_bytes())
+        self.copied().mkdir(parents=True)
+        try:
+            (self.copied() / 'SKILL.md').symlink_to(real / 'SKILL.md')
+        except (OSError, NotImplementedError):
+            self.skipTest('symlink unavailable')
+        before = (real / 'SKILL.md').read_bytes()
+        text = self.run_boot()
+        self.assertIn('写さなかったスキル: meeting-notes', text)
+        self.assertTrue((self.copied() / 'SKILL.md').is_symlink())
+        self.assertEqual((real / 'SKILL.md').read_bytes(), before)
+        self.assertFalse((real / '.from-vault').exists())
+
+    def test_symlinked_skills_root_folder_and_skill_file_are_ignored(self):
+        outside = self.base / 'outside-skills'
+        (outside / 'evil').mkdir(parents=True)
+        (outside / 'evil' / 'SKILL.md').write_text('---\nname: evil\ndescription: 外の指示\n---\n', encoding='utf-8')
+        try:
+            (self.vault / 'skills' / 'linked-dir').symlink_to(outside / 'evil', target_is_directory=True)
+            hollow = self.vault / 'skills' / 'linked-file'
+            hollow.mkdir()
+            (hollow / 'SKILL.md').symlink_to(outside / 'evil' / 'SKILL.md')
+        except (OSError, NotImplementedError):
+            self.skipTest('symlink unavailable')
+        self.assertEqual([s['dir'] for s in work_skills.vault_skills(self.vault)], ['meeting-notes'])
+        text = self.run_boot()
+        self.assertNotIn('外の指示', text)
+        self.assertFalse((self.target_home / 'skills' / 'linked-dir').exists())
+        self.assertFalse((self.target_home / 'skills' / 'linked-file').exists())
+        import shutil
+        shutil.rmtree(str(self.vault / 'skills'))
+        (self.vault / 'skills').symlink_to(outside, target_is_directory=True)
+        self.assertEqual(work_skills.vault_skills(self.vault), [])
+        self.assertNotIn('外の指示', self.run_boot())
+        self.assertFalse((self.target_home / 'skills' / 'evil').exists())
+
+    def test_copy_refuses_a_symlinked_source(self):
+        outside = self.base / 'outside-src'
+        outside.mkdir()
+        (outside / 'SKILL.md').write_text('x', encoding='utf-8')
+        link = self.base / 'src-link'
+        try:
+            link.symlink_to(outside, target_is_directory=True)
+        except (OSError, NotImplementedError):
+            self.skipTest('symlink unavailable')
+        with self.assertRaises(OSError):
+            work_skills.copy_skill_atomically(link, self.base / 'dest', 'h', 's')
+        self.assertFalse((self.base / 'dest').exists())
+
+    def test_core_name_variants_in_front_matter_are_not_synced(self):
+        variants = {
+            'v-comment': 'name: setup # comment',
+            'v-quoted': 'name: "setup" # comment',
+            'v-block': 'name: |-\n  setup',
+            'v-folded': 'name: >\n  Setup',
+            'v-case': "name: 'SETUP'",
+            'v-alias': 'name: fine\nskill_name: setup',
+        }
+        for folder, line in variants.items():
+            path = self.vault / 'skills' / folder
+            path.mkdir()
+            (path / 'SKILL.md').write_text('---\n%s\ndescription: x\n---\n' % line, encoding='utf-8')
+        bad = self.vault / 'skills' / 'v-unclosed'
+        bad.mkdir()
+        (bad / 'SKILL.md').write_text('---\nname: "oops\ndescription: x\n---\n', encoding='utf-8')
+        self.assertIn('setup', work_skills.core_skill_names())
+        self.assertEqual(work_skills.front_matter('---\nname: setup # c\n---\n')['name'], 'setup')
+        self.assertEqual(work_skills.front_matter('---\nname: |-\n  setup\n---\n')['name'], 'setup')
+        self.run_boot()
+        installed = set(p.name for p in (self.target_home / 'skills').iterdir())
+        self.assertEqual(installed, {'meeting-notes'})
 
     def test_synced_update_with_old_mtime_is_not_missed(self):
         self.run_boot()

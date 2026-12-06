@@ -34,11 +34,23 @@ def sha256(path):
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
 
+def _inside(base, path):
+    """path が、リンクでなく、実体も base の中にあるファイルか（外を指すリンクは辿らない）。"""
+    try:
+        if Path(path).is_symlink() or not Path(path).is_file():
+            return False
+        real, root = Path(path).resolve(), Path(base).resolve()
+    except (OSError, RuntimeError, ValueError):
+        return False
+    return real == root or root in real.parents
+
+
 def _tree(base, rel):
     folder = base / rel
-    if not folder.is_dir():
+    if not folder.is_dir() or folder.is_symlink():
         return []
-    return [p.relative_to(base).as_posix() for p in sorted(folder.rglob('*')) if p.is_file() and '__pycache__' not in p.parts]
+    return [p.relative_to(base).as_posix() for p in sorted(folder.rglob('*'))
+            if '__pycache__' not in p.parts and _inside(base, p)]
 
 
 def skill_names(src):
@@ -53,7 +65,7 @@ def source_files(src):
     files = []
     scripts = src / 'scripts'
     if scripts.is_dir():
-        files += [p.relative_to(src).as_posix() for p in sorted(scripts.glob('*.py'))]
+        files += [p.relative_to(src).as_posix() for p in sorted(scripts.glob('*.py')) if _inside(src, p)]
     for name in skill_names(src):
         files += _tree(src, 'skills/' + name)
     files += _tree(src, 'templates')
@@ -81,10 +93,25 @@ def previous_files():
         return []
 
 
+def _removable(rel):
+    """消してよい写しか: ROOT の中の相対パスで、親の実体も ROOT の中のファイル（絶対パス・.. ・外へ出るリンクは不可）。"""
+    if not isinstance(rel, str) or not rel or Path(rel).is_absolute() or '..' in Path(rel).parts:
+        return False
+    path = ROOT / rel
+    try:
+        root = ROOT.resolve()
+        parent = path.parent.resolve()
+        if not (parent == root or root in parent.parents):
+            return False
+        return path.is_file() or path.is_symlink()
+    except (OSError, RuntimeError, ValueError):
+        return False
+
+
 def stale_files(src, files):
     """ここにあって、もう正本に無い写したファイル。前の manifest にあるもの、と、写すスキルのフォルダの中の余分なファイル。"""
     keep = set(files)
-    found = [rel for rel in previous_files() if rel not in keep and (ROOT / rel).is_file()]
+    found = [rel for rel in previous_files() if rel not in keep and _removable(rel)]
     for name in skill_names(src):
         for rel in _tree(ROOT, 'skills/' + name):
             if rel not in keep and rel not in found:
@@ -123,7 +150,8 @@ def main(argv=None):
         print('ok: %d files match' % len(files))
         return 0
     for rel in stale_files(src, files):
-        (ROOT / rel).unlink()
+        if _removable(rel):
+            (ROOT / rel).unlink()
     for rel in files:
         dst = ROOT / rel
         dst.parent.mkdir(parents=True, exist_ok=True)
