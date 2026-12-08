@@ -7,7 +7,7 @@ from pathlib import Path
 import re
 import sys
 
-from agent_config import rel
+from agent_paths import rel
 from checked_storage import lock, write_checked
 from source_cards import search_cards
 from project_note_format import JST, lifecycle, links, within
@@ -159,6 +159,9 @@ def transition(vault, args):
         return {'ask': args.action == 'ask', 'state': state}
 
 
+CONTRACT = 'recall_project/1'   # search・ask・resolve の JSON の名札（docs/contracts.md）
+
+
 def run_cli(command, json_output=True):
     """コマンドの入口。想定内の失敗（案件の指定・構成・同時更新など）はトレースバックなしで案内だけを出す。"""
     try:
@@ -166,6 +169,8 @@ def run_cli(command, json_output=True):
     except (ValueError, OSError, FriendlyError) as error:
         sys.stderr.write(f'エラー: {error}\n')
         raise SystemExit(2)
+    if json_output and isinstance(result, dict):
+        result = dict(contract=CONTRACT, **result)
     print(json.dumps(result, ensure_ascii=False) if json_output else result)
 
 

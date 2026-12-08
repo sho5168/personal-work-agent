@@ -10,7 +10,7 @@ import re
 from datetime import datetime, timezone, timedelta
 from pathlib import Path
 
-import agent_config
+import agent_paths
 import work_config
 
 WIKI = re.compile(r'\[\[([^\]\n]+)\]\]')
@@ -51,7 +51,7 @@ def lifecycle(text, today=None):
 
 def search(vault, query, scope=None, limit=10, include_inactive=False):
     vault = Path(vault).resolve()
-    root = within(vault, scope or agent_config.rel('business_root', vault))
+    root = within(vault, scope or agent_paths.rel('business_root', vault))
     if not root.is_dir() or not query.strip() or not 1 <= limit <= 100:
         raise ValueError('検索範囲・語句・件数が不正です')
     terms = query.casefold().split()
@@ -80,7 +80,10 @@ def default_vault():
     try:
         return work_config.vault_path(Path.home())
     except work_config.VaultNotConfigured as error:
-        return agent_config.UnsetPath(error)
+        return agent_paths.UnsetPath(error)
+
+
+CONTRACT = 'memory_quality/1'   # search の JSON の名札（docs/contracts.md）
 
 
 def main(argv=None):
@@ -94,7 +97,7 @@ def main(argv=None):
     found.add_argument('--include-inactive', action='store_true', help='廃止した記憶も確認する')
     args = parser.parse_args(argv)
     result = search(args.vault, args.query, args.scope, args.limit, args.include_inactive)
-    print(json.dumps(result, ensure_ascii=False))
+    print(json.dumps(dict(contract=CONTRACT, **result), ensure_ascii=False))
 
 
 if __name__ == '__main__':

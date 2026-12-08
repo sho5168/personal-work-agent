@@ -185,6 +185,9 @@ def render(report):
     return '\n'.join(out)
 
 
+CONTRACT = 'growth_report/1'   # --json の名札（docs/contracts.md）
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('--vault', help='記憶フォルダ（省略すると設定から）')
@@ -199,15 +202,16 @@ def main(argv=None):
             pass
     root, reason = vault_tools.resolve_vault(args.vault)
     if root is None:
-        print(json.dumps(vault_tools.fail(reason), ensure_ascii=False) if args.json else '成長の数字を出せません: ' + reason)
+        print(json.dumps(dict(contract=CONTRACT, **vault_tools.fail(reason)), ensure_ascii=False) if args.json else '成長の数字を出せません: ' + reason)
         return 1
     try:
         today = vault_tools.parse_date(args.today) if args.today else vault_tools.today_local()
         report = build(root, today, max(1, min(26, args.weeks)))
     except (OSError, ValueError) as error:
-        print('成長の数字を出せません: %s' % error)
+        print(json.dumps(dict(contract=CONTRACT, **vault_tools.fail(str(error))), ensure_ascii=False) if args.json
+              else '成長の数字を出せません: %s' % error)
         return 1
-    print(json.dumps(report, ensure_ascii=False, indent=2) if args.json else render(report))
+    print(json.dumps(dict(contract=CONTRACT, **report), ensure_ascii=False, indent=2) if args.json else render(report))
     return 0
 
 

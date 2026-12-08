@@ -26,6 +26,9 @@ from chat_weekly import weekly  # noqa: F401
 CONFIG = Path(os.environ.get("CODEX_HOME") or Path.home() / ".codex") / "work-followup-memory.json"
 
 
+CONTRACT = 'chat_memory/1'   # scan・pending・evidence・review・weekly の JSON の名札（hook は対象外。docs/contracts.md）
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--config", type=Path, default=CONFIG)
@@ -57,6 +60,8 @@ def main():
     except (ValueError, OSError, KeyError, TypeError, sqlite3.Error) as error:
         sys.stderr.write(f"エラー: {error}\n")
         return 2
+    if isinstance(result, dict):
+        result = dict(contract=CONTRACT, **result)
     print(json.dumps(result, ensure_ascii=False))
     return 0
 

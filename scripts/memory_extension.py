@@ -4,7 +4,7 @@
 このプラグインの分だけ埋める。契約は one-memory の docs/extension.md。足すのは次の5つ。
 1. 専用スキルの写し（記憶フォルダの skills/ を PC の個人用スキルの置き場へ）: NAMES の「スキルフォルダ」・FOLDER_KEYS・context_sections・starter_folders・doctor_items
 2. タスク管理ファイル（tasks.md）: NAMES の「タスク管理ファイル」・ROOT_FILE_KEYS・KEY_HEADINGS・starter_text（目次の行・設定の節）
-3. 接続先（services: チャット・メール・予定）: add_arguments・prepare_setup（setup.py --chat/--mail/--calendar）。実体は agent_config.py
+3. 接続先（services: チャット・メール・予定）: add_arguments・prepare_setup（setup.py --chat/--mail/--calendar）。実体は agent_services.py
 4. AI利用の分類: 設定の節は旧い見出し「AI利用の分類」も読む（usage_categories の互換）。実体は ai_usage_categories.py
 5. 日記の不満・訂正の印: 追記の道具には足さず、行の頭に「[不満] 」「[訂正] 」を付けた文を渡す（手順書 work-conventions）
 
@@ -74,15 +74,15 @@ def doctor_items(host):
 # ---- setup.py: 接続先（チャット・メール・予定） ------------------------------------
 
 def add_arguments(parser):
-    import agent_config
+    import agent_services
     for kind in ('chat', 'mail', 'calendar'):
         parser.add_argument('--' + kind, metavar='名前', help='%sの接続先を設定の services に書く（%s。複数はカンマ区切り）'
-                            % (agent_config.SERVICE_KINDS_JA[kind], ' / '.join(agent_config.SERVICE_CHOICES[kind])))
+                            % (agent_services.SERVICE_KINDS_JA[kind], ' / '.join(agent_services.SERVICE_CHOICES[kind])))
 
 
 def parse_services(chat=None, mail=None, calendar=None):
     """--chat・--mail・--calendar の値を {種類: [名前, …]} にする（指定した種類だけ）。選べない名前は SetupError。"""
-    import agent_config
+    import agent_services
     import setup
     result = {}
     for kind, value in (('chat', chat), ('mail', mail), ('calendar', calendar)):
@@ -90,9 +90,9 @@ def parse_services(chat=None, mail=None, calendar=None):
             continue
         names = [n.strip().lower().replace('_', '-').replace(' ', '-') for n in value.split(',') if n.strip()]
         for name in names:
-            if name not in agent_config.SERVICE_CHOICES[kind]:
+            if name not in agent_services.SERVICE_CHOICES[kind]:
                 raise setup.SetupError('%s の接続先には %s のどれかを指定してください（指定値: %s）'
-                                       % (agent_config.SERVICE_KINDS_JA[kind], '・'.join(agent_config.SERVICE_CHOICES[kind]), name))
+                                       % (agent_services.SERVICE_KINDS_JA[kind], '・'.join(agent_services.SERVICE_CHOICES[kind]), name))
         result[kind] = list(dict.fromkeys(names))
     return result
 
@@ -100,7 +100,7 @@ def parse_services(chat=None, mail=None, calendar=None):
 def write_services(path, services):
     """設定ファイルの services に、指定した種類だけを書く（ほかの項目・種類は変えない）。結果の文字列を返す。"""
     import json
-    import agent_config
+    import agent_services
     import setup
     if not services:
         return None
@@ -114,7 +114,7 @@ def write_services(path, services):
     data['services'] = current
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
-    return '接続先を書きました: ' + '・'.join('%s=%s' % (agent_config.SERVICE_KINDS_JA[k], '、'.join(v) or '未設定') for k, v in services.items())
+    return '接続先を書きました: ' + '・'.join('%s=%s' % (agent_services.SERVICE_KINDS_JA[k], '、'.join(v) or '未設定') for k, v in services.items())
 
 
 def prepare_setup(args):
@@ -122,10 +122,10 @@ def prepare_setup(args):
     services = parse_services(getattr(args, 'chat', None), getattr(args, 'mail', None), getattr(args, 'calendar', None))
 
     def after(config_file, out):
-        import agent_config
+        import agent_services
         if services:
             out(write_services(config_file, services))
-        elif not any(agent_config.services().values()):
+        elif not any(agent_services.services().values()):
             out('チャット・メール・予定の接続先は未設定です（使うときに選べます。例: --chat google-chat --mail gmail --calendar google-calendar）。')
     return after
 

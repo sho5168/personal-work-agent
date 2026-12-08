@@ -71,6 +71,9 @@ def run(start_day, out=None, days=7, vault=None):
     return summary
 
 
+CONTRACT = 'ai_usage/1'   # --json の名札（docs/contracts.md）
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('--week', help='この日を含む週（月曜〜日曜）。YYYY-MM-DD・today・yesterday')
@@ -101,7 +104,7 @@ def main(argv=None):
         sys.stderr.write('HTML を書けませんでした: %s\n' % error)
         return 1
     if args.json:
-        sys.stdout.write(json.dumps(summary, ensure_ascii=False, indent=2) + '\n')
+        sys.stdout.write(json.dumps(dict(contract=CONTRACT, **summary), ensure_ascii=False, indent=2) + '\n')
     else:
         rows = ' / '.join('%s %s' % (n, duration_text(m)) for n, m in summary['by_category'].items())
         sys.stdout.write('合計 %s（%s）\n書き出し先: %s\n' % (duration_text(summary['total_minutes']), rows or '記録なし', summary['out']))

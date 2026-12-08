@@ -120,7 +120,7 @@ class UpgradeFromOldVersions(Base):
 
                 first = migrate.run(self.vault)
                 self.assertTrue(first['ok'], first)
-                self.assertEqual(first['applied'], ['0001-format-marker'])
+                self.assertEqual(first['applied'], ['0001-format-marker', '0002-theme-keys'])
                 self.assertEqual(vault_format.read_format(self.vault), 1)
                 data = json.loads((self.vault / '.agent' / 'format.json').read_text(encoding='utf-8'))
                 self.assertEqual(data['format'], 1)
@@ -169,6 +169,10 @@ class UpgradeFromOldVersions(Base):
                     self.assertIn(relative, after, relative)
                     remaining = list(after[relative])
                     for line in lines:
+                        if line not in remaining and line.startswith('|'):
+                            # 設定の表は「キー」の列が足される。元の行が、足された行の前半として残っていればよい
+                            head = line.rstrip('|').rstrip()
+                            line = next((r for r in remaining if r.startswith(head)), line)
                         self.assertIn(line, remaining, '%s の行が消えた: %s' % (relative, line))
                         remaining.remove(line)
 

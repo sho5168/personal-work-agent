@@ -2,6 +2,15 @@
 
 新しい版が上。各版に「既存ユーザーへの影響」を1行書く（`なし` / `自動で移行` / `操作が必要（…）`）。書き方は `CONTRIBUTING.md`、形式を変えたときの移行は one-memory の `docs/migrations.md`。0.22.0 以前は git の履歴から短くまとめ直したもの。
 
+## 0.25.0
+
+- one-memory 0.18.0 を写した: 設定ファイルの「テーマ別フォルダの構成」の表に、決まった名前の「キー」の列（profile・business・research）を足した。道具は、内容の言葉ではなくキーで置き場所を見つける（業務フォルダは business）。キーの列が無い旧い2列の表は、これまでどおり言葉から推す（0.23.1 の「案件・業務」を「進め方・好み」より優先する決まりも残す）。移行の段 `0002-theme-keys` が、既存の記憶フォルダの表へ「キー」の列を自動で足す（控えあり。行は消さない）
+- 設定を読む `agent_config.py` を、記憶フォルダの中の置き場 `agent_paths.py` と、接続先 `agent_services.py` に分けた。`agent_config.py` は、これまでの名前をすべて同じものとして再公開する薄い互換の入口として残す（`docs/compat.md`）
+- 道具の JSON に名札 `"contract": "<道具>/1"` を付けた（`task_board.py`・`study_log.py`・`ai_usage.py`・`ai_usage_count.py`・`growth_report.py`・`memory_quality.py`・`recall_project.py`・`work_records.py`・`work_checkpoint.py`・`chat_memory.py`・`news_freshness.py`。旧い入口 `agent_workflow.py` も移した先と同じ名札）。キーは足しただけで、既存のキーと形は変えていない。約束と一覧は `docs/contracts.md`、文書とコードの照合は `tests/test_contracts.py`
+- `task_board.py --due today` を足した（読むだけ。未完了のうち、期限切れ `overdue` と今日が期限 `due_today` を JSON で出す）
+- 朝の「今日の予定」（`skills/briefing`）が、やること（`task_board.py` の JSON）とニュース（`news_freshness.py` の JSON の `ok`・`kept`）を、名札とキーを確かめて組むようにした。メールはこれまでどおり `mail-check`。約束と書き方は変えていない
+- 既存ユーザーへの影響: 自動で移行（設定ファイルの「テーマ別フォルダの構成」の表に「キー」の列を足すだけ。控えあり）
+
 ## 0.24.0
 
 - 中を1つの仕事ずつに分けた（呼び方・出力・形式は変えない。いまの入口はそのまま使える）
