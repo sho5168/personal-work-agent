@@ -27,7 +27,7 @@ def write(path, text, binary=False):
     if binary:
         path.write_bytes(text)
     else:
-        path.write_text(text, encoding='utf-8', newline='\n')
+        path.write_bytes(text.encode('utf-8'))
 
 
 def make_root(base, files_txt, overlay=None, sources=None):
