@@ -67,12 +67,12 @@
 
 ## 入れ子の構成（one-memory を同梱）
 
-![入れ子の関係：personal-work-agent が one-memory（dreaming スキルと共有スクリプトを含む）を含む。正本は one-memory で、外側へ写す。2つのうち1つだけ入れる](docs/images/nested.svg)
+![入れ子の関係：personal-work-agent が one-memory（dreaming スキルと共有スクリプトを含む）を含む。正本は personal-work-agent で、one-memory はここから書き出す。2つのうち1つだけ入れる](docs/images/nested.svg)
 
 記憶の部分（記憶の読み書き・初回設定・フック・夜間の整理）は、[one-memory](https://github.com/sho5168/one-memory) をそのまま写して同梱している。このプラグインだけが持つのは、予定・メール・タスク・専用スキル・AI利用の図・自己改善などの仕事の機能。
 
 - **2つのうち、どちらか1つだけ入れる**。重ねると同じ名前の `dreaming` が2つ並ぶ。このプラグインを入れたら、one-memory は要らない
-- 記憶の部分の正本は one-memory（共有のスクリプトと `dreaming` も one-memory）。ここでは直さず、`tools/sync_one_memory.py` で写す
+- 正本は personal-work-agent だけ。one-memory と memory-dreaming は、ここから `tools/export_plugin.py` で書き出した生成物で、あちらでは直さない
 
 ## Claude のメモリ整理（memory-dreaming を同梱）
 
@@ -458,7 +458,7 @@ python3 -X utf8 -m unittest discover -s tests
 
 ## 状態（動作確認）
 
-バージョン 0.27.0。公開リポジトリ（MIT ライセンス）。Google AI Challenge（Google Japan）はたらく・まなぶ部門への応募作品。
+バージョン 0.28.0。公開リポジトリ（MIT ライセンス）。Google AI Challenge（Google Japan）はたらく・まなぶ部門への応募作品。
 
 **動くもの**（自動テストで確かめている。テストは Linux の Python 3.9・3.13 と Windows の Python 3.13 で動く）
 

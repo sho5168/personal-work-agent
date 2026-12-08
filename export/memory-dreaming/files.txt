@@ -1,0 +1,11 @@
+# memory-dreaming へそのまま写す、PWA のファイル（1行に1つ。ワイルドカードは使わない）。
+# 子だけのファイルは overlay/ に置く。写し方は tools/export_plugin.py。
+.gitattributes
+.gitignore
+LICENSE
+scripts/claude_memory.py
+scripts/memory_apply.py
+scripts/memory_backup.py
+scripts/memory_check.py
+scripts/memory_hook.py
+skills/dream/SKILL.md

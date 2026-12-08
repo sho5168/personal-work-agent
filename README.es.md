@@ -63,12 +63,12 @@ Si haces repetidamente la misma petición o pides que algo se corrija, la revisi
 
 ## Estructura anidada (incluye one-memory)
 
-![Relación anidada: personal-work-agent contiene one-memory (con la habilidad dreaming y los scripts compartidos). one-memory es la fuente de verdad y se copia hacia fuera. Instala solo uno de los dos](docs/images/nested.svg)
+![Relación anidada: personal-work-agent contiene one-memory (con la habilidad dreaming y los scripts compartidos). personal-work-agent es la fuente de verdad y one-memory se exporta desde él. Instala solo uno de los dos](docs/images/nested.svg)
 
 La parte de memoria (lectura y escritura de la memoria, configuración inicial, hooks, la puesta en orden nocturna) es una copia tal cual de [one-memory](https://github.com/sho5168/one-memory). Lo que solo tiene este plugin son las funciones de trabajo: calendario, correo, tareas, habilidades propias, el gráfico de uso de IA y la automejora.
 
 - **Instala solo uno de los dos.** Si se superponen, quedan dos `dreaming` con el mismo nombre. Con este plugin instalado no necesitas one-memory
-- La fuente de verdad de la parte de memoria es one-memory (también los scripts compartidos y `dreaming`). Aquí no se edita; se copia con `tools/sync_one_memory.py`
+- La única fuente de verdad es personal-work-agent. one-memory y memory-dreaming se generan desde él con `tools/export_plugin.py` y no se editan allí
 
 ## Ordenar la memoria propia de Claude (incluye memory-dreaming)
 
@@ -441,7 +441,7 @@ python3 -X utf8 -m unittest discover -s tests
 
 ## Estado (comprobación de funcionamiento)
 
-Versión 0.27.0. Repositorio público (licencia MIT). Proyecto presentado al Google AI Challenge (Google Japan), categoría Trabajo y Aprendizaje.
+Versión 0.28.0. Repositorio público (licencia MIT). Proyecto presentado al Google AI Challenge (Google Japan), categoría Trabajo y Aprendizaje.
 
 **Lo que funciona** (verificado con pruebas automáticas. Las pruebas se ejecutan en Python 3.9 y 3.13 en Linux y en Python 3.13 en Windows)
 

@@ -63,12 +63,12 @@ Se você faz repetidamente o mesmo pedido ou diz que algo precisa ser corrigido,
 
 ## Estrutura aninhada (inclui o one-memory)
 
-![Relação aninhada: o personal-work-agent contém o one-memory (com a skill dreaming e os scripts compartilhados). O one-memory é a fonte de verdade e é copiado para fora. Instale somente um dos dois](docs/images/nested.svg)
+![Relação aninhada: o personal-work-agent contém o one-memory (com a skill dreaming e os scripts compartilhados). O personal-work-agent é a fonte de verdade e o one-memory é exportado a partir dele. Instale somente um dos dois](docs/images/nested.svg)
 
 A parte de memória (leitura e escrita da memória, configuração inicial, hooks, a arrumação noturna) é uma cópia fiel do [one-memory](https://github.com/sho5168/one-memory). O que só este plugin tem são as funções de trabalho: agenda, e-mail, tarefas, skills próprias, o gráfico de uso de IA e a automelhoria.
 
 - **Instale somente um dos dois.** Se sobrepostos, ficam dois `dreaming` com o mesmo nome. Com este plugin instalado, você não precisa do one-memory
-- A fonte de verdade da parte de memória é o one-memory (os scripts compartilhados e o `dreaming` também). Aqui não se edita; copia-se com `tools/sync_one_memory.py`
+- A única fonte de verdade é o personal-work-agent. O one-memory e o memory-dreaming são gerados a partir dele com `tools/export_plugin.py` e não se editam lá
 
 ## Organizar a memória do próprio Claude (inclui memory-dreaming)
 
@@ -441,7 +441,7 @@ python3 -X utf8 -m unittest discover -s tests
 
 ## Situação (verificação de funcionamento)
 
-Versão 0.27.0. Repositório público (licença MIT). Projeto inscrito no Google AI Challenge (Google Japan), categoria Trabalho e Aprendizado.
+Versão 0.28.0. Repositório público (licença MIT). Projeto inscrito no Google AI Challenge (Google Japan), categoria Trabalho e Aprendizado.
 
 **O que funciona** (verificado por testes automáticos. Os testes são executados em Python 3.9 e 3.13 no Linux e em Python 3.13 no Windows)
 

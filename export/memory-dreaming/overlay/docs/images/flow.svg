@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="260" viewBox="0 0 1000 260" role="img" aria-labelledby="t d" font-family="-apple-system, 'Segoe UI', 'Hiragino Sans', 'Noto Sans JP', Meiryo, Helvetica, Arial, sans-serif">
+<title id="t">Memory tidy-up flow</title>
+<desc id="d">At the start of a session (automatic), a read-only check runs. Only when tidying is needed, Claude asks once. If you say yes: plan, approve, apply. A backup is taken before applying, and retired notes are moved to archive and never deleted.</desc>
+<style>
+:root{--bg:#f6f5f1;--fg:#1f1f1f;--muted:#6b6b6b;--line:#555;--sp:#e9e6f3;--sg:#e3f0e6;--sr:#f6e2de;--ac:#3f3470}
+@media (prefers-color-scheme: dark){:root{--bg:#17181c;--fg:#ececec;--muted:#a3a3a3;--line:#9a9a9a;--sp:#2b2742;--sg:#1f3326;--sr:#3a2422;--ac:#b9aef0}}
+text{fill:var(--fg)} .m{fill:var(--muted)} .b{font-weight:700}
+</style>
+<defs><marker id="ar" viewBox="0 0 14 14" refX="11" refY="7" markerWidth="14" markerHeight="14" markerUnits="userSpaceOnUse" orient="auto"><path d="M2 2 L12 7 L2 12" fill="none" stroke="var(--line)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+<rect x="0" y="0" width="1000" height="260" rx="16" fill="var(--bg)"/>
+<text x="500" y="40" font-size="22" text-anchor="middle" class="b">メモリの整理の流れ / Memory tidy-up flow</text>
+<rect x="15" y="66" width="140" height="120" rx="12" fill="var(--sp)" stroke="var(--line)" stroke-width="2"/>
+<text x="85" y="104" font-size="16" text-anchor="middle" class="b">会話の始まり</text>
+<text x="85" y="130" font-size="12" text-anchor="middle">（自動）</text>
+<text x="85" y="154" font-size="11" text-anchor="middle" class="m">Session start (auto)</text>
+<line x1="158" y1="126" x2="178" y2="126" stroke="var(--line)" stroke-width="2.5" stroke-linecap="round" marker-end="url(#ar)"/>
+<rect x="181" y="66" width="140" height="120" rx="12" fill="var(--sp)" stroke="var(--line)" stroke-width="2"/>
+<text x="251" y="104" font-size="16" text-anchor="middle" class="b">点検</text>
+<text x="251" y="130" font-size="12" text-anchor="middle">読み取り専用</text>
+<text x="251" y="154" font-size="11" text-anchor="middle" class="m">Check, read-only</text>
+<line x1="324" y1="126" x2="344" y2="126" stroke="var(--line)" stroke-width="2.5" stroke-linecap="round" marker-end="url(#ar)"/>
+<rect x="347" y="66" width="140" height="120" rx="12" fill="var(--sp)" stroke="var(--line)" stroke-width="2" stroke-dasharray="7 5"/>
+<text x="417" y="104" font-size="16" text-anchor="middle" class="b">声かけ</text>
+<text x="417" y="130" font-size="12" text-anchor="middle">必要なときだけ</text>
+<text x="417" y="154" font-size="11" text-anchor="middle" class="m">Ask once, if needed</text>
+<line x1="490" y1="126" x2="510" y2="126" stroke="var(--line)" stroke-width="2.5" stroke-linecap="round" marker-end="url(#ar)"/>
+<rect x="513" y="66" width="140" height="120" rx="12" fill="var(--sp)" stroke="var(--line)" stroke-width="2"/>
+<text x="583" y="104" font-size="16" text-anchor="middle" class="b">計画</text>
+<text x="583" y="130" font-size="12" text-anchor="middle">差分を見せる</text>
+<text x="583" y="154" font-size="11" text-anchor="middle" class="m">Plan, diff shown</text>
+<line x1="656" y1="126" x2="676" y2="126" stroke="var(--line)" stroke-width="2.5" stroke-linecap="round" marker-end="url(#ar)"/>
+<rect x="679" y="66" width="140" height="120" rx="12" fill="var(--sg)" stroke="var(--line)" stroke-width="2"/>
+<text x="749" y="104" font-size="16" text-anchor="middle" class="b">承認</text>
+<text x="749" y="130" font-size="12" text-anchor="middle">「はい」で進む</text>
+<text x="749" y="154" font-size="11" text-anchor="middle" class="m">You say yes</text>
+<line x1="822" y1="126" x2="842" y2="126" stroke="var(--line)" stroke-width="2.5" stroke-linecap="round" marker-end="url(#ar)"/>
+<rect x="845" y="66" width="140" height="120" rx="12" fill="var(--sr)" stroke="var(--line)" stroke-width="2"/>
+<text x="915" y="104" font-size="16" text-anchor="middle" class="b">適用</text>
+<text x="915" y="130" font-size="12" text-anchor="middle">控えを取ってから</text>
+<text x="915" y="154" font-size="11" text-anchor="middle" class="m">Backup first, archive</text>
+<text x="500" y="218" font-size="14" text-anchor="middle" class="m">消さない：古いノートは archive/ へ移す。適用の前に必ず控えを取る / never deletes, always backs up first</text>
+
+</svg>

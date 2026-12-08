@@ -1,6 +1,15 @@
 # 変更履歴
 
-新しい版が上。各版に「既存ユーザーへの影響」を1行書く（`なし` / `自動で移行` / `操作が必要（…）`）。書き方は `CONTRIBUTING.md`、形式を変えたときの移行は one-memory の `docs/migrations.md`。0.22.0 以前は git の履歴から短くまとめ直したもの。
+新しい版が上。各版に「既存ユーザーへの影響」を1行書く（`なし` / `自動で移行` / `操作が必要（…）`）。書き方は `CONTRIBUTING.md`、形式を変えたときの移行は `export/one-memory/overlay/docs/migrations.md`（one-memory の `docs/migrations.md`）。0.22.0 以前は git の履歴から短くまとめ直したもの。
+
+## 0.28.0
+
+- 作り方の向きを逆にした: これまでは memory-dreaming → one-memory → personal-work-agent と下流へ写していたが、**personal-work-agent だけを正本**にし、one-memory と memory-dreaming はここから書き出す生成物にした。書き出しの中身は `export/<名前>/`（`files.txt` = ここのファイルをそのまま写す一覧、`overlay/` = 子だけのマニフェスト・README・CHANGELOG・フック・docs・テスト）
+- 道具 `tools/export_plugin.py` を追加: `<名前> --out DIR`（書き出す。無いファイルは消し、`.git` は触らず、書き出し先が別のフォルダなら断る）・`--check DIR`（一致の確認）・`--test <名前>|all`（仮の場所へ書き出して子のテストを動かす）。書き出した先の `EXPORTED_FROM.json` が元のコミット・版・各ファイルの sha256 を持ち、子の `tests/test_exported_from_pwa.py` が直接の変更を見つけて落とす。`..`・絶対パス・リンクは扱わない
+- 外した: `tools/sync_one_memory.py`・`tools/ONE_MEMORY_UPSTREAM.json`・`tests/test_one_memory_vendor.py`（下流へ写す仕組み。one-memory 側の `sync_memory_dreaming.py` なども同じく外した）。CI に `python -X utf8 tools/export_plugin.py --test all` を足した
+- 文書: `CONTRIBUTING.md`・`SPEC.md`・各言語の README の入れ子の説明を、新しい向きに直した（`docs/images/nested.svg` も）
+- 同時に出す版: one-memory 0.20.0・memory-dreaming 1.4.0（中身は同じで、作り方だけが変わった）
+- 既存ユーザーへの影響: なし（中身の部品・設定の場所は同じ。作り方だけが変わった）
 
 ## 0.27.0
 

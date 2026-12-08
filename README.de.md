@@ -63,12 +63,12 @@ Wenn Sie dieselbe Bitte mehrfach äußern oder sagen, dass etwas verbessert werd
 
 ## Verschachtelter Aufbau (bringt one-memory mit)
 
-![Verschachtelte Beziehung: personal-work-agent enthält one-memory (mit dem Dreaming-Skill und den gemeinsamen Skripten). one-memory ist die maßgebliche Quelle und wird nach außen übernommen. Nur eines der beiden installieren](docs/images/nested.svg)
+![Verschachtelte Beziehung: personal-work-agent enthält one-memory (mit dem Dreaming-Skill und den gemeinsamen Skripten). Maßgebliche Quelle ist personal-work-agent; one-memory wird daraus exportiert. Nur eines der beiden installieren](docs/images/nested.svg)
 
 Der Gedächtnisteil (Gedächtnis lesen und schreiben, Ersteinrichtung, Hooks, die nächtliche Aufräumarbeit) ist eine unveränderte Kopie von [one-memory](https://github.com/sho5168/one-memory). Nur dieses Plugin hat die Arbeitsfunktionen: Kalender, Mail, Aufgaben, eigene Skills, das KI-Nutzungsdiagramm, Selbstverbesserung.
 
 - **Installieren Sie nur eines der beiden.** Übereinander installiert, stünden zwei gleichnamige `dreaming` nebeneinander. Mit diesem Plugin brauchen Sie one-memory nicht
-- Maßgebliche Quelle des Gedächtnisteils ist one-memory (auch die gemeinsamen Skripte und `dreaming`). Hier wird nichts geändert; es wird mit `tools/sync_one_memory.py` kopiert
+- Die einzige maßgebliche Quelle ist personal-work-agent. one-memory und memory-dreaming werden daraus mit `tools/export_plugin.py` erzeugt und dort nicht bearbeitet
 
 ## Claudes eigenes Gedächtnis aufräumen (memory-dreaming enthalten)
 
@@ -441,7 +441,7 @@ python3 -X utf8 -m unittest discover -s tests
 
 ## Stand (Funktionsprüfung)
 
-Version 0.27.0. Öffentliches Repository (MIT-Lizenz). Beitrag zum Google AI Challenge (Google Japan), Kategorie Arbeiten und Lernen.
+Version 0.28.0. Öffentliches Repository (MIT-Lizenz). Beitrag zum Google AI Challenge (Google Japan), Kategorie Arbeiten und Lernen.
 
 **Was funktioniert** (durch automatische Tests bestätigt. Die Tests laufen unter Linux mit Python 3.9 und 3.13 und unter Windows mit Python 3.13)
 
