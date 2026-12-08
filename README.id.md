@@ -254,7 +254,7 @@ python3 -X utf8 ~/.gemini/config/plugins/personal-work-agent/scripts/setup.py --
 
 Perbedaannya:
 
-- Poin utama memori dimuat lewat hook awal sesi (`hooks.json`) (sudah dipastikan berjalan di aplikasi). Jika tidak termuat, agen mengikuti `rules/AGENTS.md` dan menjalankan sendiri `work_memory_boot.py --print --host antigravity` untuk membacanya
+- Poin utama memori dimuat lewat hook awal sesi (`hooks.json`) (sudah dipastikan berjalan di aplikasi). Jika tidak termuat, agen mengikuti `rules/AGENTS.md` dan menjalankan sendiri `hook.py session-start --host antigravity --print` untuk membacanya
 - Tujuan salinan skill khusus adalah `~/.gemini/config/skills`
 - Jika folder memori berada di luar ruang kerja, izin ditanyakan setiap kali membaca atau menulis berkas. Jika memilih «selalu izinkan», berikutnya tidak ditanya lagi
 - Jika skrip pengaturan awal tidak dapat menulis berkas pengaturan karena fitur keamanan, agen menulis langsung isi yang ditampilkan
@@ -334,7 +334,7 @@ Pembacaan log percakapan (untuk melengkapi buku harian) dan pengambilan agenda d
 
 ##### Hook Claude Code (`hooks/hooks.json`)
 
-- `SessionStart`: setiap sesi dimulai, memuat sekaligus poin utama folder memori (berkas pengaturan, daftar isi, baris terbaru log keputusan, catatan pemeriksaan yang belum selesai, ada tidaknya buku harian), aturan menulis memori, dan aturan format keluaran (sumber acuannya `scripts/output_format.py`) (`scripts/work_memory_boot.py`). Jika folder memori belum ditentukan, ditambahkan satu baris instruksi untuk memulai pengaturan awal (panduan setup) di awal percakapan; jika pengaturan lewat konektor, aturan membaca dan menulis dimuat. Keluaran maksimal sekitar 6000 karakter. Dengan variabel lingkungan `WORK_AGENT_MEMORY_BOOT=0`, hanya bagian memori yang dapat dihentikan (aturan format keluaran tetap dimuat)
+- `SessionStart`: setiap sesi dimulai, memuat sekaligus poin utama folder memori (berkas pengaturan, daftar isi, baris terbaru log keputusan, catatan pemeriksaan yang belum selesai, ada tidaknya buku harian), aturan menulis memori, dan aturan format keluaran (sumber acuannya `scripts/output_format.py`) (`scripts/hook.py`). Jika folder memori belum ditentukan, ditambahkan satu baris instruksi untuk memulai pengaturan awal (panduan setup) di awal percakapan; jika pengaturan lewat konektor, aturan membaca dan menulis dimuat. Keluaran maksimal sekitar 6000 karakter. Dengan variabel lingkungan `WORK_AGENT_MEMORY_BOOT=0`, hanya bagian memori yang dapat dihentikan (aturan format keluaran tetap dimuat)
 - Diberi `timeout`, dan skrip menangkap pengecualian lalu selalu berakhir normal, sehingga meskipun gagal percakapan tidak berhenti
 - Perintahnya memakai `python3`, dan jika tidak ada memakai `python` (`python3 ... || python ... || true`). Di Windows, diasumsikan Claude Code menjalankan hook dengan bash Git for Windows, dan `-X utf8` menyesuaikan masukan dan keluaran bahasa Jepang. Di lingkungan yang lebih dulu menemukan pengganti `python3` dari Microsoft Store (alias peluncur tanpa program sesungguhnya), ia beralih ke `python`. `${CLAUDE_PLUGIN_ROOT}` diganti dengan lokasi plugin. Jika entri yang didaftarkan dengan cara lama di `~/.claude/settings.json` masih ada, poin utama memori dimuat dua kali; hapus dengan `setup.py --claude-autoload off` (`doctor.py` akan memberi tahu).
 
@@ -374,8 +374,8 @@ Perbedaannya:
 - Hook awal sesi (`hooks/codex.json`) hanya bekerja jika dipasang manual di aplikasi desktop Codex, dan perlu menjawab «percayai» sekali di `/hooks`. Jika tidak dipercaya atau memakai CLI, agen mengikuti prosedur `agent-core` dan menjalankan sendiri `memory_boot.py --print --host codex` untuk membacanya. Konteks yang masuk lewat hook dipotong hingga sekitar 3000 karakter
 - Tujuan salinan skill khusus adalah `~/.agents/skills`
 - Pemeriksaan dengan `python3 -X utf8 scripts/doctor.py --host codex`
-- Hook awal sesi menjalankan `scripts/work_memory_boot.py`, yang menyampaikan prosedur proyek dan instruksi lain yang harus berada di luar batas data folder memori, terpisah dari isi folder. Hal yang sama berlaku untuk Claude Code, Cursor, Antigravity, dan jalur manual dengan `--print`
-- Hook Stop dan Interrupt (`hooks/codex.json`) mencatat setiap giliran yang selesai atau terputus di `.agent/chat-changes/` pada folder memori (`scripts/chat_memory.py hook`). Pemeriksaan harian hari kerja (Sen-Jum 16:45) membacanya untuk menemukan catatan yang terlewat. Untuk memakainya, tulis proyek sasaran di `projects` pada `CODEX_HOME/work-followup-memory.json` (lihat «Pemeriksaan harian (Codex)» di `docs/scheduling.md`)
+- Hook awal sesi menjalankan `scripts/hook.py`, yang menyampaikan prosedur proyek dan instruksi lain yang harus berada di luar batas data folder memori, terpisah dari isi folder. Hal yang sama berlaku untuk Claude Code, Cursor, Antigravity, dan jalur manual dengan `--print`
+- Hook Stop dan Interrupt (`hooks/codex.json`) mencatat setiap giliran yang selesai atau terputus di `.agent/chat-changes/` pada folder memori (`scripts/hook.py stop|interrupt --host codex`). Pemeriksaan harian hari kerja (Sen-Jum 16:45) membacanya untuk menemukan catatan yang terlewat. Untuk memakainya, tulis proyek sasaran di `projects` pada `CODEX_HOME/work-followup-memory.json` (lihat «Pemeriksaan harian (Codex)» di `docs/scheduling.md`)
 
 Yang tidak bisa dilakukan: membaca ulang log percakapan (`diary_backfill.py`) hanya ada di Claude Code.
 
@@ -391,7 +391,7 @@ Buka kembali Cursor (atau jalankan «Developer: Reload Window» lewat perintah),
 
 Perbedaannya:
 
-- Hook awal sesi (`hooks/cursor.json`) menyampaikan poin utama folder memori sebagai `additional_context`. Perilaku di sisi Cursor belum dicek di perangkat nyata. Jika tidak termuat, agen mengikuti prosedur `agent-core` dan menjalankan sendiri `work_memory_boot.py --print --host cursor` untuk membacanya
+- Hook awal sesi (`hooks/cursor.json`) menyampaikan poin utama folder memori sebagai `additional_context`. Perilaku di sisi Cursor belum dicek di perangkat nyata. Jika tidak termuat, agen mengikuti prosedur `agent-core` dan menjalankan sendiri `hook.py session-start --host cursor --print` untuk membacanya
 - Tujuan salinan skill khusus adalah `~/.cursor/skills`
 - Membaca ulang log percakapan (`diary_backfill.py`) hanya ada di Claude Code
 
@@ -402,7 +402,7 @@ Perbedaannya:
 - `SPEC.md` — gagasan, makna tiap bagian, dan janji yang dijaga
 - `.claude-plugin/plugin.json` · `marketplace.json` — definisi plugin Claude Code (acuan). `skills/` di direktori utama dimuat otomatis
 - `.antigravity-plugin/plugin.json` · `hooks.json` · `rules/AGENTS.md` — definisi untuk Antigravity, hook awal sesi, dan aturan tetap (nama dan versi sama dengan di atas)
-- `.codex-plugin/plugin.json` · `.agents/plugins/marketplace.json` · `hooks/codex.json` — definisi untuk Codex, marketplace, dan hook awal sesi (nama dan versi sama dengan di atas). Awal sesi menjalankan `work_memory_boot.py`; Stop dan Interrupt menjalankan `chat_memory.py hook`.
+- `.codex-plugin/plugin.json` · `.agents/plugins/marketplace.json` · `hooks/codex.json` — definisi untuk Codex, marketplace, dan hook awal sesi (nama dan versi sama dengan di atas). Awal sesi menjalankan `hook.py`; Stop dan Interrupt menjalankan `hook.py stop|interrupt --host codex`.
 - `gemini-extension.json` · `GEMINI.md` — definisi dan berkas konteks untuk Gemini CLI (nama dan versi sama dengan di atas)
 - `skills/` — prosedur (sudah digabung menjadi satu plugin)
   - Memori (aturan acuannya `memory-conventions`)
@@ -441,7 +441,7 @@ python3 -X utf8 -m unittest discover -s tests
 
 ## Status (pemeriksaan operasi)
 
-Versi 0.26.0. Repositori publik (lisensi MIT). Karya peserta Google AI Challenge (Google Japan), kategori Bekerja dan Belajar.
+Versi 0.27.0. Repositori publik (lisensi MIT). Karya peserta Google AI Challenge (Google Japan), kategori Bekerja dan Belajar.
 
 **Yang berjalan** (dipastikan dengan uji otomatis. Uji berjalan di Python 3.9 dan 3.13 pada Linux dan Python 3.13 pada Windows)
 

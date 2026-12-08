@@ -1,7 +1,7 @@
 """中を1つの仕事ずつに分けた境界の点検（0.24.0。標準ライブラリだけ）。
 
 - 新しい module は、単独で読み込める（記憶フォルダが未設定でも）
-- 新しい module は、互換の入口（agent_workflow・ai_usage・chat_memory）を読み込まない（循環しない）
+- 新しい module は、入口（ai_usage・chat_memory）を読み込まない（循環しない）
 - 互換の入口は、これまでと同じ名前・同じ呼び方・同じ出力を保つ（一時の記憶フォルダで、新しい入口と古い入口を突き合わせる）
 """
 import ast
@@ -21,7 +21,6 @@ ROOT = Path(__file__).resolve().parent.parent
 SCRIPTS = ROOT / 'scripts'
 sys.path.insert(0, str(SCRIPTS))
 
-import agent_workflow  # noqa: E402
 import ai_usage  # noqa: E402
 import ai_usage_chart  # noqa: E402
 import ai_usage_count  # noqa: E402
@@ -36,7 +35,7 @@ import work_records  # noqa: E402
 
 NEW_MODULES = ('memory_quality', 'work_records', 'work_checkpoint', 'ai_usage_count', 'ai_usage_chart',
                'chat_queue', 'chat_events', 'chat_review', 'chat_weekly')
-ENTRY_MODULES = ('agent_workflow', 'ai_usage', 'chat_memory')
+ENTRY_MODULES = ('ai_usage', 'chat_memory')
 
 
 def imported_names(path):
@@ -111,19 +110,13 @@ class Boundaries(unittest.TestCase):
                 self.assertNotIn(other, imported_names(SCRIPTS / (name + '.py')))
 
     def test_compatibility_entries_keep_their_names(self):
-        for name in ('digest', 'finish', 'inside', 'search_memory', 'checkpoint', 'resume'):
-            self.assertTrue(callable(getattr(agent_workflow, name)), name)
-        self.assertIs(agent_workflow.finish, work_records.finish)
-        self.assertIs(agent_workflow.inside, work_records.inside)
-        self.assertIs(agent_workflow.checkpoint, work_checkpoint.checkpoint)
-        self.assertIs(agent_workflow.resume, work_checkpoint.resume)
         for name in ('collect', 'diary_lines', 'build_diary_blocks', 'counts', 'totals', 'parse_day', 'week_start', 'day_start',
                      'clock', 'duration_text'):
             self.assertIs(getattr(ai_usage, name), getattr(ai_usage_count, name), name)
         for name in ('build_svg', 'build_html', 'hour_range', 'day_segments', 'color_map', 'summary_text', 'md', 'esc', 'fit',
                      'CSS', '_lanes', '_arc_path'):
             self.assertIs(getattr(ai_usage, name), getattr(ai_usage_chart, name), name)
-        for name in ('record', 'record_event', 'scan', 'hook'):
+        for name in ('record', 'record_event', 'scan'):
             self.assertIs(getattr(chat_memory, name), getattr(chat_events, name), name)
         for name in ('evidence', 'pending', 'review'):
             self.assertIs(getattr(chat_memory, name), getattr(chat_review, name), name)
@@ -133,28 +126,23 @@ class Boundaries(unittest.TestCase):
 
 
 class AgentWorkflowSplit(Base):
-    def test_search_cli_is_the_same_in_both_entries(self):
-        old = self.ok('agent_workflow.py', '--vault', self.vault, 'search', '予算')
-        new = self.ok('memory_quality.py', '--vault', self.vault, 'search', '予算')
-        self.assertEqual(old, new)
-        found = json.loads(new)
+    def test_search_cli(self):
+        found = json.loads(self.ok('memory_quality.py', '--vault', self.vault, 'search', '予算'))
         self.assertEqual(found['total'], 1)
         self.assertTrue(found['matches'][0]['path'].endswith('メモ.md'))
         self.assertEqual(found['scope'], str(self.vault / 'work'))
 
-    def test_search_options_are_the_same(self):
+    def test_search_options(self):
         (self.vault / 'work' / '案件' / '古い.md').write_text('# 古い\n- 記憶状態: 廃止\n- 後継: なし\n予算\n', encoding='utf-8')
-        for extra in (['--include-inactive'], ['--limit', '1'], ['--scope', 'work/案件']):
-            with self.subTest(extra=extra):
-                self.assertEqual(self.ok('agent_workflow.py', '--vault', self.vault, 'search', '予算', *extra),
-                                 self.ok('memory_quality.py', '--vault', self.vault, 'search', '予算', *extra))
+        self.assertEqual(json.loads(self.ok('memory_quality.py', '--vault', self.vault, 'search', '予算', '--limit', '1'))['total'], 1)
+        self.assertEqual(json.loads(self.ok('memory_quality.py', '--vault', self.vault, 'search', '予算', '--scope', 'work/案件'))['total'], 1)
         self.assertEqual(json.loads(self.ok('memory_quality.py', '--vault', self.vault, 'search', '予算'))['total'], 1)
         self.assertEqual(json.loads(self.ok('memory_quality.py', '--vault', self.vault, 'search', '予算', '--include-inactive'))['total'], 2)
 
     def test_search_without_a_vault_stops_with_guidance(self):
         env = dict(self.env)
         env.pop('WORK_AGENT_VAULT')
-        for name in ('agent_workflow.py', 'memory_quality.py'):
+        for name in ('memory_quality.py',):
             with self.subTest(name=name):
                 done = subprocess.run([sys.executable, '-B', '-X', 'utf8', str(SCRIPTS / name), 'search', 'x'], env=env,
                                       capture_output=True, text=True, encoding='utf-8', cwd=str(self.base), timeout=60)
@@ -162,24 +150,24 @@ class AgentWorkflowSplit(Base):
                 self.assertIn('setup.py', done.stderr)
                 self.assertNotIn('Traceback', done.stderr)
 
-    def test_finish_cli_saves_the_note_through_the_compatibility_entry(self):
+    def test_finish_saves_the_note(self):
         request = self.base / 'request.json'
         request.write_text(json.dumps({'note': {'path': 'work/案件/新規.md', 'content': '# 新規\n\n本文\n', 'expected': None}}),
                            encoding='utf-8')
-        result = json.loads(self.ok('agent_workflow.py', '--vault', self.vault, 'finish', request))
+        result = work_records.finish(self.vault, json.loads(request.read_text(encoding='utf-8')))
         self.assertTrue(result['complete'])
         self.assertIsNone(result['task_id'])
         self.assertEqual((self.vault / 'work' / '案件' / '新規.md').read_text(encoding='utf-8'), '# 新規\n\n本文\n')
         self.assertTrue(Path(result['journal']).is_file())
         # 同じ要求のやり直しは、同じ結果で通る
-        self.assertEqual(json.loads(self.ok('agent_workflow.py', '--vault', self.vault, 'finish', request)), result)
+        self.assertEqual(work_records.finish(self.vault, json.loads(request.read_text(encoding='utf-8'))), result)
 
     def test_work_records_finish_refuses_outside_the_vault(self):
         with self.assertRaises(ValueError):
             work_records.finish(self.vault, {'note': {'path': '../out.md', 'content': 'x', 'expected': None}})
         self.assertFalse((self.base / 'out.md').exists())
 
-    def test_checkpoint_cli_is_the_same_in_both_entries(self):
+    def test_checkpoint_cli_saves_and_resumes(self):
         source, proof = self.base / 'in.txt', self.base / 'proof.txt'
         source.write_text('a', encoding='utf-8')
         proof.write_text('b', encoding='utf-8')
@@ -187,16 +175,12 @@ class AgentWorkflowSplit(Base):
         data.write_text(json.dumps({'next_action': '続き', 'units': [
             {'id': 'u1', 'status': 'done', 'inputs': [str(source)], 'evidence': [str(proof)]},
             {'id': 'u2', 'status': 'pending', 'inputs': [str(source)]}]}), encoding='utf-8')
-        old = self.ok('agent_workflow.py', 'checkpoint', self.base / 'old-state.json', '--save', data)
         new = self.ok('work_checkpoint.py', self.base / 'new-state.json', '--save', data)
-        self.assertEqual(old, new)
         saved = json.loads(new)
         self.assertEqual(saved['pending'], ['u2'])
         self.assertEqual(saved['units'][0]['changed'], [])
         source.write_text('changed', encoding='utf-8')
-        old = self.ok('agent_workflow.py', 'checkpoint', self.base / 'old-state.json')
         new = self.ok('work_checkpoint.py', self.base / 'new-state.json')
-        self.assertEqual(old, new)
         resumed = json.loads(new)
         self.assertEqual(resumed['pending'], ['u1', 'u2'])
         self.assertEqual(resumed['units'][0]['changed'], [str(source.resolve())])
@@ -343,14 +327,11 @@ class ChatMemorySplit(Base):
         self.assertEqual(plain(self.cli('weekly', '--codex-home', self.codex, '--until', str(self.now))),
                          chat_weekly.weekly(config, self.codex, self.now, 0, 30))
 
-    def test_hook_never_stops_the_conversation(self):
-        payload = {'hook_event_name': 'Stop', 'session_id': 'chat-9', 'turn_id': 'turn-9', 'cwd': str(self.work)}
-        done = self.run_script('chat_memory.py', '--config', self.config, 'hook', stdin=json.dumps(payload))
-        self.assertEqual((done.returncode, done.stdout.strip()), (0, '{}'))
-        self.assertTrue((chat_queue.queue({'projects': [str(self.work)]}) / (chat_queue.turn_key('chat-9', 'turn-9') + '.json')).is_file())
-        for broken in ('{not json', '', '[]'):
-            done = self.run_script('chat_memory.py', '--config', self.config, 'hook', stdin=broken)
-            self.assertEqual((done.returncode, done.stdout.strip()), (0, '{}'), broken)
+    def test_hook_subcommand_is_gone(self):
+        done = self.run_script('chat_memory.py', '--config', self.config, 'hook', stdin='{}')
+        self.assertEqual(done.returncode, 2)   # argparse の使い方の誤り（フックの入口は hook.py stop|interrupt --host codex）
+        self.assertFalse(hasattr(chat_events, 'hook'))
+        self.assertTrue(callable(chat_events.hook_payload))
 
     def test_review_refuses_a_different_disposition_later(self):
         self.cli('scan', '--codex-home', self.codex)

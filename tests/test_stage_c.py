@@ -2,8 +2,8 @@
 
 - 設定の paths.business_root が、案件の想起（one-memory の recall_project）の業務フォルダにも効く（差し込み口 business_root）
 - 案件の手順文（project_rules）は、hook.py の部品として、記憶の要点の前（データの区切りの外）に、これまでと同じ条件で渡る
-- hook.py の出力が、これまでの別々のコマンド（work_memory_boot.py・memory_recall.py）の出力と同じ。work_memory_boot.py（互換の入口）も同じ
-- Codex の Stop・Interrupt は、hook.py 経由でも chat_memory.py hook と同じ記録を残す
+- hook.py の出力が、これまでの別々のコマンド（work_memory_boot.py・memory_recall.py）の出力と同じ。`hook.py session-start --print` は、手での読み込みの出力（0.27.0 で外した work_memory_boot.py --print と同じ）
+- Codex の Stop・Interrupt は、hook.py 経由で点検待ちに記録を残す
 - 前の版（0.25.0）の定義ファイルから、イベントごとに hook.py のコマンド1つへ。イベントも部品も1つも欠けていない（更新の試験）
 """
 import contextlib
@@ -30,7 +30,6 @@ import memory_boot  # noqa: E402
 import memory_compile  # noqa: E402
 import memory_extension  # noqa: E402
 import recall_project  # noqa: E402
-import work_memory_boot  # noqa: E402
 
 # 前の版（0.25.0）の定義ファイル。イベントごとの部品が、新しい版でも1つも欠けていないことを確かめるために、そのまま埋め込む
 PREVIOUS_CLAUDE = r'''{
@@ -259,30 +258,24 @@ class ProjectRulesComponentTests(Base):
         text = self.context(self.run_script('hook.py', ['session-start', '--host', 'claude-code'], json.dumps({'hook_event_name': 'SessionStart'})))
         self.assertNotIn('案件が特定できたら', text)
 
-    def test_shim_and_hook_py_print_the_same_boot_text(self):
+    def test_hook_py_prints_rules_then_boot_text(self):
         payload = json.dumps({'hook_event_name': 'SessionStart', 'source': 'startup'})
-        old = self.context(self.run_script('work_memory_boot.py', ['--host', 'claude-code'], payload))
+        old = recall_project.project_rules() + '\n\n' + memory_boot.combined(host='claude-code')
         new = self.context(self.run_script('hook.py', ['session-start', '--host', 'claude-code'], payload))
         self.assertTrue(new.startswith(old))
         self.assertEqual(new[len(old):], '')    # Claude のメモリの点検は、案内が要るときだけ足される（ここでは無い）
-        self.assertEqual(old, recall_project.project_rules() + '\n\n' + memory_boot.combined(host='claude-code'))
 
     def test_dream_notice_is_appended_after_the_boot_text(self):
-        old = self.context(self.run_script('work_memory_boot.py', ['--host', 'claude-code'], json.dumps({'hook_event_name': 'SessionStart', 'source': 'startup'})))
+        old = recall_project.project_rules() + '\n\n' + memory_boot.combined(host='claude-code')
         with mock.patch.object(hook, 'run_dream_start', return_value='DREAM'):
             texts = hook.collect('session-start', 'claude-code', 'claude', {'hook_event_name': 'SessionStart', 'source': 'startup'})
         self.assertEqual('\n\n'.join(texts), old + '\n\nDREAM')
 
-    def test_print_keeps_the_old_shape(self):
+    def test_print_has_rules_then_memory(self):
         out = io.StringIO()
         with contextlib.redirect_stdout(out):
-            self.assertEqual(work_memory_boot.main(['--print', '--host', 'claude-code']), 0)
+            self.assertEqual(hook.main(['session-start', '--host', 'claude-code', '--print']), 0)
         self.assertEqual(out.getvalue(), recall_project.project_rules() + '\n\n' + memory_boot.memory_context(host='claude-code', side_effects=False) + '\n')
-
-    def test_old_names_still_work(self):
-        self.assertIs(work_memory_boot.project_rules, recall_project.project_rules)
-        self.assertIs(work_memory_boot.shell_quote, recall_project.shell_quote)
-        self.assertEqual(work_memory_boot.rules_prefix(), recall_project.project_rules() + '\n\n')
 
     def test_prompt_hook_matches_memory_recall(self):
         with contextlib.redirect_stdout(io.StringIO()):
@@ -307,16 +300,13 @@ class CodexChatHookTests(Base):
     def payload(self, event, turn):
         return json.dumps({'hook_event_name': event, 'session_id': 'chat-1', 'turn_id': turn, 'cwd': str(self.workdir)})
 
-    def test_stop_and_interrupt_through_hook_py_record_like_chat_memory(self):
+    def test_stop_and_interrupt_through_hook_py_record_one_turn_each(self):
         out = self.run_script('hook.py', ['stop', '--host', 'codex'], self.payload('Stop', 'turn-1'))
         self.assertEqual(out, '')
         self.run_script('hook.py', ['interrupt', '--host', 'codex'], self.payload('Interrupt', 'turn-2'))
-        through_hook = self.records()
-        self.assertEqual(len(through_hook), 2)
-        shutil.rmtree(str(self.vault / '.agent' / 'chat-changes'))
-        self.run_script('chat_memory.py', ['hook'], self.payload('Stop', 'turn-1'))
-        self.run_script('chat_memory.py', ['hook'], self.payload('Interrupt', 'turn-2'))
-        self.assertEqual(self.records(), through_hook)
+        self.assertEqual(len(self.records()), 2)
+        self.run_script('hook.py', ['interrupt', '--host', 'codex'], self.payload('Interrupt', 'turn-1'))   # 同じ応答回は1件のまま
+        self.assertEqual(len(self.records()), 2)
 
     def test_failures_are_absorbed(self):
         for stdin in ('', '{not json', '[]', json.dumps({'hook_event_name': 'Stop'})):

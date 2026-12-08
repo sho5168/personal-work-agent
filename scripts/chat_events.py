@@ -1,11 +1,10 @@
 """チャットの記録と履歴の走査（点検待ちの置き場へ、応答回ごとの印を1件ずつ足す）。会話の全文は写さない。
 
-- hook: Stop・Interrupt のフックの入口。どの失敗でも会話を止めない（"{}" を出して終了コード 0 で終わる）。
+- hook_payload: Stop・Interrupt のフックの入力を点検待ちへ足す（呼ぶのは one-memory の hook.py の部品 chat_record。memory_extension.py）。
 - scan: 履歴から、フックが受け取れなかった応答回を拾い直す。
 - 置き場・設定の読み込みは chat_queue.py、点検は chat_review.py。
 """
 import json
-import sys
 from datetime import datetime, timezone
 from hashlib import sha256
 
@@ -87,18 +86,3 @@ def hook_payload(config_path, payload):
         config = read(config_path)
         if isinstance(config, dict):
             record(config, payload)
-
-
-def hook(config_path):
-    """Stop・Interrupt のフック。どの失敗でも会話を止めない（"{}" を出して 0 で終わる）。"""
-    try:
-        if config_path.is_file():
-            hook_payload(config_path, json.load(sys.stdin))
-    except Exception:
-        pass
-    try:
-        print("{}")
-        sys.stdout.flush()
-    except Exception:
-        pass
-    return 0

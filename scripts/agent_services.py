@@ -1,6 +1,6 @@
 """接続先（services: チャット・メール・予定）を読む共通モジュール（このプラグインだけのもの）。
 
-置き場（paths）は agent_paths.py。旧い名前 agent_config.py は、両方を再公開する薄い互換の入口（docs/compat.md）。
+置き場（paths）は agent_paths.py。
 
 - 接続先（services）: 設定の "services" に chat・mail・calendar を書く（例: {"chat": "slack", "mail": "outlook",
   "calendar": "google-calendar"}）。値は名前の文字列か、その配列。既定は未設定（""）。未設定の接続先が要る道具は、

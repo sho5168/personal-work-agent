@@ -6,7 +6,7 @@
 
 文脈の中に「[記憶のルール（personal-work-agent）]」か「[記憶]」で始まるブロックが無いときは、次を実行して、出力に従う（Windows は `python`）。
 
-`python3 -X utf8 ~/.gemini/config/plugins/personal-work-agent/scripts/work_memory_boot.py --print --host antigravity`
+`python3 -X utf8 ~/.gemini/config/plugins/personal-work-agent/scripts/hook.py session-start --host antigravity --print`
 
 Python が動かず、上の実行ができないときは、記憶フォルダの `.agent/boot.md`（同じ内容の要点。1行目に作った日時）を1回だけ読む。それも読めなくても会話は止めず、読めなかったと一言伝える。
 

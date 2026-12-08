@@ -254,7 +254,7 @@ python3 -X utf8 ~/.gemini/config/plugins/personal-work-agent/scripts/setup.py --
 
 Différences :
 
-- L'essentiel de la mémoire est chargé par le hook de début de session (`hooks.json`) (fonctionnement confirmé dans l'app). S'il n'est pas chargé, l'agent, en suivant `rules/AGENTS.md`, exécute lui-même `work_memory_boot.py --print --host antigravity` et le lit
+- L'essentiel de la mémoire est chargé par le hook de début de session (`hooks.json`) (fonctionnement confirmé dans l'app). S'il n'est pas chargé, l'agent, en suivant `rules/AGENTS.md`, exécute lui-même `hook.py session-start --host antigravity --print` et le lit
 - Les skills personnelles sont copiées dans `~/.gemini/config/skills`
 - Si le dossier de mémoire est en dehors de l'espace de travail, l'autorisation est demandée à chaque lecture ou écriture de fichier. Si vous choisissez « toujours autoriser », elle ne sera plus demandée
 - Si le script de configuration initiale ne peut pas écrire le fichier de configuration à cause d'une fonction de sécurité, l'agent écrit directement le contenu affiché
@@ -334,7 +334,7 @@ La lecture des journaux de conversation (pour compléter le journal quotidien) e
 
 ##### Hooks de Claude Code (`hooks/hooks.json`)
 
-- `SessionStart` : au début de chaque session, il charge ensemble l'essentiel du dossier de mémoire (fichier de configuration, index, dernières lignes du journal des décisions, notes de vérification non résolues, présence d'un journal quotidien), les règles d'écriture de la mémoire et les règles du format de sortie (la référence est `scripts/output_format.py`) (`scripts/work_memory_boot.py`). Si le dossier de mémoire n'est pas décidé, il ajoute une ligne demandant de lancer la configuration initiale (la procédure setup) dès le début de la conversation ; si la configuration passe par un connecteur, il charge les règles de lecture et d'écriture. La sortie fait environ 6000 caractères au maximum. Avec la variable d'environnement `WORK_AGENT_MEMORY_BOOT=0`, on peut arrêter seulement la partie mémoire (les règles du format de sortie sont chargées quand même)
+- `SessionStart` : au début de chaque session, il charge ensemble l'essentiel du dossier de mémoire (fichier de configuration, index, dernières lignes du journal des décisions, notes de vérification non résolues, présence d'un journal quotidien), les règles d'écriture de la mémoire et les règles du format de sortie (la référence est `scripts/output_format.py`) (`scripts/hook.py`). Si le dossier de mémoire n'est pas décidé, il ajoute une ligne demandant de lancer la configuration initiale (la procédure setup) dès le début de la conversation ; si la configuration passe par un connecteur, il charge les règles de lecture et d'écriture. La sortie fait environ 6000 caractères au maximum. Avec la variable d'environnement `WORK_AGENT_MEMORY_BOOT=0`, on peut arrêter seulement la partie mémoire (les règles du format de sortie sont chargées quand même)
 - Il a un `timeout` et le script intercepte les exceptions et se termine toujours normalement, de sorte que, même en cas d'échec, la conversation ne s'arrête pas
 - La commande utilise `python3` et, à défaut, `python` (`python3 ... || python ... || true`). Sous Windows, on part du principe que Claude Code exécute les hooks avec le bash de Git for Windows, et `-X utf8` adapte l'entrée et la sortie au japonais. Dans les environnements où l'on trouve d'abord le substitut de `python3` du Microsoft Store (un alias de lancement sans programme réel), il bascule sur `python`. `${CLAUDE_PLUGIN_ROOT}` est remplacé par l'emplacement du plugin. S'il reste une entrée enregistrée par l'ancienne méthode dans `~/.claude/settings.json`, l'essentiel de la mémoire est chargé deux fois ; retirez-la avec `setup.py --claude-autoload off` (`doctor.py` le signale).
 
@@ -374,8 +374,8 @@ Différences :
 - Le hook de début de session (`hooks/codex.json`) ne fonctionne que lorsqu'il est installé à la main dans l'app de bureau de Codex, et il faut répondre une fois « faire confiance » dans `/hooks`. Si vous ne faites pas confiance, ou en CLI, l'agent, en suivant la procédure `agent-core`, exécute lui-même `memory_boot.py --print --host codex` et le lit. Le contexte chargé par le hook est tronqué à environ 3000 caractères
 - Les skills personnelles sont copiées dans `~/.agents/skills`
 - La vérification se fait avec `python3 -X utf8 scripts/doctor.py --host codex`
-- Le hook de début de session lance `scripts/work_memory_boot.py`, qui remet les procédures du projet et d'autres consignes devant rester hors de la frontière de données du dossier de mémoire, séparément de son contenu. Il en va de même pour Claude Code, Cursor, Antigravity et la voie manuelle avec `--print`
-- Les hooks Stop et Interrupt (`hooks/codex.json`) consignent chaque tour terminé ou interrompu dans `.agent/chat-changes/` du dossier de mémoire (`scripts/chat_memory.py hook`). La vérification quotidienne des jours ouvrés (lundi-vendredi, 16:45) les lit pour repérer les oublis. Pour l'utiliser, indiquez les projets visés dans `projects` de `CODEX_HOME/work-followup-memory.json` (voir « Vérification quotidienne (Codex) » dans `docs/scheduling.md`)
+- Le hook de début de session lance `scripts/hook.py`, qui remet les procédures du projet et d'autres consignes devant rester hors de la frontière de données du dossier de mémoire, séparément de son contenu. Il en va de même pour Claude Code, Cursor, Antigravity et la voie manuelle avec `--print`
+- Les hooks Stop et Interrupt (`hooks/codex.json`) consignent chaque tour terminé ou interrompu dans `.agent/chat-changes/` du dossier de mémoire (`scripts/hook.py stop|interrupt --host codex`). La vérification quotidienne des jours ouvrés (lundi-vendredi, 16:45) les lit pour repérer les oublis. Pour l'utiliser, indiquez les projets visés dans `projects` de `CODEX_HOME/work-followup-memory.json` (voir « Vérification quotidienne (Codex) » dans `docs/scheduling.md`)
 
 Ce qui n'est pas possible : relire les journaux de conversation (`diary_backfill.py`) ne fonctionne que sur Claude Code.
 
@@ -391,7 +391,7 @@ Rouvrez Cursor (ou exécutez « Developer: Reload Window » par la commande) et,
 
 Différences :
 
-- Le hook de début de session (`hooks/cursor.json`) transmet l'essentiel du dossier de mémoire sous forme d'`additional_context`. Le comportement côté Cursor n'est pas vérifié sur machine réelle. S'il n'est pas chargé, l'agent, en suivant la procédure `agent-core`, exécute lui-même `work_memory_boot.py --print --host cursor` et le lit
+- Le hook de début de session (`hooks/cursor.json`) transmet l'essentiel du dossier de mémoire sous forme d'`additional_context`. Le comportement côté Cursor n'est pas vérifié sur machine réelle. S'il n'est pas chargé, l'agent, en suivant la procédure `agent-core`, exécute lui-même `hook.py session-start --host cursor --print` et le lit
 - Les skills personnelles sont copiées dans `~/.cursor/skills`
 - Relire les journaux de conversation (`diary_backfill.py`) ne fonctionne que sur Claude Code
 
@@ -402,7 +402,7 @@ Différences :
 - `SPEC.md` — la vision, le sens de chaque élément et les engagements respectés
 - `.claude-plugin/plugin.json` · `marketplace.json` — définition du plugin Claude Code (référence). Le `skills/` de la racine est chargé automatiquement
 - `.antigravity-plugin/plugin.json` · `hooks.json` · `rules/AGENTS.md` — définition pour Antigravity, hook de début de session et règles permanentes (nom et version identiques à ci-dessus)
-- `.codex-plugin/plugin.json` · `.agents/plugins/marketplace.json` · `hooks/codex.json` — définition pour Codex, marketplace et hook de début de session (nom et version identiques à ci-dessus). Le début de session lance `work_memory_boot.py` ; Stop et Interrupt lancent `chat_memory.py hook`.
+- `.codex-plugin/plugin.json` · `.agents/plugins/marketplace.json` · `hooks/codex.json` — définition pour Codex, marketplace et hook de début de session (nom et version identiques à ci-dessus). Le début de session lance `hook.py` ; Stop et Interrupt lancent `hook.py stop|interrupt --host codex`.
 - `gemini-extension.json` · `GEMINI.md` — définition et fichier de contexte pour Gemini CLI (nom et version identiques à ci-dessus)
 - `skills/` — procédures (intégrées dans un seul plugin)
   - Mémoire (la règle de référence est `memory-conventions`)
@@ -441,7 +441,7 @@ python3 -X utf8 -m unittest discover -s tests
 
 ## État (vérification du fonctionnement)
 
-Version 0.26.0. Dépôt public (licence MIT). Projet présenté au Google AI Challenge (Google Japan), catégorie Travail et Apprentissage.
+Version 0.27.0. Dépôt public (licence MIT). Projet présenté au Google AI Challenge (Google Japan), catégorie Travail et Apprentissage.
 
 **Ce qui fonctionne** (vérifié par des tests automatiques. Les tests s'exécutent avec Python 3.9 et 3.13 sous Linux et Python 3.13 sous Windows)
 

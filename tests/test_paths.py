@@ -217,20 +217,6 @@ class BusinessRootByKey(PathsBase):
         self.assertEqual(agent_paths.rel('business_root'), 'Mine')
 
 
-class OldImportName(unittest.TestCase):
-    def test_agent_config_reexports_the_same_objects(self):
-        import agent_config
-        import agent_services
-        for module in (agent_paths, agent_services):
-            for name in dir(module):
-                if name.startswith('__') or name in ('os', 're', 'Path', 'vault_names', 'work_config', 'FriendlyError', 'VaultNotConfigured'):
-                    continue
-                if name.startswith('_') and name not in ('_vault_or_none', '_service_name'):
-                    continue
-                self.assertTrue(hasattr(agent_config, name), name)
-                self.assertIs(getattr(agent_config, name), getattr(module, name), name)
-
-
 class ScriptsFollowTheLayout(PathsBase):
     def run_script(self, name, args):
         env = dict(os.environ, PYTHONUTF8='1', PYTHONIOENCODING='utf-8', WORK_AGENT_CONFIG=str(self.config))
@@ -241,7 +227,7 @@ class ScriptsFollowTheLayout(PathsBase):
     def test_search_defaults_to_the_work_folder(self):
         self.write_config({'vault': str(self.vault)})
         self.touch('work/案件/メモ.md', '# メモ\n\n週次定例の議題は予算の確認。\n')
-        done = self.run_script('agent_workflow.py', ['--vault', str(self.vault), 'search', '予算'])
+        done = self.run_script('memory_quality.py', ['--vault', str(self.vault), 'search', '予算'])
         self.assertEqual(done.returncode, 0, done.stderr.decode('utf-8', 'replace'))
         self.assertIn('メモ.md', done.stdout.decode('utf-8'))
 

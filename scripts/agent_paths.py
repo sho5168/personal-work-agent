@@ -2,7 +2,7 @@
 
 記憶の部分（work_config.py など、one-memory から写したもの）は、記憶フォルダの場所・入口・端末の名前までを持つ。
 ここは、それに加えて、このプラグインの仕事の道具（タスク・予定・資格学習など）が使う置き場だけを持つ。
-接続先（services）は agent_services.py。旧い名前 agent_config.py は、両方を再公開する薄い互換の入口（docs/compat.md）。
+接続先（services）は agent_services.py。
 
 - 記憶フォルダの中の置き場（paths）: 設定に書いたものが最優先。書いていないときは新しい既定（work/・tasks.md・.agent/）。
 - 業務フォルダ（business_root）: 設定の paths.business_root が先。無ければ vault_names.business_folder（one-memory）に任せる（表のキー business → ラベルの言葉からの推定 → work）。

@@ -126,12 +126,12 @@ class VaultNotConfigured(unittest.TestCase):
 
     def test_modules_import_without_a_vault_and_stop_with_guidance_on_use(self):
         env = {'WORK_AGENT_CONFIG': str(Path(self.folder.name) / 'none.json')}
-        code = 'import task_memory, task_board, agent_workflow, work_records'
+        code = 'import task_memory, task_board, memory_quality, work_records'
         # -c は scripts/ をパスに持たないので、PYTHONPATH で渡す
         env['PYTHONPATH'] = str(SCRIPTS)
         result = run_script(['-c', code], env_extra=env, remove=('WORK_AGENT_VAULT',))
         self.assertEqual(result.returncode, 0, result.stderr.decode('utf-8', 'replace'))
-        result = run_script([SCRIPTS / 'agent_workflow.py', 'search', 'x'], env_extra=env, remove=('WORK_AGENT_VAULT',))
+        result = run_script([SCRIPTS / 'memory_quality.py', 'search', 'x'], env_extra=env, remove=('WORK_AGENT_VAULT',))
         self.assertEqual(result.returncode, 2)
         self.assertIn('setup.py', result.stderr.decode('utf-8'))
         self.assertNotIn('Traceback', result.stderr.decode('utf-8'))

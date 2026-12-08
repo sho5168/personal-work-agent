@@ -48,7 +48,7 @@ class OneMemoryVendor(unittest.TestCase):
 
     def test_own_files_are_not_vendored(self):
         listed = set(json.loads(MANIFEST.read_text(encoding='utf-8'))['files'])
-        for rel in ('scripts/memory_extension.py', 'scripts/agent_config.py', 'scripts/agent_paths.py', 'scripts/agent_services.py', 'scripts/work_skills.py',
+        for rel in ('scripts/memory_extension.py', 'scripts/agent_paths.py', 'scripts/agent_services.py', 'scripts/work_skills.py',
                     'scripts/ai_usage_categories.py', 'skills/work-setup/SKILL.md', 'skills/agent-core/SKILL.md',
                     'templates/settings-work.md'):
             self.assertNotIn(rel, listed)

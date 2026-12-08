@@ -2,7 +2,7 @@
 
     python scripts/memory_quality.py [--vault <記憶フォルダ>] search <語句> [--scope <相対パス>] [--limit 10] [--include-inactive]
 
-結果は JSON を1行で出す（agent_workflow.py の search と同じ）。
+結果は JSON を1行で出す。
 """
 import argparse
 import json

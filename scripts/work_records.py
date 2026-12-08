@@ -4,7 +4,7 @@
     python scripts/work_records.py prepare --vault <記憶フォルダ> <要求JSON>
     python scripts/work_records.py apply --vault <記憶フォルダ> --approval <承認の印> <準備の結果JSON>
 
-finish の呼び出しは agent_workflow.py の finish からも同じ（互換の入口。docs/compat.md）。検索は memory_quality.py、チェックポイントは work_checkpoint.py。
+検索は memory_quality.py、チェックポイントは work_checkpoint.py。
 """
 import argparse
 import hashlib

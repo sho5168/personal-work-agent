@@ -254,7 +254,7 @@ python3 -X utf8 ~/.gemini/config/plugins/personal-work-agent/scripts/setup.py --
 
 Diferencias:
 
-- Lo esencial de la memoria se carga con el hook de inicio de sesión (`hooks.json`) (comprobado que funciona en la app). Si no se carga, el agente, siguiendo `rules/AGENTS.md`, ejecuta por sí mismo `work_memory_boot.py --print --host antigravity` y lo lee
+- Lo esencial de la memoria se carga con el hook de inicio de sesión (`hooks.json`) (comprobado que funciona en la app). Si no se carga, el agente, siguiendo `rules/AGENTS.md`, ejecuta por sí mismo `hook.py session-start --host antigravity --print` y lo lee
 - Las skills propias se copian a `~/.gemini/config/skills`
 - Si la carpeta de memoria está fuera del espacio de trabajo, se pide permiso cada vez que se lee o escribe un archivo. Si eliges «permitir siempre», ya no vuelve a preguntar
 - Si el script de configuración inicial no puede escribir el archivo de configuración por una función de seguridad, el agente escribe directamente el contenido mostrado
@@ -334,7 +334,7 @@ La lectura de los registros de conversación (para completar el diario) y la obt
 
 ##### Hooks de Claude Code (`hooks/hooks.json`)
 
-- `SessionStart`: al iniciar cada sesión, carga juntos lo esencial de la carpeta de memoria (archivo de configuración, índice, últimas líneas del registro de decisiones, notas de revisión sin resolver, si hay diario), las reglas para escribir la memoria y las reglas del formato de salida (la fuente de referencia es `scripts/output_format.py`) (`scripts/work_memory_boot.py`). Si la carpeta de memoria no está decidida, añade una línea que indica iniciar la configuración inicial (el procedimiento setup) al comienzo de la conversación; si la configuración es mediante conector, carga las reglas de lectura y escritura. La salida es de unos 6000 caracteres como máximo. Con la variable de entorno `WORK_AGENT_MEMORY_BOOT=0` se puede detener solo la parte de memoria (las reglas del formato de salida se cargan igualmente)
+- `SessionStart`: al iniciar cada sesión, carga juntos lo esencial de la carpeta de memoria (archivo de configuración, índice, últimas líneas del registro de decisiones, notas de revisión sin resolver, si hay diario), las reglas para escribir la memoria y las reglas del formato de salida (la fuente de referencia es `scripts/output_format.py`) (`scripts/hook.py`). Si la carpeta de memoria no está decidida, añade una línea que indica iniciar la configuración inicial (el procedimiento setup) al comienzo de la conversación; si la configuración es mediante conector, carga las reglas de lectura y escritura. La salida es de unos 6000 caracteres como máximo. Con la variable de entorno `WORK_AGENT_MEMORY_BOOT=0` se puede detener solo la parte de memoria (las reglas del formato de salida se cargan igualmente)
 - Lleva `timeout` y el script captura las excepciones y termina siempre con normalidad, de modo que, aunque falle, la conversación no se detiene
 - El comando usa `python3` y, si no existe, `python` (`python3 ... || python ... || true`). En Windows se parte de que Claude Code ejecuta los hooks con el bash de Git for Windows, y con `-X utf8` se ajusta a la entrada y salida en japonés. En entornos donde se encuentra antes el sustituto de `python3` de Microsoft Store (un alias de arranque sin programa real), cambia a `python`. `${CLAUDE_PLUGIN_ROOT}` se sustituye por la ubicación del plugin. Si queda una entrada registrada con el método antiguo en `~/.claude/settings.json`, lo esencial de la memoria se carga dos veces; quítala con `setup.py --claude-autoload off` (`doctor.py` lo avisa).
 
@@ -374,8 +374,8 @@ Diferencias:
 - El hook de inicio de sesión (`hooks/codex.json`) solo funciona cuando se instala a mano en la app de escritorio de Codex, y hay que responder una vez «confiar» en `/hooks`. Si no confías o usas la CLI, el agente, siguiendo el procedimiento `agent-core`, ejecuta por sí mismo `memory_boot.py --print --host codex` y lo lee. El contexto que entra por el hook se recorta a unos 3000 caracteres como máximo
 - Las skills propias se copian a `~/.agents/skills`
 - La comprobación es `python3 -X utf8 scripts/doctor.py --host codex`
-- El hook de inicio de sesión ejecuta `scripts/work_memory_boot.py`, que entrega los procedimientos del proyecto y otras instrucciones que deben quedar fuera del límite de datos de la carpeta de memoria, separadas de su contenido. Lo mismo vale para Claude Code, Cursor, Antigravity y la ruta manual con `--print`
-- Los hooks Stop e Interrupt (`hooks/codex.json`) registran cada turno terminado o interrumpido en `.agent/chat-changes/` de la carpeta de memoria (`scripts/chat_memory.py hook`). La revisión diaria de los días laborables (lunes a viernes, 16:45) los lee para detectar registros omitidos. Para usarla, indica los proyectos en `projects` de `CODEX_HOME/work-followup-memory.json` (véase «Revisión diaria (Codex)» en `docs/scheduling.md`)
+- El hook de inicio de sesión ejecuta `scripts/hook.py`, que entrega los procedimientos del proyecto y otras instrucciones que deben quedar fuera del límite de datos de la carpeta de memoria, separadas de su contenido. Lo mismo vale para Claude Code, Cursor, Antigravity y la ruta manual con `--print`
+- Los hooks Stop e Interrupt (`hooks/codex.json`) registran cada turno terminado o interrumpido en `.agent/chat-changes/` de la carpeta de memoria (`scripts/hook.py stop|interrupt --host codex`). La revisión diaria de los días laborables (lunes a viernes, 16:45) los lee para detectar registros omitidos. Para usarla, indica los proyectos en `projects` de `CODEX_HOME/work-followup-memory.json` (véase «Revisión diaria (Codex)» en `docs/scheduling.md`)
 
 Lo que no se puede hacer: volver a leer los registros de conversación (`diary_backfill.py`) solo funciona en Claude Code.
 
@@ -391,7 +391,7 @@ Vuelve a abrir Cursor (o ejecuta «Developer: Reload Window» desde el comando),
 
 Diferencias:
 
-- El hook de inicio de sesión (`hooks/cursor.json`) pasa lo esencial de la carpeta de memoria como `additional_context`. El comportamiento del lado de Cursor no está comprobado en equipo real. Si no se carga, el agente, siguiendo el procedimiento `agent-core`, ejecuta por sí mismo `work_memory_boot.py --print --host cursor` y lo lee
+- El hook de inicio de sesión (`hooks/cursor.json`) pasa lo esencial de la carpeta de memoria como `additional_context`. El comportamiento del lado de Cursor no está comprobado en equipo real. Si no se carga, el agente, siguiendo el procedimiento `agent-core`, ejecuta por sí mismo `hook.py session-start --host cursor --print` y lo lee
 - Las skills propias se copian a `~/.cursor/skills`
 - Volver a leer los registros de conversación (`diary_backfill.py`) solo funciona en Claude Code
 
@@ -402,7 +402,7 @@ Diferencias:
 - `SPEC.md` — la visión, el significado de cada pieza y las promesas que se respetan
 - `.claude-plugin/plugin.json` · `marketplace.json` — definición del plugin de Claude Code (fuente de referencia). El `skills/` de la raíz se carga automáticamente
 - `.antigravity-plugin/plugin.json` · `hooks.json` · `rules/AGENTS.md` — definición para Antigravity, hook de inicio de sesión y reglas permanentes (nombre y versión, los mismos que arriba)
-- `.codex-plugin/plugin.json` · `.agents/plugins/marketplace.json` · `hooks/codex.json` — definición para Codex, marketplace y hook de inicio de sesión (nombre y versión, los mismos que arriba). Al iniciar la sesión se ejecuta `work_memory_boot.py`; Stop e Interrupt ejecutan `chat_memory.py hook`.
+- `.codex-plugin/plugin.json` · `.agents/plugins/marketplace.json` · `hooks/codex.json` — definición para Codex, marketplace y hook de inicio de sesión (nombre y versión, los mismos que arriba). Al iniciar la sesión se ejecuta `hook.py`; Stop e Interrupt ejecutan `hook.py stop|interrupt --host codex`.
 - `gemini-extension.json` · `GEMINI.md` — definición y archivo de contexto para Gemini CLI (nombre y versión, los mismos que arriba)
 - `skills/` — procedimientos (integrados en un único plugin)
   - Memoria (la norma de referencia es `memory-conventions`)
@@ -441,7 +441,7 @@ python3 -X utf8 -m unittest discover -s tests
 
 ## Estado (comprobación de funcionamiento)
 
-Versión 0.26.0. Repositorio público (licencia MIT). Proyecto presentado al Google AI Challenge (Google Japan), categoría Trabajo y Aprendizaje.
+Versión 0.27.0. Repositorio público (licencia MIT). Proyecto presentado al Google AI Challenge (Google Japan), categoría Trabajo y Aprendizaje.
 
 **Lo que funciona** (verificado con pruebas automáticas. Las pruebas se ejecutan en Python 3.9 y 3.13 en Linux y en Python 3.13 en Windows)
 

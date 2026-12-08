@@ -2,6 +2,14 @@
 
 新しい版が上。各版に「既存ユーザーへの影響」を1行書く（`なし` / `自動で移行` / `操作が必要（…）`）。書き方は `CONTRIBUTING.md`、形式を変えたときの移行は one-memory の `docs/migrations.md`。0.22.0 以前は git の履歴から短くまとめ直したもの。
 
+## 0.27.0
+
+- 古い入口を外した（`docs/compat.md` の「外した入口」）。`scripts/agent_workflow.py` は、記憶の検索 `memory_quality.py search`・記録の一括保存 `work_records.py`・作業の区切りと再開 `work_checkpoint.py` へ。`scripts/agent_config.py`（`import agent_config`）は、置き場 `agent_paths.py`・接続先 `agent_services.py` へ。`chat_memory.py hook` は、Codex の Stop・Interrupt を `hook.py stop|interrupt --host codex` が受ける（定義ファイルは 0.26.0 から、こちらを呼んでいた）。`chat_memory.py` の `scan`・`pending`・`evidence`・`review`・`weekly` は変わらない
+- `scripts/work_memory_boot.py` を外した: フックの無い入口が記憶の要点を自分で読むときは、`hook.py session-start --host <入口> --print`（one-memory 0.19.1 の `--print`。案件の手順文を先頭に付けた同じ出力。4つの入口で `work_memory_boot.py --print` と1バイトも違わないことを確かめた）。`rules/AGENTS.md`・`GEMINI.md`・各 README・`docs/` の指示を差し替えた。one-memory 0.19.1 を写した
+- プラグインが利用者の PC・記憶フォルダへ書いたもので、外した名前を呼ぶものは無い（フックの定義はプラグインの中にあり、更新で入れ替わる。手順書・雛形・定期実行の文面にも無い）ので、移行の処理は足していない
+- 試験: 外した入口を呼んでいた試験は、移した先（`memory_quality.py`・`work_records.py`・`work_checkpoint.py`・`hook.py stop|interrupt`）へ向けた。リポジトリが外した名前を、変更履歴と `docs/compat.md` 以外で参照していないことの試験（`tests/test_removed_entries.py`）を足した
+- 既存ユーザーへの影響: 操作が必要（自分で書いたスクリプト・定期実行の指示文・メモが旧い名前を呼んでいる人だけ。`agent_workflow.py search`→`memory_quality.py search`、`agent_workflow.py finish`→`work_records.py`、`agent_workflow.py checkpoint`→`work_checkpoint.py`、`import agent_config`→`import agent_paths`／`import agent_services`、`chat_memory.py hook`→`hook.py stop|interrupt --host codex`、`work_memory_boot.py --print --host X`→`hook.py session-start --host X --print`（`shell_quote`・`project_rules` は `recall_project.py`）。プラグインが書いた登録・手順書は、更新で自動で入れ替わる）
+
 ## 0.26.0
 
 - 記憶の部品を one-memory（0.19.0）に寄せた: 案件の想起 `recall_project.py`・`project_note_format.py`・`source_cards.py`・`checked_storage.py` は、one-memory の写しになった（動きと JSON の名札 `recall_project/1` は同じ。ここでは直さない）。業務フォルダは one-memory の `vault_names.business_folder` で決め、設定の `paths.business_root` は差し込み口 `business_root`（`memory_extension.py`）で効かせる。`agent_paths.rel('business_root')` も同じ決め方に任せた（結果は同じ）

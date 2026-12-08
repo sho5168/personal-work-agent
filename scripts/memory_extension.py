@@ -100,14 +100,14 @@ def project_rules_text():
 
 
 def _project_rules(ctx):
-    """セッション開始の案件の手順文。work_memory_boot が記憶の要点の前に付けていたものと同じ条件・同じ位置（データの区切りの外）。"""
+    """セッション開始の案件の手順文。記憶の要点の前（データの区切りの外）に付ける。初回設定が済んでいない・WORK_AGENT_MEMORY_BOOT=0 のときは付けない。"""
     if not ctx.valid:
         return None
     return project_rules_text()
 
 
 def _chat_record(ctx):
-    """Codex の Stop・Interrupt: 点検待ちに応答回を記録する（chat_memory.py hook と同じ処理。何も出さない）。"""
+    """Codex の Stop・Interrupt: 点検待ちに応答回を記録する（何も出さない）。"""
     import chat_events
     import chat_memory
     if isinstance(ctx.payload, dict):
