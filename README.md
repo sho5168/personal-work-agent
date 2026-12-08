@@ -436,7 +436,7 @@ Differences:
   - Other: `visualize`
 - `scripts/` — Python for first-time setup (`setup.py`), session-start loading (`memory_boot.py`), diary backfill (`diary_backfill.py`), the weekly AI-use figure (`ai_usage.py`), search, a task view, and more. The memory folder location and folder names are read from settings by `scripts/work_config.py`
 - Also in `scripts/`: project memory search and conflict check (`recall_project.py`), Excel/PDF source cards (`source_cards.py`), and the records for the Codex daily check (`chat_memory.py`)
-- `references/` — detailed rules referenced from the skills (memory consolidation, study, …)
+- `skills/*/references/` — detailed rules referenced from the skills (memory consolidation, study, …)
 - `commands/start.md` — the slash command `/personal-work-agent:start` (starts first-time setup)
 - `install.sh` / `install.ps1` — one-line terminal installers (add the plugin, run setup, run the health check). `scripts/doctor.py` is the health check
 - `hooks/` — hook definitions. `codex.json` (for Codex) and `cursor.json` (for Cursor). `hooks.json` (for Claude Code; read automatically when the plugin is installed). The Antigravity hook is the root `hooks.json`
@@ -454,7 +454,7 @@ python3 -X utf8 -m unittest discover -s tests
 
 ## Status
 
-Version 0.23.1. Public repository (MIT License). An entry to the Google AI Challenge (Google Japan), Work & Learning category.
+Version 0.24.0. Public repository (MIT License). An entry to the Google AI Challenge (Google Japan), Work & Learning category.
 
 **Working** (verified by automated tests, which run on Linux with Python 3.9 and 3.13, and on Windows with Python 3.13):
 

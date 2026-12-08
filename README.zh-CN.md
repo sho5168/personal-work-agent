@@ -423,7 +423,7 @@ git clone https://github.com/sho5168/personal-work-agent ~/.cursor/plugins/local
   - 其他：`visualize`
 - `scripts/` — 首次设置（`setup.py`）・会话开始的载入（`memory_boot.py`）・日记补读（`diary_backfill.py`）・每周 AI 使用图（`ai_usage.py`）・搜索・任务界面等 Python。记忆文件夹的位置和文件夹名称由 `scripts/work_config.py` 从设置中读取
 - `scripts/` 里还有：项目记忆的检索与矛盾确认（`recall_project.py`）、Excel／PDF 的原件卡片（`source_cards.py`）、Codex 每日检查用的记录（`chat_memory.py`）
-- `references/` — 操作手册引用的细则（记忆整理・学习等）
+- `skills/*/references/` — 操作手册引用的细则（记忆整理・学习等）
 - `commands/start.md` — 斜杠命令 `/personal-work-agent:start`（开始首次设置）
 - `install.sh`・`install.ps1` — 从终端安装的一行安装器（添加插件・首次设置・检查）。`scripts/doctor.py` 用于检查
 - `hooks/` — 钩子的定义。`codex.json`（Codex 用）和 `cursor.json`（Cursor 用）。`hooks.json`（Claude Code 用，安装插件后会自动读取）。Antigravity 用的是根目录的 `hooks.json`
@@ -441,7 +441,7 @@ python3 -X utf8 -m unittest discover -s tests
 
 ## 状态（运行验证）
 
-版本 0.23.1。公开仓库（MIT 许可证）。参赛作品：Google AI Challenge（Google Japan）「工作・学习」部门。
+版本 0.24.0。公开仓库（MIT 许可证）。参赛作品：Google AI Challenge（Google Japan）「工作・学习」部门。
 
 **可以运行的部分**（由自动测试验证。测试在 Linux 的 Python 3.9・3.13 和 Windows 的 Python 3.13 上运行）
 

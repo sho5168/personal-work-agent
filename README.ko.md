@@ -423,7 +423,7 @@ Cursor를 다시 열고(또는 "Developer: Reload Window" 실행), 새 대화에
   - 기타: `visualize`
 - `scripts/` — 초기 설정(`setup.py`)·세션 시작 시 읽기(`memory_boot.py`)·일기 보충(`diary_backfill.py`)·주간 AI 사용 그림(`ai_usage.py`)·검색·작업 화면 등의 Python. 기억 폴더의 위치와 폴더 이름은 `scripts/work_config.py`가 설정에서 읽습니다
 - `scripts/`에는 프로젝트 기억 검색·모순 확인(`recall_project.py`), Excel·PDF 원본 카드(`source_cards.py`), Codex 일일 점검용 기록(`chat_memory.py`)도 있습니다
-- `references/` — 절차서가 참조하는 세부 규칙(기억 정리·학습 등)
+- `skills/*/references/` — 절차서가 참조하는 세부 규칙(기억 정리·학습 등)
 - `commands/start.md` — 슬래시 명령 `/personal-work-agent:start`(초기 설정 시작)
 - `install.sh`·`install.ps1` — 터미널에서 설치하는 한 줄 설치 프로그램(플러그인 추가·초기 설정·점검). `scripts/doctor.py`는 점검
 - `hooks/` — 훅의 정의. `codex.json`(Codex용)과 `cursor.json`(Cursor용). `hooks.json`(Claude Code용. 플러그인을 설치하면 자동으로 읽힘). Antigravity용은 최상위의 `hooks.json`
@@ -441,7 +441,7 @@ python3 -X utf8 -m unittest discover -s tests
 
 ## 상태(동작 확인)
 
-버전 0.23.1. 공개 저장소(MIT 라이선스). Google AI Challenge(Google Japan) 일하기·배우기 부문 응모작.
+버전 0.24.0. 공개 저장소(MIT 라이선스). Google AI Challenge(Google Japan) 일하기·배우기 부문 응모작.
 
 **동작하는 것**(자동 테스트로 확인. 테스트는 Linux의 Python 3.9·3.13과 Windows의 Python 3.13에서 실행됨)
 

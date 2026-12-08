@@ -1,0 +1,252 @@
+"""週のAI利用を日記から数える（数えるだけ。図は作らない）。結果は素のデータ（帯の一覧・分類ごとの分）で返す。
+
+    python scripts/ai_usage_count.py --json                        # 今日までの7日間を JSON で出す
+    python scripts/ai_usage_count.py --week 2026-11-25 --json      # その日を含む週（月曜〜日曜）
+    python scripts/ai_usage_count.py --start 2026-11-23            # その日からの7日間。短い文で出す
+
+- 元の記録は日記だけ（会話ログは読まない）。「ログ」節の「- HH:MM〜HH:MM（分類）話題 — 内容」の行を、1行1本の帯にする。
+- 数えるのは、仕事と学びだけ。プライベート・定期実行・設定の「数えない」分類の行は数えない。分類は決まった規則（AIの推測にしない）。
+- 重なった時間は、先に始まったほうに数える。図（SVG・HTML）は ai_usage_chart.py、2つをつなぐ入口は ai_usage.py。
+- 何も書かない（読み取り専用）。標準ライブラリだけ。
+"""
+import argparse
+import json
+import re
+import sys
+from datetime import date, datetime, time, timedelta
+from pathlib import Path
+
+import ledger
+import vault_names
+import vault_settings
+import vault_tools
+import work_config
+from ai_usage_categories import AUTOMATED, known_categories
+from usage_categories import (OTHER, PRIVATE, classify, clean_label, is_private, load_settings)  # noqa: F401
+
+DIARY_BLOCK_MINUTES = 15    # 終わりの時刻が無い日記の行を何分の帯にするか
+
+
+# ---- 日付・時間 -------------------------------------------------------------------
+
+def parse_day(text):
+    text = (text or '').strip().lower()
+    if text == 'today':
+        return date.today()
+    if text == 'yesterday':
+        return date.today() - timedelta(days=1)
+    return date.fromisoformat(text)
+
+
+def week_start(day):
+    """その日を含む週の月曜。"""
+    return day - timedelta(days=day.weekday())
+
+
+def day_start(day):
+    return datetime.combine(day, time.min).timestamp()
+
+
+def clock(seconds):
+    return datetime.fromtimestamp(seconds).strftime('%H:%M')
+
+
+def duration_text(minutes):
+    minutes = int(round(minutes))
+    hours, rest = divmod(minutes, 60)
+    if hours and rest:
+        return '%d時間%d分' % (hours, rest)
+    if hours:
+        return '%d時間' % hours
+    return '%d分' % rest
+
+
+# ---- 帯を作る ---------------------------------------------------------------------
+
+# 定期実行の行の目印（この語を含む日記の行は、AIを使った時間に数えない）
+AUTOMATED_PHRASES = ['AI利用の図', '自己改善の点検', 'メールの確認', '夜間の整理', 'ブリーフィングの配信']
+DIARY_LINE = re.compile(
+    r'^\s*[-*]\s+(\d{1,2}):(\d{2})(?:\s*[〜~～]\s*(\d{1,2}):(\d{2})\s*（([^）\n]*)）)?\s*(.*)$')
+TAG = re.compile(r'^\[(不満|訂正)\]\s*')
+
+
+def diary_lines(text, extra=()):
+    """日記の本文から「ログ」節の行を読み、[{'start': 分, 'end': 分 or None, 'category': 分類 or '', 'tag': 印, 'body': 内容}, …]。
+    形は「- HH:MM〜HH:MM（分類）[不満|訂正] 話題 — 内容」。古い形「- HH:MM 内容」は end・category が空。時刻のおかしい行は読み飛ばす。
+    extra は、日記へまだ合流していない台帳のログの行（台帳モード）。"""
+    found = []
+    for line in list(vault_tools.log_lines(text or '')) + list(extra):
+        match = DIARY_LINE.match(line)
+        if not match:
+            continue
+        start = int(match.group(1)) * 60 + int(match.group(2))
+        if int(match.group(1)) >= 24 or int(match.group(2)) >= 60:
+            continue
+        end = None
+        if match.group(3) is not None:
+            hour, minute = int(match.group(3)), int(match.group(4))
+            if hour < 24 and minute < 60:
+                end = hour * 60 + minute
+        body = re.sub(r'（拾い直し:[^）]*）', '', match.group(6)).strip()
+        tag = TAG.match(body)
+        if tag:
+            body = body[tag.end():].strip()
+        if not body:
+            continue
+        found.append({'start': start, 'end': end if end is not None and end > start else None,
+                      'category': (match.group(5) or '').strip() if match.group(3) is not None else '', 'tag': tag.group(1) if tag else '',
+                      'body': body})
+    return found
+
+
+def is_automated(entry):
+    """定期実行の行か（分類が「自動」、または手順書の記録の言い回しを含む）。"""
+    return entry['category'] == AUTOMATED or any(p in entry['body'] for p in AUTOMATED_PHRASES)
+
+
+def build_diary_blocks(day, entries, user_rules=None, private_words=None, known=None):
+    """1日分の日記の行から帯を作る。定期実行の行・プライベートの行は作らない。
+    古い形の行は15分の帯で、分類できなければ作らない。新しい形の行は、既知の（分類）をそのまま使う。"""
+    base = day_start(day)
+    known = known if known is not None else known_categories(user_rules)
+    blocks = []
+    for entry in sorted(entries, key=lambda e: e['start']):
+        if is_automated(entry) or is_private([entry['body']], private_words):
+            continue
+        end_minute = entry['end'] if entry['end'] is not None else entry['start'] + DIARY_BLOCK_MINUTES
+        if entry['category'] in known:
+            category = entry['category']
+        else:
+            category = classify([entry['body']], user_rules)
+            if category == OTHER and entry['end'] is None:  # 古い形で分類できない行は、AIを使ったとは限らない
+                continue
+        title = entry['body'].split(' — ')[0].split('—')[0]
+        blocks.append({'start': base + entry['start'] * 60, 'end': base + end_minute * 60, 'category': category,
+                       'label': clean_label(title) or category, 'source': 'diary', 'thread_id': '',
+                       'open_ended': entry['end'] is None})
+    return blocks
+
+
+def counts(block, uncounted=()):
+    """AIを仕事か学びに使った帯として数えるか。プライベート・自動・「数えない」の分類は数えない。"""
+    category = block['category']
+    return not (category in (PRIVATE, AUTOMATED) or category in uncounted)
+
+
+def collect(start_day, days=7, vault=None, user_rules=None, private_words=None, uncounted=None):
+    """期間の日記から帯と注記を集める（会話ログは読まない）。戻り値は (blocks, notes, sources)。"""
+    notes = []
+    root = None
+    try:
+        root = Path(vault) if vault else work_config.vault_path()
+    except work_config.VaultNotConfigured:
+        notes.append('記憶フォルダをローカルで読めないので、日記を読めていません')
+    private_words, uncounted = list(private_words or []), list(uncounted or [])
+    if user_rules is None:
+        user_rules, more_private, more_uncounted, found = load_settings(root)
+        private_words += more_private
+        uncounted += more_uncounted
+        notes.extend(found)
+    known = known_categories(user_rules, uncounted)
+    blocks = []
+    if root is not None:
+        names = vault_names.load(root)
+        diary_dir = root / names['diary']
+        waiting = {}   # 台帳モード: 日記へまだ合流していないログの行（日付ごと）
+        if ledger.enabled(root, names):
+            gone = ledger.superseded(ledger.read_atoms(root, names))
+            for atom in ledger.unfolded(root, names, kind='log', since=start_day.isoformat()):
+                if atom['id'] not in gone:
+                    waiting.setdefault(atom['date'], []).append(ledger.view_line(atom))
+        for offset in range(days):
+            day = start_day + timedelta(days=offset)
+            path = diary_dir / (day.isoformat() + '.md')
+            try:
+                text = path.read_text(encoding='utf-8-sig', errors='replace') if path.is_file() else ''
+            except OSError:
+                notes.append('日記を読めない日があります（%s）' % day.isoformat())
+                continue
+            blocks.extend(build_diary_blocks(day, diary_lines(text, waiting.get(day.isoformat(), ())), user_rules, private_words, known))
+    blocks = [b for b in blocks if counts(b, uncounted)]
+    banned = vault_settings.load(root)['banned'] if root is not None else []
+    if banned:      # 禁止語は、書き出す HTML の題（帯の名前・ツールチップ）にも出さない
+        for b in blocks:
+            b['label'] = vault_settings.mask(b['label'], banned)
+    blocks.sort(key=lambda b: (b['start'], b['end']))
+    open_ended = len([b for b in blocks if b['open_ended']])
+    if open_ended:
+        notes.append('終わりの時刻が無い日記の行が%d件あります（%d分で数えました）' % (open_ended, DIARY_BLOCK_MINUTES))
+    return blocks, notes, {'diary': len(blocks)}
+
+
+# ---- 集計 -------------------------------------------------------------------------
+
+def totals(blocks):
+    """分類ごとの分。重なった時間は、先に始まった帯に数える。戻り値は (順に並べた [(分類, 分)], 合計の分)。"""
+    seconds = {}
+    covered = None
+    for block in sorted(blocks, key=lambda b: (b['start'], b['end'])):
+        begin = block['start'] if covered is None else max(block['start'], covered)
+        if block['end'] > begin:
+            seconds[block['category']] = seconds.get(block['category'], 0) + (block['end'] - begin)
+        covered = block['end'] if covered is None else max(covered, block['end'])
+    ordered = sorted(seconds.items(), key=lambda kv: (-kv[1], kv[0]))
+    rows = [(name, int(round(sec / 60.0))) for name, sec in ordered]
+    rows = [(n, m) for n, m in rows if m > 0]
+    return rows, sum(m for _, m in rows)
+
+
+
+# ---- 結果のまとめ・実行 -----------------------------------------------------------
+
+def summarize(start_day, days, blocks, notes, sources):
+    """帯の一覧から、素のデータの要約（日付・合計の分・分類ごとの分・帯の数・出どころ・注記）を作る。"""
+    rows, total = totals(blocks)
+    return {'start': start_day.isoformat(), 'end': (start_day + timedelta(days=days - 1)).isoformat(),
+            'total_minutes': total, 'by_category': dict(rows), 'blocks': len(blocks),
+            'sources': {'diary': sources['diary']}, 'notes': notes}
+
+
+def start_from_args(week, start):
+    """--week / --start の指定から、始まりの日を決める。どちらも無ければ今日までの7日間。日付がおかしければ ValueError。"""
+    if week:
+        return week_start(parse_day(week))
+    if start:
+        return parse_day(start)
+    return date.today() - timedelta(days=6)
+
+
+def add_period_arguments(parser):
+    """期間の引数（--week・--start・--vault）を足す。ai_usage.py と共有。"""
+    parser.add_argument('--week', help='この日を含む週（月曜〜日曜）。YYYY-MM-DD・today・yesterday')
+    parser.add_argument('--start', help='この日からの7日間。YYYY-MM-DD・today・yesterday（--week と同時には使えない）')
+    parser.add_argument('--vault', help='記憶フォルダ（省略すると設定から）')
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    add_period_arguments(parser)
+    parser.add_argument('--json', action='store_true', help='結果を JSON で出す（省略すると短い文）')
+    args = parser.parse_args(argv)
+    if args.week and args.start:
+        sys.stderr.write('--week と --start は同時に使えません\n')
+        return 2
+    try:
+        start = start_from_args(args.week, args.start)
+    except ValueError:
+        sys.stderr.write('日付は YYYY-MM-DD・today・yesterday で指定してください\n')
+        return 2
+    blocks, notes, sources = collect(start, 7, vault=args.vault)
+    summary = summarize(start, 7, blocks, notes, sources)
+    if args.json:
+        sys.stdout.write(json.dumps(summary, ensure_ascii=False, indent=2) + '\n')
+    else:
+        rows = ' / '.join('%s %s' % (n, duration_text(m)) for n, m in summary['by_category'].items())
+        sys.stdout.write('合計 %s（%s）\n' % (duration_text(summary['total_minutes']), rows or '記録なし'))
+        for note in summary['notes']:
+            sys.stdout.write('注記: %s\n' % note)
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())

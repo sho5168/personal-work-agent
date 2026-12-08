@@ -423,7 +423,7 @@ Perbedaannya:
   - Lainnya: `visualize`
 - `scripts/` — Python untuk pengaturan awal (`setup.py`), pemuatan saat awal sesi (`memory_boot.py`), pengisian ulang buku harian (`diary_backfill.py`), grafik pemakaian AI mingguan (`ai_usage.py`), pencarian, layar tugas, dan lainnya. Lokasi folder memori dan nama folder dibaca dari pengaturan oleh `scripts/work_config.py`
 - Juga di `scripts/`: pencarian memori proyek dan pemeriksaan pertentangan (`recall_project.py`), kartu sumber Excel/PDF (`source_cards.py`), dan catatan untuk pemeriksaan harian Codex (`chat_memory.py`)
-- `references/` — aturan terperinci yang dirujuk prosedur (perapian memori · pembelajaran, dan lainnya)
+- `skills/*/references/` — aturan terperinci yang dirujuk prosedur (perapian memori · pembelajaran, dan lainnya)
 - `commands/start.md` — perintah garis miring `/personal-work-agent:start` (memulai pengaturan awal)
 - `install.sh` · `install.ps1` — pemasang satu baris dari terminal (penambahan plugin · pengaturan awal · pemeriksaan). `scripts/doctor.py` adalah pemeriksaan
 - `hooks/` — definisi hook. `codex.json` (untuk Codex) dan `cursor.json` (untuk Cursor). `hooks.json` (untuk Claude Code; dibaca otomatis saat plugin dipasang). Untuk Antigravity adalah `hooks.json` di direktori utama
@@ -441,7 +441,7 @@ python3 -X utf8 -m unittest discover -s tests
 
 ## Status (pemeriksaan operasi)
 
-Versi 0.23.1. Repositori publik (lisensi MIT). Karya peserta Google AI Challenge (Google Japan), kategori Bekerja dan Belajar.
+Versi 0.24.0. Repositori publik (lisensi MIT). Karya peserta Google AI Challenge (Google Japan), kategori Bekerja dan Belajar.
 
 **Yang berjalan** (dipastikan dengan uji otomatis. Uji berjalan di Python 3.9 dan 3.13 pada Linux dan Python 3.13 pada Windows)
 
