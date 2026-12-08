@@ -1,0 +1,64 @@
+# 変更履歴
+
+新しい版が上。各版に「既存ユーザーへの影響」を1行書く（`なし` / `自動で移行` / `操作が必要（…）`）。書き方は `CONTRIBUTING.md`、形式を変えたときの移行は `docs/migrations.md`。
+
+## 0.20.0
+
+- このリポジトリは、[personal-work-agent](https://github.com/sho5168/personal-work-agent) の `export/one-memory/` から書き出す生成物になった。正本は personal-work-agent だけで、ここでは直さない（`EXPORTED_FROM.json` に全ファイルの sha256 を記録し、`tests/test_exported_from_pwa.py` が直接の変更を見つけて落とす）。memory-dreaming も同じ所から書き出される
+- 外した: `tools/sync_memory_dreaming.py`・`tools/MEMORY_DREAMING_UPSTREAM.json`・`tests/test_memory_dreaming_vendor.py`（memory-dreaming から写す仕組み。向きが逆になったため）。`CONTRIBUTING.md`・`SPEC.md`・`docs/`・各言語の README の説明を新しい向きに直した
+- 既存ユーザーへの影響: なし（中身の部品・設定の場所は同じ。作り方だけが変わった。one-memory は personal-work-agent から書き出されるようになった）
+
+## 0.19.1
+
+- `scripts/hook.py session-start --host <入口> --print` を追加。手での読み込み用に、素の文で出す（副作用なし。中身は `memory_boot.py --print` と同じで、外側の部品 `hook_components` の文も先頭に入る）
+- 既存ユーザーへの影響: なし
+
+## 0.19.0
+
+- 記憶の部品を一か所に集めた（外側のプラグインの personal-work-agent が持っていた記憶の仕事を、ここへ移した）
+- 案件の想起: `scripts/recall_project.py`（search・ask・resolve。JSON の名札 `recall_project/1` は変えない）・`project_note_format.py`・`source_cards.py`（案件の原本カード）・`checked_storage.py`（版の確認つきの書き込み）を追加。業務フォルダは、設定の表のキー `business` の行から決める（`vault_names.business_folder`。差し込み口 `business_root` → キー → ラベルの推定 → `work`）
+- フックの入口 `scripts/hook.py <イベント> --host <入口>` を追加。定義ファイル（`hooks/hooks.json`・`codex.json`・`cursor.json`・ルートの `hooks.json`）は、イベントごとにこの1つだけを呼ぶ。部品（memory_boot → Claude のメモリの点検 → memory_recall）は1回ずつ・個別に隔離して動かし、出力は入口が期待する形で1回だけ出す。外側のプラグインは差し込み口 `hook_components(event, host)` で部品を足せる。`memory_boot.py`・`memory_recall.py`・`memory_hook.py` は、これまでどおり単独でも動く（古い登録・boot_launcher・手での実行）。memory_hook の二重起動の防止（claims）はそのまま効く
+- 要約カードは、2つの別の仕事として分けたまま（夜の整理が作る原本の横の `<原本名>.md` と、案件の `Source-Cards/` の確かめ用の登録）。違いを `docs/compat.md` に書いた。ログの分類の既定（`usage_categories.py`）は、すでに1か所
+- `docs/extension.md` に差し込み口を2つ足した（`business_root`・`hook_components`）
+- 既存ユーザーへの影響: なし（記憶フォルダの形式・設定・見た目の出力は変わらない。フックの定義ファイルがイベントごとに1コマンドになるが、動かす部品と出力は同じ）
+
+## 0.18.0
+
+- 設定ファイルの「テーマ別フォルダの構成」の表に、任意の3列目「キー」（英語の決まった名前。profile・business・research）を足した。道具は、ラベルの言葉を推すのではなくキーで置き場所を見分ける。2列の表（旧い形）も読める（キーが無いときは今までどおりラベルから推す）
+- 読む側（`vault_names.py`）に `theme_keys` と `folder_for_key(names, key)` を追加。`theme_rows` の形は変えない
+- 移行の段 `0002-theme-keys` を追加（足すだけの段。形式は 1 のまま）。移行の段に、必要なときだけ出る `needed` を足した（`docs/migrations.md`）
+- 設定の雛形と見本の記憶フォルダの表に「キー」の列を足した
+- 既存ユーザーへの影響: 自動で移行（設定ファイルの「テーマ別フォルダの構成」の表に「キー」の列を足すだけ。控えあり）
+
+## 0.17.0
+
+- 記憶フォルダの形式に版を付けた（形式 1 ＝ 今の形。`.agent/format.json`）。新しい形式の記憶フォルダには書かず、読むだけにする
+- 移行の道具 `scripts/migrate.py` を追加（控えを取ってから適用。何度実行しても同じ。セッション開始でも自動で行う）
+- 古い版で作った記憶フォルダの見本（`tests/fixtures/vaults/`）と、そこからの更新の試験（`tests/test_upgrade.py`）を追加
+- 変更履歴（このファイル）と、互換の一覧（`docs/compat.md`）を追加。doctor に形式の点検を追加
+- 既存ユーザーへの影響: 自動で移行（記憶フォルダに .agent/format.json を足すだけ。控えあり）
+
+## 0.16.1
+
+- 監査の指摘を直した: Cursor のフックの場所、boot.md を自分のフォルダに限る、記憶の文をデータの区切りで囲む ほか
+- 既存ユーザーへの影響: なし
+
+## 0.16.0
+
+- md 以外の原本（PDF・画像など）の横に、要約カード（`<原本名>.md`）を夜の整理が作る。目次と検索はカードだけを読む
+- 既存ユーザーへの影響: なし
+
+## 0.15.0
+
+- 関係の地図（`graph.json`・`map.md`）、依頼ごとの先回りの関連1行、boot の案内を追加
+- 既存ユーザーへの影響: なし
+
+## 0.14.1
+
+- 監査の指摘を直した: インストーラの `-I`、除外語の全文照合、禁止語の伏せ字、boot.md のデータ囲み
+- 既存ユーザーへの影響: なし
+
+## 0.14.0
+
+- テーマ別のファイルの冒頭に、種類と関係を書く小さな枠（任意）を持てるようにした
+- 既存ユーザーへの影響: なし

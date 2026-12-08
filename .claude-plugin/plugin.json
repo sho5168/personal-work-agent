@@ -2,7 +2,7 @@
   "name": "personal-work-agent",
   "displayName": "Personal Work Agent",
   "description": "話すだけで、使うほどあなた専用になる仕事のエージェント。好み・決めたこと・仕事の進め方を自分のフォルダに覚えて育て、資格の勉強を手伝う。「設定を始める」と話しかければ数分で使い始められる。Claude Code では、Claude 自身のメモリ（auto memory）の整理（dream）も同梱。",
-  "version": "0.27.0",
+  "version": "0.28.0",
   "author": {
     "name": "personal-work-agent maintainers",
     "url": "https://github.com/sho5168/personal-work-agent"

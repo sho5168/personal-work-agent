@@ -31,7 +31,7 @@ class RemovedEntries(unittest.TestCase):
     def test_no_file_refers_to_the_removed_names(self):
         for path in tracked_and_new_files():
             relative = path.relative_to(ROOT).as_posix()
-            if relative in ALLOWED:
+            if relative in ALLOWED or relative.startswith('export/'):  # export/ は子の持ち物。子のテストが見る
                 continue
             try:
                 text = path.read_text(encoding='utf-8')

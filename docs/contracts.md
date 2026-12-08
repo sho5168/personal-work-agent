@@ -18,7 +18,7 @@
 | `scripts/chat_memory.py` | `chat_memory/1` | チャットの点検待ち（`scan`・`pending`・`evidence`・`review`・`weekly`） | `matched`・`new`・`duplicates`（`scan` の場合。`pending` では `pending`・`remaining`・`total_pending`） | 0=成功、2=設定・引数の誤り（標準エラーに「エラー: …」） |
 | `scripts/news_freshness.py` | `news_freshness/1` | ニュースの鮮度判定（公開日で判定） | `ok`・`kept`・`rejected`（`ok`=false のときは `reason`・`message`） | 常に 0（定期実行を失敗扱いにしない。呼び出し側は `ok` を見る） |
 
-`recall_project.py`（案件の想起）は、0.26.0 から one-memory の写し（正本は one-memory。名札 `recall_project/1` は変えない）。
+`recall_project.py`（案件の想起）は、0.26.0 から one-memory にも書き出す（正本はこのリポジトリ。名札 `recall_project/1` は変えない）。
 
 ## 約束
 

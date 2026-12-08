@@ -63,12 +63,12 @@
 
 ## 중첩 구성(one-memory 포함)
 
-![중첩 관계: personal-work-agent가 one-memory(dreaming 스킬과 공용 스크립트 포함)를 포함. 원본은 one-memory이며 바깥쪽에 복사. 둘 중 하나만 설치](docs/images/nested.svg)
+![중첩 관계: personal-work-agent가 one-memory(dreaming 스킬과 공용 스크립트 포함)를 포함. 원본은 personal-work-agent이며 one-memory는 여기서 내보냄. 둘 중 하나만 설치](docs/images/nested.svg)
 
 기억 부분(기억 읽기·쓰기, 첫 설정, 훅, 밤 정리)은 [one-memory](https://github.com/sho5168/one-memory)를 그대로 복사해 포함합니다. 이 플러그인만 가진 것은 일정·메일·작업·전용 스킬·AI 사용 도표·자기 개선 같은 업무 기능입니다.
 
 - **둘 중 하나만 설치합니다**. 겹치면 같은 이름의 `dreaming`이 둘 나란히 놓입니다. 이 플러그인을 설치했다면 one-memory는 필요 없습니다
-- 기억 부분의 원본은 one-memory입니다(공용 스크립트와 `dreaming`도 one-memory). 여기서는 고치지 않고 `tools/sync_one_memory.py`로 복사합니다
+- 유일한 원본은 personal-work-agent입니다. one-memory와 memory-dreaming은 여기서 `tools/export_plugin.py`로 만들어 내보낸 결과물이며, 그쪽에서는 고치지 않습니다
 
 ## Claude 자신의 메모리 정리(memory-dreaming 포함)
 
@@ -441,7 +441,7 @@ python3 -X utf8 -m unittest discover -s tests
 
 ## 상태(동작 확인)
 
-버전 0.27.0. 공개 저장소(MIT 라이선스). Google AI Challenge(Google Japan) 일하기·배우기 부문 응모작.
+버전 0.28.0. 공개 저장소(MIT 라이선스). Google AI Challenge(Google Japan) 일하기·배우기 부문 응모작.
 
 **동작하는 것**(자동 테스트로 확인. 테스트는 Linux의 Python 3.9·3.13과 Windows의 Python 3.13에서 실행됨)
 

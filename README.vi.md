@@ -63,12 +63,12 @@ Khi bạn nhờ cùng một việc nhiều lần hoặc nói rằng cần sửa 
 
 ## Cấu trúc lồng nhau (kèm one-memory)
 
-![Quan hệ lồng nhau: personal-work-agent chứa one-memory (gồm kỹ năng dreaming và các script dùng chung). one-memory là bản gốc và được sao chép ra ngoài. Chỉ cài một trong hai](docs/images/nested.svg)
+![Quan hệ lồng nhau: personal-work-agent chứa one-memory (gồm kỹ năng dreaming và các script dùng chung). personal-work-agent là bản gốc và one-memory được xuất ra từ đó. Chỉ cài một trong hai](docs/images/nested.svg)
 
 Phần bộ nhớ (đọc và ghi bộ nhớ, thiết lập lần đầu, hook, dọn dẹp ban đêm) là bản sao nguyên vẹn của [one-memory](https://github.com/sho5168/one-memory). Chỉ plugin này mới có các chức năng công việc: lịch, thư, tác vụ, kỹ năng riêng, biểu đồ mức dùng AI, tự cải thiện.
 
 - **Chỉ cài một trong hai.** Cài chồng sẽ có hai `dreaming` trùng tên nằm cạnh nhau. Đã cài plugin này thì không cần one-memory
-- Bản gốc của phần bộ nhớ là one-memory (kể cả script dùng chung và `dreaming`). Ở đây không sửa; sao chép bằng `tools/sync_one_memory.py`
+- Bản gốc duy nhất là personal-work-agent. one-memory và memory-dreaming được tạo từ đây bằng `tools/export_plugin.py` và không sửa ở bên đó
 
 ## Dọn bộ nhớ của chính Claude (kèm memory-dreaming)
 
@@ -441,7 +441,7 @@ python3 -X utf8 -m unittest discover -s tests
 
 ## Tình trạng (xác nhận hoạt động)
 
-Phiên bản 0.27.0. Kho mã công khai (giấy phép MIT). Tác phẩm dự thi Google AI Challenge (Google Japan), hạng mục Làm việc và Học tập.
+Phiên bản 0.28.0. Kho mã công khai (giấy phép MIT). Tác phẩm dự thi Google AI Challenge (Google Japan), hạng mục Làm việc và Học tập.
 
 **Những phần chạy được** (đã xác nhận bằng kiểm thử tự động. Kiểm thử chạy trên Python 3.9 và 3.13 của Linux và Python 3.13 của Windows)
 

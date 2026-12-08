@@ -38,17 +38,19 @@ python -X utf8 -m unittest discover -s tests -v
 ## 版を上げるとき
 
 - 版を上げるたびに、`CHANGELOG.md` に版の見出しを足し、`- 既存ユーザーへの影響:` の行を書く（`なし` / `自動で移行` / `操作が必要（…）`）。`tests/test_changelog.py` が点検します
-- 記憶フォルダの形式（ファイルの置き場・名前・書式）を変えるときは、**one-memory で** `scripts/vault_format.py` の `FORMAT` を上げ、`scripts/migrate.py` に移行の段を足してから、ここへ写します（写したファイルはここで直しません）。そのうえで、その前の版の見本（`tests/fixtures/vaults/<版>/`。その版の本物のコードで作る。手順は `tests/fixtures/vaults/README.md`）が移行を通ることを `tests/test_upgrade.py` で確かめます。このプラグインだけが記憶フォルダへ書く道具を足したときは、書く前に `vault_format.ensure_writable`（`checked_storage.ensure_writable`）を通します
-- 旧い形を読み続けるだけの互換は、まず移行の段にできないか考え、このプラグインだけのものを足すなら `docs/compat.md` に書きます（写したファイルの互換は one-memory の `docs/compat.md`）
+- 記憶フォルダの形式（ファイルの置き場・名前・書式）を変えるときは、ここで `scripts/vault_format.py` の `FORMAT` を上げ、`scripts/migrate.py` に移行の段を足します（one-memory にも書き出されます）。そのうえで、その前の版の見本（`tests/fixtures/vaults/<版>/`。その版の本物のコードで作る。手順は `tests/fixtures/vaults/README.md`）が移行を通ることを `tests/test_upgrade.py` で確かめます。このプラグインだけが記憶フォルダへ書く道具を足したときは、書く前に `vault_format.ensure_writable`（`checked_storage.ensure_writable`）を通します
+- 旧い形を読み続けるだけの互換は、まず移行の段にできないか考え、このプラグインだけのものを足すなら `docs/compat.md` に書きます（one-memory にも書き出すファイルの互換は `export/one-memory/overlay/docs/compat.md`）
 - 版は `.claude-plugin/plugin.json` が正本で、ほかの定義ファイルの版と揃えます
 
-## 記憶の部分は直さない（写しです）
+## 正本はここだけ（one-memory・memory-dreaming はここから書き出す）
 
-`scripts/`・`skills/memory-*`・`skills/setup`・`skills/dreaming`・`skills/dream`・`templates/` のうち、`tools/ONE_MEMORY_UPSTREAM.json` に載っているファイルは、[one-memory](https://github.com/sho5168/one-memory) の写しです。ここでは直しません。one-memory で直して、`python tools/sync_one_memory.py --from ../one-memory` で写し直してください。このプラグインだけの機能は `scripts/memory_extension.py` と、このプラグイン自身のファイル（`agent_paths.py`・`agent_services.py`・`work_skills.py`・`skills/work-setup` など）に書きます。正本との一致は `ONE_MEMORY_DIR=../one-memory python -X utf8 -m unittest discover -s tests` で確かめられます。
+このリポジトリ（personal-work-agent）が、one-memory と [memory-dreaming](https://github.com/sho5168/memory-dreaming) の**唯一の正本**です。この2つのリポジトリは、ここから書き出した生成物で、直接は直しません（直しても、書き出しとの違いを子のテスト `tests/test_exported_from_pwa.py` が見つけて落ちます）。
 
-## Claude のメモリ整理（dream）も写しです
-
-`skills/dream` と `scripts/claude_memory.py`・`memory_apply.py`・`memory_backup.py`・`memory_check.py`・`memory_hook.py` は、[memory-dreaming](https://github.com/sho5168/memory-dreaming) を one-memory が同梱したものの写しです。正本は memory-dreaming で、one-memory 経由で `tools/sync_one_memory.py` が写します。ここでは直しません。
+- 書き出すもの: `export/<名前>/files.txt`（ここのファイルを、そのまま写す一覧。1行に1つ、ワイルドカードなし）と、`export/<名前>/overlay/`（子だけのファイル。マニフェスト・README・CHANGELOG・フック・docs・子のテストなど。同じ道のまま置く）。同じ道が両方にあるとエラーです。名前は `one-memory` と `memory-dreaming`
+- 記憶の部分（`scripts/`・`skills/memory-*`・`skills/setup`・`skills/dreaming`・`templates/`）や、Claude のメモリ整理（`skills/dream`・`scripts/claude_memory.py` と `memory_*.py`）は、ここで直します。`files.txt` に載っているものは、そのまま子へ届きます。新しいファイルを子へも届けるときは、`files.txt` に足します
+- 子だけの文書・マニフェスト・テストを直すときは `export/<名前>/overlay/` を直します。子の版・CHANGELOG・README（日本語版が正本で、11の翻訳版は同じ骨組み）も、ここの overlay の中で上げます
+- 書き出す: `python tools/export_plugin.py one-memory --out ../one-memory`（`memory-dreaming` も同じ。出した先で `git diff` を見て、子のリポジトリでコミットする）。一致の確認は `python tools/export_plugin.py one-memory --check ../one-memory`
+- テスト: `python -X utf8 tools/export_plugin.py --test all` が、仮の場所へ書き出して子のテストを動かします（CI でも動きます）。ここの変更が子の動きを壊していないかを、出す前に確かめられます
 
 ## 守ってほしい安全の約束
 
@@ -78,4 +80,4 @@ Bug reports, questions, and skill ideas are welcome. No special knowledge needed
 
 Contributions are released under the MIT license.
 
-- **Vendored memory part**: files listed in `tools/ONE_MEMORY_UPSTREAM.json` are a verbatim copy of [one-memory](https://github.com/sho5168/one-memory). Do not edit them here: fix them upstream and run `python tools/sync_one_memory.py --from ../one-memory`. Features specific to this plugin live in `scripts/memory_extension.py` and the plugin's own files.
+- **Source of truth**: this repository is the only source for the plugins [one-memory](https://github.com/sho5168/one-memory) and [memory-dreaming](https://github.com/sho5168/memory-dreaming). Those repositories are generated from `export/<name>/` (`files.txt` lists files copied verbatim; `overlay/` holds each plugin's own files). Do not edit them directly: fix here, then run `python tools/export_plugin.py one-memory --out ../one-memory` (and `memory-dreaming`). `python -X utf8 tools/export_plugin.py --test all` runs the exported plugins' tests.

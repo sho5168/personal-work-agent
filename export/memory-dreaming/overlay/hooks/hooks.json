@@ -1,0 +1,28 @@
+{
+  "description": "セッション開始で、Claude Code のメモリを読み取り専用で点検し、整理が要るときだけ短い案内を入れる。終了時に時刻を記録する（Claude Code 用。どの失敗でも会話を止めない。止めるには ~/.claude/memory-dreaming/settings.json（CLAUDE_CONFIG_DIR を使っているならその下）に {\"hooks\": false}）。",
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup|resume",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 -X utf8 \"${CLAUDE_PLUGIN_ROOT}/scripts/memory_hook.py\" session-start 2>/dev/null || py -3 -X utf8 \"${CLAUDE_PLUGIN_ROOT}/scripts/memory_hook.py\" session-start 2>/dev/null || python -X utf8 \"${CLAUDE_PLUGIN_ROOT}/scripts/memory_hook.py\" session-start 2>/dev/null || true",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "SessionEnd": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 -X utf8 \"${CLAUDE_PLUGIN_ROOT}/scripts/memory_hook.py\" session-end 2>/dev/null || py -3 -X utf8 \"${CLAUDE_PLUGIN_ROOT}/scripts/memory_hook.py\" session-end 2>/dev/null || python -X utf8 \"${CLAUDE_PLUGIN_ROOT}/scripts/memory_hook.py\" session-end 2>/dev/null || true",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  }
+}

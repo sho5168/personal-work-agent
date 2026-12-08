@@ -28,3 +28,5 @@ jobs:
           python-version: ${{ matrix.python }}
       - name: Run tests
         run: python -X utf8 -m unittest discover -s tests -v
+      - name: Export and test the child plugins
+        run: python -X utf8 tools/export_plugin.py --test all

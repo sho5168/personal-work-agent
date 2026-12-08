@@ -63,12 +63,12 @@ Jika Anda meminta hal yang sama berkali-kali atau menyampaikan bahwa sesuatu per
 
 ## Struktur bersarang (menyertakan one-memory)
 
-![Hubungan bersarang: personal-work-agent berisi one-memory (termasuk skill dreaming dan skrip bersama). one-memory adalah sumber utama dan disalin ke luar. Pasang hanya salah satu dari keduanya](docs/images/nested.svg)
+![Hubungan bersarang: personal-work-agent berisi one-memory (termasuk skill dreaming dan skrip bersama). personal-work-agent adalah sumber utama dan one-memory diekspor darinya. Pasang hanya salah satu dari keduanya](docs/images/nested.svg)
 
 Bagian memori (membaca dan menulis memori, pengaturan awal, hook, perapian malam hari) adalah salinan apa adanya dari [one-memory](https://github.com/sho5168/one-memory). Yang hanya dimiliki plugin ini adalah fitur kerja: kalender, surel, tugas, skill khusus, grafik penggunaan AI, perbaikan diri.
 
 - **Pasang hanya salah satu dari keduanya.** Jika ditumpuk, ada dua `dreaming` bernama sama berdampingan. Dengan plugin ini terpasang, one-memory tidak diperlukan
-- Sumber utama bagian memori adalah one-memory (termasuk skrip bersama dan `dreaming`). Tidak diubah di sini; disalin dengan `tools/sync_one_memory.py`
+- Satu-satunya sumber utama adalah personal-work-agent. one-memory dan memory-dreaming dihasilkan darinya dengan `tools/export_plugin.py` dan tidak diubah di sana
 
 ## Merapikan memori Claude sendiri (termasuk memory-dreaming)
 
@@ -441,7 +441,7 @@ python3 -X utf8 -m unittest discover -s tests
 
 ## Status (pemeriksaan operasi)
 
-Versi 0.27.0. Repositori publik (lisensi MIT). Karya peserta Google AI Challenge (Google Japan), kategori Bekerja dan Belajar.
+Versi 0.28.0. Repositori publik (lisensi MIT). Karya peserta Google AI Challenge (Google Japan), kategori Bekerja dan Belajar.
 
 **Yang berjalan** (dipastikan dengan uji otomatis. Uji berjalan di Python 3.9 dan 3.13 pada Linux dan Python 3.13 pada Windows)
 

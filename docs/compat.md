@@ -2,7 +2,7 @@
 
 古い形（名前・書式・方式）を読み続けるための処理のうち、**このプラグインだけが持つもの**を、ここに1か所で並べる。今は残しているが、いずれ外す。
 
-one-memory から写したスクリプト（`vault_names.py`・`usage_categories.py`・`plugin_identity.py`・`setup.py` など）の互換は、**one-memory の `docs/compat.md`** に載っている。写したファイルはここで直さない（正本は one-memory）ので、一覧もそちらを見る。
+one-memory にも書き出すスクリプト（`vault_names.py`・`usage_categories.py`・`plugin_identity.py`・`setup.py` など）の互換は、**`export/one-memory/overlay/docs/compat.md`**（one-memory の `docs/compat.md`）に載っている。書き出すファイルの正本もこのリポジトリだが、一覧は one-memory 側の利用者向けに分けてある。
 
 | 何を読むか | どこ | 入った版 | 外す予定 |
 |---|---|---|---|
@@ -25,6 +25,6 @@ one-memory から写したスクリプト（`vault_names.py`・`usage_categories
 
 ## 規則
 
-- 新しい互換（旧い形を読み続ける処理）は、この表に足す。足す前に、**移行の段として実装できないか**を考える。段にすれば、控えを取って新しい形へ直せるので、互換の処理を外せる。形式を変える段は one-memory の `scripts/migrate.py` に足し、ここへ写す（`CONTRIBUTING.md`）
+- 新しい互換（旧い形を読み続ける処理）は、この表に足す。足す前に、**移行の段として実装できないか**を考える。段にすれば、控えを取って新しい形へ直せるので、互換の処理を外せる。形式を変える段は `scripts/migrate.py` に足す（`CONTRIBUTING.md`）
 - 表の「入った版」は `git log -S` で調べた版。確かでないものは「推測」と書く
-- 写したファイル（`tools/ONE_MEMORY_UPSTREAM.json` に載るもの）の互換は、ここに書かず one-memory の一覧に任せる
+- one-memory にも書き出すファイル（`export/one-memory/files.txt` に載るもの）の互換は、ここに書かず `export/one-memory/overlay/docs/compat.md` の一覧に書く
