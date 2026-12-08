@@ -6,7 +6,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 -X utf8 \"${PLUGIN_ROOT}/scripts/memory_boot.py\" --host codex || py -3 -X utf8 \"${PLUGIN_ROOT}/scripts/memory_boot.py\" --host codex || python -X utf8 \"${PLUGIN_ROOT}/scripts/memory_boot.py\" --host codex || true",
+            "command": "python3 -X utf8 \"${PLUGIN_ROOT}/scripts/work_memory_boot.py\" --host codex || py -3 -X utf8 \"${PLUGIN_ROOT}/scripts/work_memory_boot.py\" --host codex || python -X utf8 \"${PLUGIN_ROOT}/scripts/work_memory_boot.py\" --host codex || true",
             "timeout": 10
           }
         ]

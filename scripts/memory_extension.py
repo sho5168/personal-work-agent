@@ -42,26 +42,13 @@ def plugin_name():
     return plugin_identity.name()
 
 
-def project_rules(vault):
-    from pathlib import Path
-    project_tool = Path(__file__).resolve().with_name('recall_project.py')
-    return (f'案件が特定できたら python -X utf8 "{project_tool}" search --vault "{vault}" '
-                 '--project 案件の相対パス --query 作業名 を実行する。別案件の記憶は混ぜない。'
-                 'lessons と relations の根拠・後継を1段読み、適用条件の合う事実を回答に使う。'
-                 '必要な矛盾は ask --vault ... --project ... --note ... --id ... で記録し、ask=trueなら本人に質問する。'
-                 '明示回答は resolve に同じ引数と --answer 回答 --condition 適用条件を渡して保存する。'
-                 'pending は再質問せず、decisions は条件を確認して再利用する。'
-                 'source_cards は verified=true の原本を開き、指定シートまたはページを確認して回答に使う。')
-
-
 def context_sections(vault, names, host, side_effects):
     """文脈に足す文章。追加の約束と、専用スキルの一覧（と、写したもの）。コネクタ経由（vault が None）は、読み方だけ。"""
     if vault is None:
         return [additional_rules(), CONNECTOR_SKILLS_NOTE]
     import work_skills
     text = work_skills.skills_summary(vault, names, sync=side_effects, host=host)
-    sections = [additional_rules(names), project_rules(vault)]
-    return [text, *sections] if text else sections
+    return [text, additional_rules(names)] if text else [additional_rules(names)]
 
 
 def doctor_items(host):
