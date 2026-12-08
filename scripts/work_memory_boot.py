@@ -1,4 +1,4 @@
-"""Codex startup: separate trusted project procedures from retrieved vault text.
+"""全入口の SessionStart: separate trusted project procedures from retrieved vault text.
 
 どの失敗でも会話を止めない（memory_boot.main と同じく、例外を飲み込んで終了コード 0 で終わる）。
 """
@@ -37,26 +37,87 @@ def project_rules():
             'source_cards は verified=true の原本を開き、指定シートまたはページを確認して回答に使う。')
 
 
-def main():
+def rules_prefix():
+    """案件の手順文（記憶フォルダの外＝データの境界の外で渡す）。初回設定が済んでいない・WORK_AGENT_MEMORY_BOOT=0 のときは空。"""
     try:
-        payload = memory_boot.read_payload()
-        if not isinstance(payload, dict):
-            return 0
-        event = payload.get('hook_event_name') or payload.get('hookEventName') or 'SessionStart'
-        if event != 'SessionStart':
-            return 0
-        context = memory_boot.combined(host='codex')
-        try:
-            if os.environ.get('WORK_AGENT_MEMORY_BOOT', '').strip() != '0':
-                state, vault = memory_boot.setup_state()
-                if state == 'ready' and vault is not None:
-                    context = project_rules() + '\n\n' + context
-        except Exception:
-            pass   # 案件の手順文が作れなくても、記憶の要点は渡す
-        print(json.dumps({'hookSpecificOutput': {'hookEventName': event, 'additionalContext': context}}, ensure_ascii=False))
-        sys.stdout.flush()
+        if os.environ.get('WORK_AGENT_MEMORY_BOOT', '').strip() != '0':
+            state, vault = memory_boot.setup_state()
+            if state == 'ready' and vault is not None:
+                return project_rules() + '\n\n'
     except Exception:
-        pass
+        pass   # 案件の手順文が作れなくても、記憶の要点は渡す
+    return ''
+
+
+def emit(out):
+    print(json.dumps(out, ensure_ascii=False))
+    sys.stdout.flush()
+
+
+def main_print(host):
+    sys.stdout.write(rules_prefix() + memory_boot.memory_context(host=host, side_effects=False) + '\n')
+    return 0
+
+
+def main_antigravity(host):
+    memory_boot.read_payload()
+    try:
+        # 手順文はデータの囲みの外（systemMessage の先頭）、記憶フォルダの内容は囲みの中
+        text = rules_prefix() + memory_boot.combined(host=host, wrap=True)
+        out = {'injectSteps': [{'systemMessage': {'systemMessage': text}}]}
+    except Exception:
+        out = {}
+    emit(out)
+    return 0
+
+
+def main_cursor(host):
+    memory_boot.read_payload()
+    try:
+        out = {'additional_context': rules_prefix() + memory_boot.combined(host=host)}
+    except Exception:
+        out = {}
+    emit(out)
+    return 0
+
+
+def main_claude(host):
+    if sys.stdin is None or sys.stdin.isatty():
+        return 0
+    payload = memory_boot.read_payload()
+    if not isinstance(payload, dict):
+        return 0
+    event = payload.get('hook_event_name')
+    if host == 'codex':
+        event = event or payload.get('hookEventName') or 'SessionStart'
+    if event != 'SessionStart':
+        return 0
+    context = memory_boot.combined(host=host)
+    context = rules_prefix() + context
+    emit({'hookSpecificOutput': {'hookEventName': 'SessionStart', 'additionalContext': context}})
+    return 0
+
+
+def main(argv=None):
+    argv = list(sys.argv[1:] if argv is None else argv)
+    try:
+        args = memory_boot.parse_args(argv)
+        host = memory_boot.resolve_host(args)
+        if args.show:
+            return main_print(host)
+        if args.write_file:
+            return memory_boot.main(argv)
+        if args.fmt == 'antigravity':
+            return main_antigravity(host)
+        if args.fmt == 'cursor':
+            return main_cursor(host)
+        return main_claude(host)
+    except Exception:
+        if '--format' in argv and ('antigravity' in argv or 'cursor' in argv):
+            try:
+                print('{}')
+            except Exception:
+                pass
     return 0
 
 

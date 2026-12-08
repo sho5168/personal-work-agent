@@ -268,7 +268,7 @@ python3 -X utf8 ~/.gemini/config/plugins/personal-work-agent/scripts/setup.py --
 
 Differences:
 
-- The session-start hook (`hooks.json`) injects the memory summary. Confirmed working in the app. If nothing is injected, the agent follows `rules/AGENTS.md` and runs `memory_boot.py --print --host antigravity` itself
+- The session-start hook (`hooks.json`) injects the memory summary. Confirmed working in the app. If nothing is injected, the agent follows `rules/AGENTS.md` and runs `work_memory_boot.py --print --host antigravity` itself
 - Personal skills are synced to `~/.gemini/config/skills`
 - If the memory folder is outside the workspace, Antigravity asks for permission on each file read or write. Choose "Always allow" and it stops asking
 - If the setup script cannot write the config file because of the app's safety sandbox, the agent writes the printed contents directly
@@ -347,7 +347,7 @@ Reading conversation logs (for diary backfill) and fetching calendar events are 
 
 ##### Claude Code hooks (`hooks/hooks.json`)
 
-- `SessionStart`: at the start of every session, loads in one bundle the memory essentials (settings file, index, newest decision-log lines, unresolved review notes, whether today's diary exists), the rules for writing memory, and the output-format rules (canonical source: `scripts/output_format.py`), via `scripts/memory_boot.py`. If no memory folder has been chosen, it loads a one-line instruction to start the initial setup (the setup guide) at the beginning of the conversation; if the folder is connector-based, it loads the connector read/write rules instead. Output is capped at about 6,000 characters. `WORK_AGENT_MEMORY_BOOT=0` stops only the memory part (the output-format rules still load)
+- `SessionStart`: at the start of every session, loads in one bundle the memory essentials (settings file, index, newest decision-log lines, unresolved review notes, whether today's diary exists), the rules for writing memory, and the output-format rules (canonical source: `scripts/output_format.py`), via `scripts/work_memory_boot.py`. If no memory folder has been chosen, it loads a one-line instruction to start the initial setup (the setup guide) at the beginning of the conversation; if the folder is connector-based, it loads the connector read/write rules instead. Output is capped at about 6,000 characters. `WORK_AGENT_MEMORY_BOOT=0` stops only the memory part (the output-format rules still load)
 - A `timeout` is set, and the scripts swallow exceptions and always exit normally, so a failure never stops a conversation
 - Commands are written as `python3`, falling back to `python` (`python3 ... || python ... || true`). On Windows, Claude Code runs hooks through Git for Windows bash, with `-X utf8` for Japanese input/output. Where the Microsoft Store `python3` stub (a launcher with no real interpreter) is found first, it falls back to `python`. `${CLAUDE_PLUGIN_ROOT}` is replaced with the plugin's location. If an entry registered in `~/.claude/settings.json` by the old method remains, the memory essentials are loaded twice, so remove it with `setup.py --claude-autoload off` (`doctor.py` tells you).
 
@@ -387,7 +387,7 @@ Differences:
 - The session-start hook (`hooks/codex.json`) only runs for manual installs in the Codex desktop app, and the user must trust it once in `/hooks`. Otherwise (or on the CLI) the agent follows the `agent-core` skill and runs `memory_boot.py --print --host codex` itself. Context injected by the hook is capped at about 3000 characters
 - Personal skills are synced to `~/.agents/skills`
 - Health check: `python3 -X utf8 scripts/doctor.py --host codex`
-- The session-start hook runs `scripts/work_memory_boot.py`, which delivers project procedures and other instructions that must sit outside the memory folder's data boundary, separately from the folder's contents
+- The session-start hook runs `scripts/work_memory_boot.py`, which delivers project procedures and other instructions that must sit outside the memory folder's data boundary, separately from the folder's contents. The same applies to Claude Code, Cursor, Antigravity and the manual `--print` path
 - The Stop and Interrupt hooks (`hooks/codex.json`) record each finished or interrupted turn in the memory folder's `.agent/chat-changes/` (`scripts/chat_memory.py hook`). The weekday daily check (Mon-Fri 16:45) reads them to catch missed records. To use it, list the target projects under `projects` in `CODEX_HOME/work-followup-memory.json` (see "Daily check (Codex)" in `docs/scheduling.md`)
 
 Not available: conversation-log backfill (`diary_backfill.py`) is Claude Code only.
@@ -404,7 +404,7 @@ Restart Cursor (or run "Developer: Reload Window"), then start a new chat and sa
 
 Differences:
 
-- The session-start hook (`hooks/cursor.json`) passes the memory folder's key points as `additional_context`. How Cursor handles it is unverified on a real machine. If nothing is injected, the agent follows the `agent-core` skill and runs `memory_boot.py --print --host cursor` itself
+- The session-start hook (`hooks/cursor.json`) passes the memory folder's key points as `additional_context`. How Cursor handles it is unverified on a real machine. If nothing is injected, the agent follows the `agent-core` skill and runs `work_memory_boot.py --print --host cursor` itself
 - Your own personal skills are copied to `~/.cursor/skills`
 - Re-reading conversation logs (`diary_backfill.py`) works only on Claude Code
 
@@ -446,7 +446,7 @@ Differences:
 
 ### Tests
 
-The Python in `scripts/` (standard library only, about 12,800 lines) is covered by 552 automated tests. GitHub Actions runs them on every push in three environments: Linux (Python 3.9, 3.13) and Windows (Python 3.13).
+The Python in `scripts/` (standard library only, about 12,800 lines) is covered by 561 automated tests. GitHub Actions runs them on every push in three environments: Linux (Python 3.9, 3.13) and Windows (Python 3.13).
 
 ```
 python3 -X utf8 -m unittest discover -s tests
@@ -454,7 +454,7 @@ python3 -X utf8 -m unittest discover -s tests
 
 ## Status
 
-Version 0.21.0. Public repository (MIT License). An entry to the Google AI Challenge (Google Japan), Work & Learning category.
+Version 0.22.0. Public repository (MIT License). An entry to the Google AI Challenge (Google Japan), Work & Learning category.
 
 **Working** (verified by automated tests, which run on Linux with Python 3.9 and 3.13, and on Windows with Python 3.13):
 

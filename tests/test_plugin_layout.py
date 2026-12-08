@@ -31,7 +31,7 @@ class Layout(unittest.TestCase):
         self.assertEqual(hook['type'], 'command')
         self.assertLessEqual(hook['timeout'], 10)
         command = hook['command']
-        self.assertIn('${CLAUDE_PLUGIN_ROOT}/scripts/memory_boot.py', command)
+        self.assertIn('${CLAUDE_PLUGIN_ROOT}/scripts/work_memory_boot.py', command)
         self.assertIn('--host claude-code', command)
         self.assertNotIn('${PLUGIN_ROOT}', command)
         self.assertTrue(command.endswith('|| true'))

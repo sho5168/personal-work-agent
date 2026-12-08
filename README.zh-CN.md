@@ -254,7 +254,7 @@ python3 -X utf8 ~/.gemini/config/plugins/personal-work-agent/scripts/setup.py --
 
 不同之处：
 
-- 通过会话开始的钩子（`hooks.json`）载入记忆要点（已确认可在应用中运行）。没有载入时，智能体按照 `rules/AGENTS.md`，自己运行 `memory_boot.py --print --host antigravity` 来读取
+- 通过会话开始的钩子（`hooks.json`）载入记忆要点（已确认可在应用中运行）。没有载入时，智能体按照 `rules/AGENTS.md`，自己运行 `work_memory_boot.py --print --host antigravity` 来读取
 - 专属技能的复制目标是 `~/.gemini/config/skills`
 - 记忆文件夹在工作区之外时，每次读写文件都会询问许可。选择"始终允许"，之后就不会再问
 - 首次设置的脚本因安全功能无法写入设置文件时，由智能体直接写入显示出来的内容
@@ -334,7 +334,7 @@ python -X utf8 scripts/setup.py
 
 ##### Claude Code 的 hooks（`hooks/hooks.json`）
 
-- `SessionStart`：每次会话开始时，把记忆文件夹的要点（设置文件・目录・决定日志的最新几行・确认备忘中未解决的事项・有无日记）、写入记忆的规则、输出格式的规则（正本是 `scripts/output_format.py`），汇总成一份载入（`scripts/memory_boot.py`）。如果记忆文件夹尚未确定，会载入一行指示，要求在对话开头开始首次设置（setup 手册）；如果是通过连接器的设置，则载入读写规则。输出最多约 6000 个字符。用环境变量 `WORK_AGENT_MEMORY_BOOT=0` 可以只停止记忆部分（输出格式的规则仍会载入）
+- `SessionStart`：每次会话开始时，把记忆文件夹的要点（设置文件・目录・决定日志的最新几行・确认备忘中未解决的事项・有无日记）、写入记忆的规则、输出格式的规则（正本是 `scripts/output_format.py`），汇总成一份载入（`scripts/work_memory_boot.py`）。如果记忆文件夹尚未确定，会载入一行指示，要求在对话开头开始首次设置（setup 手册）；如果是通过连接器的设置，则载入读写规则。输出最多约 6000 个字符。用环境变量 `WORK_AGENT_MEMORY_BOOT=0` 可以只停止记忆部分（输出格式的规则仍会载入）
 - 设置了 `timeout`，脚本一侧会捕获异常并始终正常退出，所以即使失败也不会中断对话
 - 命令的写法是使用 `python3`，没有的话用 `python`（`python3 ... || python ... || true`）。在 Windows 上，以 Claude Code 通过 Git for Windows 的 bash 执行 hooks 为前提，并用 `-X utf8` 适配日语的输入输出。在先找到 Microsoft Store 的 `python3` 替身（没有实体的启动用别名）的环境中，会切换为 `python`。`${CLAUDE_PLUGIN_ROOT}` 会被替换为插件所在位置。如果旧方式登记在 `~/.claude/settings.json` 中的内容还留着，记忆要点会被载入两次，请用 `setup.py --claude-autoload off` 移除（`doctor.py` 会提示）。
 
@@ -374,7 +374,7 @@ codex plugin add personal-work-agent@personal-work-agent
 - 会话开始的钩子（`hooks/codex.json`），只有在 Codex 桌面应用中手动安装时才起作用，并且需要在 `/hooks` 中回答一次"信任"。不信任或使用 CLI 时，智能体按照 `agent-core` 操作手册，自己运行 `memory_boot.py --print --host codex` 来读取。通过钩子载入的上下文会被截断到约 3000 个字符
 - 专属技能的复制目标是 `~/.agents/skills`
 - 检查用 `python3 -X utf8 scripts/doctor.py --host codex`
-- 会话开始的钩子会运行 `scripts/work_memory_boot.py`，把项目的操作手册等必须放在记忆文件夹数据边界之外的指示，与文件夹内容分开送达
+- 会话开始的钩子会运行 `scripts/work_memory_boot.py`，把项目的操作手册等必须放在记忆文件夹数据边界之外的指示，与文件夹内容分开送达。Claude Code、Cursor、Antigravity 和手动的 `--print` 路径也一样
 - Stop・Interrupt 钩子（`hooks/codex.json`）会把结束或中断的回合记录到记忆文件夹的 `.agent/chat-changes/`（`scripts/chat_memory.py hook`）。工作日的每日检查（周一至周五 16:45）会读取这些记录，确认有没有漏记。要使用的话，把目标项目写进 `CODEX_HOME/work-followup-memory.json` 的 `projects`（见 `docs/scheduling.md` 的“每日检查（Codex）”）
 
 做不到的事：对话日志的补读（`diary_backfill.py`）仅限 Claude Code。
@@ -391,7 +391,7 @@ git clone https://github.com/sho5168/personal-work-agent ~/.cursor/plugins/local
 
 不同之处：
 
-- 会话开始的钩子（`hooks/cursor.json`）会把记忆文件夹的要点作为 `additional_context` 传入。Cursor 一侧的行为尚未实机验证。如果没有传入，智能体会按 `agent-core` 的操作手册自己运行 `memory_boot.py --print --host cursor` 来读取
+- 会话开始的钩子（`hooks/cursor.json`）会把记忆文件夹的要点作为 `additional_context` 传入。Cursor 一侧的行为尚未实机验证。如果没有传入，智能体会按 `agent-core` 的操作手册自己运行 `work_memory_boot.py --print --host cursor` 来读取
 - 专属技能的复制目标是 `~/.cursor/skills`
 - 重新读取对话日志（`diary_backfill.py`）仅限 Claude Code
 
@@ -433,7 +433,7 @@ git clone https://github.com/sho5168/personal-work-agent ~/.cursor/plugins/local
 
 ### 测试
 
-`scripts/` 的 Python（只用标准库，约 12,800 行），由 552 个自动测试来验证。通过 GitHub Actions，每次都在 Linux（Python 3.9・3.13）和 Windows（Python 3.13）这 3 个环境中运行。
+`scripts/` 的 Python（只用标准库，约 12,800 行），由 561 个自动测试来验证。通过 GitHub Actions，每次都在 Linux（Python 3.9・3.13）和 Windows（Python 3.13）这 3 个环境中运行。
 
 ```
 python3 -X utf8 -m unittest discover -s tests
@@ -441,7 +441,7 @@ python3 -X utf8 -m unittest discover -s tests
 
 ## 状态（运行验证）
 
-版本 0.21.0。公开仓库（MIT 许可证）。参赛作品：Google AI Challenge（Google Japan）「工作・学习」部门。
+版本 0.22.0。公开仓库（MIT 许可证）。参赛作品：Google AI Challenge（Google Japan）「工作・学习」部门。
 
 **可以运行的部分**（由自动测试验证。测试在 Linux 的 Python 3.9・3.13 和 Windows 的 Python 3.13 上运行）
 

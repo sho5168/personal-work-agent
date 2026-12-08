@@ -254,7 +254,7 @@ python3 -X utf8 ~/.gemini/config/plugins/personal-work-agent/scripts/setup.py --
 
 Diferenças:
 
-- O essencial da memória entra pelo hook de início de sessão (`hooks.json`) (confirmado que funciona no app). Se não entrar, o agente, seguindo `rules/AGENTS.md`, executa por conta própria `memory_boot.py --print --host antigravity` e lê
+- O essencial da memória entra pelo hook de início de sessão (`hooks.json`) (confirmado que funciona no app). Se não entrar, o agente, seguindo `rules/AGENTS.md`, executa por conta própria `work_memory_boot.py --print --host antigravity` e lê
 - As skills próprias são copiadas para `~/.gemini/config/skills`
 - Se a pasta de memória estiver fora do espaço de trabalho, é pedida permissão a cada leitura ou escrita de arquivo. Se você escolher «permitir sempre», não perguntará mais
 - Se o script de configuração inicial não conseguir escrever o arquivo de configuração por causa de um recurso de segurança, o agente escreve diretamente o conteúdo exibido
@@ -334,7 +334,7 @@ O `memory_boot.py` aceita `--host <entrada>` e `--format <claude|antigravity|cur
 
 ##### Hooks do Claude Code (`hooks/hooks.json`)
 
-- `SessionStart`: no início de cada sessão, carrega juntos o essencial da pasta de memória (arquivo de configuração, índice, linhas mais recentes do registro de decisões, notas de revisão não resolvidas, se há diário), as regras para escrever a memória e as regras do formato de saída (a fonte de referência é `scripts/output_format.py`) (`scripts/memory_boot.py`). Se a pasta de memória não estiver decidida, acrescenta uma linha instruindo a iniciar a configuração inicial (o procedimento setup) no começo da conversa; se a configuração for por conector, carrega as regras de leitura e escrita. A saída tem no máximo cerca de 6000 caracteres. Com a variável de ambiente `WORK_AGENT_MEMORY_BOOT=0` é possível parar só a parte da memória (as regras do formato de saída continuam sendo carregadas)
+- `SessionStart`: no início de cada sessão, carrega juntos o essencial da pasta de memória (arquivo de configuração, índice, linhas mais recentes do registro de decisões, notas de revisão não resolvidas, se há diário), as regras para escrever a memória e as regras do formato de saída (a fonte de referência é `scripts/output_format.py`) (`scripts/work_memory_boot.py`). Se a pasta de memória não estiver decidida, acrescenta uma linha instruindo a iniciar a configuração inicial (o procedimento setup) no começo da conversa; se a configuração for por conector, carrega as regras de leitura e escrita. A saída tem no máximo cerca de 6000 caracteres. Com a variável de ambiente `WORK_AGENT_MEMORY_BOOT=0` é possível parar só a parte da memória (as regras do formato de saída continuam sendo carregadas)
 - Tem `timeout` e o script captura as exceções e sempre termina normalmente, de modo que, mesmo que falhe, a conversa não para
 - O comando usa `python3` e, se não existir, `python` (`python3 ... || python ... || true`). No Windows, parte-se do princípio de que o Claude Code executa os hooks com o bash do Git for Windows, e com `-X utf8` ajusta-se à entrada e saída em japonês. Em ambientes em que primeiro se encontra o substituto do `python3` da Microsoft Store (um alias de inicialização sem programa real), muda para `python`. `${CLAUDE_PLUGIN_ROOT}` é substituído pela localização do plugin. Se restar uma entrada registrada pelo método antigo em `~/.claude/settings.json`, o essencial da memória é carregado duas vezes; remova-a com `setup.py --claude-autoload off` (o `doctor.py` avisa).
 
@@ -374,7 +374,7 @@ Diferenças:
 - O hook de início de sessão (`hooks/codex.json`) só funciona quando instalado manualmente no app de desktop do Codex, e é preciso responder uma vez «confiar» em `/hooks`. Se você não confiar ou usar a CLI, o agente, seguindo o procedimento `agent-core`, executa por conta própria `memory_boot.py --print --host codex` e lê. O contexto que entra pelo hook é cortado em no máximo cerca de 3000 caracteres
 - As skills próprias são copiadas para `~/.agents/skills`
 - A verificação é `python3 -X utf8 scripts/doctor.py --host codex`
-- O hook de início de sessão executa `scripts/work_memory_boot.py`, que entrega os procedimentos do projeto e outras instruções que devem ficar fora do limite de dados da pasta de memória, separadas do conteúdo da pasta
+- O hook de início de sessão executa `scripts/work_memory_boot.py`, que entrega os procedimentos do projeto e outras instruções que devem ficar fora do limite de dados da pasta de memória, separadas do conteúdo da pasta. O mesmo vale para Claude Code, Cursor, Antigravity e o caminho manual com `--print`
 - Os hooks Stop e Interrupt (`hooks/codex.json`) registram cada turno concluído ou interrompido em `.agent/chat-changes/` da pasta de memória (`scripts/chat_memory.py hook`). A verificação diária dos dias úteis (seg.-sex., 16:45) os lê para achar registros esquecidos. Para usar, liste os projetos-alvo em `projects` de `CODEX_HOME/work-followup-memory.json` (veja «Verificação diária (Codex)» em `docs/scheduling.md`)
 
 O que não dá para fazer: reler os registros de conversa (`diary_backfill.py`) só funciona no Claude Code.
@@ -391,7 +391,7 @@ Abra o Cursor de novo (ou execute «Developer: Reload Window» pelo comando) e, 
 
 Diferenças:
 
-- O hook de início de sessão (`hooks/cursor.json`) passa o essencial da pasta de memória como `additional_context`. O comportamento do lado do Cursor não foi verificado em equipamento real. Se não entrar, o agente, seguindo o procedimento `agent-core`, executa por conta própria `memory_boot.py --print --host cursor` e lê
+- O hook de início de sessão (`hooks/cursor.json`) passa o essencial da pasta de memória como `additional_context`. O comportamento do lado do Cursor não foi verificado em equipamento real. Se não entrar, o agente, seguindo o procedimento `agent-core`, executa por conta própria `work_memory_boot.py --print --host cursor` e lê
 - As skills próprias são copiadas para `~/.cursor/skills`
 - Reler os registros de conversa (`diary_backfill.py`) só funciona no Claude Code
 
@@ -433,7 +433,7 @@ Diferenças:
 
 ### Testes
 
-O Python de `scripts/` (só biblioteca padrão, cerca de 12,800 linhas) é verificado por 552 testes automáticos. O GitHub Actions os executa a cada alteração em três ambientes: Linux (Python 3.9 e 3.13) e Windows (Python 3.13).
+O Python de `scripts/` (só biblioteca padrão, cerca de 12,800 linhas) é verificado por 561 testes automáticos. O GitHub Actions os executa a cada alteração em três ambientes: Linux (Python 3.9 e 3.13) e Windows (Python 3.13).
 
 ```
 python3 -X utf8 -m unittest discover -s tests
@@ -441,7 +441,7 @@ python3 -X utf8 -m unittest discover -s tests
 
 ## Situação (verificação de funcionamento)
 
-Versão 0.21.0. Repositório público (licença MIT). Projeto inscrito no Google AI Challenge (Google Japan), categoria Trabalho e Aprendizado.
+Versão 0.22.0. Repositório público (licença MIT). Projeto inscrito no Google AI Challenge (Google Japan), categoria Trabalho e Aprendizado.
 
 **O que funciona** (verificado por testes automáticos. Os testes são executados em Python 3.9 e 3.13 no Linux e em Python 3.13 no Windows)
 

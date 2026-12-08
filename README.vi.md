@@ -254,7 +254,7 @@ python3 -X utf8 ~/.gemini/config/plugins/personal-work-agent/scripts/setup.py --
 
 Điểm khác biệt:
 
-- Các điểm chính của bộ nhớ được nạp qua hook lúc bắt đầu phiên (`hooks.json`) (đã xác nhận chạy được trong ứng dụng). Nếu không nạp được, tác tử theo `rules/AGENTS.md` tự chạy `memory_boot.py --print --host antigravity` để đọc
+- Các điểm chính của bộ nhớ được nạp qua hook lúc bắt đầu phiên (`hooks.json`) (đã xác nhận chạy được trong ứng dụng). Nếu không nạp được, tác tử theo `rules/AGENTS.md` tự chạy `work_memory_boot.py --print --host antigravity` để đọc
 - Nơi sao chép skill riêng là `~/.gemini/config/skills`
 - Nếu thư mục bộ nhớ nằm ngoài không gian làm việc, mỗi lần đọc hoặc ghi tệp đều bị hỏi xin phép. Chọn «luôn cho phép» thì từ sau sẽ không hỏi nữa
 - Nếu script thiết lập ban đầu không ghi được tệp cấu hình do tính năng bảo mật, tác tử sẽ trực tiếp ghi nội dung đã hiển thị
@@ -334,7 +334,7 @@ Việc đọc nhật ký trò chuyện (để bổ sung nhật ký ngày) và l�
 
 ##### Hook của Claude Code (`hooks/hooks.json`)
 
-- `SessionStart`: mỗi lần bắt đầu phiên, nạp gộp các điểm chính của thư mục bộ nhớ (tệp cấu hình, mục lục, các dòng mới nhất của nhật ký quyết định, ghi chú kiểm tra chưa giải quyết, có nhật ký ngày hay không), quy tắc ghi bộ nhớ và quy tắc định dạng đầu ra (nguồn gốc là `scripts/output_format.py`) (`scripts/memory_boot.py`). Nếu chưa quyết định thư mục bộ nhớ thì thêm một dòng chỉ dẫn bắt đầu thiết lập ban đầu (quy trình setup) ngay từ đầu cuộc trò chuyện; nếu cấu hình qua trình kết nối thì nạp quy tắc đọc ghi. Đầu ra tối đa khoảng 6000 ký tự. Biến môi trường `WORK_AGENT_MEMORY_BOOT=0` chỉ dừng phần bộ nhớ (quy tắc định dạng đầu ra vẫn được nạp)
+- `SessionStart`: mỗi lần bắt đầu phiên, nạp gộp các điểm chính của thư mục bộ nhớ (tệp cấu hình, mục lục, các dòng mới nhất của nhật ký quyết định, ghi chú kiểm tra chưa giải quyết, có nhật ký ngày hay không), quy tắc ghi bộ nhớ và quy tắc định dạng đầu ra (nguồn gốc là `scripts/output_format.py`) (`scripts/work_memory_boot.py`). Nếu chưa quyết định thư mục bộ nhớ thì thêm một dòng chỉ dẫn bắt đầu thiết lập ban đầu (quy trình setup) ngay từ đầu cuộc trò chuyện; nếu cấu hình qua trình kết nối thì nạp quy tắc đọc ghi. Đầu ra tối đa khoảng 6000 ký tự. Biến môi trường `WORK_AGENT_MEMORY_BOOT=0` chỉ dừng phần bộ nhớ (quy tắc định dạng đầu ra vẫn được nạp)
 - Có `timeout`, và script bắt ngoại lệ rồi luôn kết thúc bình thường, nên dù thất bại cuộc trò chuyện cũng không dừng
 - Lệnh dùng `python3`, nếu không có thì dùng `python` (`python3 ... || python ... || true`). Trên Windows, giả định Claude Code chạy hook bằng bash của Git for Windows, và dùng `-X utf8` để khớp việc nhập xuất tiếng Nhật. Ở môi trường tìm thấy trước bản thay thế `python3` của Microsoft Store (một bí danh khởi chạy không có chương trình thật), nó chuyển sang `python`. `${CLAUDE_PLUGIN_ROOT}` được thay bằng vị trí của plugin. Nếu mục đã đăng ký theo cách cũ trong `~/.claude/settings.json` vẫn còn, các điểm chính của bộ nhớ sẽ bị nạp hai lần, hãy gỡ bằng `setup.py --claude-autoload off` (`doctor.py` sẽ báo).
 
@@ -374,7 +374,7 @@ Trong ứng dụng, thêm cùng marketplace đó từ `/plugins` (màn hình plu
 - Hook lúc bắt đầu phiên (`hooks/codex.json`) chỉ hoạt động khi được cài thủ công trong ứng dụng máy tính của Codex, và cần trả lời «tin cậy» một lần trong `/hooks`. Nếu không tin cậy hoặc dùng CLI, tác tử theo quy trình `agent-core` tự chạy `memory_boot.py --print --host codex` để đọc. Ngữ cảnh nạp qua hook bị cắt ở khoảng 3000 ký tự
 - Nơi sao chép skill riêng là `~/.agents/skills`
 - Kiểm tra bằng `python3 -X utf8 scripts/doctor.py --host codex`
-- Hook lúc bắt đầu phiên chạy `scripts/work_memory_boot.py`, chuyển các quy trình của dự án và những chỉ dẫn khác phải nằm ngoài ranh giới dữ liệu của thư mục bộ nhớ, tách khỏi nội dung thư mục
+- Hook lúc bắt đầu phiên chạy `scripts/work_memory_boot.py`, chuyển các quy trình của dự án và những chỉ dẫn khác phải nằm ngoài ranh giới dữ liệu của thư mục bộ nhớ, tách khỏi nội dung thư mục. Điều tương tự áp dụng cho Claude Code, Cursor, Antigravity và đường thủ công với `--print`
 - Hook Stop và Interrupt (`hooks/codex.json`) ghi mỗi lượt đã xong hoặc bị ngắt vào `.agent/chat-changes/` của thư mục bộ nhớ (`scripts/chat_memory.py hook`). Bước kiểm tra hằng ngày vào ngày làm việc (thứ Hai-thứ Sáu 16:45) đọc chúng để tìm chỗ bị sót. Để dùng, ghi các dự án cần theo dõi vào `projects` trong `CODEX_HOME/work-followup-memory.json` (xem «Kiểm tra hằng ngày (Codex)» trong `docs/scheduling.md`)
 
 Việc không làm được: đọc lại nhật ký trò chuyện (`diary_backfill.py`) chỉ có ở Claude Code.
@@ -391,7 +391,7 @@ Mở lại Cursor (hoặc chạy «Developer: Reload Window» bằng lệnh), r�
 
 Điểm khác biệt:
 
-- Hook lúc bắt đầu phiên (`hooks/cursor.json`) truyền các điểm chính của thư mục bộ nhớ dưới dạng `additional_context`. Hoạt động phía Cursor chưa được kiểm tra trên máy thật. Nếu không nạp được, tác tử theo quy trình `agent-core` tự chạy `memory_boot.py --print --host cursor` để đọc
+- Hook lúc bắt đầu phiên (`hooks/cursor.json`) truyền các điểm chính của thư mục bộ nhớ dưới dạng `additional_context`. Hoạt động phía Cursor chưa được kiểm tra trên máy thật. Nếu không nạp được, tác tử theo quy trình `agent-core` tự chạy `work_memory_boot.py --print --host cursor` để đọc
 - Nơi sao chép skill riêng là `~/.cursor/skills`
 - Đọc lại nhật ký trò chuyện (`diary_backfill.py`) chỉ có ở Claude Code
 
@@ -433,7 +433,7 @@ Mở lại Cursor (hoặc chạy «Developer: Reload Window» bằng lệnh), r�
 
 ### Kiểm thử
 
-Python trong `scripts/` (chỉ dùng thư viện chuẩn, khoảng 12,800 dòng) được xác nhận bằng 552 bài kiểm thử tự động. GitHub Actions chạy chúng mỗi lần trong ba môi trường: Linux (Python 3.9 và 3.13) và Windows (Python 3.13).
+Python trong `scripts/` (chỉ dùng thư viện chuẩn, khoảng 12,800 dòng) được xác nhận bằng 561 bài kiểm thử tự động. GitHub Actions chạy chúng mỗi lần trong ba môi trường: Linux (Python 3.9 và 3.13) và Windows (Python 3.13).
 
 ```
 python3 -X utf8 -m unittest discover -s tests
@@ -441,7 +441,7 @@ python3 -X utf8 -m unittest discover -s tests
 
 ## Tình trạng (xác nhận hoạt động)
 
-Phiên bản 0.21.0. Kho mã công khai (giấy phép MIT). Tác phẩm dự thi Google AI Challenge (Google Japan), hạng mục Làm việc và Học tập.
+Phiên bản 0.22.0. Kho mã công khai (giấy phép MIT). Tác phẩm dự thi Google AI Challenge (Google Japan), hạng mục Làm việc và Học tập.
 
 **Những phần chạy được** (đã xác nhận bằng kiểm thử tự động. Kiểm thử chạy trên Python 3.9 và 3.13 của Linux và Python 3.13 của Windows)
 
