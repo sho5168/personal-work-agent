@@ -117,9 +117,14 @@ def rel(key, vault=None):
         if names is not None and key == 'task_list' and 'tasks' in names['declared']:
             new = names['tasks']
         elif names is not None and key == 'business_root':
-            for label, folders in names.get('theme_rows') or []:
-                if re.search(r'仕事|業務|work', label, re.I):
-                    new = folders[0]
+            # 「案件・業務」の行を先に探し、無ければ「仕事」の行。既定の表の「仕事の進め方・好み・関わる人 | profile/」を
+            # 業務フォルダと取り違えないように、本人のこと（進め方・好み・人）の行は後回しにする
+            rows = names.get('theme_rows') or []
+            for pattern in (r'案件|業務|work', r'仕事'):
+                hit = [f for label, f in rows if re.search(pattern, label, re.I) and not re.search(r'進め方|好み|価値観|習慣|本人|人', label)]
+                hit = hit or [f for label, f in rows if re.search(pattern, label, re.I)]
+                if hit:
+                    new = hit[0][0]
                     break
     return new
 
