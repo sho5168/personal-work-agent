@@ -33,13 +33,15 @@
 
 入れ子は2段: personal-work-agent（このプラグイン。外側）⊃ [one-memory](https://github.com/sho5168/one-memory)。このプラグインの記憶の部分（`scripts/` のうち one-memory にあるもの全部・`skills/` の `memory-core`・`memory-conventions`・`memory-index`・`setup`・`dreaming`・雛形 `templates/` の one-memory にあるもの）は、**one-memory の写しで、ここでは直さない**。正本は one-memory（夜間の整理の `dreaming` と共有の `scripts/` も one-memory）。`python tools/sync_one_memory.py --from <one-memory のチェックアウト>` で写し、`tools/ONE_MEMORY_UPSTREAM.json` が版・コミット・各ファイルのハッシュを持つ。`tests/test_one_memory_vendor.py` が食い違いを見つける（環境変数 `ONE_MEMORY_DIR` で正本との一致も確かめる）。2つのうち1つだけ入れる（重ねると `dreaming` が2つ並ぶ）。
 
-このプラグインだけの機能は、写したファイルに書かず、このプラグイン自身のファイルに置き、`scripts/memory_extension.py` から one-memory の差し込み口（契約は one-memory の `docs/extension.md`）で差し込む。持つのは次の5つだけ。
+このプラグインだけの機能は、写したファイルに書かず、このプラグイン自身のファイルに置き、`scripts/memory_extension.py` から one-memory の差し込み口（契約は one-memory の `docs/extension.md`）で差し込む。持つのは次の7つだけ。
 
 1. 専用スキルの写し（記憶フォルダの `skills/` → PC の個人用スキルの置き場）: `scripts/work_skills.py`
 2. 利用者のタスク管理ファイル（`tasks.md`。勝手に書き換えない）
 3. 接続先（チャット・メール・予定。`services`）: `scripts/agent_services.py`、`setup.py --chat/--mail/--calendar`。記憶フォルダの中の置き場（`paths`）は `scripts/agent_paths.py`（旧い名前 `agent_config.py` は両方を再公開する互換の入口）
 4. AI利用の分類: `scripts/ai_usage_categories.py`
 5. 日記の不満・訂正の印（行の頭の `[不満] `・`[訂正] `）と、月・水・金の自己改善（`skills/self-improvement`）
+6. 業務フォルダの上書き（設定の `paths.business_root`。差し込み口 `business_root`）。案件の想起（`scripts/recall_project.py`・`source_cards.py`・`project_note_format.py`・`checked_storage.py`）は、0.26.0 から one-memory の写し（ここでは直さない）
+7. フックの部品（差し込み口 `hook_components`）: セッション開始の案件の手順文（データの区切りの外）と、Codex の Stop・Interrupt の点検待ちへの記録（`chat_events.hook_payload`）。フックの定義ファイル（`hooks/hooks.json`・`codex.json`・`cursor.json`・ルートの `hooks.json`）は、イベントごとに one-memory の `scripts/hook.py` を1つだけ呼ぶ。`work_memory_boot.py` は互換の入口（`docs/compat.md`）
 
 仕事のエージェント向けの追加の設定は `skills/work-setup`（記憶の `setup` のあとに続けて行う）、役割と約束は `skills/agent-core`（記憶の土台 `memory-core` に足す分だけ）が持つ。
 
@@ -65,7 +67,7 @@
 | 置き場と接続先 | `scripts/agent_paths.py`・`agent_services.py`（互換の入口 `agent_config.py`） | 記憶フォルダの中の置き場（業務フォルダは設定の表の「キー」の列で見つける）と、接続先（チャット・メール・予定）を決める。2つの仕事は別のファイルに分け、旧い名前は薄い互換の入口として残す（`docs/compat.md`） |
 | 道具の JSON の約束 | `docs/contracts.md`・`tests/test_contracts.py` | JSON を出す道具は、出力の一番上に `"contract": "<道具>/<番号>"` を付ける。キーを足すだけなら番号は上げず、名前の変更・削除・意味の変更は番号を上げて `CHANGELOG.md` に影響を書く。手順書は、名札とキーを確かめてから読む（朝の `briefing` など） |
 | 環境の差を吸収する層 | `scripts/work_config.py`・`work_host.py`・`file_lock.py`、`hooks/` | 実行環境（Claude Code・Antigravity・Codex・Cursor）、OS、接続先の違いをここに閉じ込め、ほかのスクリプトと手順書を環境から切り離す |
-| 定義ファイル | `.claude-plugin/`（正）・`.antigravity-plugin/`・`.codex-plugin/`・`.cursor-plugin/`・`gemini-extension.json` と `GEMINI.md`・`rules/AGENTS.md`・`hooks.json`・`hooks/`（Claude Code 用のフックは `hooks/hooks.json`。旧方式で利用者の設定に登録した分は `setup.py --claude-autoload off` で外す） | 入口ごとに入れるための名札と文脈ファイル（Antigravity・Codex・Cursor・Gemini CLI）。手順書は入口で分けない。名前と版はそろえる |
+| 定義ファイル | `.claude-plugin/`（正）・`.antigravity-plugin/`・`.codex-plugin/`・`.cursor-plugin/`・`gemini-extension.json` と `GEMINI.md`・`rules/AGENTS.md`・`hooks.json`・`hooks/`（Claude Code 用のフックは `hooks/hooks.json`。どの定義ファイルも `scripts/hook.py` を、イベントごとに1つだけ呼ぶ。旧方式で利用者の設定に登録した分は `setup.py --claude-autoload off` で外す） | 入口ごとに入れるための名札と文脈ファイル（Antigravity・Codex・Cursor・Gemini CLI）。手順書は入口で分けない。名前と版はそろえる |
 
 使い方の説明は `README.ja.md`、業務フォローの詳しい使い方は `docs/work-follow.md`。
 

@@ -124,7 +124,8 @@ class Wiring(unittest.TestCase):
             with self.subTest(relative=relative):
                 data = json.loads((ROOT / relative).read_text(encoding='utf-8'))
                 hook = data['hooks']['UserPromptSubmit'][0]['hooks'][0]
-                self.assertIn(root + '/scripts/memory_recall.py', hook['command'])
+                self.assertIn(root + '/scripts/hook.py', hook['command'])
+                self.assertIn(' prompt --host ', hook['command'])
                 self.assertTrue(hook['command'].rstrip().endswith('|| true'))
                 self.assertLessEqual(hook['timeout'], 5)
                 for launcher in ('python3 -X utf8', 'py -3 -X utf8', 'python -X utf8'):

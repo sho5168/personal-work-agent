@@ -5,10 +5,9 @@
 接続先（services）は agent_services.py。旧い名前 agent_config.py は、両方を再公開する薄い互換の入口（docs/compat.md）。
 
 - 記憶フォルダの中の置き場（paths）: 設定に書いたものが最優先。書いていないときは新しい既定（work/・tasks.md・.agent/）。
-- 業務フォルダ（business_root）: 設定の表の「キー」の列（business）があればそれを使い、無い2列の表は、ラベルの言葉から推す。
+- 業務フォルダ（business_root）: 設定の paths.business_root が先。無ければ vault_names.business_folder（one-memory）に任せる（表のキー business → ラベルの言葉からの推定 → work）。
 """
 import os
-import re
 from pathlib import Path
 
 import vault_names
@@ -89,19 +88,9 @@ def rel(key, vault=None):
         if names is not None and key == 'task_list' and 'tasks' in names['declared']:
             new = names['tasks']
         elif names is not None and key == 'business_root':
-            # 表に「キー」の列があれば、キー business の行を使う（ラベルを変えた利用者でも決まる）
-            keyed = vault_names.folder_for_key(names, 'business')
-            if keyed:
-                return keyed
-            # 列が無い（旧い2列の表）ときは、ラベルの言葉から推す。「案件・業務」の行を先に探し、無ければ「仕事」の行。既定の表の「仕事の進め方・好み・関わる人 | profile/」を
-            # 業務フォルダと取り違えないように、本人のこと（進め方・好み・人）の行は後回しにする
-            rows = names.get('theme_rows') or []
-            for pattern in (r'案件|業務|work', r'仕事'):
-                hit = [f for label, f in rows if re.search(pattern, label, re.I) and not re.search(r'進め方|好み|価値観|習慣|本人|人', label)]
-                hit = hit or [f for label, f in rows if re.search(pattern, label, re.I)]
-                if hit:
-                    new = hit[0][0]
-                    break
+            # 置き場の決め方は one-memory の vault_names.business_folder（キー business → ラベルの推定 → work）。
+            # 設定の paths.business_root は、上で先に返している（memory_extension.business_root も同じ値を差し込み口で返す）
+            return vault_names.business_folder(root, names)
     return new
 
 
