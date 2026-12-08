@@ -35,15 +35,15 @@ Alur percakapan menjadi memori dan terus tumbuh terdiri atas empat tahap pada di
 1. **Membaca**: saat sesi dimulai, lokasi folder memori, poin utama berkas pengaturan, daftar isi, baris terbaru log keputusan, catatan pemeriksaan yang belum selesai, dan aturan penulisan dimuat otomatis (`scripts/memory_boot.py`. Pada Claude Code, dimuat lewat `hooks/hooks.json` plugin; pada Antigravity, Codex, dan Cursor, lewat hook pintu masuk masing-masing). Gemini CLI membaca sendiri di awal percakapan sesuai `GEMINI.md`. Jika folder memori digunakan lewat konektor, aturan membaca lewat konektor yang dimuat
 2. **Menulis**: selama percakapan, ia langsung menulis hal yang diputuskan, preferensi, dan «tolong ingat ini» di bagian atas `decisions.md`; hal terkait pekerjaan pribadi ke `profile/`; dan di akhir setiap giliran ke bagian «Log» pada buku harian di `diary/`
 3. **Merapikan (malam · `dreaming`)**: memindahkan hal yang dipelajari dari log buku harian ke `profile/` dan tempat lain, memeriksa duplikasi, pembengkakan, dan kontradiksi, lalu menyusun ulang daftar isi. Ketidakcocokan antarcatatan ditulis di catatan pemeriksaan dan ditanyakan kepada pengguna di «agenda hari ini» keesokan paginya. Percakapan yang lupa dicatat dicari dari log percakapan lokal dan ditambahkan ke buku harian (`scripts/diary_backfill.py`. Hanya Claude Code. Teks lengkap percakapan tidak disimpan)
-4. **Menumbuhkan (mingguan · `self-improvement`)**: mengusulkan perbaikan dari keluhan dan koreksi dalam percakapan; jika disetujui, membuat dan menguji skill, dan hanya mulai memakai yang lolos (lihat «Mekanisme memperbaiki diri» di bawah)
+4. **Menumbuhkan (Sen · Rab · Jum · `self-improvement`)**: mengusulkan perbaikan dari keluhan dan koreksi dalam percakapan; jika disetujui, membuat dan menguji skill, dan hanya mulai memakai yang lolos (lihat «Mekanisme memperbaiki diri» di bawah)
 
 Cara memicu eksekusi malam dan pagi (eksekusi berkala aplikasi desktop Claude, Codex, dan Antigravity; cukup minta «atur eksekusi berkala» dan agen akan membuatnya) ada di `docs/scheduling.md`. Aturan membaca dan menulis memori ada di `skills/memory-conventions`. Untuk menghentikannya, gunakan variabel lingkungan `WORK_AGENT_MEMORY_BOOT=0` (hanya pemuatan otomatis saat awal sesi yang berhenti).
 
-## Mekanisme memperbaiki diri (peningkatan diri mingguan)
+## Mekanisme memperbaiki diri (peningkatan diri)
 
 ![Cara memperbaiki diri: keluhan menjadi usulan, dan skill yang disetujui baru dipakai setelah lulus tes](docs/images/self-improvement.svg)
 
-Eksekusi berkala mingguan (`self-improvement`) mengumpulkan keluhan, koreksi, pekerjaan ulang, dan permintaan yang berulang dari buku harian, log keputusan, dan catatan pemeriksaan 7 hari terakhir, lalu mengusulkan paling banyak 3 perbaikan. Ia tidak mengusulkan hanya berdasarkan dugaan; hanya jika kejadiannya terjadi 2 kali atau lebih, atau pengguna jelas menyatakan keluhan.
+Eksekusi berkala setiap Senin, Rabu, dan Jumat (`self-improvement`) mengumpulkan keluhan, koreksi, pekerjaan ulang, dan permintaan yang berulang dari buku harian, log keputusan, dan catatan pemeriksaan 7 hari terakhir, lalu mengusulkan paling banyak 3 perbaikan. Ia tidak mengusulkan hanya berdasarkan dugaan; hanya jika kejadiannya terjadi 2 kali atau lebih, atau pengguna jelas menyatakan keluhan.
 
 Setelah disetujui, proses berjalan dengan urutan berikut. **Sebelum lolos uji, tidak dimasukkan ke versi yang Anda pakai sehari-hari.**
 
@@ -55,7 +55,7 @@ Setelah disetujui, proses berjalan dengan urutan berikut. **Sebelum lolos uji, t
 
 ### Skill khusus milik Anda
 
-Jika Anda meminta hal yang sama berkali-kali atau menyampaikan bahwa sesuatu perlu diperbaiki, pemeriksaan mingguan (`self-improvement`) akan mengusulkan «maukah dibuatkan prosedur seperti ini?». Cukup jawab «tolong ya», dan agen membuatnya di dalam percakapan. Pengguna tidak perlu menyentuh berkas atau mengetik perintah.
+Jika Anda meminta hal yang sama berkali-kali atau menyampaikan bahwa sesuatu perlu diperbaiki, pemeriksaan berkala (`self-improvement`) akan mengusulkan «maukah dibuatkan prosedur seperti ini?». Cukup jawab «tolong ya», dan agen membuatnya di dalam percakapan. Pengguna tidak perlu menyentuh berkas atau mengetik perintah.
 
 - Skill khusus ditempatkan di `skills/` pada folder memori, satu folder per skill (terpisah dari skill standar plugin)
 - Setiap kali percakapan dimulai, daftarnya otomatis disampaikan ke agen dan disalin ke bentuk yang dapat langsung dipakai pintu masuk saat ini, di lokasi skill pribadinya (lokasinya ada di tabel host di bawah) (`scripts/memory_boot.py`. Untuk menghentikannya, variabel lingkungan `WORK_AGENT_SKILL_SYNC=0`). Jika di PC sudah ada skill lain dengan nama sama, tidak ditimpa; ditanyakan apakah namanya diganti. Tidak pernah menghapus
@@ -127,7 +127,7 @@ Pintu masuk yang tersedia (semuanya memakai prosedur yang sama; perbedaan antarp
 
 | Pintu masuk | Cara memasang | Status |
 |---|---|---|
-| Antigravity (aplikasi · agy CLI. Berjalan dengan Gemini) | plugin | Sudah dicek di perangkat nyata di aplikasi, dari «mulai pengaturan» sampai «agenda hari ini» dan peningkatan diri mingguan (macOS). Video demonstrasi memakai pintu masuk ini |
+| Antigravity (aplikasi · agy CLI. Berjalan dengan Gemini) | plugin | Sudah dicek di perangkat nyata di aplikasi, dari «mulai pengaturan» sampai «agenda hari ini» dan peningkatan diri (macOS). Video demonstrasi memakai pintu masuk ini |
 | Claude Code (aplikasi desktop · CLI) | plugin | Sudah dipastikan dengan uji otomatis dan uji menyeluruh |
 | Codex (aplikasi · CLI) | plugin | Pemasangan dan pemuatan prosedur dipastikan di CLI. Percakapan menunggu pengecekan di perangkat nyata |
 | Gemini CLI | ekstensi | Menunggu pengecekan di perangkat nyata |
@@ -374,6 +374,8 @@ Perbedaannya:
 - Hook awal sesi (`hooks/codex.json`) hanya bekerja jika dipasang manual di aplikasi desktop Codex, dan perlu menjawab «percayai» sekali di `/hooks`. Jika tidak dipercaya atau memakai CLI, agen mengikuti prosedur `agent-core` dan menjalankan sendiri `memory_boot.py --print --host codex` untuk membacanya. Konteks yang masuk lewat hook dipotong hingga sekitar 3000 karakter
 - Tujuan salinan skill khusus adalah `~/.agents/skills`
 - Pemeriksaan dengan `python3 -X utf8 scripts/doctor.py --host codex`
+- Hook awal sesi menjalankan `scripts/work_memory_boot.py`, yang menyampaikan prosedur proyek dan instruksi lain yang harus berada di luar batas data folder memori, terpisah dari isi folder
+- Hook Stop dan Interrupt (`hooks/codex.json`) mencatat setiap giliran yang selesai atau terputus di `.agent/chat-changes/` pada folder memori (`scripts/chat_memory.py hook`). Pemeriksaan harian hari kerja (Sen-Jum 16:45) membacanya untuk menemukan catatan yang terlewat. Untuk memakainya, tulis proyek sasaran di `projects` pada `CODEX_HOME/work-followup-memory.json` (lihat «Pemeriksaan harian (Codex)» di `docs/scheduling.md`)
 
 Yang tidak bisa dilakukan: membaca ulang log percakapan (`diary_backfill.py`) hanya ada di Claude Code.
 
@@ -400,7 +402,7 @@ Perbedaannya:
 - `SPEC.md` — gagasan, makna tiap bagian, dan janji yang dijaga
 - `.claude-plugin/plugin.json` · `marketplace.json` — definisi plugin Claude Code (acuan). `skills/` di direktori utama dimuat otomatis
 - `.antigravity-plugin/plugin.json` · `hooks.json` · `rules/AGENTS.md` — definisi untuk Antigravity, hook awal sesi, dan aturan tetap (nama dan versi sama dengan di atas)
-- `.codex-plugin/plugin.json` · `.agents/plugins/marketplace.json` · `hooks/codex.json` — definisi untuk Codex, marketplace, dan hook awal sesi (nama dan versi sama dengan di atas)
+- `.codex-plugin/plugin.json` · `.agents/plugins/marketplace.json` · `hooks/codex.json` — definisi untuk Codex, marketplace, dan hook awal sesi (nama dan versi sama dengan di atas). Awal sesi menjalankan `work_memory_boot.py`; Stop dan Interrupt menjalankan `chat_memory.py hook`.
 - `gemini-extension.json` · `GEMINI.md` — definisi dan berkas konteks untuk Gemini CLI (nama dan versi sama dengan di atas)
 - `skills/` — prosedur (sudah digabung menjadi satu plugin)
   - Memori (aturan acuannya `memory-conventions`)
@@ -413,13 +415,14 @@ Perbedaannya:
   - `ai-usage` — menjadikan pemakaian AI untuk apa dan seberapa banyak dalam seminggu sebagai satu halaman HTML berbentuk jadwal dan diagram lingkaran per kategori (`scripts/ai_usage.py`. Isi percakapan tidak dimasukkan, dan berkas hanya ada di PC ini)
   - `setup` — pengaturan awal (wawancara awal). Pengguna memilih lokasi folder memori (lokasi yang ditemukan didaftar secara netral), susunan awal dibuat, lalu preferensi · wewenang · tujuan ditanyakan dan ditulis ke berkas pengaturan
   - `agent-core` — landasan peran dan janji agen (nada bicara · agenda · surel · tindakan yang tidak bisa dibatalkan · penanganan teks eksternal · pemanggilan modul bidang · kemampuan menukar pintu masuk)
-  - `work` — prosedur per bidang (catatan pekerjaan). Nama dan tempat khusus ditentukan di berkas pengaturan
+  - `work` — prosedur per bidang (catatan pekerjaan). Nama dan tempat khusus ditentukan di berkas pengaturan. Ia juga mencari di memori proyek dan memeriksa pertentangan.
   - Penelusuran pekerjaan (tujuan koneksi obrolan · surel · agenda dipilih di pengaturan. Slack · Outlook hanyalah salah satu contoh, Google Chat · Gmail · Google Kalender dan lainnya juga dapat dipilih): `work-organize`
   - Belajar sertifikasi: `study-input` · `study-practice`
-  - Peningkatan diri: `self-improvement` (mengusulkan bagian yang perlu diperbaiki dari buku harian setiap minggu)
+  - Peningkatan diri: `self-improvement` (mengusulkan bagian yang perlu diperbaiki dari buku harian setiap Senin, Rabu, dan Jumat)
   - Pengembangan skill: `skill-architecture` · `skill-harness` · `skill-test`, templat `skill-template`
   - Lainnya: `visualize`
 - `scripts/` — Python untuk pengaturan awal (`setup.py`), pemuatan saat awal sesi (`memory_boot.py`), pengisian ulang buku harian (`diary_backfill.py`), grafik pemakaian AI mingguan (`ai_usage.py`), pencarian, layar tugas, dan lainnya. Lokasi folder memori dan nama folder dibaca dari pengaturan oleh `scripts/work_config.py`
+- Juga di `scripts/`: pencarian memori proyek dan pemeriksaan pertentangan (`recall_project.py`), kartu sumber Excel/PDF (`source_cards.py`), dan catatan untuk pemeriksaan harian Codex (`chat_memory.py`)
 - `references/` — aturan terperinci yang dirujuk prosedur (perapian memori · pembelajaran, dan lainnya)
 - `commands/start.md` — perintah garis miring `/personal-work-agent:start` (memulai pengaturan awal)
 - `install.sh` · `install.ps1` — pemasang satu baris dari terminal (penambahan plugin · pengaturan awal · pemeriksaan). `scripts/doctor.py` adalah pemeriksaan
@@ -430,7 +433,7 @@ Perbedaannya:
 
 ### Pengujian
 
-Python di `scripts/` (hanya pustaka standar, sekitar 6,900 baris) diperiksa dengan 334 uji otomatis. GitHub Actions menjalankannya setiap kali di tiga lingkungan: Linux (Python 3.9 dan 3.13) dan Windows (Python 3.13).
+Python di `scripts/` (hanya pustaka standar, sekitar 12,800 baris) diperiksa dengan 552 uji otomatis. GitHub Actions menjalankannya setiap kali di tiga lingkungan: Linux (Python 3.9 dan 3.13) dan Windows (Python 3.13).
 
 ```
 python3 -X utf8 -m unittest discover -s tests
@@ -438,7 +441,7 @@ python3 -X utf8 -m unittest discover -s tests
 
 ## Status (pemeriksaan operasi)
 
-Versi 0.14.0. Repositori publik (lisensi MIT). Karya peserta Google AI Challenge (Google Japan), kategori Bekerja dan Belajar.
+Versi 0.21.0. Repositori publik (lisensi MIT). Karya peserta Google AI Challenge (Google Japan), kategori Bekerja dan Belajar.
 
 **Yang berjalan** (dipastikan dengan uji otomatis. Uji berjalan di Python 3.9 dan 3.13 pada Linux dan Python 3.13 pada Windows)
 
@@ -452,7 +455,7 @@ Versi 0.14.0. Repositori publik (lisensi MIT). Karya peserta Google AI Challenge
 **Yang belum dicek di perangkat nyata**
 
 - Pemasang Windows (`install.ps1`): baru diperiksa sampai sintaks dan pilihan. Eksekusi menyeluruh di Windows sungguhan belum dipastikan
-- Antigravity: di aplikasi macOS, sudah dipastikan pemuatan plugin · «mulai pengaturan» · hook awal sesi · «agenda hari ini» · peningkatan diri mingguan · grafik pemakaian AI · diagram (pembuatan video demonstrasi). Pemasangan dengan `agy plugin install` dan Windows belum dipastikan
+- Antigravity: di aplikasi macOS, sudah dipastikan pemuatan plugin · «mulai pengaturan» · hook awal sesi · «agenda hari ini» · peningkatan diri · grafik pemakaian AI · diagram (pembuatan video demonstrasi). Pemasangan dengan `agy plugin install` dan Windows belum dipastikan
 - Percakapan di Codex: pemasangan dan pemuatan prosedur sudah dipastikan di CLI, tetapi percakapan sebenarnya · kepercayaan hook · pemasangan di aplikasi belum dipastikan
 - Operasi nyata di Gemini CLI: alur membaca prosedur mengikuti `GEMINI.md` belum dipastikan di Gemini CLI sungguhan
 - Cursor: pemuatan plugin · hook awal sesi · percakapan belum dipastikan (hanya dibuat mengikuti dokumentasi Cursor)

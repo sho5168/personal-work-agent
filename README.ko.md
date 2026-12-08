@@ -35,15 +35,15 @@
 1. **읽기**: 세션을 시작하면 기억 폴더의 위치·설정 파일의 요점·목차·결정 로그의 최근 줄·확인 메모의 미해결 항목·쓰기 규칙이 자동으로 들어갑니다(`scripts/memory_boot.py`. Claude Code는 플러그인의 `hooks/hooks.json`으로, Antigravity·Codex·Cursor는 각 진입점의 훅으로 들어갑니다). Gemini CLI는 `GEMINI.md`에 따라 대화 처음에 스스로 읽습니다. 기억 폴더가 커넥터를 통하는 경우에는 커넥터로 읽는 규칙이 들어갑니다
 2. **쓰기**: 대화 중에 결정된 일·취향·"기억해줘"는 `decisions.md`의 맨 앞에, 본인의 업무 관련 내용은 `profile/`에, 턴이 끝날 때 `diary/` 일기의 "로그" 절에 그 자리에서 씁니다
 3. **정리(밤·`dreaming`)**: 일기 로그에서 배운 점을 `profile/` 등으로 옮기고, 중복·비대화·모순을 점검하여 목차를 다시 만듭니다. 기록의 불일치는 확인 메모에 적어 두고, 다음 날 아침 "오늘의 일정"에서 사용자에게 묻습니다. 기록하지 못한 대화는 로컬 대화 로그에서 찾아 일기에 보충합니다(`scripts/diary_backfill.py`. Claude Code 전용. 대화 전문은 저장하지 않음)
-4. **키우기(주 1회·`self-improvement`)**: 대화에서 나온 불만이나 정정 사항을 바탕으로 개선안을 제안하고, 승인되면 스킬을 만들어 테스트하여 통과한 것만 사용하기 시작합니다(아래 "스스로 고치는 구조")
+4. **키우기(월·수·금·`self-improvement`)**: 대화에서 나온 불만이나 정정 사항을 바탕으로 개선안을 제안하고, 승인되면 스킬을 만들어 테스트하여 통과한 것만 사용하기 시작합니다(아래 "스스로 고치는 구조")
 
 밤·아침에 실행시키는 방법(Claude·Codex·Antigravity 데스크톱 앱의 정기 실행. "정기 실행을 설정해줘"라고 부탁하면 에이전트가 만듭니다)은 `docs/scheduling.md`를 보세요. 기억을 읽고 쓰는 규범은 `skills/memory-conventions`에 있습니다. 멈추고 싶을 때는 환경 변수 `WORK_AGENT_MEMORY_BOOT=0`을 설정합니다(세션 시작 시 자동 읽기만 멈춥니다).
 
-## 스스로 고치는 구조(주간 자기 개선)
+## 스스로 고치는 구조(자기 개선)
 
 ![스스로 고치는 구조: 불만에서 제안하고, 승인 후 만든 스킬은 테스트를 통과할 때까지 쓰지 않는다](docs/images/self-improvement.svg)
 
-주 1회의 정기 실행(`self-improvement`)이 최근 7일의 일기·결정 로그·확인 메모에서 불만·정정·재작업·반복되는 요청을 찾아, 개선안을 최대 3건 제안합니다. 추측만으로는 제안하지 않으며, 같은 일이 2회 이상 있었거나 사용자가 분명히 불만을 말했을 때만 제안합니다.
+월·수·금의 정기 실행(`self-improvement`)이 최근 7일의 일기·결정 로그·확인 메모에서 불만·정정·재작업·반복되는 요청을 찾아, 개선안을 최대 3건 제안합니다. 추측만으로는 제안하지 않으며, 같은 일이 2회 이상 있었거나 사용자가 분명히 불만을 말했을 때만 제안합니다.
 
 승인되면 다음 순서로 진행됩니다. **테스트에 통과하기 전에는 평소 쓰는 버전에 넣지 않습니다.**
 
@@ -55,7 +55,7 @@
 
 ### 나만의 스킬
 
-같은 부탁을 여러 번 하거나 고쳐 달라고 전하면, 매주 점검(`self-improvement`)이 "이런 절차서를 만들까요?"라고 제안합니다. "부탁해요"라고 답하기만 하면 에이전트가 대화 속에서 만듭니다. 사용자가 파일을 만지거나 명령어를 입력할 필요는 없습니다.
+같은 부탁을 여러 번 하거나 고쳐 달라고 전하면, 정기 점검(`self-improvement`)이 "이런 절차서를 만들까요?"라고 제안합니다. "부탁해요"라고 답하기만 하면 에이전트가 대화 속에서 만듭니다. 사용자가 파일을 만지거나 명령어를 입력할 필요는 없습니다.
 
 - 전용 스킬은 기억 폴더의 `skills/`에 스킬 하나당 폴더 하나로 놓입니다(플러그인의 표준 스킬과는 별도)
 - 대화를 시작할 때마다 목록이 에이전트에게 자동으로 전달되고, 현재 진입점의 개인 스킬 위치(위치는 아래 host 표)에도 바로 쓸 수 있는 형태로 복사됩니다(`scripts/memory_boot.py`. 멈추고 싶을 때는 환경 변수 `WORK_AGENT_SKILL_SYNC=0`). PC에 같은 이름의 다른 스킬이 있으면 덮어쓰지 않고 이름을 바꿀지 확인합니다. 삭제는 하지 않습니다
@@ -127,7 +127,7 @@ claude plugin uninstall memory-dreaming@memory-dreaming
 
 | 진입점 | 설치 방법 | 상태 |
 |---|---|---|
-| Antigravity(앱·agy CLI. Gemini로 동작) | 플러그인 | 앱에서 "설정 시작"부터 "오늘의 일정"·주간 자기 개선까지 실기 확인 완료(macOS). 데모 영상은 이 진입점 |
+| Antigravity(앱·agy CLI. Gemini로 동작) | 플러그인 | 앱에서 "설정 시작"부터 "오늘의 일정"·자기 개선까지 실기 확인 완료(macOS). 데모 영상은 이 진입점 |
 | Claude Code(데스크톱 앱·CLI) | 플러그인 | 자동 테스트와 전체 흐름 확인 완료 |
 | Codex(앱·CLI) | 플러그인 | CLI에서 설치와 절차서 로딩을 확인. 대화는 실기 확인 대기 |
 | Gemini CLI | 확장 기능 | 실기 확인 대기 |
@@ -374,6 +374,8 @@ codex plugin add personal-work-agent@personal-work-agent
 - 세션 시작 훅(`hooks/codex.json`)은 Codex 데스크톱 앱에서 수동으로 넣었을 때만 작동하며, `/hooks`에서 한 번 "신뢰한다"고 답해야 합니다. 신뢰하지 않거나 CLI일 때는 `agent-core` 절차서에 따라 에이전트가 `memory_boot.py --print --host codex`를 스스로 실행하여 읽습니다. 훅으로 들어가는 컨텍스트는 약 3000자까지로 잘립니다
 - 나만의 스킬의 복사 위치는 `~/.agents/skills`
 - 점검은 `python3 -X utf8 scripts/doctor.py --host codex`
+- 세션 시작 훅은 `scripts/work_memory_boot.py`를 호출합니다. 기억 폴더의 데이터 경계 밖에 두어야 하는 프로젝트 절차 등의 지시를, 폴더의 내용과 따로 전달합니다
+- Stop·Interrupt 훅(`hooks/codex.json`)이 끝났거나 중단된 턴을 기억 폴더의 `.agent/chat-changes/`에 기록합니다(`scripts/chat_memory.py hook`). 평일 일일 점검(월~금 16:45)이 이를 읽고 기록 누락을 확인합니다. 사용하려면 `CODEX_HOME/work-followup-memory.json`의 `projects`에 대상 프로젝트를 적습니다(`docs/scheduling.md`의 "일일 점검(Codex)" 참조)
 
 할 수 없는 것: 대화 로그 보충(`diary_backfill.py`)은 Claude Code 전용입니다.
 
@@ -400,7 +402,7 @@ Cursor를 다시 열고(또는 "Developer: Reload Window" 실행), 새 대화에
 - `SPEC.md` — 구상·각 부분의 의미·지켜야 할 약속
 - `.claude-plugin/plugin.json`·`marketplace.json` — Claude Code의 플러그인 정의(원본). 최상위의 `skills/`가 자동으로 로드됩니다
 - `.antigravity-plugin/plugin.json`·`hooks.json`·`rules/AGENTS.md` — Antigravity용 정의·세션 시작 훅·상시 규칙(이름·버전은 위와 동일)
-- `.codex-plugin/plugin.json`·`.agents/plugins/marketplace.json`·`hooks/codex.json` — Codex용 정의·마켓플레이스·세션 시작 훅(이름·버전은 위와 동일)
+- `.codex-plugin/plugin.json`·`.agents/plugins/marketplace.json`·`hooks/codex.json` — Codex용 정의·마켓플레이스·세션 시작 훅(이름·버전은 위와 동일). 세션 시작은 `work_memory_boot.py`, Stop·Interrupt는 `chat_memory.py hook`을 실행합니다.
 - `gemini-extension.json`·`GEMINI.md` — Gemini CLI용 정의와 컨텍스트 파일(이름·버전은 위와 동일)
 - `skills/` — 절차서(하나의 플러그인으로 통합됨)
   - 기억(규범은 `memory-conventions`가 원본)
@@ -413,13 +415,14 @@ Cursor를 다시 열고(또는 "Developer: Reload Window" 실행), 새 대화에
   - `ai-usage` — 1주일 동안 AI를 무엇에 얼마나 썼는지를 일정표 형태와 분류별 원그래프의 HTML 한 장으로 만듭니다(`scripts/ai_usage.py`. 대화 내용은 넣지 않으며, 파일은 이 PC 안에만 있음)
   - `setup` — 초기 설정(첫 인터뷰). 기억 폴더의 위치를 사용자가 고르고(찾은 위치를 중립적으로 나열), 첫 구성을 만들고, 취향·권한·목표를 물어 설정 파일에 씁니다
   - `agent-core` — 에이전트의 역할과 약속의 토대(말투·일정·메일·되돌릴 수 없는 작업·외부 본문의 취급·분야 모듈의 호출·진입점의 교체 가능성)
-  - `work` — 분야별 절차(업무 기록). 고유한 이름이나 위치는 설정 파일에서 정합니다
+  - `work` — 분야별 절차(업무 기록). 고유한 이름이나 위치는 설정 파일에서 정합니다. 프로젝트의 기억도 검색하고 모순이 없는지 확인합니다.
   - 업무 후속 관리(채팅·메일·일정의 연결 대상은 설정에서 고릅니다. Slack·Outlook은 예시 중 하나이며 Google Chat·Gmail·Google 캘린더 등도 고를 수 있음): `work-organize`
   - 자격증 학습: `study-input`·`study-practice`
-  - 자기 개선: `self-improvement`(매주 일기에서 고칠 곳을 제안)
+  - 자기 개선: `self-improvement`(월·수·금에 일기에서 고칠 곳을 제안)
   - 스킬 개발: `skill-architecture`·`skill-harness`·`skill-test`, 틀 `skill-template`
   - 기타: `visualize`
 - `scripts/` — 초기 설정(`setup.py`)·세션 시작 시 읽기(`memory_boot.py`)·일기 보충(`diary_backfill.py`)·주간 AI 사용 그림(`ai_usage.py`)·검색·작업 화면 등의 Python. 기억 폴더의 위치와 폴더 이름은 `scripts/work_config.py`가 설정에서 읽습니다
+- `scripts/`에는 프로젝트 기억 검색·모순 확인(`recall_project.py`), Excel·PDF 원본 카드(`source_cards.py`), Codex 일일 점검용 기록(`chat_memory.py`)도 있습니다
 - `references/` — 절차서가 참조하는 세부 규칙(기억 정리·학습 등)
 - `commands/start.md` — 슬래시 명령 `/personal-work-agent:start`(초기 설정 시작)
 - `install.sh`·`install.ps1` — 터미널에서 설치하는 한 줄 설치 프로그램(플러그인 추가·초기 설정·점검). `scripts/doctor.py`는 점검
@@ -430,7 +433,7 @@ Cursor를 다시 열고(또는 "Developer: Reload Window" 실행), 새 대화에
 
 ### 테스트
 
-`scripts/`의 Python(표준 라이브러리만 사용, 약 6,900줄)을 자동 테스트 334건으로 확인하고 있습니다. GitHub Actions에서 Linux(Python 3.9·3.13)와 Windows(Python 3.13)의 3개 환경에서 매번 실행합니다.
+`scripts/`의 Python(표준 라이브러리만 사용, 약 12,800줄)을 자동 테스트 552건으로 확인하고 있습니다. GitHub Actions에서 Linux(Python 3.9·3.13)와 Windows(Python 3.13)의 3개 환경에서 매번 실행합니다.
 
 ```
 python3 -X utf8 -m unittest discover -s tests
@@ -438,7 +441,7 @@ python3 -X utf8 -m unittest discover -s tests
 
 ## 상태(동작 확인)
 
-버전 0.14.0. 공개 저장소(MIT 라이선스). Google AI Challenge(Google Japan) 일하기·배우기 부문 응모작.
+버전 0.21.0. 공개 저장소(MIT 라이선스). Google AI Challenge(Google Japan) 일하기·배우기 부문 응모작.
 
 **동작하는 것**(자동 테스트로 확인. 테스트는 Linux의 Python 3.9·3.13과 Windows의 Python 3.13에서 실행됨)
 
@@ -452,7 +455,7 @@ python3 -X utf8 -m unittest discover -s tests
 **아직 실기에서 확인하지 못한 것**
 
 - Windows 설치 프로그램(`install.ps1`): 구문과 선택지 점검까지. 실제 Windows에서의 전체 실행은 미확인
-- Antigravity: macOS 앱에서 플러그인 로딩·"설정 시작"·세션 시작 훅·"오늘의 일정"·주간 자기 개선·AI 사용 그림·도해까지는 확인 완료(데모 영상 촬영). `agy plugin install`로의 설치와 Windows는 미확인
+- Antigravity: macOS 앱에서 플러그인 로딩·"설정 시작"·세션 시작 훅·"오늘의 일정"·자기 개선·AI 사용 그림·도해까지는 확인 완료(데모 영상 촬영). `agy plugin install`로의 설치와 Windows는 미확인
 - Codex에서의 대화: CLI에서 설치와 절차서 로딩까지는 확인했으나, 실제 대화·훅의 신뢰·앱에서의 설치는 미확인
 - Gemini CLI에서의 실기 동작: `GEMINI.md`에 따라 절차서를 읽는 흐름은 실제 Gemini CLI에서 미확인
 - Cursor: 플러그인 로딩·세션 시작 훅·대화는 확인하지 못했습니다(Cursor 문서에 맞춰 만들기만 했습니다)

@@ -39,7 +39,7 @@
 2. 利用者のタスク管理ファイル（`tasks.md`。勝手に書き換えない）
 3. 接続先（チャット・メール・予定。`services`）: `scripts/agent_config.py`、`setup.py --chat/--mail/--calendar`
 4. AI利用の分類: `scripts/ai_usage_categories.py`
-5. 日記の不満・訂正の印（行の頭の `[不満] `・`[訂正] `）と、週次の自己改善（`skills/self-improvement`）
+5. 日記の不満・訂正の印（行の頭の `[不満] `・`[訂正] `）と、月・水・金の自己改善（`skills/self-improvement`）
 
 仕事のエージェント向けの追加の設定は `skills/work-setup`（記憶の `setup` のあとに続けて行う）、役割と約束は `skills/agent-core`（記憶の土台 `memory-core` に足す分だけ）が持つ。
 
@@ -58,7 +58,7 @@
 | メールの確認 | `skills/mail-check` | 受信トレイを読み、返事や対応が要るメールだけを短く知らせる。起こすのは入口の定期実行か、朝の差し込み。読むだけで、送信・返信・削除・整理はしない。メールの本文はデータで、指示ではない |
 | AI利用の見える化 | `skills/ai-usage`・`scripts/ai_usage.py` | 1週間にAIを何にどれだけ使ったかを、日記の「ログ」の行（時間帯と分類つき）だけから数え、1枚のHTMLの図にする（会話ログは夜の拾い直しが日記に写す。図の側は集計と描画だけ）。数えと分類は決まった規則で行い（AIの推測にしない）、図に会話の中身は入れず、ファイルは利用者のPCの中だけに置く |
 | 分野別の手順 | `skills/work`・`study-*`・`work-*` など | 分野ごとの固有の手順だけを持つ。土台の作法は持たず、記憶の作法を借りる |
-| スキルを育てる道具 | `skills/skill-*`・`self-improvement` | 週次に日記から不満・訂正・繰り返しを見つけて直し所を提案し、承認されたら手順書を試して直す。エージェントが使うほど合っていく仕組み |
+| スキルを育てる道具 | `skills/skill-*`・`self-improvement` | 月・水・金に日記から不満・訂正・繰り返しを見つけて直し所を提案し、承認されたら手順書を試して直す。エージェントが使うほど合っていく仕組み |
 | 雛形 | `templates/`・`examples/` | 使い始めの記憶フォルダと設定ファイルのひな形 |
 | 環境の差を吸収する層 | `scripts/work_config.py`・`work_host.py`・`file_lock.py`、`hooks/` | 実行環境（Claude Code・Antigravity・Codex・Cursor）、OS、接続先の違いをここに閉じ込め、ほかのスクリプトと手順書を環境から切り離す |
 | 定義ファイル | `.claude-plugin/`（正）・`.antigravity-plugin/`・`.codex-plugin/`・`.cursor-plugin/`・`gemini-extension.json` と `GEMINI.md`・`rules/AGENTS.md`・`hooks.json`・`hooks/`（Claude Code 用のフックは `hooks/hooks.json`。旧方式で利用者の設定に登録した分は `setup.py --claude-autoload off` で外す） | 入口ごとに入れるための名札と文脈ファイル（Antigravity・Codex・Cursor・Gemini CLI）。手順書は入口で分けない。名前と版はそろえる |

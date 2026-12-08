@@ -35,15 +35,15 @@ Le cheminement par lequel la conversation devient mémoire et grandit est formé
 1. **Lire** : au début de la session, l'emplacement du dossier de mémoire, l'essentiel du fichier de configuration, l'index, les dernières lignes du journal des décisions, les notes de vérification non résolues et les règles d'écriture sont chargés automatiquement (`scripts/memory_boot.py`. Pour Claude Code, via le `hooks/hooks.json` du plugin ; pour Antigravity, Codex et Cursor, via le hook de chaque point d'entrée). Gemini CLI le lit lui-même au début de la conversation, en suivant `GEMINI.md`. Quand le dossier de mémoire passe par un connecteur, c'est la règle de lecture par le connecteur qui est chargée
 2. **Écrire** : pendant la conversation, il écrit sur-le-champ ce qui a été décidé, les préférences et les « souviens-toi de ceci » en tête de `decisions.md` ; ce qui concerne le travail de la personne dans `profile/` ; et, à la fin de chaque tour, dans la section « Journal » du journal quotidien de `diary/`
 3. **Ranger (soir · `dreaming`)** : il déplace ce qui a été appris dans le journal quotidien vers `profile/` et d'autres emplacements, vérifie les doublons, l'embonpoint et les contradictions, et reconstruit l'index. Les incohérences entre enregistrements sont notées dans les notes de vérification et demandées à l'utilisateur dans l'« agenda du jour » du lendemain matin. Les conversations non enregistrées sont retrouvées dans le journal local des conversations et ajoutées au journal quotidien (`scripts/diary_backfill.py`. Claude Code uniquement. Le texte intégral des conversations n'est pas conservé)
-4. **Faire grandir (hebdomadaire · `self-improvement`)** : il propose des améliorations à partir des plaintes et des corrections apparues dans les conversations ; si elles sont approuvées, il crée et teste la skill, et ne commence à utiliser que celle qui réussit le test (voir « Comment il se corrige tout seul » plus bas)
+4. **Faire grandir (lundi, mercredi et vendredi · `self-improvement`)** : il propose des améliorations à partir des plaintes et des corrections apparues dans les conversations ; si elles sont approuvées, il crée et teste la skill, et ne commence à utiliser que celle qui réussit le test (voir « Comment il se corrige tout seul » plus bas)
 
 La façon de déclencher les exécutions du soir et du matin (exécutions périodiques des applications de bureau de Claude, Codex et Antigravity ; il suffit de demander « configure les exécutions périodiques » et l'agent les crée) est décrite dans `docs/scheduling.md`. Les règles de lecture et d'écriture de la mémoire sont dans `skills/memory-conventions`. Pour l'arrêter, utilisez la variable d'environnement `WORK_AGENT_MEMORY_BOOT=0` (seul le chargement automatique au début de la session est arrêté).
 
-## Comment il se corrige tout seul (auto-amélioration hebdomadaire)
+## Comment il se corrige tout seul (auto-amélioration)
 
 ![Comment il se corrige : les insatisfactions deviennent des propositions, et une compétence approuvée n'est utilisée qu'après avoir réussi un test](docs/images/self-improvement.svg)
 
-Une exécution périodique hebdomadaire (`self-improvement`) relève, dans le journal quotidien, le journal des décisions et les notes de vérification des 7 derniers jours, les plaintes, corrections, reprises de travail et demandes répétées, et propose au plus 3 améliorations. Il ne propose rien sur de simples suppositions : seulement quand un fait s'est produit 2 fois ou plus, ou quand l'utilisateur a clairement exprimé une plainte.
+Une exécution périodique du lundi, mercredi et vendredi (`self-improvement`) relève, dans le journal quotidien, le journal des décisions et les notes de vérification des 7 derniers jours, les plaintes, corrections, reprises de travail et demandes répétées, et propose au plus 3 améliorations. Il ne propose rien sur de simples suppositions : seulement quand un fait s'est produit 2 fois ou plus, ou quand l'utilisateur a clairement exprimé une plainte.
 
 Une fois approuvée, la démarche suit cet ordre. **Tant qu'elle n'a pas réussi le test, elle n'entre pas dans la version que vous utilisez au quotidien.**
 
@@ -55,7 +55,7 @@ Une fois approuvée, la démarche suit cet ordre. **Tant qu'elle n'a pas réussi
 
 ### Skills personnelles
 
-Si vous faites plusieurs fois la même demande ou dites qu'il faut corriger quelque chose, la revue hebdomadaire (`self-improvement`) vous propose : « Voulez-vous que je crée une procédure pour cela ? ». Il suffit de répondre « oui, s'il vous plaît » et l'agent la crée au sein de la conversation. L'utilisateur n'a pas besoin de toucher aux fichiers ni de taper de commandes.
+Si vous faites plusieurs fois la même demande ou dites qu'il faut corriger quelque chose, la revue périodique (`self-improvement`) vous propose : « Voulez-vous que je crée une procédure pour cela ? ». Il suffit de répondre « oui, s'il vous plaît » et l'agent la crée au sein de la conversation. L'utilisateur n'a pas besoin de toucher aux fichiers ni de taper de commandes.
 
 - Les skills personnelles sont placées dans `skills/` du dossier de mémoire, un dossier par skill (distinctes des skills standard du plugin)
 - À chaque début de conversation, la liste est transmise automatiquement à l'agent et copiée sous une forme que le point d'entrée actuel peut utiliser directement, dans son emplacement de skills personnelles (l'emplacement figure dans le tableau des host plus bas) (`scripts/memory_boot.py`. Pour l'arrêter, la variable d'environnement `WORK_AGENT_SKILL_SYNC=0`). S'il existe déjà sur le PC une autre skill du même nom, elle n'est pas écrasée : on demande s'il faut changer le nom. Rien n'est supprimé
@@ -127,7 +127,7 @@ Points d'entrée disponibles (tous utilisent les mêmes procédures ; les diffé
 
 | Point d'entrée | Installation | État |
 |---|---|---|
-| Antigravity (app · agy CLI. Fonctionne avec Gemini) | plugin | Vérifié sur machine réelle dans l'app, de « commencer la configuration » à l'« agenda du jour » et à l'auto-amélioration hebdomadaire (macOS). La vidéo de démonstration utilise ce point d'entrée |
+| Antigravity (app · agy CLI. Fonctionne avec Gemini) | plugin | Vérifié sur machine réelle dans l'app, de « commencer la configuration » à l'« agenda du jour » et à l'auto-amélioration (macOS). La vidéo de démonstration utilise ce point d'entrée |
 | Claude Code (app de bureau · CLI) | plugin | Vérifié par des tests automatiques et un parcours complet |
 | Codex (app · CLI) | plugin | Installation et chargement des procédures confirmés en CLI. La conversation attend une vérification sur machine réelle |
 | Gemini CLI | extension | En attente de vérification sur machine réelle |
@@ -374,6 +374,8 @@ Différences :
 - Le hook de début de session (`hooks/codex.json`) ne fonctionne que lorsqu'il est installé à la main dans l'app de bureau de Codex, et il faut répondre une fois « faire confiance » dans `/hooks`. Si vous ne faites pas confiance, ou en CLI, l'agent, en suivant la procédure `agent-core`, exécute lui-même `memory_boot.py --print --host codex` et le lit. Le contexte chargé par le hook est tronqué à environ 3000 caractères
 - Les skills personnelles sont copiées dans `~/.agents/skills`
 - La vérification se fait avec `python3 -X utf8 scripts/doctor.py --host codex`
+- Le hook de début de session lance `scripts/work_memory_boot.py`, qui remet les procédures du projet et d'autres consignes devant rester hors de la frontière de données du dossier de mémoire, séparément de son contenu
+- Les hooks Stop et Interrupt (`hooks/codex.json`) consignent chaque tour terminé ou interrompu dans `.agent/chat-changes/` du dossier de mémoire (`scripts/chat_memory.py hook`). La vérification quotidienne des jours ouvrés (lundi-vendredi, 16:45) les lit pour repérer les oublis. Pour l'utiliser, indiquez les projets visés dans `projects` de `CODEX_HOME/work-followup-memory.json` (voir « Vérification quotidienne (Codex) » dans `docs/scheduling.md`)
 
 Ce qui n'est pas possible : relire les journaux de conversation (`diary_backfill.py`) ne fonctionne que sur Claude Code.
 
@@ -400,7 +402,7 @@ Différences :
 - `SPEC.md` — la vision, le sens de chaque élément et les engagements respectés
 - `.claude-plugin/plugin.json` · `marketplace.json` — définition du plugin Claude Code (référence). Le `skills/` de la racine est chargé automatiquement
 - `.antigravity-plugin/plugin.json` · `hooks.json` · `rules/AGENTS.md` — définition pour Antigravity, hook de début de session et règles permanentes (nom et version identiques à ci-dessus)
-- `.codex-plugin/plugin.json` · `.agents/plugins/marketplace.json` · `hooks/codex.json` — définition pour Codex, marketplace et hook de début de session (nom et version identiques à ci-dessus)
+- `.codex-plugin/plugin.json` · `.agents/plugins/marketplace.json` · `hooks/codex.json` — définition pour Codex, marketplace et hook de début de session (nom et version identiques à ci-dessus). Le début de session lance `work_memory_boot.py` ; Stop et Interrupt lancent `chat_memory.py hook`.
 - `gemini-extension.json` · `GEMINI.md` — définition et fichier de contexte pour Gemini CLI (nom et version identiques à ci-dessus)
 - `skills/` — procédures (intégrées dans un seul plugin)
   - Mémoire (la règle de référence est `memory-conventions`)
@@ -413,13 +415,14 @@ Différences :
   - `ai-usage` — transforme en une seule page HTML, sous forme d'agenda et de diagrammes circulaires par catégorie, à quoi et combien l'IA a été utilisée pendant une semaine (`scripts/ai_usage.py`. Ne contient pas le contenu des conversations, et les fichiers restent uniquement sur ce PC)
   - `setup` — configuration initiale (entretien de départ). L'utilisateur choisit l'emplacement du dossier de mémoire (les emplacements trouvés sont listés sans recommandation), l'organisation initiale est créée, et l'on interroge sur les préférences, autorisations et objectifs pour les écrire dans le fichier de configuration
   - `agent-core` — la base du rôle et des engagements de l'agent (ton, agenda, e-mail, actions irréversibles, traitement du texte externe, appel des modules de domaine, interchangeabilité des points d'entrée)
-  - `work` — procédures par domaine (enregistrement du travail). Les noms et lieux propres se décident dans le fichier de configuration
+  - `work` — procédures par domaine (enregistrement du travail). Les noms et lieux propres se décident dans le fichier de configuration. Il cherche aussi dans la mémoire du projet et vérifie les contradictions.
   - Suivi du travail (la destination de connexion du chat, de l'e-mail et de l'agenda se choisit dans la configuration. Slack et Outlook ne sont qu'un exemple ; on peut aussi choisir Google Chat, Gmail, Google Agenda, etc.) : `work-organize`
   - Étude des certifications : `study-input` · `study-practice`
-  - Auto-amélioration : `self-improvement` (propose chaque semaine, à partir du journal quotidien, ce qu'il faut corriger)
+  - Auto-amélioration : `self-improvement` (propose les lundi, mercredi et vendredi, à partir du journal quotidien, ce qu'il faut corriger)
   - Développement de skills : `skill-architecture` · `skill-harness` · `skill-test`, modèle `skill-template`
   - Autres : `visualize`
 - `scripts/` — Python pour la configuration initiale (`setup.py`), le chargement au début de la session (`memory_boot.py`), la récupération du journal quotidien (`diary_backfill.py`), le graphique hebdomadaire d'usage de l'IA (`ai_usage.py`), la recherche, l'écran des tâches, etc. L'emplacement du dossier de mémoire et les noms de dossiers sont lus dans la configuration par `scripts/work_config.py`
+- Également dans `scripts/` : recherche dans la mémoire du projet et vérification des contradictions (`recall_project.py`), fiches d'origine Excel/PDF (`source_cards.py`) et enregistrements de la vérification quotidienne de Codex (`chat_memory.py`)
 - `references/` — règles détaillées auxquelles renvoient les procédures (rangement de la mémoire, apprentissage, etc.)
 - `commands/start.md` — commande slash `/personal-work-agent:start` (démarrer la configuration initiale)
 - `install.sh` · `install.ps1` — installateur en une ligne depuis le terminal (ajout du plugin, configuration initiale, vérification). `scripts/doctor.py` est la vérification
@@ -430,7 +433,7 @@ Différences :
 
 ### Tests
 
-Le Python de `scripts/` (bibliothèque standard uniquement, environ 6,900 lignes) est vérifié par 334 tests automatiques. GitHub Actions les exécute à chaque modification dans trois environnements : Linux (Python 3.9 et 3.13) et Windows (Python 3.13).
+Le Python de `scripts/` (bibliothèque standard uniquement, environ 12,800 lignes) est vérifié par 552 tests automatiques. GitHub Actions les exécute à chaque modification dans trois environnements : Linux (Python 3.9 et 3.13) et Windows (Python 3.13).
 
 ```
 python3 -X utf8 -m unittest discover -s tests
@@ -438,7 +441,7 @@ python3 -X utf8 -m unittest discover -s tests
 
 ## État (vérification du fonctionnement)
 
-Version 0.14.0. Dépôt public (licence MIT). Projet présenté au Google AI Challenge (Google Japan), catégorie Travail et Apprentissage.
+Version 0.21.0. Dépôt public (licence MIT). Projet présenté au Google AI Challenge (Google Japan), catégorie Travail et Apprentissage.
 
 **Ce qui fonctionne** (vérifié par des tests automatiques. Les tests s'exécutent avec Python 3.9 et 3.13 sous Linux et Python 3.13 sous Windows)
 
@@ -452,7 +455,7 @@ Version 0.14.0. Dépôt public (licence MIT). Projet présenté au Google AI Cha
 **Ce qui n'a pas encore été vérifié sur machine réelle**
 
 - Installateur Windows (`install.ps1`) : vérifié seulement jusqu'à la syntaxe et les options. Une exécution complète sur un vrai Windows n'a pas été vérifiée
-- Antigravity : sur l'app macOS, le chargement du plugin, « commencer la configuration », le hook de début de session, l'« agenda du jour », l'auto-amélioration hebdomadaire, le graphique d'usage de l'IA et les schémas ont été confirmés (tournage de la vidéo de démonstration). L'installation avec `agy plugin install` et Windows ne sont pas vérifiés
+- Antigravity : sur l'app macOS, le chargement du plugin, « commencer la configuration », le hook de début de session, l'« agenda du jour », l'auto-amélioration, le graphique d'usage de l'IA et les schémas ont été confirmés (tournage de la vidéo de démonstration). L'installation avec `agy plugin install` et Windows ne sont pas vérifiés
 - Conversation dans Codex : l'installation et le chargement des procédures ont été confirmés en CLI, mais la conversation réelle, la confiance accordée au hook et l'installation dans l'app ne sont pas vérifiées
 - Fonctionnement réel dans Gemini CLI : le déroulement de lecture des procédures en suivant `GEMINI.md` n'a pas été vérifié dans un vrai Gemini CLI
 - Cursor : le chargement du plugin, le hook de début de session et la conversation ne sont pas vérifiés (réalisé uniquement d'après la documentation de Cursor)

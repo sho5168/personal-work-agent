@@ -21,8 +21,8 @@
 
 ![使う前と後：ふつうのAIは毎回忘れるが、このエージェントは覚えて育つ](docs/images/before-after.svg)
 
-- **会話で始まる**：「設定を始める」と送って質問に答えるだけで、記憶を置くフォルダと、毎朝の予定・夜の整理・週次の見直しなどの定期実行がそろう。コマンドも設定ファイルも書かない
-- **使うほど育つ**：会話のたびに、決めたことや仕事の進め方を記憶する。夜は「ドリーミング」で記憶を整理し、週に一度は会話で出た不満や訂正から、新しいスキルを自分で作ってテストし、問題がなければ次から使う
+- **会話で始まる**：「設定を始める」と送って質問に答えるだけで、記憶を置くフォルダと、毎朝の予定・夜の整理・自己改善の点検などの定期実行がそろう。コマンドも設定ファイルも書かない
+- **使うほど育つ**：会話のたびに、決めたことや仕事の進め方を記憶する。夜は「ドリーミング」で記憶を整理し、月・水・金は会話で出た不満や訂正から、新しいスキルを自分で作ってテストし、問題がなければ次から使う
 - **記憶は自分のもの**：記憶とスキルは、利用者が選んだフォルダの普通のテキストファイルに残る。プラグインは誰にとっても同じで、違いは記憶フォルダだけ
 - **止まるべき所で止まる**：削除・送信・支払いなど取り消せない操作の前には、必ず内容を示して確かめる
 
@@ -37,17 +37,17 @@
 1. **読む**：セッションを始めると、記憶フォルダの場所・設定ファイルの要点・目次・決定ログの新しい行・確認メモの未解決・書く規則が、自動で入る（`scripts/memory_boot.py`。Claude Code はプラグインの `hooks/hooks.json`、Antigravity・Codex・Cursor は各入口のフックで入る）。Gemini CLI は、`GEMINI.md` に従って会話の最初に自分で読む。記憶フォルダがコネクタ経由のときは、コネクタで読む規則が入る。さらに、依頼のたびに、索引（夜と追記のあとに `scripts/memory_compile.py` が `.agent/build/` へ作る）から関係しそうな記憶の行を最大3行だけ先回りで渡す（`scripts/memory_recall.py`。この先回りは Claude Code と Codex だけで動く。候補なので外れていたら無視される。止めるには環境変数 `WORK_AGENT_RECALL=0`）
 2. **書く**：会話中に、決まったこと・好み・「覚えて」は `decisions.md` の先頭へ、本人の仕事のことは `profile/` へ、ターンの終わりに `diary/` の日記の「ログ」節へ、その場で書く
 3. **整理（夜・`dreaming`）**：日記のログから学びを `profile/` などへ移し、重複・肥大・矛盾を点検して、目次を作り直す。記録の食い違いは確認メモに書き、翌朝の「今日の予定」で利用者に聞く。書き忘れた会話は、ローカルの会話ログから探して日記に補う（`scripts/diary_backfill.py`。Claude Code のみ。会話の全文は保存しない）
-4. **育てる（週1・`self-improvement`）**：会話で出た不満や訂正から直し方を提案し、承認されたらスキルを作ってテストし、通ったものだけを使い始める（下の「自分で自分を直す仕組み」）
+4. **育てる（月・水・金・`self-improvement`）**：会話で出た不満や訂正から直し方を提案し、承認されたらスキルを作ってテストし、通ったものだけを使い始める（下の「自分で自分を直す仕組み」）
 
 夜間・朝の起こし方（Claude・Codex・Antigravity のデスクトップアプリの定期実行。「定期実行を設定して」と頼めば、エージェントが作る）は `docs/scheduling.md`。記憶の読み書きの作法は `skills/memory-conventions`。止めたいときは、環境変数 `WORK_AGENT_MEMORY_BOOT=0`（セッション開始の自動の読み込みだけ止まる）。
 
 複数のPCから同期フォルダの同じ記憶フォルダを使うときは、記憶フォルダに `ledger/` を作ると「台帳モード」になる。昼間の書き込み（決定ログ・日記のログ）は、端末ごとの自分のファイル（`ledger/YYYY-MM/<端末名>.md`）への追記だけになり、共有のファイルに触らないので、同期の競合コピーができない。夜に **1台だけ** が決定ログ・日記へ合流する（`scripts/ledger_fold.py`。夜間の整理が行う）ので、夜間の定期実行は1台にだけ設定する。合流前の行も、セッション開始の要点・索引・拾い直し・AI利用の図・成長の数字は読む。新しい記憶フォルダには初回設定が `ledger/` を作る。既存のフォルダでは `python -X utf8 scripts/setup.py --vault <パス> --ledger on`（`ledger/` を足すだけ）。端末の名前は設定の `device`（環境変数 `WORK_AGENT_DEVICE`。無ければホスト名）。`ledger/` が無い記憶フォルダは、今までどおり動く。
 
-## 自分で自分を直す仕組み（週次の自己改善）
+## 自分で自分を直す仕組み（自己改善）
 
 ![自分で直す仕組み：不満から提案し、承認後に作ったスキルはテストに通るまで使わない](docs/images/self-improvement.svg)
 
-週に一度の定期実行（`self-improvement`）が、直近7日の日記・決定ログ・確認メモから、不満・訂正・やり直し・繰り返しの依頼を拾い、直し方を最大3件提案する。推測だけでは提案せず、2回以上の出来事か、利用者がはっきり不満を言ったときだけ出す。
+月・水・金の定期実行（`self-improvement`）が、直近7日の日記・決定ログ・確認メモから、不満・訂正・やり直し・繰り返しの依頼を拾い、直し方を最大3件提案する。推測だけでは提案せず、2回以上の出来事か、利用者がはっきり不満を言ったときだけ出す。
 
 承認されると、次の順に進む。**テストに通るまで、普段使う版には入れない。**
 
@@ -55,11 +55,11 @@
 2. **スキルを作る**：記憶フォルダの `skills/<名前>/SKILL.md` に作る（`skill-template`・`skill-architecture`）
 3. **テストする**：架空のデータと使っていない出力先で1回動かし、条件ごとに合格・不合格を付ける（`skill-harness`・`skill-test`）。通らなければ直して2回までやり直し、それでも駄目なら見送る
 4. **使い始める**：合格したら普段使う版に入れ、決定ログに記録する
-5. **効いたかを確かめる**：翌週以降、同じ種類の不満が減ったかを日記で確かめる。2週続けて変わらなければ、元に戻すか直すかを提案する
+5. **効いたかを確かめる**：次の週以降、同じ種類の不満が減ったかを日記で確かめる。2週続けて変わらなければ、元に戻すか直すかを提案する
 
 ### 自分専用のスキル
 
-同じ頼みを何度もしたり、直してほしいと伝えたりすると、毎週の点検（`self-improvement`）が「こういう手順書を作りませんか」と提案する。「お願いします」と答えるだけで、エージェントが会話の中で作る。利用者がファイルを触ったり、コマンドを打ったりする必要はない。
+同じ頼みを何度もしたり、直してほしいと伝えたりすると、定期の点検（`self-improvement`）が「こういう手順書を作りませんか」と提案する。「お願いします」と答えるだけで、エージェントが会話の中で作る。利用者がファイルを触ったり、コマンドを打ったりする必要はない。
 
 - 専用のスキルは、記憶フォルダの `skills/` に1スキル1フォルダで置かれる（プラグインの標準のスキルとは別）
 - 会話を始めるたびに、一覧がエージェントへ自動で伝わり、いまの入口の、あなた専用のスキルの置き場（場所は下の「実行環境（host）」の表）にも使える形に写される（`scripts/memory_boot.py`。止めたいときは環境変数 `WORK_AGENT_SKILL_SYNC=0`）。PC に同じ名前の別のスキル（このプラグインが写した印のないもの）があるときは、触らず、名前を変えるか確かめる。リンク（シンボリックリンク）のスキルは写さず、標準のスキルと同じ名前のものも写さない。消すことはしない
@@ -131,7 +131,7 @@ claude plugin uninstall memory-dreaming@memory-dreaming
 
 | 入口 | 入れ方 | 状態 |
 |---|---|---|
-| Antigravity（アプリ・agy CLI。Gemini で動く） | プラグイン | アプリで「設定を始める」から「今日の予定」・週次の自己改善まで実機確認済み（macOS）。デモ動画はこの入口 |
+| Antigravity（アプリ・agy CLI。Gemini で動く） | プラグイン | アプリで「設定を始める」から「今日の予定」・自己改善まで実機確認済み（macOS）。デモ動画はこの入口 |
 | Claude Code（デスクトップアプリ・CLI） | プラグイン | 自動テストと通し確認済み |
 | Codex（アプリ・CLI） | プラグイン | CLI で導入と手順書の読み込みを確認。会話は実機確認待ち |
 | Gemini CLI | 拡張機能 | 実機確認待ち |
@@ -392,6 +392,8 @@ codex plugin add personal-work-agent@personal-work-agent
 - セッション開始のフック（`hooks/codex.json`）は、Codex のデスクトップアプリで手動で入れたときだけ働き、`/hooks` で1度「信頼する」と答える必要がある。信頼しない・CLI のときは、`agent-core` の手順書に従ってエージェントが `memory_boot.py --print --host codex` を自分で実行して読む。フックで入る文脈は約3000文字までに切る
 - あなた専用のスキルの写し先は `~/.agents/skills`
 - 点検は `python3 -X utf8 scripts/doctor.py --host codex`
+- セッション開始のフックは `scripts/work_memory_boot.py` を呼ぶ。案件の手順など、記憶フォルダの外（データの境界の外）で渡すべき指示を、記憶フォルダの中身とは分けて届ける
+- Stop・Interrupt のフック（`hooks/codex.json`）が、終えた・中断したターンを記憶フォルダの `.agent/chat-changes/` に記録する（`scripts/chat_memory.py hook`）。月〜金16:45の日次点検が、これを読んで記録漏れを確かめる。使うには、`CODEX_HOME/work-followup-memory.json` の `projects` に対象のプロジェクトを書く（選んだプロジェクトだけ。`docs/scheduling.md` の「日次点検（Codex）」）
 
 できないこと: 会話ログの拾い直し（`diary_backfill.py`）は Claude Code だけ。
 
@@ -418,7 +420,7 @@ Cursor を開き直す（またはコマンドで「Developer: Reload Window」�
 - `SPEC.md` — 構想・パーツの意味・守る約束
 - `.claude-plugin/plugin.json`・`marketplace.json` — Claude Code のプラグイン定義（正）。直下の `skills/` が自動で読み込まれる
 - `.antigravity-plugin/plugin.json`・`hooks.json`・`rules/AGENTS.md` — Antigravity 用の定義・セッション開始のフック・常時ルール（名前・版は上と同じ）
-- `.codex-plugin/plugin.json`・`.agents/plugins/marketplace.json`・`hooks/codex.json` — Codex 用の定義・マーケットプレイス・セッション開始のフック（名前・版は上と同じ）
+- `.codex-plugin/plugin.json`・`.agents/plugins/marketplace.json`・`hooks/codex.json` — Codex 用の定義・マーケットプレイス・フック（セッション開始は `work_memory_boot.py`、Stop・Interrupt は `chat_memory.py hook`。名前・版は上と同じ）
 - `gemini-extension.json`・`GEMINI.md` — Gemini CLI 用の定義と文脈ファイル（名前・版は上と同じ）
 - `skills/` — 手順書（1つのプラグインに統合済み）
   - 記憶（作法が正は `memory-conventions`）
@@ -431,13 +433,13 @@ Cursor を開き直す（またはコマンドで「Developer: Reload Window」�
   - `ai-usage` — 1週間にAIを何にどれだけ使ったかを、予定表の形と分類ごとの円グラフの1枚のHTMLにする（`scripts/ai_usage.py`。会話の中身は入れず、ファイルはこのPCの中だけ）
   - `setup` — 初回設定（初期インタビュー）。記憶フォルダの場所を利用者が選び（見つかった場所を並べて選んでもらう）、最初の構成を作り、好み・権限・目標を聞いて設定ファイルに書く
   - `agent-core` — エージェントの役割と約束の土台（口調・予定・メール・取り消せない操作・外部の本文の扱い・分野モジュールの呼び出し・入口の交換可能性）
-  - `work` — 分野別の手順（仕事の記録）。固有の名前や場所は設定ファイルで決める
+  - `work` — 分野別の手順（仕事の記録）。固有の名前や場所は設定ファイルで決める。案件の記憶も検索し、矛盾があれば確かめる
   - 業務フォロー（チャット・メール・予定の接続先は設定で選ぶ。Slack・Outlook は例の1つで、Google Chat・Gmail・Google カレンダーなども選べる）：`work-organize`
   - 資格学習：`study-input`・`study-practice`
-  - 自己改善：`self-improvement`（週次に日記から直し所を提案する）
+  - 自己改善：`self-improvement`（月・水・金に日記から直し所を提案する）
   - スキル開発：`skill-architecture`・`skill-harness`・`skill-test`、雛形 `skill-template`
   - その他：`visualize`
-- `scripts/` — 初回設定（`setup.py`）・セッション開始の読み込み（`memory_boot.py`）・日記の拾い直し（`diary_backfill.py`）・週次のAI利用の図（`ai_usage.py`）・検索・タスク画面などの Python。記憶フォルダの場所・フォルダ名は `scripts/work_config.py` が設定から読む
+- `scripts/` — 初回設定（`setup.py`）・セッション開始の読み込み（`memory_boot.py`）・日記の拾い直し（`diary_backfill.py`）・週次のAI利用の図（`ai_usage.py`）・案件の記憶検索と矛盾確認（`recall_project.py`）・Excel／PDF の原本カード（`source_cards.py`）・Codex の日次点検の記録（`chat_memory.py`）・検索・タスク画面などの Python。記憶フォルダの場所・フォルダ名は `scripts/work_config.py` が設定から読む
 - `references/` — 手順書から参照する細則（記憶の整理・学習など）
 - `commands/start.md` — スラッシュコマンド `/personal-work-agent:start`（初回設定を始める）
 - `install.sh`・`install.ps1` — 端末から入れる1行インストーラ（プラグインの追加・初回設定・点検）。`scripts/doctor.py` は点検
@@ -448,7 +450,7 @@ Cursor を開き直す（またはコマンドで「Developer: Reload Window」�
 
 ### テスト
 
-`scripts/` の Python（標準ライブラリだけ、約6,900行）を、自動テスト334件で確かめている。GitHub Actions で、Linux（Python 3.9・3.13）と Windows（Python 3.13）の3つの環境で毎回動かす。
+`scripts/` の Python（標準ライブラリだけ、約12,800行）を、自動テスト552件で確かめている。GitHub Actions で、Linux（Python 3.9・3.13）と Windows（Python 3.13）の3つの環境で毎回動かす。
 
 ```
 python3 -X utf8 -m unittest discover -s tests
@@ -456,7 +458,7 @@ python3 -X utf8 -m unittest discover -s tests
 
 ## 状態（動作確認）
 
-バージョン 0.14.0。公開リポジトリ（MIT ライセンス）。Google AI Challenge（Google Japan）はたらく・まなぶ部門への応募作品。
+バージョン 0.21.0。公開リポジトリ（MIT ライセンス）。Google AI Challenge（Google Japan）はたらく・まなぶ部門への応募作品。
 
 **動くもの**（自動テストで確かめている。テストは Linux の Python 3.9・3.13 と Windows の Python 3.13 で動く）
 
@@ -470,7 +472,7 @@ python3 -X utf8 -m unittest discover -s tests
 **まだ実機で確かめていないもの**
 
 - Windows のインストーラ（`install.ps1`）：構文と選択肢の点検まで。実際の Windows での通し実行は未確認
-- Antigravity：macOS のアプリで、プラグインの読み込み・「設定を始める」・セッション開始のフック・「今日の予定」・週次の自己改善・AI利用の図・図解までは確認済み（デモ動画の撮影）。`agy plugin install` での導入と Windows は未確認
+- Antigravity：macOS のアプリで、プラグインの読み込み・「設定を始める」・セッション開始のフック・「今日の予定」・自己改善・AI利用の図・図解までは確認済み（デモ動画の撮影）。`agy plugin install` での導入と Windows は未確認
 - Codex での会話：CLI で導入と手順書の読み込みまでは確認したが、実際の会話・フックの信頼・アプリでの導入は未確認
 - Gemini CLI での実機動作：`GEMINI.md` に従って手順書を読む流れは、実際の Gemini CLI で未確認
 - Cursor：プラグインの読み込み・セッション開始のフック・会話は未確認（Cursor のドキュメントに沿って作っただけ）

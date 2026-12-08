@@ -33,17 +33,17 @@ The flow by which conversations become memory, and memory grows, has the four st
 1. **Read**: when a session starts, the memory folder location, the key points of the settings file, the index, the newest decision-log lines, unresolved review notes, and the writing rules are loaded automatically (`scripts/memory_boot.py`; Claude Code loads it through the plugin's `hooks/hooks.json`, and Antigravity, Codex, and Cursor load it through their own hooks). Gemini CLI reads them itself at the start of a conversation, following `GEMINI.md`. When the memory folder is connector-based, connector read/write rules are loaded instead. On top of that, for each request, up to 3 lines of possibly related memory are handed over in advance from an index that `scripts/memory_compile.py` builds into `.agent/build/` (at night and after each append) (`scripts/memory_recall.py`; they are only candidates, so wrong ones are ignored; set the environment variable `WORK_AGENT_RECALL=0` to stop it)
 2. **Write**: during a conversation, decisions, preferences, and anything you say "remember" go to the top of `decisions.md`; facts about you go to `profile/`; and at the end of a turn, a log line goes into that day's `diary/` — all written on the spot
 3. **Consolidate (nightly, `dreaming`)**: moves learnings from diary logs into `profile/` and elsewhere, checks for duplication, bloat, and contradictions, and rebuilds the index. Contradictions between records go into the review notes and are asked about in the next morning's "today's plan". Conversations whose writing was missed are found in the local conversation logs and added to the diary (`scripts/diary_backfill.py`; Claude Code only; full conversation text is never stored)
-4. **Grow (weekly, `self-improvement`)**: proposes fixes from complaints and corrections that came up in conversation; once approved, it builds a skill, tests it, and starts using it only if it passes (see "How it fixes itself" below)
+4. **Grow (Mon/Wed/Fri, `self-improvement`)**: proposes fixes from complaints and corrections that came up in conversation; once approved, it builds a skill, tests it, and starts using it only if it passes (see "How it fixes itself" below)
 
 How to schedule the nightly/morning runs (the desktop apps' schedules: Claude, Codex, Antigravity — just ask the agent to "set up scheduled runs" and it creates them) is in `docs/scheduling.md`. The rules for reading and writing memory are in `skills/memory-conventions`. To stop just the automatic session-start loading, set the environment variable `WORK_AGENT_MEMORY_BOOT=0`.
 
 When one memory folder in a synced drive is used from several computers, create a `ledger/` folder inside it to turn on "ledger mode": daytime writes (decision-log lines and diary logs) become append-only to this device's own file (`ledger/YYYY-MM/<device>.md`) and never touch a shared file, so no sync-conflict copies appear. At night **one machine only** folds the ledger into the decision log and the diary (`scripts/ledger_fold.py`, run by the nightly pass), so schedule the nightly job on a single machine. Ledger lines that have not been folded yet are also read by the session-start context, the search index, the backfill, the AI-usage chart and the growth numbers. Setup creates `ledger/` for a new memory folder; for an existing one run `python -X utf8 scripts/setup.py --vault <path> --ledger on` (it only adds `ledger/`). The device name is `device` in the settings (or the environment variable `WORK_AGENT_DEVICE`; the host name by default). A memory folder without `ledger/` works exactly as before.
 
-## How it fixes itself (the weekly self-improvement)
+## How it fixes itself (self-improvement)
 
 ![How it fixes itself: complaints become proposals, and an approved skill is not used until it passes a test](docs/images/self-improvement.svg)
 
-Once a week, a scheduled run (`self-improvement`) looks through the last 7 days of diary, decision log and review notes for complaints, corrections, redos and repeated requests, and proposes up to three fixes. It never proposes on a guess alone: only for something that happened at least twice, or that the user clearly complained about.
+On Mondays, Wednesdays and Fridays, a scheduled run (`self-improvement`) looks through the last 7 days of diary, decision log and review notes for complaints, corrections, redos and repeated requests, and proposes up to three fixes. It never proposes on a guess alone: only for something that happened at least twice, or that the user clearly complained about.
 
 Once approved, it proceeds in this order. **Nothing enters the version you use every day until it passes its tests.**
 
@@ -55,7 +55,7 @@ Once approved, it proceeds in this order. **Nothing enters the version you use e
 
 ### Your own personal skills
 
-If you find yourself asking for the same thing repeatedly, or correcting the agent, the weekly review (`self-improvement`) will propose: "Shall I turn this into a skill for you?" Just say yes, and the agent creates it inside the conversation. You never touch a file or type a command.
+If you find yourself asking for the same thing repeatedly, or correcting the agent, the regular review (`self-improvement`) will propose: "Shall I turn this into a skill for you?" Just say yes, and the agent creates it inside the conversation. You never touch a file or type a command.
 
 - Personal skills live in the memory folder's `skills/`, one folder per skill (separate from the plugin's built-in skills)
 - At the start of each conversation, their list is automatically passed to the agent, and they are also copied into a form the current entrance can use directly, in its personal-skills location (see the host table below) (`scripts/memory_boot.py`; stop this with the environment variable `WORK_AGENT_SKILL_SYNC=0`). If a different skill with the same name exists on the PC (one without this plugin's copy marker), it is never touched — the agent renames or asks. Symlinked skills are not copied, nor are skills named like a built-in one. Skills are never deleted
@@ -127,7 +127,7 @@ Supported entrances (all use the same skills; per-entrance differences are kept 
 
 | Entrance | Install as | Status |
 |---|---|---|
-| Antigravity (app, `agy` CLI; runs on Gemini) | plugin | Verified on a real device (macOS app): from "設定を始める" (start setup) to "today's plan" and the weekly self-improvement. The demo video uses this entrance |
+| Antigravity (app, `agy` CLI; runs on Gemini) | plugin | Verified on a real device (macOS app): from "設定を始める" (start setup) to "today's plan" and self-improvement. The demo video uses this entrance |
 | Claude Code (desktop app, CLI) | plugin | Covered by automated tests and an end-to-end run |
 | Codex (app, CLI) | plugin | Install and skill loading confirmed on the CLI; conversation awaiting real-device check |
 | Gemini CLI | extension | Awaiting real-device check |
@@ -387,6 +387,8 @@ Differences:
 - The session-start hook (`hooks/codex.json`) only runs for manual installs in the Codex desktop app, and the user must trust it once in `/hooks`. Otherwise (or on the CLI) the agent follows the `agent-core` skill and runs `memory_boot.py --print --host codex` itself. Context injected by the hook is capped at about 3000 characters
 - Personal skills are synced to `~/.agents/skills`
 - Health check: `python3 -X utf8 scripts/doctor.py --host codex`
+- The session-start hook runs `scripts/work_memory_boot.py`, which delivers project procedures and other instructions that must sit outside the memory folder's data boundary, separately from the folder's contents
+- The Stop and Interrupt hooks (`hooks/codex.json`) record each finished or interrupted turn in the memory folder's `.agent/chat-changes/` (`scripts/chat_memory.py hook`). The weekday daily check (Mon-Fri 16:45) reads them to catch missed records. To use it, list the target projects under `projects` in `CODEX_HOME/work-followup-memory.json` (see "Daily check (Codex)" in `docs/scheduling.md`)
 
 Not available: conversation-log backfill (`diary_backfill.py`) is Claude Code only.
 
@@ -413,7 +415,7 @@ Differences:
 - `SPEC.md` — the concept, what each part is for, and the promises kept
 - `.claude-plugin/plugin.json` / `marketplace.json` — the Claude Code plugin definition (canonical). The `skills/` directory is loaded automatically
 - `.antigravity-plugin/plugin.json`, `hooks.json`, `rules/AGENTS.md` — the Antigravity definition, session-start hook, and always-on rules (same name and version)
-- `.codex-plugin/plugin.json`, `.agents/plugins/marketplace.json`, `hooks/codex.json` — the Codex definition, marketplace, and session-start hook (same name and version)
+- `.codex-plugin/plugin.json`, `.agents/plugins/marketplace.json`, `hooks/codex.json` — the Codex definition, marketplace, and session-start hook (same name and version). Session start runs `work_memory_boot.py`; Stop and Interrupt run `chat_memory.py hook`.
 - `gemini-extension.json` / `GEMINI.md` — the Gemini CLI definition and context file (same name and version)
 - `skills/` — the procedures, integrated into a single plugin
   - Memory (the canonical rules are `memory-conventions`)
@@ -426,13 +428,14 @@ Differences:
   - `ai-usage` — turns a week of AI use into one HTML figure: a calendar-style week view and a per-category pie chart (`scripts/ai_usage.py`; no conversation content in the figure, and the file stays on this PC)
   - `setup` — first-time setup (the initial interview). The user picks the memory folder location (detected locations are listed neutrally), the initial structure is created, and preferences, permissions, and goals are written to the settings file
   - `agent-core` — the foundation of the agent's role and promises (tone, calendar, email, irreversible actions, how to treat external text, calling domain modules, interchangeable entry points)
-  - `work` — domain procedures (keeping work records). Names and places specific to you come from the settings file
+  - `work` — domain procedures (keeping work records). Names and places specific to you come from the settings file. It also searches project memory and checks for conflicts.
   - Work follow-up (chat, email, and calendar connections are chosen in settings — Slack and Outlook are just examples; Google Chat, Gmail, and Google Calendar work too): `work-organize`
   - Exam study: `study-input`, `study-practice`
-  - Self-improvement: `self-improvement` (a weekly review that proposes fixes from your diary)
+  - Self-improvement: `self-improvement` (a review on Mondays, Wednesdays and Fridays that proposes fixes from your diary)
   - Skill development: `skill-architecture`, `skill-harness`, `skill-test`, and the `skill-template` template
   - Other: `visualize`
 - `scripts/` — Python for first-time setup (`setup.py`), session-start loading (`memory_boot.py`), diary backfill (`diary_backfill.py`), the weekly AI-use figure (`ai_usage.py`), search, a task view, and more. The memory folder location and folder names are read from settings by `scripts/work_config.py`
+- Also in `scripts/`: project memory search and conflict check (`recall_project.py`), Excel/PDF source cards (`source_cards.py`), and the records for the Codex daily check (`chat_memory.py`)
 - `references/` — detailed rules referenced from the skills (memory consolidation, study, …)
 - `commands/start.md` — the slash command `/personal-work-agent:start` (starts first-time setup)
 - `install.sh` / `install.ps1` — one-line terminal installers (add the plugin, run setup, run the health check). `scripts/doctor.py` is the health check
@@ -443,7 +446,7 @@ Differences:
 
 ### Tests
 
-The Python in `scripts/` (standard library only, about 6,900 lines) is covered by 334 automated tests. GitHub Actions runs them on every push in three environments: Linux (Python 3.9, 3.13) and Windows (Python 3.13).
+The Python in `scripts/` (standard library only, about 12,800 lines) is covered by 552 automated tests. GitHub Actions runs them on every push in three environments: Linux (Python 3.9, 3.13) and Windows (Python 3.13).
 
 ```
 python3 -X utf8 -m unittest discover -s tests
@@ -451,7 +454,7 @@ python3 -X utf8 -m unittest discover -s tests
 
 ## Status
 
-Version 0.14.0. Public repository (MIT License). An entry to the Google AI Challenge (Google Japan), Work & Learning category.
+Version 0.21.0. Public repository (MIT License). An entry to the Google AI Challenge (Google Japan), Work & Learning category.
 
 **Working** (verified by automated tests, which run on Linux with Python 3.9 and 3.13, and on Windows with Python 3.13):
 
@@ -465,7 +468,7 @@ Version 0.14.0. Public repository (MIT License). An entry to the Google AI Chall
 **Not yet verified on real machines:**
 
 - The Windows installer (`install.ps1`): syntax and options are checked, but a full run on real Windows is unverified
-- Antigravity: on the macOS app, plugin loading, "設定を始める", the session-start hook, "today's plan", the weekly self-improvement, the weekly AI-usage chart and diagrams are verified (while recording the demo video). Installing with `agy plugin install` and Windows are unverified
+- Antigravity: on the macOS app, plugin loading, "設定を始める", the session-start hook, "today's plan", self-improvement, the weekly AI-usage chart and diagrams are verified (while recording the demo video). Installing with `agy plugin install` and Windows are unverified
 - Codex conversations: install and skill loading were confirmed on the CLI, but real conversations, hook trust, and app installation are unverified
 - Gemini CLI on a real machine: the flow of reading skills according to `GEMINI.md` is unverified on an actual Gemini CLI
 - Cursor: plugin loading, the session-start hook, and conversations are unverified (built only from Cursor's documentation)
