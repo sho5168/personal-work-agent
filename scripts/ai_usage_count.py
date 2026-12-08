@@ -223,6 +223,9 @@ def add_period_arguments(parser):
     parser.add_argument('--vault', help='記憶フォルダ（省略すると設定から）')
 
 
+CONTRACT = 'ai_usage_count/1'   # --json の名札（docs/contracts.md）
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     add_period_arguments(parser)
@@ -239,7 +242,7 @@ def main(argv=None):
     blocks, notes, sources = collect(start, 7, vault=args.vault)
     summary = summarize(start, 7, blocks, notes, sources)
     if args.json:
-        sys.stdout.write(json.dumps(summary, ensure_ascii=False, indent=2) + '\n')
+        sys.stdout.write(json.dumps(dict(contract=CONTRACT, **summary), ensure_ascii=False, indent=2) + '\n')
     else:
         rows = ' / '.join('%s %s' % (n, duration_text(m)) for n, m in summary['by_category'].items())
         sys.stdout.write('合計 %s（%s）\n' % (duration_text(summary['total_minutes']), rows or '記録なし'))

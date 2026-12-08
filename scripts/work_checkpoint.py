@@ -53,6 +53,9 @@ def resume(path):
     return result
 
 
+CONTRACT = 'work_checkpoint/1'   # JSON の名札（docs/contracts.md）
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('state', type=Path)
@@ -63,7 +66,7 @@ def main(argv=None):
         result = checkpoint(args.state, json.loads(args.save.read_text(encoding='utf-8-sig')), args.expected)
     else:
         result = resume(args.state)
-    print(json.dumps(result, ensure_ascii=False))
+    print(json.dumps(dict(contract=CONTRACT, **result), ensure_ascii=False))
 
 
 if __name__ == '__main__':

@@ -1,5 +1,5 @@
 {
-  "commit": "d5e145c7f04aa40894e8509f01d24327645b7f74",
+  "commit": "365230b31e6327003e107a8e4839def14bbdad15",
   "files": {
     "scripts/boot_launcher.py": "45daf59feaac98c829350429a224fd11dc263c86d41195251b625974ac2ec1de",
     "scripts/claude_memory.py": "665bf2f3ef01085cd35c96e10e0f671bfcf19a49624cafaeab61a8046158048b",
@@ -19,7 +19,7 @@
     "scripts/memory_hook.py": "972a8ad1b7846933d350075b2a7ff2bacf24a1fd1e31491b91cfa575a2cf1045",
     "scripts/memory_hooks.py": "bc38a0654b98dc0bda3a445e150df5381bc98ec791a1728397d03bc6df05adef",
     "scripts/memory_recall.py": "0a2d64ac434ab0bb6440733eaf915e040d57a45556af60b671aabf38a306ef3c",
-    "scripts/migrate.py": "12a920946b75c76ff7e4351f342971caa49e5042f3dc11af93eb3676113aa156",
+    "scripts/migrate.py": "9a80fd0f61daa9e8594d8383b57ed0bd048ddbdd71c4811f89294efe6e7567d8",
     "scripts/output_format.py": "d9ddaf0299c1b037a03f89d34daae122acdad8a5468890e801550fa2483de37a",
     "scripts/plugin_identity.py": "a853f629984f45d368539fe61dce932d6822b8e4710b2a9b3b89969704618ee1",
     "scripts/setup.py": "404b49ac5ec9dc53abf6e1c449a796aba6015a1c80716104fbf0d4306fb35020",
@@ -29,7 +29,7 @@
     "scripts/vault_format.py": "e509d489ad077eb9c5430573a7aa93c33c55b5ecaf4f1d458c6c3e7d2278c835",
     "scripts/vault_frontmatter.py": "d861f3cc0747d3a8fa677fe1c427843e2702f525292ab800ae39916db8915b9f",
     "scripts/vault_graph.py": "999d4fd98d6c9eb68459d1ef63a6c4ec2509cf072beb6020f41e472e920324e5",
-    "scripts/vault_names.py": "59d9ba16db62ecfb1d72e02b5af69a24df404e76a1daac673b9aa220c2a9cd87",
+    "scripts/vault_names.py": "c0f22740d808ee87292e7d55e5058aa7ed0bf49098f16d90e7d90b57bf2b69cb",
     "scripts/vault_settings.py": "2ff7e1e37362a1cf2b101b586d5205e19d959484bd3333dcd79c50fd802a7baa",
     "scripts/vault_tools.py": "ce2f51d017fd4c0fc6da252e3c645cf4d41d275c641f553192877fca6183ef0e",
     "scripts/work_config.py": "ff55fc2687466ccd629057bcfef25158ac82b30c1051f55f552b87ac82fdd10e",
@@ -54,8 +54,8 @@
     "templates/folders/work/README.md": "91ce9e2ab7bc886adcc064cb70f54f3c54795f86812fad2dd5ae529ceb029024",
     "templates/index.md": "12782b1f8452708090045471553e2cfd48bc1e555ed2603a4c605a40d7ed1658",
     "templates/review-notes.md": "91fb22545033047f404e12dae087a404665e149ff878fefba4912139b3c2aea4",
-    "templates/settings.md": "97d413c8aa3833704f0e994a0b9e4353c1a994bee526b3685555e193503dbb84"
+    "templates/settings.md": "27fb70ba7bcae8af9e0733a1c0f51300a75b0cdf75abd5ee4fb5f0a33d1f9c9a"
   },
   "source": "sho5168/one-memory",
-  "version": "0.17.0"
+  "version": "0.18.0"
 }

@@ -8,7 +8,7 @@ from datetime import date, datetime, timedelta, timezone
 import re
 from pathlib import Path
 
-import agent_config
+import agent_paths
 import work_config
 from file_lock import file_lock
 import checked_storage
@@ -31,11 +31,11 @@ def vault_path(home):
 
 try:
     VAULT = vault_path(Path.home())
-    SOURCE = VAULT / agent_config.rel('task_list', VAULT)
-    BACKUPS = VAULT / agent_config.rel('task_backups', VAULT)
+    SOURCE = VAULT / agent_paths.rel('task_list', VAULT)
+    BACKUPS = VAULT / agent_paths.rel('task_backups', VAULT)
 except work_config.VaultNotConfigured as _error:
     # 未設定でも読み込みは通す。パスとして使った時点で、初回設定を案内して止まる。
-    VAULT = SOURCE = BACKUPS = agent_config.UnsetPath(_error)
+    VAULT = SOURCE = BACKUPS = agent_paths.UnsetPath(_error)
 
 
 
@@ -51,6 +51,18 @@ def select_tasks(tasks, *, query='', project=None, status=None, limit=20):
                and all(term in ' '.join(str(t.get(k) or '') for k in ('id', 'title', 'project', 'source')).casefold()
                        for term in terms)]
     return dict(tasks=matches[:limit], total=len(matches), truncated=len(matches) > limit)
+
+
+def due_buckets(tasks, today):
+    """未完了（完了・中止でない）のタスクを、期限切れ（今日より前）と今日が期限に分ける。読むだけ。
+
+    today は日付（date）か 'YYYY-MM-DD'。期限が未設定のタスクはどちらにも入れない。
+    """
+    today = today.isoformat() if isinstance(today, date) else str(today)
+    open_tasks = [t for t in tasks if t['status'] not in ('done', 'cancelled') and t.get('due')]
+    overdue = sorted((t for t in open_tasks if t['due'] < today), key=lambda t: (t['due'], t['id']))
+    due_today = [t for t in open_tasks if t['due'] == today]
+    return dict(date=today, overdue=overdue, due_today=due_today)
 
 
 def task_revision(task):

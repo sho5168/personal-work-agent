@@ -441,7 +441,7 @@ python3 -X utf8 -m unittest discover -s tests
 
 ## 状态（运行验证）
 
-版本 0.24.0。公开仓库（MIT 许可证）。参赛作品：Google AI Challenge（Google Japan）「工作・学习」部门。
+版本 0.25.0。公开仓库（MIT 许可证）。参赛作品：Google AI Challenge（Google Japan）「工作・学习」部门。
 
 **可以运行的部分**（由自动测试验证。测试在 Linux 的 Python 3.9・3.13 和 Windows 的 Python 3.13 上运行）
 

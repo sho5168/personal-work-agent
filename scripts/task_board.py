@@ -14,14 +14,16 @@ import threading
 import sys
 import unicodedata
 import webbrowser
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 from html.parser import HTMLParser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qsl, urlsplit
 
 import task_board_page
-import agent_config
+import task_memory
+import agent_paths
+import agent_services
 import work_config
 from task_memory import (STATES, PRIORITIES, select_tasks, now_local, VAULT, SOURCE, BACKUPS,
                          now, snapshot, line, save_task, _save_task)
@@ -209,20 +211,20 @@ def calendar_file(path):
 
 def calendar_label():
     """画面に出す予定の接続先の名前（記号などは除く）。"""
-    names = agent_config.services()['calendar']
-    return (re.sub(r'[^\w \t\-・]', '', agent_config.display_name(names[0])) if names else '') or '予定'
+    names = agent_services.services()['calendar']
+    return (re.sub(r'[^\w \t\-・]', '', agent_services.display_name(names[0])) if names else '') or '予定'
 
 
 def default_calendar_reader(source=None):
-    path = Path(source) if source else Path(VAULT) / agent_config.rel('calendar_events', VAULT)
+    path = Path(source) if source else Path(VAULT) / agent_paths.rel('calendar_events', VAULT)
     return lambda: calendar_file(path)
 
 
 def make_server(source=SOURCE, backups=BACKUPS, port=0, calendar_reader=None, calendar_source=None):
     if calendar_reader is None and calendar_source is None:
-        agent_config.require_service('calendar')  # 予定の接続先が未設定なら、案内を出して止まる
+        agent_services.require_service('calendar')  # 予定の接続先が未設定なら、案内を出して止まる
     calendar_reader = calendar_reader or default_calendar_reader(calendar_source)
-    label, cal_url = calendar_label(), safe_url(agent_config.calendar_url())
+    label, cal_url = calendar_label(), safe_url(agent_services.calendar_url())
     page_link = ('<a href="%s" target="_blank" rel="noopener noreferrer">%sを開く</a>' % (html.escape(cal_url, quote=True), html.escape(label))
                  if cal_url else '')
     prefix = '/' + secrets.token_urlsafe(24) + '/'
@@ -293,6 +295,9 @@ def make_server(source=SOURCE, backups=BACKUPS, port=0, calendar_reader=None, ca
     return server
 
 
+CONTRACT = 'task_board/1'   # --list・--query・--due・--save の JSON の名札（docs/contracts.md）
+
+
 if __name__ == '__main__':
     work_config.friendly_errors()
     parser = argparse.ArgumentParser(description=__doc__)
@@ -306,16 +311,24 @@ if __name__ == '__main__':
     parser.add_argument('--project', help='案件名の完全一致')
     parser.add_argument('--status', choices=sorted(set(STATES.values())))
     parser.add_argument('--limit', type=int, default=20)
+    parser.add_argument('--due', choices=['today'], help='読むだけ。未完了のうち、期限切れ（overdue）と今日が期限（due_today）をJSONで出す')
     parser.add_argument('--open', action='store_true', help='ブラウザで画面を開く')
     args = parser.parse_args()
-    if args.list or args.query is not None or args.project is not None or args.status is not None:
+    if args.due:
         data = snapshot(args.source)[1]
+        data.update(task_memory.due_buckets(data.pop('tasks'), date.today()))
+        data = dict(contract=CONTRACT, **data)
+        print(json.dumps(data, ensure_ascii=False))
+    elif args.list or args.query is not None or args.project is not None or args.status is not None:
+        data = snapshot(args.source)[1]
+        data = dict(contract=CONTRACT, **data)
         if args.query is not None or args.project is not None or args.status is not None:
             data.update(select_tasks(data['tasks'], query=args.query or '', project=args.project,
                                      status=args.status, limit=args.limit))
         print(json.dumps(data, ensure_ascii=False))
     elif args.save:
-        print(json.dumps(save_task(args.source, args.backups, json.loads(args.save.read_text(encoding='utf-8-sig'))), ensure_ascii=False))
+        saved = save_task(args.source, args.backups, json.loads(args.save.read_text(encoding='utf-8-sig')))
+        print(json.dumps(dict(contract=CONTRACT, **saved), ensure_ascii=False))
     else:
         server = make_server(args.source, args.backups, args.port, calendar_source=args.calendar_file)
         if sys.stdout:

@@ -552,6 +552,9 @@ def feeds_from_env(environ=None) -> List[str]:
     return [u.strip() for u in raw.split(",") if u.strip()]
 
 
+CONTRACT = "news_freshness/1"   # JSON の名札（docs/contracts.md）
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description="ニュースの鮮度判定（記事ページの公開日で判定）")
     ap.add_argument("--feeds", nargs="+", default=None, help="RSS / Atom の URL（環境変数 %s でも渡せる）" % FEEDS_ENV)
@@ -567,6 +570,7 @@ def main(argv=None) -> int:
                "kept": [], "rejected": []}
     else:
         res = run(feeds, a.max_age_days, a.limit_per_feed, _parse_now(a.now), a.fixtures)
+    res = dict(contract=CONTRACT, **res)
     json.dump(res, sys.stdout, ensure_ascii=False, indent=2)
     sys.stdout.write("\n")
     return 0

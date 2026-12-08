@@ -10,9 +10,12 @@ import argparse
 import json
 from pathlib import Path
 
-import agent_config
+import agent_paths
+import memory_quality
 import task_memory as tasks
+import work_checkpoint
 import work_config
+import work_records
 from checked_storage import digest  # noqa: F401  # これまでの名前（agent_workflow.digest）を残す
 from memory_quality import search
 from work_checkpoint import checkpoint, resume  # noqa: F401
@@ -20,7 +23,7 @@ from work_records import finish, inside  # noqa: F401
 
 
 def search_memory(vault, query, scope=None, limit=10, include_inactive=False):
-    return search(vault, query, scope or agent_config.rel('business_root', vault), limit, include_inactive)
+    return search(vault, query, scope or agent_paths.rel('business_root', vault), limit, include_inactive)
 
 
 def main():
@@ -39,12 +42,14 @@ def main():
     check.add_argument('--save', type=Path)
     check.add_argument('--expected', help='更新前のversion。新規作成は省略')
     args = parser.parse_args()
+    # 出力は移した先と同じ（名札 contract も同じ。docs/contracts.md）
     if args.command == 'search':
-        result = search_memory(args.vault, args.query, args.scope, args.limit, args.include_inactive)
+        result = dict(contract=memory_quality.CONTRACT, **search_memory(args.vault, args.query, args.scope, args.limit, args.include_inactive))
     elif args.command == 'finish':
-        result = finish(args.vault, json.loads(args.request.read_text(encoding='utf-8-sig')))
+        result = dict(contract=work_records.CONTRACT, **finish(args.vault, json.loads(args.request.read_text(encoding='utf-8-sig'))))
     else:
         result = checkpoint(args.state, json.loads(args.save.read_text(encoding='utf-8-sig')), args.expected) if args.save else resume(args.state)
+        result = dict(contract=work_checkpoint.CONTRACT, **result)
     print(json.dumps(result, ensure_ascii=False))
 
 

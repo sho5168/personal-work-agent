@@ -16,7 +16,7 @@ from pathlib import Path
 import task_memory as tasks
 from checked_storage import digest, lock, write_checked
 from task_memory import save_task, snapshot
-import agent_config
+import agent_paths
 import vault_format
 
 
@@ -31,7 +31,7 @@ def inside(root, name):
 def finish(vault, request):
     """ノートと指定された索引・タスクを、ロックを取って確定する。"""
     vault_format.ensure_writable(vault)   # 新しい形式の記憶フォルダには書かない（ロックのフォルダも作らない）
-    with lock(Path(vault) / agent_config.rel('memory_batch', vault) / '.lock'):
+    with lock(Path(vault) / agent_paths.rel('memory_batch', vault) / '.lock'):
         return _finish(vault, request)
 
 
@@ -48,7 +48,7 @@ def _finish(vault, request):
     if task is not None and not re.fullmatch(r'[A-Za-z0-9-]+', task['id']):
         raise ValueError('タスクIDが不正です')
     key = task['id'] if task is not None else 'ノート/' + hashlib.sha256(str(path).encode()).hexdigest()
-    journal = vault / agent_config.rel('memory_batch', vault) / (key + '.json')
+    journal = vault / agent_paths.rel('memory_batch', vault) / (key + '.json')
     fingerprint = hashlib.sha256(json.dumps(request, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
     previous = json.loads(journal.read_text(encoding='utf-8')) if journal.exists() else None
     outputs = [(path, note['content'].encode('utf-8'), note['expected'])]
@@ -65,7 +65,7 @@ def _finish(vault, request):
     targets = sorted(str(p) for p, _, _ in outputs)
     if previous and not previous['complete'] and previous['request_hash'] != fingerprint and previous['targets'] != targets:
         raise ValueError('未完了保存と異なる保存先です。先に元の対象を解決してください')
-    source = vault / agent_config.rel('task_list', vault)
+    source = vault / agent_paths.rel('task_list', vault)
     if source in {p for p, _, _ in outputs}:
         raise ValueError('タスク正本は共通保存経路を使います')
     resuming = previous is not None and previous['request_hash'] == fingerprint
@@ -88,7 +88,7 @@ def _finish(vault, request):
             trial = Path(d) / source.name
             trial.write_bytes(source.read_bytes())
             tasks.save_task(trial, Path(d) / 'backups', task)
-    backup = vault / agent_config.rel('memory_backups', vault) / tasks.now_local().strftime('%Y%m%d_%H%M%S_%f') / key
+    backup = vault / agent_paths.rel('memory_backups', vault) / tasks.now_local().strftime('%Y%m%d_%H%M%S_%f') / key
     for p, _, expected in outputs:
         if p.is_file() and digest(p) == expected:
             b = backup / p.relative_to(vault)
@@ -104,7 +104,7 @@ def _finish(vault, request):
             continue
         write_checked(p, content, expected)
     if not already_saved:
-        tasks.save_task(source, vault / agent_config.rel('task_backups', vault), task)
+        tasks.save_task(source, vault / agent_paths.rel('task_backups', vault), task)
     if any(p.read_bytes() != content for p, content, _ in outputs):
         raise ValueError('終了前の読戻し不一致')
     if task is not None:
@@ -167,9 +167,12 @@ def apply(vault, change, approved):
         if raw.is_symlink():
             raise ValueError("リンクのタスク一覧には保存しません")
         path = inside(vault, raw)
-        backups = inside(vault, agent_config.rel("task_backups", vault))
+        backups = inside(vault, agent_paths.rel("task_backups", vault))
         return save_task(path, backups, change["edit"])
     raise ValueError("未対応の変更です")
+
+
+CONTRACT = 'work_records/1'   # prepare・apply の JSON の名札（docs/contracts.md）
 
 
 def main():
@@ -186,7 +189,7 @@ def main():
         request = json.loads(args.input.read_text(encoding="utf-8-sig"))
         result = (prepare(vault, request) if args.operation == "prepare"
                   else apply(vault, request["change"], args.approval))
-        print(json.dumps(result, ensure_ascii=False))
+        print(json.dumps(dict(contract=CONTRACT, **result), ensure_ascii=False))
     except (OSError, ValueError, KeyError, TypeError) as error:
         parser.exit(1, str(error) + "\n")
 

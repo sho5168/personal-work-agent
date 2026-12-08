@@ -227,6 +227,9 @@ def report(data, today):
             'input_current': data.get('input_learning', {}).get('current')}
 
 
+CONTRACT = 'study_log/1'   # report の JSON の名札（docs/contracts.md）
+
+
 def main():
     work_config.friendly_errors()   # 新しい形式の記憶フォルダなどは、トレースバックなしで案内だけを出す
     parser = argparse.ArgumentParser(description=__doc__)
@@ -251,7 +254,7 @@ def main():
         elif args.command == 'lesson':
             data = lesson(data, json.loads(args.input.read_text(encoding='utf-8-sig')))
     if args.command == 'report':
-        print(json.dumps(report(data, datetime.now().astimezone().date()), ensure_ascii=True))
+        print(json.dumps(dict(contract=CONTRACT, **report(data, datetime.now().astimezone().date())), ensure_ascii=True))
     else:
         save(args.path, data, raw)
         print('saved')

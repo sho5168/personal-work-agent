@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parent.parent
 SCRIPTS = ROOT / 'scripts'
 sys.path.insert(0, str(SCRIPTS))
 
-import agent_config  # noqa: E402
+import agent_services  # noqa: E402
 import memory_extension  # noqa: E402
 import setup as setup_module  # noqa: E402
 import work_config  # noqa: E402
@@ -52,10 +52,10 @@ class ServicesBase(unittest.TestCase):
 
 class Defaults(ServicesBase):
     def test_nothing_is_presumed(self):
-        self.assertEqual(agent_config.services(), {'chat': [], 'mail': [], 'calendar': []})
+        self.assertEqual(agent_services.services(), {'chat': [], 'mail': [], 'calendar': []})
         self.write_config({'services': {'chat': '', 'mail': '  ', 'calendar': None}})
-        self.assertEqual(agent_config.services(), {'chat': [], 'mail': [], 'calendar': []})
-        self.assertIsNone(agent_config.calendar_url())
+        self.assertEqual(agent_services.services(), {'chat': [], 'mail': [], 'calendar': []})
+        self.assertIsNone(agent_services.calendar_url())
 
     def test_example_config_has_empty_services(self):
         example = json.loads((ROOT / 'examples' / 'config.example.json').read_text(encoding='utf-8'))
@@ -63,27 +63,27 @@ class Defaults(ServicesBase):
 
     def test_configured_names_are_normalised(self):
         self.write_config({'services': {'chat': 'Google_Chat', 'mail': ['gmail', 'outlook'], 'calendar': 'google-calendar'}})
-        self.assertEqual(agent_config.services(), {'chat': ['google-chat'], 'mail': ['gmail', 'outlook'],
+        self.assertEqual(agent_services.services(), {'chat': ['google-chat'], 'mail': ['gmail', 'outlook'],
                                                   'calendar': ['google-calendar']})
-        self.assertEqual(agent_config.require_service('chat'), ['google-chat'])
-        self.assertTrue(agent_config.calendar_url().startswith('https://calendar.google.com'))
+        self.assertEqual(agent_services.require_service('chat'), ['google-chat'])
+        self.assertTrue(agent_services.calendar_url().startswith('https://calendar.google.com'))
 
     def test_require_service_stops_with_guidance(self):
         for kind in ('chat', 'mail', 'calendar'):
             with self.subTest(kind):
-                with self.assertRaises(agent_config.ServicesNotSet) as caught:
-                    agent_config.require_service(kind)
+                with self.assertRaises(agent_services.ServicesNotSet) as caught:
+                    agent_services.require_service(kind)
                 self.assertIn(MESSAGE, str(caught.exception))
         self.write_config({'services': {'mail': 'gmail'}})
-        self.assertEqual(agent_config.require_service('mail'), ['gmail'])
-        with self.assertRaises(agent_config.ServicesNotSet):
-            agent_config.require_service('chat')
+        self.assertEqual(agent_services.require_service('mail'), ['gmail'])
+        with self.assertRaises(agent_services.ServicesNotSet):
+            agent_services.require_service('chat')
 
 
 class ScriptsStop(ServicesBase):
     def test_task_board_calendar_needs_a_calendar_service(self):
         import task_board
-        with self.assertRaises(agent_config.ServicesNotSet) as caught:
+        with self.assertRaises(agent_services.ServicesNotSet) as caught:
             task_board.make_server(source=self.base / 't.md', backups=self.base / 'b')
         self.assertIn(MESSAGE, str(caught.exception))
         # 予定ファイルを指定すれば、接続先が未設定でも画面は開ける（ラベルは「予定」）
@@ -92,12 +92,12 @@ class ScriptsStop(ServicesBase):
         server.server_close()
         self.assertEqual(task_board.calendar_label(), '予定')
         self.write_config({'services': {'calendar': 'google-calendar'}})
-        agent_config.require_service('calendar')
+        agent_services.require_service('calendar')
         task_board.make_server(source=self.base / 't.md', backups=self.base / 'b', calendar_reader=lambda: {}).server_close()
         self.assertEqual(task_board.calendar_label(), 'Google カレンダー')
 
     def test_friendly_errors_hook_prints_only_the_message(self):
-        code = ('import work_config, agent_config; work_config.friendly_errors(); agent_config.require_service("mail")')
+        code = ('import work_config, agent_services; work_config.friendly_errors(); agent_services.require_service("mail")')
         done = subprocess.run([sys.executable, '-X', 'utf8', '-c', code], stdout=subprocess.PIPE, stderr=subprocess.PIPE,
                               env=dict(os.environ, PYTHONPATH=str(SCRIPTS), WORK_AGENT_CONFIG=str(self.config), PYTHONUTF8='1'),
                               cwd=str(ROOT), timeout=60)
@@ -116,16 +116,16 @@ class SetupWritesServices(ServicesBase):
                 with self.assertRaises(setup_module.SetupError):
                     memory_extension.parse_services(**{kind: bad})
         for name in ('slack', 'google-chat', 'teams'):
-            self.assertIn(name, agent_config.SERVICE_CHOICES['chat'])
+            self.assertIn(name, agent_services.SERVICE_CHOICES['chat'])
         for name in ('gmail', 'outlook'):
-            self.assertIn(name, agent_config.SERVICE_CHOICES['mail'])
+            self.assertIn(name, agent_services.SERVICE_CHOICES['mail'])
         for name in ('google-calendar', 'outlook'):
-            self.assertIn(name, agent_config.SERVICE_CHOICES['calendar'])
+            self.assertIn(name, agent_services.SERVICE_CHOICES['calendar'])
 
     def test_setup_without_options_leaves_services_unset(self):
         vault = self.base / 'v'
         setup_module.run(str(vault), 'claude-code', assume_yes=True, out=lambda _t: None)
-        self.assertEqual(agent_config.services(), {'chat': [], 'mail': [], 'calendar': []})
+        self.assertEqual(agent_services.services(), {'chat': [], 'mail': [], 'calendar': []})
 
     def test_cli_writes_services_and_keeps_other_settings(self):
         vault = self.base / 'v'
@@ -141,7 +141,7 @@ class SetupWritesServices(ServicesBase):
         self.assertEqual(done.returncode, 0, done.stderr.decode('utf-8', 'replace'))
         data = json.loads(self.config.read_text(encoding='utf-8'))
         self.assertEqual(data['services'], {'chat': 'google-chat', 'mail': ['outlook', 'gmail'], 'calendar': 'google-calendar'})
-        self.assertEqual(agent_config.services()['mail'], ['outlook', 'gmail'])
+        self.assertEqual(agent_services.services()['mail'], ['outlook', 'gmail'])
 
     def test_cli_rejects_an_unknown_name(self):
         done = self.run_script('setup.py', ['--vault', self.base / 'v', '--yes', '--chat', 'line'])

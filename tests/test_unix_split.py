@@ -249,6 +249,7 @@ class AiUsageSplit(Base):
         entry = json.loads(self.ok('ai_usage.py', '--vault', self.vault, '--start', '2026-11-23', '--out', out, '--json'))
         count = json.loads(self.ok('ai_usage_count.py', '--vault', self.vault, '--start', '2026-11-23', '--json'))
         self.assertEqual(entry.pop('out'), str(out))
+        self.assertEqual((entry.pop('contract'), count.pop('contract')), ('ai_usage/1', 'ai_usage_count/1'))
         self.assertEqual(entry, count)
         self.assertEqual(list(json.loads(out.with_suffix('.json').read_text(encoding='utf-8'))), list(entry) + ['out'])
         page = out.read_text(encoding='utf-8')
@@ -335,8 +336,11 @@ class ChatMemorySplit(Base):
         self.assertEqual(chat_events.scan(config, self.codex)['matched'], 1)
         root = chat_queue.queue(config)
         self.assertEqual(root, self.vault / '.agent' / 'chat-changes')
-        self.assertEqual(self.cli('pending'), chat_review.pending(root, 60))
-        self.assertEqual(self.cli('weekly', '--codex-home', self.codex, '--until', str(self.now)),
+        def plain(result):
+            self.assertEqual(result.pop('contract'), 'chat_memory/1')   # 名札だけが加わる（docs/contracts.md）
+            return result
+        self.assertEqual(plain(self.cli('pending')), chat_review.pending(root, 60))
+        self.assertEqual(plain(self.cli('weekly', '--codex-home', self.codex, '--until', str(self.now))),
                          chat_weekly.weekly(config, self.codex, self.now, 0, 30))
 
     def test_hook_never_stops_the_conversation(self):
