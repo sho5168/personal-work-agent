@@ -353,14 +353,6 @@ def local_context(vault, today=None, host=None, side_effects=True, split=False):
     if warning:
         parts.append('[注意] ' + warning + '会話の最初に、利用者へ一言伝えて確かめること（確かめるまで、会社の情報を新しく書かない）。')
     parts.append(rules(names, confidential['banned'], work_config.device() if ledger.enabled(vault, names) else None))
-    project_tool = Path(__file__).resolve().with_name('recall_project.py')
-    parts.append(f'案件が特定できたら python -X utf8 "{project_tool}" search --vault "{vault}" '
-                 '--project 案件の相対パス --query 作業名 を実行する。別案件の記憶は混ぜない。'
-                 'lessons と relations の根拠・後継を1段読み、適用条件の合う事実を回答に使う。'
-                 '必要な矛盾は ask --vault ... --project ... --note ... --id ... で記録し、ask=trueなら本人に質問する。'
-                 '明示回答は resolve に同じ引数と --answer 回答 --condition 適用条件を渡して保存する。'
-                 'pending は再質問せず、decisions は条件を確認して再利用する。'
-                 'source_cards は verified=true の原本を開き、指定シートまたはページを確認して回答に使う。')
     outside, parts = parts, []
     for section in (settings_summary(vault), index_summary(vault, names=names), digest_summary(vault), map_pointer(vault), decisions_summary(vault, names=names, today=today),
                     review_summary(vault, names=names), '\n'.join(extension_sections(vault, names, host, side_effects)),
