@@ -21,7 +21,7 @@
 | `skills/ai-usage` | 1週間のAI利用の図（「AIの使用時間」「週次のAI利用」、週次の定期実行） |
 | `skills/work` | 仕事の学び・キャリア・案件・会議の記録 |
 | `skills/work-organize` | 確認した対応候補のタスク反映と記憶への保存 |
-| `skills/self-improvement` | 週次の自己改善の点検（日記から直し所を提案する）。Gemini CLI では定期実行しないので、頼まれたときに動かす |
+| `skills/self-improvement` | 自己改善の点検（日記から直し所を提案する）。Gemini CLI では定期実行しないので、頼まれたときに動かす |
 | `skills/study-input`・`study-practice` | 資格学習のインプットと問題演習 |
 | `skills/skill-architecture`・`skill-harness`・`skill-test`・`skill-template` | スキル（手順書）の設計・試験・雛形 |
 | `skills/visualize` | 仕組み・手順を図で説明する |

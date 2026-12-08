@@ -20,7 +20,7 @@ Er lernt Ihre Arbeit aus den alltäglichen Gesprächen, erstellt selbst Skills (
 ![Vorher und nachher: gewöhnliche KI vergisst jedes Gespräch; dieser Agent merkt sich alles und wächst](docs/images/before-after.svg)
 
 - **Beginnt mit einem Gespräch**: Es genügt, 「設定を始める」 („Einrichtung starten“) zu senden und die Fragen zu beantworten. Der Ordner für das Gedächtnis und die regelmäßigen Läufe, etwa der Tagesplan am Morgen, das Aufräumen am Abend und die Wochenrückschau, stehen dann bereit. Sie müssen weder Befehle noch Konfigurationsdateien schreiben
-- **Wächst mit der Nutzung**: Bei jedem Gespräch merkt er sich, was Sie entschieden haben und wie Sie arbeiten. Abends räumt er das Gedächtnis mit dem „Dreaming“ auf; einmal pro Woche erstellt und testet er aus den im Gespräch geäußerten Beschwerden und Korrekturen selbst neue Skills und nutzt sie von da an, wenn es keine Probleme gibt
+- **Wächst mit der Nutzung**: Bei jedem Gespräch merkt er sich, was Sie entschieden haben und wie Sie arbeiten. Abends räumt er das Gedächtnis mit dem „Dreaming“ auf; montags, mittwochs und freitags erstellt und testet er aus den im Gespräch geäußerten Beschwerden und Korrekturen selbst neue Skills und nutzt sie von da an, wenn es keine Probleme gibt
 - **Das Gedächtnis gehört Ihnen**: Gedächtnis und Skills bleiben als gewöhnliche Textdateien in dem Ordner, den Sie gewählt haben. Das Plugin ist für alle gleich; nur der Gedächtnisordner unterscheidet sich
 - **Hält an, wo er anhalten muss**: Vor nicht rückgängig zu machenden Aktionen wie Löschen, Senden oder Bezahlen zeigt er immer den Inhalt und lässt ihn bestätigen
 
@@ -35,15 +35,15 @@ Der Weg, auf dem aus Gesprächen Gedächtnis wird und wächst, besteht aus den v
 1. **Lesen**: Beim Start der Sitzung werden der Ort des Gedächtnisordners, das Wichtigste aus der Konfigurationsdatei, das Inhaltsverzeichnis, die neuesten Zeilen des Entscheidungsprotokolls, ungeklärte Prüfnotizen und die Schreibregeln automatisch geladen (`scripts/memory_boot.py`. Bei Claude Code über die `hooks/hooks.json` des Plugins; bei Antigravity, Codex und Cursor über den Hook des jeweiligen Einstiegspunkts). Die Gemini CLI liest es zu Beginn des Gesprächs selbst, gemäß `GEMINI.md`. Wird der Gedächtnisordner über einen Konnektor genutzt, wird die Regel zum Lesen über den Konnektor geladen
 2. **Schreiben**: Während des Gesprächs schreibt er Entschiedenes, Vorlieben und „merk dir das“ sofort an den Anfang von `decisions.md`, Arbeitsbezogenes über die Person nach `profile/` und am Ende jedes Durchgangs in den Abschnitt „Protokoll“ des Tagebuchs in `diary/`
 3. **Aufräumen (Abend · `dreaming`)**: Er verschiebt Gelerntes aus dem Tagebuchprotokoll nach `profile/` und anderswohin, prüft auf Doppeltes, Aufblähung und Widersprüche und baut das Inhaltsverzeichnis neu auf. Unstimmigkeiten zwischen Aufzeichnungen schreibt er in die Prüfnotizen und fragt die Nutzerin oder den Nutzer am nächsten Morgen im „Tagesplan“. Nicht festgehaltene Gespräche werden im lokalen Gesprächsprotokoll gesucht und ins Tagebuch ergänzt (`scripts/diary_backfill.py`. Nur Claude Code. Der vollständige Gesprächstext wird nicht gespeichert)
-4. **Wachsenlassen (wöchentlich · `self-improvement`)**: Er schlägt aus den im Gespräch geäußerten Beschwerden und Korrekturen Verbesserungen vor; bei Genehmigung erstellt und testet er den Skill und nimmt nur den in Gebrauch, der den Test besteht (siehe „So korrigiert er sich selbst“ weiter unten)
+4. **Wachsenlassen (Mo · Mi · Fr · `self-improvement`)**: Er schlägt aus den im Gespräch geäußerten Beschwerden und Korrekturen Verbesserungen vor; bei Genehmigung erstellt und testet er den Skill und nimmt nur den in Gebrauch, der den Test besteht (siehe „So korrigiert er sich selbst“ weiter unten)
 
 Wie die Läufe am Abend und am Morgen angestoßen werden (regelmäßige Ausführungen der Desktop-Apps von Claude, Codex und Antigravity; es genügt, „richte die regelmäßigen Läufe ein“ zu sagen, dann erstellt der Agent sie), steht in `docs/scheduling.md`. Die Regeln zum Lesen und Schreiben des Gedächtnisses stehen in `skills/memory-conventions`. Zum Abschalten dient die Umgebungsvariable `WORK_AGENT_MEMORY_BOOT=0` (es wird nur das automatische Laden beim Sitzungsstart gestoppt).
 
-## So korrigiert er sich selbst (wöchentliche Selbstverbesserung)
+## So korrigiert er sich selbst (Selbstverbesserung)
 
 ![Wie er sich selbst korrigiert: aus Unzufriedenheit werden Vorschläge, und eine genehmigte Fähigkeit wird erst nach bestandenem Test genutzt](docs/images/self-improvement.svg)
 
-Ein wöchentlicher Lauf (`self-improvement`) sammelt aus Tagebuch, Entscheidungsprotokoll und Prüfnotizen der letzten 7 Tage Beschwerden, Korrekturen, Nacharbeiten und wiederholte Bitten und schlägt höchstens 3 Verbesserungen vor. Er schlägt nichts auf bloße Vermutung hin vor, sondern nur, wenn etwas mindestens 2-mal vorgekommen ist oder die Nutzerin oder der Nutzer sich deutlich beschwert hat.
+Ein regelmäßiger Lauf montags, mittwochs und freitags (`self-improvement`) sammelt aus Tagebuch, Entscheidungsprotokoll und Prüfnotizen der letzten 7 Tage Beschwerden, Korrekturen, Nacharbeiten und wiederholte Bitten und schlägt höchstens 3 Verbesserungen vor. Er schlägt nichts auf bloße Vermutung hin vor, sondern nur, wenn etwas mindestens 2-mal vorgekommen ist oder die Nutzerin oder der Nutzer sich deutlich beschwert hat.
 
 Nach der Genehmigung geht es in dieser Reihenfolge weiter. **Bis der Test bestanden ist, kommt nichts in die Version, die Sie täglich nutzen.**
 
@@ -55,7 +55,7 @@ Nach der Genehmigung geht es in dieser Reihenfolge weiter. **Bis der Test bestan
 
 ### Eigene Skills
 
-Wenn Sie dieselbe Bitte mehrfach äußern oder sagen, dass etwas verbessert werden soll, schlägt die wöchentliche Prüfung (`self-improvement`) vor: „Soll ich dafür eine Arbeitsanleitung erstellen?“ Es genügt, mit „Bitte“ zu antworten, dann erstellt der Agent sie im Gespräch. Die Nutzerin oder der Nutzer muss weder Dateien anfassen noch Befehle eingeben.
+Wenn Sie dieselbe Bitte mehrfach äußern oder sagen, dass etwas verbessert werden soll, schlägt die regelmäßige Prüfung (`self-improvement`) vor: „Soll ich dafür eine Arbeitsanleitung erstellen?“ Es genügt, mit „Bitte“ zu antworten, dann erstellt der Agent sie im Gespräch. Die Nutzerin oder der Nutzer muss weder Dateien anfassen noch Befehle eingeben.
 
 - Eigene Skills liegen in `skills/` des Gedächtnisordners, ein Ordner pro Skill (getrennt von den Standard-Skills des Plugins)
 - Bei jedem Gesprächsbeginn wird die Liste automatisch dem Agenten mitgeteilt und in eine Form kopiert, die der aktuelle Einstiegspunkt direkt nutzen kann, an dessen Ort für persönliche Skills (der Ort steht in der Host-Tabelle unten) (`scripts/memory_boot.py`. Zum Abschalten die Umgebungsvariable `WORK_AGENT_SKILL_SYNC=0`). Gibt es auf dem PC schon einen anderen Skill mit demselben Namen, wird er nicht überschrieben, sondern gefragt, ob der Name geändert werden soll. Gelöscht wird nichts
@@ -127,7 +127,7 @@ Verfügbare Einstiegspunkte (alle nutzen dieselben Arbeitsanleitungen; die Unter
 
 | Einstiegspunkt | Installation | Stand |
 |---|---|---|
-| Antigravity (App · agy CLI. Läuft mit Gemini) | Plugin | In der App auf echter Hardware bestätigt, von „Einrichtung starten“ bis zum „Tagesplan“ und zur wöchentlichen Selbstverbesserung (macOS). Das Demovideo nutzt diesen Einstiegspunkt |
+| Antigravity (App · agy CLI. Läuft mit Gemini) | Plugin | In der App auf echter Hardware bestätigt, von „Einrichtung starten“ bis zum „Tagesplan“ und zur Selbstverbesserung (macOS). Das Demovideo nutzt diesen Einstiegspunkt |
 | Claude Code (Desktop-App · CLI) | Plugin | Mit automatischen Tests und einem vollständigen Durchlauf bestätigt |
 | Codex (App · CLI) | Plugin | Installation und Laden der Arbeitsanleitungen in der CLI bestätigt. Das Gespräch wartet auf die Prüfung auf echter Hardware |
 | Gemini CLI | Erweiterung | Wartet auf die Prüfung auf echter Hardware |
@@ -374,6 +374,8 @@ Unterschiede:
 - Der Hook beim Sitzungsstart (`hooks/codex.json`) wirkt nur, wenn er in der Desktop-App von Codex von Hand eingerichtet wurde, und man muss in `/hooks` einmal „vertrauen“ antworten. Vertraut man nicht oder nutzt die CLI, führt der Agent gemäß der Arbeitsanleitung `agent-core` selbst `memory_boot.py --print --host codex` aus und liest es. Der über den Hook geladene Kontext wird auf etwa 3000 Zeichen gekürzt
 - Eigene Skills werden nach `~/.agents/skills` kopiert
 - Die Prüfung ist `python3 -X utf8 scripts/doctor.py --host codex`
+- Der Hook beim Sitzungsstart ruft `scripts/work_memory_boot.py` auf. Es liefert Projektabläufe und andere Anweisungen, die außerhalb der Datengrenze des Gedächtnisordners liegen müssen, getrennt vom Inhalt des Ordners
+- Die Hooks Stop und Interrupt (`hooks/codex.json`) halten jeden beendeten oder unterbrochenen Durchgang in `.agent/chat-changes/` des Gedächtnisordners fest (`scripts/chat_memory.py hook`). Die tägliche Prüfung an Werktagen (Mo-Fr 16:45) liest sie, um fehlende Einträge zu finden. Zur Nutzung tragen Sie die Zielprojekte unter `projects` in `CODEX_HOME/work-followup-memory.json` ein (siehe „Tägliche Prüfung (Codex)“ in `docs/scheduling.md`)
 
 Was nicht geht: Das erneute Einlesen der Gesprächsprotokolle (`diary_backfill.py`) funktioniert nur mit Claude Code.
 
@@ -400,7 +402,7 @@ Unterschiede:
 - `SPEC.md` — die Vision, die Bedeutung der einzelnen Teile und die Versprechen, die eingehalten werden
 - `.claude-plugin/plugin.json` · `marketplace.json` — Plugin-Definition für Claude Code (maßgeblich). Das `skills/` im Hauptverzeichnis wird automatisch geladen
 - `.antigravity-plugin/plugin.json` · `hooks.json` · `rules/AGENTS.md` — Definition für Antigravity, Hook beim Sitzungsstart und dauerhafte Regeln (Name und Version wie oben)
-- `.codex-plugin/plugin.json` · `.agents/plugins/marketplace.json` · `hooks/codex.json` — Definition für Codex, Marketplace und Hook beim Sitzungsstart (Name und Version wie oben)
+- `.codex-plugin/plugin.json` · `.agents/plugins/marketplace.json` · `hooks/codex.json` — Definition für Codex, Marketplace und Hook beim Sitzungsstart (Name und Version wie oben). Beim Sitzungsstart läuft `work_memory_boot.py`; Stop und Interrupt starten `chat_memory.py hook`.
 - `gemini-extension.json` · `GEMINI.md` — Definition und Kontextdatei für die Gemini CLI (Name und Version wie oben)
 - `skills/` — Arbeitsanleitungen (in einem einzigen Plugin zusammengeführt)
   - Gedächtnis (maßgebliche Regel ist `memory-conventions`)
@@ -413,13 +415,14 @@ Unterschiede:
   - `ai-usage` — macht daraus, wofür und wie viel die KI innerhalb einer Woche genutzt wurde, eine einzige HTML-Seite in Form eines Terminplans mit Kreisdiagrammen je Kategorie (`scripts/ai_usage.py`. Der Inhalt der Gespräche ist nicht enthalten, und die Dateien bleiben nur auf diesem PC)
   - `setup` — Ersteinrichtung (Eingangsinterview). Die Nutzerin oder der Nutzer wählt den Ort des Gedächtnisordners (gefundene Orte werden neutral aufgelistet), der Grundaufbau wird angelegt, und Vorlieben, Berechtigungen und Ziele werden erfragt und in die Konfigurationsdatei geschrieben
   - `agent-core` — die Grundlage für Rolle und Versprechen des Agenten (Tonfall, Termine, E-Mails, nicht rückgängig zu machende Aktionen, Umgang mit externem Text, Aufruf der Bereichsmodule, Austauschbarkeit der Einstiegspunkte)
-  - `work` — Arbeitsanleitungen je Bereich (Arbeitsaufzeichnung). Eigennamen und Orte werden in der Konfigurationsdatei bestimmt
+  - `work` — Arbeitsanleitungen je Bereich (Arbeitsaufzeichnung). Eigennamen und Orte werden in der Konfigurationsdatei bestimmt. Es durchsucht auch das Projektgedächtnis und prüft auf Widersprüche.
   - Arbeitsnachverfolgung (das Verbindungsziel für Chat, E-Mail und Termine wird in der Konfiguration gewählt. Slack und Outlook sind nur ein Beispiel; auch Google Chat, Gmail, Google Kalender usw. sind wählbar): `work-organize`
   - Zertifizierungslernen: `study-input` · `study-practice`
-  - Selbstverbesserung: `self-improvement` (schlägt wöchentlich aus dem Tagebuch Korrekturbedarf vor)
+  - Selbstverbesserung: `self-improvement` (schlägt montags, mittwochs und freitags aus dem Tagebuch Korrekturbedarf vor)
   - Skill-Entwicklung: `skill-architecture` · `skill-harness` · `skill-test`, Vorlage `skill-template`
   - Sonstiges: `visualize`
 - `scripts/` — Python für die Ersteinrichtung (`setup.py`), das Laden beim Sitzungsstart (`memory_boot.py`), das Nachtragen des Tagebuchs (`diary_backfill.py`), die wöchentliche KI-Nutzungsgrafik (`ai_usage.py`), Suche, Aufgabenansicht usw. Ort und Ordnernamen des Gedächtnisordners liest `scripts/work_config.py` aus der Konfiguration
+- Ebenfalls in `scripts/`: Suche im Projektgedächtnis und Widerspruchsprüfung (`recall_project.py`), Originalkarten für Excel/PDF (`source_cards.py`) und die Aufzeichnungen für die tägliche Codex-Prüfung (`chat_memory.py`)
 - `references/` — Detailregeln, auf die die Arbeitsanleitungen verweisen (Aufräumen des Gedächtnisses, Lernen usw.)
 - `commands/start.md` — Slash-Befehl `/personal-work-agent:start` (Ersteinrichtung starten)
 - `install.sh` · `install.ps1` — Einzeiler-Installer fürs Terminal (Plugin hinzufügen, Ersteinrichtung, Prüfung). `scripts/doctor.py` ist die Prüfung
@@ -430,7 +433,7 @@ Unterschiede:
 
 ### Tests
 
-Das Python in `scripts/` (nur Standardbibliothek, etwa 6,900 Zeilen) wird durch 334 automatische Tests geprüft. GitHub Actions führt sie bei jeder Änderung in drei Umgebungen aus: Linux (Python 3.9 und 3.13) und Windows (Python 3.13).
+Das Python in `scripts/` (nur Standardbibliothek, etwa 12,800 Zeilen) wird durch 552 automatische Tests geprüft. GitHub Actions führt sie bei jeder Änderung in drei Umgebungen aus: Linux (Python 3.9 und 3.13) und Windows (Python 3.13).
 
 ```
 python3 -X utf8 -m unittest discover -s tests
@@ -438,7 +441,7 @@ python3 -X utf8 -m unittest discover -s tests
 
 ## Stand (Funktionsprüfung)
 
-Version 0.14.0. Öffentliches Repository (MIT-Lizenz). Beitrag zum Google AI Challenge (Google Japan), Kategorie Arbeiten und Lernen.
+Version 0.21.0. Öffentliches Repository (MIT-Lizenz). Beitrag zum Google AI Challenge (Google Japan), Kategorie Arbeiten und Lernen.
 
 **Was funktioniert** (durch automatische Tests bestätigt. Die Tests laufen unter Linux mit Python 3.9 und 3.13 und unter Windows mit Python 3.13)
 
@@ -452,7 +455,7 @@ Version 0.14.0. Öffentliches Repository (MIT-Lizenz). Beitrag zum Google AI Cha
 **Was noch nicht auf echter Hardware geprüft wurde**
 
 - Windows-Installer (`install.ps1`): nur bis zur Prüfung von Syntax und Optionen. Ein vollständiger Durchlauf auf einem echten Windows ist nicht bestätigt
-- Antigravity: In der macOS-App sind Laden des Plugins, „Einrichtung starten“, Hook beim Sitzungsstart, „Tagesplan“, wöchentliche Selbstverbesserung, KI-Nutzungsgrafik und Diagramme bestätigt (Aufnahme des Demovideos). Die Installation mit `agy plugin install` und Windows sind nicht bestätigt
+- Antigravity: In der macOS-App sind Laden des Plugins, „Einrichtung starten“, Hook beim Sitzungsstart, „Tagesplan“, Selbstverbesserung, KI-Nutzungsgrafik und Diagramme bestätigt (Aufnahme des Demovideos). Die Installation mit `agy plugin install` und Windows sind nicht bestätigt
 - Gespräch in Codex: In der CLI sind Installation und Laden der Arbeitsanleitungen bestätigt, aber nicht das tatsächliche Gespräch, das Vertrauen in den Hook und die Installation in der App
 - Tatsächlicher Betrieb in der Gemini CLI: Der Ablauf, Arbeitsanleitungen gemäß `GEMINI.md` zu lesen, ist in einer echten Gemini CLI nicht bestätigt
 - Cursor: Laden des Plugins, Hook beim Sitzungsstart und Gespräch sind nicht bestätigt (nur nach der Dokumentation von Cursor gebaut)

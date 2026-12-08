@@ -19,8 +19,8 @@ Nó học công việc của bạn từ những cuộc trò chuyện hằng ngà
 
 ![Trước và sau: AI thông thường quên sau mỗi cuộc trò chuyện; tác tử này ghi nhớ và lớn lên](docs/images/before-after.svg)
 
-- **Bắt đầu bằng trò chuyện**: chỉ cần gửi 「設定を始める」 («bắt đầu thiết lập») rồi trả lời các câu hỏi. Thư mục để lưu bộ nhớ và các lần chạy định kỳ như lịch buổi sáng, sắp xếp buổi tối, xem lại hằng tuần sẽ được chuẩn bị đầy đủ. Không cần gõ lệnh hay viết tệp cấu hình
-- **Càng dùng càng lớn**: mỗi lần trò chuyện, nó ghi nhớ những gì bạn đã quyết định và cách bạn làm việc. Buổi tối nó sắp xếp bộ nhớ bằng «dreaming»; mỗi tuần một lần, từ những phàn nàn và chỉnh sửa xuất hiện trong trò chuyện, nó tự tạo skill mới, kiểm thử, và nếu không có vấn đề thì dùng từ lần sau
+- **Bắt đầu bằng trò chuyện**: chỉ cần gửi 「設定を始める」 («bắt đầu thiết lập») rồi trả lời các câu hỏi. Thư mục để lưu bộ nhớ và các lần chạy định kỳ như lịch buổi sáng, sắp xếp buổi tối, kiểm tra tự cải tiến sẽ được chuẩn bị đầy đủ. Không cần gõ lệnh hay viết tệp cấu hình
+- **Càng dùng càng lớn**: mỗi lần trò chuyện, nó ghi nhớ những gì bạn đã quyết định và cách bạn làm việc. Buổi tối nó sắp xếp bộ nhớ bằng «dreaming»; vào thứ Hai, thứ Tư và thứ Sáu, từ những phàn nàn và chỉnh sửa xuất hiện trong trò chuyện, nó tự tạo skill mới, kiểm thử, và nếu không có vấn đề thì dùng từ lần sau
 - **Bộ nhớ là của bạn**: bộ nhớ và skill được lưu thành các tệp văn bản thông thường trong thư mục bạn chọn. Plugin giống nhau với mọi người; thứ khác nhau chỉ là thư mục bộ nhớ
 - **Dừng đúng chỗ cần dừng**: trước những thao tác không thể hoàn tác như xóa, gửi, thanh toán, nó luôn trình bày nội dung và xin xác nhận
 
@@ -35,15 +35,15 @@ Quá trình trò chuyện trở thành bộ nhớ và lớn dần gồm bốn b�
 1. **Đọc**: khi bắt đầu phiên, vị trí thư mục bộ nhớ, các điểm chính của tệp cấu hình, mục lục, các dòng mới nhất của nhật ký quyết định, các ghi chú kiểm tra chưa giải quyết và quy tắc ghi được nạp tự động (`scripts/memory_boot.py`. Với Claude Code, nạp qua `hooks/hooks.json` của plugin; với Antigravity, Codex và Cursor, nạp qua hook của từng điểm vào). Gemini CLI tự đọc ở đầu cuộc trò chuyện theo `GEMINI.md`. Khi thư mục bộ nhớ dùng qua trình kết nối, quy tắc đọc qua trình kết nối sẽ được nạp
 2. **Ghi**: trong lúc trò chuyện, nó ghi ngay những điều đã quyết, sở thích và các «hãy nhớ điều này» vào đầu `decisions.md`; những điều về công việc của bản thân vào `profile/`; và cuối mỗi lượt vào mục «Nhật ký» của nhật ký ngày trong `diary/`
 3. **Sắp xếp (buổi tối · `dreaming`)**: chuyển những điều học được từ nhật ký sang `profile/` và các nơi khác, kiểm tra trùng lặp, phình to và mâu thuẫn, rồi dựng lại mục lục. Những chỗ ghi chép không khớp được ghi vào ghi chú kiểm tra và hỏi người dùng trong «lịch hôm nay» sáng hôm sau. Những cuộc trò chuyện quên ghi được tìm trong nhật ký trò chuyện cục bộ rồi bổ sung vào nhật ký ngày (`scripts/diary_backfill.py`. Chỉ Claude Code. Toàn văn cuộc trò chuyện không được lưu)
-4. **Nuôi lớn (hằng tuần · `self-improvement`)**: đề xuất cách sửa từ những phàn nàn và chỉnh sửa trong trò chuyện; nếu được duyệt thì tạo skill, kiểm thử, và chỉ bắt đầu dùng những skill đạt (xem «Cơ chế tự sửa» bên dưới)
+4. **Nuôi lớn (thứ Hai · Tư · Sáu · `self-improvement`)**: đề xuất cách sửa từ những phàn nàn và chỉnh sửa trong trò chuyện; nếu được duyệt thì tạo skill, kiểm thử, và chỉ bắt đầu dùng những skill đạt (xem «Cơ chế tự sửa» bên dưới)
 
 Cách kích hoạt các lần chạy buổi tối và buổi sáng (chạy định kỳ của ứng dụng máy tính Claude, Codex và Antigravity; chỉ cần nhờ «hãy thiết lập chạy định kỳ» là tác tử tạo giúp) có trong `docs/scheduling.md`. Quy tắc đọc và ghi bộ nhớ có trong `skills/memory-conventions`. Muốn dừng, dùng biến môi trường `WORK_AGENT_MEMORY_BOOT=0` (chỉ dừng việc nạp tự động lúc bắt đầu phiên).
 
-## Cơ chế tự sửa (tự cải tiến hằng tuần)
+## Cơ chế tự sửa (tự cải tiến)
 
 ![Cơ chế tự sửa: phàn nàn thành đề xuất, kỹ năng được duyệt chỉ dùng khi đã qua kiểm thử](docs/images/self-improvement.svg)
 
-Một lần chạy định kỳ hằng tuần (`self-improvement`) nhặt ra từ nhật ký, nhật ký quyết định và ghi chú kiểm tra của 7 ngày gần nhất những phàn nàn, chỉnh sửa, việc làm lại và yêu cầu lặp đi lặp lại, rồi đề xuất tối đa 3 cách sửa. Nó không đề xuất chỉ dựa trên phỏng đoán, mà chỉ khi việc đó xảy ra từ 2 lần trở lên hoặc người dùng đã nói rõ sự không hài lòng.
+Một lần chạy định kỳ vào thứ Hai, thứ Tư và thứ Sáu (`self-improvement`) nhặt ra từ nhật ký, nhật ký quyết định và ghi chú kiểm tra của 7 ngày gần nhất những phàn nàn, chỉnh sửa, việc làm lại và yêu cầu lặp đi lặp lại, rồi đề xuất tối đa 3 cách sửa. Nó không đề xuất chỉ dựa trên phỏng đoán, mà chỉ khi việc đó xảy ra từ 2 lần trở lên hoặc người dùng đã nói rõ sự không hài lòng.
 
 Sau khi được duyệt, quy trình tiến hành theo thứ tự sau. **Cho đến khi vượt qua kiểm thử, nó không được đưa vào phiên bản bạn dùng hằng ngày.**
 
@@ -55,7 +55,7 @@ Sau khi được duyệt, quy trình tiến hành theo thứ tự sau. **Cho đ�
 
 ### Skill riêng của bạn
 
-Khi bạn nhờ cùng một việc nhiều lần hoặc nói rằng cần sửa gì đó, bước kiểm tra hằng tuần (`self-improvement`) sẽ đề xuất «bạn có muốn tạo một quy trình như thế này không?». Chỉ cần trả lời «nhờ bạn» là tác tử tạo trong lúc trò chuyện. Người dùng không cần chạm vào tệp hay gõ lệnh.
+Khi bạn nhờ cùng một việc nhiều lần hoặc nói rằng cần sửa gì đó, bước kiểm tra định kỳ (`self-improvement`) sẽ đề xuất «bạn có muốn tạo một quy trình như thế này không?». Chỉ cần trả lời «nhờ bạn» là tác tử tạo trong lúc trò chuyện. Người dùng không cần chạm vào tệp hay gõ lệnh.
 
 - Skill riêng được đặt trong `skills/` của thư mục bộ nhớ, mỗi skill một thư mục (tách biệt với các skill chuẩn của plugin)
 - Mỗi lần bắt đầu trò chuyện, danh sách được tự động báo cho tác tử và được sao chép sang dạng mà điểm vào hiện tại có thể dùng trực tiếp, tại nơi đặt skill cá nhân của nó (nơi đặt xem bảng host bên dưới) (`scripts/memory_boot.py`. Muốn dừng, biến môi trường `WORK_AGENT_SKILL_SYNC=0`). Nếu trên máy đã có skill khác trùng tên, nó không ghi đè mà hỏi xem có đổi tên không. Không bao giờ xóa
@@ -127,7 +127,7 @@ Các điểm vào có thể dùng (đều dùng cùng các quy trình; sự khá
 
 | Điểm vào | Cách cài | Tình trạng |
 |---|---|---|
-| Antigravity (ứng dụng · agy CLI. Chạy bằng Gemini) | plugin | Đã kiểm tra trên máy thật trong ứng dụng, từ «bắt đầu thiết lập» đến «lịch hôm nay» và tự cải tiến hằng tuần (macOS). Video minh họa dùng điểm vào này |
+| Antigravity (ứng dụng · agy CLI. Chạy bằng Gemini) | plugin | Đã kiểm tra trên máy thật trong ứng dụng, từ «bắt đầu thiết lập» đến «lịch hôm nay» và tự cải tiến (macOS). Video minh họa dùng điểm vào này |
 | Claude Code (ứng dụng máy tính · CLI) | plugin | Đã xác nhận bằng kiểm thử tự động và chạy thử trọn quy trình |
 | Codex (ứng dụng · CLI) | plugin | Đã xác nhận việc cài đặt và nạp quy trình trên CLI. Phần trò chuyện đang chờ kiểm tra trên máy thật |
 | Gemini CLI | tiện ích mở rộng | Đang chờ kiểm tra trên máy thật |
@@ -374,6 +374,8 @@ Trong ứng dụng, thêm cùng marketplace đó từ `/plugins` (màn hình plu
 - Hook lúc bắt đầu phiên (`hooks/codex.json`) chỉ hoạt động khi được cài thủ công trong ứng dụng máy tính của Codex, và cần trả lời «tin cậy» một lần trong `/hooks`. Nếu không tin cậy hoặc dùng CLI, tác tử theo quy trình `agent-core` tự chạy `memory_boot.py --print --host codex` để đọc. Ngữ cảnh nạp qua hook bị cắt ở khoảng 3000 ký tự
 - Nơi sao chép skill riêng là `~/.agents/skills`
 - Kiểm tra bằng `python3 -X utf8 scripts/doctor.py --host codex`
+- Hook lúc bắt đầu phiên chạy `scripts/work_memory_boot.py`, chuyển các quy trình của dự án và những chỉ dẫn khác phải nằm ngoài ranh giới dữ liệu của thư mục bộ nhớ, tách khỏi nội dung thư mục
+- Hook Stop và Interrupt (`hooks/codex.json`) ghi mỗi lượt đã xong hoặc bị ngắt vào `.agent/chat-changes/` của thư mục bộ nhớ (`scripts/chat_memory.py hook`). Bước kiểm tra hằng ngày vào ngày làm việc (thứ Hai-thứ Sáu 16:45) đọc chúng để tìm chỗ bị sót. Để dùng, ghi các dự án cần theo dõi vào `projects` trong `CODEX_HOME/work-followup-memory.json` (xem «Kiểm tra hằng ngày (Codex)» trong `docs/scheduling.md`)
 
 Việc không làm được: đọc lại nhật ký trò chuyện (`diary_backfill.py`) chỉ có ở Claude Code.
 
@@ -400,7 +402,7 @@ Mở lại Cursor (hoặc chạy «Developer: Reload Window» bằng lệnh), r�
 - `SPEC.md` — ý tưởng, ý nghĩa của từng phần và các cam kết phải giữ
 - `.claude-plugin/plugin.json` · `marketplace.json` — định nghĩa plugin của Claude Code (bản gốc). `skills/` ở thư mục gốc được nạp tự động
 - `.antigravity-plugin/plugin.json` · `hooks.json` · `rules/AGENTS.md` — định nghĩa cho Antigravity, hook lúc bắt đầu phiên và quy tắc thường trực (tên và phiên bản giống ở trên)
-- `.codex-plugin/plugin.json` · `.agents/plugins/marketplace.json` · `hooks/codex.json` — định nghĩa cho Codex, marketplace và hook lúc bắt đầu phiên (tên và phiên bản giống ở trên)
+- `.codex-plugin/plugin.json` · `.agents/plugins/marketplace.json` · `hooks/codex.json` — định nghĩa cho Codex, marketplace và hook lúc bắt đầu phiên (tên và phiên bản giống ở trên). Lúc bắt đầu phiên chạy `work_memory_boot.py`; Stop và Interrupt chạy `chat_memory.py hook`.
 - `gemini-extension.json` · `GEMINI.md` — định nghĩa và tệp ngữ cảnh cho Gemini CLI (tên và phiên bản giống ở trên)
 - `skills/` — các quy trình (đã gộp thành một plugin)
   - Bộ nhớ (quy tắc gốc là `memory-conventions`)
@@ -413,13 +415,14 @@ Mở lại Cursor (hoặc chạy «Developer: Reload Window» bằng lệnh), r�
   - `ai-usage` — biến việc dùng AI vào việc gì và bao nhiêu trong một tuần thành một trang HTML dạng lịch kèm biểu đồ tròn theo phân loại (`scripts/ai_usage.py`. Không chứa nội dung trò chuyện, và tệp chỉ nằm trong máy tính này)
   - `setup` — thiết lập ban đầu (phỏng vấn đầu tiên). Người dùng chọn vị trí thư mục bộ nhớ (các vị trí tìm thấy được liệt kê trung lập), tạo cấu trúc ban đầu, hỏi sở thích · quyền hạn · mục tiêu rồi ghi vào tệp cấu hình
   - `agent-core` — nền tảng về vai trò và cam kết của tác tử (giọng điệu · lịch · thư · thao tác không thể hoàn tác · cách xử lý văn bản bên ngoài · gọi mô-đun lĩnh vực · khả năng thay đổi điểm vào)
-  - `work` — quy trình theo lĩnh vực (ghi chép công việc). Tên riêng và địa điểm được quyết định trong tệp cấu hình
+  - `work` — quy trình theo lĩnh vực (ghi chép công việc). Tên riêng và địa điểm được quyết định trong tệp cấu hình. Nó cũng tìm trong bộ nhớ của dự án và kiểm tra mâu thuẫn.
   - Theo dõi công việc (nơi kết nối chat · thư · lịch được chọn trong cấu hình. Slack · Outlook chỉ là một ví dụ, cũng có thể chọn Google Chat · Gmail · Google Lịch, v.v.): `work-organize`
   - Học chứng chỉ: `study-input` · `study-practice`
-  - Tự cải tiến: `self-improvement` (hằng tuần đề xuất chỗ cần sửa từ nhật ký)
+  - Tự cải tiến: `self-improvement` (vào thứ Hai, thứ Tư và thứ Sáu đề xuất chỗ cần sửa từ nhật ký)
   - Phát triển skill: `skill-architecture` · `skill-harness` · `skill-test`, mẫu `skill-template`
   - Khác: `visualize`
 - `scripts/` — Python cho thiết lập ban đầu (`setup.py`), nạp lúc bắt đầu phiên (`memory_boot.py`), bổ sung nhật ký (`diary_backfill.py`), biểu đồ dùng AI hằng tuần (`ai_usage.py`), tìm kiếm, màn hình tác vụ, v.v. Vị trí thư mục bộ nhớ và tên thư mục do `scripts/work_config.py` đọc từ cấu hình
+- Cũng trong `scripts/`: tìm kiếm bộ nhớ dự án và kiểm tra mâu thuẫn (`recall_project.py`), thẻ nguồn Excel/PDF (`source_cards.py`) và bản ghi cho bước kiểm tra hằng ngày của Codex (`chat_memory.py`)
 - `references/` — các quy tắc chi tiết mà quy trình tham chiếu (sắp xếp bộ nhớ · học tập, v.v.)
 - `commands/start.md` — lệnh gạch chéo `/personal-work-agent:start` (bắt đầu thiết lập ban đầu)
 - `install.sh` · `install.ps1` — trình cài một dòng từ terminal (thêm plugin · thiết lập ban đầu · kiểm tra). `scripts/doctor.py` là phần kiểm tra
@@ -430,7 +433,7 @@ Mở lại Cursor (hoặc chạy «Developer: Reload Window» bằng lệnh), r�
 
 ### Kiểm thử
 
-Python trong `scripts/` (chỉ dùng thư viện chuẩn, khoảng 6,900 dòng) được xác nhận bằng 334 bài kiểm thử tự động. GitHub Actions chạy chúng mỗi lần trong ba môi trường: Linux (Python 3.9 và 3.13) và Windows (Python 3.13).
+Python trong `scripts/` (chỉ dùng thư viện chuẩn, khoảng 12,800 dòng) được xác nhận bằng 552 bài kiểm thử tự động. GitHub Actions chạy chúng mỗi lần trong ba môi trường: Linux (Python 3.9 và 3.13) và Windows (Python 3.13).
 
 ```
 python3 -X utf8 -m unittest discover -s tests
@@ -438,7 +441,7 @@ python3 -X utf8 -m unittest discover -s tests
 
 ## Tình trạng (xác nhận hoạt động)
 
-Phiên bản 0.14.0. Kho mã công khai (giấy phép MIT). Tác phẩm dự thi Google AI Challenge (Google Japan), hạng mục Làm việc và Học tập.
+Phiên bản 0.21.0. Kho mã công khai (giấy phép MIT). Tác phẩm dự thi Google AI Challenge (Google Japan), hạng mục Làm việc và Học tập.
 
 **Những phần chạy được** (đã xác nhận bằng kiểm thử tự động. Kiểm thử chạy trên Python 3.9 và 3.13 của Linux và Python 3.13 của Windows)
 
@@ -452,7 +455,7 @@ Phiên bản 0.14.0. Kho mã công khai (giấy phép MIT). Tác phẩm dự thi
 **Những phần chưa kiểm tra trên máy thật**
 
 - Trình cài của Windows (`install.ps1`): mới kiểm tra đến cú pháp và các lựa chọn. Chưa xác nhận chạy trọn trên Windows thật
-- Antigravity: trên ứng dụng macOS, đã xác nhận việc nạp plugin · «bắt đầu thiết lập» · hook lúc bắt đầu phiên · «lịch hôm nay» · tự cải tiến hằng tuần · biểu đồ dùng AI · sơ đồ (quay video minh họa). Chưa xác nhận việc cài bằng `agy plugin install` và Windows
+- Antigravity: trên ứng dụng macOS, đã xác nhận việc nạp plugin · «bắt đầu thiết lập» · hook lúc bắt đầu phiên · «lịch hôm nay» · tự cải tiến · biểu đồ dùng AI · sơ đồ (quay video minh họa). Chưa xác nhận việc cài bằng `agy plugin install` và Windows
 - Trò chuyện trên Codex: đã xác nhận cài đặt và nạp quy trình trên CLI, nhưng chưa xác nhận trò chuyện thực tế · việc tin cậy hook · việc cài trong ứng dụng
 - Hoạt động thực tế trên Gemini CLI: luồng đọc quy trình theo `GEMINI.md` chưa được xác nhận trên Gemini CLI thật
 - Cursor: chưa xác nhận việc nạp plugin · hook lúc bắt đầu phiên · trò chuyện (chỉ làm theo tài liệu của Cursor)

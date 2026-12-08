@@ -19,8 +19,8 @@
 
 ![使用前後對比：一般 AI 每次都會忘記，這個代理會記住並成長](docs/images/before-after.svg)
 
-- **從對話開始**：只需發送「設定を始める」（"開始設定"）並回答問題，存放記憶的資料夾，以及每天早上的行程、晚上的整理、每週的復盤等定期任務就都準備好了。無需輸入指令，也無需編寫設定檔案
-- **越用越好用**：每次對話，它都會記住你做出的決定和你的工作方式。夜間透過"Dreaming"整理記憶；每週一次，它會根據對話中出現的不滿和糾正，自己生成新技能並測試，沒有問題就從下次開始使用
+- **從對話開始**：只需發送「設定を始める」（"開始設定"）並回答問題，存放記憶的資料夾，以及每天早上的行程、晚上的整理、自我改進的檢查等定期任務就都準備好了。無需輸入指令，也無需編寫設定檔案
+- **越用越好用**：每次對話，它都會記住你做出的決定和你的工作方式。夜間透過"Dreaming"整理記憶；每週一、三、五，它會根據對話中出現的不滿和糾正，自己生成新技能並測試，沒有問題就從下次開始使用
 - **記憶屬於你自己**：記憶和技能保存為你所選資料夾中的普通文字檔案。外掛對每個人都一樣，不同的只有記憶資料夾
 - **該停的地方一定會停**：在刪除、發送、付款等無法撤銷的操作之前，一定會先展示內容並請你確認
 
@@ -35,15 +35,15 @@
 1. **讀取**：會話開始時，記憶資料夾的位置、設定檔案的要點、目錄、決定日誌的最新幾行、確認備忘中未解決的事項，以及寫入規則，會自動載入（`scripts/memory_boot.py`。Claude Code 透過外掛的 `hooks/hooks.json`、Antigravity・Codex・Cursor 透過各自入口的掛鉤載入）。Gemini CLI 則按照 `GEMINI.md` 在對話開頭自己去讀。記憶資料夾透過連接器訪問時，載入的是透過連接器讀取的規則
 2. **寫入**：對話中，已決定的事項、偏好和"請記住"的內容寫到 `decisions.md` 的開頭；與本人工作相關的內容寫到 `profile/`；每輪結束時寫入 `diary/` 日記的"日誌"一節，當場完成
 3. **整理（夜間・`dreaming`）**：把日記日誌中的收獲移入 `profile/` 等位置，檢查重複、臃腫和矛盾，並重建目錄。記錄之間的不一致會寫進確認備忘，第二天早上在"今日行程"中詢問你。漏寫的對話，會從本地的對話日誌中查找並補進日記（`scripts/diary_backfill.py`。僅限 Claude Code。不保存對話全文）
-4. **培養（每週一次・`self-improvement`）**：根據對話中出現的不滿和糾正提出改進方案，獲準後創建技能並測試，只有透過的才開始使用（見下文"自我改進的機制"）
+4. **培養（週一・週三・週五・`self-improvement`）**：根據對話中出現的不滿和糾正提出改進方案，獲準後創建技能並測試，只有透過的才開始使用（見下文"自我改進的機制"）
 
 夜間和早晨的喚醒方式（Claude、Codex、Antigravity 桌面應用的定期任務。只要說"幫我設定定期任務"，智慧代理就會創建）見 `docs/scheduling.md`。記憶讀寫的規範見 `skills/memory-conventions`。想停用時，設定環境變量 `WORK_AGENT_MEMORY_BOOT=0`（只會停止會話開始時的自動載入）。
 
-## 自我改進的機制（每週的自我改進）
+## 自我改進的機制（自我改進）
 
 ![自我改進：從不滿中提出建議，核准後做出的技能在通過測試前不會使用](docs/images/self-improvement.svg)
 
-每週一次的定期任務（`self-improvement`），會從最近 7 天的日記、決定日誌和確認備忘中找出不滿、糾正、返工和重複的請求，最多提出 3 條改進方案。不會僅憑猜測提案，只有在同類事情出現 2 次以上，或使用者明確表達了不滿時才會提出。
+每週一、三、五的定期任務（`self-improvement`），會從最近 7 天的日記、決定日誌和確認備忘中找出不滿、糾正、返工和重複的請求，最多提出 3 條改進方案。不會僅憑猜測提案，只有在同類事情出現 2 次以上，或使用者明確表達了不滿時才會提出。
 
 獲準後，按以下順序進行。**在透過測試之前，不會放進平時使用的版本。**
 
@@ -55,7 +55,7 @@
 
 ### 專屬技能
 
-當你多次提出同樣的請求，或告訴它"請改進一下"，每週的檢查（`self-improvement`）會建議"要不要做一份這樣的操作手冊？"。你只需回答"好的"，智慧代理就會在對話中完成創建。使用者不需要動檔案，也不需要輸入指令。
+當你多次提出同樣的請求，或告訴它"請改進一下"，定期的檢查（`self-improvement`）會建議"要不要做一份這樣的操作手冊？"。你只需回答"好的"，智慧代理就會在對話中完成創建。使用者不需要動檔案，也不需要輸入指令。
 
 - 專屬技能放在記憶資料夾的 `skills/` 中，每個技能一個資料夾（與外掛自帶的標準技能分開）
 - 每次開始對話時，技能清單會自動告知智慧代理，並被複製到目前入口的專屬技能存放位置，成為可直接使用的形式（位置見下方 host 的表）（`scripts/memory_boot.py`。想停用時設定環境變量 `WORK_AGENT_SKILL_SYNC=0`）。電腦上已有同名的其他技能時，不會覆蓋，而是確認是否改名。絕不會刪除
@@ -127,7 +127,7 @@ claude plugin uninstall memory-dreaming@memory-dreaming
 
 | 入口 | 安裝方式 | 狀態 |
 |---|---|---|
-| Antigravity（應用・agy CLI。由 Gemini 驅動） | 外掛 | 已在應用中實機驗證，從"開始設定"到"今日行程"、每週自我改進（macOS）。演示影片使用的就是這個入口 |
+| Antigravity（應用・agy CLI。由 Gemini 驅動） | 外掛 | 已在應用中實機驗證，從"開始設定"到"今日行程"、自我改進（macOS）。演示影片使用的就是這個入口 |
 | Claude Code（桌面應用・CLI） | 外掛 | 已透過自動測試和完整流程驗證 |
 | Codex（應用・CLI） | 外掛 | 已在 CLI 中確認安裝和操作手冊的載入。對話等待實機驗證 |
 | Gemini CLI | 擴充功能 | 等待實機驗證 |
@@ -374,6 +374,8 @@ codex plugin add personal-work-agent@personal-work-agent
 - 會話開始的掛鉤（`hooks/codex.json`），只有在 Codex 桌面應用中手動安裝時才起作用，並且需要在 `/hooks` 中回答一次"信任"。不信任或使用 CLI 時，智慧代理按照 `agent-core` 操作手冊，自己執行 `memory_boot.py --print --host codex` 來讀取。透過掛鉤載入的上下文會被截斷到約 3000 個字符
 - 專屬技能的複製目標是 `~/.agents/skills`
 - 檢查用 `python3 -X utf8 scripts/doctor.py --host codex`
+- 會話開始的掛鉤會執行 `scripts/work_memory_boot.py`，把專案的操作手冊等必須放在記憶資料夾資料邊界之外的指示，與資料夾內容分開送達
+- Stop・Interrupt 掛鉤（`hooks/codex.json`）會把結束或中斷的回合記錄到記憶資料夾的 `.agent/chat-changes/`（`scripts/chat_memory.py hook`）。工作日的每日檢查（週一至週五 16:45）會讀取這些記錄，確認有沒有漏記。要使用的話，把目標專案寫進 `CODEX_HOME/work-followup-memory.json` 的 `projects`（見 `docs/scheduling.md` 的「每日檢查（Codex）」）
 
 做不到的事：對話日誌的補讀（`diary_backfill.py`）僅限 Claude Code。
 
@@ -400,7 +402,7 @@ git clone https://github.com/sho5168/personal-work-agent ~/.cursor/plugins/local
 - `SPEC.md` — 構想・各部分的含義・必須遵守的約定
 - `.claude-plugin/plugin.json`・`marketplace.json` — Claude Code 的外掛定義（正本）。根目錄的 `skills/` 會被自動載入
 - `.antigravity-plugin/plugin.json`・`hooks.json`・`rules/AGENTS.md` — Antigravity 用的定義・會話開始的掛鉤・常駐規則（名稱・版本與上面相同）
-- `.codex-plugin/plugin.json`・`.agents/plugins/marketplace.json`・`hooks/codex.json` — Codex 用的定義・市場・會話開始的掛鉤（名稱・版本與上面相同）
+- `.codex-plugin/plugin.json`・`.agents/plugins/marketplace.json`・`hooks/codex.json` — Codex 用的定義・市場・會話開始的掛鉤（名稱・版本與上面相同）。會話開始時執行 `work_memory_boot.py`，Stop・Interrupt 執行 `chat_memory.py hook`。
 - `gemini-extension.json`・`GEMINI.md` — Gemini CLI 用的定義和上下文檔案（名稱・版本與上面相同）
 - `skills/` — 操作手冊（已整合為一個外掛）
   - 記憶（規範以 `memory-conventions` 為準）
@@ -413,13 +415,14 @@ git clone https://github.com/sho5168/personal-work-agent ~/.cursor/plugins/local
   - `ai-usage` — 把一週內在什麼事上花了多少 AI 的情況，做成行程表形式加按類別的餅圖的一頁 HTML（`scripts/ai_usage.py`。不包含對話內容，檔案只留在這台電腦內）
   - `setup` — 首次設定（初始訪談）。由使用者選擇記憶資料夾的位置（把找到的位置中立地列出），創建最初的結構，詢問偏好・權限・目標並寫入設定檔案
   - `agent-core` — 智慧代理的角色和約定的基礎（語氣・行程・郵件・無法撤銷的操作・外部正文的處理・領域模塊的調用・入口的可替換性）
-  - `work` — 按領域劃分的操作手冊（工作記錄）。專有名稱和位置由設定檔案決定
+  - `work` — 按領域劃分的操作手冊（工作記錄）。專有名稱和位置由設定檔案決定。還會檢索專案的記憶，並確認有沒有矛盾。
   - 工作跟進（聊天・郵件・行程的連接目標在設定中選擇。Slack・Outlook 只是例子之一，也可以選 Google Chat・Gmail・Google 日歷等）：`work-organize`
   - 資格學習：`study-input`・`study-practice`
-  - 自我改進：`self-improvement`（每週根據日記提出需要改進之處）
+  - 自我改進：`self-improvement`（每週一、三、五根據日記提出需要改進之處）
   - 技能開發：`skill-architecture`・`skill-harness`・`skill-test`，範本 `skill-template`
   - 其他：`visualize`
 - `scripts/` — 首次設定（`setup.py`）・會話開始的載入（`memory_boot.py`）・日記補讀（`diary_backfill.py`）・每週 AI 使用圖（`ai_usage.py`）・搜索・任務界面等 Python。記憶資料夾的位置和資料夾名稱由 `scripts/work_config.py` 從設定中讀取
+- `scripts/` 裡還有：專案記憶的檢索與矛盾確認（`recall_project.py`）、Excel／PDF 的原件卡片（`source_cards.py`）、Codex 每日檢查用的記錄（`chat_memory.py`）
 - `references/` — 操作手冊引用的細則（記憶整理・學習等）
 - `commands/start.md` — 斜槓指令 `/personal-work-agent:start`（開始首次設定）
 - `install.sh`・`install.ps1` — 從終端機安裝的一行安裝器（添加外掛・首次設定・檢查）。`scripts/doctor.py` 用於檢查
@@ -430,7 +433,7 @@ git clone https://github.com/sho5168/personal-work-agent ~/.cursor/plugins/local
 
 ### 測試
 
-`scripts/` 的 Python（只用標準庫，約 6,900 行），由 334 個自動測試來驗證。透過 GitHub Actions，每次都在 Linux（Python 3.9・3.13）和 Windows（Python 3.13）這 3 個環境中執行。
+`scripts/` 的 Python（只用標準庫，約 12,800 行），由 552 個自動測試來驗證。透過 GitHub Actions，每次都在 Linux（Python 3.9・3.13）和 Windows（Python 3.13）這 3 個環境中執行。
 
 ```
 python3 -X utf8 -m unittest discover -s tests
@@ -438,7 +441,7 @@ python3 -X utf8 -m unittest discover -s tests
 
 ## 狀態（執行驗證）
 
-版本 0.14.0。公開儲存庫（MIT 許可證）。參賽作品：Google AI Challenge（Google Japan）「工作・學習」部門。
+版本 0.21.0。公開儲存庫（MIT 許可證）。參賽作品：Google AI Challenge（Google Japan）「工作・學習」部門。
 
 **可以執行的部分**（由自動測試驗證。測試在 Linux 的 Python 3.9・3.13 和 Windows 的 Python 3.13 上執行）
 
@@ -452,7 +455,7 @@ python3 -X utf8 -m unittest discover -s tests
 **尚未經過實機驗證的部分**
 
 - Windows 的安裝器（`install.ps1`）：只檢查到語法和選項。在真實 Windows 上的完整執行尚未驗證
-- Antigravity：在 macOS 應用上，已確認外掛的載入・"開始設定"・會話開始的掛鉤・"今日行程"・每週自我改進・AI 使用圖・圖解（演示影片的拍攝）。透過 `agy plugin install` 安裝以及 Windows 尚未驗證
+- Antigravity：在 macOS 應用上，已確認外掛的載入・"開始設定"・會話開始的掛鉤・"今日行程"・自我改進・AI 使用圖・圖解（演示影片的拍攝）。透過 `agy plugin install` 安裝以及 Windows 尚未驗證
 - Codex 中的對話：在 CLI 中已確認安裝和操作手冊的載入，但實際對話・掛鉤的信任・在應用中的安裝尚未驗證
 - Gemini CLI 的實機執行：按照 `GEMINI.md` 讀取操作手冊的流程，尚未在真實的 Gemini CLI 中驗證
 - Cursor：外掛的載入、會話開始的掛鉤和對話均未驗證（僅按 Cursor 的文檔制作）
