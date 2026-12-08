@@ -19,7 +19,7 @@
 
 ## 日次点検（Codex）
 
-時刻はデスクトップの現地時刻。登録時に Codex の設定フォルダ（`CODEX_HOME`、既定は `~/.codex`）の `work-followup-memory.json` を確認する。`vault` は既存の記憶フォルダの絶対パス、`projects` は点検対象のプロジェクトの絶対パスの配列。未設定なら、対象を利用者に確認してから登録する。
+時刻はデスクトップの現地時刻。登録時に Codex の設定フォルダ（`CODEX_HOME`、既定は `~/.codex`）の `work-followup-memory.json` を確認する。`projects` は点検対象のプロジェクトの絶対パスの配列。記憶フォルダはプラグインの設定（初回設定で決めた記憶フォルダ）を使うので、`vault` は省略してよい（書く場合は同じ場所の絶対パスにする。違うと止まる）。点検待ちの記録は記憶フォルダの `.agent/chat-changes/` に置かれる。未設定なら、対象を利用者に確認してから登録する。
 
 1. 導入先の `scripts/chat_memory.py` で `scan`、次に `pending` を実行する。終了・中断した作業の未確認分を古い順に扱い、続きは `pending --after <最後のID>` で読む。
 2. 各IDの `evidence <ID>` で依頼と回答を照合する。記録漏れがあれば要点を保存し、読み戻してから `review <ID> saved --improvement none` で確定する。保存済み・保存不要と判断できた場合は `no-change` を使う。改善の判断が残る場合は `--improvement pending` とする。根拠が足りない項目や保存に失敗した項目は次回へ残す。

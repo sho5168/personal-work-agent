@@ -16,7 +16,8 @@ def within(vault, name):
 
 
 def lifecycle(text, today=None):
-    top = text.split('\n## ', 1)[0]
+    # CRLF のノート（バイト列のまま読んだもの）でも、行末の CR を値に含めない
+    top = text.replace('\r\n', '\n').split('\n## ', 1)[0]
     fields = {k: re.findall(r'^- ' + k + r': (.+)$', top, re.M) for k in ('記憶状態', '後継', '再確認日')}
     status = fields['記憶状態'][0] if fields['記憶状態'] else '未分類'
     errors = []

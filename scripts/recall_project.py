@@ -5,21 +5,39 @@ import hashlib
 import json
 from pathlib import Path
 import re
+import sys
 
 from agent_config import rel
-from work_config import vault_path
-from project_storage import lock, write_checked
+from checked_storage import lock, write_checked
 from source_cards import search_cards
 from project_note_format import JST, lifecycle, links, within
+import vault_names
+from work_config import FriendlyError, vault_path
 
-ISSUE = re.compile(r'^- 確認事項\[([\w-]+)\] (未質問|回答待ち|解決済み) (.+)$', re.M)
+# 行末の CR（CRLF のノート）は詳細に含めない
+ISSUE = re.compile(r'^- 確認事項\[([\w-]+)\] (未質問|回答待ち|解決済み) (.+?)\r?$', re.M)
+ISSUE_LOCK = ('locks', 'project-issues.lock')
+
+LAYOUT_HINT = ('案件の検索は、案件ごとのフォルダ（例: {business}/<案件名>/ の下に、学びノートの Lessons/ と'
+               '原本カードの Source-Cards/ を置く構成）が対象です。'
+               '{business}/projects/<案件名>.md のような1ファイルの案件メモには対応していません。'
+               'そのファイルは、このスクリプトを使わずに直接読んでください。')
+
+
+class ProjectError(ValueError):
+    """案件の指定や構成が対象外のとき（トレースバックなしで案内だけを出す）。"""
 
 
 def project_root(vault, project):
+    business_rel = rel('business_root', vault)
     root = within(vault, project)
-    business = within(vault, rel('business_root', vault))
-    if business not in root.parents or not root.is_dir():
-        raise ValueError('業務配下の実在する案件フォルダを指定してください')
+    business = within(vault, business_rel)
+    if business not in root.parents:
+        raise ProjectError(f'業務フォルダ（{business_rel}/）の下の案件フォルダを、記憶フォルダからの相対パスで指定してください')
+    if root.is_file() or (not root.is_dir() and root.with_name(root.name + '.md').is_file()):
+        raise ProjectError(LAYOUT_HINT.format(business=business_rel))
+    if not root.is_dir():
+        raise ProjectError(f'案件フォルダが見つかりません: {project}')
     return root
 
 
@@ -71,8 +89,11 @@ def recall(vault, project, query):
     for path in paths:
         if 'Lessons' not in path.relative_to(root).parts or path.name.startswith('_'):
             continue
-        within(root, path)
-        body = path.read_text(encoding='utf-8-sig')
+        try:
+            within(root, path)   # 案件フォルダの外を指すリンクは、検索全体を止めずにそのノートだけ飛ばす
+            body = path.read_text(encoding='utf-8-sig')
+        except (OSError, ValueError):
+            continue
         status = lifecycle(body)['status']
         if status == '廃止':
             hits = sum(t in (path.stem + ' ' + body.splitlines()[0]).casefold() for t in terms)
@@ -101,8 +122,11 @@ def recall(vault, project, query):
     for name in selected + redirects:
         source = vault / name
         relations.extend(related_notes(root, vault, source, source.read_text(encoding='utf-8-sig'), catalog, name in redirects))
-    return dict(lessons=selected, relations=relations, source_cards=search_cards(root, terms),
-                questions=questions, pending=pending, decisions=decisions)
+    result = dict(lessons=selected, relations=relations, source_cards=search_cards(root, terms, vault),
+                  questions=questions, pending=pending, decisions=decisions)
+    if not (root / 'Lessons').is_dir() and not (root / 'Source-Cards').is_dir():
+        result['notice'] = LAYOUT_HINT.format(business=rel('business_root', vault))
+    return result
 
 
 def transition(vault, args):
@@ -110,7 +134,10 @@ def transition(vault, args):
     path = within(root, within(vault, args.note))
     if path.suffix != '.md' or 'Lessons' not in path.relative_to(root).parts:
         raise ValueError('案件の学びノートを指定してください')
-    with lock(vault / 'Attachments/Memory-Management/確認事項.lock'):
+    lock_path = vault_names.agent_path(vault, *ISSUE_LOCK)
+    if lock_path is None:
+        raise ProjectError('記憶フォルダの裏方の置き場（.agent/）を使えません')
+    with lock(lock_path):
         raw = path.read_bytes()
         body = raw.decode('utf-8')
         hits = [m for m in ISSUE.finditer(body) if m[1] == args.id]
@@ -125,13 +152,23 @@ def transition(vault, args):
         suffix = '' if args.action == 'ask' else f' ／ 回答: {args.answer} ／ 適用条件: {args.condition} ／ {datetime.now(JST).date()}'
         if '\n' in suffix or '\r' in suffix:
             raise ValueError('回答と条件は1行で指定してください')
-        end = m.end(3) - int(m[3].endswith('\r'))
+        end = m.end(3)
         updated = body[:m.start(2)] + state + body[m.end(2):end] + suffix + body[end:]
         write_checked(path, updated.encode(), hashlib.sha256(raw).hexdigest())
         return {'ask': args.action == 'ask', 'state': state}
 
 
-if __name__ == '__main__':
+def run_cli(command, json_output=True):
+    """コマンドの入口。想定内の失敗（案件の指定・構成・同時更新など）はトレースバックなしで案内だけを出す。"""
+    try:
+        result = command()
+    except (ValueError, OSError, FriendlyError) as error:
+        sys.stderr.write(f'エラー: {error}\n')
+        raise SystemExit(2)
+    print(json.dumps(result, ensure_ascii=False) if json_output else result)
+
+
+def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('action', choices=['search', 'ask', 'resolve'])
     parser.add_argument('--vault', type=Path)
@@ -139,7 +176,13 @@ if __name__ == '__main__':
     parser.add_argument('--query', default='')
     for field in ('note', 'id', 'answer', 'condition'):
         parser.add_argument('--' + field)
-    args = parser.parse_args()
-    vault = (args.vault or vault_path()).resolve()
-    result = recall(vault, args.project, args.query) if args.action == 'search' else transition(vault, args)
-    print(json.dumps(result, ensure_ascii=False))
+    args = parser.parse_args(argv)
+
+    def command():
+        vault = (args.vault or vault_path()).resolve()
+        return recall(vault, args.project, args.query) if args.action == 'search' else transition(vault, args)
+    run_cli(command)
+
+
+if __name__ == '__main__':
+    main()

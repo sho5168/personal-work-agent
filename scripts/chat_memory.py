@@ -1,4 +1,10 @@
-"""Queue chat events for incremental memory review without copying conversations."""
+"""Queue chat events for incremental memory review without copying conversations.
+
+記録の置き場は、記憶フォルダの裏方の置き場 .agent/chat-changes/（プラグインの既定 .agent/ に揃える）。
+記憶フォルダは、プラグインの設定（work_config: 環境変数 WORK_AGENT_VAULT か設定ファイルの "vault"）を使う。
+work-followup-memory.json の "vault" は省略できる。書くときはプラグインの記憶フォルダと同じ場所にする（違えば止める）。
+hook サブコマンドは、どの失敗でも会話を止めない（"{}" を出して終了コード 0 で終わる）。
+"""
 import argparse
 from contextlib import closing
 from datetime import datetime, timezone
@@ -11,6 +17,8 @@ import sqlite3
 import sys
 
 from checked_storage import lock, write_checked
+import vault_names
+import work_config
 
 
 CONFIG = Path(os.environ.get("CODEX_HOME") or Path.home() / ".codex") / "work-followup-memory.json"
@@ -23,10 +31,15 @@ def read(path):
 
 
 def scope(config, cwd):
+    if not isinstance(cwd, str) or not cwd:
+        return False
     path = project_path(cwd)
     if not path.is_absolute():
         return False
-    return any(path.is_relative_to(project_path(root)) for root in config["projects"])
+    projects = config.get("projects")
+    if not isinstance(projects, list):
+        return False
+    return any(isinstance(root, str) and path.is_relative_to(project_path(root)) for root in projects)
 
 
 def project_path(value):
@@ -39,11 +52,33 @@ def project_path(value):
     return path.resolve() if path.is_absolute() else path
 
 
-def queue(config):
-    vault = Path(config["vault"])
-    if not vault.is_absolute() or not vault.is_dir():
+def vault_of(config):
+    """記憶フォルダ。プラグインの設定を正とし、この設定の "vault" は同じ場所のときだけ受け付ける。"""
+    try:
+        plugin = work_config.vault_path()
+    except work_config.VaultNotConfigured:
+        plugin = None
+    configured = config.get("vault")
+    if configured is not None and not (isinstance(configured, str) and configured.strip()):
+        raise ValueError("設定の vault が無効です")
+    vault = Path(configured).expanduser() if configured else plugin
+    if vault is None or not vault.is_absolute() or not vault.is_dir():
         raise ValueError("エージェント記憶フォルダが見つかりません")
-    return vault / "Attachments" / "Memory-Management" / "Chat-Changes"
+    if plugin is not None and configured and plugin.expanduser().resolve() != vault.resolve():
+        raise ValueError("work-followup-memory.json の vault がプラグインの記憶フォルダと食い違っています")
+    return vault
+
+
+def queue(config):
+    root = vault_names.agent_path(vault_of(config), "chat-changes")
+    if root is None:
+        raise ValueError("記憶フォルダの裏方の置き場（.agent/）を使えません")
+    return root
+
+
+def turn_key(chat, turn):
+    """応答回ごとの記録ID。どのイベント（Stop・Interrupt・履歴の走査）から来ても同じ応答回は同じID。"""
+    return sha256(f"{chat}\n{turn}".encode()).hexdigest()
 
 
 def encode(data):
@@ -55,19 +90,23 @@ def record(config, payload):
 
 
 def record_event(config, payload):
-    event = payload["hook_event_name"]
+    if not isinstance(payload, dict):
+        raise ValueError("フックの入力が無効です")
+    event = payload.get("hook_event_name")
     if event not in EVENTS:
         raise ValueError("未対応のイベントです")
-    if not scope(config, payload["cwd"]):
+    if not scope(config, payload.get("cwd")):
         return None, False
-    chat = payload["session_id"]
-    turn = payload["turn_id"]
+    chat = payload.get("session_id")
+    turn = payload.get("turn_id")
+    if turn is None:
+        # 入力に応答回のIDが無い入口では記録しない（取りこぼしは scan が履歴から拾う）
+        return None, False
     if any(not isinstance(value, str) or not ID.fullmatch(value) for value in (chat, turn)):
         raise ValueError("チャットまたは応答回のIDが無効です")
     if chat in config.get("exclude_chats", []):
         return None, False
-    category = "Interrupt" if event == "Interrupt" else "Stop"
-    key = sha256(f"{chat}\n{turn}\n{category}".encode()).hexdigest()
+    key = turn_key(chat, turn)
     root = queue(config)
     path = root / f"{key}.json"
     with lock(root / f"{key}.lock"):
@@ -179,7 +218,10 @@ def pending(root, limit, after=None):
     oldest = items[0]["recorded_at"] if items else None
     total = len(items)
     if after:
-        anchor = read(event_path(root, after))
+        anchor_path = event_path(root, after)
+        if not anchor_path.is_file():
+            raise ValueError("--after の記録IDが見つかりません")
+        anchor = read(anchor_path)
         items = [item for item in items
                  if (item["recorded_at"], item["id"]) > (anchor["recorded_at"], anchor["id"])]
     try:
@@ -247,9 +289,7 @@ def weekly(config, home, until, offset, limit):
             total += 1
             if not offset < total <= offset + limit:
                 continue
-            category = "Interrupt" if status == "interrupted" else "Stop"
-            key = sha256(f"{chat}\n{turn}\n{category}".encode()).hexdigest()
-            path = event_path(root, key)
+            path = event_path(root, turn_key(chat, turn))
             daily = read(path) if path.exists() else {}
             message = json.loads(raw) if raw else {}
             text = message.get("text") or "\n".join(
@@ -287,14 +327,39 @@ def main():
     audit.add_argument("--offset", type=int, default=0)
     audit.add_argument("--limit", type=int, default=30)
     args = parser.parse_args()
-    if args.command == "hook" and not args.config.is_file():
-        print("{}")
-        return
-    config = read(args.config)
     if args.command == "hook":
-        record(config, json.load(sys.stdin))
-        result = {}
-    elif args.command == "scan":
+        return hook(args.config)
+    try:
+        result = run(parser, args)
+    except (ValueError, OSError, KeyError, TypeError, sqlite3.Error) as error:
+        sys.stderr.write(f"エラー: {error}\n")
+        return 2
+    print(json.dumps(result, ensure_ascii=False))
+    return 0
+
+
+def hook(config_path):
+    """Stop・Interrupt のフック。どの失敗でも会話を止めない（"{}" を出して 0 で終わる）。"""
+    try:
+        if config_path.is_file():
+            config = read(config_path)
+            if isinstance(config, dict):
+                record(config, json.load(sys.stdin))
+    except Exception:
+        pass
+    try:
+        print("{}")
+        sys.stdout.flush()
+    except Exception:
+        pass
+    return 0
+
+
+def run(parser, args):
+    config = read(args.config)
+    if not isinstance(config, dict):
+        raise ValueError("設定ファイルが無効です")
+    if args.command == "scan":
         result = scan(config, args.codex_home)
     elif args.command == "evidence":
         result = evidence(config, args.codex_home, args.id)
@@ -309,8 +374,18 @@ def main():
         result = weekly(config, args.codex_home, until, args.offset, args.limit)
     else:
         result = review(queue(config), args.id, args.disposition, args.improvement, args.reference)
-    print(json.dumps(result, ensure_ascii=False))
+    return result
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        code = main()
+    except SystemExit as error:   # argparse の使い方の誤り（hook では起きない）
+        code = error.code if isinstance(error.code, int) else 2
+    except Exception:
+        code = 0 if "hook" in sys.argv[1:] else 1
+    try:
+        sys.stdout.flush()
+    except Exception:
+        pass
+    os._exit(code or 0)
