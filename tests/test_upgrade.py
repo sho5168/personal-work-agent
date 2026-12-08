@@ -160,8 +160,6 @@ class UpgradeFromOldVersions(Base):
                 # 案件の検索（0.22.0 の見本だけ案件フォルダの構成）
                 project = self.vault / 'work' / 'sample-project'
                 if project.is_dir():
-                    # 見本の settings.md の表では「仕事の進め方・好み」の行が先に「仕事」に当たるため、仕事のフォルダを設定で明示する
-                    self.config.write_text(json.dumps({'vault': str(self.vault), 'paths': {'business_root': 'work/'}}), encoding='utf-8')
                     found = recall_project.recall(self.vault, 'work/sample-project', '締め処理')
                     self.assertTrue(found['lessons'])
 

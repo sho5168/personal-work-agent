@@ -152,6 +152,13 @@ class NewDefaults(PathsBase):
 
 
 class DefaultNames(PathsBase):
+    def test_template_table_picks_work_not_profile(self):
+        # 雛形の表は「仕事の進め方・好み・関わる人 | profile/」が「仕事・案件 | work/」より先にある
+        template = Path(__file__).resolve().parent.parent / 'templates' / 'settings.md'
+        (self.vault / 'settings.md').write_text(template.read_text(encoding='utf-8'), encoding='utf-8')
+        self.write_config({'vault': str(self.vault)})
+        self.assertEqual(agent_config.rel('business_root'), 'work')
+
     def test_new_default_names_are_used_even_if_old_folders_exist(self):
         self.write_config({'vault': str(self.vault)})
         self.touch('業務/タスク管理/タスク一覧.md')
