@@ -19,8 +19,8 @@ Ia mempelajari pekerjaan Anda dari percakapan sehari-hari, membuat skill (prosed
 
 ![Sebelum dan sesudah: AI biasa lupa setiap obrolan; agen ini mengingat dan tumbuh](docs/images/before-after.svg)
 
-- **Dimulai dari percakapan**: cukup kirim 「設定を始める」 («mulai pengaturan») dan jawab pertanyaannya. Folder tempat menyimpan memori serta eksekusi berkala seperti agenda setiap pagi, perapian malam hari, dan tinjauan mingguan akan siap. Tidak perlu menulis perintah maupun berkas pengaturan
-- **Makin berkembang saat dipakai**: setiap percakapan, ia mengingat apa yang Anda putuskan dan cara Anda bekerja. Pada malam hari ia merapikan memori dengan «dreaming»; seminggu sekali, dari keluhan dan koreksi yang muncul dalam percakapan, ia membuat dan menguji skill baru sendiri, lalu memakainya mulai berikutnya jika tidak ada masalah
+- **Dimulai dari percakapan**: cukup kirim 「設定を始める」 («mulai pengaturan») dan jawab pertanyaannya. Folder tempat menyimpan memori serta eksekusi berkala seperti agenda setiap pagi, perapian malam hari, dan pemeriksaan peningkatan diri akan siap. Tidak perlu menulis perintah maupun berkas pengaturan
+- **Makin berkembang saat dipakai**: setiap percakapan, ia mengingat apa yang Anda putuskan dan cara Anda bekerja. Pada malam hari ia merapikan memori dengan «dreaming»; setiap Senin, Rabu, dan Jumat, dari keluhan dan koreksi yang muncul dalam percakapan, ia membuat dan menguji skill baru sendiri, lalu memakainya mulai berikutnya jika tidak ada masalah
 - **Memori adalah milik Anda**: memori dan skill tersimpan sebagai berkas teks biasa di folder yang Anda pilih. Plugin-nya sama untuk semua orang; yang berbeda hanya folder memorinya
 - **Berhenti di tempat yang semestinya**: sebelum tindakan yang tidak bisa dibatalkan seperti menghapus, mengirim, atau membayar, ia selalu menampilkan isinya dan meminta konfirmasi
 

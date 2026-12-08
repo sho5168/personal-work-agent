@@ -19,8 +19,8 @@ Aprende tu trabajo a partir de las conversaciones de cada día, crea sus propias
 
 ![Antes y después: la IA común olvida cada chat; este agente recuerda y crece](docs/images/before-after.svg)
 
-- **Empieza con una conversación**: basta con enviar 「設定を始める」 («empezar la configuración») y responder a las preguntas. Se preparan la carpeta donde se guarda la memoria y las tareas periódicas, como la agenda de cada mañana, el orden de la noche y la revisión semanal. No hay que escribir comandos ni archivos de configuración
-- **Mejora con el uso**: en cada conversación recuerda lo que has decidido y cómo trabajas. Por la noche ordena la memoria con el «dreaming»; una vez por semana, a partir de las quejas y correcciones de las conversaciones, crea y prueba por sí mismo nuevas skills y, si no hay problemas, empieza a usarlas
+- **Empieza con una conversación**: basta con enviar 「設定を始める」 («empezar la configuración») y responder a las preguntas. Se preparan la carpeta donde se guarda la memoria y las tareas periódicas, como la agenda de cada mañana, el orden de la noche y la revisión de automejora. No hay que escribir comandos ni archivos de configuración
+- **Mejora con el uso**: en cada conversación recuerda lo que has decidido y cómo trabajas. Por la noche ordena la memoria con el «dreaming»; los lunes, miércoles y viernes, a partir de las quejas y correcciones de las conversaciones, crea y prueba por sí mismo nuevas skills y, si no hay problemas, empieza a usarlas
 - **La memoria es tuya**: la memoria y las skills se guardan como archivos de texto normales en la carpeta que elijas. El plugin es igual para todos; lo único que cambia es la carpeta de memoria
 - **Se detiene donde debe**: antes de acciones irreversibles, como borrar, enviar o pagar, siempre muestra el contenido y pide confirmación
 

@@ -19,8 +19,8 @@ Il apprend votre travail au fil des conversations de tous les jours, crée lui-m
 
 ![Avant et après : une IA ordinaire oublie chaque conversation ; cet agent se souvient et grandit](docs/images/before-after.svg)
 
-- **On commence par une conversation** : il suffit d'envoyer 「設定を始める」 (« commencer la configuration ») et de répondre aux questions. Le dossier où la mémoire est conservée et les exécutions périodiques, comme l'agenda de chaque matin, le rangement du soir et la revue de la semaine, sont mis en place. Pas de commandes ni de fichiers de configuration à écrire
-- **Il progresse avec l'usage** : à chaque conversation, il retient ce que vous avez décidé et votre façon de travailler. Le soir, il range la mémoire avec le « dreaming » ; une fois par semaine, à partir des plaintes et des corrections apparues dans les conversations, il crée et teste lui-même de nouvelles skills et, s'il n'y a pas de problème, les utilise ensuite
+- **On commence par une conversation** : il suffit d'envoyer 「設定を始める」 (« commencer la configuration ») et de répondre aux questions. Le dossier où la mémoire est conservée et les exécutions périodiques, comme l'agenda de chaque matin, le rangement du soir et la revue d'auto-amélioration, sont mis en place. Pas de commandes ni de fichiers de configuration à écrire
+- **Il progresse avec l'usage** : à chaque conversation, il retient ce que vous avez décidé et votre façon de travailler. Le soir, il range la mémoire avec le « dreaming » ; le lundi, le mercredi et le vendredi, à partir des plaintes et des corrections apparues dans les conversations, il crée et teste lui-même de nouvelles skills et, s'il n'y a pas de problème, les utilise ensuite
 - **La mémoire vous appartient** : la mémoire et les skills restent sous forme de fichiers texte ordinaires dans le dossier que vous avez choisi. Le plugin est le même pour tout le monde ; seul le dossier de mémoire change
 - **Il s'arrête là où il le faut** : avant les actions irréversibles, comme supprimer, envoyer ou payer, il montre toujours le contenu et demande confirmation
 

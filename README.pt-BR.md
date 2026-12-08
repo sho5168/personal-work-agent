@@ -19,8 +19,8 @@ Ele aprende o seu trabalho a partir das conversas do dia a dia, cria skills (pro
 
 ![Antes e depois: a IA comum esquece cada conversa; este agente lembra e cresce](docs/images/before-after.svg)
 
-- **Começa por uma conversa**: basta enviar 「設定を始める」 («iniciar a configuração») e responder às perguntas. A pasta onde a memória fica guardada e as execuções periódicas, como a agenda de cada manhã, a organização da noite e a revisão semanal, ficam prontas. Não é preciso escrever comandos nem arquivos de configuração
-- **Cresce com o uso**: a cada conversa, ele memoriza o que você decidiu e como você trabalha. À noite organiza a memória com o «dreaming»; uma vez por semana, a partir das reclamações e correções das conversas, cria e testa por conta própria novas skills e, se não houver problemas, passa a usá-las
+- **Começa por uma conversa**: basta enviar 「設定を始める」 («iniciar a configuração») e responder às perguntas. A pasta onde a memória fica guardada e as execuções periódicas, como a agenda de cada manhã, a organização da noite e a revisão de autoaperfeiçoamento, ficam prontas. Não é preciso escrever comandos nem arquivos de configuração
+- **Cresce com o uso**: a cada conversa, ele memoriza o que você decidiu e como você trabalha. À noite organiza a memória com o «dreaming»; às segundas, quartas e sextas, a partir das reclamações e correções das conversas, cria e testa por conta própria novas skills e, se não houver problemas, passa a usá-las
 - **A memória é sua**: a memória e as skills ficam como arquivos de texto comuns na pasta que você escolher. O plugin é igual para todos; a única diferença é a pasta de memória
 - **Para onde deve parar**: antes de ações irreversíveis, como apagar, enviar ou pagar, ele sempre mostra o conteúdo e pede confirmação
 

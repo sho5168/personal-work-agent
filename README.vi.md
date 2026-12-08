@@ -19,8 +19,8 @@ Nó học công việc của bạn từ những cuộc trò chuyện hằng ngà
 
 ![Trước và sau: AI thông thường quên sau mỗi cuộc trò chuyện; tác tử này ghi nhớ và lớn lên](docs/images/before-after.svg)
 
-- **Bắt đầu bằng trò chuyện**: chỉ cần gửi 「設定を始める」 («bắt đầu thiết lập») rồi trả lời các câu hỏi. Thư mục để lưu bộ nhớ và các lần chạy định kỳ như lịch buổi sáng, sắp xếp buổi tối, xem lại hằng tuần sẽ được chuẩn bị đầy đủ. Không cần gõ lệnh hay viết tệp cấu hình
-- **Càng dùng càng lớn**: mỗi lần trò chuyện, nó ghi nhớ những gì bạn đã quyết định và cách bạn làm việc. Buổi tối nó sắp xếp bộ nhớ bằng «dreaming»; mỗi tuần một lần, từ những phàn nàn và chỉnh sửa xuất hiện trong trò chuyện, nó tự tạo skill mới, kiểm thử, và nếu không có vấn đề thì dùng từ lần sau
+- **Bắt đầu bằng trò chuyện**: chỉ cần gửi 「設定を始める」 («bắt đầu thiết lập») rồi trả lời các câu hỏi. Thư mục để lưu bộ nhớ và các lần chạy định kỳ như lịch buổi sáng, sắp xếp buổi tối, kiểm tra tự cải tiến sẽ được chuẩn bị đầy đủ. Không cần gõ lệnh hay viết tệp cấu hình
+- **Càng dùng càng lớn**: mỗi lần trò chuyện, nó ghi nhớ những gì bạn đã quyết định và cách bạn làm việc. Buổi tối nó sắp xếp bộ nhớ bằng «dreaming»; vào thứ Hai, thứ Tư và thứ Sáu, từ những phàn nàn và chỉnh sửa xuất hiện trong trò chuyện, nó tự tạo skill mới, kiểm thử, và nếu không có vấn đề thì dùng từ lần sau
 - **Bộ nhớ là của bạn**: bộ nhớ và skill được lưu thành các tệp văn bản thông thường trong thư mục bạn chọn. Plugin giống nhau với mọi người; thứ khác nhau chỉ là thư mục bộ nhớ
 - **Dừng đúng chỗ cần dừng**: trước những thao tác không thể hoàn tác như xóa, gửi, thanh toán, nó luôn trình bày nội dung và xin xác nhận
 

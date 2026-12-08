@@ -17,8 +17,8 @@ It learns your work from everyday conversations, builds its own skills, and beco
 
 ![Before and after: ordinary AI forgets every chat; this agent remembers and grows](docs/images/before-after.svg)
 
-- **Starts with a conversation**: send "設定を始める" (start setup) and answer a few questions. The memory folder and the scheduled runs — the morning plan, nightly consolidation, the weekly review — are set up for you. No commands, no settings files to write
-- **Grows as you use it**: every conversation records decisions and how you work. At night, "dreaming" consolidates memory; once a week, it turns complaints and corrections from your conversations into new skills, tests them, and uses them from then on only if they pass
+- **Starts with a conversation**: send "設定を始める" (start setup) and answer a few questions. The memory folder and the scheduled runs — the morning plan, nightly consolidation, the self-improvement check — are set up for you. No commands, no settings files to write
+- **Grows as you use it**: every conversation records decisions and how you work. At night, "dreaming" consolidates memory; on Mondays, Wednesdays and Fridays, it turns complaints and corrections from your conversations into new skills, tests them, and uses them from then on only if they pass
 - **Your memory is yours**: memory and skills live as plain text files in a folder you choose. The plugin is the same for everyone; the only difference is the memory folder
 - **Stops where it should**: before anything irreversible — deleting, sending, paying — it always shows what it will do and asks first
 
