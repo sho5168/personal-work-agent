@@ -22,6 +22,28 @@
           }
         ]
       }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python -B -X utf8 \"${PLUGIN_ROOT}/scripts/chat_memory.py\" hook",
+            "timeout": 3
+          }
+        ]
+      }
+    ],
+    "Interrupt": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python -B -X utf8 \"${PLUGIN_ROOT}/scripts/chat_memory.py\" hook",
+            "timeout": 3
+          }
+        ]
+      }
     ]
   }
 }
