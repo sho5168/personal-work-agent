@@ -35,6 +35,13 @@ python -X utf8 -m unittest discover -s tests -v
 
 コードを変えたら、必ずテストを通してから出してください。READMEを直すときは、日本語版（`README.ja.md`）を正本にして、すべての翻訳版（12言語）も同じ骨組みに直します。ずれるとテストが落ちます。Python は 3.9 でも動く書き方にしてください。
 
+## 版を上げるとき
+
+- 版を上げるたびに、`CHANGELOG.md` に版の見出しを足し、`- 既存ユーザーへの影響:` の行を書く（`なし` / `自動で移行` / `操作が必要（…）`）。`tests/test_changelog.py` が点検します
+- 記憶フォルダの形式（ファイルの置き場・名前・書式）を変えるときは、**one-memory で** `scripts/vault_format.py` の `FORMAT` を上げ、`scripts/migrate.py` に移行の段を足してから、ここへ写します（写したファイルはここで直しません）。そのうえで、その前の版の見本（`tests/fixtures/vaults/<版>/`。その版の本物のコードで作る。手順は `tests/fixtures/vaults/README.md`）が移行を通ることを `tests/test_upgrade.py` で確かめます。このプラグインだけが記憶フォルダへ書く道具を足したときは、書く前に `vault_format.ensure_writable`（`checked_storage.ensure_writable`）を通します
+- 旧い形を読み続けるだけの互換は、まず移行の段にできないか考え、このプラグインだけのものを足すなら `docs/compat.md` に書きます（写したファイルの互換は one-memory の `docs/compat.md`）
+- 版は `.claude-plugin/plugin.json` が正本で、ほかの定義ファイルの版と揃えます
+
 ## 記憶の部分は直さない（写しです）
 
 `scripts/`・`skills/memory-*`・`skills/setup`・`skills/dreaming`・`skills/dream`・`templates/` のうち、`tools/ONE_MEMORY_UPSTREAM.json` に載っているファイルは、[one-memory](https://github.com/sho5168/one-memory) の写しです。ここでは直しません。one-memory で直して、`python tools/sync_one_memory.py --from ../one-memory` で写し直してください。このプラグインだけの機能は `scripts/memory_extension.py` と、このプラグイン自身のファイル（`agent_config.py`・`work_skills.py`・`skills/work-setup` など）に書きます。正本との一致は `ONE_MEMORY_DIR=../one-memory python -X utf8 -m unittest discover -s tests` で確かめられます。

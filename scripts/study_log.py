@@ -7,6 +7,9 @@ import secrets
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
+import checked_storage
+import work_config
+
 
 def day(value):
     result = date.fromisoformat(value)
@@ -134,6 +137,7 @@ def lesson(data, event):
 def save(path, data, expected):
     validate(data)
     path = Path(path)
+    checked_storage.ensure_writable(path)   # 新しい形式の記憶フォルダには書かない
     path.parent.mkdir(parents=True, exist_ok=True)
     current = path.read_bytes() if path.exists() else None
     if current != expected:
@@ -224,6 +228,7 @@ def report(data, today):
 
 
 def main():
+    work_config.friendly_errors()   # 新しい形式の記憶フォルダなどは、トレースバックなしで案内だけを出す
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('command', choices=['init', 'record', 'report', 'lesson'])
     parser.add_argument('path', type=Path)

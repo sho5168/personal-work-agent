@@ -11,6 +11,7 @@ from pathlib import Path
 import agent_config
 import work_config
 from file_lock import file_lock
+import checked_storage
 
 STATES = {'未着手': 'todo', '進行中': 'doing', '待ち': 'waiting', '完了': 'done', '中止': 'cancelled', '中断': 'waiting'}
 PRIORITIES = {'高': 'high', '通常': 'normal', '低': 'low'}
@@ -123,6 +124,7 @@ def line(value, label, limit=300):
 def save_task(path, backup_root, edit):
     """UIとAIの共通保存経路。版の不一致では書き込まない。"""
     path = Path(path)
+    checked_storage.ensure_writable(path)   # 新しい形式の記憶フォルダには書かない（FormatTooNew は ValueError）
     # プロセス間ロックで、この保存経路の同時更新を直列化する。
     with file_lock(path.with_suffix('.lock'), busy_message='他の保存処理が実行中です。更新してから再試行してください'):
         return _save_task(path, backup_root, edit)

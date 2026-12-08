@@ -24,7 +24,9 @@ import sys
 from datetime import date, datetime, time, timedelta
 from pathlib import Path
 
+import checked_storage
 import ledger
+import vault_format
 import vault_names
 import vault_settings
 import vault_tools
@@ -497,6 +499,7 @@ def run(start_day, out=None, days=7, vault=None):
     blocks, notes, sources = collect(start_day, days, vault=vault)
     rows, total = totals(blocks)
     path = Path(out) if out else default_out(start_day, vault)
+    checked_storage.ensure_writable(path)   # 新しい形式の記憶フォルダには書かない（FormatTooNew は ValueError）
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(build_html(blocks, start_day, days, notes), encoding='utf-8')
     summary = {'start': start_day.isoformat(), 'end': (start_day + timedelta(days=days - 1)).isoformat(),
@@ -535,6 +538,9 @@ def main(argv=None):
         return 2
     try:
         summary = run(start, args.out, vault=args.vault)
+    except vault_format.FormatTooNew as error:
+        sys.stderr.write(str(error) + '\n')
+        return 1
     except OSError as error:
         sys.stderr.write('HTML を書けませんでした: %s\n' % error)
         return 1
