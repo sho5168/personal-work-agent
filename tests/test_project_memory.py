@@ -393,9 +393,25 @@ class WorkMemoryBootTests(unittest.TestCase):
 
     def test_shell_quote(self):
         if os.name == 'nt':
-            self.assertEqual(work_memory_boot.shell_quote(r'C:\a b\python.exe'), r'"C:\a b\python.exe"')
+            self.assertEqual(work_memory_boot.shell_quote("C:/a b/$work/O'Brien"), "'C:/a b/$work/O''Brien'")
         else:
             self.assertEqual(work_memory_boot.shell_quote("/a b/it's"), "'/a b/it'\"'\"'s'")
+
+    @unittest.skipUnless(os.name == 'nt', 'PowerShell startup command on Windows')
+    def test_startup_command_runs_project_search_in_powershell(self):
+        with tempfile.TemporaryDirectory() as folder:
+            vault = Path(folder)
+            lessons = vault / 'work' / 'demo' / 'Lessons'
+            lessons.mkdir(parents=True)
+            (lessons / 'closing.md').write_text(NOTE, encoding='utf-8')
+            command = work_memory_boot.project_rules().split('案件が特定できたら ', 1)[1].split(' --project ', 1)[0]
+            done = subprocess.run(['powershell.exe', '-NoProfile', '-Command',
+                                   '[Console]::OutputEncoding = [Text.UTF8Encoding]::new($false); '
+                                   + command + ' --project work/demo --query closing; exit $LASTEXITCODE'],
+                                  env={**os.environ, 'WORK_AGENT_VAULT': folder, 'PYTHONIOENCODING': 'utf-8'},
+                                  capture_output=True, text=True, encoding='utf-8')
+            self.assertEqual(done.returncode, 0, done.stderr)
+            self.assertEqual([Path(n).name for n in json.loads(done.stdout)['lessons']], ['closing.md'])
 
 
 if __name__ == '__main__':

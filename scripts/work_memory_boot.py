@@ -12,10 +12,12 @@ import memory_boot
 
 
 def shell_quote(value):
-    """コマンドの1語として安全に囲む。Windows のパスは " を含められないので二重引用符で囲むだけでよい。"""
+    """Windows は PowerShell、ほかの環境は POSIX シェル用に1語を囲む。"""
     value = str(value)
     if os.name == 'nt':
-        return '"%s"' % value
+        # PowerShell の単一引用符内では $ やバッククォートがそのまま渡る。
+        quotes = "'\u2018\u2019\u201a\u201b"
+        return "'" + ''.join("'" + ch if ch in quotes else ch for ch in value) + "'"
     return shlex.quote(value)
 
 
@@ -24,6 +26,8 @@ def project_rules():
     # インタプリタは、このフックを動かしているもの（python3・py -3・python のどれで起動しても実在する）。
     command = '%s -X utf8 %s' % (shell_quote(sys.executable or 'python3'),
                                  shell_quote(Path(__file__).resolve().with_name('recall_project.py')))
+    if os.name == 'nt':
+        command = '& ' + command
     return (f'案件が特定できたら {command} search '
             '--project 案件の相対パス --query 作業名 を実行する。別案件の記憶は混ぜない。'
             'lessons と relations の根拠・後継を1段読み、適用条件の合う事実を回答に使う。'
