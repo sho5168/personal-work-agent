@@ -3,7 +3,7 @@
     python scripts/work_checkpoint.py <状態ファイル>                                  # 再開: 変わった作業単位を調べて返す
     python scripts/work_checkpoint.py <状態ファイル> --save <入力JSON> [--expected <更新前の version>]   # 保存してから再開と同じ結果を返す
 
-結果は JSON を1行で出す（agent_workflow.py の checkpoint と同じ）。1つの仕事だけ: 記憶・タスクの保存は work_records.py、検索は memory_quality.py。
+結果は JSON を1行で出す。1つの仕事だけ: 記憶・タスクの保存は work_records.py、検索は memory_quality.py。
 """
 import argparse
 import hashlib

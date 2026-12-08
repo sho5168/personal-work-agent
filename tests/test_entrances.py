@@ -174,7 +174,7 @@ class AntigravityRules(unittest.TestCase):
         text = (ROOT / 'rules' / 'AGENTS.md').read_text(encoding='utf-8')
         self.assertIn(output_format.INSTRUCTION, text)
         self.assertLessEqual(len(text), 3500)
-        for phrase in ('[記憶のルール（personal-work-agent）]', 'work_memory_boot.py --print --host antigravity', '--host antigravity',
+        for phrase in ('[記憶のルール（personal-work-agent）]', 'hook.py session-start --host antigravity --print', '--host antigravity',
                        '~/.gemini/config/plugins/personal-work-agent/scripts/', '守ること'):
             self.assertIn(phrase, text)
         for name in ('setup', 'briefing', 'memory-conventions', 'agent-core'):

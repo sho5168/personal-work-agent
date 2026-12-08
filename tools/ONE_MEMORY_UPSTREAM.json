@@ -1,5 +1,5 @@
 {
-  "commit": "735bc8ff5b00e9931f9a2189cde5707dd4d90210",
+  "commit": "5d1014787ce542a678eead13bdd788c8a35b12f9",
   "files": {
     "scripts/boot_launcher.py": "45daf59feaac98c829350429a224fd11dc263c86d41195251b625974ac2ec1de",
     "scripts/checked_storage.py": "ccba29366211eb6d3445e03a9869903e92be3681503c78900fc7457746d2b719",
@@ -9,7 +9,7 @@
     "scripts/diary_backfill.py": "9a1349f7e78326b26f9de8a1c9b40092c1d5d8b6eee952fe2e03f5b051adb0b5",
     "scripts/doctor.py": "90a8fae7eaea47f381616cc001dfeb51c3cde26c31fc215fa8173e5a6d89a4ff",
     "scripts/file_lock.py": "d57d80267608d8e6b37c4adc3ddd71bf9061a5e96251c94278fb448115eff081",
-    "scripts/hook.py": "b217b80657635d616592cb44dc0ac0ed2a0e56e680fb62c3216055098d2d03be",
+    "scripts/hook.py": "905fe29b4fae84ff2f790f74e5790259a8de7a24c9fbe18eb9db62716a83770e",
     "scripts/ledger.py": "8c35ec2c4b5ae39c5ce1853e72357ba79b046509d4acfc55aba0acd5c11aed05",
     "scripts/ledger_fold.py": "7a0676d398f76dbcc01cc7e041201ace78bfaf5b8aab41c2b883e7b04cc69ecc",
     "scripts/memory_append.py": "3ce89662c9e2f05093f187828932700108e6c1e82a46260f12bd3692a61754bf",
@@ -62,5 +62,5 @@
     "templates/settings.md": "27fb70ba7bcae8af9e0733a1c0f51300a75b0cdf75abd5ee4fb5f0a33d1f9c9a"
   },
   "source": "sho5168/one-memory",
-  "version": "0.19.0"
+  "version": "0.19.1"
 }

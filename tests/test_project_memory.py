@@ -1,4 +1,4 @@
-"""Codex の点検待ちの記録（chat_memory）と、起動の手順文（work_memory_boot。互換の入口）の確認（標準ライブラリだけ）。
+"""Codex の点検待ちの記録（chat_memory）と、起動の手順文（hook.py session-start と memory_extension の部品 project_rules）の確認（標準ライブラリだけ）。
 
 - 案件の想起（recall_project・source_cards・project_note_format）の試験は、one-memory が持つ（0.19.0 で部品ごと移った）。ここには、このプラグインだけの
   確認（設定の paths.business_root・案件の手順文の差し込み）を tests/test_stage_c.py に置く
@@ -21,7 +21,9 @@ sys.path.insert(0, str(SCRIPTS))
 
 import chat_memory  # noqa: E402
 from file_lock import file_lock  # noqa: E402
-import work_memory_boot  # noqa: E402
+import hook  # noqa: E402
+import memory_boot  # noqa: E402
+import recall_project  # noqa: E402
 
 NOTE = (
     '# 帳票の締め処理\n'
@@ -82,9 +84,13 @@ class ChatMemoryTests(Base):
                               env={**os.environ, **self.env, **(env or {})}, timeout=60)
 
     def hook(self, stdin, env=None):
-        done = self.run_cli('hook', stdin=stdin if isinstance(stdin, str) else json.dumps(stdin), env=env)
+        """Codex の Stop・Interrupt は one-memory の hook.py（部品 chat_record）が受ける。何も出さず、終了コード 0。"""
+        event = 'interrupt' if isinstance(stdin, dict) and stdin.get('hook_event_name') == 'Interrupt' else 'stop'
+        done = subprocess.run([sys.executable, '-B', '-X', 'utf8', str(SCRIPTS / 'hook.py'), event, '--host', 'codex'],
+                              input=stdin if isinstance(stdin, str) else json.dumps(stdin), capture_output=True, text=True,
+                              encoding='utf-8', env={**os.environ, **self.env, **(env or {})}, timeout=60)
         self.assertEqual(done.returncode, 0, done.stderr)
-        self.assertEqual(done.stdout.strip(), '{}')
+        self.assertEqual(done.stdout.strip(), '')
         self.assertNotIn('Traceback', done.stderr)
         return done
 
@@ -185,9 +191,10 @@ class HookWiringTests(unittest.TestCase):
 class WorkMemoryBootTests(unittest.TestCase):
     def run_main(self, **patches):
         out = io.StringIO()
-        with mock.patch.object(work_memory_boot.memory_boot, 'read_payload', return_value={'hook_event_name': 'SessionStart'}), \
-                mock.patch.multiple(work_memory_boot.memory_boot, **patches), redirect_stdout(out):
-            code = work_memory_boot.main()
+        with mock.patch.object(hook, 'read_payload', return_value={'hook_event_name': 'SessionStart'}), \
+                mock.patch.object(hook, 'run_dream_start', return_value=None), \
+                mock.patch.multiple(memory_boot, **patches), redirect_stdout(out):
+            code = hook.main(['session-start', '--host', 'claude-code'])
         self.assertEqual(code, 0)
         return out.getvalue()
 
@@ -207,14 +214,14 @@ class WorkMemoryBootTests(unittest.TestCase):
         context = json.loads(out)['hookSpecificOutput']['additionalContext']
         self.assertNotIn('rm -rf', context)
         self.assertNotIn('--vault', context)
-        self.assertIn(work_memory_boot.shell_quote(sys.executable), context)
+        self.assertIn(recall_project.shell_quote(sys.executable), context)
         self.assertTrue(context.endswith('BASE'))
 
     def test_shell_quote(self):
         if os.name == 'nt':
-            self.assertEqual(work_memory_boot.shell_quote("C:/a b/$work/O'Brien"), "'C:/a b/$work/O''Brien'")
+            self.assertEqual(recall_project.shell_quote("C:/a b/$work/O'Brien"), "'C:/a b/$work/O''Brien'")
         else:
-            self.assertEqual(work_memory_boot.shell_quote("/a b/it's"), "'/a b/it'\"'\"'s'")
+            self.assertEqual(recall_project.shell_quote("/a b/it's"), "'/a b/it'\"'\"'s'")
 
     @unittest.skipUnless(os.name == 'nt', 'PowerShell startup command on Windows')
     def test_startup_command_runs_project_search_in_powershell(self):
@@ -223,7 +230,7 @@ class WorkMemoryBootTests(unittest.TestCase):
             lessons = vault / 'work' / 'demo' / 'Lessons'
             lessons.mkdir(parents=True)
             (lessons / 'closing.md').write_text(NOTE, encoding='utf-8')
-            command = work_memory_boot.project_rules().split('案件が特定できたら ', 1)[1].split(' --project ', 1)[0]
+            command = recall_project.project_rules().split('案件が特定できたら ', 1)[1].split(' --project ', 1)[0]
             done = subprocess.run(['powershell.exe', '-NoProfile', '-Command',
                                    '[Console]::OutputEncoding = [Text.UTF8Encoding]::new($false); '
                                    + command + ' --project work/demo --query closing; exit $LASTEXITCODE'],
@@ -240,13 +247,14 @@ class WorkMemoryBootEntranceTests(unittest.TestCase):
         out = io.StringIO()
         state = mock.Mock(return_value=('ready', Path('/v')) if ready else ('not_configured', None))
         env = dict({'WORK_AGENT_MEMORY_BOOT': '1'}, **env)
-        with mock.patch.object(work_memory_boot.memory_boot, 'read_payload', return_value=payload), \
-                mock.patch.object(work_memory_boot.memory_boot, 'setup_state', state), \
-                mock.patch.object(work_memory_boot.memory_boot, 'combined', mock.Mock(return_value='BASE')) as combined, \
-                mock.patch.object(work_memory_boot.memory_boot, 'memory_context', mock.Mock(return_value='MEM')), \
+        with mock.patch.object(hook, 'read_payload', return_value=payload), \
+                mock.patch.object(hook, 'run_dream_start', return_value=None), \
+                mock.patch.object(memory_boot, 'setup_state', state), \
+                mock.patch.object(memory_boot, 'combined', mock.Mock(return_value='BASE')) as combined, \
+                mock.patch.object(memory_boot, 'memory_context', mock.Mock(return_value='MEM')), \
                 mock.patch.object(sys.stdin, 'isatty', return_value=False), \
                 mock.patch.dict(os.environ, env), redirect_stdout(out):
-            code = work_memory_boot.main(argv)
+            code = hook.main(['session-start'] + list(argv))
         self.assertEqual(code, 0)
         return out.getvalue(), combined
 
@@ -254,9 +262,9 @@ class WorkMemoryBootEntranceTests(unittest.TestCase):
         out, combined = self.run_main(['--host', 'claude-code'], payload={'hook_event_name': 'SessionStart'})
         inner = json.loads(out)['hookSpecificOutput']
         self.assertEqual(inner['hookEventName'], 'SessionStart')
-        self.assertTrue(inner['additionalContext'].startswith(work_memory_boot.project_rules()))
+        self.assertTrue(inner['additionalContext'].startswith(recall_project.project_rules()))
         self.assertTrue(inner['additionalContext'].endswith('\n\nBASE'))
-        combined.assert_called_with(host='claude-code')
+        combined.assert_called_with(host='claude-code', wrap=False)
 
     def test_claude_code_ignores_other_events_and_camel_case(self):
         for payload in ({'hook_event_name': 'Stop'}, {'hookEventName': 'SessionStart'}, None):
@@ -266,12 +274,12 @@ class WorkMemoryBootEntranceTests(unittest.TestCase):
     def test_cursor_gets_rules_in_additional_context(self):
         out, _ = self.run_main(['--host', 'cursor', '--format', 'cursor'], payload={})
         text = json.loads(out)['additional_context']
-        self.assertEqual(text, work_memory_boot.project_rules() + '\n\nBASE')
+        self.assertEqual(text, recall_project.project_rules() + '\n\nBASE')
 
     def test_antigravity_rules_are_outside_the_data_wrap(self):
         out, combined = self.run_main(['--host', 'antigravity', '--format', 'antigravity'], payload={})
         text = json.loads(out)['injectSteps'][0]['systemMessage']['systemMessage']
-        self.assertTrue(text.startswith(work_memory_boot.project_rules()))
+        self.assertTrue(text.startswith(recall_project.project_rules()))
         combined.assert_called_with(host='antigravity', wrap=True)
 
     def test_antigravity_rules_come_before_the_real_data_marker(self):
@@ -280,18 +288,18 @@ class WorkMemoryBootEntranceTests(unittest.TestCase):
             (vault / 'settings.md').write_text('# 設定\n- 呼び方: テスト\n', encoding='utf-8')
             (vault / 'decisions.md').write_text('# 決定ログ\n- 2026-11-01 [生活] テスト\n', encoding='utf-8')
             out = io.StringIO()
-            with mock.patch.object(work_memory_boot.memory_boot, 'read_payload', return_value={}), \
+            with mock.patch.object(hook, 'read_payload', return_value={}), \
                     mock.patch.dict(os.environ, {'WORK_AGENT_VAULT': folder, 'WORK_AGENT_MEMORY_BOOT': '1',
                                                   'HOME': folder, 'USERPROFILE': folder}), redirect_stdout(out):
-                work_memory_boot.main(['--host', 'antigravity', '--format', 'antigravity'])
+                hook.main(['session-start', '--host', 'antigravity', '--format', 'antigravity'])
             text = json.loads(out.getvalue())['injectSteps'][0]['systemMessage']['systemMessage']
-            self.assertIn(work_memory_boot.project_rules(), text)
-            if work_memory_boot.memory_boot.DATA_BEGIN in text:
-                self.assertLess(text.index('案件が特定できたら'), text.index(work_memory_boot.memory_boot.DATA_BEGIN))
+            self.assertIn(recall_project.project_rules(), text)
+            if memory_boot.DATA_BEGIN in text:
+                self.assertLess(text.index('案件が特定できたら'), text.index(memory_boot.DATA_BEGIN))
 
     def test_print_has_rules_then_memory(self):
         out, _ = self.run_main(['--print', '--host', 'codex'])
-        self.assertEqual(out, work_memory_boot.project_rules() + '\n\nMEM\n')
+        self.assertEqual(out, recall_project.project_rules() + '\n\nMEM\n')
 
     def test_not_ready_or_disabled_has_no_rules(self):
         cases = (({'ready': False}, {}), ({}, {'WORK_AGENT_MEMORY_BOOT': '0'}))
@@ -308,18 +316,18 @@ class WorkMemoryBootEntranceTests(unittest.TestCase):
     def test_failure_prints_empty_json_for_cursor_and_antigravity(self):
         for fmt in ('cursor', 'antigravity'):
             out = io.StringIO()
-            with mock.patch.object(work_memory_boot.memory_boot, 'read_payload', return_value={}), \
-                    mock.patch.object(work_memory_boot.memory_boot, 'combined', mock.Mock(side_effect=RuntimeError('x'))), \
+            with mock.patch.object(hook, 'read_payload', return_value={}), \
+                    mock.patch.object(memory_boot, 'combined', mock.Mock(side_effect=RuntimeError('x'))), \
                     redirect_stdout(out):
-                self.assertEqual(work_memory_boot.main(['--host', fmt, '--format', fmt]), 0)
+                self.assertEqual(hook.main(['session-start', '--host', fmt, '--format', fmt]), 0)
             self.assertEqual(json.loads(out.getvalue()), {})
 
     def test_hook_files_call_hook_py_only(self):
-        # 0.26.0: 定義ファイルは one-memory の scripts/hook.py をイベントごとに1つだけ呼ぶ（work_memory_boot.py は古い登録のための互換の入口）
+        # 0.26.0: 定義ファイルは one-memory の scripts/hook.py をイベントごとに1つだけ呼ぶ
         for name in ('hooks/hooks.json', 'hooks/cursor.json', 'hooks.json', 'hooks/codex.json'):
             text = (ROOT / name).read_text(encoding='utf-8')
             self.assertIn('scripts/hook.py', text, name)
-            for old in ('scripts/work_memory_boot.py', 'scripts/memory_boot.py', 'scripts/memory_recall.py', 'scripts/memory_hook.py', 'scripts/chat_memory.py'):
+            for old in ('scripts/memory_boot.py', 'scripts/memory_recall.py', 'scripts/memory_hook.py', 'scripts/chat_memory.py'):
                 self.assertNotIn(old, text, (name, old))
 
 

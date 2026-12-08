@@ -164,7 +164,7 @@ class Contracts(Base):
 
     def test_doc_states_the_rule_and_the_exceptions(self):
         text = DOC.read_text(encoding='utf-8')
-        for word in ('番号は上げない', 'CHANGELOG', '既存ユーザーへの影響', '例外', 'quiz.py', 'work_memory_boot.py'):
+        for word in ('番号は上げない', 'CHANGELOG', '既存ユーザーへの影響', '例外', 'quiz.py', 'hook.py'):
             self.assertIn(word, text)
 
     def test_ok_is_a_boolean_where_the_tool_reports_success(self):

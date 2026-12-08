@@ -1,6 +1,6 @@
 """古い版で作った記憶フォルダ（tests/fixtures/vaults/<版>/）を、今のコードで開いても壊れないことの点検（標準ライブラリだけ）。
 
-- 各版の見本を一時フォルダへ写し、移行・セッション開始の文脈（work_memory_boot と memory_boot）・索引・検索・案件の検索・点検・追記・タスクの読み書きを順に行う。
+- 各版の見本を一時フォルダへ写し、移行・セッション開始の文脈（hook.py session-start と memory_boot）・索引・検索・案件の検索・点検・追記・タスクの読み書きを順に行う。
 - 見本に書いてあった行（空でない行）が、どのファイルからも減らないこと。形式の印が 1 になること。2回目の移行は何もしないこと。
 - 新しい形式の記憶フォルダには書かない（読むだけ）。personal-work-agent だけの書き込みの道具（タスク・案件・学習記録・AI 利用の報告など）も、新しい形式では書かずに案内して止まる。
 - ホーム・設定ファイルは一時フォルダ。実際の ~/.claude や設定には触れない。
@@ -21,7 +21,6 @@ SCRIPTS = ROOT / 'scripts'
 FIXTURES = ROOT / 'tests' / 'fixtures' / 'vaults'
 sys.path.insert(0, str(SCRIPTS))
 
-import agent_workflow  # noqa: E402
 import ai_usage  # noqa: E402
 import checked_storage  # noqa: E402
 import memory_append  # noqa: E402
@@ -36,7 +35,7 @@ import vault_check  # noqa: E402
 import vault_format  # noqa: E402
 import vault_tools  # noqa: E402
 import work_config  # noqa: E402
-import work_memory_boot  # noqa: E402
+import hook  # noqa: E402
 import work_records  # noqa: E402
 
 
@@ -84,17 +83,17 @@ class Base(unittest.TestCase):
         return code, json.loads(out.getvalue())
 
     def session_start(self):
-        """Claude Code のセッション開始のフックと同じ入口（work_memory_boot.main）。additionalContext を返す。"""
+        """Claude Code のセッション開始のフックと同じ入口（hook.main session-start）。additionalContext を返す。"""
         out = io.StringIO()
         with mock.patch.object(sys, 'stdin', io.StringIO(json.dumps({'hook_event_name': 'SessionStart'}))), contextlib.redirect_stdout(out):
-            code = work_memory_boot.main(['--host', 'claude-code'])
+            code = hook.main(['session-start', '--host', 'claude-code'])
         self.assertEqual(code, 0)
         return json.loads(out.getvalue())['hookSpecificOutput']['additionalContext']
 
     def print_mode(self):
         out = io.StringIO()
         with contextlib.redirect_stdout(out):
-            code = work_memory_boot.main(['--print', '--host', 'claude-code'])
+            code = hook.main(['session-start', '--host', 'claude-code', '--print'])
         self.assertEqual(code, 0)
         return out.getvalue()
 
@@ -259,10 +258,10 @@ class NewerFormat(Base):
         with self.assertRaises(vault_format.FormatTooNew):
             work_records.apply(self.vault, change, work_records.fingerprint(change))
 
-    def test_agent_workflow_finish_refuses(self):
+    def test_work_records_finish_refuses(self):
         self.make_newer()
         with self.assertRaises(vault_format.FormatTooNew):
-            agent_workflow.finish(self.vault, {})
+            work_records.finish(self.vault, {})
         self.assertFalse((self.vault / '.agent' / 'batch').exists())
 
     def test_study_log_save_refuses(self):

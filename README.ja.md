@@ -272,7 +272,7 @@ python3 -X utf8 ~/.gemini/config/plugins/personal-work-agent/scripts/setup.py --
 
 違うところ:
 
-- セッション開始のフック（`hooks.json`）で記憶の要点を入れる（アプリで動くことを確認済み）。入らなかったときは、`rules/AGENTS.md` に従ってエージェントが `work_memory_boot.py --print --host antigravity` を自分で実行して読む
+- セッション開始のフック（`hooks.json`）で記憶の要点を入れる（アプリで動くことを確認済み）。入らなかったときは、`rules/AGENTS.md` に従ってエージェントが `hook.py session-start --host antigravity --print` を自分で実行して読む
 - あなた専用のスキルの写し先は `~/.gemini/config/skills`
 - 記憶フォルダがワークスペースの外にあると、ファイルを読み書きするたびに許可を聞かれる。「常に許可」を選べば、次からは聞かれない
 - 初回設定のスクリプトが安全機能で設定ファイルを書けないときは、表示された中身をエージェントが直接書く
@@ -352,7 +352,7 @@ python -X utf8 scripts/setup.py
 
 ##### Claude Code の hooks（`hooks/hooks.json`）
 
-- `SessionStart`: 毎回のセッション開始で、記憶フォルダの要点（設定ファイル・目次・決定ログの新しい行・確認メモの未解決・日記の有無）と記憶を書く規則、出力形式の規則（`scripts/output_format.py` が正本）を、1つにまとめて入れる（`scripts/work_memory_boot.py`）。記憶フォルダが決まっていなければ、会話の始めに初回設定（setup 手順書）を始めるよう指示する1行、コネクタ経由の設定なら読む・書く規則を入れる。出力は約6000文字まで。環境変数 `WORK_AGENT_MEMORY_BOOT=0` で記憶の部分だけ止められる（出力形式の規則は入る）
+- `SessionStart`: 毎回のセッション開始で、記憶フォルダの要点（設定ファイル・目次・決定ログの新しい行・確認メモの未解決・日記の有無）と記憶を書く規則、出力形式の規則（`scripts/output_format.py` が正本）を、1つにまとめて入れる（`scripts/hook.py`）。記憶フォルダが決まっていなければ、会話の始めに初回設定（setup 手順書）を始めるよう指示する1行、コネクタ経由の設定なら読む・書く規則を入れる。出力は約6000文字まで。環境変数 `WORK_AGENT_MEMORY_BOOT=0` で記憶の部分だけ止められる（出力形式の規則は入る）
 - `timeout` を付け、スクリプト側で例外を握って常に正常終了するので、失敗しても会話は止まらない
 - コマンドは `python3`、無ければ `python` を使う書き方（`python3 ... || python ... || true`）。Windows では Claude Code が hooks を Git for Windows の bash で実行する前提で、`-X utf8` で日本語の入出力に合わせている。Microsoft Store の `python3` の代替（実体のない起動用の別名）が先に見つかる環境では、`python` に切り替わる。`${CLAUDE_PLUGIN_ROOT}` はプラグインの場所に置き換わる。旧方式で `~/.claude/settings.json` に登録した分が残ると記憶の要点が二重に入るので、`setup.py --claude-autoload off` で外す（`doctor.py` が知らせる）。
 
@@ -392,8 +392,8 @@ codex plugin add personal-work-agent@personal-work-agent
 - セッション開始のフック（`hooks/codex.json`）は、Codex のデスクトップアプリで手動で入れたときだけ働き、`/hooks` で1度「信頼する」と答える必要がある。信頼しない・CLI のときは、`agent-core` の手順書に従ってエージェントが `memory_boot.py --print --host codex` を自分で実行して読む。フックで入る文脈は約3000文字までに切る
 - あなた専用のスキルの写し先は `~/.agents/skills`
 - 点検は `python3 -X utf8 scripts/doctor.py --host codex`
-- セッション開始のフックは `scripts/work_memory_boot.py` を呼ぶ。案件の手順など、記憶フォルダの外（データの境界の外）で渡すべき指示を、記憶フォルダの中身とは分けて届ける。Claude Code・Cursor・Antigravity・手動の `--print` でも、どの入口でも同じ手順を同じ形で渡す
-- Stop・Interrupt のフック（`hooks/codex.json`）が、終えた・中断したターンを記憶フォルダの `.agent/chat-changes/` に記録する（`scripts/chat_memory.py hook`）。月〜金16:45の日次点検が、これを読んで記録漏れを確かめる。使うには、`CODEX_HOME/work-followup-memory.json` の `projects` に対象のプロジェクトを書く（選んだプロジェクトだけ。`docs/scheduling.md` の「日次点検（Codex）」）
+- セッション開始のフックは `scripts/hook.py` を呼ぶ。案件の手順など、記憶フォルダの外（データの境界の外）で渡すべき指示を、記憶フォルダの中身とは分けて届ける。Claude Code・Cursor・Antigravity・手動の `--print` でも、どの入口でも同じ手順を同じ形で渡す
+- Stop・Interrupt のフック（`hooks/codex.json`）が、終えた・中断したターンを記憶フォルダの `.agent/chat-changes/` に記録する（`scripts/hook.py stop|interrupt --host codex`）。月〜金16:45の日次点検が、これを読んで記録漏れを確かめる。使うには、`CODEX_HOME/work-followup-memory.json` の `projects` に対象のプロジェクトを書く（選んだプロジェクトだけ。`docs/scheduling.md` の「日次点検（Codex）」）
 
 できないこと: 会話ログの拾い直し（`diary_backfill.py`）は Claude Code だけ。
 
@@ -409,7 +409,7 @@ Cursor を開き直す（またはコマンドで「Developer: Reload Window」�
 
 違うところ:
 
-- セッション開始のフック（`hooks/cursor.json`）は、記憶フォルダの要点を `additional_context` として渡す。Cursor 側の動きは実機で未確認。入らないときは、`agent-core` の手順書に従ってエージェントが `work_memory_boot.py --print --host cursor` を自分で実行して読む
+- セッション開始のフック（`hooks/cursor.json`）は、記憶フォルダの要点を `additional_context` として渡す。Cursor 側の動きは実機で未確認。入らないときは、`agent-core` の手順書に従ってエージェントが `hook.py session-start --host cursor --print` を自分で実行して読む
 - あなた専用のスキルの写し先は `~/.cursor/skills`
 - 会話ログの拾い直し（`diary_backfill.py`）は Claude Code だけ
 
@@ -420,7 +420,7 @@ Cursor を開き直す（またはコマンドで「Developer: Reload Window」�
 - `SPEC.md` — 構想・パーツの意味・守る約束
 - `.claude-plugin/plugin.json`・`marketplace.json` — Claude Code のプラグイン定義（正）。直下の `skills/` が自動で読み込まれる
 - `.antigravity-plugin/plugin.json`・`hooks.json`・`rules/AGENTS.md` — Antigravity 用の定義・セッション開始のフック・常時ルール（名前・版は上と同じ）
-- `.codex-plugin/plugin.json`・`.agents/plugins/marketplace.json`・`hooks/codex.json` — Codex 用の定義・マーケットプレイス・フック（セッション開始は `work_memory_boot.py`、Stop・Interrupt は `chat_memory.py hook`。名前・版は上と同じ）
+- `.codex-plugin/plugin.json`・`.agents/plugins/marketplace.json`・`hooks/codex.json` — Codex 用の定義・マーケットプレイス・フック（セッション開始は `hook.py`、Stop・Interrupt は `hook.py stop|interrupt --host codex`。名前・版は上と同じ）
 - `gemini-extension.json`・`GEMINI.md` — Gemini CLI 用の定義と文脈ファイル（名前・版は上と同じ）
 - `skills/` — 手順書（1つのプラグインに統合済み）
   - 記憶（作法が正は `memory-conventions`）
@@ -458,7 +458,7 @@ python3 -X utf8 -m unittest discover -s tests
 
 ## 状態（動作確認）
 
-バージョン 0.26.0。公開リポジトリ（MIT ライセンス）。Google AI Challenge（Google Japan）はたらく・まなぶ部門への応募作品。
+バージョン 0.27.0。公開リポジトリ（MIT ライセンス）。Google AI Challenge（Google Japan）はたらく・まなぶ部門への応募作品。
 
 **動くもの**（自動テストで確かめている。テストは Linux の Python 3.9・3.13 と Windows の Python 3.13 で動く）
 
