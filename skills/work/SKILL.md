@@ -16,6 +16,10 @@ description: 仕事に関すること（仕事上の学び・キャリア・案�
 
 ## 答える前に読む
 
+案件が特定できたら、同梱の [recall_project.py](../../scripts/recall_project.py) で `search --project <記憶フォルダから見た案件パス> --query <作業名・対象>` を実行する。学びの根拠・後継を1段たどり、今回の条件に合う内容を回答に使う。原本カードは版とハッシュの一致を確認し、指定シートやページを開いて値を確かめる。
+
+判断に必要な矛盾は `ask --project ... --note ... --id ...` で項目を指定し、初回だけ本人に尋ねる。明示回答は同じ項目を `resolve` で更新し、`--answer` と `--condition` に回答と適用条件を残す。別の会話では保存した条件が合えば、その回答を使う。
+
 1. `work/README.md`（案内。ここで読むファイルを見つける）
 2. 話題に関係するファイルだけ（`projects/<案件名>.md`・`meetings/`・`learnings.md`・`career.md`・`people.md`）
 3. 必要なら決定ログ・日記の直近分（memory-conventions の読む順）
