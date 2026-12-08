@@ -440,7 +440,7 @@ Cursor を開き直す（またはコマンドで「Developer: Reload Window」�
   - スキル開発：`skill-architecture`・`skill-harness`・`skill-test`、雛形 `skill-template`
   - その他：`visualize`
 - `scripts/` — 初回設定（`setup.py`）・セッション開始の読み込み（`memory_boot.py`）・日記の拾い直し（`diary_backfill.py`）・週次のAI利用の図（`ai_usage.py`）・案件の記憶検索と矛盾確認（`recall_project.py`）・Excel／PDF の原本カード（`source_cards.py`）・Codex の日次点検の記録（`chat_memory.py`）・検索・タスク画面などの Python。記憶フォルダの場所・フォルダ名は `scripts/work_config.py` が設定から読む
-- `references/` — 手順書から参照する細則（記憶の整理・学習など）
+- `skills/*/references/` — 手順書から参照する細則（記憶の整理・学習など）
 - `commands/start.md` — スラッシュコマンド `/personal-work-agent:start`（初回設定を始める）
 - `install.sh`・`install.ps1` — 端末から入れる1行インストーラ（プラグインの追加・初回設定・点検）。`scripts/doctor.py` は点検
 - `hooks/` — フックの定義。`hooks.json`（Claude Code 用。プラグインを入れると自動で読まれる）・`codex.json`（Codex 用）・`cursor.json`（Cursor 用）。Antigravity 用は直下の `hooks.json`
@@ -458,7 +458,7 @@ python3 -X utf8 -m unittest discover -s tests
 
 ## 状態（動作確認）
 
-バージョン 0.23.1。公開リポジトリ（MIT ライセンス）。Google AI Challenge（Google Japan）はたらく・まなぶ部門への応募作品。
+バージョン 0.24.0。公開リポジトリ（MIT ライセンス）。Google AI Challenge（Google Japan）はたらく・まなぶ部門への応募作品。
 
 **動くもの**（自動テストで確かめている。テストは Linux の Python 3.9・3.13 と Windows の Python 3.13 で動く）
 

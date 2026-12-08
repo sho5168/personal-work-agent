@@ -2,6 +2,17 @@
 
 新しい版が上。各版に「既存ユーザーへの影響」を1行書く（`なし` / `自動で移行` / `操作が必要（…）`）。書き方は `CONTRIBUTING.md`、形式を変えたときの移行は one-memory の `docs/migrations.md`。0.22.0 以前は git の履歴から短くまとめ直したもの。
 
+## 0.24.0
+
+- 中を1つの仕事ずつに分けた（呼び方・出力・形式は変えない。いまの入口はそのまま使える）
+  - `agent_workflow.py` の3つの仕事を分けた: 記憶の検索は `memory_quality.py search`、記録の一括保存（finish）は `work_records.py`、作業の区切り（checkpoint・resume）は `work_checkpoint.py`。`agent_workflow.py` は、同じ呼び方と同じ名前を保つ薄い互換の入口に（`docs/compat.md`）
+  - `ai_usage.py` を、数える `ai_usage_count.py`（素のデータ・`--json`）と、描く `ai_usage_chart.py` に分けた。`ai_usage.py` は2つをつなぐ入口で、同じ出力・同じ名前
+  - `chat_memory.py` を、置き場の土台 `chat_queue.py`・記録と走査 `chat_events.py`・点検 `chat_review.py`・週の点検 `chat_weekly.py` に分けた。`chat_memory.py` は、フック（`hooks/codex.json`）から呼ぶ入口として、同じサブコマンドと動き
+- 学習の手順書（`study-input`・`study-practice`）を、手順書の中で完結させた。リポジトリ直下の `references/` を、使う手順書の `references/` へ移した（内容は変えない）
+- `agent-core` を薄くした。どの会話でも守る役割・口調・安全の約束だけを残し、機能ごとの詳しい手順は、それぞれの手順書（`briefing`・`work-organize`・`skill-template`・`ai-usage`）へ移した。セッション開始で文脈に入る約束は、いままでと同じ
+- 分けた境界の試験（それぞれ単独で読み込める・互換の入口への循環が無い・出力が同じ）を足した
+- 既存ユーザーへの影響: なし
+
 ## 0.23.1
 
 - 新しく作った記憶フォルダで、案件の想起・確認事項が「業務フォルダ（profile/）」と取り違えて止まる不具合を直した（設定の表の「仕事の進め方・好み・関わる人」の行より、「仕事・案件」の行を業務フォルダとして選ぶ）

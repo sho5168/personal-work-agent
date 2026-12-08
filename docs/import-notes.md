@@ -15,7 +15,7 @@
 - 資格学習：study-input、study-practice
 - スキル開発：skill-architecture、skill-harness、skill-test
 - その他：visualize
-- 土台：`scripts/`（記憶・タスクの Python と、設定を読む `work_config.py`）、`references/`（記憶と学習の参照文書）、`hooks/`、`examples/`
+- 土台：`scripts/`（記憶・タスクの Python と、設定を読む `work_config.py`）、`skills/*/references/`（各手順書が持つ参照文書。記憶と学習）、`hooks/`、`examples/`
 
 ## 今後の課題
 

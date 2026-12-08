@@ -423,7 +423,7 @@ Diferenças:
   - Outros: `visualize`
 - `scripts/` — Python para a configuração inicial (`setup.py`), a carga no início da sessão (`memory_boot.py`), a recuperação do diário (`diary_backfill.py`), o gráfico semanal de uso de IA (`ai_usage.py`), a busca, a tela de tarefas etc. A localização da pasta de memória e os nomes das pastas são lidos da configuração por `scripts/work_config.py`
 - Também em `scripts/`: busca na memória do projeto e verificação de contradições (`recall_project.py`), fichas de origem de Excel/PDF (`source_cards.py`) e os registros da verificação diária do Codex (`chat_memory.py`)
-- `references/` — normas detalhadas às quais os procedimentos remetem (organização da memória, aprendizado etc.)
+- `skills/*/references/` — normas detalhadas às quais os procedimentos remetem (organização da memória, aprendizado etc.)
 - `commands/start.md` — comando de barra `/personal-work-agent:start` (iniciar a configuração inicial)
 - `install.sh` · `install.ps1` — instalador de uma linha pelo terminal (adicionar o plugin, configuração inicial, verificação). `scripts/doctor.py` é a verificação
 - `hooks/` — definição dos hooks. `codex.json` (para o Codex) e `cursor.json` (para o Cursor). `hooks.json` (para o Claude Code; lido automaticamente ao instalar o plugin). O do Antigravity é o `hooks.json` da raiz
@@ -441,7 +441,7 @@ python3 -X utf8 -m unittest discover -s tests
 
 ## Situação (verificação de funcionamento)
 
-Versão 0.23.1. Repositório público (licença MIT). Projeto inscrito no Google AI Challenge (Google Japan), categoria Trabalho e Aprendizado.
+Versão 0.24.0. Repositório público (licença MIT). Projeto inscrito no Google AI Challenge (Google Japan), categoria Trabalho e Aprendizado.
 
 **O que funciona** (verificado por testes automáticos. Os testes são executados em Python 3.9 e 3.13 no Linux e em Python 3.13 no Windows)
 

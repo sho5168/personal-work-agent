@@ -1,9 +1,17 @@
-"""記憶の現行優先検索。"""
+"""記憶の現行優先検索。記憶の状態（現行・要再確認・廃止）を見て、現行の記憶を先に返す。読み取り専用。
+
+    python scripts/memory_quality.py [--vault <記憶フォルダ>] search <語句> [--scope <相対パス>] [--limit 10] [--include-inactive]
+
+結果は JSON を1行で出す（agent_workflow.py の search と同じ）。
+"""
+import argparse
+import json
 import re
 from datetime import datetime, timezone, timedelta
 from pathlib import Path
 
 import agent_config
+import work_config
 
 WIKI = re.compile(r'\[\[([^\]\n]+)\]\]')
 
@@ -65,3 +73,30 @@ def search(vault, query, scope=None, limit=10, include_inactive=False):
     found.sort(key=lambda x:x[0])
     return dict(matches=[x[1] for x in found[:limit]], total=len(found), limit=limit,
                 truncated=len(found) > limit, scope=str(root))
+
+
+def default_vault():
+    """設定から記憶フォルダ。未設定でも読み込みは通し、パスとして使った時点で初回設定を案内して止まる。"""
+    try:
+        return work_config.vault_path(Path.home())
+    except work_config.VaultNotConfigured as error:
+        return agent_config.UnsetPath(error)
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument('--vault', type=Path, default=default_vault())
+    sub = parser.add_subparsers(dest='command', required=True)
+    found = sub.add_parser('search')
+    found.add_argument('query')
+    found.add_argument('--scope', default=None, help='検索の範囲（記憶フォルダからの相対パス。省略すると仕事のフォルダ）')
+    found.add_argument('--limit', type=int, default=10)
+    found.add_argument('--include-inactive', action='store_true', help='廃止した記憶も確認する')
+    args = parser.parse_args(argv)
+    result = search(args.vault, args.query, args.scope, args.limit, args.include_inactive)
+    print(json.dumps(result, ensure_ascii=False))
+
+
+if __name__ == '__main__':
+    work_config.friendly_errors()
+    main()

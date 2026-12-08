@@ -4,7 +4,7 @@
 
 ## 手順書の使い方
 
-手順は `skills/<名前>/SKILL.md` にある。話題が下の表に当たるときは、ファイルを読む道具で、その `SKILL.md` を先に読んでから進める。手順書が参照する `references/`・`scripts/`・`templates/` も、このリポジトリの同じ階層にある。
+手順は `skills/<名前>/SKILL.md` にある。話題が下の表に当たるときは、ファイルを読む道具で、その `SKILL.md` を先に読んでから進める。手順書が参照する `references/` は、その `SKILL.md` と同じフォルダにある（`skills/<名前>/references/`）。`scripts/`・`templates/` は、このリポジトリの同じ階層にある。
 
 | 手順書 | 使うとき |
 |---|---|
