@@ -414,5 +414,93 @@ class WorkMemoryBootTests(unittest.TestCase):
             self.assertEqual([Path(n).name for n in json.loads(done.stdout)['lessons']], ['closing.md'])
 
 
+class WorkMemoryBootEntranceTests(unittest.TestCase):
+    """Claude Code・Cursor・Antigravity・--print でも案件の手順を渡す（データの囲みの外）。"""
+
+    def run_main(self, argv, ready=True, payload=None, **env):
+        out = io.StringIO()
+        state = mock.Mock(return_value=('ready', Path('/v')) if ready else ('not_configured', None))
+        env = dict({'WORK_AGENT_MEMORY_BOOT': '1'}, **env)
+        with mock.patch.object(work_memory_boot.memory_boot, 'read_payload', return_value=payload), \
+                mock.patch.object(work_memory_boot.memory_boot, 'setup_state', state), \
+                mock.patch.object(work_memory_boot.memory_boot, 'combined', mock.Mock(return_value='BASE')) as combined, \
+                mock.patch.object(work_memory_boot.memory_boot, 'memory_context', mock.Mock(return_value='MEM')), \
+                mock.patch.object(sys.stdin, 'isatty', return_value=False), \
+                mock.patch.dict(os.environ, env), redirect_stdout(out):
+            code = work_memory_boot.main(argv)
+        self.assertEqual(code, 0)
+        return out.getvalue(), combined
+
+    def test_claude_code_gets_rules(self):
+        out, combined = self.run_main(['--host', 'claude-code'], payload={'hook_event_name': 'SessionStart'})
+        inner = json.loads(out)['hookSpecificOutput']
+        self.assertEqual(inner['hookEventName'], 'SessionStart')
+        self.assertTrue(inner['additionalContext'].startswith(work_memory_boot.project_rules()))
+        self.assertTrue(inner['additionalContext'].endswith('\n\nBASE'))
+        combined.assert_called_with(host='claude-code')
+
+    def test_claude_code_ignores_other_events_and_camel_case(self):
+        for payload in ({'hook_event_name': 'Stop'}, {'hookEventName': 'SessionStart'}, None):
+            out, _ = self.run_main(['--host', 'claude-code'], payload=payload)
+            self.assertEqual(out, '')
+
+    def test_cursor_gets_rules_in_additional_context(self):
+        out, _ = self.run_main(['--host', 'cursor', '--format', 'cursor'], payload={})
+        text = json.loads(out)['additional_context']
+        self.assertEqual(text, work_memory_boot.project_rules() + '\n\nBASE')
+
+    def test_antigravity_rules_are_outside_the_data_wrap(self):
+        out, combined = self.run_main(['--host', 'antigravity', '--format', 'antigravity'], payload={})
+        text = json.loads(out)['injectSteps'][0]['systemMessage']['systemMessage']
+        self.assertTrue(text.startswith(work_memory_boot.project_rules()))
+        combined.assert_called_with(host='antigravity', wrap=True)
+
+    def test_antigravity_rules_come_before_the_real_data_marker(self):
+        with tempfile.TemporaryDirectory() as folder:
+            vault = Path(folder)
+            (vault / 'settings.md').write_text('# 設定\n- 呼び方: テスト\n', encoding='utf-8')
+            (vault / 'decisions.md').write_text('# 決定ログ\n- 2026-11-01 [生活] テスト\n', encoding='utf-8')
+            out = io.StringIO()
+            with mock.patch.object(work_memory_boot.memory_boot, 'read_payload', return_value={}), \
+                    mock.patch.dict(os.environ, {'WORK_AGENT_VAULT': folder, 'WORK_AGENT_MEMORY_BOOT': '1',
+                                                  'HOME': folder, 'USERPROFILE': folder}), redirect_stdout(out):
+                work_memory_boot.main(['--host', 'antigravity', '--format', 'antigravity'])
+            text = json.loads(out.getvalue())['injectSteps'][0]['systemMessage']['systemMessage']
+            self.assertIn(work_memory_boot.project_rules(), text)
+            if work_memory_boot.memory_boot.DATA_BEGIN in text:
+                self.assertLess(text.index('案件が特定できたら'), text.index(work_memory_boot.memory_boot.DATA_BEGIN))
+
+    def test_print_has_rules_then_memory(self):
+        out, _ = self.run_main(['--print', '--host', 'codex'])
+        self.assertEqual(out, work_memory_boot.project_rules() + '\n\nMEM\n')
+
+    def test_not_ready_or_disabled_has_no_rules(self):
+        cases = (({'ready': False}, {}), ({}, {'WORK_AGENT_MEMORY_BOOT': '0'}))
+        for kwargs, env in cases:
+            for argv, payload in ((['--host', 'claude-code'], {'hook_event_name': 'SessionStart'}),
+                                  (['--host', 'cursor', '--format', 'cursor'], {}),
+                                  (['--host', 'antigravity', '--format', 'antigravity'], {}),
+                                  (['--print'], None)):
+                with self.subTest(kwargs=kwargs, env=env, argv=argv):
+                    out, _ = self.run_main(argv, ready=kwargs.get('ready', True), payload=payload, **env)
+                    self.assertNotIn('案件が特定できたら', out)
+                    self.assertIn('BASE' if '--print' not in argv else 'MEM', out)
+
+    def test_failure_prints_empty_json_for_cursor_and_antigravity(self):
+        for fmt in ('cursor', 'antigravity'):
+            out = io.StringIO()
+            with mock.patch.object(work_memory_boot.memory_boot, 'read_payload', return_value={}), \
+                    mock.patch.object(work_memory_boot.memory_boot, 'combined', mock.Mock(side_effect=RuntimeError('x'))), \
+                    redirect_stdout(out):
+                self.assertEqual(work_memory_boot.main(['--host', fmt, '--format', fmt]), 0)
+            self.assertEqual(json.loads(out.getvalue()), {})
+
+    def test_hook_files_call_work_memory_boot(self):
+        for name in ('hooks/hooks.json', 'hooks/cursor.json', 'hooks.json'):
+            text = (ROOT / name).read_text(encoding='utf-8')
+            self.assertIn('scripts/work_memory_boot.py', text, name)
+            self.assertNotIn('scripts/memory_boot.py', text, name)
+
+
 if __name__ == '__main__':
     unittest.main()

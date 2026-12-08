@@ -254,7 +254,7 @@ python3 -X utf8 ~/.gemini/config/plugins/personal-work-agent/scripts/setup.py --
 
 Unterschiede:
 
-- Das Wichtigste aus dem Gedächtnis wird über den Hook beim Sitzungsstart (`hooks.json`) geladen (Funktion in der App bestätigt). Wenn es nicht geladen wurde, führt der Agent gemäß `rules/AGENTS.md` selbst `memory_boot.py --print --host antigravity` aus und liest es
+- Das Wichtigste aus dem Gedächtnis wird über den Hook beim Sitzungsstart (`hooks.json`) geladen (Funktion in der App bestätigt). Wenn es nicht geladen wurde, führt der Agent gemäß `rules/AGENTS.md` selbst `work_memory_boot.py --print --host antigravity` aus und liest es
 - Eigene Skills werden nach `~/.gemini/config/skills` kopiert
 - Liegt der Gedächtnisordner außerhalb des Arbeitsbereichs, wird bei jedem Lesen oder Schreiben einer Datei um Erlaubnis gefragt. Wählen Sie „immer erlauben“, wird danach nicht mehr gefragt
 - Kann das Skript der Ersteinrichtung die Konfigurationsdatei wegen einer Sicherheitsfunktion nicht schreiben, schreibt der Agent den angezeigten Inhalt direkt
@@ -334,7 +334,7 @@ Das Lesen der Gesprächsprotokolle (zum Nachtragen des Tagebuchs) und das Abrufe
 
 ##### Hooks von Claude Code (`hooks/hooks.json`)
 
-- `SessionStart`: Bei jedem Sitzungsstart lädt er das Wichtigste aus dem Gedächtnisordner (Konfigurationsdatei, Inhaltsverzeichnis, neueste Zeilen des Entscheidungsprotokolls, ungeklärte Prüfnotizen, ob es ein Tagebuch gibt), die Schreibregeln für das Gedächtnis und die Regeln zum Ausgabeformat (maßgeblich ist `scripts/output_format.py`) gebündelt (`scripts/memory_boot.py`). Steht der Gedächtnisordner nicht fest, fügt er eine Zeile hinzu, die anweist, zu Gesprächsbeginn die Ersteinrichtung (die setup-Anleitung) zu starten; bei einer Konfiguration über Konnektor lädt er die Lese- und Schreibregeln. Die Ausgabe umfasst höchstens etwa 6000 Zeichen. Mit der Umgebungsvariable `WORK_AGENT_MEMORY_BOOT=0` lässt sich nur der Gedächtnisteil stoppen (die Regeln zum Ausgabeformat werden trotzdem geladen)
+- `SessionStart`: Bei jedem Sitzungsstart lädt er das Wichtigste aus dem Gedächtnisordner (Konfigurationsdatei, Inhaltsverzeichnis, neueste Zeilen des Entscheidungsprotokolls, ungeklärte Prüfnotizen, ob es ein Tagebuch gibt), die Schreibregeln für das Gedächtnis und die Regeln zum Ausgabeformat (maßgeblich ist `scripts/output_format.py`) gebündelt (`scripts/work_memory_boot.py`). Steht der Gedächtnisordner nicht fest, fügt er eine Zeile hinzu, die anweist, zu Gesprächsbeginn die Ersteinrichtung (die setup-Anleitung) zu starten; bei einer Konfiguration über Konnektor lädt er die Lese- und Schreibregeln. Die Ausgabe umfasst höchstens etwa 6000 Zeichen. Mit der Umgebungsvariable `WORK_AGENT_MEMORY_BOOT=0` lässt sich nur der Gedächtnisteil stoppen (die Regeln zum Ausgabeformat werden trotzdem geladen)
 - Es gibt ein `timeout`, und das Skript fängt Ausnahmen ab und endet immer normal, sodass das Gespräch auch bei einem Fehler nicht angehalten wird
 - Der Befehl nutzt `python3` und, falls es das nicht gibt, `python` (`python3 ... || python ... || true`). Unter Windows wird vorausgesetzt, dass Claude Code die Hooks mit der Bash von Git for Windows ausführt, und mit `-X utf8` wird die Ein- und Ausgabe an Japanisch angepasst. In Umgebungen, in denen zuerst der Ersatz für `python3` aus dem Microsoft Store gefunden wird (ein Startalias ohne eigentliches Programm), wird auf `python` gewechselt. `${CLAUDE_PLUGIN_ROOT}` wird durch den Ort des Plugins ersetzt. Bleibt ein nach der alten Methode in `~/.claude/settings.json` eingetragener Eintrag bestehen, wird das Wichtigste aus dem Gedächtnis doppelt geladen; entfernen Sie ihn mit `setup.py --claude-autoload off` (`doctor.py` weist darauf hin).
 
@@ -374,7 +374,7 @@ Unterschiede:
 - Der Hook beim Sitzungsstart (`hooks/codex.json`) wirkt nur, wenn er in der Desktop-App von Codex von Hand eingerichtet wurde, und man muss in `/hooks` einmal „vertrauen“ antworten. Vertraut man nicht oder nutzt die CLI, führt der Agent gemäß der Arbeitsanleitung `agent-core` selbst `memory_boot.py --print --host codex` aus und liest es. Der über den Hook geladene Kontext wird auf etwa 3000 Zeichen gekürzt
 - Eigene Skills werden nach `~/.agents/skills` kopiert
 - Die Prüfung ist `python3 -X utf8 scripts/doctor.py --host codex`
-- Der Hook beim Sitzungsstart ruft `scripts/work_memory_boot.py` auf. Es liefert Projektabläufe und andere Anweisungen, die außerhalb der Datengrenze des Gedächtnisordners liegen müssen, getrennt vom Inhalt des Ordners
+- Der Hook beim Sitzungsstart ruft `scripts/work_memory_boot.py` auf. Es liefert Projektabläufe und andere Anweisungen, die außerhalb der Datengrenze des Gedächtnisordners liegen müssen, getrennt vom Inhalt des Ordners. Dasselbe gilt für Claude Code, Cursor, Antigravity und den manuellen Weg mit `--print`
 - Die Hooks Stop und Interrupt (`hooks/codex.json`) halten jeden beendeten oder unterbrochenen Durchgang in `.agent/chat-changes/` des Gedächtnisordners fest (`scripts/chat_memory.py hook`). Die tägliche Prüfung an Werktagen (Mo-Fr 16:45) liest sie, um fehlende Einträge zu finden. Zur Nutzung tragen Sie die Zielprojekte unter `projects` in `CODEX_HOME/work-followup-memory.json` ein (siehe „Tägliche Prüfung (Codex)“ in `docs/scheduling.md`)
 
 Was nicht geht: Das erneute Einlesen der Gesprächsprotokolle (`diary_backfill.py`) funktioniert nur mit Claude Code.
@@ -391,7 +391,7 @@ git clone https://github.com/sho5168/personal-work-agent ~/.cursor/plugins/local
 
 Unterschiede:
 
-- Der Hook beim Sitzungsstart (`hooks/cursor.json`) übergibt das Wichtigste aus dem Gedächtnisordner als `additional_context`. Das Verhalten auf Cursor-Seite ist auf echter Hardware nicht geprüft. Wird nichts geladen, führt der Agent gemäß der Arbeitsanleitung `agent-core` selbst `memory_boot.py --print --host cursor` aus und liest es
+- Der Hook beim Sitzungsstart (`hooks/cursor.json`) übergibt das Wichtigste aus dem Gedächtnisordner als `additional_context`. Das Verhalten auf Cursor-Seite ist auf echter Hardware nicht geprüft. Wird nichts geladen, führt der Agent gemäß der Arbeitsanleitung `agent-core` selbst `work_memory_boot.py --print --host cursor` aus und liest es
 - Eigene Skills werden nach `~/.cursor/skills` kopiert
 - Das erneute Einlesen der Gesprächsprotokolle (`diary_backfill.py`) funktioniert nur mit Claude Code
 
@@ -433,7 +433,7 @@ Unterschiede:
 
 ### Tests
 
-Das Python in `scripts/` (nur Standardbibliothek, etwa 12,800 Zeilen) wird durch 552 automatische Tests geprüft. GitHub Actions führt sie bei jeder Änderung in drei Umgebungen aus: Linux (Python 3.9 und 3.13) und Windows (Python 3.13).
+Das Python in `scripts/` (nur Standardbibliothek, etwa 12,800 Zeilen) wird durch 561 automatische Tests geprüft. GitHub Actions führt sie bei jeder Änderung in drei Umgebungen aus: Linux (Python 3.9 und 3.13) und Windows (Python 3.13).
 
 ```
 python3 -X utf8 -m unittest discover -s tests
@@ -441,7 +441,7 @@ python3 -X utf8 -m unittest discover -s tests
 
 ## Stand (Funktionsprüfung)
 
-Version 0.21.0. Öffentliches Repository (MIT-Lizenz). Beitrag zum Google AI Challenge (Google Japan), Kategorie Arbeiten und Lernen.
+Version 0.22.0. Öffentliches Repository (MIT-Lizenz). Beitrag zum Google AI Challenge (Google Japan), Kategorie Arbeiten und Lernen.
 
 **Was funktioniert** (durch automatische Tests bestätigt. Die Tests laufen unter Linux mit Python 3.9 und 3.13 und unter Windows mit Python 3.13)
 

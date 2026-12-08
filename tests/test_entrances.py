@@ -164,7 +164,7 @@ class HookFiles(unittest.TestCase):
         data = load('hooks/hooks.json')
         group = data['hooks']['SessionStart'][0]
         self.assertEqual(group['matcher'], 'startup|resume|clear|compact')
-        self.assertIn('${CLAUDE_PLUGIN_ROOT}/scripts/memory_boot.py', group['hooks'][0]['command'])
+        self.assertIn('${CLAUDE_PLUGIN_ROOT}/scripts/work_memory_boot.py', group['hooks'][0]['command'])
         self.assertFalse((ROOT / 'plugins').exists())
 
 
@@ -173,7 +173,7 @@ class AntigravityRules(unittest.TestCase):
         text = (ROOT / 'rules' / 'AGENTS.md').read_text(encoding='utf-8')
         self.assertIn(output_format.INSTRUCTION, text)
         self.assertLessEqual(len(text), 3500)
-        for phrase in ('[記憶のルール（personal-work-agent）]', 'memory_boot.py --print --host antigravity', '--host antigravity',
+        for phrase in ('[記憶のルール（personal-work-agent）]', 'work_memory_boot.py --print --host antigravity', '--host antigravity',
                        '~/.gemini/config/plugins/personal-work-agent/scripts/', '守ること'):
             self.assertIn(phrase, text)
         for name in ('setup', 'briefing', 'memory-conventions', 'agent-core'):

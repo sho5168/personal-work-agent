@@ -254,7 +254,7 @@ python3 -X utf8 ~/.gemini/config/plugins/personal-work-agent/scripts/setup.py --
 
 다른 점:
 
-- 세션 시작 훅(`hooks.json`)으로 기억의 요점을 넣습니다(앱에서 동작함을 확인). 들어가지 않았을 때는 `rules/AGENTS.md`에 따라 에이전트가 `memory_boot.py --print --host antigravity`를 스스로 실행하여 읽습니다
+- 세션 시작 훅(`hooks.json`)으로 기억의 요점을 넣습니다(앱에서 동작함을 확인). 들어가지 않았을 때는 `rules/AGENTS.md`에 따라 에이전트가 `work_memory_boot.py --print --host antigravity`를 스스로 실행하여 읽습니다
 - 나만의 스킬의 복사 위치는 `~/.gemini/config/skills`
 - 기억 폴더가 워크스페이스 밖에 있으면 파일을 읽고 쓸 때마다 허가를 묻습니다. "항상 허용"을 고르면 다음부터는 묻지 않습니다
 - 초기 설정 스크립트가 보안 기능 때문에 설정 파일을 쓰지 못할 때는, 표시된 내용을 에이전트가 직접 씁니다
@@ -334,7 +334,7 @@ python -X utf8 scripts/setup.py
 
 ##### Claude Code의 hooks(`hooks/hooks.json`)
 
-- `SessionStart`: 매번 세션을 시작할 때 기억 폴더의 요점(설정 파일·목차·결정 로그의 최근 줄·확인 메모의 미해결 항목·일기 유무)과 기억을 쓰는 규칙, 출력 형식 규칙(원본은 `scripts/output_format.py`)을 하나로 묶어 넣습니다(`scripts/memory_boot.py`). 기억 폴더가 정해지지 않았다면 대화 시작에 초기 설정(setup 절차서)을 시작하라는 지시를 한 줄, 커넥터를 통하는 설정이라면 읽기·쓰기 규칙을 넣습니다. 출력은 약 6000자까지입니다. 환경 변수 `WORK_AGENT_MEMORY_BOOT=0`으로 기억 부분만 멈출 수 있습니다(출력 형식 규칙은 들어갑니다)
+- `SessionStart`: 매번 세션을 시작할 때 기억 폴더의 요점(설정 파일·목차·결정 로그의 최근 줄·확인 메모의 미해결 항목·일기 유무)과 기억을 쓰는 규칙, 출력 형식 규칙(원본은 `scripts/output_format.py`)을 하나로 묶어 넣습니다(`scripts/work_memory_boot.py`). 기억 폴더가 정해지지 않았다면 대화 시작에 초기 설정(setup 절차서)을 시작하라는 지시를 한 줄, 커넥터를 통하는 설정이라면 읽기·쓰기 규칙을 넣습니다. 출력은 약 6000자까지입니다. 환경 변수 `WORK_AGENT_MEMORY_BOOT=0`으로 기억 부분만 멈출 수 있습니다(출력 형식 규칙은 들어갑니다)
 - `timeout`을 걸고, 스크립트 쪽에서 예외를 잡아 항상 정상 종료하므로 실패해도 대화는 멈추지 않습니다
 - 명령은 `python3`를, 없으면 `python`을 쓰는 방식입니다(`python3 ... || python ... || true`). Windows에서는 Claude Code가 hooks를 Git for Windows의 bash로 실행한다는 전제이며, `-X utf8`로 일본어 입출력에 맞춥니다. Microsoft Store의 `python3` 대용(실체가 없는 실행용 별칭)이 먼저 발견되는 환경에서는 `python`으로 전환됩니다. `${CLAUDE_PLUGIN_ROOT}`는 플러그인의 위치로 바뀝니다. 이전 방식으로 `~/.claude/settings.json`에 등록한 항목이 남아 있으면 기억의 요점이 두 번 들어가므로 `setup.py --claude-autoload off`로 제거하세요(`doctor.py`가 알려 줍니다).
 
@@ -374,7 +374,7 @@ codex plugin add personal-work-agent@personal-work-agent
 - 세션 시작 훅(`hooks/codex.json`)은 Codex 데스크톱 앱에서 수동으로 넣었을 때만 작동하며, `/hooks`에서 한 번 "신뢰한다"고 답해야 합니다. 신뢰하지 않거나 CLI일 때는 `agent-core` 절차서에 따라 에이전트가 `memory_boot.py --print --host codex`를 스스로 실행하여 읽습니다. 훅으로 들어가는 컨텍스트는 약 3000자까지로 잘립니다
 - 나만의 스킬의 복사 위치는 `~/.agents/skills`
 - 점검은 `python3 -X utf8 scripts/doctor.py --host codex`
-- 세션 시작 훅은 `scripts/work_memory_boot.py`를 호출합니다. 기억 폴더의 데이터 경계 밖에 두어야 하는 프로젝트 절차 등의 지시를, 폴더의 내용과 따로 전달합니다
+- 세션 시작 훅은 `scripts/work_memory_boot.py`를 호출합니다. 기억 폴더의 데이터 경계 밖에 두어야 하는 프로젝트 절차 등의 지시를, 폴더의 내용과 따로 전달합니다. Claude Code, Cursor, Antigravity, 수동 `--print` 경로에서도 같다
 - Stop·Interrupt 훅(`hooks/codex.json`)이 끝났거나 중단된 턴을 기억 폴더의 `.agent/chat-changes/`에 기록합니다(`scripts/chat_memory.py hook`). 평일 일일 점검(월~금 16:45)이 이를 읽고 기록 누락을 확인합니다. 사용하려면 `CODEX_HOME/work-followup-memory.json`의 `projects`에 대상 프로젝트를 적습니다(`docs/scheduling.md`의 "일일 점검(Codex)" 참조)
 
 할 수 없는 것: 대화 로그 보충(`diary_backfill.py`)은 Claude Code 전용입니다.
@@ -391,7 +391,7 @@ Cursor를 다시 열고(또는 "Developer: Reload Window" 실행), 새 대화에
 
 다른 점:
 
-- 세션 시작 훅(`hooks/cursor.json`)은 기억 폴더의 요점을 `additional_context`로 전달합니다. Cursor 쪽 동작은 실기에서 확인하지 못했습니다. 들어오지 않으면 에이전트가 `agent-core` 절차서에 따라 `memory_boot.py --print --host cursor`를 직접 실행해 읽습니다
+- 세션 시작 훅(`hooks/cursor.json`)은 기억 폴더의 요점을 `additional_context`로 전달합니다. Cursor 쪽 동작은 실기에서 확인하지 못했습니다. 들어오지 않으면 에이전트가 `agent-core` 절차서에 따라 `work_memory_boot.py --print --host cursor`를 직접 실행해 읽습니다
 - 나만의 스킬의 복사 위치는 `~/.cursor/skills`입니다
 - 대화 로그 다시 읽기(`diary_backfill.py`)는 Claude Code에서만 가능합니다
 
@@ -433,7 +433,7 @@ Cursor를 다시 열고(또는 "Developer: Reload Window" 실행), 새 대화에
 
 ### 테스트
 
-`scripts/`의 Python(표준 라이브러리만 사용, 약 12,800줄)을 자동 테스트 552건으로 확인하고 있습니다. GitHub Actions에서 Linux(Python 3.9·3.13)와 Windows(Python 3.13)의 3개 환경에서 매번 실행합니다.
+`scripts/`의 Python(표준 라이브러리만 사용, 약 12,800줄)을 자동 테스트 561건으로 확인하고 있습니다. GitHub Actions에서 Linux(Python 3.9·3.13)와 Windows(Python 3.13)의 3개 환경에서 매번 실행합니다.
 
 ```
 python3 -X utf8 -m unittest discover -s tests
@@ -441,7 +441,7 @@ python3 -X utf8 -m unittest discover -s tests
 
 ## 상태(동작 확인)
 
-버전 0.21.0. 공개 저장소(MIT 라이선스). Google AI Challenge(Google Japan) 일하기·배우기 부문 응모작.
+버전 0.22.0. 공개 저장소(MIT 라이선스). Google AI Challenge(Google Japan) 일하기·배우기 부문 응모작.
 
 **동작하는 것**(자동 테스트로 확인. 테스트는 Linux의 Python 3.9·3.13과 Windows의 Python 3.13에서 실행됨)
 
