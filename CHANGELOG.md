@@ -2,6 +2,14 @@
 
 新しい版が上。各版に「既存ユーザーへの影響」を1行書く（`なし` / `自動で移行` / `操作が必要（…）`）。書き方は `CONTRIBUTING.md`、形式を変えたときの移行は one-memory の `docs/migrations.md`。0.22.0 以前は git の履歴から短くまとめ直したもの。
 
+## 0.26.0
+
+- 記憶の部品を one-memory（0.19.0）に寄せた: 案件の想起 `recall_project.py`・`project_note_format.py`・`source_cards.py`・`checked_storage.py` は、one-memory の写しになった（動きと JSON の名札 `recall_project/1` は同じ。ここでは直さない）。業務フォルダは one-memory の `vault_names.business_folder` で決め、設定の `paths.business_root` は差し込み口 `business_root`（`memory_extension.py`）で効かせる。`agent_paths.rel('business_root')` も同じ決め方に任せた（結果は同じ）
+- フックの入口を `scripts/hook.py`（one-memory）の1本にした: `hooks/hooks.json`・`hooks/codex.json`・`hooks/cursor.json`・ルートの `hooks.json` は、イベントごとに `hook.py <イベント> --host <入口>` を1つだけ呼ぶ（Claude Code の SessionStart は、これまで2つのコマンドだった。出力は、記憶の要点のあとに、Claude のメモリの点検の案内が続く1つの文脈になる）。案件の手順文は部品 `project_rules`（記憶の要点の前・データの区切りの外）、Codex の Stop・Interrupt は部品 `chat_record`（`chat_events.hook_payload`）として、`memory_extension.hook_components` で足した。登録していたイベント・マッチャ・タイムアウト（Stop・Interrupt は3秒）は、そのまま
+- `work_memory_boot.py` は互換の入口になった（`--print`・古い登録・旧い名前 `shell_quote`・`project_rules` は同じ出力で動く）。`chat_memory.py hook` も動く。`docs/compat.md` に載せた
+- 試験: 切り替え前後の出力の同じさ（`tests/test_stage_c.py`）と、0.25.0 の定義ファイルからの更新（イベントごとに hook.py が1つ・イベントも部品も欠けない）を足した。one-memory が持つ案件の想起の試験は、ここから外した
+- 既存ユーザーへの影響: なし（記憶フォルダの形式・設定・記憶の要点と案件の手順文の出力は変わらない。Codex の Stop・Interrupt のフックが標準出力に `{}` を出さなくなる以外、見た目は同じ）
+
 ## 0.25.0
 
 - one-memory 0.18.0 を写した: 設定ファイルの「テーマ別フォルダの構成」の表に、決まった名前の「キー」の列（profile・business・research）を足した。道具は、内容の言葉ではなくキーで置き場所を見つける（業務フォルダは business）。キーの列が無い旧い2列の表は、これまでどおり言葉から推す（0.23.1 の「案件・業務」を「進め方・好み」より優先する決まりも残す）。移行の段 `0002-theme-keys` が、既存の記憶フォルダの表へ「キー」の列を自動で足す（控えあり。行は消さない）

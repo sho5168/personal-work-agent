@@ -81,13 +81,19 @@ def scan(config, home):
             "since": since, "until": now}
 
 
+def hook_payload(config_path, payload):
+    """Stop・Interrupt のフックの入力（payload。dict）を点検待ちへ足す。設定ファイルが無い・対象外のときは何もしない。失敗は呼ぶ側が飲み込む。"""
+    if config_path.is_file():
+        config = read(config_path)
+        if isinstance(config, dict):
+            record(config, payload)
+
+
 def hook(config_path):
     """Stop・Interrupt のフック。どの失敗でも会話を止めない（"{}" を出して 0 で終わる）。"""
     try:
         if config_path.is_file():
-            config = read(config_path)
-            if isinstance(config, dict):
-                record(config, json.load(sys.stdin))
+            hook_payload(config_path, json.load(sys.stdin))
     except Exception:
         pass
     try:

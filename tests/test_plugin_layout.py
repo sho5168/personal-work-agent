@@ -24,25 +24,21 @@ class Layout(unittest.TestCase):
     def test_claude_hooks_file_in_plugin(self):
         data = json.loads((ROOT / 'hooks' / 'hooks.json').read_text(encoding='utf-8'))
         groups = data['hooks']['SessionStart']
-        # 1つ目は記憶の読み込み、2つ目は同梱の memory-dreaming（Claude のメモリの点検）
-        self.assertEqual(len(groups), 2)
+        # 0.26.0: イベントごとに hook.py を1つだけ（記憶の読み込み・Claude のメモリの点検・案件の手順文は、hook.py が部品として順に動かす）
+        self.assertEqual(len(groups), 1)
         self.assertEqual(groups[0]['matcher'], 'startup|resume|clear|compact')
         hook = groups[0]['hooks'][0]
         self.assertEqual(hook['type'], 'command')
         self.assertLessEqual(hook['timeout'], 10)
         command = hook['command']
-        self.assertIn('${CLAUDE_PLUGIN_ROOT}/scripts/work_memory_boot.py', command)
+        self.assertIn('${CLAUDE_PLUGIN_ROOT}/scripts/hook.py" session-start', command)
         self.assertIn('--host claude-code', command)
         self.assertNotIn('${PLUGIN_ROOT}', command)
         self.assertTrue(command.endswith('|| true'))
         self.assertTrue(command.index('python3 -X utf8') < command.index('py -3 -X utf8') < command.index('python -X utf8'))
-        dream = groups[1]
-        self.assertEqual(dream['matcher'], 'startup|resume')
-        self.assertIn('${CLAUDE_PLUGIN_ROOT}/scripts/memory_hook.py', dream['hooks'][0]['command'])
-        self.assertIn('session-start', dream['hooks'][0]['command'])
-        self.assertTrue(dream['hooks'][0]['command'].endswith('|| true'))
         ends = data['hooks']['SessionEnd'][0]['hooks'][0]
-        self.assertIn('memory_hook.py', ends['command'])
+        self.assertIn('hook.py', ends['command'])
+        self.assertIn('session-end --host claude-code', ends['command'])
         self.assertIn('session-end', ends['command'])
         self.assertTrue(ends['command'].endswith('|| true'))
         # 既定の場所（hooks/hooks.json）は自動で読まれる。plugin.json に二重に書かない

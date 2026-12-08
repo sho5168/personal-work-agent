@@ -164,7 +164,8 @@ class HookFiles(unittest.TestCase):
         data = load('hooks/hooks.json')
         group = data['hooks']['SessionStart'][0]
         self.assertEqual(group['matcher'], 'startup|resume|clear|compact')
-        self.assertIn('${CLAUDE_PLUGIN_ROOT}/scripts/work_memory_boot.py', group['hooks'][0]['command'])
+        self.assertIn('${CLAUDE_PLUGIN_ROOT}/scripts/hook.py', group['hooks'][0]['command'])
+        self.assertIn('session-start --host claude-code', group['hooks'][0]['command'])
         self.assertFalse((ROOT / 'plugins').exists())
 
 

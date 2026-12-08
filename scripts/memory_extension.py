@@ -1,12 +1,14 @@
 """personal-work-agent が、記憶の部分（one-memory から写したスクリプト）へ足す、このプラグインだけの機能。
 
 記憶の部分は直さない（正本は one-memory）。ここは、そのスクリプトが memory_hooks 経由で読む差し込み口を、
-このプラグインの分だけ埋める。契約は one-memory の docs/extension.md。足すのは次の5つ。
+このプラグインの分だけ埋める。契約は one-memory の docs/extension.md。足すのは次の7つ。
 1. 専用スキルの写し（記憶フォルダの skills/ を PC の個人用スキルの置き場へ）: NAMES の「スキルフォルダ」・FOLDER_KEYS・context_sections・starter_folders・doctor_items
 2. タスク管理ファイル（tasks.md）: NAMES の「タスク管理ファイル」・ROOT_FILE_KEYS・KEY_HEADINGS・starter_text（目次の行・設定の節）
 3. 接続先（services: チャット・メール・予定）: add_arguments・prepare_setup（setup.py --chat/--mail/--calendar）。実体は agent_services.py
 4. AI利用の分類: 設定の節は旧い見出し「AI利用の分類」も読む（usage_categories の互換）。実体は ai_usage_categories.py
 5. 日記の不満・訂正の印: 追記の道具には足さず、行の頭に「[不満] 」「[訂正] 」を付けた文を渡す（手順書 work-conventions）
+6. 業務フォルダ（business_root）: 設定の paths.business_root があれば、それを案件の想起（recall_project・source_cards）にも使う
+7. フックの部品（hook_components）: セッション開始の案件の手順文（データの区切りの外）と、Codex の Stop・Interrupt の記録。入口は one-memory の hook.py
 
 この module は import 時に何も読み込まない（他の module と循環しないよう、必要なものは関数の中で import する）。
 """
@@ -69,6 +71,56 @@ def doctor_items(host):
     if waiting:
         detail += '。次の会話の開始時に写される: ' + '・'.join(waiting)
     return [doctor.item('skills', label, True, detail, required=False)]
+
+
+# ---- 業務フォルダ ------------------------------------------------------------------
+
+def business_root(vault, names):
+    """設定の paths.business_root（書いてあり、既定の work と違うとき）。無ければ None（one-memory の既定の決め方に任せる）。"""
+    import work_config
+    value = (work_config.load().get('paths') or {}).get('business_root')
+    if not isinstance(value, str) or not value.strip() or value == 'work':
+        return None
+    return value.strip().replace('\\', '/').rstrip('/') or None
+
+
+# ---- フックの部品（one-memory の scripts/hook.py が呼ぶ） --------------------------------
+
+def project_rules_text():
+    """案件の手順文。初回設定が済んでいない・WORK_AGENT_MEMORY_BOOT=0・コネクタ経由のときは None。"""
+    import os
+    import memory_boot
+    import recall_project
+    if os.environ.get('WORK_AGENT_MEMORY_BOOT', '').strip() == '0':
+        return None
+    state, vault = memory_boot.setup_state()
+    if state != 'ready' or vault is None:
+        return None
+    return recall_project.project_rules()
+
+
+def _project_rules(ctx):
+    """セッション開始の案件の手順文。work_memory_boot が記憶の要点の前に付けていたものと同じ条件・同じ位置（データの区切りの外）。"""
+    if not ctx.valid:
+        return None
+    return project_rules_text()
+
+
+def _chat_record(ctx):
+    """Codex の Stop・Interrupt: 点検待ちに応答回を記録する（chat_memory.py hook と同じ処理。何も出さない）。"""
+    import chat_events
+    import chat_memory
+    if isinstance(ctx.payload, dict):
+        chat_events.hook_payload(chat_memory.CONFIG, ctx.payload)
+    return None
+
+
+def hook_components(event, host):
+    if event == 'session-start':
+        return [{'name': 'project_rules', 'where': 'first', 'run': _project_rules}]
+    if event in ('stop', 'interrupt') and host == 'codex':
+        return [{'name': 'chat_record', 'run': _chat_record}]
+    return []
 
 
 # ---- setup.py: 接続先（チャット・メール・予定） ------------------------------------

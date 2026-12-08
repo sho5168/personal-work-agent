@@ -1,21 +1,16 @@
-"""案件の記憶（recall_project・source_cards・project_note_format）と、Codex の点検待ちの記録（chat_memory）・
-起動の手順文（work_memory_boot）の確認（標準ライブラリだけ）。
+"""Codex の点検待ちの記録（chat_memory）と、起動の手順文（work_memory_boot。互換の入口）の確認（標準ライブラリだけ）。
 
-- Python の版による失敗（hashlib.file_digest は 3.11 以上）
-- 確認事項の状態の移り変わり（未質問 → 回答待ち → 解決済み）
-- 改行コード CRLF のノート
+- 案件の想起（recall_project・source_cards・project_note_format）の試験は、one-memory が持つ（0.19.0 で部品ごと移った）。ここには、このプラグインだけの
+  確認（設定の paths.business_root・案件の手順文の差し込み）を tests/test_stage_c.py に置く
 - フックの失敗の吸収（どの失敗でも会話を止めない）
 """
-import hashlib
 import io
 import json
 import os
 import subprocess
 import sys
 import tempfile
-import types
 import unittest
-from argparse import Namespace
 from contextlib import redirect_stdout
 from pathlib import Path
 from unittest import mock
@@ -26,9 +21,6 @@ sys.path.insert(0, str(SCRIPTS))
 
 import chat_memory  # noqa: E402
 from file_lock import file_lock  # noqa: E402
-import project_note_format  # noqa: E402
-import recall_project  # noqa: E402
-import source_cards  # noqa: E402
 import work_memory_boot  # noqa: E402
 
 NOTE = (
@@ -41,16 +33,6 @@ NOTE = (
     '- 確認事項[Q1] 未質問 締め処理の承認者が二通りある\n'
     '- 確認事項[Q2] 回答待ち 締め処理の期限\n'
 )
-
-
-def can_symlink(folder):
-    target = Path(folder) / 'probe-target'
-    target.write_text('x')
-    try:
-        os.symlink(str(target), str(Path(folder) / 'probe-link'))
-        return True
-    except (OSError, NotImplementedError):
-        return False
 
 
 class Base(unittest.TestCase):
@@ -76,169 +58,6 @@ class Base(unittest.TestCase):
         path.write_bytes(text.replace('\n', newline).encode('utf-8'))
         return path
 
-    def transition(self, action, note, issue='Q1', answer=None, condition=None):
-        args = Namespace(project='work/alpha', note=str(note.relative_to(self.vault)), id=issue,
-                         action=action, answer=answer, condition=condition)
-        return recall_project.transition(self.vault, args)
-
-
-class SourceCardTests(Base):
-    def test_fingerprint_works_without_file_digest(self):
-        # hashlib.file_digest が無い 3.9・3.10 と同じ状況にして、分けて読んでも同じ値になることを確かめる
-        data = os.urandom(5000)
-        path = self.base / 'blob.bin'
-        path.write_bytes(data)
-        fake = types.SimpleNamespace(sha256=hashlib.sha256)
-        with mock.patch.object(source_cards, 'hashlib', fake), mock.patch.object(source_cards, 'CHUNK', 7):
-            self.assertEqual(source_cards.fingerprint(path), hashlib.sha256(data).hexdigest())
-
-    def test_register_stores_vault_relative_path_and_verifies(self):
-        source = self.project / 'docs' / 'spec.xlsx'
-        source.parent.mkdir()
-        source.write_bytes(b'v1')
-        card = Path(source_cards.register(self.project, 'spec', source, '第3版', '一覧', '帳票の設計書', self.vault))
-        text = card.read_text(encoding='utf-8')
-        self.assertIn('- 原本: work/alpha/docs/spec.xlsx\n', text)
-        self.assertNotIn(str(self.base), text)
-        found = source_cards.search_cards(self.project, {'設計書'}, self.vault)
-        self.assertEqual(len(found), 1)
-        self.assertTrue(found[0]['verified'])
-        source.write_bytes(b'v2')
-        self.assertFalse(source_cards.search_cards(self.project, {'設計書'}, self.vault)[0]['verified'])
-
-    def test_register_rejects_source_outside_vault(self):
-        outside = self.base / 'outside.pdf'
-        outside.write_bytes(b'%PDF')
-        with self.assertRaises(ValueError):
-            source_cards.register(self.project, 'manual', outside, '1', '3', '手順書', self.vault)
-
-    def test_card_pointing_outside_vault_is_not_verified(self):
-        outside = self.base / 'outside.xlsx'
-        outside.write_bytes(b'x')
-        cards = self.project / 'Source-Cards'
-        cards.mkdir()
-        sha = hashlib.sha256(b'x').hexdigest()
-        for key, value in (('abs', str(outside)), ('up', '../outside.xlsx'), ('up2', 'work/../../outside.xlsx')):
-            (cards / (key + '.md')).write_text(f'# {key}\n\n- 用途: 設計書\n- 原本: {value}\n- SHA256: {sha}\n',
-                                               encoding='utf-8')
-        for item in source_cards.search_cards(self.project, {'設計書'}, self.vault):
-            self.assertFalse(item['verified'], item)
-
-    def test_crlf_card_fields(self):
-        source = self.project / 'spec.xls'
-        source.write_bytes(b'abc')
-        cards = self.project / 'Source-Cards'
-        cards.mkdir()
-        sha = hashlib.sha256(b'abc').hexdigest()
-        (cards / 'spec.md').write_bytes(
-            f'# spec\r\n\r\n- 用途: 設計書\r\n- 原本: work/alpha/spec.xls\r\n- SHA256: {sha}\r\n'.encode('utf-8'))
-        item = source_cards.search_cards(self.project, {'設計書'}, self.vault)[0]
-        self.assertEqual(item['原本'], 'work/alpha/spec.xls')
-        self.assertTrue(item['verified'])
-
-
-class IssueTransitionTests(Base):
-    def test_ask_then_resolve(self):
-        note = self.note()
-        self.assertEqual(self.transition('ask', note), {'ask': True, 'state': '回答待ち'})
-        self.assertIn('- 確認事項[Q1] 回答待ち 締め処理の承認者が二通りある\n', note.read_text(encoding='utf-8'))
-        # 回答待ちを再び質問しない
-        self.assertEqual(self.transition('ask', note), {'ask': False})
-        with self.assertRaises(ValueError):
-            self.transition('resolve', note, answer='課長', condition=None)
-        self.assertEqual(self.transition('resolve', note, answer='課長', condition='月末の締め'),
-                         {'ask': False, 'state': '解決済み'})
-        text = note.read_text(encoding='utf-8')
-        self.assertRegex(text, r'- 確認事項\[Q1\] 解決済み 締め処理の承認者が二通りある ／ 回答: 課長 ／ 適用条件: 月末の締め ／ \d{4}-\d{2}-\d{2}\n')
-        with self.assertRaises(ValueError):
-            self.transition('resolve', note, answer='部長', condition='月末の締め')
-        # ロックはプラグイン既定の .agent/ の下。保管庫の Attachments/ は作らない
-        self.assertTrue((self.vault / '.agent' / 'locks' / 'project-issues.lock').is_file())
-        self.assertFalse((self.vault / 'Attachments').exists())
-
-    def test_resolve_rejects_multiline_answer(self):
-        note = self.note()
-        with self.assertRaises(ValueError):
-            self.transition('resolve', note, answer='課長\n部長', condition='月末')
-        self.assertEqual(note.read_text(encoding='utf-8'), NOTE)
-
-    def test_unknown_issue(self):
-        with self.assertRaises(ValueError):
-            self.transition('ask', self.note(), issue='Q9')
-
-    def test_search_buckets_issues_by_state(self):
-        self.note()
-        result = recall_project.recall(self.vault, 'work/alpha', '締め処理')
-        self.assertEqual(result['lessons'], ['work/alpha/Lessons/締め処理.md'.replace('/', os.sep)])
-        self.assertEqual([x['id'] for x in result['questions']], ['Q1'])
-        self.assertEqual([x['id'] for x in result['pending']], ['Q2'])
-        self.assertEqual(result['decisions'], [])
-        self.assertNotIn('notice', result)
-
-
-class CrlfTests(Base):
-    def test_transition_keeps_crlf(self):
-        note = self.note(newline='\r\n')
-        self.transition('ask', note)
-        self.transition('resolve', note, answer='課長', condition='月末')
-        raw = note.read_bytes()
-        self.assertEqual(raw.count(b'\n'), raw.count(b'\r\n'))
-        self.assertNotIn(b'\r \xef\xbc\x8f', raw)   # 回答の追記が CR の後ろに付かない
-        self.assertRegex(raw.decode('utf-8'), r'解決済み 締め処理の承認者が二通りある ／ 回答: 課長 ／ 適用条件: 月末 ／ [\d-]+\r\n')
-
-    def test_search_details_have_no_cr(self):
-        self.note(newline='\r\n')
-        result = recall_project.recall(self.vault, 'work/alpha', '締め処理')
-        self.assertTrue(result['lessons'])
-        for item in result['questions'] + result['pending']:
-            self.assertFalse(item['detail'].endswith('\r'))
-
-    def test_lifecycle_ignores_cr(self):
-        self.assertEqual(project_note_format.lifecycle('# x\r\n- 記憶状態: 現行\r\n')['status'], '現行')
-        self.assertEqual(project_note_format.lifecycle('# x\r\n- 記憶状態: 廃止\r\n- 後継: なし\r\n')['status'], '廃止')
-
-
-class LayoutTests(Base):
-    def test_standard_layout_file_gets_guidance(self):
-        projects = self.vault / 'work' / 'projects'
-        projects.mkdir()
-        (projects / '案件A.md').write_text('# 案件A\n', encoding='utf-8')
-        for name in ('work/projects/案件A.md', 'work/projects/案件A'):
-            with self.assertRaises(recall_project.ProjectError) as caught:
-                recall_project.project_root(self.vault, name)
-            self.assertIn('Lessons/', str(caught.exception))
-            self.assertIn('対応していません', str(caught.exception))
-
-    def test_cli_error_is_friendly(self):
-        (self.vault / 'work' / 'projects').mkdir()
-        (self.vault / 'work' / 'projects' / 'b.md').write_text('# b\n', encoding='utf-8')
-        done = subprocess.run([sys.executable, '-X', 'utf8', str(SCRIPTS / 'recall_project.py'), 'search',
-                               '--project', 'work/projects/b.md', '--query', 'x'],
-                              capture_output=True, text=True, encoding='utf-8', env={**os.environ, **self.env})
-        self.assertEqual(done.returncode, 2)
-        self.assertIn('エラー:', done.stderr)
-        self.assertNotIn('Traceback', done.stderr)
-
-    def test_folder_without_lessons_returns_notice(self):
-        (self.vault / 'work' / 'beta').mkdir()
-        result = recall_project.recall(self.vault, 'work/beta', 'x')
-        self.assertIn('notice', result)
-
-    def test_outside_business_root(self):
-        (self.vault / 'diary').mkdir()
-        with self.assertRaises(recall_project.ProjectError):
-            recall_project.project_root(self.vault, 'diary')
-
-    def test_symlinked_note_outside_project_is_skipped(self):
-        if not can_symlink(self.base):
-            self.skipTest('シンボリックリンクを作れない環境')
-        self.note()
-        outside = self.base / 'outside.md'
-        outside.write_text(NOTE, encoding='utf-8')
-        os.symlink(str(outside), str(self.project / 'Lessons' / 'link.md'))
-        result = recall_project.recall(self.vault, 'work/alpha', '締め処理')
-        self.assertEqual(len(result['lessons']), 1)
-        self.assertTrue(result['lessons'][0].endswith('締め処理.md'))
 
 
 class ChatMemoryTests(Base):
@@ -360,7 +179,7 @@ class HookWiringTests(unittest.TestCase):
                 self.assertTrue(parts[1].startswith('py -3 '))
                 self.assertEqual(parts[-1], 'true')
                 for part in parts[:3]:
-                    self.assertIn('"${PLUGIN_ROOT}/scripts/chat_memory.py" hook', part)
+                    self.assertIn('"${PLUGIN_ROOT}/scripts/hook.py" %s --host codex' % event.lower(), part)
 
 
 class WorkMemoryBootTests(unittest.TestCase):
@@ -495,11 +314,13 @@ class WorkMemoryBootEntranceTests(unittest.TestCase):
                 self.assertEqual(work_memory_boot.main(['--host', fmt, '--format', fmt]), 0)
             self.assertEqual(json.loads(out.getvalue()), {})
 
-    def test_hook_files_call_work_memory_boot(self):
-        for name in ('hooks/hooks.json', 'hooks/cursor.json', 'hooks.json'):
+    def test_hook_files_call_hook_py_only(self):
+        # 0.26.0: 定義ファイルは one-memory の scripts/hook.py をイベントごとに1つだけ呼ぶ（work_memory_boot.py は古い登録のための互換の入口）
+        for name in ('hooks/hooks.json', 'hooks/cursor.json', 'hooks.json', 'hooks/codex.json'):
             text = (ROOT / name).read_text(encoding='utf-8')
-            self.assertIn('scripts/work_memory_boot.py', text, name)
-            self.assertNotIn('scripts/memory_boot.py', text, name)
+            self.assertIn('scripts/hook.py', text, name)
+            for old in ('scripts/work_memory_boot.py', 'scripts/memory_boot.py', 'scripts/memory_recall.py', 'scripts/memory_hook.py', 'scripts/chat_memory.py'):
+                self.assertNotIn(old, text, (name, old))
 
 
 if __name__ == '__main__':

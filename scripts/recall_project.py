@@ -1,13 +1,19 @@
-"""案件内の学びと個別の確認事項を検索する。"""
+"""案件内の学びと個別の確認事項を検索する（記憶の部品。案件のフォルダは、設定の表のキー business の行から決める）。
+
+- 業務フォルダは vault_names.business_folder（外側のプラグインの差し込み口 business_root → 表のキー business → ラベルの推定 → work）
+- 案件のフォルダ（<業務フォルダ>/<案件名>/）の下の Lessons/（学びノート）と Source-Cards/（原本カード。source_cards.py）が対象
+- search・ask・resolve の JSON の名札は "recall_project/1"（変えない）
+"""
 import argparse
 from datetime import datetime
 import hashlib
 import json
+import os
 from pathlib import Path
 import re
+import shlex
 import sys
 
-from agent_paths import rel
 from checked_storage import lock, write_checked
 from source_cards import search_cards
 from project_note_format import JST, lifecycle, links, within
@@ -29,7 +35,7 @@ class ProjectError(ValueError):
 
 
 def project_root(vault, project):
-    business_rel = rel('business_root', vault)
+    business_rel = vault_names.business_folder(vault)
     root = within(vault, project)
     business = within(vault, business_rel)
     if business not in root.parents:
@@ -126,7 +132,7 @@ def recall(vault, project, query):
     result = dict(lessons=selected, relations=relations, source_cards=search_cards(root, terms, vault),
                   questions=questions, pending=pending, decisions=decisions)
     if not (root / 'Lessons').is_dir() and not (root / 'Source-Cards').is_dir():
-        result['notice'] = LAYOUT_HINT.format(business=rel('business_root', vault))
+        result['notice'] = LAYOUT_HINT.format(business=vault_names.business_folder(vault))
     return result
 
 
@@ -157,6 +163,33 @@ def transition(vault, args):
         updated = body[:m.start(2)] + state + body[m.end(2):end] + suffix + body[end:]
         write_checked(path, updated.encode(), hashlib.sha256(raw).hexdigest())
         return {'ask': args.action == 'ask', 'state': state}
+
+
+def shell_quote(value):
+    """Windows は PowerShell、ほかの環境は POSIX シェル用に1語を囲む。"""
+    value = str(value)
+    if os.name == 'nt':
+        # PowerShell の単一引用符内では $ やバッククォートがそのまま渡る。
+        quotes = "'\u2018\u2019\u201a\u201b"
+        return "'" + ''.join("'" + ch if ch in quotes else ch for ch in value) + "'"
+    return shlex.quote(value)
+
+
+def project_rules():
+    """案件の記憶を引く手順文（セッション開始で、記憶フォルダの外＝データの区切りの外で渡すための文）。
+    記憶フォルダのパスは埋め込まない（このスクリプトは設定から記憶フォルダを読む）。インタプリタは、いま動いているもの。
+    渡すかどうかは呼ぶ側が決める（memory_boot の既定の文脈には入れない。外側のプラグインが hook_components で渡す）。"""
+    command = '%s -X utf8 %s' % (shell_quote(sys.executable or 'python3'),
+                                 shell_quote(Path(__file__).resolve().with_name('recall_project.py')))
+    if os.name == 'nt':
+        command = '& ' + command
+    return (f'案件が特定できたら {command} search '
+            '--project 案件の相対パス --query 作業名 を実行する。別案件の記憶は混ぜない。'
+            'lessons と relations の根拠・後継を1段読み、適用条件の合う事実を回答に使う。'
+            '必要な矛盾は ask --project ... --note ... --id ... で記録し、ask=trueなら本人に質問する。'
+            '明示回答は resolve に同じ引数と --answer 回答 --condition 適用条件を渡して保存する。'
+            'pending は再質問せず、decisions は条件を確認して再利用する。'
+            'source_cards は verified=true の原本を開き、指定シートまたはページを確認して回答に使う。')
 
 
 CONTRACT = 'recall_project/1'   # search・ask・resolve の JSON の名札（docs/contracts.md）
