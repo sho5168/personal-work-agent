@@ -6,6 +6,20 @@ from pathlib import Path
 import tempfile
 
 from file_lock import file_lock
+import vault_format
+
+
+def ensure_writable(path):
+    """path が記憶フォルダの中にあり、その形式がこのプラグインより新しいときは、vault_format.FormatTooNew で止める（読むだけにする）。
+    記憶フォルダは、path の親をたどって最初に見つかる .agent/format.json の持ち主とする。印が無ければ何もしない。"""
+    try:
+        parents = list(Path(path).resolve().parents)[:12]
+    except (OSError, RuntimeError, ValueError):
+        return
+    for folder in parents:
+        if (folder / '.agent' / vault_format.MARKER).is_file():
+            vault_format.ensure_writable(folder)
+            return
 
 
 def digest(path):
@@ -15,6 +29,7 @@ def digest(path):
 
 def write_checked(path, content, expected):
     path = Path(path)
+    ensure_writable(path)   # 新しい形式の記憶フォルダには書かない
     if digest(path) != expected:
         raise ValueError(f'同時更新を検出しました: {path}')
     path.parent.mkdir(parents=True, exist_ok=True)

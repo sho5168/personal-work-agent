@@ -15,7 +15,7 @@ sys.path.insert(0, str(ROOT / 'scripts'))
 
 import doctor  # noqa: E402
 
-KEYS = ['python', 'claude', 'plugin', 'config', 'vault', 'starters', 'boot', 'skill_xml', 'storage', 'hooks', 'autoload', 'gemini', 'skills']
+KEYS = ['python', 'claude', 'plugin', 'config', 'vault', 'starters', 'boot', 'format', 'skill_xml', 'storage', 'hooks', 'autoload', 'gemini', 'skills']
 
 
 def run_doctor(env_extra, *args):

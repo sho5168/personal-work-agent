@@ -9,6 +9,7 @@ from pathlib import Path
 
 import task_memory as tasks
 import agent_config
+import vault_format
 import work_config
 from checked_storage import digest, lock, write_checked
 
@@ -26,6 +27,7 @@ def search_memory(vault, query, scope=None, limit=10, include_inactive=False):
 
 
 def finish(vault, request):
+    vault_format.ensure_writable(vault)   # 新しい形式の記憶フォルダには書かない（ロックのフォルダも作らない）
     with lock(Path(vault) / agent_config.rel('memory_batch', vault) / '.lock'):
         return _finish(vault, request)
 

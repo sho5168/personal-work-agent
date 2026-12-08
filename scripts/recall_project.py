@@ -77,6 +77,7 @@ def related_notes(root, vault, source, body, catalog, retired):
 
 
 def recall(vault, project, query):
+    vault = Path(vault).resolve()   # 短い名前（Windows の RUNNER~1 など）と解決後の名前の食い違いで relative_to が落ちないように
     root = project_root(vault, project)
     terms = set(query.casefold().split())
     lessons, questions, pending, decisions = [], [], [], []

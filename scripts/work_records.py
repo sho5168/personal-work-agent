@@ -7,6 +7,7 @@ from pathlib import Path
 from agent_workflow import digest, finish, inside
 from task_memory import save_task, snapshot
 import agent_config
+import vault_format
 
 
 def fingerprint(change):
@@ -49,6 +50,7 @@ def prepare(vault, request):
 def apply(vault, change, approved):
     if change["vault"] != str(vault) or fingerprint(change) != approved:
         raise ValueError("承認時の保存先または変更内容と一致しません")
+    vault_format.ensure_writable(vault)   # 新しい形式の記憶フォルダには書かない
     if change["kind"] == "note":
         return finish(vault, {"note": change["note"]})
     if change["kind"] == "task":
