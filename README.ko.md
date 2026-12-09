@@ -358,7 +358,7 @@ codex plugin add personal-work-agent@personal-work-agent
 - 나만의 스킬의 복사 위치는 `~/.agents/skills`
 - 점검은 `python3 -X utf8 scripts/doctor.py --host codex`
 - 세션 시작 훅은 `scripts/hook.py`를 호출합니다. 기억 폴더의 데이터 경계 밖에 두어야 하는 프로젝트 절차 등의 지시를, 폴더의 내용과 따로 전달합니다. Claude Code, Cursor, Antigravity, 수동 `--print` 경로에서도 같다
-- Stop·Interrupt 훅(`hooks/codex.json`)이 끝났거나 중단된 턴을 기억 폴더의 `.agent/chat-changes/`에 기록합니다(`scripts/hook.py stop|interrupt --host codex`). 평일 일일 점검(월~금 16:45)이 이를 읽고 기록 누락을 확인합니다. 사용하려면 `CODEX_HOME/work-followup-memory.json`의 `projects`에 대상 프로젝트를 적습니다(`docs/scheduling.md`의 "일일 점검(Codex)" 참조)
+- Stop·Interrupt 훅(`hooks/codex.json`)이 끝났거나 중단된 턴을 기억 폴더의 `.agent/chat-changes/`에 기록합니다(`scripts/hook.py stop|interrupt --host codex`). 기억 정리(월~금 17:00)가 Codex에서 이를 읽고 기록 누락을 확인합니다. 사용하려면 `CODEX_HOME/work-followup-memory.json`의 `projects`에 대상 프로젝트를 적습니다(`docs/scheduling.md`의 "Codex の記録漏れの確認（記憶整理の中で）" 참조)
 
 할 수 없는 것: 대화 로그 보충(`diary_backfill.py`)은 Claude Code 전용입니다.
 

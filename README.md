@@ -371,7 +371,7 @@ Differences:
 - Personal skills are synced to `~/.agents/skills`
 - Health check: `python3 -X utf8 scripts/doctor.py --host codex`
 - The session-start hook runs `scripts/hook.py`, which delivers project procedures and other instructions that must sit outside the memory folder's data boundary, separately from the folder's contents. The same applies to Claude Code, Cursor, Antigravity and the manual `--print` path
-- The Stop and Interrupt hooks (`hooks/codex.json`) record each finished or interrupted turn in the memory folder's `.agent/chat-changes/` (`scripts/hook.py stop|interrupt --host codex`). The weekday daily check (Mon-Fri 16:45) reads them to catch missed records. To use it, list the target projects under `projects` in `CODEX_HOME/work-followup-memory.json` (see "Daily check (Codex)" in `docs/scheduling.md`)
+- The Stop and Interrupt hooks (`hooks/codex.json`) record each finished or interrupted turn in the memory folder's `.agent/chat-changes/` (`scripts/hook.py stop|interrupt --host codex`). On Codex, the memory tidy (Mon-Fri 17:00) reads them to catch missed records. To use it, list the target projects under `projects` in `CODEX_HOME/work-followup-memory.json` (see "Codex の記録漏れの確認（記憶整理の中で）" in `docs/scheduling.md`)
 
 Not available: conversation-log backfill (`diary_backfill.py`) is Claude Code only.
 
@@ -417,7 +417,7 @@ Differences:
   - Skill development: `skill-architecture`, `skill-harness`, `skill-test`, and the `skill-template` template
   - Other: `visualize`
 - `scripts/` — Python for first-time setup (`setup.py`), session-start loading (`memory_boot.py`), diary backfill (`diary_backfill.py`), the weekly AI-use figure (`ai_usage.py`), search, a task view, and more. The memory folder location and folder names are read from settings by `scripts/work_config.py`
-- Also in `scripts/`: project memory search and conflict check (`recall_project.py`), Excel/PDF source cards (`source_cards.py`), and the records for the Codex daily check (`chat_memory.py`)
+- Also in `scripts/`: project memory search and conflict check (`recall_project.py`), Excel/PDF source cards (`source_cards.py`), and the records for the Codex missed-record check (`chat_memory.py`)
 - `skills/*/references/` — detailed rules referenced from the skills (memory consolidation, study, …)
 - `commands/start.md` — the slash command `/personal-work-agent:start` (starts first-time setup)
 - `install.sh` / `install.ps1` — one-line terminal installers (add the plugin, run setup, run the health check). `scripts/doctor.py` is the health check

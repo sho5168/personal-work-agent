@@ -358,7 +358,7 @@ Diferencias:
 - Las skills propias se copian a `~/.agents/skills`
 - La comprobación es `python3 -X utf8 scripts/doctor.py --host codex`
 - El hook de inicio de sesión ejecuta `scripts/hook.py`, que entrega los procedimientos del proyecto y otras instrucciones que deben quedar fuera del límite de datos de la carpeta de memoria, separadas de su contenido. Lo mismo vale para Claude Code, Cursor, Antigravity y la ruta manual con `--print`
-- Los hooks Stop e Interrupt (`hooks/codex.json`) registran cada turno terminado o interrumpido en `.agent/chat-changes/` de la carpeta de memoria (`scripts/hook.py stop|interrupt --host codex`). La revisión diaria de los días laborables (lunes a viernes, 16:45) los lee para detectar registros omitidos. Para usarla, indica los proyectos en `projects` de `CODEX_HOME/work-followup-memory.json` (véase «Revisión diaria (Codex)» en `docs/scheduling.md`)
+- Los hooks Stop e Interrupt (`hooks/codex.json`) registran cada turno terminado o interrumpido en `.agent/chat-changes/` de la carpeta de memoria (`scripts/hook.py stop|interrupt --host codex`). El orden de la memoria (lunes a viernes, 17:00) los lee en Codex para detectar registros omitidos. Para usarlo, indica los proyectos en `projects` de `CODEX_HOME/work-followup-memory.json` (véase «Codex の記録漏れの確認（記憶整理の中で）» en `docs/scheduling.md`)
 
 Lo que no se puede hacer: volver a leer los registros de conversación (`diary_backfill.py`) solo funciona en Claude Code.
 

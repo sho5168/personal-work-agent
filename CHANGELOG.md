@@ -2,6 +2,14 @@
 
 新しい版が上。各版に「既存ユーザーへの影響」を1行書く（`なし` / `自動で移行` / `操作が必要（…）`）。書き方は `CONTRIBUTING.md`、形式を変えたときの移行は `export/one-memory/overlay/docs/migrations.md`（one-memory の `docs/migrations.md`）。0.22.0 以前は git の履歴から短くまとめ直したもの。
 
+## 0.30.0
+
+- 日次点検（月〜金16:45）を、記憶整理（`dreaming`、月〜金17:00）に統合した。Claude Code の分は、記憶整理の「書き忘れの拾い直し」（`diary_backfill.py today` と `yesterday`）がもう行っている。Codex では、拾い直しのあとで、外側のプラグインに `scripts/chat_memory.py` があり、`CODEX_HOME` に `work-followup-memory.json` があるときだけ、`chat_memory.py scan`・`pending`・`evidence`・`review` で記録漏れも確かめる（無ければ何も言わず飛ばす）。手順は `docs/scheduling.md` の「Codex の記録漏れの確認（記憶整理の中で）」に移した
+- `docs/scheduling.md`: 日次点検の行・節・名前の表の行を外し、夕方の順を、週次活動レポート → 月次活動レポート → 記憶整理にした。旧い依頼文 `定期実行ガイドの日次点検に従い、チャットの記録漏れを確認して` は、拾い直しだけを行って害なく終わる
+- `work-setup`: 選択肢から日次点検と、Codex のプロジェクトのフォルダの質問・`work-followup-memory.json` の書き込みを外した。`setup` の「古い登録の見直し」は、登録済みの日次点検を消す案に出す（「はい」のあとだけ）。`docs/compat.md` に載せた
+- one-memory に書き出す `dreaming` を変えたので、one-memory は 0.22.0
+- 既存ユーザーへの影響: なし（登録済みの日次点検はそのまま害なく動く。「定期実行を変えて」で消す提案が出る）
+
 ## 0.29.1
 
 - 選ぶだけの質問を、入口に選択肢を出す道具があればカードで出すようにした（無い入口は番号つきの選択肢）。`skills/setup` に短い節「選ぶ質問の出し方」を足し（Claude Code は `AskUserQuestion`、1回に質問4つまで・選択肢2〜4個・複数選択は `multiSelect`・「その他」は自動で付く。Codex は `request_user_input` が使えるときだけ、複数選択は番号。Antigravity・Cursor・そのほかは番号）、`setup`（記憶フォルダの置き場・記憶整理の時刻・作る前の確認）と `work-setup`（追加の定期実行・朝の時刻・ツール・仕事用のカレンダー・予定とメールの扱い・作る前の確認）が従う。自由入力の質問（呼び名・職種・定例・機密の語など）はカードにしない。カードの答えは利用者自身の選択で、こちらで決めない。`commands/start.md` にも1行足した

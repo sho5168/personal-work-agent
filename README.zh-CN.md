@@ -358,7 +358,7 @@ codex plugin add personal-work-agent@personal-work-agent
 - 专属技能的复制目标是 `~/.agents/skills`
 - 检查用 `python3 -X utf8 scripts/doctor.py --host codex`
 - 会话开始的钩子会运行 `scripts/hook.py`，把项目的操作手册等必须放在记忆文件夹数据边界之外的指示，与文件夹内容分开送达。Claude Code、Cursor、Antigravity 和手动的 `--print` 路径也一样
-- Stop・Interrupt 钩子（`hooks/codex.json`）会把结束或中断的回合记录到记忆文件夹的 `.agent/chat-changes/`（`scripts/hook.py stop|interrupt --host codex`）。工作日的每日检查（周一至周五 16:45）会读取这些记录，确认有没有漏记。要使用的话，把目标项目写进 `CODEX_HOME/work-followup-memory.json` 的 `projects`（见 `docs/scheduling.md` 的“每日检查（Codex）”）
+- Stop・Interrupt 钩子（`hooks/codex.json`）会把结束或中断的回合记录到记忆文件夹的 `.agent/chat-changes/`（`scripts/hook.py stop|interrupt --host codex`）。在 Codex 中，记忆整理（周一至周五 17:00）会读取这些记录，确认有没有漏记。要使用的话，把目标项目写进 `CODEX_HOME/work-followup-memory.json` 的 `projects`（见 `docs/scheduling.md` 的“Codex の記録漏れの確認（記憶整理の中で）”）
 
 做不到的事：对话日志的补读（`diary_backfill.py`）仅限 Claude Code。
 

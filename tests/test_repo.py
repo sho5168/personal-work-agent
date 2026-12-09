@@ -336,14 +336,14 @@ class SetupTriggerAndOrder(unittest.TestCase):
         self.assertIn('9:15', work_settings())
         self.assertNotIn('9:00・12:00・18:00', work_settings())
 
-    def test_task_names_table_has_twelve_languages_and_seven_tasks(self):
+    def test_task_names_table_has_twelve_languages_and_six_tasks(self):
         text = self.read('docs/scheduling.md')
         part = text.split('## 定期実行の名前（利用者の言葉で）', 1)[1].split('\n## ', 1)[0]
         table = [line for line in part.splitlines() if line.startswith('|')]
         header = [c.strip() for c in table[0].strip('|').split('|')]
         self.assertEqual(header[1:], ['ja', 'en', 'zh-CN', 'zh-TW', 'ko', 'es', 'fr', 'de', 'pt-BR', 'id', 'vi', 'hi'])
         body = [[c.strip() for c in line.strip('|').split('|')] for line in table[2:]]
-        self.assertEqual([r[0] for r in body], ['記憶整理', '今日の予定', 'メールの確認', '日次点検',
+        self.assertEqual([r[0] for r in body], ['記憶整理', '今日の予定', 'メールの確認',
                                                 'エージェント自己改善', '週次活動レポート', '月次活動レポート'])
         for row in body:
             with self.subTest(task=row[0]):
@@ -364,11 +364,12 @@ class SetupTriggerAndOrder(unittest.TestCase):
                 self.assertIn(word, text)
         self.assertNotIn('17:20', text)
         self.assertNotIn('17:40', text)
-        # 夕方の順: 週次 < 月次 < 日次点検 < 記憶整理（17:00 が最後）
+        # 夕方の順: 週次 < 月次 < 記憶整理（17:00 が最後）
         note = text.split('### 時刻は重ねない', 1)[1].split('\n## ', 1)[0]
-        order = [note.index(w) for w in ('金曜 16:15', '最後の平日 16:30', '日次点検（16:45）', '記憶整理（17:00）')]
+        order = [note.index(w) for w in ('金曜 16:15', '最後の平日 16:30', '記憶整理（17:00）')]
         self.assertEqual(order, sorted(order))
         self.assertIn('平日 9:00', work_settings())
+        self.assertNotIn('日次点検（16:45）', note)
         self.assertNotIn('毎週日曜', text)
 
     def test_monthly_chart_is_documented_with_the_last_weekday_guard(self):
@@ -396,7 +397,7 @@ class SetupTriggerAndOrder(unittest.TestCase):
         dreaming = self.read('skills/dreaming/SKILL.md')
         self.assertIn('dreaming の手順で夜間の整理をして', dreaming)
         self.assertIn('dreaming の手順で記憶整理をして', dreaming)
-        self.assertIn('dreaming の手順で夜間の整理をして', text.split('### 日次点検の手順（Claude デスクトップ）', 1)[1])
+        self.assertIn('dreaming の手順で夜間の整理をして', text.split('### 手順（Claude デスクトップ）', 1)[1])
         for name, descr in (('dreaming', ('記憶整理', '夜間の整理')), ('self-improvement', ('エージェント自己改善', '自己改善の点検')),
                             ('ai-usage', ('週次活動レポート', 'AI利用の図'))):
             head = self.read('skills/%s/SKILL.md' % name).split('\n---', 1)[0]
@@ -408,21 +409,33 @@ class SetupTriggerAndOrder(unittest.TestCase):
         self.assertNotIn('夜間の整理：', self.read('templates/settings.md'))
         self.assertIn('夜間の整理：', self.read('skills/setup/SKILL.md'))
 
-    def test_daily_check_is_offered_on_claude_desktop_too(self):
+    def test_daily_check_is_merged_into_dreaming(self):
         text = self.read('docs/scheduling.md')
-        section = text.split('## 日次点検（記録漏れの確認）', 1)[1].split('\n## ', 1)[0]
-        codex, rest = section.split('### 日次点検の手順（Claude デスクトップ）', 1)
-        claude, antigravity = rest.split('### 日次点検の手順（Antigravity）', 1)
+        self.assertNotIn('月〜金 16:45', text.split('## 定期実行の名前', 1)[0].split('### 旧い依頼文も動く', 1)[0])
+        self.assertNotIn('## 日次点検', text)
+        section = text.split('## Codex の記録漏れの確認（記憶整理の中で）', 1)[1].split('\n## ', 1)[0]
+        codex, rest = section.split('### 手順（Claude デスクトップ）', 1)
+        claude, antigravity = rest.split('### 手順（Antigravity）', 1)
         self.assertIn('chat_memory.py', codex)
-        self.assertIn('scripts/diary_backfill.py today', claude)
-        self.assertIn('（拾い直し: <IDの先頭8文字>）', claude)
-        self.assertIn('決定ログ', claude)
-        self.assertIn('確認メモ', claude)
+        self.assertIn('work-followup-memory.json', codex)
+        self.assertIn('何も言わずに飛ばす', codex)
+        self.assertIn('diary_backfill.py today', claude)
         self.assertIn('使えない', antigravity)
+        old = text.split('### 旧い依頼文も動く', 1)[1].split('### 時刻は重ねない', 1)[0]
+        self.assertIn('定期実行ガイドの日次点検に従い、チャットの記録漏れを確認して', old)
+        self.assertIn('消す案', old)
+        dreaming = self.read('skills/dreaming/SKILL.md')
+        self.assertIn('chat_memory.py', dreaming)
+        self.assertIn('scan', dreaming.split('Codex の記録漏れの確認', 1)[1])
+        self.assertIn('work-followup-memory.json', dreaming)
+        self.assertIn('何も言わず飛ばす', dreaming)
         setup = self.read('skills/work-setup/SKILL.md')
-        self.assertIn('日次点検（平日16:45、チャットの記録漏れを確認）', setup)
-        self.assertIn('Codex と Claude デスクトップ', setup)
-        self.assertIn('Antigravity では出さない', setup)
+        self.assertNotIn('日次点検', setup)
+        self.assertNotIn('work-followup-memory.json', setup)
+        review = self.read('skills/setup/SKILL.md').split('**古い登録の見直し**', 1)[1].split('3.', 1)[0]
+        self.assertIn('定期実行ガイドの日次点検に従い、チャットの記録漏れを確認して', review)
+        self.assertIn('消す案', review)
+        self.assertIn('日次点検', self.read('docs/compat.md'))
 
 
 class AiUsageSkill(unittest.TestCase):
