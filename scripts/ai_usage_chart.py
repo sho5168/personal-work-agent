@@ -1,4 +1,4 @@
-"""週のAI利用の図を描く（描くだけ。数えない）。帯の一覧（素のデータ）から、予定表＋円グラフの SVG と、1枚完結の HTML を作る。
+"""週の活動レポートを描く（描くだけ。数えない）。帯の一覧（素のデータ）から、予定表＋円グラフの SVG と、1枚完結の HTML を作る。
 
 - 入力は ai_usage_count.py が返す帯の一覧 [{'start', 'end', 'category', 'label', 'source', …}]。日記は読まない・ファイルも書かない。
 - 図には、会話の中身を入れない。外部のファイルは使わない。標準ライブラリだけ。
@@ -222,6 +222,101 @@ def build_svg(blocks, start_day, days=7):
     return '\n'.join(out)
 
 
+# ---- 月の図（日ごとの棒＋同じ円グラフ）-----------------------------------------------
+
+def day_totals(blocks, day):
+    """その日の分類ごとの分（[(分類, 分)] を分類名の順に）。重なった時間は先に始まった帯に数える。"""
+    clipped = [dict(block, start=start * 60 + day_start(day), end=end * 60 + day_start(day))
+               for start, end, block in day_segments(blocks, day)]
+    rows, _ = totals(clipped)
+    return sorted(rows)
+
+
+def build_month_svg(blocks, first_day, days):
+    """帯の一覧から、日ごとの積み上げ棒（左）＋分類ごとの円グラフ（右）の1枚のSVGを作る。外部のファイルは使わない。"""
+    day_list = [first_day + timedelta(days=i) for i in range(days)]
+    rows, total = totals(blocks)
+    names = [n for n, _ in rows]
+    colors = color_map(names)
+    per_day = [day_totals(blocks, day) for day in day_list]
+    peak = max([sum(m for _, m in items) for items in per_day] + [0])
+    step = 60 if peak <= 360 else 120
+    top_minutes = max(step, int(math.ceil(peak / float(step))) * step)
+
+    axis_w, col_w, top, left, grid_h = 44, 18, 52, 8, 260
+    grid_x = left + axis_w
+    grid_w = col_w * days
+    panel_x = grid_x + grid_w + 40
+    width = max(1100, panel_x + 380)
+    cx, cy, outer, inner = panel_x + 190, top + 130, 112, 70
+    legend_y = cy + outer + 34
+    height = max(top + grid_h + 40, legend_y + 28 * max(1, len(rows)) + 8)
+
+    def y_of(minute):
+        return top + grid_h - minute * grid_h / float(top_minutes)
+
+    out = []
+    title = 'AIを使った時間 %d年%d月' % (first_day.year, first_day.month)
+    out.append('<svg viewBox="0 0 %d %d" width="100%%" role="img" aria-label="%s">' % (width, height, esc(title)))
+    out.append('<title>%s</title>' % esc(title))
+    for minute in range(0, top_minutes + 1, step):
+        y = y_of(minute)
+        out.append('<line class="grid" x1="%d" y1="%.1f" x2="%d" y2="%.1f"/>' % (grid_x, y, grid_x + grid_w, y))
+        out.append('<text class="axis" x="%d" y="%.1f" text-anchor="end">%d時間</text>' % (grid_x - 6, y + 4, minute // 60))
+    for index, day in enumerate(day_list):
+        x = grid_x + index * col_w
+        weekend = day.weekday() >= 5
+        out.append('<g class="day" data-date="%s">' % day.isoformat())
+        base = top + grid_h
+        used = 0
+        day_total = sum(m for _, m in per_day[index])
+        tip_rows = ' / '.join('%s %s' % (n, duration_text(m)) for n, m in per_day[index])
+        for name, minutes in per_day[index]:
+            y1 = y_of(used + minutes)
+            y0 = y_of(used)
+            tip = '%s（%s）%s %s' % (md(day), WEEKDAYS[day.weekday()], name, duration_text(minutes))
+            out.append('<rect class="bar" data-cat="%s" x="%.1f" y="%.1f" width="%d" height="%.1f" fill="%s"><title>%s</title></rect>'
+                       % (esc(name), x + 2, y1, col_w - 4, max(y0 - y1, 1.0), colors.get(name, FIXED_COLORS[OTHER]), esc(tip)))
+            used += minutes
+        if not day_total:
+            out.append('<title>%s（%s）記録なし</title>' % (md(day), WEEKDAYS[day.weekday()]))
+        elif tip_rows:
+            out.append('<title>%s（%s）%s: %s</title>' % (md(day), WEEKDAYS[day.weekday()], duration_text(day_total), esc(tip_rows)))
+        out.append('<text class="daydate%s" x="%.1f" y="%d" text-anchor="middle">%d</text>'
+                   % (' weekend' if weekend else '', x + col_w / 2.0, base + 16, day.day))
+        out.append('</g>')
+    out.append('<text class="axis" x="%d" y="%d">日（1か月ぶん。棒の高さがその日のAIを使った時間）</text>' % (grid_x, top + grid_h + 34))
+    _pie_and_legend(out, rows, total, colors, panel_x, cx, cy, outer, inner, legend_y, width)
+    out.append('</svg>')
+    return '\n'.join(out)
+
+
+def _pie_and_legend(out, rows, total, colors, panel_x, cx, cy, outer, inner, legend_y, width):
+    if rows:
+        angle = 0.0
+        for name, minutes in rows:
+            sweep = 2 * math.pi * minutes / float(total)
+            out.append('<path class="slice" data-cat="%s" fill="%s" fill-rule="evenodd" d="%s"><title>%s %s</title></path>'
+                       % (esc(name), colors[name], _arc_path(cx, cy, outer, inner, angle, angle + sweep), esc(name),
+                          duration_text(minutes)))
+            angle += sweep
+    else:
+        out.append('<path class="slice empty" fill-rule="evenodd" d="%s"/>' % _arc_path(cx, cy, outer, inner, 0, 2 * math.pi))
+    out.append('<text class="center-label" x="%d" y="%d" text-anchor="middle">合計</text>' % (cx, cy - 8))
+    out.append('<text class="center-total" x="%d" y="%d" text-anchor="middle">%s</text>' % (cx, cy + 20, esc(duration_text(total))))
+    out.append('<g class="legend">')
+    for index, (name, minutes) in enumerate(rows):
+        y = legend_y + index * 28
+        percent = 100.0 * minutes / total
+        out.append('<rect x="%d" y="%d" width="14" height="14" rx="3" fill="%s"/>' % (panel_x, y - 12, colors[name]))
+        out.append('<text class="legend-name" x="%d" y="%d">%s</text>' % (panel_x + 22, y, esc(name)))
+        out.append('<text class="legend-value" x="%d" y="%d" text-anchor="end">%s　%d%%</text>'
+                   % (width - 10, y, esc(duration_text(minutes)), int(round(percent))))
+    if not rows:
+        out.append('<text class="legend-name" x="%d" y="%d">この期間の記録はありません</text>' % (panel_x, legend_y))
+    out.append('</g>')
+
+
 CSS = """
 :root { --bg:#ffffff; --fg:#1a1a1a; --sub:#555b66; --line:#d5d9e0; --soft:#f2f4f8; --empty:#e3e6ec; }
 :root { color-scheme: light dark; }
@@ -267,7 +362,7 @@ def build_html(blocks, start_day, days=7, notes=None):
     """1つで完結したHTML（外部ファイルなし）。"""
     last = start_day + timedelta(days=days - 1)
     rows, total = totals(blocks)
-    title = 'AIを使った時間 %s〜%s' % (md(start_day), md(last))
+    title = '週次活動レポート %s〜%s' % (md(start_day), md(last))
     parts = ['<!DOCTYPE html>', '<html lang="ja">', '<head>', '<meta charset="utf-8">',
              '<meta name="viewport" content="width=device-width, initial-scale=1">',
              '<title>%s</title>' % esc(title), '<style>%s</style>' % CSS, '</head>', '<body>', '<main>',
@@ -275,6 +370,23 @@ def build_html(blocks, start_day, days=7, notes=None):
     for note in notes or []:
         parts.append('<p class="note">注記：%s</p>' % esc(note))
     parts.append(build_svg(blocks, start_day, days))
+    parts.append('<p class="foot">このファイルはこのパソコンの中だけにあります。会話の中身は入れず、題は短く切ってあります。'
+                 '重なった時間は、先に始まったほうに数えています。仕事と学びだけを数え、プライベートな活動は数えていません。</p>')
+    parts.extend(['</main>', '</body>', '</html>', ''])
+    return '\n'.join(parts)
+
+
+def build_month_html(blocks, first_day, days, notes=None):
+    """月の図の、1つで完結したHTML（外部ファイルなし）。"""
+    rows, total = totals(blocks)
+    title = '月次活動レポート %d年%d月' % (first_day.year, first_day.month)
+    parts = ['<!DOCTYPE html>', '<html lang="ja">', '<head>', '<meta charset="utf-8">',
+             '<meta name="viewport" content="width=device-width, initial-scale=1">',
+             '<title>%s</title>' % esc(title), '<style>%s</style>' % CSS, '</head>', '<body>', '<main>',
+             '<h1>%s</h1>' % esc(title), '<p class="summary">%s</p>' % esc(summary_text(rows, total))]
+    for note in notes or []:
+        parts.append('<p class="note">注記：%s</p>' % esc(note))
+    parts.append(build_month_svg(blocks, first_day, days))
     parts.append('<p class="foot">このファイルはこのパソコンの中だけにあります。会話の中身は入れず、題は短く切ってあります。'
                  '重なった時間は、先に始まったほうに数えています。仕事と学びだけを数え、プライベートな活動は数えていません。</p>')
     parts.extend(['</main>', '</body>', '</html>', ''])

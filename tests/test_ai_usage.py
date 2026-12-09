@@ -17,6 +17,7 @@ SCRIPTS = ROOT / 'scripts'
 sys.path.insert(0, str(SCRIPTS))
 
 import ai_usage  # noqa: E402
+import ai_usage_count  # noqa: E402
 import usage_categories  # noqa: E402
 import work_host  # noqa: E402
 
@@ -179,6 +180,27 @@ class Diary(unittest.TestCase):
                 '- 10:00〜10:30（開発）本物の作業 — y\n')
         self.assertEqual([b['label'] for b in self.blocks(text)], ['本物の作業'])
 
+    def test_new_and_old_names_are_both_automated_lines(self):
+        for phrase in ('記憶整理', 'エージェント自己改善', '週次活動レポート', '月次活動レポート',
+                       '夜間の整理', '自己改善の点検', 'AI利用の図'):
+            with self.subTest(phrase=phrase):
+                self.assertIn(phrase, ai_usage_count.AUTOMATED_PHRASES)
+        text = ('## ログ\n- 03:10 記憶整理 — 完了\n- 03:00 エージェント自己改善 — 提案1件\n- 20:00 週次活動レポート — 合計1時間\n'
+                '- 20:10 月次活動レポート — 今月 合計9時間\n- 03:20 夜間の整理 — 完了\n- 03:30 自己改善の点検 — 提案0件\n'
+                '- 20:20 AI利用の図 — 合計1時間\n- 10:00〜10:30（開発）本物の作業 — y\n')
+        self.assertEqual([b['label'] for b in self.blocks(text)], ['本物の作業'])
+
+    def test_settings_template_anchor_accepts_the_new_and_the_old_label(self):
+        import memory_extension
+        import vault_names
+        base = (ROOT / 'templates' / 'settings.md').read_text(encoding='utf-8')
+        for label in ('記憶整理：', '夜間の整理：'):
+            text = base.replace('- 記憶整理：', '- ' + label)
+            out = memory_extension.starter_text('settings.md', text, vault_names.parse(''))
+            with self.subTest(label=label):
+                self.assertIn('- 受け取るもの：（例）記憶整理・今日の予定・エージェント自己改善', out)
+                self.assertIn('週次活動レポート・月次活動レポート', out)
+
     def test_private_lines_are_excluded_even_in_the_new_format(self):
         text = '## ログ\n- 07:00〜07:40（その他）ランニングの記録 — 5km\n- 10:00〜10:30（開発）実装 — a\n'
         self.assertEqual([b['label'] for b in self.blocks(text)], ['実装'])
@@ -236,6 +258,7 @@ class Svg(unittest.TestCase):
     def test_html_is_self_contained_and_follows_the_color_scheme(self):
         page = ai_usage.build_html(self.blocks, START, notes=['会話ログを読めないので、日記だけで描きました（理由）'])
         self.assertIn('AIを使った時間 11月23日〜11月29日', page)
+        self.assertIn('<h1>週次活動レポート 11月23日〜11月29日</h1>', page)
         self.assertIn('prefers-color-scheme: dark', page)
         self.assertNotIn('http', page)
         for attribute in re.findall(r'(?:src|href)="([^"]*)"', page):
@@ -358,6 +381,127 @@ class Cli(unittest.TestCase):
         self.assertEqual(self.run_cli('--start', '2026-11-16', '--out', out_dir / 'ai-usage-2026-11-16.html').returncode, 0)
         done = self.run_cli('--start', '2026-11-23', '--out', out_dir / 'ai-usage-2026-11-23.html', '--json')
         self.assertIn('previous_total_minutes', json.loads(done.stdout.decode('utf-8')))
+
+
+class MonthAndLastWeekday(unittest.TestCase):
+    def setUp(self):
+        self.folder = tempfile.TemporaryDirectory()
+        self.base = Path(self.folder.name)
+        self.vault = self.base / 'vault'
+        (self.vault / 'diary').mkdir(parents=True)
+        (self.vault / 'reports').mkdir()
+        (self.vault / 'diary' / '2026-11-02.md').write_text('# x\n\n## ログ\n\n- 10:00〜10:30（開発）月の頭 — a\n', encoding='utf-8')
+        (self.vault / 'diary' / '2026-11-30.md').write_text('# x\n\n## ログ\n\n- 13:00〜13:20（調べもの）月の終わり — b\n', encoding='utf-8')
+        (self.vault / 'diary' / '2026-12-01.md').write_text('# x\n\n## ログ\n\n- 13:00〜14:00（開発）来月 — c\n', encoding='utf-8')
+
+    def tearDown(self):
+        self.folder.cleanup()
+
+    def run_main(self, today, *args):
+        class Day(date):
+            @classmethod
+            def today(cls):
+                return today
+        import io
+        import contextlib
+        import ai_usage_count
+        out, err = io.StringIO(), io.StringIO()
+        old_a, old_c = ai_usage.date, ai_usage_count.date
+        ai_usage.date = ai_usage_count.date = Day
+        try:
+            with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+                code = ai_usage.main(['--vault', str(self.vault)] + [str(a) for a in args])
+        finally:
+            ai_usage.date, ai_usage_count.date = old_a, old_c
+        return code, out.getvalue(), err.getvalue()
+
+    def test_month_range(self):
+        self.assertEqual(ai_usage.parse_month('2026-11'), date(2026, 11, 1))
+        self.assertEqual(ai_usage.parse_month('this', date(2026, 12, 9)), date(2026, 12, 1))
+        self.assertEqual(ai_usage.parse_month('last', date(2026, 1, 15)), date(2025, 12, 1))
+        self.assertEqual(ai_usage.period_from_args(None, None, '2026-02'), (date(2026, 2, 1), 28))
+        self.assertEqual(ai_usage.period_from_args(None, None, '2028-02'), (date(2028, 2, 1), 29))
+        self.assertEqual(ai_usage.period_from_args(None, '2026-11-23', None), (date(2026, 11, 23), 7))
+        for bad in ('2026-13', '2026-1', 'next', ''):
+            with self.assertRaises(ValueError):
+                ai_usage.parse_month(bad or 'x')
+
+    def test_last_weekday_of_month(self):
+        self.assertEqual(ai_usage.last_weekday_of_month(date(2026, 11, 3)), date(2026, 11, 30))   # 月末が月曜
+        self.assertEqual(ai_usage.last_weekday_of_month(date(2026, 10, 3)), date(2026, 10, 30))   # 月末が土曜 -> 金曜
+        self.assertEqual(ai_usage.last_weekday_of_month(date(2026, 5, 3)), date(2026, 5, 29))     # 月末が日曜 -> 金曜
+        self.assertEqual(ai_usage.last_weekday_of_month(date(2026, 7, 1)), date(2026, 7, 31))     # 月末が金曜
+        self.assertTrue(ai_usage.is_last_weekday(date(2026, 10, 30)))
+        self.assertFalse(ai_usage.is_last_weekday(date(2026, 10, 29)))
+        self.assertFalse(ai_usage.is_last_weekday(date(2026, 10, 31)))
+        self.assertTrue(ai_usage.is_last_weekday(date(2026, 12, 31)))   # 木曜
+
+    def test_month_summary_counts_the_whole_calendar_month(self):
+        code, out, _ = self.run_main(date(2026, 12, 9), '--month', '2026-11', '--json', '--out', self.base / 'm.html')
+        self.assertEqual(code, 0)
+        summary = json.loads(out)
+        self.assertEqual(summary['contract'], 'ai_usage/1')
+        self.assertEqual((summary['start'], summary['end'], summary['month']), ('2026-11-01', '2026-11-30', '2026-11'))
+        self.assertEqual(summary['total_minutes'], 30 + 20)
+        html = (self.base / 'm.html').read_text(encoding='utf-8')
+        self.assertIn('AIを使った時間 2026年11月', html)
+        self.assertIn('<h1>月次活動レポート 2026年11月</h1>', html)
+        self.assertEqual(html.count('class="day"'), 30)
+        self.assertIn('class="slice"', html)
+
+    def test_month_default_file_name(self):
+        code, out, _ = self.run_main(date(2026, 12, 9), '--month', 'last', '--json')
+        self.assertEqual(code, 0)
+        self.assertEqual(Path(json.loads(out)['out']), self.vault / 'reports' / 'ai-usage-month-2026-11.html')
+
+    def test_month_conflicts_and_bad_values(self):
+        self.assertEqual(self.run_main(date(2026, 12, 9), '--month', 'this', '--week', '2026-11-23')[0], 2)
+        self.assertEqual(self.run_main(date(2026, 12, 9), '--month', 'this', '--start', '2026-11-23')[0], 2)
+        self.assertEqual(self.run_main(date(2026, 12, 9), '--month', '2026-13')[0], 2)
+
+    def test_if_last_weekday_skips_on_other_days_and_writes_nothing(self):
+        code, out, _ = self.run_main(date(2026, 11, 27), '--if-last-weekday', '--json')   # 金曜。最後の平日は30日（月）
+        self.assertEqual(code, 0)
+        self.assertEqual(json.loads(out), {'contract': 'ai_usage/1', 'skipped': True, 'reason': '今月の最後の平日ではありません'})
+        self.assertEqual(list((self.vault / 'reports').iterdir()), [])
+        code, out, _ = self.run_main(date(2026, 11, 28), '--month', '2026-11', '--if-last-weekday')
+        self.assertEqual((code, out), (0, '今月の最後の平日ではありません\n'))
+        self.assertEqual(list((self.vault / 'reports').iterdir()), [])
+
+    def test_if_last_weekday_runs_on_the_last_weekday_with_month_this(self):
+        code, out, _ = self.run_main(date(2026, 11, 30), '--if-last-weekday', '--json')
+        self.assertEqual(code, 0)
+        summary = json.loads(out)
+        self.assertNotIn('skipped', summary)
+        self.assertEqual(summary['month'], '2026-11')
+        self.assertEqual(summary['total_minutes'], 50)
+        self.assertTrue((self.vault / 'reports' / 'ai-usage-month-2026-11.html').is_file())
+
+    def test_count_script_supports_month_and_guard(self):
+        import ai_usage_count
+        import contextlib
+        import io
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            code = ai_usage_count.main(['--vault', str(self.vault), '--month', '2026-11', '--json'])
+        self.assertEqual(code, 0)
+        summary = json.loads(out.getvalue())
+        self.assertEqual((summary['contract'], summary['end'], summary['total_minutes']), ('ai_usage_count/1', '2026-11-30', 50))
+
+    def test_weekly_output_is_unchanged(self):
+        blocks = [block(24, 10, 30, '開発', 'a'), block(26, 13, 20, '文章・資料', 'b')]
+        weekly = ai_usage.build_html(blocks, START, 7, [])
+        self.assertIn('AIを使った時間 11月23日〜11月29日', weekly)
+        self.assertEqual(weekly.count('class="day"'), 7)
+        self.assertNotIn('class="bar"', weekly)
+        code, out, _ = self.run_main(date(2026, 12, 9), '--start', '2026-11-23', '--json', '--out', self.base / 'w.html')
+        summary = json.loads(out)
+        self.assertNotIn('month', summary)
+        self.assertNotIn('skipped', summary)
+        self.assertEqual(Path(summary['out']).name, 'w.html')
+        self.assertEqual((self.base / 'w.html').read_text(encoding='utf-8'), ai_usage.build_html(
+            ai_usage.collect(START, 7, vault=str(self.vault))[0], START, 7,
+            ai_usage.collect(START, 7, vault=str(self.vault))[1]))
 
 
 class WorkAndLearningOnly(unittest.TestCase):

@@ -189,7 +189,7 @@ def starter_folders(names):
 
 
 def _after_line(text, prefix, new_lines):
-    """prefix で始まる最初の行の次に new_lines を入れる（見つからなければそのまま）。"""
+    """prefix（文字列、または候補のタプル）で始まる最初の行の次に new_lines を入れる（見つからなければそのまま）。"""
     lines = text.split('\n')
     for index, line in enumerate(lines):
         if line.startswith(prefix):
@@ -207,8 +207,8 @@ def starter_text(template_name, text, names):
         text = _after_line(text, '| アーカイブフォルダ |', ['| タスク管理ファイル | %s |' % tasks, '| スキルフォルダ | %s/ |' % skills])
         text = _after_line(text, '- （例）除外:', ['- （例）数えない: 家事（足した分類のうち、仕事・学びでないもの）',
                                               '', '足した分類は、仕事・学びとして数える。数えるのは仕事と学びだけで、仕事・学びでない活動は図に入れない。'])
-        text = _after_line(text, '- 夜間の整理：', ['- 受け取るもの：（例）夜間の整理・今日の予定・自己改善（ほかに、メールの確認・週次のAI利用の図。「なし」でもよい）',
-                                              '- 朝の時刻：（例）7:20', '- メールの確認の時刻：（例）毎日 9:00・12:00・18:00（既定）'])
+        text = _after_line(text, ('- 記憶整理：', '- 夜間の整理：'), ['- 受け取るもの：（例）記憶整理・今日の予定・エージェント自己改善（ほかに、メールの確認・週次活動レポート・月次活動レポート。「なし」でもよい）',
+                                              '- 朝の時刻：（例）平日 9:00', '- メールの確認の時刻：（例）毎日 9:15・12:00・18:00（既定）'])
         from pathlib import Path
         extra = (Path(__file__).resolve().parent.parent / 'templates' / 'settings-work.md').read_bytes().decode('utf-8')
         text = text.rstrip('\n') + '\n\n' + extra

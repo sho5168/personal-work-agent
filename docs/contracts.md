@@ -8,8 +8,8 @@
 |---|---|---|---|---|
 | `scripts/task_board.py` | `task_board/1` | タスク一覧の読み取り（`--list`・`--query`・`--project`・`--status`）、今日・期限切れの一覧（`--due today`。読むだけ）、共通の保存（`--save`） | `tasks`・`version`・`checked_at`（`--due today` では `date`・`overdue`・`due_today`。`tasks` は出さない。`--save` では `task`・`version`・`written`） | 0=成功、2=記憶フォルダ未設定などの案内、1=タスク一覧の書式不正・版の不一致などの失敗（標準エラーに理由） |
 | `scripts/study_log.py` | `study_log/1` | 学習記録の集計（`report` のみ。`init`・`record`・`lesson` は `saved` と出すだけ） | `exam`・`version`・`as_of`・`domains`・`review_due` | 0=成功、2=新しい形式の記憶フォルダなどの案内、1=記録の書式不正 |
-| `scripts/ai_usage.py` | `ai_usage/1` | 1週間の AI 利用の集計と、HTML の図の書き出し（`--json`） | `start`・`end`・`total_minutes`・`by_category`・`out` | 0=成功、1=書き出せない・新しい形式の記憶フォルダ、2=引数の誤り |
-| `scripts/ai_usage_count.py` | `ai_usage_count/1` | 1週間の AI 利用の集計だけ（`--json`。ファイルは書かない） | `start`・`end`・`total_minutes`・`by_category`・`blocks`・`notes` | 0=成功、2=引数の誤り |
+| `scripts/ai_usage.py` | `ai_usage/1` | 1週間（`--month` なら暦の1か月）の AI 利用の集計と、HTML の図の書き出し（`--json`） | `start`・`end`・`total_minutes`・`by_category`・`out`（`--month` では `month` も出る。`--if-last-weekday` で最後の平日でないときは、書き出さず `skipped`=true と `reason` だけを出す） | 0=成功、1=書き出せない・新しい形式の記憶フォルダ、2=引数の誤り |
+| `scripts/ai_usage_count.py` | `ai_usage_count/1` | 1週間（`--month` なら暦の1か月）の AI 利用の集計だけ（`--json`。ファイルは書かない。`--if-last-weekday` の挙動は `ai_usage.py` と同じ） | `start`・`end`・`total_minutes`・`by_category`・`blocks`・`notes` | 0=成功、2=引数の誤り |
 | `scripts/growth_report.py` | `growth_report/1` | 週ごとの成長の数字（`--json`） | `ok`・`today`・`weeks`・`diary_days`（失敗のときは `ok`=false と `reason`） | 0=成功、1=記憶フォルダが無い・読めない（`--json` なら `ok`=false の JSON を出す） |
 | `scripts/memory_quality.py` | `memory_quality/1` | 現行を優先した記憶の検索（`search`） | `matches`・`total`・`limit`・`truncated`・`scope` | 0=成功、2=記憶フォルダ未設定などの案内 |
 | `scripts/recall_project.py` | `recall_project/1` | 案件の記憶の想起（`search`）と、確認事項の記録（`ask`・`resolve`） | `lessons`・`relations`・`source_cards`・`questions`・`pending`・`decisions`（`ask`・`resolve` では `ask`・`state`） | 0=成功、2=案件の指定・構成の誤りなど（標準エラーに「エラー: …」） |

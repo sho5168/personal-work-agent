@@ -319,12 +319,101 @@ class SetupTriggerAndOrder(unittest.TestCase):
         self.assertLess(order.index('置き場'), order.index('呼び方'))
         self.assertLess(order.index('呼び方'), order.index('定期実行'))
 
-    def test_mail_check_default_times_include_nine(self):
+    def test_mail_check_default_times_start_at_nine_fifteen(self):
         for path in ('docs/scheduling.md', 'skills/mail-check/SKILL.md', 'skills/work-setup/SKILL.md'):
             with self.subTest(path=path):
-                self.assertIn('9:00', self.read(path))
-        self.assertIn('9:00・12:00・18:00', self.read('docs/scheduling.md'))
-        self.assertIn('9:00', work_settings())
+                self.assertIn('9:15', self.read(path))
+        self.assertIn('9:15・12:00・18:00', self.read('docs/scheduling.md'))
+        self.assertIn('9:15', work_settings())
+        self.assertNotIn('9:00・12:00・18:00', work_settings())
+
+    def test_task_names_table_has_twelve_languages_and_seven_tasks(self):
+        text = self.read('docs/scheduling.md')
+        part = text.split('## 定期実行の名前（利用者の言葉で）', 1)[1].split('\n## ', 1)[0]
+        table = [line for line in part.splitlines() if line.startswith('|')]
+        header = [c.strip() for c in table[0].strip('|').split('|')]
+        self.assertEqual(header[1:], ['ja', 'en', 'zh-CN', 'zh-TW', 'ko', 'es', 'fr', 'de', 'pt-BR', 'id', 'vi', 'hi'])
+        body = [[c.strip() for c in line.strip('|').split('|')] for line in table[2:]]
+        self.assertEqual([r[0] for r in body], ['記憶整理', '今日の予定', 'メールの確認', '日次点検',
+                                                'エージェント自己改善', '週次活動レポート', '月次活動レポート'])
+        for row in body:
+            with self.subTest(task=row[0]):
+                self.assertEqual(len(row), 13)
+                self.assertTrue(all(row[1:]))
+        self.assertIn('Memory tidy', part)
+        self.assertIn('分からなければPCの言語設定', part)
+        self.assertIn('定期実行の名前（利用者の言葉で）', self.read('skills/setup/SKILL.md'))
+        self.assertIn('定期実行の名前（利用者の言葉で）', self.read('skills/work-setup/SKILL.md'))
+        self.assertIn('名前', self.read('skills/setup/SKILL.md').split('**古い登録の見直し**', 1)[1].split('3.', 1)[0])
+
+    def test_default_times_do_not_overlap(self):
+        text = self.read('docs/scheduling.md')
+        for word in ('月〜金 9:00', '毎週金曜 16:15', '毎月の最後の平日 16:30', '同じ時刻に2つの定期実行を置かない',
+                     '数分ずつずらしてある', '17:00 までに始まるよう前へずらし、記憶整理を最後にしている',
+                     '日記に残った1日分をまとめて整理するため'):
+            with self.subTest(word=word):
+                self.assertIn(word, text)
+        self.assertNotIn('17:20', text)
+        self.assertNotIn('17:40', text)
+        # 夕方の順: 週次 < 月次 < 日次点検 < 記憶整理（17:00 が最後）
+        note = text.split('### 時刻は重ねない', 1)[1].split('\n## ', 1)[0]
+        order = [note.index(w) for w in ('金曜 16:15', '最後の平日 16:30', '日次点検（16:45）', '記憶整理（17:00）')]
+        self.assertEqual(order, sorted(order))
+        self.assertIn('平日 9:00', work_settings())
+        self.assertNotIn('毎週日曜', text)
+
+    def test_monthly_chart_is_documented_with_the_last_weekday_guard(self):
+        text = self.read('docs/scheduling.md')
+        for word in ('ai-usage の手順で月次活動レポートを作って（今月の最後の平日だけ）', '--if-last-weekday', '30 16 * * 1-5', 'skipped'):
+            with self.subTest(word=word):
+                self.assertIn(word, text)
+        skill = self.read('skills/ai-usage/SKILL.md')
+        self.assertIn('scripts/ai_usage.py --month this --if-last-weekday --json', skill)
+        self.assertIn('静かに終える', skill)
+        self.assertIn('月次活動レポート', self.read('skills/work-setup/SKILL.md'))
+
+    def test_renamed_features_use_new_names_and_old_request_texts_are_still_recognised(self):
+        text = self.read('docs/scheduling.md')
+        for word in ('dreaming の手順で記憶整理をして', 'self-improvement の手順でエージェント自己改善をして',
+                     'ai-usage の手順で週次活動レポートを作って', 'ai-usage の手順で月次活動レポートを作って（今月の最後の平日だけ）'):
+            with self.subTest(new=word):
+                self.assertIn(word, text)
+        old = ('dreaming の手順で夜間の整理をして', 'self-improvement の手順で自己改善の点検をして',
+               'ai-usage の手順で今週のAI利用の図を作って', 'ai-usage の手順で今月のAI利用の図を作って（今月の最後の平日だけ）')
+        for word in old:
+            with self.subTest(old=word):
+                self.assertIn(word, text.split('### 旧い依頼文も動く', 1)[1].split('### 時刻は重ねない', 1)[0])
+                self.assertIn(word, self.read('skills/setup/SKILL.md'))
+        dreaming = self.read('skills/dreaming/SKILL.md')
+        self.assertIn('dreaming の手順で夜間の整理をして', dreaming)
+        self.assertIn('dreaming の手順で記憶整理をして', dreaming)
+        self.assertIn('dreaming の手順で夜間の整理をして', text.split('### 日次点検の手順（Claude デスクトップ）', 1)[1])
+        for name, descr in (('dreaming', ('記憶整理', '夜間の整理')), ('self-improvement', ('エージェント自己改善', '自己改善の点検')),
+                            ('ai-usage', ('週次活動レポート', 'AI利用の図'))):
+            head = self.read('skills/%s/SKILL.md' % name).split('\n---', 1)[0]
+            for word in descr:
+                with self.subTest(skill=name, word=word):
+                    self.assertIn(word, head)
+        # 設定の欄: 新しい名前を雛形に、旧い欄も読むと手順書に書く
+        self.assertIn('- 記憶整理：', self.read('templates/settings.md'))
+        self.assertNotIn('夜間の整理：', self.read('templates/settings.md'))
+        self.assertIn('夜間の整理：', self.read('skills/setup/SKILL.md'))
+
+    def test_daily_check_is_offered_on_claude_desktop_too(self):
+        text = self.read('docs/scheduling.md')
+        section = text.split('## 日次点検（記録漏れの確認）', 1)[1].split('\n## ', 1)[0]
+        codex, rest = section.split('### 日次点検の手順（Claude デスクトップ）', 1)
+        claude, antigravity = rest.split('### 日次点検の手順（Antigravity）', 1)
+        self.assertIn('chat_memory.py', codex)
+        self.assertIn('scripts/diary_backfill.py today', claude)
+        self.assertIn('（拾い直し: <IDの先頭8文字>）', claude)
+        self.assertIn('決定ログ', claude)
+        self.assertIn('確認メモ', claude)
+        self.assertIn('使えない', antigravity)
+        setup = self.read('skills/work-setup/SKILL.md')
+        self.assertIn('日次点検（平日16:45、チャットの記録漏れを確認）', setup)
+        self.assertIn('Codex と Claude デスクトップ', setup)
+        self.assertIn('Antigravity では出さない', setup)
 
 
 class AiUsageSkill(unittest.TestCase):
@@ -335,12 +424,14 @@ class AiUsageSkill(unittest.TestCase):
             with self.subTest(word=word):
                 self.assertIn(word, text)
         self.assertTrue((SCRIPTS / 'ai_usage.py').is_file())
-        self.assertIn('ai-usage の手順で今週のAI利用の図を作って', (ROOT / 'docs' / 'scheduling.md').read_text(encoding='utf-8'))
+        self.assertIn('ai-usage の手順で週次活動レポートを作って', (ROOT / 'docs' / 'scheduling.md').read_text(encoding='utf-8'))
 
     def test_ai_usage_chart_request_routes_to_ai_usage_not_visualize(self):
         ai = (ROOT / 'skills' / 'ai-usage' / 'SKILL.md').read_text(encoding='utf-8').split('\n---', 1)[0]
         viz = (ROOT / 'skills' / 'visualize' / 'SKILL.md').read_text(encoding='utf-8').split('\n---', 1)[0]
-        self.assertIn('今週のAI利用の図を作って', ai)
+        self.assertIn('今週のAI利用の図を作って', ai)   # 旧い呼び方も入口に残す
+        self.assertIn('週次活動レポート', ai)
+        self.assertIn('月次活動レポート', ai)
         self.assertIn('ai-usage を使い', viz)
 
     def test_chart_skills_render_inline_on_antigravity(self):
