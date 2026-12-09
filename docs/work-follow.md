@@ -14,7 +14,7 @@
 
 過去の記憶を使うときは、指定した記憶フォルダ直下の目次（既定 `index.md`。実名は設定ファイルで決める）から分野別の索引を開きます。目次には、よく使う情報と索引への相対リンクを載せます。初めて用意する場合は [目次のひな形](../templates/index.md) をコピーしてください。
 
-作業記録はテーマごとの履歴に残します。毎週の[自己改善の点検](../skills/self-improvement/SKILL.md)は、日記から直し所を見つけて確認メモに提案します。
+作業記録はテーマごとの履歴に残します。毎週の[エージェント自己改善](../skills/self-improvement/SKILL.md)は、日記から直し所を見つけて確認メモに提案します。
 
 | やりたいこと | 依頼の例 |
 | --- | --- |
@@ -82,7 +82,7 @@ Windowsで同梱スクリプトを起動するときは、日本語の入出力�
 | `task_backups` | `.agent/backups/tasks/` | タスク一覧の保存前バックアップ |
 | `memory_backups` | `.agent/backups/memory/` | 記憶の保存前バックアップ |
 | `memory_batch` | `.agent/batch/` | 記憶の一括保存の記録 |
-| `memory_review` | `.agent/review/` | 夜間の整理の状態・整合結果・提案 |
+| `memory_review` | `.agent/review/` | 記憶整理の状態・整合結果・提案 |
 | `memory_search` | `.agent/search/` | 記憶の検索の試験ケースと結果 |
 | `calendar_events` | `.agent/calendar.json` | 予定ファイル（下の形式） |
 

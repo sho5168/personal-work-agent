@@ -3,6 +3,7 @@
     python scripts/ai_usage_count.py --json                        # 今日までの7日間を JSON で出す
     python scripts/ai_usage_count.py --week 2026-11-25 --json      # その日を含む週（月曜〜日曜）
     python scripts/ai_usage_count.py --start 2026-11-23            # その日からの7日間。短い文で出す
+    python scripts/ai_usage_count.py --month last --json           # 先月（this・last・YYYY-MM）の1か月ぶん
 
 - 元の記録は日記だけ（会話ログは読まない）。「ログ」節の「- HH:MM〜HH:MM（分類）話題 — 内容」の行を、1行1本の帯にする。
 - 数えるのは、仕事と学びだけ。プライベート・定期実行・設定の「数えない」分類の行は数えない。分類は決まった規則（AIの推測にしない）。
@@ -10,6 +11,7 @@
 - 何も書かない（読み取り専用）。標準ライブラリだけ。
 """
 import argparse
+import calendar
 import json
 import re
 import sys
@@ -64,7 +66,9 @@ def duration_text(minutes):
 # ---- 帯を作る ---------------------------------------------------------------------
 
 # 定期実行の行の目印（この語を含む日記の行は、AIを使った時間に数えない）
-AUTOMATED_PHRASES = ['AI利用の図', '自己改善の点検', 'メールの確認', '夜間の整理', 'ブリーフィングの配信']
+# 新しい名前（0.29.0 以降）と旧い名前を両方残す: 旧い名前で書かれた日記の行も、これからも数えない行として読む
+AUTOMATED_PHRASES = ['週次活動レポート', '月次活動レポート', 'エージェント自己改善', '記憶整理',
+                     'AI利用の図', '自己改善の点検', 'メールの確認', '夜間の整理', 'ブリーフィングの配信']
 DIARY_LINE = re.compile(
     r'^\s*[-*]\s+(\d{1,2}):(\d{2})(?:\s*[〜~～]\s*(\d{1,2}):(\d{2})\s*（([^）\n]*)）)?\s*(.*)$')
 TAG = re.compile(r'^\[(不満|訂正)\]\s*')
@@ -216,10 +220,63 @@ def start_from_args(week, start):
     return date.today() - timedelta(days=6)
 
 
+MONTH_FORMAT = re.compile(r'^(\d{4})-(\d{2})$')
+
+
+def parse_month(text, today=None):
+    """this・last・YYYY-MM から、その月の1日を返す。おかしければ ValueError。"""
+    text = (text or '').strip().lower()
+    today = today or date.today()
+    if text == 'this':
+        return today.replace(day=1)
+    if text == 'last':
+        return (today.replace(day=1) - timedelta(days=1)).replace(day=1)
+    match = MONTH_FORMAT.match(text)
+    if not match:
+        raise ValueError(text)
+    return date(int(match.group(1)), int(match.group(2)), 1)   # 月が1〜12でなければ ValueError
+
+
+def month_days(first):
+    """その月の日数。"""
+    return calendar.monthrange(first.year, first.month)[1]
+
+
+def last_weekday_of_month(day):
+    """その日の月の、最後の平日（月〜金）。"""
+    last = day.replace(day=month_days(day))
+    while last.weekday() >= 5:
+        last -= timedelta(days=1)
+    return last
+
+
+def is_last_weekday(day):
+    """その日が、その月の最後の平日（月〜金）か。"""
+    return day == last_weekday_of_month(day)
+
+
+SKIP_REASON = '今月の最後の平日ではありません'
+
+
+def skipped_summary(contract):
+    return {'contract': contract, 'skipped': True, 'reason': SKIP_REASON}
+
+
+def period_from_args(week, start, month, today=None):
+    """期間の指定から (始まりの日, 日数) を決める。--month は暦の1か月、無ければ7日間。日付がおかしければ ValueError。"""
+    if month:
+        first = parse_month(month, today)
+        return first, month_days(first)
+    return start_from_args(week, start), 7
+
+
 def add_period_arguments(parser):
-    """期間の引数（--week・--start・--vault）を足す。ai_usage.py と共有。"""
+    """期間の引数（--week・--start・--month・--if-last-weekday・--vault）を足す。ai_usage.py と共有。"""
     parser.add_argument('--week', help='この日を含む週（月曜〜日曜）。YYYY-MM-DD・today・yesterday')
     parser.add_argument('--start', help='この日からの7日間。YYYY-MM-DD・today・yesterday（--week と同時には使えない）')
+    parser.add_argument('--month', help='暦の1か月ぶん。YYYY-MM・this・last（--week・--start と同時には使えない）')
+    parser.add_argument('--if-last-weekday', action='store_true', dest='if_last_weekday',
+                        help='今日が今月の最後の平日（月〜金）でなければ、何もせず終わる（--month を省くと this）')
     parser.add_argument('--vault', help='記憶フォルダ（省略すると設定から）')
 
 
@@ -231,16 +288,26 @@ def main(argv=None):
     add_period_arguments(parser)
     parser.add_argument('--json', action='store_true', help='結果を JSON で出す（省略すると短い文）')
     args = parser.parse_args(argv)
-    if args.week and args.start:
-        sys.stderr.write('--week と --start は同時に使えません\n')
+    if args.month is None and args.if_last_weekday:
+        args.month = 'this'
+    if (args.week and args.start) or (args.month and (args.week or args.start)):
+        sys.stderr.write('--week・--start・--month は同時に使えません\n')
         return 2
     try:
-        start = start_from_args(args.week, args.start)
+        start, days = period_from_args(args.week, args.start, args.month)
     except ValueError:
-        sys.stderr.write('日付は YYYY-MM-DD・today・yesterday で指定してください\n')
+        sys.stderr.write('日付は YYYY-MM-DD・today・yesterday、月は YYYY-MM・this・last で指定してください\n')
         return 2
-    blocks, notes, sources = collect(start, 7, vault=args.vault)
-    summary = summarize(start, 7, blocks, notes, sources)
+    if args.if_last_weekday and not is_last_weekday(date.today()):
+        if args.json:
+            sys.stdout.write(json.dumps(skipped_summary(CONTRACT), ensure_ascii=False, indent=2) + '\n')
+        else:
+            sys.stdout.write(SKIP_REASON + '\n')
+        return 0
+    blocks, notes, sources = collect(start, days, vault=args.vault)
+    summary = summarize(start, days, blocks, notes, sources)
+    if args.month:
+        summary['month'] = start.strftime('%Y-%m')
     if args.json:
         sys.stdout.write(json.dumps(dict(contract=CONTRACT, **summary), ensure_ascii=False, indent=2) + '\n')
     else:
