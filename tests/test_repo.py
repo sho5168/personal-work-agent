@@ -319,6 +319,15 @@ class SetupTriggerAndOrder(unittest.TestCase):
         self.assertLess(order.index('置き場'), order.index('呼び方'))
         self.assertLess(order.index('呼び方'), order.index('定期実行'))
 
+    def test_choice_questions_use_cards_with_numbered_fallback(self):
+        setup = self.read('skills/setup/SKILL.md')
+        section = setup.split('## 選ぶ質問の出し方', 1)[1].split('\n## ', 1)[0]
+        for word in ('AskUserQuestion', 'multiSelect', '番号', 'request_user_input', 'その他', 'あとで'):
+            with self.subTest(word=word):
+                self.assertIn(word, section)
+        self.assertIn('選ぶ質問の出し方', self.read('skills/work-setup/SKILL.md'))
+        self.assertIn('選ぶ質問の出し方', self.read('commands/start.md'))
+
     def test_mail_check_default_times_start_at_nine_fifteen(self):
         for path in ('docs/scheduling.md', 'skills/mail-check/SKILL.md', 'skills/work-setup/SKILL.md'):
             with self.subTest(path=path):
