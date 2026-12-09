@@ -311,7 +311,7 @@ Em ambientes onde não é possível abrir a pasta diretamente e só se lê e esc
 
 #### Colocar o arquivo de configuração
 
-No arquivo de configuração que fica na raiz da pasta de memória (`settings.md`; criado na configuração inicial a partir de `templates/settings.md`), preencha com seus valores o tom, as permissões de agenda e e-mail e os campos de cada área. Os procedimentos leem este arquivo primeiro.
+No arquivo de configuração que fica na raiz da pasta de memória (`settings.md`; criado na configuração inicial a partir de `templates/settings.md`), preencha com seus valores o tom, as permissões de agenda e e-mail e os demais campos. Os procedimentos leem este arquivo primeiro.
 
 A localização da pasta de memória, os nomes das pastas, o ambiente de execução (`host`) e os destinos de conexão (`services`) que os scripts (`scripts/`) usam são ajustados em `~/.work-agent/config.json` (criado na configuração inicial; modelo: `examples/config.example.json`) (a localização pode ser indicada pela variável de ambiente `WORK_AGENT_CONFIG` e, se for só a pasta de memória, também por `WORK_AGENT_VAULT`). Apenas a localização da pasta de memória não tem valor padrão e sempre precisa ser decidida. O que mais você não escrever funciona com os valores padrão. Os nomes de pastas usados pelos scripts (trabalho em `work/…`, tarefas em `tasks.md` e o que é interno, como backup, salvamento em lote e estado da organização, na pasta oculta `.agent/…`) são os valores padrão de `paths` nesta configuração e podem ser alterados para se ajustar à sua pasta de memória. Os destinos de conexão (`services`) vêm não definidos por padrão. Os arquivos centrais, como o índice, o registro de decisões e o diário, são comuns aos procedimentos (via conector) e aos scripts (locais).
 

@@ -311,7 +311,7 @@ python -X utf8 scripts/setup.py
 
 #### 放置設定檔案
 
-在記憶資料夾根目錄的設定檔案（`settings.md`。首次設定時由 `templates/settings.md` 生成）中，填入你自己的語氣、行程和郵件的權限、各領域的欄目。操作手冊最先讀取這個檔案。
+在記憶資料夾根目錄的設定檔案（`settings.md`。首次設定時由 `templates/settings.md` 生成）中，填入你自己的語氣、行程和郵件的權限等欄目。操作手冊最先讀取這個檔案。
 
 腳本（`scripts/`）使用的記憶資料夾位置、資料夾名稱、執行環境（`host`）、連接目標（`services`），在 `~/.work-agent/config.json`（首次設定時創建。範本是 `examples/config.example.json`）中修改（存放位置可用環境變量 `WORK_AGENT_CONFIG` 指定，只指定記憶資料夾的話也可以用 `WORK_AGENT_VAULT`）。只有記憶資料夾的位置沒有預設值，必須決定。其他不寫的項目按預設值執行。腳本使用的資料夾名稱（工作是 `work/…`，任務是 `tasks.md`，備份・批量保存・整理狀態等幕後檔案放在隱藏資料夾 `.agent/…`）是此設定中 `paths` 的預設值，可以配合記憶資料夾更改。連接目標（`services`）預設未設定。目錄・決定日誌・日記等核心檔案，由操作手冊（透過連接器）和腳本（本地）共用。
 

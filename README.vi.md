@@ -311,7 +311,7 @@ Trong môi trường không mở trực tiếp được thư mục mà chỉ đ�
 
 #### Đặt tệp cấu hình
 
-Trong tệp cấu hình ở thư mục gốc của thư mục bộ nhớ (`settings.md`; được tạo từ `templates/settings.md` khi thiết lập ban đầu), hãy điền giá trị của bạn cho giọng điệu, quyền về lịch và thư, và các mục theo từng lĩnh vực. Các quy trình đọc tệp này đầu tiên.
+Trong tệp cấu hình ở thư mục gốc của thư mục bộ nhớ (`settings.md`; được tạo từ `templates/settings.md` khi thiết lập ban đầu), hãy điền giá trị của bạn cho giọng điệu, quyền về lịch và thư, và các mục khác. Các quy trình đọc tệp này đầu tiên.
 
 Vị trí thư mục bộ nhớ, tên thư mục, môi trường chạy (`host`) và nơi kết nối (`services`) mà các script (`scripts/`) dùng được chỉnh trong `~/.work-agent/config.json` (được tạo khi thiết lập ban đầu; mẫu là `examples/config.example.json`) (nơi đặt có thể chỉ định bằng biến môi trường `WORK_AGENT_CONFIG`, nếu chỉ là thư mục bộ nhớ thì cũng có thể dùng `WORK_AGENT_VAULT`). Chỉ riêng vị trí thư mục bộ nhớ là không có giá trị mặc định và nhất định phải quyết định. Các mục khác không ghi thì chạy theo giá trị mặc định. Tên thư mục mà script dùng (công việc là `work/…`, tác vụ là `tasks.md`, phần hậu trường như sao lưu, lưu hàng loạt, trạng thái sắp xếp nằm trong thư mục ẩn `.agent/…`) là giá trị mặc định của `paths` trong cấu hình này, có thể đổi cho khớp với thư mục bộ nhớ. Nơi kết nối (`services`) mặc định là chưa đặt. Các tệp cốt lõi như mục lục, nhật ký quyết định, nhật ký ngày dùng chung giữa quy trình (qua trình kết nối) và script (cục bộ).
 

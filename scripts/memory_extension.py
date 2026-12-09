@@ -6,7 +6,7 @@
 2. タスク管理ファイル（tasks.md）: NAMES の「タスク管理ファイル」・ROOT_FILE_KEYS・KEY_HEADINGS・starter_text（目次の行・設定の節）
 3. 接続先（services: チャット・メール・予定）: add_arguments・prepare_setup（setup.py --chat/--mail/--calendar）。実体は agent_services.py
 4. AI利用の分類: 設定の節は旧い見出し「AI利用の分類」も読む（usage_categories の互換）。実体は ai_usage_categories.py
-5. 日記の不満・訂正の印: 追記の道具には足さず、行の頭に「[不満] 」「[訂正] 」を付けた文を渡す（手順書 work-conventions）
+5. 日記の不満・訂正の印: 追記の道具には足さず、行の頭に「[不満] 」「[訂正] 」を付けた文を渡す（手順書 agent-core）
 6. 業務フォルダ（business_root）: 設定の paths.business_root があれば、それを案件の想起（recall_project・source_cards）にも使う
 7. フックの部品（hook_components）: セッション開始の案件の手順文（データの区切りの外）。入口は one-memory の hook.py
 

@@ -12,15 +12,15 @@ import time
 import unicodedata
 from pathlib import Path
 
-import memory_boot
 import vault_names
+import vault_text
 import work_host
 
 SKILLS_CAP = 800
 SKILL_MARKER = '.from-vault'
 FRONT = re.compile(r'\A\ufeff?---\s*\n(.*?)\n---', re.S)
-read_text = memory_boot.read_text
-clip = memory_boot.clip
+read_text = vault_text.read_text
+clip = vault_text.clip
 
 
 def skills_dir(host=None):
