@@ -9,7 +9,7 @@
 
 ![Arsitektur: siklus membaca, menulis, merapikan, dan menumbuhkan di sekitar folder memori](docs/images/architecture.png)
 
-Ia mempelajari pekerjaan Anda dari percakapan sehari-hari, membuat skill (prosedur) sendiri, dan makin menjadi milik Anda seiring pemakaian. Ia mengingat semua topik (pekerjaan, pembelajaran, dan kehidupan pribadi); yang sensitif masuk ke folder khusus, dan "jangan ingat ini" serta pengaturan Anda dihormati. Bisa digunakan sebagai plugin Antigravity, Claude Code, Codex, dan Cursor (menunggu pengecekan di perangkat nyata), serta sebagai ekstensi Gemini CLI.
+Ia mempelajari pekerjaan Anda dari percakapan sehari-hari, membuat skill (prosedur) sendiri, dan makin menjadi milik Anda seiring pemakaian. Ia mengingat semua topik (pekerjaan, pembelajaran, dan kehidupan pribadi); yang sensitif masuk ke folder khusus, dan "jangan ingat ini" serta pengaturan Anda dihormati. Bisa digunakan sebagai plugin Antigravity, Claude Code, Codex, dan Cursor (menunggu pengecekan di perangkat nyata).
 
 > Karya peserta Google AI Challenge (Google Japan), kategori Bekerja dan Belajar.
 
@@ -32,7 +32,7 @@ Folder memori adalah folder biasa yang berisi berkas Markdown. Tidak perlu aplik
 
 Alur percakapan menjadi memori dan terus tumbuh terdiri atas empat tahap pada diagram. Makin sering dipakai, folder memori makin sesuai dengan Anda.
 
-1. **Membaca**: saat sesi dimulai, lokasi folder memori, poin utama berkas pengaturan, daftar isi, baris terbaru log keputusan, catatan pemeriksaan yang belum selesai, dan aturan penulisan dimuat otomatis (`scripts/memory_boot.py`. Pada Claude Code, dimuat lewat `hooks/hooks.json` plugin; pada Antigravity, Codex, dan Cursor, lewat hook pintu masuk masing-masing). Gemini CLI membaca sendiri di awal percakapan sesuai `GEMINI.md`. Jika folder memori digunakan lewat konektor, aturan membaca lewat konektor yang dimuat
+1. **Membaca**: saat sesi dimulai, lokasi folder memori, poin utama berkas pengaturan, daftar isi, baris terbaru log keputusan, catatan pemeriksaan yang belum selesai, dan aturan penulisan dimuat otomatis (`scripts/memory_boot.py`. Pada Claude Code, dimuat lewat `hooks/hooks.json` plugin; pada Antigravity, Codex, dan Cursor, lewat hook pintu masuk masing-masing). Jika folder memori digunakan lewat konektor, aturan membaca lewat konektor yang dimuat
 2. **Menulis**: selama percakapan, ia langsung menulis hal yang diputuskan, preferensi, dan «tolong ingat ini» di bagian atas `decisions.md`; hal terkait pekerjaan pribadi ke `profile/`; dan di akhir setiap giliran ke bagian «Log» pada buku harian di `diary/`
 3. **Merapikan (malam · `dreaming`)**: memindahkan hal yang dipelajari dari log buku harian ke `profile/` dan tempat lain, memeriksa duplikasi, pembengkakan, dan kontradiksi, lalu menyusun ulang daftar isi. Ketidakcocokan antarcatatan ditulis di catatan pemeriksaan dan ditanyakan kepada pengguna di «agenda hari ini» keesokan paginya. Percakapan yang lupa dicatat dicari dari log percakapan lokal dan ditambahkan ke buku harian (`scripts/diary_backfill.py`. Hanya Claude Code. Teks lengkap percakapan tidak disimpan)
 4. **Menumbuhkan (Sen · Rab · Jum · `self-improvement`)**: mengusulkan perbaikan dari keluhan dan koreksi dalam percakapan; jika disetujui, membuat dan menguji skill, dan hanya mulai memakai yang lolos (lihat «Mekanisme memperbaiki diri» di bawah)
@@ -130,7 +130,6 @@ Pintu masuk yang tersedia (semuanya memakai prosedur yang sama; perbedaan antarp
 | Antigravity (aplikasi · agy CLI. Berjalan dengan Gemini) | plugin | Sudah dicek di perangkat nyata di aplikasi, dari «mulai pengaturan» sampai «agenda hari ini» dan peningkatan diri (macOS). Video demonstrasi memakai pintu masuk ini |
 | Claude Code (aplikasi desktop · CLI) | plugin | Sudah dipastikan dengan uji otomatis dan uji menyeluruh |
 | Codex (aplikasi · CLI) | plugin | Pemasangan dan pemuatan prosedur dipastikan di CLI. Percakapan menunggu pengecekan di perangkat nyata |
-| Gemini CLI | ekstensi | Menunggu pengecekan di perangkat nyata |
 | Cursor | plugin | Menunggu pengecekan di perangkat nyata (dibuat mengikuti definisi plugin Cursor) |
 
 ![Ganti aplikasi sesuka hati: semua memakai plugin yang sama, dan folder memori tetap milik Anda](docs/images/entrances.svg)
@@ -342,22 +341,6 @@ Nama indikator waktu berlalu dan nama catatan harian berbeda untuk tiap host (ca
 
 Cara memakai penelusuran pekerjaan dan belajar sertifikasi ada di `docs/work-follow.md`. Saat menjalankan skrip di Windows, gunakan `python -X utf8` agar sesuai dengan masukan dan keluaran bahasa Jepang.
 
-### Menggunakan dengan Gemini CLI
-
-Juga dapat digunakan sebagai ekstensi Gemini CLI. `gemini-extension.json` dan `GEMINI.md` (berkas konteks) di direktori utama repositori adalah definisinya, dan prosedur (`skills/<nama>/SKILL.md`) dibaca dan diikuti Gemini dengan alat pembaca berkas ketika topiknya cocok.
-
-```
-gemini extensions install https://github.com/sho5168/personal-work-agent
-```
-
-Jika sudah di-clone, dapat dipakai dengan menautkannya.
-
-```
-gemini extensions link <jalur folder hasil clone>
-```
-
-Setelah dipasang, lakukan pengaturan awal untuk memilih lokasi folder memori (`python -X utf8 scripts/setup.py`). `scripts/` tidak bergantung pada model (hanya pustaka standar) sehingga langsung berjalan. Namun, Gemini CLI tidak punya hook, dan pembacaan log percakapan (`diary_backfill.py` dan lainnya) hanya ada di Claude Code, sehingga tidak dapat dipakai di Gemini CLI.
-
 ### Menggunakan dengan Codex
 
 Dapat digunakan sebagai plugin OpenAI Codex (baik aplikasi maupun CLI). `.claude-plugin/marketplace.json` untuk Claude Code juga dapat dibaca apa adanya, tetapi untuk Codex juga disediakan `.codex-plugin/plugin.json` dan `.agents/plugins/marketplace.json`.
@@ -403,7 +386,6 @@ Perbedaannya:
 - `.claude-plugin/plugin.json` · `marketplace.json` — definisi plugin Claude Code (acuan). `skills/` di direktori utama dimuat otomatis
 - `.antigravity-plugin/plugin.json` · `hooks.json` · `rules/AGENTS.md` — definisi untuk Antigravity, hook awal sesi, dan aturan tetap (nama dan versi sama dengan di atas)
 - `.codex-plugin/plugin.json` · `.agents/plugins/marketplace.json` · `hooks/codex.json` — definisi untuk Codex, marketplace, dan hook awal sesi (nama dan versi sama dengan di atas). Awal sesi menjalankan `hook.py`; Stop dan Interrupt menjalankan `hook.py stop|interrupt --host codex`.
-- `gemini-extension.json` · `GEMINI.md` — definisi dan berkas konteks untuk Gemini CLI (nama dan versi sama dengan di atas)
 - `skills/` — prosedur (sudah digabung menjadi satu plugin)
   - Memori (aturan acuannya `memory-conventions`)
     - `memory-conventions` — aturan membaca dan menulis memori (berkas pengaturan, cara menentukan sumber acuan, urutan membaca, tujuan dan format penulisan, asal dan tingkat kepastian). Menjadi acuan di lingkungan mana pun
@@ -457,7 +439,6 @@ Versi 0.28.0. Repositori publik (lisensi MIT). Karya peserta Google AI Challenge
 - Pemasang Windows (`install.ps1`): baru diperiksa sampai sintaks dan pilihan. Eksekusi menyeluruh di Windows sungguhan belum dipastikan
 - Antigravity: di aplikasi macOS, sudah dipastikan pemuatan plugin · «mulai pengaturan» · hook awal sesi · «agenda hari ini» · peningkatan diri · grafik pemakaian AI · diagram (pembuatan video demonstrasi). Pemasangan dengan `agy plugin install` dan Windows belum dipastikan
 - Percakapan di Codex: pemasangan dan pemuatan prosedur sudah dipastikan di CLI, tetapi percakapan sebenarnya · kepercayaan hook · pemasangan di aplikasi belum dipastikan
-- Operasi nyata di Gemini CLI: alur membaca prosedur mengikuti `GEMINI.md` belum dipastikan di Gemini CLI sungguhan
 - Cursor: pemuatan plugin · hook awal sesi · percakapan belum dipastikan (hanya dibuat mengikuti dokumentasi Cursor)
 - Eksekusi berkala (perapian malam): cara membuat eksekusi berkala aplikasi Claude · Codex · Antigravity sudah ditulis di `docs/scheduling.md`, tetapi eksekusi menyeluruh di perangkat nyata belum dipastikan
 - Pembacaan log percakapan Claude Code: karena formatnya bukan spesifikasi publik, dibuat agar berhenti disertai alasan jika menemui bentuk yang tidak terbaca

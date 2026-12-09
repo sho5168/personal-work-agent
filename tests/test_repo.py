@@ -194,11 +194,9 @@ class Skills(unittest.TestCase):
                     self.assertNotIn(': ', raw)
                     self.assertNotIn(' #', raw)
 
-    def test_gemini_context_lists_every_skill(self):
-        text = (ROOT / 'GEMINI.md').read_text(encoding='utf-8')
-        for path in sorted(ROOT.glob('skills/*/SKILL.md')):
-            with self.subTest(skill=path.parent.name):
-                self.assertIn(path.parent.name, text)
+    def test_gemini_cli_extension_removed(self):
+        for name in ('gemini-extension.json', 'GEMINI.md'):
+            self.assertFalse((ROOT / name).exists())
 
 
 LINK = re.compile(r'(?<!!)\[[^\]]*\]\(([^)\s]+)\)')
@@ -375,7 +373,7 @@ class SchedulingViaDesktopApps(unittest.TestCase):
 
     def test_scheduling_doc_is_about_desktop_apps_not_os_schedulers(self):
         text = self.read('docs/scheduling.md')
-        self.assertIn('CLI（ターミナルの Claude Code・Gemini CLI・Antigravity の CLI など）と Cursor での定期実行は想定しない', text)
+        self.assertIn('CLI（ターミナルの Claude Code・Antigravity の CLI など）と Cursor での定期実行は想定しない', text)
         self.assertIn('CLI と Cursor の入口では聞かず', self.read('skills/setup/SKILL.md'))
         for word in ('Claude', 'Codex', 'Antigravity', '/automation', 'Automations', 'PCを起こして'):
             with self.subTest(word=word):
@@ -431,24 +429,22 @@ class Manifests(unittest.TestCase):
     def test_names_and_versions_match(self):
         plugin = self.load('.claude-plugin/plugin.json')
         market = self.load('.claude-plugin/marketplace.json')['plugins'][0]
-        gemini = self.load('gemini-extension.json')
         antigravity = self.load('.antigravity-plugin/plugin.json')
         codex = self.load('.codex-plugin/plugin.json')
         agents_market = self.load('.agents/plugins/marketplace.json')['plugins'][0]
-        for label, item in (('marketplace', market), ('gemini', gemini), ('antigravity', antigravity), ('codex', codex),
+        for label, item in (('marketplace', market), ('antigravity', antigravity), ('codex', codex),
                             ('agents-marketplace', agents_market)):
             with self.subTest(label):
                 self.assertEqual(item['name'], plugin['name'])
                 if label != 'agents-marketplace':  # Codex 形式のマーケットプレイスは版を持たない
                     self.assertEqual(item['version'], plugin['version'])
         self.assertEqual(market['description'], plugin['description'])
-        self.assertTrue((ROOT / gemini['contextFileName']).is_file())
 
     def test_platform_descriptions_match_codex(self):
         description = self.load('.codex-plugin/plugin.json')['description']
         self.assertTrue(description.strip() and description.isascii())
         for path in ('.claude-plugin/plugin.json', '.antigravity-plugin/plugin.json',
-                     '.cursor-plugin/plugin.json', 'gemini-extension.json'):
+                     '.cursor-plugin/plugin.json'):
             with self.subTest(path=path):
                 self.assertEqual(self.load(path)['description'], description)
         market = self.load('.claude-plugin/marketplace.json')

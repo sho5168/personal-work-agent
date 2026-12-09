@@ -6,7 +6,7 @@
 
 [Issues](https://github.com/sho5168/personal-work-agent/issues/new/choose) の「不具合の報告」から書いてください。次の4つがあると直しやすくなります。
 
-- 使っている入口（Antigravity・Claude Code・Codex・Gemini CLI・Cursor）
+- 使っている入口（Antigravity・Claude Code・Codex・Cursor）
 - やったこと（話しかけた言葉）
 - 起きたこと
 - 本当はどうなってほしかったか
@@ -72,7 +72,7 @@ python -X utf8 -m unittest discover -s tests -v
 
 Bug reports, questions, and skill ideas are welcome. No special knowledge needed.
 
-- **Bug**: open an issue with the "不具合の報告 (Bug report)" form. Tell us your entrance (Antigravity, Claude Code, Codex, Gemini CLI, Cursor), what you said, what happened, and what you expected. Never paste your memory folder, emails, or calendar text.
+- **Bug**: open an issue with the "不具合の報告 (Bug report)" form. Tell us your entrance (Antigravity, Claude Code, Codex, Cursor), what you said, what happened, and what you expected. Never paste your memory folder, emails, or calendar text.
 - **Skill idea**: use the "スキル・機能の提案 (Skill / feature request)" form. Personal content for one user (your own company's procedures, your own clients) does not go into the plugin. It belongs in your memory folder's `skills/`. The plugin holds only what is common to everyone.
 - **Questions and feedback**: use [Discussions](https://github.com/sho5168/personal-work-agent/discussions).
 - **Tests**: `python -X utf8 -m unittest discover -s tests -v` (Python 3.9 or newer, standard library only). Keep the code 3.9-compatible. `README.ja.md` (Japanese) is the source; keep the other README files in step with it.

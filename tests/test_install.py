@@ -15,7 +15,7 @@ sys.path.insert(0, str(ROOT / 'scripts'))
 
 import doctor  # noqa: E402
 
-KEYS = ['python', 'claude', 'plugin', 'config', 'vault', 'starters', 'boot', 'format', 'skill_xml', 'storage', 'hooks', 'autoload', 'gemini', 'skills']
+KEYS = ['python', 'claude', 'plugin', 'config', 'vault', 'starters', 'boot', 'format', 'skill_xml', 'storage', 'hooks', 'autoload', 'skills']
 
 
 def run_doctor(env_extra, *args):
@@ -145,7 +145,7 @@ class Doctor(unittest.TestCase):
             self.assertIn(key, result['failed'])
         for item in items.values():
             self.assertEqual(sorted(item), ['detail', 'hint', 'key', 'label', 'ok', 'required'])
-        self.assertFalse(items['gemini']['required'])
+        self.assertNotIn('gemini', items)
         self.assertTrue(items['python']['ok'])
         self.assertTrue(items['hooks']['ok'])
 
@@ -225,7 +225,7 @@ class ReadmeAndDocs(unittest.TestCase):
     def test_readme_state_section_lists_unverified_items(self):
         text = (ROOT / 'README.ja.md').read_text(encoding='utf-8')
         state = text[text.index('## 状態'):]
-        for phrase in ('動くもの', 'まだ実機で確かめていない', 'install.ps1', 'Gemini CLI', '定期実行'):
+        for phrase in ('動くもの', 'まだ実機で確かめていない', 'install.ps1', 'Antigravity', '定期実行'):
             self.assertIn(phrase, state)
         self.assertNotIn('2026-11-21', state)
         self.assertIn('## 記憶フォルダの中身', text)

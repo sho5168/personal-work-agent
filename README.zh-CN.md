@@ -9,7 +9,7 @@
 
 ![整体结构：读取、写入、整理、培养的循环，以及位于中心的记忆文件夹](docs/images/architecture.png)
 
-它从日常对话中记住你的工作，自动生成技能，越用越贴合你。它记住任何话题（工作、学习和私生活）；敏感内容放进专用文件夹，「这个别记」和你的设置都会遵守。可作为 Antigravity、Claude Code、Codex、Cursor（等待实机验证）的插件使用，也可作为 Gemini CLI 的扩展使用。
+它从日常对话中记住你的工作，自动生成技能，越用越贴合你。它记住任何话题（工作、学习和私生活）；敏感内容放进专用文件夹，「这个别记」和你的设置都会遵守。可作为 Antigravity、Claude Code、Codex、Cursor（等待实机验证）的插件使用。
 
 > 参赛作品：Google AI Challenge（Google Japan）「工作・学习」部门。
 
@@ -32,7 +32,7 @@
 
 对话变成记忆并不断成长的过程，由图中的四个环节组成。用得越多，记忆文件夹就越贴合你。
 
-1. **读取**：会话开始时，记忆文件夹的位置、设置文件的要点、目录、决定日志的最新几行、确认备忘中未解决的事项，以及写入规则，会自动载入（`scripts/memory_boot.py`。Claude Code 通过插件的 `hooks/hooks.json`、Antigravity・Codex・Cursor 通过各自入口的钩子载入）。Gemini CLI 则按照 `GEMINI.md` 在对话开头自己去读。记忆文件夹通过连接器访问时，载入的是通过连接器读取的规则
+1. **读取**：会话开始时，记忆文件夹的位置、设置文件的要点、目录、决定日志的最新几行、确认备忘中未解决的事项，以及写入规则，会自动载入（`scripts/memory_boot.py`。Claude Code 通过插件的 `hooks/hooks.json`、Antigravity・Codex・Cursor 通过各自入口的钩子载入）。记忆文件夹通过连接器访问时，载入的是通过连接器读取的规则
 2. **写入**：对话中，已决定的事项、偏好和"请记住"的内容写到 `decisions.md` 的开头；与本人工作相关的内容写到 `profile/`；每轮结束时写入 `diary/` 日记的"日志"一节，当场完成
 3. **整理（夜间・`dreaming`）**：把日记日志中的收获移入 `profile/` 等位置，检查重复、臃肿和矛盾，并重建目录。记录之间的不一致会写进确认备忘，第二天早上在"今日日程"中询问你。漏写的对话，会从本地的对话日志中查找并补进日记（`scripts/diary_backfill.py`。仅限 Claude Code。不保存对话全文）
 4. **培养（周一・周三・周五・`self-improvement`）**：根据对话中出现的不满和纠正提出改进方案，获批后创建技能并测试，只有通过的才开始使用（见下文"自我改进的机制"）
@@ -130,7 +130,6 @@ claude plugin uninstall memory-dreaming@memory-dreaming
 | Antigravity（应用・agy CLI。由 Gemini 驱动） | 插件 | 已在应用中实机验证，从"开始设置"到"今日日程"、自我改进（macOS）。演示视频使用的就是这个入口 |
 | Claude Code（桌面应用・CLI） | 插件 | 已通过自动测试和完整流程验证 |
 | Codex（应用・CLI） | 插件 | 已在 CLI 中确认安装和操作手册的载入。对话等待实机验证 |
-| Gemini CLI | 扩展 | 等待实机验证 |
 | Cursor | 插件 | 等待实机验证（按 Cursor 的插件格式制作） |
 
 ![入口可以更换：任何应用都使用同一个插件，记忆文件夹属于你自己](docs/images/entrances.svg)
@@ -342,22 +341,6 @@ python -X utf8 scripts/setup.py
 
 工作跟进・资格学习的用法见 `docs/work-follow.md`。在 Windows 上启动脚本时，为适配日语的输入输出，请使用 `python -X utf8`。
 
-### 在 Gemini CLI 中使用
-
-也可作为 Gemini CLI 的扩展使用。仓库根目录的 `gemini-extension.json` 和 `GEMINI.md`（上下文文件）是其定义，操作手册（`skills/<名称>/SKILL.md`）在话题相符时，由 Gemini 用读取文件的工具读取并遵循。
-
-```
-gemini extensions install https://github.com/sho5168/personal-work-agent
-```
-
-已克隆的话，可以链接使用。
-
-```
-gemini extensions link <克隆所在文件夹的路径>
-```
-
-安装后，进行选择记忆文件夹位置的首次设置（`python -X utf8 scripts/setup.py`）。`scripts/` 不依赖模型（只用标准库），所以可以直接运行。但是，Gemini CLI 没有钩子，而且对话日志的读取（`diary_backfill.py` 等）只有 Claude Code 能做，所以在 Gemini CLI 中无法使用。
-
 ### 在 Codex 中使用
 
 可作为 OpenAI Codex（应用或 CLI 均可）的插件使用。Claude Code 用的 `.claude-plugin/marketplace.json` 也能直接读取，同时也放置了 Codex 用的 `.codex-plugin/plugin.json` 和 `.agents/plugins/marketplace.json`。
@@ -403,7 +386,6 @@ git clone https://github.com/sho5168/personal-work-agent ~/.cursor/plugins/local
 - `.claude-plugin/plugin.json`・`marketplace.json` — Claude Code 的插件定义（正本）。根目录的 `skills/` 会被自动载入
 - `.antigravity-plugin/plugin.json`・`hooks.json`・`rules/AGENTS.md` — Antigravity 用的定义・会话开始的钩子・常驻规则（名称・版本与上面相同）
 - `.codex-plugin/plugin.json`・`.agents/plugins/marketplace.json`・`hooks/codex.json` — Codex 用的定义・市场・会话开始的钩子（名称・版本与上面相同）。会话开始时运行 `hook.py`，Stop・Interrupt 运行 `hook.py stop|interrupt --host codex`。
-- `gemini-extension.json`・`GEMINI.md` — Gemini CLI 用的定义和上下文文件（名称・版本与上面相同）
 - `skills/` — 操作手册（已整合为一个插件）
   - 记忆（规范以 `memory-conventions` 为准）
     - `memory-conventions` — 记忆读写的规范（设置文件、正本的确定方式、阅读顺序、写入位置和格式、出处和可信度）。在任何环境中都以它为准
@@ -457,7 +439,6 @@ python3 -X utf8 -m unittest discover -s tests
 - Windows 的安装器（`install.ps1`）：只检查到语法和选项。在真实 Windows 上的完整运行尚未验证
 - Antigravity：在 macOS 应用上，已确认插件的载入・"开始设置"・会话开始的钩子・"今日日程"・自我改进・AI 使用图・图解（演示视频的拍摄）。通过 `agy plugin install` 安装以及 Windows 尚未验证
 - Codex 中的对话：在 CLI 中已确认安装和操作手册的载入，但实际对话・钩子的信任・在应用中的安装尚未验证
-- Gemini CLI 的实机运行：按照 `GEMINI.md` 读取操作手册的流程，尚未在真实的 Gemini CLI 中验证
 - Cursor：插件的载入、会话开始的钩子和对话均未验证（仅按 Cursor 的文档制作）
 - 定期任务（夜间整理）：`docs/scheduling.md` 中写了 Claude・Codex・Antigravity 应用的定期任务创建方法，但实机的完整运行尚未验证
 - Claude Code 对话日志的读取：因为格式不是公开规范，遇到无法读取的格式时，被设计为附上理由停止

@@ -9,7 +9,7 @@
 
 ![Architektur: der Kreislauf aus Lesen, Schreiben, Aufräumen und Wachsenlassen rund um den Gedächtnisordner](docs/images/architecture.png)
 
-Er lernt Ihre Arbeit aus den alltäglichen Gesprächen, erstellt selbst Skills (Arbeitsanleitungen) und wird mit jeder Nutzung mehr zu Ihrem eigenen. Er merkt sich jedes Thema (Arbeit, Lernen und Privatleben); Sensibles kommt in einen eigenen Ordner, und „das nicht merken“ sowie Ihre Einstellungen werden respektiert. Er funktioniert als Plugin für Antigravity, Claude Code, Codex und Cursor (Prüfung auf echter Hardware steht aus) sowie als Erweiterung für die Gemini CLI.
+Er lernt Ihre Arbeit aus den alltäglichen Gesprächen, erstellt selbst Skills (Arbeitsanleitungen) und wird mit jeder Nutzung mehr zu Ihrem eigenen. Er merkt sich jedes Thema (Arbeit, Lernen und Privatleben); Sensibles kommt in einen eigenen Ordner, und „das nicht merken“ sowie Ihre Einstellungen werden respektiert. Er funktioniert als Plugin für Antigravity, Claude Code, Codex und Cursor (Prüfung auf echter Hardware steht aus).
 
 > Beitrag zum Google AI Challenge (Google Japan), Kategorie Arbeiten und Lernen.
 
@@ -32,7 +32,7 @@ Der Gedächtnisordner ist ein ganz normaler Ordner mit Markdown-Dateien. Es ist 
 
 Der Weg, auf dem aus Gesprächen Gedächtnis wird und wächst, besteht aus den vier Stufen der Abbildung. Je mehr Sie ihn nutzen, desto besser passt sich der Gedächtnisordner an Sie an.
 
-1. **Lesen**: Beim Start der Sitzung werden der Ort des Gedächtnisordners, das Wichtigste aus der Konfigurationsdatei, das Inhaltsverzeichnis, die neuesten Zeilen des Entscheidungsprotokolls, ungeklärte Prüfnotizen und die Schreibregeln automatisch geladen (`scripts/memory_boot.py`. Bei Claude Code über die `hooks/hooks.json` des Plugins; bei Antigravity, Codex und Cursor über den Hook des jeweiligen Einstiegspunkts). Die Gemini CLI liest es zu Beginn des Gesprächs selbst, gemäß `GEMINI.md`. Wird der Gedächtnisordner über einen Konnektor genutzt, wird die Regel zum Lesen über den Konnektor geladen
+1. **Lesen**: Beim Start der Sitzung werden der Ort des Gedächtnisordners, das Wichtigste aus der Konfigurationsdatei, das Inhaltsverzeichnis, die neuesten Zeilen des Entscheidungsprotokolls, ungeklärte Prüfnotizen und die Schreibregeln automatisch geladen (`scripts/memory_boot.py`. Bei Claude Code über die `hooks/hooks.json` des Plugins; bei Antigravity, Codex und Cursor über den Hook des jeweiligen Einstiegspunkts). Wird der Gedächtnisordner über einen Konnektor genutzt, wird die Regel zum Lesen über den Konnektor geladen
 2. **Schreiben**: Während des Gesprächs schreibt er Entschiedenes, Vorlieben und „merk dir das“ sofort an den Anfang von `decisions.md`, Arbeitsbezogenes über die Person nach `profile/` und am Ende jedes Durchgangs in den Abschnitt „Protokoll“ des Tagebuchs in `diary/`
 3. **Aufräumen (Abend · `dreaming`)**: Er verschiebt Gelerntes aus dem Tagebuchprotokoll nach `profile/` und anderswohin, prüft auf Doppeltes, Aufblähung und Widersprüche und baut das Inhaltsverzeichnis neu auf. Unstimmigkeiten zwischen Aufzeichnungen schreibt er in die Prüfnotizen und fragt die Nutzerin oder den Nutzer am nächsten Morgen im „Tagesplan“. Nicht festgehaltene Gespräche werden im lokalen Gesprächsprotokoll gesucht und ins Tagebuch ergänzt (`scripts/diary_backfill.py`. Nur Claude Code. Der vollständige Gesprächstext wird nicht gespeichert)
 4. **Wachsenlassen (Mo · Mi · Fr · `self-improvement`)**: Er schlägt aus den im Gespräch geäußerten Beschwerden und Korrekturen Verbesserungen vor; bei Genehmigung erstellt und testet er den Skill und nimmt nur den in Gebrauch, der den Test besteht (siehe „So korrigiert er sich selbst“ weiter unten)
@@ -130,7 +130,6 @@ Verfügbare Einstiegspunkte (alle nutzen dieselben Arbeitsanleitungen; die Unter
 | Antigravity (App · agy CLI. Läuft mit Gemini) | Plugin | In der App auf echter Hardware bestätigt, von „Einrichtung starten“ bis zum „Tagesplan“ und zur Selbstverbesserung (macOS). Das Demovideo nutzt diesen Einstiegspunkt |
 | Claude Code (Desktop-App · CLI) | Plugin | Mit automatischen Tests und einem vollständigen Durchlauf bestätigt |
 | Codex (App · CLI) | Plugin | Installation und Laden der Arbeitsanleitungen in der CLI bestätigt. Das Gespräch wartet auf die Prüfung auf echter Hardware |
-| Gemini CLI | Erweiterung | Wartet auf die Prüfung auf echter Hardware |
 | Cursor | Plugin | Wartet auf die Prüfung auf echter Hardware (nach der Plugin-Definition von Cursor gebaut) |
 
 ![App frei wechseln: alle nutzen dasselbe Plugin, der Gedächtnisordner bleibt Ihrer](docs/images/entrances.svg)
@@ -342,22 +341,6 @@ Der Name der Kennzahl für die verstrichene Zeit und der Name der Tagesnotiz unt
 
 Die Nutzung der Arbeitsnachverfolgung und des Zertifizierungslernens steht in `docs/work-follow.md`. Wenn Sie Skripte unter Windows starten, verwenden Sie `python -X utf8`, um die Ein- und Ausgabe an Japanisch anzupassen.
 
-### Mit der Gemini CLI nutzen
-
-Es lässt sich auch als Erweiterung der Gemini CLI nutzen. `gemini-extension.json` und `GEMINI.md` (Kontextdatei) im Hauptverzeichnis des Repositorys sind die Definition, und die Arbeitsanleitungen (`skills/<Name>/SKILL.md`) liest und befolgt Gemini mit dem Werkzeug zum Lesen von Dateien, wenn das Thema passt.
-
-```
-gemini extensions install https://github.com/sho5168/personal-work-agent
-```
-
-Wenn Sie schon geklont haben, lässt es sich per Link nutzen.
-
-```
-gemini extensions link <Pfad des geklonten Ordners>
-```
-
-Nach der Installation führen Sie die Ersteinrichtung zur Wahl des Ortes des Gedächtnisordners durch (`python -X utf8 scripts/setup.py`). `scripts/` hängt nicht vom Modell ab (nur Standardbibliothek) und läuft daher unverändert. Allerdings hat die Gemini CLI keine Hooks, und das Lesen der Gesprächsprotokolle (`diary_backfill.py` usw.) gibt es nur bei Claude Code; in der Gemini CLI ist es also nicht nutzbar.
-
 ### Mit Codex nutzen
 
 Es lässt sich als Plugin für OpenAI Codex nutzen (sowohl in der App als auch in der CLI). Die `.claude-plugin/marketplace.json` für Claude Code lässt sich auch unverändert lesen, für Codex liegen aber zusätzlich `.codex-plugin/plugin.json` und `.agents/plugins/marketplace.json` bereit.
@@ -403,7 +386,6 @@ Unterschiede:
 - `.claude-plugin/plugin.json` · `marketplace.json` — Plugin-Definition für Claude Code (maßgeblich). Das `skills/` im Hauptverzeichnis wird automatisch geladen
 - `.antigravity-plugin/plugin.json` · `hooks.json` · `rules/AGENTS.md` — Definition für Antigravity, Hook beim Sitzungsstart und dauerhafte Regeln (Name und Version wie oben)
 - `.codex-plugin/plugin.json` · `.agents/plugins/marketplace.json` · `hooks/codex.json` — Definition für Codex, Marketplace und Hook beim Sitzungsstart (Name und Version wie oben). Beim Sitzungsstart läuft `hook.py`; Stop und Interrupt starten `hook.py stop|interrupt --host codex`.
-- `gemini-extension.json` · `GEMINI.md` — Definition und Kontextdatei für die Gemini CLI (Name und Version wie oben)
 - `skills/` — Arbeitsanleitungen (in einem einzigen Plugin zusammengeführt)
   - Gedächtnis (maßgebliche Regel ist `memory-conventions`)
     - `memory-conventions` — Regeln zum Lesen und Schreiben des Gedächtnisses (Konfigurationsdatei, wie die maßgebliche Quelle bestimmt wird, Lesereihenfolge, Schreibziel und Format, Herkunft und Gewissheit). In jeder Umgebung maßgeblich
@@ -457,7 +439,6 @@ Version 0.28.0. Öffentliches Repository (MIT-Lizenz). Beitrag zum Google AI Cha
 - Windows-Installer (`install.ps1`): nur bis zur Prüfung von Syntax und Optionen. Ein vollständiger Durchlauf auf einem echten Windows ist nicht bestätigt
 - Antigravity: In der macOS-App sind Laden des Plugins, „Einrichtung starten“, Hook beim Sitzungsstart, „Tagesplan“, Selbstverbesserung, KI-Nutzungsgrafik und Diagramme bestätigt (Aufnahme des Demovideos). Die Installation mit `agy plugin install` und Windows sind nicht bestätigt
 - Gespräch in Codex: In der CLI sind Installation und Laden der Arbeitsanleitungen bestätigt, aber nicht das tatsächliche Gespräch, das Vertrauen in den Hook und die Installation in der App
-- Tatsächlicher Betrieb in der Gemini CLI: Der Ablauf, Arbeitsanleitungen gemäß `GEMINI.md` zu lesen, ist in einer echten Gemini CLI nicht bestätigt
 - Cursor: Laden des Plugins, Hook beim Sitzungsstart und Gespräch sind nicht bestätigt (nur nach der Dokumentation von Cursor gebaut)
 - Regelmäßige Läufe (abendliches Aufräumen): In `docs/scheduling.md` ist beschrieben, wie man die regelmäßigen Läufe der Apps von Claude, Codex und Antigravity erstellt, ein vollständiger Durchlauf auf echter Hardware ist aber nicht bestätigt
 - Lesen der Gesprächsprotokolle von Claude Code: Da das Format keine öffentliche Spezifikation ist, ist es so gebaut, dass es bei einer nicht lesbaren Form mit Begründung anhält

@@ -14,7 +14,6 @@ body:
         - Antigravity
         - Claude Code
         - Codex
-        - Gemini CLI
         - Cursor
         - その他
     validations:

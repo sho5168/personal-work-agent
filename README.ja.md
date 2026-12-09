@@ -13,7 +13,7 @@
 
 音声つきの全編（約90秒）は、画像をクリックすると見られる。
 
-日々の会話から仕事を覚え、スキルを自動で作って、使うほど自分専用に育つ。仕事も学びも私生活も、話題を問わず記憶する（体調・人間関係・お金の事情などの機微な内容は専用のフォルダに分ける。「覚えないで」「忘れて」と設定の記録しない範囲は守る）。Antigravity・Claude Code・Codex・Cursor（実機確認待ち）のプラグインとして、Gemini CLI の拡張機能として使える。
+日々の会話から仕事を覚え、スキルを自動で作って、使うほど自分専用に育つ。仕事も学びも私生活も、話題を問わず記憶する（体調・人間関係・お金の事情などの機微な内容は専用のフォルダに分ける。「覚えないで」「忘れて」と設定の記録しない範囲は守る）。Antigravity・Claude Code・Codex・Cursor（実機確認待ち）のプラグインとして使える。
 
 > Google AI Challenge（Google Japan）はたらく・まなぶ部門への応募作品。
 
@@ -34,7 +34,7 @@
 
 会話が記憶になり、育っていく流れは、図の4つの段でできている。使い込むほど、記憶フォルダが利用者に合っていく。
 
-1. **読む**：セッションを始めると、記憶フォルダの場所・設定ファイルの要点・目次・決定ログの新しい行・確認メモの未解決・書く規則が、自動で入る（`scripts/memory_boot.py`。Claude Code はプラグインの `hooks/hooks.json`、Antigravity・Codex・Cursor は各入口のフックで入る）。Gemini CLI は、`GEMINI.md` に従って会話の最初に自分で読む。記憶フォルダがコネクタ経由のときは、コネクタで読む規則が入る。さらに、依頼のたびに、索引（夜と追記のあとに `scripts/memory_compile.py` が `.agent/build/` へ作る）から関係しそうな記憶の行を最大3行だけ先回りで渡す（`scripts/memory_recall.py`。この先回りは Claude Code と Codex だけで動く。候補なので外れていたら無視される。止めるには環境変数 `WORK_AGENT_RECALL=0`）
+1. **読む**：セッションを始めると、記憶フォルダの場所・設定ファイルの要点・目次・決定ログの新しい行・確認メモの未解決・書く規則が、自動で入る（`scripts/memory_boot.py`。Claude Code はプラグインの `hooks/hooks.json`、Antigravity・Codex・Cursor は各入口のフックで入る）。記憶フォルダがコネクタ経由のときは、コネクタで読む規則が入る。さらに、依頼のたびに、索引（夜と追記のあとに `scripts/memory_compile.py` が `.agent/build/` へ作る）から関係しそうな記憶の行を最大3行だけ先回りで渡す（`scripts/memory_recall.py`。この先回りは Claude Code と Codex だけで動く。候補なので外れていたら無視される。止めるには環境変数 `WORK_AGENT_RECALL=0`）
 2. **書く**：会話中に、決まったこと・好み・「覚えて」は `decisions.md` の先頭へ、本人の仕事のことは `profile/` へ、ターンの終わりに `diary/` の日記の「ログ」節へ、その場で書く
 3. **整理（夜・`dreaming`）**：日記のログから学びを `profile/` などへ移し、重複・肥大・矛盾を点検して、目次を作り直す。記録の食い違いは確認メモに書き、翌朝の「今日の予定」で利用者に聞く。書き忘れた会話は、ローカルの会話ログから探して日記に補う（`scripts/diary_backfill.py`。Claude Code のみ。会話の全文は保存しない）
 4. **育てる（月・水・金・`self-improvement`）**：会話で出た不満や訂正から直し方を提案し、承認されたらスキルを作ってテストし、通ったものだけを使い始める（下の「自分で自分を直す仕組み」）
@@ -134,7 +134,6 @@ claude plugin uninstall memory-dreaming@memory-dreaming
 | Antigravity（アプリ・agy CLI。Gemini で動く） | プラグイン | アプリで「設定を始める」から「今日の予定」・自己改善まで実機確認済み（macOS）。デモ動画はこの入口 |
 | Claude Code（デスクトップアプリ・CLI） | プラグイン | 自動テストと通し確認済み |
 | Codex（アプリ・CLI） | プラグイン | CLI で導入と手順書の読み込みを確認。会話は実機確認待ち |
-| Gemini CLI | 拡張機能 | 実機確認待ち |
 | Cursor | プラグイン | 実機確認待ち（Cursor のプラグインの定義に沿って作ってある） |
 
 ![入口は替えられる：どのアプリからでも同じプラグインを使い、記憶フォルダは自分のもの](docs/images/entrances.svg)
@@ -360,22 +359,6 @@ python -X utf8 scripts/setup.py
 
 業務フォロー・資格学習の使い方は `docs/work-follow.md`。Windows でスクリプトを起動するときは、日本語の入出力に合わせて `python -X utf8` を使う。
 
-### Gemini CLI で使う
-
-Gemini CLI の拡張機能としても使える。リポジトリ直下の `gemini-extension.json` と `GEMINI.md`（文脈ファイル）が定義で、手順書（`skills/<名前>/SKILL.md`）は、話題が合うときに Gemini がファイルを読む道具で読んで従う。
-
-```
-gemini extensions install https://github.com/sho5168/personal-work-agent
-```
-
-クローン済みなら、リンクして使える。
-
-```
-gemini extensions link <クローンしたフォルダのパス>
-```
-
-入れたあとは、記憶フォルダの場所を選ぶ初回設定（`python -X utf8 scripts/setup.py`）を行う。`scripts/` はモデルに依存しない（標準ライブラリだけ）ので、そのまま動く。ただし、Gemini CLI にはフックが無く、会話ログの読み取り（`diary_backfill.py` など）は Claude Code だけなので、Gemini CLI では使えない。
-
 ### Codex で使う
 
 OpenAI Codex（アプリでも CLI でも）のプラグインとして使える。Claude Code 用の `.claude-plugin/marketplace.json` もそのまま読めるが、Codex 用に `.codex-plugin/plugin.json` と `.agents/plugins/marketplace.json` も置いてある。
@@ -421,7 +404,6 @@ Cursor を開き直す（またはコマンドで「Developer: Reload Window」�
 - `.claude-plugin/plugin.json`・`marketplace.json` — Claude Code のプラグイン定義（正）。直下の `skills/` が自動で読み込まれる
 - `.antigravity-plugin/plugin.json`・`hooks.json`・`rules/AGENTS.md` — Antigravity 用の定義・セッション開始のフック・常時ルール（名前・版は上と同じ）
 - `.codex-plugin/plugin.json`・`.agents/plugins/marketplace.json`・`hooks/codex.json` — Codex 用の定義・マーケットプレイス・フック（セッション開始は `hook.py`、Stop・Interrupt は `hook.py stop|interrupt --host codex`。名前・版は上と同じ）
-- `gemini-extension.json`・`GEMINI.md` — Gemini CLI 用の定義と文脈ファイル（名前・版は上と同じ）
 - `skills/` — 手順書（1つのプラグインに統合済み）
   - 記憶（作法が正は `memory-conventions`）
     - `memory-conventions` — 記憶の読み書きの作法（設定ファイル、正本の決め方、読む順、書く先と形式、出どころと確かさ）。どの環境でも正
@@ -474,7 +456,6 @@ python3 -X utf8 -m unittest discover -s tests
 - Windows のインストーラ（`install.ps1`）：構文と選択肢の点検まで。実際の Windows での通し実行は未確認
 - Antigravity：macOS のアプリで、プラグインの読み込み・「設定を始める」・セッション開始のフック・「今日の予定」・自己改善・AI利用の図・図解までは確認済み（デモ動画の撮影）。`agy plugin install` での導入と Windows は未確認
 - Codex での会話：CLI で導入と手順書の読み込みまでは確認したが、実際の会話・フックの信頼・アプリでの導入は未確認
-- Gemini CLI での実機動作：`GEMINI.md` に従って手順書を読む流れは、実際の Gemini CLI で未確認
 - Cursor：プラグインの読み込み・セッション開始のフック・会話は未確認（Cursor のドキュメントに沿って作っただけ）
 - 定期実行（夜の整理）：`docs/scheduling.md` に Claude・Codex・Antigravity のアプリの定期実行の作り方を書いたが、実機での通し実行は未確認
 - Claude Code の会話ログの読み取り：形式が公開仕様でないため、読めない形に当たったときは理由つきで止まる作りにしてある

@@ -9,7 +9,7 @@
 
 ![전체 구성: 읽기·쓰기·정리·키우기의 순환과 중심의 기억 폴더](docs/images/architecture.png)
 
-일상 대화에서 업무를 기억하고, 스킬을 자동으로 만들어, 쓸수록 나만의 에이전트로 성장합니다. 업무·학습·사생활 등 모든 주제를 기억하며, 민감한 내용은 전용 폴더에 나눠 두고, "기억하지 마"와 설정을 지킵니다. Antigravity·Claude Code·Codex·Cursor(실기 확인 대기)의 플러그인으로, 그리고 Gemini CLI의 확장 기능으로 사용할 수 있습니다.
+일상 대화에서 업무를 기억하고, 스킬을 자동으로 만들어, 쓸수록 나만의 에이전트로 성장합니다. 업무·학습·사생활 등 모든 주제를 기억하며, 민감한 내용은 전용 폴더에 나눠 두고, "기억하지 마"와 설정을 지킵니다. Antigravity·Claude Code·Codex·Cursor(실기 확인 대기)의 플러그인으로 사용할 수 있습니다.
 
 > Google AI Challenge(Google Japan) 일하기·배우기 부문 응모작.
 
@@ -32,7 +32,7 @@
 
 대화가 기억이 되고 성장해 가는 흐름은 그림의 네 단계로 이루어져 있습니다. 쓸수록 기억 폴더가 사용자에게 맞춰집니다.
 
-1. **읽기**: 세션을 시작하면 기억 폴더의 위치·설정 파일의 요점·목차·결정 로그의 최근 줄·확인 메모의 미해결 항목·쓰기 규칙이 자동으로 들어갑니다(`scripts/memory_boot.py`. Claude Code는 플러그인의 `hooks/hooks.json`으로, Antigravity·Codex·Cursor는 각 진입점의 훅으로 들어갑니다). Gemini CLI는 `GEMINI.md`에 따라 대화 처음에 스스로 읽습니다. 기억 폴더가 커넥터를 통하는 경우에는 커넥터로 읽는 규칙이 들어갑니다
+1. **읽기**: 세션을 시작하면 기억 폴더의 위치·설정 파일의 요점·목차·결정 로그의 최근 줄·확인 메모의 미해결 항목·쓰기 규칙이 자동으로 들어갑니다(`scripts/memory_boot.py`. Claude Code는 플러그인의 `hooks/hooks.json`으로, Antigravity·Codex·Cursor는 각 진입점의 훅으로 들어갑니다). 기억 폴더가 커넥터를 통하는 경우에는 커넥터로 읽는 규칙이 들어갑니다
 2. **쓰기**: 대화 중에 결정된 일·취향·"기억해줘"는 `decisions.md`의 맨 앞에, 본인의 업무 관련 내용은 `profile/`에, 턴이 끝날 때 `diary/` 일기의 "로그" 절에 그 자리에서 씁니다
 3. **정리(밤·`dreaming`)**: 일기 로그에서 배운 점을 `profile/` 등으로 옮기고, 중복·비대화·모순을 점검하여 목차를 다시 만듭니다. 기록의 불일치는 확인 메모에 적어 두고, 다음 날 아침 "오늘의 일정"에서 사용자에게 묻습니다. 기록하지 못한 대화는 로컬 대화 로그에서 찾아 일기에 보충합니다(`scripts/diary_backfill.py`. Claude Code 전용. 대화 전문은 저장하지 않음)
 4. **키우기(월·수·금·`self-improvement`)**: 대화에서 나온 불만이나 정정 사항을 바탕으로 개선안을 제안하고, 승인되면 스킬을 만들어 테스트하여 통과한 것만 사용하기 시작합니다(아래 "스스로 고치는 구조")
@@ -130,7 +130,6 @@ claude plugin uninstall memory-dreaming@memory-dreaming
 | Antigravity(앱·agy CLI. Gemini로 동작) | 플러그인 | 앱에서 "설정 시작"부터 "오늘의 일정"·자기 개선까지 실기 확인 완료(macOS). 데모 영상은 이 진입점 |
 | Claude Code(데스크톱 앱·CLI) | 플러그인 | 자동 테스트와 전체 흐름 확인 완료 |
 | Codex(앱·CLI) | 플러그인 | CLI에서 설치와 절차서 로딩을 확인. 대화는 실기 확인 대기 |
-| Gemini CLI | 확장 기능 | 실기 확인 대기 |
 | Cursor | 플러그인 | 실기 확인 대기(Cursor의 플러그인 형식에 맞춰 제작) |
 
 ![입구는 바꿀 수 있다: 어느 앱에서든 같은 플러그인을 쓰고, 기억 폴더는 내 것](docs/images/entrances.svg)
@@ -342,22 +341,6 @@ python -X utf8 scripts/setup.py
 
 업무 후속 관리·자격증 학습의 사용법은 `docs/work-follow.md`. Windows에서 스크립트를 실행할 때는 일본어 입출력에 맞추기 위해 `python -X utf8`을 사용합니다.
 
-### Gemini CLI에서 사용하기
-
-Gemini CLI의 확장 기능으로도 사용할 수 있습니다. 저장소 최상위의 `gemini-extension.json`과 `GEMINI.md`(컨텍스트 파일)가 정의이며, 절차서(`skills/<이름>/SKILL.md`)는 화제가 맞을 때 Gemini가 파일을 읽는 도구로 읽고 따릅니다.
-
-```
-gemini extensions install https://github.com/sho5168/personal-work-agent
-```
-
-이미 클론했다면 링크해서 쓸 수 있습니다.
-
-```
-gemini extensions link <클론한 폴더의 경로>
-```
-
-설치한 뒤에는 기억 폴더의 위치를 고르는 초기 설정(`python -X utf8 scripts/setup.py`)을 합니다. `scripts/`는 모델에 의존하지 않으므로(표준 라이브러리만 사용) 그대로 동작합니다. 다만 Gemini CLI에는 훅이 없고, 대화 로그 읽기(`diary_backfill.py` 등)는 Claude Code만 가능하므로 Gemini CLI에서는 쓸 수 없습니다.
-
 ### Codex에서 사용하기
 
 OpenAI Codex(앱이든 CLI든)의 플러그인으로 사용할 수 있습니다. Claude Code용 `.claude-plugin/marketplace.json`도 그대로 읽을 수 있지만, Codex용으로 `.codex-plugin/plugin.json`과 `.agents/plugins/marketplace.json`도 두었습니다.
@@ -403,7 +386,6 @@ Cursor를 다시 열고(또는 "Developer: Reload Window" 실행), 새 대화에
 - `.claude-plugin/plugin.json`·`marketplace.json` — Claude Code의 플러그인 정의(원본). 최상위의 `skills/`가 자동으로 로드됩니다
 - `.antigravity-plugin/plugin.json`·`hooks.json`·`rules/AGENTS.md` — Antigravity용 정의·세션 시작 훅·상시 규칙(이름·버전은 위와 동일)
 - `.codex-plugin/plugin.json`·`.agents/plugins/marketplace.json`·`hooks/codex.json` — Codex용 정의·마켓플레이스·세션 시작 훅(이름·버전은 위와 동일). 세션 시작은 `hook.py`, Stop·Interrupt는 `hook.py stop|interrupt --host codex`을 실행합니다.
-- `gemini-extension.json`·`GEMINI.md` — Gemini CLI용 정의와 컨텍스트 파일(이름·버전은 위와 동일)
 - `skills/` — 절차서(하나의 플러그인으로 통합됨)
   - 기억(규범은 `memory-conventions`가 원본)
     - `memory-conventions` — 기억을 읽고 쓰는 규범(설정 파일, 원본을 정하는 방법, 읽는 순서, 쓰는 위치와 형식, 출처와 확실성). 어떤 환경에서도 원본
@@ -457,7 +439,6 @@ python3 -X utf8 -m unittest discover -s tests
 - Windows 설치 프로그램(`install.ps1`): 구문과 선택지 점검까지. 실제 Windows에서의 전체 실행은 미확인
 - Antigravity: macOS 앱에서 플러그인 로딩·"설정 시작"·세션 시작 훅·"오늘의 일정"·자기 개선·AI 사용 그림·도해까지는 확인 완료(데모 영상 촬영). `agy plugin install`로의 설치와 Windows는 미확인
 - Codex에서의 대화: CLI에서 설치와 절차서 로딩까지는 확인했으나, 실제 대화·훅의 신뢰·앱에서의 설치는 미확인
-- Gemini CLI에서의 실기 동작: `GEMINI.md`에 따라 절차서를 읽는 흐름은 실제 Gemini CLI에서 미확인
 - Cursor: 플러그인 로딩·세션 시작 훅·대화는 확인하지 못했습니다(Cursor 문서에 맞춰 만들기만 했습니다)
 - 정기 실행(밤 정리): `docs/scheduling.md`에 Claude·Codex·Antigravity 앱의 정기 실행 만드는 법을 적어 두었지만, 실기에서의 전체 실행은 미확인
 - Claude Code 대화 로그 읽기: 형식이 공개 사양이 아니므로, 읽을 수 없는 형식을 만나면 이유를 붙여 멈추도록 만들어 두었습니다

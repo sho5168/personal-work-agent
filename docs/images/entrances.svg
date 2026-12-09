@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="960" height="490" viewBox="0 0 960 490" role="img" aria-labelledby="t d" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
 <title id="t">Change the app, keep your memory</title>
-<desc id="d">Five apps connect through the same plugin to one memory folder of plain text files that stays yours.</desc>
+<desc id="d">Four apps connect through the same plugin to one memory folder of plain text files that stays yours.</desc>
 <style>
 :root{--bg:#f6f5f1;--fg:#1f1f1f;--muted:#6b6b6b;--line:#555;--sp:#e9e6f3;--sg:#e3f0e6;--sr:#f6e2de;--card:#ffffff}
 @media (prefers-color-scheme: dark){:root{--bg:#17181c;--fg:#ececec;--muted:#a3a3a3;--line:#9a9a9a;--sp:#2b2742;--sg:#1f3326;--sr:#3a2422;--card:#23252b}}
@@ -19,21 +19,18 @@ text{font-family:-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif;fill:va
 </defs>
 <g filter="url(#rough)"><rect x="0" y="0" width="960" height="490" rx="16" fill="var(--bg)"/></g>
 <g filter="url(#rough)">
-<rect x="40" y="60" width="192" height="52" rx="26" fill="var(--card)" stroke="var(--line)" stroke-width="2.5" />
-<rect x="232" y="73" width="26" height="26" rx="7" fill="var(--sp)" stroke="var(--line)" stroke-width="2.5"/><line x1="258" y1="79" x2="272" y2="79" stroke="var(--line)" stroke-width="4" stroke-linecap="round"/><line x1="258" y1="93" x2="272" y2="93" stroke="var(--line)" stroke-width="4" stroke-linecap="round"/>
-<path d="M272 86 C326 86 332 220 376 220" fill="none" stroke="var(--line)" stroke-width="3" stroke-linecap="round"/>
-<rect x="40" y="126" width="192" height="52" rx="26" fill="var(--card)" stroke="var(--line)" stroke-width="2.5" />
-<rect x="232" y="139" width="26" height="26" rx="7" fill="var(--sp)" stroke="var(--line)" stroke-width="2.5"/><line x1="258" y1="145" x2="272" y2="145" stroke="var(--line)" stroke-width="4" stroke-linecap="round"/><line x1="258" y1="159" x2="272" y2="159" stroke="var(--line)" stroke-width="4" stroke-linecap="round"/>
-<path d="M272 152 C326 152 332 220 376 220" fill="none" stroke="var(--line)" stroke-width="3" stroke-linecap="round"/>
-<rect x="40" y="192" width="192" height="52" rx="26" fill="var(--card)" stroke="var(--line)" stroke-width="2.5" />
-<rect x="232" y="205" width="26" height="26" rx="7" fill="var(--sp)" stroke="var(--line)" stroke-width="2.5"/><line x1="258" y1="211" x2="272" y2="211" stroke="var(--line)" stroke-width="4" stroke-linecap="round"/><line x1="258" y1="225" x2="272" y2="225" stroke="var(--line)" stroke-width="4" stroke-linecap="round"/>
-<path d="M272 218 C326 218 332 220 376 220" fill="none" stroke="var(--line)" stroke-width="3" stroke-linecap="round"/>
-<rect x="40" y="258" width="192" height="52" rx="26" fill="var(--card)" stroke="var(--line)" stroke-width="2.5" />
-<rect x="232" y="271" width="26" height="26" rx="7" fill="var(--sp)" stroke="var(--line)" stroke-width="2.5"/><line x1="258" y1="277" x2="272" y2="277" stroke="var(--line)" stroke-width="4" stroke-linecap="round"/><line x1="258" y1="291" x2="272" y2="291" stroke="var(--line)" stroke-width="4" stroke-linecap="round"/>
-<path d="M272 284 C326 284 332 220 376 220" fill="none" stroke="var(--line)" stroke-width="3" stroke-linecap="round"/>
-<rect x="40" y="324" width="192" height="52" rx="26" fill="var(--card)" stroke="var(--line)" stroke-width="2.5" />
-<rect x="232" y="337" width="26" height="26" rx="7" fill="var(--sp)" stroke="var(--line)" stroke-width="2.5"/><line x1="258" y1="343" x2="272" y2="343" stroke="var(--line)" stroke-width="4" stroke-linecap="round"/><line x1="258" y1="357" x2="272" y2="357" stroke="var(--line)" stroke-width="4" stroke-linecap="round"/>
-<path d="M272 350 C326 350 332 220 376 220" fill="none" stroke="var(--line)" stroke-width="3" stroke-linecap="round"/>
+<rect x="40" y="95" width="192" height="52" rx="26" fill="var(--card)" stroke="var(--line)" stroke-width="2.5" />
+<rect x="232" y="108" width="26" height="26" rx="7" fill="var(--sp)" stroke="var(--line)" stroke-width="2.5"/><line x1="258" y1="114" x2="272" y2="114" stroke="var(--line)" stroke-width="4" stroke-linecap="round"/><line x1="258" y1="128" x2="272" y2="128" stroke="var(--line)" stroke-width="4" stroke-linecap="round"/>
+<path d="M272 121 C326 121 332 220 376 220" fill="none" stroke="var(--line)" stroke-width="3" stroke-linecap="round"/>
+<rect x="40" y="161" width="192" height="52" rx="26" fill="var(--card)" stroke="var(--line)" stroke-width="2.5" />
+<rect x="232" y="174" width="26" height="26" rx="7" fill="var(--sp)" stroke="var(--line)" stroke-width="2.5"/><line x1="258" y1="180" x2="272" y2="180" stroke="var(--line)" stroke-width="4" stroke-linecap="round"/><line x1="258" y1="194" x2="272" y2="194" stroke="var(--line)" stroke-width="4" stroke-linecap="round"/>
+<path d="M272 187 C326 187 332 220 376 220" fill="none" stroke="var(--line)" stroke-width="3" stroke-linecap="round"/>
+<rect x="40" y="227" width="192" height="52" rx="26" fill="var(--card)" stroke="var(--line)" stroke-width="2.5" />
+<rect x="232" y="240" width="26" height="26" rx="7" fill="var(--sp)" stroke="var(--line)" stroke-width="2.5"/><line x1="258" y1="246" x2="272" y2="246" stroke="var(--line)" stroke-width="4" stroke-linecap="round"/><line x1="258" y1="260" x2="272" y2="260" stroke="var(--line)" stroke-width="4" stroke-linecap="round"/>
+<path d="M272 253 C326 253 332 220 376 220" fill="none" stroke="var(--line)" stroke-width="3" stroke-linecap="round"/>
+<rect x="40" y="293" width="192" height="52" rx="26" fill="var(--card)" stroke="var(--line)" stroke-width="2.5" />
+<rect x="232" y="306" width="26" height="26" rx="7" fill="var(--sp)" stroke="var(--line)" stroke-width="2.5"/><line x1="258" y1="312" x2="272" y2="312" stroke="var(--line)" stroke-width="4" stroke-linecap="round"/><line x1="258" y1="326" x2="272" y2="326" stroke="var(--line)" stroke-width="4" stroke-linecap="round"/>
+<path d="M272 319 C326 319 332 220 376 220" fill="none" stroke="var(--line)" stroke-width="3" stroke-linecap="round"/>
 <rect x="380" y="150" width="180" height="140" rx="16" fill="var(--sp)" stroke="#3f3470" stroke-width="2.5" />
 <rect x="450" y="166" width="40" height="30" rx="8" fill="var(--bg)" stroke="var(--line)" stroke-width="2.5"/><line x1="462" y1="175" x2="462" y2="185" stroke="var(--line)" stroke-width="4" stroke-linecap="round"/><line x1="478" y1="175" x2="478" y2="185" stroke="var(--line)" stroke-width="4" stroke-linecap="round"/>
 <path d="M564 220 H676" fill="none" stroke="#3f3470" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m-purple)"/>
@@ -43,11 +40,10 @@ text{font-family:-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif;fill:va
 <g transform="rotate(-1 810 253)"><rect x="706" y="234" width="208" height="40" rx="4" fill="#fbfaf6" stroke="#6b6b6b" stroke-width="2"/></g>
 <g transform="rotate(1 810 303)"><rect x="706" y="284" width="208" height="40" rx="4" fill="#fbfaf6" stroke="#6b6b6b" stroke-width="2"/></g>
 </g>
-<text x="136" y="92" font-size="19" text-anchor="middle" class="b">Antigravity</text>
-<text x="136" y="158" font-size="19" text-anchor="middle" class="b">Claude Code</text>
-<text x="136" y="224" font-size="19" text-anchor="middle" class="b">Codex</text>
-<text x="136" y="290" font-size="19" text-anchor="middle" class="b">Gemini CLI</text>
-<text x="136" y="356" font-size="19" text-anchor="middle" class="b">Cursor</text>
+<text x="136" y="127" font-size="19" text-anchor="middle" class="b">Antigravity</text>
+<text x="136" y="193" font-size="19" text-anchor="middle" class="b">Claude Code</text>
+<text x="136" y="259" font-size="19" text-anchor="middle" class="b">Codex</text>
+<text x="136" y="325" font-size="19" text-anchor="middle" class="b">Cursor</text>
 <text x="470" y="232" font-size="20" text-anchor="middle" class="b">Same plugin</text>
 <text x="470" y="258" font-size="20" text-anchor="middle" class="b">for everyone</text>
 <text x="810" y="112" font-size="20" text-anchor="middle" class="w b">Your memory folder</text>

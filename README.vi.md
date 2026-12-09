@@ -9,7 +9,7 @@
 
 ![Kiến trúc: vòng lặp đọc, ghi, sắp xếp và nuôi lớn quanh thư mục bộ nhớ](docs/images/architecture.png)
 
-Nó học công việc của bạn từ những cuộc trò chuyện hằng ngày, tự tạo ra các skill (quy trình) và càng dùng càng trở thành của riêng bạn. Nó ghi nhớ mọi chủ đề (công việc, học tập và đời tư); nội dung nhạy cảm vào thư mục riêng, và "đừng nhớ chuyện này" cùng các thiết lập của bạn luôn được tôn trọng. Có thể dùng như plugin của Antigravity, Claude Code, Codex và Cursor (đang chờ kiểm tra trên máy thật), và như tiện ích mở rộng của Gemini CLI.
+Nó học công việc của bạn từ những cuộc trò chuyện hằng ngày, tự tạo ra các skill (quy trình) và càng dùng càng trở thành của riêng bạn. Nó ghi nhớ mọi chủ đề (công việc, học tập và đời tư); nội dung nhạy cảm vào thư mục riêng, và "đừng nhớ chuyện này" cùng các thiết lập của bạn luôn được tôn trọng. Có thể dùng như plugin của Antigravity, Claude Code, Codex và Cursor (đang chờ kiểm tra trên máy thật).
 
 > Tác phẩm dự thi Google AI Challenge (Google Japan), hạng mục Làm việc và Học tập.
 
@@ -32,7 +32,7 @@ Thư mục bộ nhớ là một thư mục bình thường chứa các tệp Mar
 
 Quá trình trò chuyện trở thành bộ nhớ và lớn dần gồm bốn bước trong sơ đồ. Càng dùng nhiều, thư mục bộ nhớ càng khớp với bạn.
 
-1. **Đọc**: khi bắt đầu phiên, vị trí thư mục bộ nhớ, các điểm chính của tệp cấu hình, mục lục, các dòng mới nhất của nhật ký quyết định, các ghi chú kiểm tra chưa giải quyết và quy tắc ghi được nạp tự động (`scripts/memory_boot.py`. Với Claude Code, nạp qua `hooks/hooks.json` của plugin; với Antigravity, Codex và Cursor, nạp qua hook của từng điểm vào). Gemini CLI tự đọc ở đầu cuộc trò chuyện theo `GEMINI.md`. Khi thư mục bộ nhớ dùng qua trình kết nối, quy tắc đọc qua trình kết nối sẽ được nạp
+1. **Đọc**: khi bắt đầu phiên, vị trí thư mục bộ nhớ, các điểm chính của tệp cấu hình, mục lục, các dòng mới nhất của nhật ký quyết định, các ghi chú kiểm tra chưa giải quyết và quy tắc ghi được nạp tự động (`scripts/memory_boot.py`. Với Claude Code, nạp qua `hooks/hooks.json` của plugin; với Antigravity, Codex và Cursor, nạp qua hook của từng điểm vào). Khi thư mục bộ nhớ dùng qua trình kết nối, quy tắc đọc qua trình kết nối sẽ được nạp
 2. **Ghi**: trong lúc trò chuyện, nó ghi ngay những điều đã quyết, sở thích và các «hãy nhớ điều này» vào đầu `decisions.md`; những điều về công việc của bản thân vào `profile/`; và cuối mỗi lượt vào mục «Nhật ký» của nhật ký ngày trong `diary/`
 3. **Sắp xếp (buổi tối · `dreaming`)**: chuyển những điều học được từ nhật ký sang `profile/` và các nơi khác, kiểm tra trùng lặp, phình to và mâu thuẫn, rồi dựng lại mục lục. Những chỗ ghi chép không khớp được ghi vào ghi chú kiểm tra và hỏi người dùng trong «lịch hôm nay» sáng hôm sau. Những cuộc trò chuyện quên ghi được tìm trong nhật ký trò chuyện cục bộ rồi bổ sung vào nhật ký ngày (`scripts/diary_backfill.py`. Chỉ Claude Code. Toàn văn cuộc trò chuyện không được lưu)
 4. **Nuôi lớn (thứ Hai · Tư · Sáu · `self-improvement`)**: đề xuất cách sửa từ những phàn nàn và chỉnh sửa trong trò chuyện; nếu được duyệt thì tạo skill, kiểm thử, và chỉ bắt đầu dùng những skill đạt (xem «Cơ chế tự sửa» bên dưới)
@@ -130,7 +130,6 @@ Các điểm vào có thể dùng (đều dùng cùng các quy trình; sự khá
 | Antigravity (ứng dụng · agy CLI. Chạy bằng Gemini) | plugin | Đã kiểm tra trên máy thật trong ứng dụng, từ «bắt đầu thiết lập» đến «lịch hôm nay» và tự cải tiến (macOS). Video minh họa dùng điểm vào này |
 | Claude Code (ứng dụng máy tính · CLI) | plugin | Đã xác nhận bằng kiểm thử tự động và chạy thử trọn quy trình |
 | Codex (ứng dụng · CLI) | plugin | Đã xác nhận việc cài đặt và nạp quy trình trên CLI. Phần trò chuyện đang chờ kiểm tra trên máy thật |
-| Gemini CLI | tiện ích mở rộng | Đang chờ kiểm tra trên máy thật |
 | Cursor | plugin | Đang chờ kiểm tra trên máy thật (làm theo định nghĩa plugin của Cursor) |
 
 ![Đổi ứng dụng tùy ý: mọi lối vào dùng cùng một plugin, thư mục bộ nhớ vẫn là của bạn](docs/images/entrances.svg)
@@ -342,22 +341,6 @@ Tên chỉ số thời gian trôi qua và tên ghi chú ngày khác nhau theo t�
 
 Cách dùng theo dõi công việc và học chứng chỉ có trong `docs/work-follow.md`. Khi chạy script trên Windows, hãy dùng `python -X utf8` để khớp việc nhập xuất tiếng Nhật.
 
-### Dùng với Gemini CLI
-
-Cũng dùng được như tiện ích mở rộng của Gemini CLI. `gemini-extension.json` và `GEMINI.md` (tệp ngữ cảnh) ở thư mục gốc kho mã là phần định nghĩa, còn các quy trình (`skills/<tên>/SKILL.md`) được Gemini đọc và làm theo bằng công cụ đọc tệp khi chủ đề phù hợp.
-
-```
-gemini extensions install https://github.com/sho5168/personal-work-agent
-```
-
-Nếu đã clone, có thể liên kết để dùng.
-
-```
-gemini extensions link <đường dẫn thư mục đã clone>
-```
-
-Sau khi cài, thực hiện thiết lập ban đầu để chọn vị trí thư mục bộ nhớ (`python -X utf8 scripts/setup.py`). `scripts/` không phụ thuộc mô hình (chỉ dùng thư viện chuẩn) nên chạy được nguyên trạng. Tuy nhiên, Gemini CLI không có hook, và việc đọc nhật ký trò chuyện (`diary_backfill.py` v.v.) chỉ có ở Claude Code, nên không dùng được trên Gemini CLI.
-
 ### Dùng với Codex
 
 Có thể dùng như plugin của OpenAI Codex (cả ứng dụng lẫn CLI). `.claude-plugin/marketplace.json` dành cho Claude Code cũng đọc được nguyên trạng, nhưng cho Codex cũng có sẵn `.codex-plugin/plugin.json` và `.agents/plugins/marketplace.json`.
@@ -403,7 +386,6 @@ Mở lại Cursor (hoặc chạy «Developer: Reload Window» bằng lệnh), r�
 - `.claude-plugin/plugin.json` · `marketplace.json` — định nghĩa plugin của Claude Code (bản gốc). `skills/` ở thư mục gốc được nạp tự động
 - `.antigravity-plugin/plugin.json` · `hooks.json` · `rules/AGENTS.md` — định nghĩa cho Antigravity, hook lúc bắt đầu phiên và quy tắc thường trực (tên và phiên bản giống ở trên)
 - `.codex-plugin/plugin.json` · `.agents/plugins/marketplace.json` · `hooks/codex.json` — định nghĩa cho Codex, marketplace và hook lúc bắt đầu phiên (tên và phiên bản giống ở trên). Lúc bắt đầu phiên chạy `hook.py`; Stop và Interrupt chạy `hook.py stop|interrupt --host codex`.
-- `gemini-extension.json` · `GEMINI.md` — định nghĩa và tệp ngữ cảnh cho Gemini CLI (tên và phiên bản giống ở trên)
 - `skills/` — các quy trình (đã gộp thành một plugin)
   - Bộ nhớ (quy tắc gốc là `memory-conventions`)
     - `memory-conventions` — quy tắc đọc và ghi bộ nhớ (tệp cấu hình, cách xác định nguồn gốc, thứ tự đọc, nơi ghi và định dạng, nguồn gốc và độ chắc chắn). Là chuẩn trong mọi môi trường
@@ -457,7 +439,6 @@ Phiên bản 0.28.0. Kho mã công khai (giấy phép MIT). Tác phẩm dự thi
 - Trình cài của Windows (`install.ps1`): mới kiểm tra đến cú pháp và các lựa chọn. Chưa xác nhận chạy trọn trên Windows thật
 - Antigravity: trên ứng dụng macOS, đã xác nhận việc nạp plugin · «bắt đầu thiết lập» · hook lúc bắt đầu phiên · «lịch hôm nay» · tự cải tiến · biểu đồ dùng AI · sơ đồ (quay video minh họa). Chưa xác nhận việc cài bằng `agy plugin install` và Windows
 - Trò chuyện trên Codex: đã xác nhận cài đặt và nạp quy trình trên CLI, nhưng chưa xác nhận trò chuyện thực tế · việc tin cậy hook · việc cài trong ứng dụng
-- Hoạt động thực tế trên Gemini CLI: luồng đọc quy trình theo `GEMINI.md` chưa được xác nhận trên Gemini CLI thật
 - Cursor: chưa xác nhận việc nạp plugin · hook lúc bắt đầu phiên · trò chuyện (chỉ làm theo tài liệu của Cursor)
 - Chạy định kỳ (sắp xếp buổi tối): `docs/scheduling.md` đã viết cách tạo các lần chạy định kỳ của ứng dụng Claude · Codex · Antigravity, nhưng chưa xác nhận chạy trọn trên máy thật
 - Đọc nhật ký trò chuyện của Claude Code: vì định dạng không phải là đặc tả công khai, nên được làm sao cho khi gặp dạng không đọc được thì dừng kèm lý do

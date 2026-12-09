@@ -9,7 +9,7 @@
 
 ![Architecture: the read / write / consolidate / grow cycle around the memory folder](docs/images/architecture.png)
 
-It learns your work from everyday conversations, builds its own skills, and becomes more yours the more you use it. It remembers every topic (work, learning and private life); sensitive content goes into a dedicated folder, and "don't remember this" and your settings are respected. It works as a plugin for Antigravity, Claude Code, Codex, and Cursor (awaiting real-device check), and as a Gemini CLI extension.
+It learns your work from everyday conversations, builds its own skills, and becomes more yours the more you use it. It remembers every topic (work, learning and private life); sensitive content goes into a dedicated folder, and "don't remember this" and your settings are respected. It works as a plugin for Antigravity, Claude Code, Codex, and Cursor (awaiting real-device check).
 
 > An entry to the Google AI Challenge (Google Japan), Work & Learning category.
 
@@ -30,7 +30,7 @@ A memory folder is an ordinary folder of Markdown files. No special app is neede
 
 The flow by which conversations become memory, and memory grows, has the four stages in the diagram. The more you use it, the better the memory folder fits you.
 
-1. **Read**: when a session starts, the memory folder location, the key points of the settings file, the index, the newest decision-log lines, unresolved review notes, and the writing rules are loaded automatically (`scripts/memory_boot.py`; Claude Code loads it through the plugin's `hooks/hooks.json`, and Antigravity, Codex, and Cursor load it through their own hooks). Gemini CLI reads them itself at the start of a conversation, following `GEMINI.md`. When the memory folder is connector-based, connector read/write rules are loaded instead. On top of that, for each request, up to 3 lines of possibly related memory are handed over in advance from an index that `scripts/memory_compile.py` builds into `.agent/build/` (at night and after each append) (`scripts/memory_recall.py`; they are only candidates, so wrong ones are ignored; set the environment variable `WORK_AGENT_RECALL=0` to stop it)
+1. **Read**: when a session starts, the memory folder location, the key points of the settings file, the index, the newest decision-log lines, unresolved review notes, and the writing rules are loaded automatically (`scripts/memory_boot.py`; Claude Code loads it through the plugin's `hooks/hooks.json`, and Antigravity, Codex, and Cursor load it through their own hooks). When the memory folder is connector-based, connector read/write rules are loaded instead. On top of that, for each request, up to 3 lines of possibly related memory are handed over in advance from an index that `scripts/memory_compile.py` builds into `.agent/build/` (at night and after each append) (`scripts/memory_recall.py`; they are only candidates, so wrong ones are ignored; set the environment variable `WORK_AGENT_RECALL=0` to stop it)
 2. **Write**: during a conversation, decisions, preferences, and anything you say "remember" go to the top of `decisions.md`; facts about you go to `profile/`; and at the end of a turn, a log line goes into that day's `diary/` — all written on the spot
 3. **Consolidate (nightly, `dreaming`)**: moves learnings from diary logs into `profile/` and elsewhere, checks for duplication, bloat, and contradictions, and rebuilds the index. Contradictions between records go into the review notes and are asked about in the next morning's "today's plan". Conversations whose writing was missed are found in the local conversation logs and added to the diary (`scripts/diary_backfill.py`; Claude Code only; full conversation text is never stored)
 4. **Grow (Mon/Wed/Fri, `self-improvement`)**: proposes fixes from complaints and corrections that came up in conversation; once approved, it builds a skill, tests it, and starts using it only if it passes (see "How it fixes itself" below)
@@ -130,7 +130,6 @@ Supported entrances (all use the same skills; per-entrance differences are kept 
 | Antigravity (app, `agy` CLI; runs on Gemini) | plugin | Verified on a real device (macOS app): from "設定を始める" (start setup) to "today's plan" and self-improvement. The demo video uses this entrance |
 | Claude Code (desktop app, CLI) | plugin | Covered by automated tests and an end-to-end run |
 | Codex (app, CLI) | plugin | Install and skill loading confirmed on the CLI; conversation awaiting real-device check |
-| Gemini CLI | extension | Awaiting real-device check |
 | Cursor | plugin | Awaiting real-device check (built to Cursor's plugin format) |
 
 ![Swap the app freely: every entrance uses the same plugin, and the memory folder stays yours](docs/images/entrances.svg)
@@ -355,22 +354,6 @@ Elapsed-time metric names and daily note names differ per host (records are not 
 
 See `docs/work-follow.md` for work follow-up and exam study. On Windows, run scripts with `python -X utf8` for Japanese input/output.
 
-### Gemini CLI
-
-It also works as a Gemini CLI extension. The definitions are `gemini-extension.json` and `GEMINI.md` (the context file) at the repository root; for the skills (`skills/<name>/SKILL.md`), Gemini reads the file with its file-reading tool and follows it when the topic matches.
-
-```
-gemini extensions install https://github.com/sho5168/personal-work-agent
-```
-
-If you already have a clone, you can link it instead:
-
-```
-gemini extensions link <path to your clone>
-```
-
-After installing, run the first-time setup to choose the memory folder location (`python -X utf8 scripts/setup.py`). The `scripts/` are model-independent (standard library only), so they work as-is. However, Gemini CLI has no hooks, and conversation-log reading (`diary_backfill.py` etc.) is Claude Code only, so it is not available on Gemini CLI.
-
 ### Codex
 
 It works as an OpenAI Codex plugin (app or CLI). The Claude Code `.claude-plugin/marketplace.json` is readable as-is, and `.codex-plugin/plugin.json` and `.agents/plugins/marketplace.json` are provided for Codex.
@@ -416,7 +399,6 @@ Differences:
 - `.claude-plugin/plugin.json` / `marketplace.json` — the Claude Code plugin definition (canonical). The `skills/` directory is loaded automatically
 - `.antigravity-plugin/plugin.json`, `hooks.json`, `rules/AGENTS.md` — the Antigravity definition, session-start hook, and always-on rules (same name and version)
 - `.codex-plugin/plugin.json`, `.agents/plugins/marketplace.json`, `hooks/codex.json` — the Codex definition, marketplace, and session-start hook (same name and version). Session start runs `hook.py`; Stop and Interrupt run `hook.py stop|interrupt --host codex`.
-- `gemini-extension.json` / `GEMINI.md` — the Gemini CLI definition and context file (same name and version)
 - `skills/` — the procedures, integrated into a single plugin
   - Memory (the canonical rules are `memory-conventions`)
     - `memory-conventions` — how memory is read and written (the settings file, deciding the source of truth, reading order, where and in what form to write, provenance and certainty). Canonical in every environment
@@ -470,7 +452,6 @@ Version 0.28.0. Public repository (MIT License). An entry to the Google AI Chall
 - The Windows installer (`install.ps1`): syntax and options are checked, but a full run on real Windows is unverified
 - Antigravity: on the macOS app, plugin loading, "設定を始める", the session-start hook, "today's plan", self-improvement, the weekly AI-usage chart and diagrams are verified (while recording the demo video). Installing with `agy plugin install` and Windows are unverified
 - Codex conversations: install and skill loading were confirmed on the CLI, but real conversations, hook trust, and app installation are unverified
-- Gemini CLI on a real machine: the flow of reading skills according to `GEMINI.md` is unverified on an actual Gemini CLI
 - Cursor: plugin loading, the session-start hook, and conversations are unverified (built only from Cursor's documentation)
 - Scheduled runs (nightly consolidation): `docs/scheduling.md` explains how to set up the Claude, Codex and Antigravity app schedules, but a full run on a real machine is unverified
 - Reading Claude Code conversation logs: the format is not a public specification, so the code is built to stop with a reason if it meets an unreadable shape
