@@ -55,7 +55,6 @@ class Defaults(ServicesBase):
         self.assertEqual(agent_services.services(), {'chat': [], 'mail': [], 'calendar': []})
         self.write_config({'services': {'chat': '', 'mail': '  ', 'calendar': None}})
         self.assertEqual(agent_services.services(), {'chat': [], 'mail': [], 'calendar': []})
-        self.assertIsNone(agent_services.calendar_url())
 
     def test_example_config_has_empty_services(self):
         example = json.loads((ROOT / 'examples' / 'config.example.json').read_text(encoding='utf-8'))
@@ -66,7 +65,6 @@ class Defaults(ServicesBase):
         self.assertEqual(agent_services.services(), {'chat': ['google-chat'], 'mail': ['gmail', 'outlook'],
                                                   'calendar': ['google-calendar']})
         self.assertEqual(agent_services.require_service('chat'), ['google-chat'])
-        self.assertTrue(agent_services.calendar_url().startswith('https://calendar.google.com'))
 
     def test_require_service_stops_with_guidance(self):
         for kind in ('chat', 'mail', 'calendar'):
@@ -81,21 +79,6 @@ class Defaults(ServicesBase):
 
 
 class ScriptsStop(ServicesBase):
-    def test_task_board_calendar_needs_a_calendar_service(self):
-        import task_board
-        with self.assertRaises(agent_services.ServicesNotSet) as caught:
-            task_board.make_server(source=self.base / 't.md', backups=self.base / 'b')
-        self.assertIn(MESSAGE, str(caught.exception))
-        # 予定ファイルを指定すれば、接続先が未設定でも画面は開ける（ラベルは「予定」）
-        server = task_board.make_server(source=self.base / 't.md', backups=self.base / 'b',
-                                        calendar_source=self.base / 'calendar.json')
-        server.server_close()
-        self.assertEqual(task_board.calendar_label(), '予定')
-        self.write_config({'services': {'calendar': 'google-calendar'}})
-        agent_services.require_service('calendar')
-        task_board.make_server(source=self.base / 't.md', backups=self.base / 'b', calendar_reader=lambda: {}).server_close()
-        self.assertEqual(task_board.calendar_label(), 'Google カレンダー')
-
     def test_friendly_errors_hook_prints_only_the_message(self):
         code = ('import work_config, agent_services; work_config.friendly_errors(); agent_services.require_service("mail")')
         done = subprocess.run([sys.executable, '-X', 'utf8', '-c', code], stdout=subprocess.PIPE, stderr=subprocess.PIPE,

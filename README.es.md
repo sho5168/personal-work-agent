@@ -105,7 +105,7 @@ Es la estructura por defecto que crea la configuración inicial. Los nombres se 
 | `research/` | Investigaciones |
 | `archive/` | Lo terminado o congelado (no se borra) |
 | `skills/` | Tus skills propias (una carpeta por skill. Se crean dentro de la conversación tras la aprobación) |
-| `.agent/` | Archivos internos que crean las herramientas (copias de seguridad, estado del orden, archivo de agenda, etc.). Es una carpeta oculta que el usuario no necesita tocar. Se crea cuando se usa |
+| `.agent/` | Archivos internos que crean las herramientas (copias de seguridad, estado del orden, etc.). Es una carpeta oculta que el usuario no necesita tocar. Se crea cuando se usa |
 
 Los nombres de las carpetas se pueden cambiar (la carpeta de memoria del vídeo de demostración usa `topics/` en lugar de `profile/` y `work/`). Cada carpeta tiene un `README.md` que explica su contenido con una tabla de «ruta | qué archivo es». Puedes ver cómo queda después de crecer en [examples/sample-vault/](examples/sample-vault/README.md) (5 días de una persona ficticia).
 
@@ -402,7 +402,7 @@ Diferencias:
   - AutoMejora: `self-improvement` (lunes, miércoles y viernes propone qué corregir a partir del diario)
   - Desarrollo de skills: `skill-architecture` · `skill-harness` · `skill-test`, plantilla `skill-template`
   - Otros: `visualize`
-- `scripts/` — Python para la configuración inicial (`setup.py`), la carga al inicio de la sesión (`memory_boot.py`), la recuperación del diario (`diary_backfill.py`), el gráfico semanal de uso de IA (`ai_usage.py`), la búsqueda, la pantalla de tareas, etc. La ubicación de la carpeta de memoria y los nombres de carpetas los lee de la configuración `scripts/work_config.py`
+- `scripts/` — Python para la configuración inicial (`setup.py`), la carga al inicio de la sesión (`memory_boot.py`), la recuperación del diario (`diary_backfill.py`), el gráfico semanal de uso de IA (`ai_usage.py`), la búsqueda, etc. La ubicación de la carpeta de memoria y los nombres de carpetas los lee de la configuración `scripts/work_config.py`
 - También en `scripts/`: búsqueda en la memoria del proyecto y comprobación de contradicciones (`recall_project.py`) y fichas de origen de Excel/PDF (`source_cards.py`)
 - `skills/*/references/` — normas detalladas a las que remiten los procedimientos (orden de la memoria, aprendizaje, etc.)
 - `commands/start.md` — comando de barra `/personal-work-agent:start` (empezar la configuración inicial)
@@ -429,7 +429,7 @@ Versión 0.28.0. Repositorio público (licencia MIT). Proyecto presentado al Goo
 - Configuración inicial (`setup.py` · «empezar la configuración»): elección de la ubicación de la carpeta de memoria, creación de los primeros archivos, respeto de los nombres reales de una carpeta de memoria existente y ajuste de los destinos de conexión (`--chat` · `--mail` · `--calendar`)
 - Comprobación (`doctor.py`) e instalador de una línea (`install.sh`): sintaxis, opciones y salida verificadas con pruebas automáticas
 - Motor de memoria: lectura al inicio de la sesión (`memory_boot.py`), recuperación del diario (`diary_backfill.py`), búsqueda y gestión del estado del orden nocturno
-- Registro del seguimiento del trabajo y del estudio de certificaciones, pantalla de tareas (el destino de conexión se elige en la configuración. Por defecto, sin definir)
+- Registro del seguimiento del trabajo y del estudio de certificaciones (el destino de conexión se elige en la configuración. Por defecto, sin definir)
 - Carpeta de memoria de ejemplo [examples/sample-vault/](examples/sample-vault/README.md) (objeto de las pruebas automáticas de comprobación y de carga de memoria)
 - Valores por defecto de la ubicación dentro de la carpeta de memoria (`work/` · `tasks.md` · `.agent/`)
 

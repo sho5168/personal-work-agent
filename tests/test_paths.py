@@ -55,7 +55,7 @@ class NewDefaults(PathsBase):
             'business_root': 'work', 'task_list': 'tasks.md',
             'exam_records': 'work/exams/records', 'task_backups': '.agent/backups/tasks',
             'memory_backups': '.agent/backups/memory', 'memory_batch': '.agent/batch', 'memory_review': '.agent/review',
-            'memory_search': '.agent/search', 'calendar_events': '.agent/calendar.json',
+            'memory_search': '.agent/search'
         }
         self.assertEqual(sorted(expected), sorted(agent_paths.DEFAULT_PATHS))
         self.write_config({'vault': str(self.vault)})

@@ -105,7 +105,7 @@ claude plugin uninstall memory-dreaming@memory-dreaming
 | `research/` | Tìm hiểu, nghiên cứu |
 | `archive/` | Những thứ đã xong hoặc đã đóng băng (không xóa) |
 | `skills/` | Skill riêng của bạn (mỗi skill một thư mục. Được tạo trong lúc trò chuyện sau khi duyệt) |
-| `.agent/` | Các tệp hậu trường do công cụ tạo ra (sao lưu, trạng thái sắp xếp, tệp lịch, v.v.). Là thư mục ẩn, người dùng không cần chạm vào. Được tạo khi dùng đến |
+| `.agent/` | Các tệp hậu trường do công cụ tạo ra (sao lưu, trạng thái sắp xếp, v.v.). Là thư mục ẩn, người dùng không cần chạm vào. Được tạo khi dùng đến |
 
 Tên thư mục có thể đổi (thư mục bộ nhớ trong video minh họa dùng `topics/` thay cho `profile/` và `work/`). Mỗi thư mục có một `README.md` giới thiệu nội dung bằng bảng «đường dẫn | là tệp gì». Hình dạng sau khi đã lớn có thể xem trong [examples/sample-vault/](examples/sample-vault/README.md) (5 ngày của một nhân vật hư cấu).
 
@@ -402,7 +402,7 @@ Mở lại Cursor (hoặc chạy «Developer: Reload Window» bằng lệnh), r�
   - Tự cải tiến: `self-improvement` (vào thứ Hai, thứ Tư và thứ Sáu đề xuất chỗ cần sửa từ nhật ký)
   - Phát triển skill: `skill-architecture` · `skill-harness` · `skill-test`, mẫu `skill-template`
   - Khác: `visualize`
-- `scripts/` — Python cho thiết lập ban đầu (`setup.py`), nạp lúc bắt đầu phiên (`memory_boot.py`), bổ sung nhật ký (`diary_backfill.py`), biểu đồ dùng AI hằng tuần (`ai_usage.py`), tìm kiếm, màn hình tác vụ, v.v. Vị trí thư mục bộ nhớ và tên thư mục do `scripts/work_config.py` đọc từ cấu hình
+- `scripts/` — Python cho thiết lập ban đầu (`setup.py`), nạp lúc bắt đầu phiên (`memory_boot.py`), bổ sung nhật ký (`diary_backfill.py`), biểu đồ dùng AI hằng tuần (`ai_usage.py`), tìm kiếm, v.v. Vị trí thư mục bộ nhớ và tên thư mục do `scripts/work_config.py` đọc từ cấu hình
 - Cũng trong `scripts/`: tìm kiếm bộ nhớ dự án và kiểm tra mâu thuẫn (`recall_project.py`) và thẻ nguồn Excel/PDF (`source_cards.py`)
 - `skills/*/references/` — các quy tắc chi tiết mà quy trình tham chiếu (sắp xếp bộ nhớ · học tập, v.v.)
 - `commands/start.md` — lệnh gạch chéo `/personal-work-agent:start` (bắt đầu thiết lập ban đầu)
@@ -429,7 +429,7 @@ Phiên bản 0.28.0. Kho mã công khai (giấy phép MIT). Tác phẩm dự thi
 - Thiết lập ban đầu (`setup.py` · «bắt đầu thiết lập»): chọn vị trí thư mục bộ nhớ, tạo các tệp đầu tiên, theo tên thật của thư mục bộ nhớ đã có, đặt nơi kết nối (`--chat` · `--mail` · `--calendar`)
 - Kiểm tra (`doctor.py`) và trình cài một dòng (`install.sh`): cú pháp · lựa chọn · đầu ra được xác nhận bằng kiểm thử tự động
 - Bộ máy bộ nhớ: đọc lúc bắt đầu phiên (`memory_boot.py`), bổ sung nhật ký (`diary_backfill.py`), tìm kiếm và quản lý trạng thái sắp xếp ban đêm
-- Ghi chép theo dõi công việc và học chứng chỉ, màn hình tác vụ (nơi kết nối chọn trong cấu hình. Mặc định chưa đặt)
+- Ghi chép theo dõi công việc và học chứng chỉ (nơi kết nối chọn trong cấu hình. Mặc định chưa đặt)
 - Thư mục bộ nhớ mẫu [examples/sample-vault/](examples/sample-vault/README.md) (là đối tượng của kiểm thử tự động về kiểm tra · nạp bộ nhớ)
 - Giá trị mặc định về vị trí trong thư mục bộ nhớ (`work/` · `tasks.md` · `.agent/`)
 

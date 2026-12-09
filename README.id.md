@@ -105,7 +105,7 @@ Ini tata letak bawaan yang dibuat oleh pengaturan awal. Namanya bisa diubah pada
 | `research/` | Riset |
 | `archive/` | Yang sudah selesai atau dibekukan (tidak dihapus) |
 | `skills/` | Skill khusus milik Anda (satu folder per skill. Dibuat di dalam percakapan setelah disetujui) |
-| `.agent/` | Berkas di balik layar yang dibuat oleh alat (cadangan, status perapian, berkas jadwal, dan lain-lain). Folder tersembunyi yang tidak perlu disentuh pengguna. Dibuat saat digunakan |
+| `.agent/` | Berkas di balik layar yang dibuat oleh alat (cadangan, status perapian, dan lain-lain). Folder tersembunyi yang tidak perlu disentuh pengguna. Dibuat saat digunakan |
 
 Nama folder bisa diubah (folder memori dalam video demonstrasi memakai `topics/` sebagai ganti `profile/` dan `work/`). Setiap folder punya `README.md` yang menjelaskan isinya dengan tabel «jalur | berkas apa». Bentuknya setelah berkembang bisa dilihat di [examples/sample-vault/](examples/sample-vault/README.md) (5 hari dari tokoh fiktif).
 
@@ -402,7 +402,7 @@ Perbedaannya:
   - Peningkatan diri: `self-improvement` (mengusulkan bagian yang perlu diperbaiki dari buku harian setiap Senin, Rabu, dan Jumat)
   - Pengembangan skill: `skill-architecture` · `skill-harness` · `skill-test`, templat `skill-template`
   - Lainnya: `visualize`
-- `scripts/` — Python untuk pengaturan awal (`setup.py`), pemuatan saat awal sesi (`memory_boot.py`), pengisian ulang buku harian (`diary_backfill.py`), grafik pemakaian AI mingguan (`ai_usage.py`), pencarian, layar tugas, dan lainnya. Lokasi folder memori dan nama folder dibaca dari pengaturan oleh `scripts/work_config.py`
+- `scripts/` — Python untuk pengaturan awal (`setup.py`), pemuatan saat awal sesi (`memory_boot.py`), pengisian ulang buku harian (`diary_backfill.py`), grafik pemakaian AI mingguan (`ai_usage.py`), pencarian, dan lainnya. Lokasi folder memori dan nama folder dibaca dari pengaturan oleh `scripts/work_config.py`
 - Juga di `scripts/`: pencarian memori proyek dan pemeriksaan pertentangan (`recall_project.py`), dan kartu sumber Excel/PDF (`source_cards.py`)
 - `skills/*/references/` — aturan terperinci yang dirujuk prosedur (perapian memori · pembelajaran, dan lainnya)
 - `commands/start.md` — perintah garis miring `/personal-work-agent:start` (memulai pengaturan awal)
@@ -429,7 +429,7 @@ Versi 0.28.0. Repositori publik (lisensi MIT). Karya peserta Google AI Challenge
 - Pengaturan awal (`setup.py` · «mulai pengaturan»): pemilihan lokasi folder memori, pembuatan berkas pertama, mengikuti nama sebenarnya folder memori yang sudah ada, pengaturan tujuan koneksi (`--chat` · `--mail` · `--calendar`)
 - Pemeriksaan (`doctor.py`) dan pemasang satu baris (`install.sh`): sintaks · pilihan · keluaran dipastikan dengan uji otomatis
 - Mesin memori: pembacaan saat awal sesi (`memory_boot.py`), pengisian ulang buku harian (`diary_backfill.py`), pencarian dan pengelolaan status perapian malam
-- Catatan penelusuran pekerjaan dan belajar sertifikasi, layar tugas (tujuan koneksi dipilih di pengaturan. Bawaannya belum diatur)
+- Catatan penelusuran pekerjaan dan belajar sertifikasi (tujuan koneksi dipilih di pengaturan. Bawaannya belum diatur)
 - Folder memori contoh [examples/sample-vault/](examples/sample-vault/README.md) (menjadi sasaran uji otomatis pemeriksaan · pemuatan memori)
 - Nilai bawaan lokasi di dalam folder memori (`work/` · `tasks.md` · `.agent/`)
 

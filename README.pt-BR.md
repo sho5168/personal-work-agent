@@ -105,7 +105,7 @@ claude plugin uninstall memory-dreaming@memory-dreaming
 | `research/` | Pesquisas |
 | `archive/` | O que terminou ou foi congelado (não é apagado) |
 | `skills/` | Suas skills próprias (uma pasta por skill. São criadas dentro da conversa após a aprovação) |
-| `.agent/` | Arquivos internos criados pelas ferramentas (backup, estado da organização, arquivo de agenda etc.). É uma pasta oculta que o usuário não precisa tocar. É criada quando usada |
+| `.agent/` | Arquivos internos criados pelas ferramentas (backup, estado da organização etc.). É uma pasta oculta que o usuário não precisa tocar. É criada quando usada |
 
 Os nomes das pastas podem ser alterados (a pasta de memória do vídeo de demonstração usa `topics/` no lugar de `profile/` e `work/`). Cada pasta tem um `README.md` que apresenta o conteúdo com uma tabela de «caminho | que arquivo é». Como fica depois de crescer pode ser visto em [examples/sample-vault/](examples/sample-vault/README.md) (5 dias de uma pessoa fictícia).
 
@@ -402,7 +402,7 @@ Diferenças:
   - Autoaperfeiçoamento: `self-improvement` (às segundas, quartas e sextas propõe o que corrigir a partir do diário)
   - Desenvolvimento de skills: `skill-architecture` · `skill-harness` · `skill-test`, modelo `skill-template`
   - Outros: `visualize`
-- `scripts/` — Python para a configuração inicial (`setup.py`), a carga no início da sessão (`memory_boot.py`), a recuperação do diário (`diary_backfill.py`), o gráfico semanal de uso de IA (`ai_usage.py`), a busca, a tela de tarefas etc. A localização da pasta de memória e os nomes das pastas são lidos da configuração por `scripts/work_config.py`
+- `scripts/` — Python para a configuração inicial (`setup.py`), a carga no início da sessão (`memory_boot.py`), a recuperação do diário (`diary_backfill.py`), o gráfico semanal de uso de IA (`ai_usage.py`), a busca etc. A localização da pasta de memória e os nomes das pastas são lidos da configuração por `scripts/work_config.py`
 - Também em `scripts/`: busca na memória do projeto e verificação de contradições (`recall_project.py`) e fichas de origem de Excel/PDF (`source_cards.py`)
 - `skills/*/references/` — normas detalhadas às quais os procedimentos remetem (organização da memória, aprendizado etc.)
 - `commands/start.md` — comando de barra `/personal-work-agent:start` (iniciar a configuração inicial)
@@ -429,7 +429,7 @@ Versão 0.28.0. Repositório público (licença MIT). Projeto inscrito no Google
 - Configuração inicial (`setup.py` · «iniciar a configuração»): escolha da localização da pasta de memória, criação dos primeiros arquivos, respeito aos nomes reais de uma pasta de memória existente e ajuste dos destinos de conexão (`--chat` · `--mail` · `--calendar`)
 - Verificação (`doctor.py`) e instalador de uma linha (`install.sh`): sintaxe, opções e saída verificadas por testes automáticos
 - Motor de memória: leitura no início da sessão (`memory_boot.py`), recuperação do diário (`diary_backfill.py`), busca e gerenciamento do estado da organização noturna
-- Registro do acompanhamento do trabalho e do estudo de certificações, tela de tarefas (o destino de conexão é escolhido na configuração. Por padrão, não definido)
+- Registro do acompanhamento do trabalho e do estudo de certificações (o destino de conexão é escolhido na configuração. Por padrão, não definido)
 - Pasta de memória de exemplo [examples/sample-vault/](examples/sample-vault/README.md) (alvo dos testes automáticos de verificação e de carga de memória)
 - Valores padrão da localização dentro da pasta de memória (`work/` · `tasks.md` · `.agent/`)
 
