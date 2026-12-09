@@ -327,6 +327,25 @@ class SetupTriggerAndOrder(unittest.TestCase):
         self.assertIn('9:15', work_settings())
         self.assertNotIn('9:00・12:00・18:00', work_settings())
 
+    def test_task_names_table_has_twelve_languages_and_seven_tasks(self):
+        text = self.read('docs/scheduling.md')
+        part = text.split('## 定期実行の名前（利用者の言葉で）', 1)[1].split('\n## ', 1)[0]
+        table = [line for line in part.splitlines() if line.startswith('|')]
+        header = [c.strip() for c in table[0].strip('|').split('|')]
+        self.assertEqual(header[1:], ['ja', 'en', 'zh-CN', 'zh-TW', 'ko', 'es', 'fr', 'de', 'pt-BR', 'id', 'vi', 'hi'])
+        body = [[c.strip() for c in line.strip('|').split('|')] for line in table[2:]]
+        self.assertEqual([r[0] for r in body], ['記憶整理', '今日の予定', 'メールの確認', '日次点検',
+                                                'エージェント自己改善', '週次活動レポート', '月次活動レポート'])
+        for row in body:
+            with self.subTest(task=row[0]):
+                self.assertEqual(len(row), 13)
+                self.assertTrue(all(row[1:]))
+        self.assertIn('Memory tidy', part)
+        self.assertIn('分からなければPCの言語設定', part)
+        self.assertIn('定期実行の名前（利用者の言葉で）', self.read('skills/setup/SKILL.md'))
+        self.assertIn('定期実行の名前（利用者の言葉で）', self.read('skills/work-setup/SKILL.md'))
+        self.assertIn('名前', self.read('skills/setup/SKILL.md').split('**古い登録の見直し**', 1)[1].split('3.', 1)[0])
+
     def test_default_times_do_not_overlap(self):
         text = self.read('docs/scheduling.md')
         for word in ('月〜金 9:00', '毎週金曜 16:15', '毎月の最後の平日 16:30', '同じ時刻に2つの定期実行を置かない',

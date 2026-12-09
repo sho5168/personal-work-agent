@@ -26,6 +26,20 @@
 
 同じ時刻に2つの定期実行を置かない。Claude デスクトップは、ほかの定期実行が動いている間に来た回を飛ばす。既定は数分ずつずらしてある。朝は今日の予定（9:00）のあとにメールの確認（9:15）。夕方の分は 17:00 までに始まるよう前へずらし、記憶整理を最後にしている（日記に残った1日分をまとめて整理するため）。順は、週次活動レポート（金曜 16:15）、月次活動レポート（最後の平日 16:30）、日次点検（16:45）、記憶整理（17:00）。時刻を変えるときも、ほかの回と重ならないようにし、記憶整理は最後に置く。
 
+## 定期実行の名前（利用者の言葉で）
+
+定期実行を作るとき、アプリの一覧に出る**名前（題）**は、利用者の言葉で付ける。会話の言語、分からなければPCの言語設定に合わせる。表に無い言語は、その言語で同じ意味の短い名前にする。依頼文は上の表のまま（手順書の名前を呼ぶので、どの言語でも動く）。名前だけを変える。登録済みの名前は自動では変えない。「定期実行を変えて」と言われたときに直せる。
+
+| 定期実行 | ja | en | zh-CN | zh-TW | ko | es | fr | de | pt-BR | id | vi | hi |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 記憶整理 | 記憶整理 | Memory tidy | 记忆整理 | 記憶整理 | 기억 정리 | Orden de la memoria | Rangement de la mémoire | Gedächtnis aufräumen | Organização da memória | Rapikan memori | Dọn dẹp bộ nhớ | मेमोरी की सफ़ाई |
+| 今日の予定 | 今日の予定 | Today's plan | 今日安排 | 今日行程 | 오늘의 일정 | Plan de hoy | Programme du jour | Plan für heute | Plano de hoje | Rencana hari ini | Kế hoạch hôm nay | आज की योजना |
+| メールの確認 | メールの確認 | Mail check | 邮件检查 | 郵件檢查 | 메일 확인 | Revisión del correo | Vérification des e-mails | Mail-Check | Verificação de e-mails | Cek email | Kiểm tra email | ईमेल जाँच |
+| 日次点検 | 日次点検 | Daily record check | 每日记录检查 | 每日記錄檢查 | 일일 기록 점검 | Revisión diaria de registros | Contrôle quotidien des notes | Tägliche Protokollprüfung | Verificação diária de registros | Cek catatan harian | Kiểm tra ghi chép hằng ngày | दैनिक रिकॉर्ड जाँच |
+| エージェント自己改善 | エージェント自己改善 | Agent self-improvement | 智能体自我改进 | 代理自我改進 | 에이전트 자기 개선 | Automejora del agente | Auto-amélioration de l'agent | Selbstverbesserung des Agenten | Autoaperfeiçoamento do agente | Peningkatan diri agen | Tự cải thiện của agent | एजेंट का आत्म-सुधार |
+| 週次活動レポート | 週次活動レポート | Weekly activity report | 每周活动报告 | 每週活動報告 | 주간 활동 리포트 | Informe semanal de actividad | Rapport d'activité hebdomadaire | Wöchentlicher Aktivitätsbericht | Relatório semanal de atividades | Laporan aktivitas mingguan | Báo cáo hoạt động hằng tuần | साप्ताहिक गतिविधि रिपोर्ट |
+| 月次活動レポート | 月次活動レポート | Monthly activity report | 每月活动报告 | 每月活動報告 | 월간 활동 리포트 | Informe mensual de actividad | Rapport d'activité mensuel | Monatlicher Aktivitätsbericht | Relatório mensal de atividades | Laporan aktivitas bulanan | Báo cáo hoạt động hằng tháng | मासिक गतिविधि रिपोर्ट |
+
 ## 日次点検（記録漏れの確認）
 
 月〜金 16:45 に、その日のチャットの記録漏れを確認する。依頼文はどのアプリも `定期実行ガイドの日次点検に従い、チャットの記録漏れを確認して`。時刻はデスクトップの現地時刻。整理（17:00）のすぐ前なので、拾った分を整理が日記・決定ログとして整える。
