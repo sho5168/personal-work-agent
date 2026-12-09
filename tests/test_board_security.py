@@ -44,7 +44,8 @@ class Servers(unittest.TestCase):
             self.assertEqual(status, 200)
             self.assertIn("form-action 'self'", headers['Content-Security-Policy'])
             self.assertEqual(headers['Referrer-Policy'], 'no-referrer')
-            status, _, _ = self.request(server, prefix[:-2] + 'x/quiz')
+            wrong = 'y' if prefix[-2] == 'x' else 'x'   # 末尾を必ず違う文字に替える（偶然同じ文字だと 200 になる）
+            status, _, _ = self.request(server, prefix[:-2] + wrong + '/quiz')
             self.assertEqual(status, 404)
             ledger.write_text('{"broken": %s' % str(ledger), encoding='utf-8')
             status, _, text = self.request(server, prefix + 'quiz')
