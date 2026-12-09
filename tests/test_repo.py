@@ -444,13 +444,17 @@ class Manifests(unittest.TestCase):
         self.assertEqual(market['description'], plugin['description'])
         self.assertTrue((ROOT / gemini['contextFileName']).is_file())
 
-    def test_description_is_user_facing(self):
-        plugin = self.load('.claude-plugin/plugin.json')
-        text = plugin['description']
-        self.assertTrue(text.startswith('話すだけで、使うほどあなた専用になる'))
-        self.assertIn('「設定を始める」', text)
-        for jargon in ('ハーネス', 'memory-', 'dreaming', 'skills', 'scripts', 'MCP'):
-            self.assertNotIn(jargon, text)
+    def test_platform_descriptions_match_codex(self):
+        description = self.load('.codex-plugin/plugin.json')['description']
+        self.assertTrue(description.strip() and description.isascii())
+        for path in ('.claude-plugin/plugin.json', '.antigravity-plugin/plugin.json',
+                     '.cursor-plugin/plugin.json', 'gemini-extension.json'):
+            with self.subTest(path=path):
+                self.assertEqual(self.load(path)['description'], description)
+        market = self.load('.claude-plugin/marketplace.json')
+        listing = next(p for p in market['plugins'] if p['name'] == 'personal-work-agent')
+        self.assertEqual(listing['description'], description)
+        self.assertEqual(market['metadata']['description'], description)
 
     def test_json_files_parse(self):
         for path in tracked_files():
