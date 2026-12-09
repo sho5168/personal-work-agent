@@ -105,7 +105,7 @@ C'est l'organisation par défaut créée par la configuration initiale. Les noms
 | `research/` | Recherches |
 | `archive/` | Ce qui est terminé ou gelé (ne se supprime pas) |
 | `skills/` | Vos skills personnelles (un dossier par skill. Créées au sein de la conversation après approbation) |
-| `.agent/` | Fichiers internes créés par les outils (sauvegardes, état du rangement, fichier d'agenda, etc.). Dossier caché que l'utilisateur n'a pas besoin de toucher. Créé quand on l'utilise |
+| `.agent/` | Fichiers internes créés par les outils (sauvegardes, état du rangement, etc.). Dossier caché que l'utilisateur n'a pas besoin de toucher. Créé quand on l'utilise |
 
 Les noms de dossiers peuvent être modifiés (le dossier de mémoire de la vidéo de démonstration utilise `topics/` à la place de `profile/` et `work/`). Chaque dossier a un `README.md` qui présente son contenu avec un tableau « chemin | quel fichier ». On peut voir ce que cela donne après un certain temps dans [examples/sample-vault/](examples/sample-vault/README.md) (5 jours d'une personne fictive).
 
@@ -402,7 +402,7 @@ Différences :
   - Auto-amélioration : `self-improvement` (propose les lundi, mercredi et vendredi, à partir du journal quotidien, ce qu'il faut corriger)
   - Développement de skills : `skill-architecture` · `skill-harness` · `skill-test`, modèle `skill-template`
   - Autres : `visualize`
-- `scripts/` — Python pour la configuration initiale (`setup.py`), le chargement au début de la session (`memory_boot.py`), la récupération du journal quotidien (`diary_backfill.py`), le graphique hebdomadaire d'usage de l'IA (`ai_usage.py`), la recherche, l'écran des tâches, etc. L'emplacement du dossier de mémoire et les noms de dossiers sont lus dans la configuration par `scripts/work_config.py`
+- `scripts/` — Python pour la configuration initiale (`setup.py`), le chargement au début de la session (`memory_boot.py`), la récupération du journal quotidien (`diary_backfill.py`), le graphique hebdomadaire d'usage de l'IA (`ai_usage.py`), la recherche, etc. L'emplacement du dossier de mémoire et les noms de dossiers sont lus dans la configuration par `scripts/work_config.py`
 - Également dans `scripts/` : recherche dans la mémoire du projet et vérification des contradictions (`recall_project.py`) et fiches d'origine Excel/PDF (`source_cards.py`)
 - `skills/*/references/` — règles détaillées auxquelles renvoient les procédures (rangement de la mémoire, apprentissage, etc.)
 - `commands/start.md` — commande slash `/personal-work-agent:start` (démarrer la configuration initiale)
@@ -429,7 +429,7 @@ Version 0.28.0. Dépôt public (licence MIT). Projet présenté au Google AI Cha
 - Configuration initiale (`setup.py` · « commencer la configuration ») : choix de l'emplacement du dossier de mémoire, création des premiers fichiers, respect des noms réels d'un dossier de mémoire existant, réglage des destinations de connexion (`--chat` · `--mail` · `--calendar`)
 - Vérification (`doctor.py`) et installateur en une ligne (`install.sh`) : syntaxe, options et sortie vérifiées par des tests automatiques
 - Moteur de mémoire : lecture au début de la session (`memory_boot.py`), récupération du journal quotidien (`diary_backfill.py`), recherche et gestion de l'état du rangement nocturne
-- Enregistrement du suivi du travail et de l'étude des certifications, écran des tâches (la destination de connexion se choisit dans la configuration. Non défini par défaut)
+- Enregistrement du suivi du travail et de l'étude des certifications (la destination de connexion se choisit dans la configuration. Non défini par défaut)
 - Dossier de mémoire d'exemple [examples/sample-vault/](examples/sample-vault/README.md) (cible des tests automatiques de vérification et de chargement de la mémoire)
 - Valeurs par défaut des emplacements dans le dossier de mémoire (`work/` · `tasks.md` · `.agent/`)
 

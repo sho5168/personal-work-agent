@@ -25,7 +25,6 @@ DEFAULT_PATHS = {
     'memory_batch': '.agent/batch',
     'memory_review': '.agent/review',
     'memory_search': '.agent/search',
-    'calendar_events': '.agent/calendar.json',
 }
 
 # 既定の置き場が business_root の下にあるもの（business_root を変えたら一緒に動く）

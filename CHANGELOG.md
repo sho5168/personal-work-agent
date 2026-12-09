@@ -2,6 +2,16 @@
 
 新しい版が上。各版に「既存ユーザーへの影響」を1行書く（`なし` / `自動で移行` / `操作が必要（…）`）。書き方は `CONTRIBUTING.md`、形式を変えたときの移行は `export/one-memory/overlay/docs/migrations.md`（one-memory の `docs/migrations.md`）。0.22.0 以前は git の履歴から短くまとめ直したもの。
 
+## 0.34.0
+
+- ローカルのタスク画面（ブラウザで開く画面）を外した。PWA の柱は定期実行・学習支援・スキル開発・記憶関連の4つで、タスク管理は朝の「今日の予定」に今日のタスクを渡すためのものだから。`scripts/task_board_server.py`・`scripts/task_board_page.py` を消し、`task_board.py` の引数なし・`--port`・`--open`・`--calendar-file` は、案内を1行（stderr）出して終了コード 2 で止まる（トレースバックは出さない。古い登録・メモが呼んでも落ち方が分かる）。タスクの読み書き（`--list`・`--query`・`--project`・`--status`・`--limit`・`--due today`・`--save`・`--source`・`--backups`）、`task_memory.py`、`work_records.py`、`briefing` の使い方、`contract: task_board/1` は変わらない。確認テストの画面（`quiz.py`）は学習支援なので残す
+- 画面だけが使っていたものも外した: 予定ファイルの読み取り（`calendar_file` など）と、その形式の説明（`docs/work-follow.md` の「予定ファイルの形式」）、設定 `paths.calendar_events`（`agent_paths.DEFAULT_PATHS`）、`agent_services.calendar_url()` と設定の最上位の `calendar_url`、`task_board.outlook_time` など画面の部品の再公開。`work-organize` の「予定付きタスク画面を開く」の段落は、`--list`・`--due today` で会話で見せる書き方に直した。タスクを保存するときの根拠の既定の文言と、版の食い違いのエラー文から「画面」の言葉を外した
+- 更新のあとの自動の直し（`upkeep`）が、`~/.work-agent/config.json` の最上位の `calendar_url` を、控えを取ってから外す（`upkeep_rules.CONFIG_REMOVED_KEYS`）。記憶フォルダの予定ファイル（`.agent/calendar.json` など）は、読まれなくなるだけで消さない。`docs/compat.md` の「外した機能」に行を足した（`upkeep: removed-task-screen`）
+- 試験: タスク画面の試験（URL の判定・画面の応答・予定の読み取り・予定の接続先の確認）を外し、旧い呼び方が案内と終了コード 2 になる試験と、外したスクリプトが無い試験（`tests/test_removed_entries.py`）を足した。確認テストの画面の試験・タスクの JSON の試験は残してある
+- `docs/components.md`: `task_board_server`・`task_board_page` の行を外し、定期実行の説明からタスク画面を外した。README（日本語版が正本・11の翻訳版）の「`.agent/` の予定ファイル」「検索・タスク画面」「タスク画面」の言葉を外した
+- one-memory に書き出すファイルのうち `scripts/upkeep_rules.py`・`docs/upkeep.md`・`tests/test_upkeep.py` が変わったので、one-memory は 0.23.2
+- 既存ユーザーへの影響: 操作が必要（タスク画面を使っていた人だけ。画面は開けなくなる。タスクそのものは `tasks.md` のまま何も変わらない。見るときは、エージェントに「タスクを見せて」と頼むか、`task_board.py --list`・`--due today` を使う。画面を開く登録・メモが残っていたら外す。設定の `calendar_url` は自動で外れ、予定ファイルは消さない）
+
 ## 0.33.0
 
 - 内側を UNIX の哲学で整理した（1つの部品は1つの仕事だけ）。使い方・出力・オプション・これまでの import の名前は、何も変わらない（動きの変更なし）

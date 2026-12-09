@@ -105,7 +105,7 @@ The default layout created by first-time setup. Names can be changed in the memo
 | `research/` | Research |
 | `archive/` | Finished or frozen items (never deleted) |
 | `skills/` | Your own personal skills, one folder per skill (created in conversation after you approve) |
-| `.agent/` | Working files created by tools (backups, consolidation state, calendar files). A hidden folder; you don't need to touch it. Created when needed |
+| `.agent/` | Working files created by tools (backups, consolidation state). A hidden folder; you don't need to touch it. Created when needed |
 
 Folder names can be changed (the memory folder in the demo video uses `topics/` instead of `profile/` and `work/`). Each folder has a `README.md` with a "path | what the file is" table. See [examples/sample-vault/](examples/sample-vault/README.md) for what a grown folder looks like (five days of a fictional person).
 
@@ -415,7 +415,7 @@ Differences:
   - Self-improvement: `self-improvement` (a review on Mondays, Wednesdays and Fridays that proposes fixes from your diary)
   - Skill development: `skill-architecture`, `skill-harness`, `skill-test`, and the `skill-template` template
   - Other: `visualize`
-- `scripts/` — Python for first-time setup (`setup.py`), session-start loading (`memory_boot.py`), diary backfill (`diary_backfill.py`), the weekly AI-use figure (`ai_usage.py`), search, a task view, and more. The memory folder location and folder names are read from settings by `scripts/work_config.py`
+- `scripts/` — Python for first-time setup (`setup.py`), session-start loading (`memory_boot.py`), diary backfill (`diary_backfill.py`), the weekly AI-use figure (`ai_usage.py`), search, and more. The memory folder location and folder names are read from settings by `scripts/work_config.py`
 - Also in `scripts/`: project memory search and conflict check (`recall_project.py`), and Excel/PDF source cards (`source_cards.py`)
 - `skills/*/references/` — detailed rules referenced from the skills (memory consolidation, study, …)
 - `commands/start.md` — the slash command `/personal-work-agent:start` (starts first-time setup)
@@ -442,7 +442,7 @@ Version 0.28.0. Public repository (MIT License). An entry to the Google AI Chall
 - First-time setup (`setup.py`, "設定を始める"): choosing the memory folder location, creating the initial files, following an existing memory folder's actual file names, and configuring connections (`--chat`, `--mail`, `--calendar`)
 - The health check (`doctor.py`) and the one-line installer (`install.sh`): syntax, options, and output are covered by automated tests
 - The memory engine: session-start loading (`memory_boot.py`), diary backfill (`diary_backfill.py`), search, and nightly-consolidation state management
-- Work follow-up and exam study records, and the task view (connections are chosen in settings; unset by default)
+- Work follow-up and exam study records (connections are chosen in settings; unset by default)
 - The sample memory folder [examples/sample-vault/](examples/sample-vault/README.md) (used by the automated tests for the health check and memory loading)
 - The default memory folder layout (`work/`, `tasks.md`, `.agent/`)
 

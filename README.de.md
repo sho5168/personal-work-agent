@@ -105,7 +105,7 @@ Das ist die Standardaufteilung, die die Ersteinrichtung anlegt. Die Namen lassen
 | `research/` | Recherchen |
 | `archive/` | Abgeschlossenes oder Eingefrorenes (wird nicht gelöscht) |
 | `skills/` | Ihre eigenen Skills (ein Ordner pro Skill. Werden nach Genehmigung im Gespräch erstellt) |
-| `.agent/` | Interne Dateien, die die Werkzeuge anlegen (Sicherungen, Zustand des Aufräumens, Terminplan-Datei usw.). Ein versteckter Ordner, den man nicht anfassen muss. Wird bei Bedarf angelegt |
+| `.agent/` | Interne Dateien, die die Werkzeuge anlegen (Sicherungen, Zustand des Aufräumens usw.). Ein versteckter Ordner, den man nicht anfassen muss. Wird bei Bedarf angelegt |
 
 Die Ordnernamen lassen sich ändern (der Gedächtnisordner im Demovideo nutzt `topics/` statt `profile/` und `work/`). Jeder Ordner hat eine `README.md`, die den Inhalt mit einer Tabelle „Pfad | welche Datei“ erklärt. Wie es aussieht, nachdem er gewachsen ist, zeigt [examples/sample-vault/](examples/sample-vault/README.md) (5 Tage einer fiktiven Person).
 
@@ -402,7 +402,7 @@ Unterschiede:
   - Selbstverbesserung: `self-improvement` (schlägt montags, mittwochs und freitags aus dem Tagebuch Korrekturbedarf vor)
   - Skill-Entwicklung: `skill-architecture` · `skill-harness` · `skill-test`, Vorlage `skill-template`
   - Sonstiges: `visualize`
-- `scripts/` — Python für die Ersteinrichtung (`setup.py`), das Laden beim Sitzungsstart (`memory_boot.py`), das Nachtragen des Tagebuchs (`diary_backfill.py`), die wöchentliche KI-Nutzungsgrafik (`ai_usage.py`), Suche, Aufgabenansicht usw. Ort und Ordnernamen des Gedächtnisordners liest `scripts/work_config.py` aus der Konfiguration
+- `scripts/` — Python für die Ersteinrichtung (`setup.py`), das Laden beim Sitzungsstart (`memory_boot.py`), das Nachtragen des Tagebuchs (`diary_backfill.py`), die wöchentliche KI-Nutzungsgrafik (`ai_usage.py`), Suche usw. Ort und Ordnernamen des Gedächtnisordners liest `scripts/work_config.py` aus der Konfiguration
 - Ebenfalls in `scripts/`: Suche im Projektgedächtnis und Widerspruchsprüfung (`recall_project.py`) und Originalkarten für Excel/PDF (`source_cards.py`)
 - `skills/*/references/` — Detailregeln, auf die die Arbeitsanleitungen verweisen (Aufräumen des Gedächtnisses, Lernen usw.)
 - `commands/start.md` — Slash-Befehl `/personal-work-agent:start` (Ersteinrichtung starten)
@@ -429,7 +429,7 @@ Version 0.28.0. Öffentliches Repository (MIT-Lizenz). Beitrag zum Google AI Cha
 - Ersteinrichtung (`setup.py` · „Einrichtung starten“): Wahl des Ortes des Gedächtnisordners, Anlegen der ersten Dateien, Befolgen der tatsächlichen Namen eines vorhandenen Gedächtnisordners, Einstellen der Verbindungsziele (`--chat` · `--mail` · `--calendar`)
 - Prüfung (`doctor.py`) und Einzeiler-Installer (`install.sh`): Syntax, Optionen und Ausgabe durch automatische Tests bestätigt
 - Gedächtnis-Engine: Lesen beim Sitzungsstart (`memory_boot.py`), Nachtragen des Tagebuchs (`diary_backfill.py`), Suche und Zustandsverwaltung des nächtlichen Aufräumens
-- Aufzeichnung der Arbeitsnachverfolgung und des Zertifizierungslernens, Aufgabenansicht (das Verbindungsziel wird in der Konfiguration gewählt. Standardmäßig nicht gesetzt)
+- Aufzeichnung der Arbeitsnachverfolgung und des Zertifizierungslernens (das Verbindungsziel wird in der Konfiguration gewählt. Standardmäßig nicht gesetzt)
 - Beispiel-Gedächtnisordner [examples/sample-vault/](examples/sample-vault/README.md) (Gegenstand der automatischen Tests zu Prüfung und Laden des Gedächtnisses)
 - Standardwerte für die Ablageorte im Gedächtnisordner (`work/` · `tasks.md` · `.agent/`)
 

@@ -105,7 +105,7 @@ claude plugin uninstall memory-dreaming@memory-dreaming
 | `research/` | 调研资料 |
 | `archive/` | 已结束或已冻结的内容（不删除） |
 | `skills/` | 你专属的技能（每个技能一个文件夹。获批后在对话中创建） |
-| `.agent/` | 工具生成的幕后文件（备份、整理状态、日程文件等）。是隐藏文件夹，用户无需触碰。使用时才会创建 |
+| `.agent/` | 工具生成的幕后文件（备份、整理状态等）。是隐藏文件夹，用户无需触碰。使用时才会创建 |
 
 文件夹名称可以更改（演示视频中的记忆文件夹用 `topics/` 代替了 `profile/` 和 `work/`）。每个文件夹里都有 `README.md`，用"路径｜是什么文件"的表格介绍内容。成长之后的样子，可以在 [examples/sample-vault/](examples/sample-vault/README.md)（虚构人物的 5 天记录）中看到。
 
@@ -402,7 +402,7 @@ git clone https://github.com/sho5168/personal-work-agent ~/.cursor/plugins/local
   - 自我改进：`self-improvement`（每周一、三、五根据日记提出需要改进之处）
   - 技能开发：`skill-architecture`・`skill-harness`・`skill-test`，模板 `skill-template`
   - 其他：`visualize`
-- `scripts/` — 首次设置（`setup.py`）・会话开始的载入（`memory_boot.py`）・日记补读（`diary_backfill.py`）・每周 AI 使用图（`ai_usage.py`）・搜索・任务界面等 Python。记忆文件夹的位置和文件夹名称由 `scripts/work_config.py` 从设置中读取
+- `scripts/` — 首次设置（`setup.py`）・会话开始的载入（`memory_boot.py`）・日记补读（`diary_backfill.py`）・每周 AI 使用图（`ai_usage.py`）・搜索等 Python。记忆文件夹的位置和文件夹名称由 `scripts/work_config.py` 从设置中读取
 - `scripts/` 里还有：项目记忆的检索与矛盾确认（`recall_project.py`）和 Excel／PDF 的原件卡片（`source_cards.py`）
 - `skills/*/references/` — 操作手册引用的细则（记忆整理・学习等）
 - `commands/start.md` — 斜杠命令 `/personal-work-agent:start`（开始首次设置）
@@ -429,7 +429,7 @@ python3 -X utf8 -m unittest discover -s tests
 - 首次设置（`setup.py`・"开始设置"）：选择记忆文件夹位置、创建最初的文件、沿用已有记忆文件夹的实际名称、设置连接目标（`--chat`・`--mail`・`--calendar`）
 - 检查（`doctor.py`）和一行安装器（`install.sh`）：语法・选项・输出已由自动测试确认
 - 记忆引擎：会话开始时读取（`memory_boot.py`）、日记补读（`diary_backfill.py`）、搜索・夜间整理的状态管理
-- 工作跟进・资格学习的记录，任务界面（连接目标在设置中选择。默认未设置）
+- 工作跟进・资格学习的记录（连接目标在设置中选择。默认未设置）
 - 示例记忆文件夹 [examples/sample-vault/](examples/sample-vault/README.md)（是检查・记忆载入自动测试的对象）
 - 记忆文件夹内位置的默认值（`work/`・`tasks.md`・`.agent/`）
 

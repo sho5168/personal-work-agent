@@ -148,7 +148,7 @@ def _save_task(path, backup_root, edit):
     before, data = snapshot(path)
     stale = edit.get('version') != data['version']
     if stale:
-        raise ValueError('正本が変更されています。画面を更新してから編集し直してください')
+        raise ValueError('正本が変更されています。読み直してから編集し直してください')
     title = line(edit.get('title'), 'タスク名')
     status, priority = edit.get('status'), edit.get('priority')
     if status not in STATES.values() or priority not in PRIORITIES.values():
@@ -165,7 +165,7 @@ def _save_task(path, backup_root, edit):
         raise ValueError('対象タスクがありません')
     stamp = now_local()
     task_id = task_id or 'TASK-' + stamp.strftime('%Y%m%d-') + secrets.token_hex(4)
-    source = line(edit.get('source') or (task['source'] if task else 'タスク画面でユーザーが登録'), '根拠', 4000)
+    source = line(edit.get('source') or (task['source'] if task else 'ユーザーが登録'), '根拠', 4000)
     values = dict(title=title, status=status, priority=priority, due=due, project=None if project == '未設定' else project)
     completion_prefix = '完了日: '
     old_completion = [item for item in (task or {}).get('annotations', [])

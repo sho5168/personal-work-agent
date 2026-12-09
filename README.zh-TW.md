@@ -105,7 +105,7 @@ claude plugin uninstall memory-dreaming@memory-dreaming
 | `research/` | 調查資料 |
 | `archive/` | 已結束或已凍結的內容（不刪除） |
 | `skills/` | 你專屬的技能（每個技能一個資料夾。獲準後在對話中創建） |
-| `.agent/` | 工具生成的幕後檔案（備份、整理狀態、行程檔案等）。是隱藏資料夾，使用者無需觸碰。使用時才會創建 |
+| `.agent/` | 工具生成的幕後檔案（備份、整理狀態等）。是隱藏資料夾，使用者無需觸碰。使用時才會創建 |
 
 資料夾名稱可以更改（演示影片中的記憶資料夾用 `topics/` 代替了 `profile/` 和 `work/`）。每個資料夾裡都有 `README.md`，用"路徑｜是什麼檔案"的表格介紹內容。成長之後的樣子，可以在 [examples/sample-vault/](examples/sample-vault/README.md)（虛構人物的 5 天記錄）中看到。
 
@@ -402,7 +402,7 @@ git clone https://github.com/sho5168/personal-work-agent ~/.cursor/plugins/local
   - 自我改進：`self-improvement`（每週一、三、五根據日記提出需要改進之處）
   - 技能開發：`skill-architecture`・`skill-harness`・`skill-test`，範本 `skill-template`
   - 其他：`visualize`
-- `scripts/` — 首次設定（`setup.py`）・會話開始的載入（`memory_boot.py`）・日記補讀（`diary_backfill.py`）・每週 AI 使用圖（`ai_usage.py`）・搜索・任務界面等 Python。記憶資料夾的位置和資料夾名稱由 `scripts/work_config.py` 從設定中讀取
+- `scripts/` — 首次設定（`setup.py`）・會話開始的載入（`memory_boot.py`）・日記補讀（`diary_backfill.py`）・每週 AI 使用圖（`ai_usage.py`）・搜索等 Python。記憶資料夾的位置和資料夾名稱由 `scripts/work_config.py` 從設定中讀取
 - `scripts/` 裡還有：專案記憶的檢索與矛盾確認（`recall_project.py`）和 Excel／PDF 的原件卡片（`source_cards.py`）
 - `skills/*/references/` — 操作手冊引用的細則（記憶整理・學習等）
 - `commands/start.md` — 斜槓指令 `/personal-work-agent:start`（開始首次設定）
@@ -429,7 +429,7 @@ python3 -X utf8 -m unittest discover -s tests
 - 首次設定（`setup.py`・"開始設定"）：選擇記憶資料夾位置、創建最初的檔案、沿用已有記憶資料夾的實際名稱、設定連接目標（`--chat`・`--mail`・`--calendar`）
 - 檢查（`doctor.py`）和一行安裝器（`install.sh`）：語法・選項・輸出已由自動測試確認
 - 記憶引擎：會話開始時讀取（`memory_boot.py`）、日記補讀（`diary_backfill.py`）、搜索・夜間整理的狀態管理
-- 工作跟進・資格學習的記錄，任務界面（連接目標在設定中選擇。預設未設定）
+- 工作跟進・資格學習的記錄（連接目標在設定中選擇。預設未設定）
 - 範例記憶資料夾 [examples/sample-vault/](examples/sample-vault/README.md)（是檢查・記憶載入自動測試的對象）
 - 記憶資料夾內位置的預設值（`work/`・`tasks.md`・`.agent/`）
 

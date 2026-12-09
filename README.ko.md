@@ -105,7 +105,7 @@ claude plugin uninstall memory-dreaming@memory-dreaming
 | `research/` | 조사 자료 |
 | `archive/` | 끝났거나 동결한 것(삭제하지 않음) |
 | `skills/` | 나만의 스킬(스킬 하나당 폴더 하나. 승인 후 대화 속에서 만들어짐) |
-| `.agent/` | 도구가 만드는 뒷단 파일(백업·정리 상태·일정 파일 등). 숨김 폴더이며 사용자가 만질 필요 없음. 사용할 때 만들어짐 |
+| `.agent/` | 도구가 만드는 뒷단 파일(백업·정리 상태 등). 숨김 폴더이며 사용자가 만질 필요 없음. 사용할 때 만들어짐 |
 
 폴더 이름은 바꿀 수 있습니다(데모 영상의 기억 폴더는 `profile/`·`work/` 대신 `topics/`를 사용합니다). 각 폴더에는 `README.md`가 있으며, "경로｜어떤 파일인가" 표로 내용을 안내합니다. 성장한 뒤의 모습은 [examples/sample-vault/](examples/sample-vault/README.md)(가상 인물의 5일치)에서 볼 수 있습니다.
 
@@ -402,7 +402,7 @@ Cursor를 다시 열고(또는 "Developer: Reload Window" 실행), 새 대화에
   - 자기 개선: `self-improvement`(월·수·금에 일기에서 고칠 곳을 제안)
   - 스킬 개발: `skill-architecture`·`skill-harness`·`skill-test`, 틀 `skill-template`
   - 기타: `visualize`
-- `scripts/` — 초기 설정(`setup.py`)·세션 시작 시 읽기(`memory_boot.py`)·일기 보충(`diary_backfill.py`)·주간 AI 사용 그림(`ai_usage.py`)·검색·작업 화면 등의 Python. 기억 폴더의 위치와 폴더 이름은 `scripts/work_config.py`가 설정에서 읽습니다
+- `scripts/` — 초기 설정(`setup.py`)·세션 시작 시 읽기(`memory_boot.py`)·일기 보충(`diary_backfill.py`)·주간 AI 사용 그림(`ai_usage.py`)·검색 등의 Python. 기억 폴더의 위치와 폴더 이름은 `scripts/work_config.py`가 설정에서 읽습니다
 - `scripts/`에는 프로젝트 기억 검색·모순 확인(`recall_project.py`), Excel·PDF 원본 카드(`source_cards.py`)도 있습니다
 - `skills/*/references/` — 절차서가 참조하는 세부 규칙(기억 정리·학습 등)
 - `commands/start.md` — 슬래시 명령 `/personal-work-agent:start`(초기 설정 시작)
@@ -429,7 +429,7 @@ python3 -X utf8 -m unittest discover -s tests
 - 초기 설정(`setup.py`·"설정 시작"): 기억 폴더의 위치 선택, 첫 파일 생성, 기존 기억 폴더의 실제 이름 따르기, 연결 대상(`--chat`·`--mail`·`--calendar`) 설정
 - 점검(`doctor.py`)과 한 줄 설치 프로그램(`install.sh`): 구문·선택지·출력을 자동 테스트로 확인
 - 기억 엔진: 세션 시작 시 읽기(`memory_boot.py`), 일기 보충(`diary_backfill.py`), 검색·밤 정리의 상태 관리
-- 업무 후속 관리·자격증 학습 기록, 작업 화면(연결 대상은 설정에서 고름. 기본은 미설정)
+- 업무 후속 관리·자격증 학습 기록(연결 대상은 설정에서 고름. 기본은 미설정)
 - 견본 기억 폴더 [examples/sample-vault/](examples/sample-vault/README.md)(점검·기억 읽기 자동 테스트의 대상)
 - 기억 폴더 안 위치의 기본값(`work/`·`tasks.md`·`.agent/`)
 

@@ -23,10 +23,6 @@ DISPLAY_NAMES = {
     'slack': 'Slack', 'teams': 'Teams', 'google-chat': 'Google Chat', 'outlook': 'Outlook', 'gmail': 'Gmail',
     'google-calendar': 'Google カレンダー', 'zoom': 'Zoom',
 }
-CALENDAR_URLS = {
-    'outlook': 'https://outlook.office.com/calendar/',
-    'google-calendar': 'https://calendar.google.com/calendar/',
-}
 
 
 class ServicesNotSet(FriendlyError):
@@ -67,11 +63,3 @@ def display_name(name):
     name = _service_name(name)
     return DISPLAY_NAMES.get(name) or name
 
-
-def calendar_url():
-    """予定を開くページのURL。設定の calendar_url、無ければ接続先ごとの既定（無ければ None）。"""
-    url = work_config.load().get('calendar_url')
-    if isinstance(url, str) and url.startswith(('http://', 'https://')):
-        return url
-    names = services()['calendar']
-    return CALENDAR_URLS.get(names[0]) if names else None

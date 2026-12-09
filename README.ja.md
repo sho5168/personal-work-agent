@@ -109,7 +109,7 @@ claude plugin uninstall memory-dreaming@memory-dreaming
 | `research/` | 調べもの |
 | `archive/` | 終わった・凍結したもの（消さない） |
 | `skills/` | あなた専用のスキル（1スキル1フォルダ。承認後に会話の中で作られる） |
-| `.agent/` | 道具が作る裏方のファイル（バックアップ・整理の状態・予定ファイルなど）。隠しフォルダで、利用者は触らなくてよい。使うときに作られる |
+| `.agent/` | 道具が作る裏方のファイル（バックアップ・整理の状態など）。隠しフォルダで、利用者は触らなくてよい。使うときに作られる |
 
 フォルダ名は変えられる（デモ動画の記憶フォルダは、`profile/`・`work/` の代わりに `topics/` を使っている）。各フォルダには `README.md` があり、「パス｜何のファイルか」の表で中身を案内する。育った後の姿は [examples/sample-vault/](examples/sample-vault/README.md)（架空の人物の5日分）で見られる。
 
@@ -420,7 +420,7 @@ Cursor を開き直す（またはコマンドで「Developer: Reload Window」�
   - エージェント自己改善：`self-improvement`（月・水・金に日記から直し所を提案する）
   - スキル開発：`skill-architecture`・`skill-harness`・`skill-test`、雛形 `skill-template`
   - その他：`visualize`
-- `scripts/` — 初回設定（`setup.py`）・セッション開始の読み込み（`memory_boot.py`）・日記の拾い直し（`diary_backfill.py`）・週次活動レポート（`ai_usage.py`）・案件の記憶検索と矛盾確認（`recall_project.py`）・Excel／PDF の原本カード（`source_cards.py`）・検索・タスク画面などの Python。記憶フォルダの場所・フォルダ名は `scripts/work_config.py` が設定から読む
+- `scripts/` — 初回設定（`setup.py`）・セッション開始の読み込み（`memory_boot.py`）・日記の拾い直し（`diary_backfill.py`）・週次活動レポート（`ai_usage.py`）・案件の記憶検索と矛盾確認（`recall_project.py`）・Excel／PDF の原本カード（`source_cards.py`）・検索などの Python。記憶フォルダの場所・フォルダ名は `scripts/work_config.py` が設定から読む
 - `skills/*/references/` — 手順書から参照する細則（記憶の整理・学習など）
 - `commands/start.md` — スラッシュコマンド `/personal-work-agent:start`（初回設定を始める）
 - `install.sh`・`install.ps1` — 端末から入れる1行インストーラ（プラグインの追加・初回設定・点検）。`scripts/doctor.py` は点検
@@ -446,7 +446,7 @@ python3 -X utf8 -m unittest discover -s tests
 - 初回設定（`setup.py`・「設定を始める」）：記憶フォルダの場所選び、最初のファイルの作成、既存の記憶フォルダの実名への追従、接続先（`--chat`・`--mail`・`--calendar`）の設定
 - 点検（`doctor.py`）と1行インストーラ（`install.sh`）：構文・選択肢・出力を自動テストで確認
 - 記憶のエンジン：セッション開始で読む（`memory_boot.py`）、日記の拾い直し（`diary_backfill.py`）、検索・記憶整理の状態管理
-- 業務フォロー・資格学習の記録、タスク画面（接続先は設定で選ぶ。既定は未設定）
+- 業務フォロー・資格学習の記録（接続先は設定で選ぶ。既定は未設定）
 - 見本の記憶フォルダ [examples/sample-vault/](examples/sample-vault/README.md)（点検・記憶の読み込みの自動テストの対象）
 - 記憶フォルダの置き場の既定（`work/`・`tasks.md`・`.agent/`）
 

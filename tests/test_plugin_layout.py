@@ -70,7 +70,7 @@ class Layout(unittest.TestCase):
                 self.assertTrue(str(path.relative_to(ROOT)).isascii())
 
     def test_renamed_scripts_exist(self):
-        for name in ('study_log.py', 'quiz.py', 'quiz_page.py', 'task_board_page.py'):
+        for name in ('study_log.py', 'quiz.py', 'quiz_page.py'):
             self.assertTrue((ROOT / 'scripts' / name).is_file(), name)
 
 
