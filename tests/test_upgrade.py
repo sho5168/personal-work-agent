@@ -31,6 +31,7 @@ import migrate  # noqa: E402
 import recall_project  # noqa: E402
 import study_log  # noqa: E402
 import task_memory  # noqa: E402
+import upkeep_rules  # noqa: E402
 import vault_check  # noqa: E402
 import vault_format  # noqa: E402
 import vault_tools  # noqa: E402
@@ -119,7 +120,7 @@ class UpgradeFromOldVersions(Base):
 
                 first = migrate.run(self.vault)
                 self.assertTrue(first['ok'], first)
-                self.assertEqual(first['applied'], ['0001-format-marker', '0002-theme-keys'])
+                self.assertEqual(first['applied'], ['0001-format-marker', '0002-theme-keys', '0003-schedule-labels'])
                 self.assertEqual(vault_format.read_format(self.vault), 1)
                 data = json.loads((self.vault / '.agent' / 'format.json').read_text(encoding='utf-8'))
                 self.assertEqual(data['format'], 1)
@@ -172,6 +173,9 @@ class UpgradeFromOldVersions(Base):
                             # 設定の表は「キー」の列が足される。元の行が、足された行の前半として残っていればよい
                             head = line.rstrip('|').rstrip()
                             line = next((r for r in remaining if r.startswith(head)), line)
+                        for rule in upkeep_rules.SETTINGS_RULES:   # 旧い欄の名前は、規則（upkeep_rules）のとおり新しい名前に直る。値は残る
+                            if rule['kind'] == 'line-prefix' and line.startswith(rule['old']) and line not in remaining:
+                                line = rule['new'] + line[len(rule['old']):]
                         self.assertIn(line, remaining, '%s の行が消えた: %s' % (relative, line))
                         remaining.remove(line)
 

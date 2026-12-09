@@ -81,6 +81,7 @@ class WorkMemoryBootTests(unittest.TestCase):
         out = io.StringIO()
         with mock.patch.object(hook, 'read_payload', return_value={'hook_event_name': 'SessionStart'}), \
                 mock.patch.object(hook, 'run_dream_start', return_value=None), \
+                mock.patch.object(hook, 'run_upkeep', return_value=None), \
                 mock.patch.multiple(memory_boot, **patches), redirect_stdout(out):
             code = hook.main(['session-start', '--host', 'claude-code'])
         self.assertEqual(code, 0)
@@ -137,6 +138,7 @@ class WorkMemoryBootEntranceTests(unittest.TestCase):
         env = dict({'WORK_AGENT_MEMORY_BOOT': '1'}, **env)
         with mock.patch.object(hook, 'read_payload', return_value=payload), \
                 mock.patch.object(hook, 'run_dream_start', return_value=None), \
+                mock.patch.object(hook, 'run_upkeep', return_value=None), \
                 mock.patch.object(memory_boot, 'setup_state', state), \
                 mock.patch.object(memory_boot, 'combined', mock.Mock(return_value='BASE')) as combined, \
                 mock.patch.object(memory_boot, 'memory_context', mock.Mock(return_value='MEM')), \

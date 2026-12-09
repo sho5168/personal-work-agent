@@ -393,7 +393,7 @@ class SetupTriggerAndOrder(unittest.TestCase):
         for word in old:
             with self.subTest(old=word):
                 self.assertIn(word, text.split('### 旧い依頼文も動く', 1)[1].split('### 時刻は重ねない', 1)[0])
-                self.assertIn(word, self.read('skills/setup/SKILL.md'))
+                self.assertIn(word, self.read('scripts/upkeep_rules.py'))   # 旧い形は upkeep_rules が持つ（setup は `upkeep.py schedules` を指す）
         dreaming = self.read('skills/dreaming/SKILL.md')
         self.assertIn('dreaming の手順で夜間の整理をして', dreaming)
         self.assertIn('dreaming の手順で記憶整理をして', dreaming)
@@ -429,7 +429,8 @@ class SetupTriggerAndOrder(unittest.TestCase):
         self.assertNotIn('日次点検', setup)
         self.assertNotIn('work-followup-memory.json', setup)
         review = self.read('skills/setup/SKILL.md').split('**古い登録の見直し**', 1)[1].split('3.', 1)[0]
-        self.assertIn('定期実行ガイドの日次点検に従い、チャットの記録漏れを確認して', review)
+        self.assertIn('upkeep.py', review)   # 旧い形・外した機能の一覧の正本は upkeep_rules（docs/upkeep.md）
+        self.assertIn('定期実行ガイドの日次点検に従い、チャットの記録漏れを確認して', self.read('scripts/upkeep_rules.py'))
         self.assertIn('消す案', review)
         self.assertIn('日次点検', self.read('docs/compat.md'))
 

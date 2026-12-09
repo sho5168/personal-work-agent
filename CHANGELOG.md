@@ -2,6 +2,17 @@
 
 新しい版が上。各版に「既存ユーザーへの影響」を1行書く（`なし` / `自動で移行` / `操作が必要（…）`）。書き方は `CONTRIBUTING.md`、形式を変えたときの移行は `export/one-memory/overlay/docs/migrations.md`（one-memory の `docs/migrations.md`）。0.22.0 以前は git の履歴から短くまとめ直したもの。
 
+## 0.32.0
+
+- 形を保つ部品（`upkeep`）を足した。更新のあとも、既存の利用者の設定・登録を、いまの既定の形に保つ。規則は `scripts/upkeep_rules.py` の1か所（定期実行の今の名前・時刻・依頼文と、旧い形、外した機能の定期実行、設定の旧い欄の名前）。足し方は `docs/upkeep.md`
+- `scripts/upkeep.py`: `upkeep.py`（安全な自動の直し。`--dry-run`・`--json`）・`upkeep.py schedules`（いまの既定・旧い形・外した機能の一覧。`--lang`、登録済みの一覧と照らす `--registered`）・`upkeep.py mark-seen`。フックの部品 `upkeep`（`scripts/hook.py` の session-start。記憶の要点のあと）が、初回設定のあとだけ、安全な自動の直しを静かに行い、プラグインの版が前に見た版（`~/.work-agent/upkeep.json`）と違うときだけ、定期実行の見直しをエージェントに頼む1行を返す（版ごとに1回）。見直しは、旧い形と一字一句同じ名前・依頼文・時刻のもの、外した機能の定期実行、重複だけを1つの一覧にして、1回だけ尋ね、「はい」のあとに直す。利用者が自分で変えたものは直さない。止めるときは `~/.work-agent/config.json` に `{"upkeep": false}`
+- 移行の段 `0003-schedule-labels`（形式は 1 のまま。足すだけの段）: 設定ファイルの旧い欄の名前 `- 夜間の整理：` を `- 記憶整理：` に、旧い見出し `## AI利用の分類（ai-usage）` を `## ログの分類（log-categories）` に直す（欄の値は変えない。新しい名前がすでにあるときは直さない。控えは `archive/migrations/`）。読む処理は、直す前の形も読み続ける（`docs/compat.md`）
+- `setup` の「古い登録の見直し」は、旧い形を手順書に書き写さず、`upkeep.py schedules` の一覧を正本にした
+- 試験 `tests/test_upkeep.py`: 規則と `docs/scheduling.md` の表・`docs/compat.md` の行（`（upkeep: <id>）`）・手順書の依頼文が食い違うと落ちる。自動の直しは、控え・冪等・利用者が変えたものを直さない・フックが例外を出さず短く終わることを確かめる
+- 手本 `docs/defaults.md`（この版の既定の形: 版・記憶フォルダの形・設定の見出し・定期実行の既定・外した定期実行・旧い形）を足した。`upkeep.py defaults [--write]` が `upkeep_rules.py`・版・雛形から作る生成物で、`tests/test_upkeep.py` が違いを見つける。更新のあとの見直し（`setup` の「古い登録の見直し」・セッション開始の1行）は、この手本と見比べる。one-memory は内容が違うので、`export/one-memory/overlay/docs/defaults.md` に置く
+- one-memory に書き出すファイルを増やしたので、one-memory は 0.23.0（定期実行は記憶整理だけ）
+- 既存ユーザーへの影響: 自動で移行（設定ファイルの旧い欄の名前だけ。控えを取る）。更新後の最初のセッションで、エージェントが登録済みの定期実行の旧い形を1つの一覧にして1回尋ねることがある（「はい」のあとだけ直す。見つからなければ何も言わない）
+
 ## 0.31.0
 
 - 機能を四本の柱（定期実行・学習支援・スキル開発・記憶関連）に絞るため、次の5つを外した・変えた

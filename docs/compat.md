@@ -8,22 +8,22 @@ one-memory にも書き出すスクリプト（`vault_names.py`・`usage_categor
 |---|---|---|---|
 | 試験の記録の旧い置き場 `<業務フォルダ>/資格/学習データ`（新しい `exams/records` が無く、旧い方があるときだけ使う） | `scripts/agent_paths.py`（`LEGACY_UNDER_BUSINESS`・`rel()`） | 0.13.0 | 未定（移行の段で `exams/records` へ動かせるようにしてから。利用者の記録の置き場を動かすので、確認が要る段になる） |
 | 設定ファイルの `paths` に旧い雛形が書いた既定値そのままの値があるとき、「未指定」とみなす | `scripts/agent_paths.py`（`rel()`） | 0.14.3 | 未定（旧い雛形で作った設定ファイルが残らなくなってから） |
-| 設定ファイルの旧い見出し「AI利用の分類」を、AI 利用の報告・分類の読み取りでも読む（「ログの分類」が無いときだけ） | `scripts/ai_usage_categories.py`・`ai_usage_count.py`・`ai_usage.py`・`memory_extension.py`（読む処理の本体は写し側の `usage_categories.py`） | 0.9.0 より前（推測） | one-memory が外すとき（`docs/compat.md` の同じ行）に合わせる |
+| 設定ファイルの旧い見出し「AI利用の分類」を、AI 利用の報告・分類の読み取りでも読む（「ログの分類」が無いときだけ）。移行の段 `0003-schedule-labels` が、見出しの行が `## AI利用の分類（ai-usage）` と一字一句同じときだけ、新しい見出しに直す （upkeep: settings-heading-log-categories） | `scripts/ai_usage_categories.py`・`ai_usage_count.py`・`ai_usage.py`・`memory_extension.py`（読む処理の本体は写し側の `usage_categories.py`） | 0.9.0 より前（推測） | one-memory が外すとき（`docs/compat.md` の同じ行）に合わせる |
 | タスク一覧の状態「中断」を「待ち」として読む（書き戻すときは「中断」のまま保つ） | `scripts/task_memory.py`（`STATES`） | 0.9.0 より前（推測） | 未定（利用者の tasks.md に「中断」が残らなくなってから） |
 | 設定の `paths.business_root` を、案件の想起（one-memory の `recall_project`・`source_cards`）にも効かせる（差し込み口 `business_root`）。`agent_paths.rel('business_root')` は、設定の値が先、無ければ one-memory の `vault_names.business_folder` に任せる（旧い2列の表のラベル推定もそちら） | `scripts/memory_extension.py`（`business_root`）・`agent_paths.py` | 0.26.0 | 未定（`paths.business_root` を書く利用者がいなくなってから） |
-| 旧い表示名の依頼文を、新しい依頼文と同じに扱う: `dreaming の手順で夜間の整理をして`・`self-improvement の手順で自己改善の点検をして`・`ai-usage の手順で今週のAI利用の図を作って`・`ai-usage の手順で今月のAI利用の図を作って（今月の最後の平日だけ）`。旧い依頼文で登録した定期実行はそのまま動く（`setup` の「古い登録の見直し」が新しい依頼文へ直す案を出す） | `skills/dreaming/SKILL.md`・`skills/self-improvement/SKILL.md`・`skills/ai-usage/SKILL.md`・`skills/setup/SKILL.md`・`docs/scheduling.md`。旧い名前の説明は各スキルの description にも呼び出しの言葉として残す | 0.29.0 | 未定（旧い依頼文の登録が残らなくなってから。0.30.0 より前には外さない） |
-| 日次点検（月〜金16:45）を記憶整理（17:00）に統合した。旧い依頼文 `定期実行ガイドの日次点検に従い、チャットの記録漏れを確認して` で登録した定期実行は、害なく動く（日記の拾い直しだけを行う。記憶整理と同じ手順）。`setup` の「古い登録の見直し」が、消す案を出す | `docs/scheduling.md`（「旧い依頼文も動く」）・`skills/setup/SKILL.md` | 0.30.0 | 未定（日次点検で登録した定期実行が残らなくなってから）。0.31.0 でチャットの記録漏れの確認を外したので、動くのは拾い直しだけ |
-| 日記のログの旧い名前の行（`夜間の整理`・`自己改善の点検`・`AI利用の図`）を、新しい名前（`記憶整理`・`エージェント自己改善`・`週次活動レポート`・`月次活動レポート`）と並べて、数えない行として読む | `scripts/ai_usage_count.py`（`AUTOMATED_PHRASES`） | 0.29.0 | 未定（記憶フォルダの日記に旧い名前の行が残らなくなってから。日記は利用者のデータなので書き換えない） |
-| 設定の旧い欄 `夜間の整理：` を、新しい欄 `記憶整理：` と同じ意味で読む（雛形の差し込みも、どちらの欄にも効く）。利用者の設定ファイルは書き換えない（移行の段は作らない） | `scripts/memory_extension.py`（`starter_text`）・`skills/setup/SKILL.md`・one-memory の `docs/compat.md` | 0.29.0 | one-memory が外すとき（`export/one-memory/overlay/docs/compat.md` の同じ行）に合わせる |
+| 旧い表示名の依頼文を、新しい依頼文と同じに扱う: `dreaming の手順で夜間の整理をして`・`self-improvement の手順で自己改善の点検をして`・`ai-usage の手順で今週のAI利用の図を作って`・`ai-usage の手順で今月のAI利用の図を作って（今月の最後の平日だけ）`。旧い依頼文で登録した定期実行はそのまま動く（`setup` の「古い登録の見直し」が新しい依頼文へ直す案を出す） （upkeep: memory-tidy, self-improve, weekly-report, monthly-report） | `skills/dreaming/SKILL.md`・`skills/self-improvement/SKILL.md`・`skills/ai-usage/SKILL.md`・`skills/setup/SKILL.md`・`docs/scheduling.md`。旧い名前の説明は各スキルの description にも呼び出しの言葉として残す | 0.29.0 | 未定（旧い依頼文の登録が残らなくなってから。0.30.0 より前には外さない） |
+| 日次点検（月〜金16:45）を記憶整理（17:00）に統合した。旧い依頼文 `定期実行ガイドの日次点検に従い、チャットの記録漏れを確認して` で登録した定期実行は、害なく動く（日記の拾い直しだけを行う。記憶整理と同じ手順）。`setup` の「古い登録の見直し」が、消す案を出す （upkeep: daily-check） | `docs/scheduling.md`（「旧い依頼文も動く」）・`skills/setup/SKILL.md` | 0.30.0 | 未定（日次点検で登録した定期実行が残らなくなってから）。0.31.0 でチャットの記録漏れの確認を外したので、動くのは拾い直しだけ |
+| 日記のログの旧い名前の行（`夜間の整理`・`自己改善の点検`・`AI利用の図`）を、新しい名前（`記憶整理`・`エージェント自己改善`・`週次活動レポート`・`月次活動レポート`）と並べて、数えない行として読む （upkeep: diary-old-names） | `scripts/ai_usage_count.py`（`AUTOMATED_PHRASES`） | 0.29.0 | 未定（記憶フォルダの日記に旧い名前の行が残らなくなってから。日記は利用者のデータなので書き換えない） |
+| 設定の旧い欄 `夜間の整理：` を、新しい欄 `記憶整理：` と同じ意味で読む（雛形の差し込みも、どちらの欄にも効く）。欄の名前だけを、移行の段 `0003-schedule-labels` が `記憶整理：` に直す（控えを取ってから。欄の値は変えない。新しい欄がすでにあるときは直さない。規則は `scripts/upkeep_rules.py`）。読む処理は、直す前の形も読み続ける （upkeep: settings-label-memory-tidy） | `scripts/memory_extension.py`（`starter_text`）・`skills/setup/SKILL.md`・one-memory の `docs/compat.md` | 0.29.0 | one-memory が外すとき（`export/one-memory/overlay/docs/compat.md` の同じ行）に合わせる |
 
 ## 外した機能
 
 | 外したもの | 利用者の設定に残っていたとき | 外した版 |
 |---|---|---|
-| チャットの記録漏れの確認（Codex だけ。`scripts/chat_memory.py`・`chat_events.py`・`chat_queue.py`・`chat_review.py`・`chat_weekly.py`、`hooks/codex.json` の Stop・Interrupt、`hook.py` の部品 `chat_record`、`dreaming` の Codex の手順、`docs/scheduling.md` の手順、旧い日次点検の定期実行） | 記憶フォルダの `.agent/chat-changes/` と、Codex の設定フォルダの `work-followup-memory.json` は、使われなくなるだけで、消してよい（害はない）。旧い Codex のフックの定義が `hook.py stop` や `hook.py interrupt` を呼んでいても、何もせず静かに終わる（終了コード 0）。旧い日次点検の定期実行（`定期実行ガイドの日次点検に従い、チャットの記録漏れを確認して`）は、日記の拾い直しだけを行うので害はなく、`setup` の「古い登録の見直し」が消す案を出す | 0.31.0 |
-| ニュース（`briefing` のニュースの節・`scripts/news_freshness.py`・設定の「今日の予定」欄のニュースの指定）。`briefing` は、カレンダーと記憶のタスクから今日必要なものだけを届ける | 設定に残ったニュースの欄は読まないだけ（消さなくてよい） | 0.31.0 |
-| 定期のタスク完了確認（`work-organize` の `references/completion.md`）。タスク管理（`task_board.py`・完了ボタン）は残り、朝の今日の予定に今日のタスクを渡す役になる | 承認済みの定期完了確認の定期実行が残っていても、手順が無いので、消してよい | 0.31.0 |
-| 分野モジュール（設定の「分野モジュールの一覧」の表、`agent-core` の呼び出し、`briefing` の分野ごとの別便）と、初期インタビューの職種・担当業務の質問 | 表も職種の行も読まないだけで、消さなくてよい（害はない。スクリプトはどちらも読んでいなかった）。`briefing` は「今日の予定」だけを届ける | 0.31.0 |
+| チャットの記録漏れの確認（Codex だけ。`scripts/chat_memory.py`・`chat_events.py`・`chat_queue.py`・`chat_review.py`・`chat_weekly.py`、`hooks/codex.json` の Stop・Interrupt、`hook.py` の部品 `chat_record`、`dreaming` の Codex の手順、`docs/scheduling.md` の手順、旧い日次点検の定期実行） （upkeep: daily-check） | 記憶フォルダの `.agent/chat-changes/` と、Codex の設定フォルダの `work-followup-memory.json` は、使われなくなるだけで、消してよい（害はない）。旧い Codex のフックの定義が `hook.py stop` や `hook.py interrupt` を呼んでいても、何もせず静かに終わる（終了コード 0）。旧い日次点検の定期実行（`定期実行ガイドの日次点検に従い、チャットの記録漏れを確認して`）は、日記の拾い直しだけを行うので害はなく、`setup` の「古い登録の見直し」が消す案を出す | 0.31.0 |
+| ニュース（`briefing` のニュースの節・`scripts/news_freshness.py`・設定の「今日の予定」欄のニュースの指定）。`briefing` は、カレンダーと記憶のタスクから今日必要なものだけを届ける （upkeep: removed-news） | 設定に残ったニュースの欄は読まないだけ（消さなくてよい） | 0.31.0 |
+| 定期のタスク完了確認（`work-organize` の `references/completion.md`）。タスク管理（`task_board.py`・完了ボタン）は残り、朝の今日の予定に今日のタスクを渡す役になる （upkeep: task-completion-check） | 承認済みの定期完了確認の定期実行が残っていても、手順が無いので、消してよい | 0.31.0 |
+| 分野モジュール（設定の「分野モジュールの一覧」の表、`agent-core` の呼び出し、`briefing` の分野ごとの別便）と、初期インタビューの職種・担当業務の質問 （upkeep: removed-domain-modules） | 表も職種の行も読まないだけで、消さなくてよい（害はない。スクリプトはどちらも読んでいなかった）。`briefing` は「今日の予定」だけを届ける | 0.31.0 |
 
 ## 外した入口
 
@@ -38,6 +38,7 @@ one-memory にも書き出すスクリプト（`vault_names.py`・`usage_categor
 
 ## 規則
 
+- 旧い形を持つもの（定期実行の名前・時刻・依頼文、設定の欄の名前）を変える、または機能を外すときは、`scripts/upkeep_rules.py` に規則を足し、この表の行の頭に `（upkeep: <規則の id>）` を付ける（利用者の文章・日記など、規則が要らないときは、`NO_RULE` に理由を足して、その id を書く）。足さないと `tests/test_upkeep.py` が落ちる（`docs/upkeep.md`）
 - 新しい互換（旧い形を読み続ける処理）は、この表に足す。足す前に、**移行の段として実装できないか**を考える。段にすれば、控えを取って新しい形へ直せるので、互換の処理を外せる。形式を変える段は `scripts/migrate.py` に足す（`CONTRIBUTING.md`）
 - 表の「入った版」は `git log -S` で調べた版。確かでないものは「推測」と書く
 - one-memory にも書き出すファイル（`export/one-memory/files.txt` に載るもの）の互換は、ここに書かず `export/one-memory/overlay/docs/compat.md` の一覧に書く
