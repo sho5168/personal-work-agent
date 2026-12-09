@@ -1,7 +1,7 @@
 """中を1つの仕事ずつに分けた境界の点検（0.24.0。標準ライブラリだけ）。
 
 - 新しい module は、単独で読み込める（記憶フォルダが未設定でも）
-- 新しい module は、入口（ai_usage・chat_memory）を読み込まない（循環しない）
+- 新しい module は、入口（ai_usage）を読み込まない（循環しない）
 - 互換の入口は、これまでと同じ名前・同じ呼び方・同じ出力を保つ（一時の記憶フォルダで、新しい入口と古い入口を突き合わせる）
 """
 import ast
@@ -24,18 +24,12 @@ sys.path.insert(0, str(SCRIPTS))
 import ai_usage  # noqa: E402
 import ai_usage_chart  # noqa: E402
 import ai_usage_count  # noqa: E402
-import chat_events  # noqa: E402
-import chat_memory  # noqa: E402
-import chat_queue  # noqa: E402
-import chat_review  # noqa: E402
-import chat_weekly  # noqa: E402
 import memory_quality  # noqa: E402
 import work_checkpoint  # noqa: E402
 import work_records  # noqa: E402
 
-NEW_MODULES = ('memory_quality', 'work_records', 'work_checkpoint', 'ai_usage_count', 'ai_usage_chart',
-               'chat_queue', 'chat_events', 'chat_review', 'chat_weekly')
-ENTRY_MODULES = ('ai_usage', 'chat_memory')
+NEW_MODULES = ('memory_quality', 'work_records', 'work_checkpoint', 'ai_usage_count', 'ai_usage_chart')
+ENTRY_MODULES = ('ai_usage',)
 
 
 def imported_names(path):
@@ -95,14 +89,9 @@ class Boundaries(unittest.TestCase):
                     self.assertNotIn(entry, found)
 
     def test_inner_dependencies_run_one_way(self):
-        # 数える側は描く側を知らない。描く側は入口の ai_usage を知らない。チャットの土台は上の段を知らない。
+        # 数える側は描く側を知らない。描く側は入口の ai_usage を知らない。
         self.assertNotIn('ai_usage_chart', imported_names(SCRIPTS / 'ai_usage_count.py'))
         self.assertNotIn('ai_usage', imported_names(SCRIPTS / 'ai_usage_chart.py'))
-        for upper in ('chat_events', 'chat_review', 'chat_weekly'):
-            self.assertNotIn(upper, imported_names(SCRIPTS / 'chat_queue.py'))
-        for peer in ('chat_review', 'chat_weekly'):
-            self.assertNotIn(peer, imported_names(SCRIPTS / 'chat_events.py'))
-        self.assertNotIn('chat_weekly', imported_names(SCRIPTS / 'chat_review.py'))
         # 保存・検索・再開は互いを知らない
         for name, others in (('memory_quality', ('work_records', 'work_checkpoint')), ('work_checkpoint', ('work_records', 'memory_quality')),
                              ('work_records', ('work_checkpoint', 'memory_quality'))):
@@ -116,13 +105,6 @@ class Boundaries(unittest.TestCase):
         for name in ('build_svg', 'build_html', 'hour_range', 'day_segments', 'color_map', 'summary_text', 'md', 'esc', 'fit',
                      'CSS', '_lanes', '_arc_path'):
             self.assertIs(getattr(ai_usage, name), getattr(ai_usage_chart, name), name)
-        for name in ('record', 'record_event', 'scan'):
-            self.assertIs(getattr(chat_memory, name), getattr(chat_events, name), name)
-        for name in ('evidence', 'pending', 'review'):
-            self.assertIs(getattr(chat_memory, name), getattr(chat_review, name), name)
-        self.assertIs(chat_memory.weekly, chat_weekly.weekly)
-        for name in ('turn_key', 'vault_of', 'queue', 'scope', 'read', 'EVENTS', 'ID'):
-            self.assertIs(getattr(chat_memory, name), getattr(chat_queue, name), name)
 
 
 class AgentWorkflowSplit(Base):
@@ -256,90 +238,6 @@ class AiUsageSplit(Base):
         self.assertTrue(lines[0].startswith('合計 2時間15分（開発 1時間30分 / 調べもの 30分 / 文章・資料 15分）'))
         self.assertTrue(lines[1].startswith('書き出し先: '))
         self.assertTrue(lines[2].startswith('注記: '))
-
-
-class ChatMemorySplit(Base):
-    def setUp(self):
-        super().setUp()
-        self.codex = self.base / 'codex'
-        self.codex.mkdir()
-        self.work = self.base / 'repo'
-        self.work.mkdir()
-        self.config = self.codex / 'work-followup-memory.json'
-        self.config.write_text(json.dumps({'projects': [str(self.work)]}), encoding='utf-8')
-        self.now = int(time.time())
-        history = sqlite3.connect(str(self.codex / 'thread_history_1.sqlite'))
-        history.executescript('''
-            CREATE TABLE thread_turns (thread_id TEXT, turn_id TEXT, status TEXT, completed_at INTEGER, root_turn_id TEXT,
-                                       first_user_item_id TEXT, final_agent_item_id TEXT);
-            CREATE TABLE thread_items (thread_id TEXT, item_id TEXT, item_json TEXT);''')
-        history.execute("INSERT INTO thread_turns VALUES ('chat-1', 'turn-1', 'completed', ?, NULL, 'u1', 'a1')", (self.now - 3600,))
-        history.execute("INSERT INTO thread_turns VALUES ('chat-2', 'turn-2', 'completed', ?, NULL, 'u2', 'a2')", (self.now - 1800,))
-        history.executemany('INSERT INTO thread_items VALUES (?, ?, ?)', [
-            ('chat-1', 'u1', json.dumps({'text': '予算の件を直して'})), ('chat-1', 'a1', json.dumps({'text': '直しました'})),
-            ('chat-2', 'u2', json.dumps({'text': '別の作業'})), ('chat-2', 'a2', json.dumps({'text': 'これは対象外'}))])
-        history.commit()
-        history.close()
-        state = sqlite3.connect(str(self.codex / 'state_5.sqlite'))
-        state.execute('CREATE TABLE threads (id TEXT, cwd TEXT, source TEXT, thread_source TEXT)')
-        state.execute("INSERT INTO threads VALUES ('chat-1', ?, 'cli', 'user')", (str(self.work),))
-        state.execute("INSERT INTO threads VALUES ('chat-2', ?, 'cli', 'user')", (str(self.base / 'elsewhere'),))
-        state.commit()
-        state.close()
-
-    def cli(self, *args):
-        return json.loads(self.ok('chat_memory.py', '--config', self.config, *args))
-
-    def test_scan_pending_evidence_review_weekly_flow(self):
-        scanned = self.cli('scan', '--codex-home', self.codex)
-        self.assertEqual((scanned['matched'], scanned['new'], scanned['duplicates']), (1, 1, 0))
-        again = self.cli('scan', '--codex-home', self.codex)
-        self.assertEqual((again['matched'], again['new'], again['duplicates']), (1, 0, 1))   # 重ねて読んでも二重にしない
-        listing = self.cli('pending')
-        self.assertEqual(listing['total_pending'], 1)
-        self.assertEqual(listing['scan_cursor_status'], 'ok')
-        item = listing['pending'][0]
-        self.assertEqual((item['chat'], item['turn'], item['event']), ('chat-1', 'turn-1', 'History'))
-        self.assertEqual(item['id'], chat_queue.turn_key('chat-1', 'turn-1'))
-        evidence = self.cli('evidence', item['id'], '--codex-home', self.codex)
-        self.assertEqual(evidence['user'], {'text': '予算の件を直して', 'truncated': False})
-        self.assertEqual(evidence['assistant'], {'text': '直しました', 'truncated': False})
-        self.assertEqual(evidence['status'], 'completed')
-        weekly = self.cli('weekly', '--codex-home', self.codex, '--until', str(self.now))
-        self.assertEqual(weekly['total'], 1)
-        self.assertEqual(weekly['turns'][0]['user'], '予算の件を直して')
-        self.assertIsNone(weekly['turns'][0]['review'])
-        self.assertIsNone(weekly['next_offset'])
-        reviewed = self.cli('review', item['id'], 'saved', '--improvement', 'none')
-        self.assertEqual((reviewed['review'], reviewed['improvement']), ('saved', 'none'))
-        self.assertEqual(self.cli('pending')['total_pending'], 0)
-        self.assertEqual(self.cli('weekly', '--codex-home', self.codex, '--until', str(self.now))['turns'][0]['review'], 'saved')
-
-    def test_modules_give_the_same_answers_as_the_entry(self):
-        config = json.loads(self.config.read_text(encoding='utf-8'))
-        self.assertEqual(chat_events.scan(config, self.codex)['matched'], 1)
-        root = chat_queue.queue(config)
-        self.assertEqual(root, self.vault / '.agent' / 'chat-changes')
-        def plain(result):
-            self.assertEqual(result.pop('contract'), 'chat_memory/1')   # 名札だけが加わる（docs/contracts.md）
-            return result
-        self.assertEqual(plain(self.cli('pending')), chat_review.pending(root, 60))
-        self.assertEqual(plain(self.cli('weekly', '--codex-home', self.codex, '--until', str(self.now))),
-                         chat_weekly.weekly(config, self.codex, self.now, 0, 30))
-
-    def test_hook_subcommand_is_gone(self):
-        done = self.run_script('chat_memory.py', '--config', self.config, 'hook', stdin='{}')
-        self.assertEqual(done.returncode, 2)   # argparse の使い方の誤り（フックの入口は hook.py stop|interrupt --host codex）
-        self.assertFalse(hasattr(chat_events, 'hook'))
-        self.assertTrue(callable(chat_events.hook_payload))
-
-    def test_review_refuses_a_different_disposition_later(self):
-        self.cli('scan', '--codex-home', self.codex)
-        key = self.cli('pending')['pending'][0]['id']
-        self.cli('review', key, 'saved', '--improvement', 'none')
-        bad = self.run_script('chat_memory.py', '--config', self.config, 'review', key, 'no-change', '--improvement', 'none')
-        self.assertEqual(bad.returncode, 2)
-        self.assertIn('エラー', bad.stderr)
 
 
 if __name__ == '__main__':

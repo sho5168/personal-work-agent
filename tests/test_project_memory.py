@@ -1,4 +1,4 @@
-"""Codex の点検待ちの記録（chat_memory）と、起動の手順文（hook.py session-start と memory_extension の部品 project_rules）の確認（標準ライブラリだけ）。
+"""起動の手順文（hook.py session-start と memory_extension の部品 project_rules）の確認（標準ライブラリだけ）。
 
 - 案件の想起（recall_project・source_cards・project_note_format）の試験は、one-memory が持つ（0.19.0 で部品ごと移った）。ここには、このプラグインだけの
   確認（設定の paths.business_root・案件の手順文の差し込み）を tests/test_stage_c.py に置く
@@ -19,8 +19,6 @@ ROOT = Path(__file__).resolve().parent.parent
 SCRIPTS = ROOT / 'scripts'
 sys.path.insert(0, str(SCRIPTS))
 
-import chat_memory  # noqa: E402
-from file_lock import file_lock  # noqa: E402
 import hook  # noqa: E402
 import memory_boot  # noqa: E402
 import recall_project  # noqa: E402
@@ -62,122 +60,12 @@ class Base(unittest.TestCase):
 
 
 
-class ChatMemoryTests(Base):
-    def setUp(self):
-        super().setUp()
-        self.codex = self.base / 'codex'
-        self.codex.mkdir()
-        self.workdir = self.base / 'repo'
-        self.workdir.mkdir()
-        self.config = self.codex / 'work-followup-memory.json'
-        self.config.write_text(json.dumps({'projects': [str(self.workdir)]}), encoding='utf-8')
-        self.queue = self.vault / '.agent' / 'chat-changes'
-
-    def payload(self, event='Stop', **extra):
-        data = {'hook_event_name': event, 'session_id': 'chat-1', 'turn_id': 'turn-1', 'cwd': str(self.workdir)}
-        data.update(extra)
-        return data
-
-    def run_cli(self, *args, stdin='', env=None):
-        return subprocess.run([sys.executable, '-B', '-X', 'utf8', str(SCRIPTS / 'chat_memory.py'), *args],
-                              input=stdin, capture_output=True, text=True, encoding='utf-8',
-                              env={**os.environ, **self.env, **(env or {})}, timeout=60)
-
-    def hook(self, stdin, env=None):
-        """Codex の Stop・Interrupt は one-memory の hook.py（部品 chat_record）が受ける。何も出さず、終了コード 0。"""
-        event = 'interrupt' if isinstance(stdin, dict) and stdin.get('hook_event_name') == 'Interrupt' else 'stop'
-        done = subprocess.run([sys.executable, '-B', '-X', 'utf8', str(SCRIPTS / 'hook.py'), event, '--host', 'codex'],
-                              input=stdin if isinstance(stdin, str) else json.dumps(stdin), capture_output=True, text=True,
-                              encoding='utf-8', env={**os.environ, **self.env, **(env or {})}, timeout=60)
-        self.assertEqual(done.returncode, 0, done.stderr)
-        self.assertEqual(done.stdout.strip(), '')
-        self.assertNotIn('Traceback', done.stderr)
-        return done
-
-    def records(self):
-        return sorted(self.queue.glob('*.json')) if self.queue.is_dir() else []
-
-    def test_hook_records_under_agent_folder(self):
-        self.hook(self.payload())
-        self.assertEqual(len(self.records()), 1)
-        self.assertFalse((self.vault / 'Attachments').exists())
-
-    def test_stop_and_interrupt_of_one_turn_are_one_record(self):
-        self.hook(self.payload('Stop'))
-        self.hook(self.payload('Interrupt'))
-        config = json.loads(self.config.read_text(encoding='utf-8'))
-        key, created = chat_memory.record_event(config, self.payload('History'))
-        self.assertFalse(created)
-        self.assertEqual([p.stem for p in self.records()], [key])
-
-    def test_hook_without_config(self):
-        self.config.unlink()
-        self.hook(self.payload())
-        self.assertEqual(self.records(), [])
-
-    def test_hook_absorbs_failures(self):
-        cases = {
-            'turn_id が無い': json.dumps({k: v for k, v in self.payload().items() if k != 'turn_id'}),
-            'イベント名が無い': json.dumps({k: v for k, v in self.payload().items() if k != 'hook_event_name'}),
-            '壊れた JSON': '{not json',
-            '空の入力': '',
-            '配列の入力': '[]',
-            '不正なID': json.dumps(self.payload(turn_id='../x')),
-        }
-        for label, stdin in cases.items():
-            with self.subTest(label):
-                self.hook(stdin)
-        self.assertEqual(self.records(), [])
-
-    def test_hook_absorbs_missing_vault_and_broken_config(self):
-        self.hook(self.payload(), env={'WORK_AGENT_VAULT': str(self.base / 'missing')})
-        self.config.write_text('{broken', encoding='utf-8')
-        self.hook(self.payload())
-        self.config.write_text(json.dumps({'projects': [str(self.workdir)], 'vault': str(self.base)}), encoding='utf-8')
-        self.hook(self.payload())   # 記憶フォルダの食い違い
-        self.assertEqual(self.records(), [])
-
-    def test_hook_absorbs_busy_lock(self):
-        key = chat_memory.turn_key('chat-1', 'turn-1')
-        with file_lock(self.queue / f'{key}.lock'):
-            self.hook(self.payload())
-        self.assertEqual(self.records(), [])
-
-    def test_record_event_without_turn_id(self):
-        payload = self.payload()
-        del payload['turn_id']
-        self.assertEqual(chat_memory.record_event({'projects': [str(self.workdir)]}, payload), (None, False))
-
-    def test_vault_mismatch(self):
-        other = self.base / 'other'
-        other.mkdir()
-        with self.assertRaises(ValueError):
-            chat_memory.vault_of({'vault': str(other)})
-        self.assertEqual(chat_memory.vault_of({'vault': str(self.vault)}), self.vault)
-        self.assertEqual(chat_memory.vault_of({}), self.vault)
-
-    def test_pending_and_review(self):
-        self.hook(self.payload())
-        listing = json.loads(self.run_cli('--config', str(self.config), 'pending').stdout)
-        self.assertEqual(listing['total_pending'], 1)
-        key = listing['pending'][0]['id']
-        done = self.run_cli('--config', str(self.config), 'review', key, 'no-change', '--improvement', 'none')
-        self.assertEqual(done.returncode, 0, done.stderr)
-        listing = json.loads(self.run_cli('--config', str(self.config), 'pending').stdout)
-        self.assertEqual(listing['total_pending'], 0)
-
-    def test_pending_after_unknown_id_is_friendly(self):
-        self.hook(self.payload())
-        done = self.run_cli('--config', str(self.config), 'pending', '--after', 'f' * 64)
-        self.assertEqual(done.returncode, 2)
-        self.assertIn('--after', done.stderr)
-        self.assertNotIn('Traceback', done.stderr)
-
-
 class HookWiringTests(unittest.TestCase):
-    def test_stop_and_interrupt_hooks_fall_back_and_never_fail(self):
+    def test_codex_hooks_have_only_session_start_and_prompt(self):
+        # 0.31.0: チャットの記録漏れの確認を外し、Stop・Interrupt は登録しない
         data = json.loads((ROOT / 'hooks' / 'codex.json').read_text(encoding='utf-8'))
-        for event in ('Stop', 'Interrupt'):
+        self.assertEqual(sorted(data['hooks']), ['SessionStart', 'UserPromptSubmit'])
+        for event, arg in (('SessionStart', 'session-start'), ('UserPromptSubmit', 'prompt')):
             with self.subTest(event):
                 command = data['hooks'][event][0]['hooks'][0]['command']
                 parts = [x.strip() for x in command.split('||')]
@@ -185,7 +73,7 @@ class HookWiringTests(unittest.TestCase):
                 self.assertTrue(parts[1].startswith('py -3 '))
                 self.assertEqual(parts[-1], 'true')
                 for part in parts[:3]:
-                    self.assertIn('"${PLUGIN_ROOT}/scripts/hook.py" %s --host codex' % event.lower(), part)
+                    self.assertIn('"${PLUGIN_ROOT}/scripts/hook.py" %s --host codex' % arg, part)
 
 
 class WorkMemoryBootTests(unittest.TestCase):
@@ -327,7 +215,7 @@ class WorkMemoryBootEntranceTests(unittest.TestCase):
         for name in ('hooks/hooks.json', 'hooks/cursor.json', 'hooks.json', 'hooks/codex.json'):
             text = (ROOT / name).read_text(encoding='utf-8')
             self.assertIn('scripts/hook.py', text, name)
-            for old in ('scripts/memory_boot.py', 'scripts/memory_recall.py', 'scripts/memory_hook.py', 'scripts/chat_memory.py'):
+            for old in ('scripts/memory_boot.py', 'scripts/memory_recall.py', 'scripts/memory_hook.py'):
                 self.assertNotIn(old, text, (name, old))
 
 

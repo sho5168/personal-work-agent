@@ -8,11 +8,9 @@
 import json
 import os
 import re
-import sqlite3
 import subprocess
 import sys
 import tempfile
-import time
 import unittest
 from pathlib import Path
 
@@ -75,38 +73,12 @@ class Base(unittest.TestCase):
         self.env = dict(os.environ, PYTHONUTF8='1', PYTHONIOENCODING='utf-8', HOME=str(self.home), USERPROFILE=str(self.home),
                         WORK_AGENT_CONFIG=str(self.base / 'none.json'), WORK_AGENT_VAULT=str(self.vault),
                         CODEX_HOME=str(self.base / 'codex'), CLAUDE_CONFIG_DIR=str(self.home / '.claude'))
-        self.env.pop('WORK_AGENT_NEWS_FEEDS', None)
 
     def run_tool(self, script, *args, expect=0):
         done = subprocess.run([sys.executable, '-B', '-X', 'utf8', str(SCRIPTS / script)] + [str(a) for a in args],
                               capture_output=True, text=True, encoding='utf-8', env=self.env, cwd=str(self.base), timeout=120)
         self.assertEqual(done.returncode, expect, done.stderr)
         return json.loads(done.stdout)
-
-    def codex_history(self):
-        codex = self.base / 'codex'
-        codex.mkdir()
-        work = self.base / 'repo'
-        work.mkdir()
-        config = codex / 'work-followup-memory.json'
-        config.write_text(json.dumps({'projects': [str(work)]}), encoding='utf-8')
-        now = int(time.time())
-        history = sqlite3.connect(str(codex / 'thread_history_1.sqlite'))
-        history.executescript('''
-            CREATE TABLE thread_turns (thread_id TEXT, turn_id TEXT, status TEXT, completed_at INTEGER, root_turn_id TEXT,
-                                       first_user_item_id TEXT, final_agent_item_id TEXT);
-            CREATE TABLE thread_items (thread_id TEXT, item_id TEXT, item_json TEXT);''')
-        history.execute("INSERT INTO thread_turns VALUES ('chat-1', 'turn-1', 'completed', ?, NULL, 'u1', 'a1')", (now - 3600,))
-        history.executemany('INSERT INTO thread_items VALUES (?, ?, ?)', [
-            ('chat-1', 'u1', json.dumps({'text': '予算の件を直して'})), ('chat-1', 'a1', json.dumps({'text': '直しました'}))])
-        history.commit()
-        history.close()
-        state = sqlite3.connect(str(codex / 'state_5.sqlite'))
-        state.execute('CREATE TABLE threads (id TEXT, cwd TEXT, source TEXT, thread_source TEXT)')
-        state.execute("INSERT INTO threads VALUES ('chat-1', ?, 'cli', 'user')", (str(work),))
-        state.commit()
-        state.close()
-        return config, codex
 
     def cases(self):
         """[(契約名, 出力の JSON)]。道具ごとの最初の1件が、文書の「主なキー」の照合に使われる。"""
@@ -134,10 +106,6 @@ class Base(unittest.TestCase):
         data = self.base / 'data.json'
         data.write_text(json.dumps({'next_action': '続き', 'units': [{'id': 'u1', 'status': 'pending', 'inputs': [str(source)]}]}), encoding='utf-8')
         out.append(('work_checkpoint/1', self.run_tool('work_checkpoint.py', state, '--save', data)))
-        config, codex = self.codex_history()
-        out.append(('chat_memory/1', self.run_tool('chat_memory.py', '--config', config, 'scan', '--codex-home', codex)))
-        out.append(('chat_memory/1', self.run_tool('chat_memory.py', '--config', config, 'pending')))
-        out.append(('news_freshness/1', self.run_tool('news_freshness.py')))
         return out
 
 

@@ -162,7 +162,7 @@ Codex 的安装方法请看下文"在 Codex 中使用"。
 
 - 询问记忆文件夹的位置，列出选项（不做推荐），由你自己选择
 - 由智能体创建文件夹和最初的文件
-- 先询问称呼方式（称呼・语气）和定期任务（只需选择。由智能体创建应用的定期任务），然后询问工作情况（职位・常用工具・每周例会・日程和邮件的处理方式・希望它记住的事）。不想回答的可以回答"以后再说"
+- 先询问称呼方式（称呼・语气）和定期任务（只需选择。由智能体创建应用的定期任务），然后询问工作情况（常用工具・每周例会・日程和邮件的处理方式・希望它记住的事）。不想回答的可以回答"以后再说"
 - 把你的回答写入设置、目标和工作笔记
 - 最后用「覚えて: 〜」（"请记住：……"）当场确认记忆在起作用
 
@@ -311,7 +311,7 @@ python -X utf8 scripts/setup.py
 
 #### 放置设置文件
 
-在记忆文件夹根目录的设置文件（`settings.md`。首次设置时由 `templates/settings.md` 生成）中，填入你自己的语气、日程和邮件的权限、领域模块的清单、各领域的栏目。操作手册最先读取这个文件。
+在记忆文件夹根目录的设置文件（`settings.md`。首次设置时由 `templates/settings.md` 生成）中，填入你自己的语气、日程和邮件的权限、各领域的栏目。操作手册最先读取这个文件。
 
 脚本（`scripts/`）使用的记忆文件夹位置、文件夹名称、运行环境（`host`）、连接目标（`services`），在 `~/.work-agent/config.json`（首次设置时创建。模板是 `examples/config.example.json`）中修改（存放位置可用环境变量 `WORK_AGENT_CONFIG` 指定，只指定记忆文件夹的话也可以用 `WORK_AGENT_VAULT`）。只有记忆文件夹的位置没有默认值，必须决定。其他不写的项目按默认值运行。脚本使用的文件夹名称（工作是 `work/…`，任务是 `tasks.md`，备份・批量保存・整理状态等幕后文件放在隐藏文件夹 `.agent/…`）是此设置中 `paths` 的默认值，可以配合记忆文件夹更改。连接目标（`services`）默认未设置。目录・决定日志・日记等核心文件，由操作手册（通过连接器）和脚本（本地）共用。
 
@@ -358,7 +358,6 @@ codex plugin add personal-work-agent@personal-work-agent
 - 专属技能的复制目标是 `~/.agents/skills`
 - 检查用 `python3 -X utf8 scripts/doctor.py --host codex`
 - 会话开始的钩子会运行 `scripts/hook.py`，把项目的操作手册等必须放在记忆文件夹数据边界之外的指示，与文件夹内容分开送达。Claude Code、Cursor、Antigravity 和手动的 `--print` 路径也一样
-- Stop・Interrupt 钩子（`hooks/codex.json`）会把结束或中断的回合记录到记忆文件夹的 `.agent/chat-changes/`（`scripts/hook.py stop|interrupt --host codex`）。在 Codex 中，记忆整理（周一至周五 17:00）会读取这些记录，确认有没有漏记。要使用的话，把目标项目写进 `CODEX_HOME/work-followup-memory.json` 的 `projects`（见 `docs/scheduling.md` 的“Codex の記録漏れの確認（記憶整理の中で）”）
 
 做不到的事：对话日志的补读（`diary_backfill.py`）仅限 Claude Code。
 
@@ -392,11 +391,11 @@ git clone https://github.com/sho5168/personal-work-agent ~/.cursor/plugins/local
     - `memory-index` — 记忆整体目录（index）的制作和维护方法
     - `dreaming` — 夜间记忆整理
     - `dream` — 整理 Claude Code 自身的记忆（auto memory；memory-dreaming 的副本，与记忆文件夹的 `dreaming` 不同）
-  - `briefing` — 根据记忆文件夹和设置，生成并送达早上的"今日日程"。领域模块（例：财务）的早晨部分另行送达。唤醒由入口的定期任务负责（`docs/scheduling.md`）
+  - `briefing` — 根据记忆文件夹和设置，生成并送达早上的"今日日程"。唤醒由入口的定期任务负责（`docs/scheduling.md`）
   - `mail-check` — 读取收件箱，只用最多 5 行告知需要回复或处理的邮件（只读。不发送・回复・删除・整理）。也可以插入早上的"今日日程"。唤醒由入口的定期任务负责
   - `ai-usage` — 把一周内在什么事上花了多少 AI 的情况，做成日程表形式加按类别的饼图的一页 HTML（`scripts/ai_usage.py`。不包含对话内容，文件只留在这台电脑内）
   - `setup` — 首次设置（初始访谈）。由用户选择记忆文件夹的位置（把找到的位置中立地列出），创建最初的结构，询问偏好・权限・目标并写入设置文件
-  - `agent-core` — 智能体的角色和约定的基础（语气・日程・邮件・无法撤销的操作・外部正文的处理・领域模块的调用・入口的可替换性）
+  - `agent-core` — 智能体的角色和约定的基础（语气・日程・邮件・无法撤销的操作・外部正文的处理・入口的可替换性）
   - `work` — 按领域划分的操作手册（工作记录）。专有名称和位置由设置文件决定。还会检索项目的记忆，并确认有没有矛盾。
   - 工作跟进（聊天・邮件・日程的连接目标在设置中选择。Slack・Outlook 只是例子之一，也可以选 Google Chat・Gmail・Google 日历等）：`work-organize`
   - 资格学习：`study-input`・`study-practice`
@@ -404,7 +403,7 @@ git clone https://github.com/sho5168/personal-work-agent ~/.cursor/plugins/local
   - 技能开发：`skill-architecture`・`skill-harness`・`skill-test`，模板 `skill-template`
   - 其他：`visualize`
 - `scripts/` — 首次设置（`setup.py`）・会话开始的载入（`memory_boot.py`）・日记补读（`diary_backfill.py`）・每周 AI 使用图（`ai_usage.py`）・搜索・任务界面等 Python。记忆文件夹的位置和文件夹名称由 `scripts/work_config.py` 从设置中读取
-- `scripts/` 里还有：项目记忆的检索与矛盾确认（`recall_project.py`）、Excel／PDF 的原件卡片（`source_cards.py`）、Codex 每日检查用的记录（`chat_memory.py`）
+- `scripts/` 里还有：项目记忆的检索与矛盾确认（`recall_project.py`）和 Excel／PDF 的原件卡片（`source_cards.py`）
 - `skills/*/references/` — 操作手册引用的细则（记忆整理・学习等）
 - `commands/start.md` — 斜杠命令 `/personal-work-agent:start`（开始首次设置）
 - `install.sh`・`install.ps1` — 从终端安装的一行安装器（添加插件・首次设置・检查）。`scripts/doctor.py` 用于检查

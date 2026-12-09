@@ -162,7 +162,7 @@ Trong cuộc trò chuyện đầu tiên, tác tử làm những việc sau bằn
 
 - Hỏi vị trí thư mục để lưu bộ nhớ, bằng cách liệt kê các lựa chọn (không gợi ý). Bạn tự chọn vị trí
 - Tác tử tạo thư mục và các tệp đầu tiên
-- Hỏi trước cách xưng hô (tên gọi · giọng điệu) và chạy định kỳ (chỉ cần chọn; tác tử tạo các lần chạy định kỳ của ứng dụng), sau đó hỏi về công việc (nghề nghiệp · công cụ hay dùng · họp định kỳ hằng tuần · cách xử lý lịch và thư · điều muốn nó ghi nhớ). Điều gì không muốn trả lời có thể để «để sau»
+- Hỏi trước cách xưng hô (tên gọi · giọng điệu) và chạy định kỳ (chỉ cần chọn; tác tử tạo các lần chạy định kỳ của ứng dụng), sau đó hỏi về công việc (công cụ hay dùng · họp định kỳ hằng tuần · cách xử lý lịch và thư · điều muốn nó ghi nhớ). Điều gì không muốn trả lời có thể để «để sau»
 - Ghi các câu trả lời vào cấu hình, mục tiêu và ghi chú công việc
 - Cuối cùng, bằng 「覚えて: 〜」 («hãy nhớ: …») bạn xác nhận ngay tại chỗ rằng bộ nhớ đang hoạt động
 
@@ -311,7 +311,7 @@ Trong môi trường không mở trực tiếp được thư mục mà chỉ đ�
 
 #### Đặt tệp cấu hình
 
-Trong tệp cấu hình ở thư mục gốc của thư mục bộ nhớ (`settings.md`; được tạo từ `templates/settings.md` khi thiết lập ban đầu), hãy điền giá trị của bạn cho giọng điệu, quyền về lịch và thư, danh sách các mô-đun lĩnh vực và các mục theo từng lĩnh vực. Các quy trình đọc tệp này đầu tiên.
+Trong tệp cấu hình ở thư mục gốc của thư mục bộ nhớ (`settings.md`; được tạo từ `templates/settings.md` khi thiết lập ban đầu), hãy điền giá trị của bạn cho giọng điệu, quyền về lịch và thư, và các mục theo từng lĩnh vực. Các quy trình đọc tệp này đầu tiên.
 
 Vị trí thư mục bộ nhớ, tên thư mục, môi trường chạy (`host`) và nơi kết nối (`services`) mà các script (`scripts/`) dùng được chỉnh trong `~/.work-agent/config.json` (được tạo khi thiết lập ban đầu; mẫu là `examples/config.example.json`) (nơi đặt có thể chỉ định bằng biến môi trường `WORK_AGENT_CONFIG`, nếu chỉ là thư mục bộ nhớ thì cũng có thể dùng `WORK_AGENT_VAULT`). Chỉ riêng vị trí thư mục bộ nhớ là không có giá trị mặc định và nhất định phải quyết định. Các mục khác không ghi thì chạy theo giá trị mặc định. Tên thư mục mà script dùng (công việc là `work/…`, tác vụ là `tasks.md`, phần hậu trường như sao lưu, lưu hàng loạt, trạng thái sắp xếp nằm trong thư mục ẩn `.agent/…`) là giá trị mặc định của `paths` trong cấu hình này, có thể đổi cho khớp với thư mục bộ nhớ. Nơi kết nối (`services`) mặc định là chưa đặt. Các tệp cốt lõi như mục lục, nhật ký quyết định, nhật ký ngày dùng chung giữa quy trình (qua trình kết nối) và script (cục bộ).
 
@@ -358,7 +358,6 @@ Trong ứng dụng, thêm cùng marketplace đó từ `/plugins` rồi cài Pers
 - Nơi sao chép skill riêng là `~/.agents/skills`
 - Kiểm tra bằng `python3 -X utf8 scripts/doctor.py --host codex`
 - Hook lúc bắt đầu phiên chạy `scripts/hook.py`, chuyển các quy trình của dự án và những chỉ dẫn khác phải nằm ngoài ranh giới dữ liệu của thư mục bộ nhớ, tách khỏi nội dung thư mục. Điều tương tự áp dụng cho Claude Code, Cursor, Antigravity và đường thủ công với `--print`
-- Hook Stop và Interrupt (`hooks/codex.json`) ghi mỗi lượt đã xong hoặc bị ngắt vào `.agent/chat-changes/` của thư mục bộ nhớ (`scripts/hook.py stop|interrupt --host codex`). Bước dọn dẹp bộ nhớ (thứ Hai-thứ Sáu 17:00) đọc chúng trong Codex để tìm chỗ bị sót. Để dùng, ghi các dự án cần theo dõi vào `projects` trong `CODEX_HOME/work-followup-memory.json` (xem «Codex の記録漏れの確認（記憶整理の中で）» trong `docs/scheduling.md`)
 
 Việc không làm được: đọc lại nhật ký trò chuyện (`diary_backfill.py`) chỉ có ở Claude Code.
 
@@ -392,11 +391,11 @@ Mở lại Cursor (hoặc chạy «Developer: Reload Window» bằng lệnh), r�
     - `memory-index` — cách tạo và duy trì mục lục (index) của toàn bộ bộ nhớ
     - `dreaming` — sắp xếp bộ nhớ ban đêm
     - `dream` — dọn bộ nhớ của chính Claude Code (auto memory; bản sao của memory-dreaming, khác với `dreaming` của thư mục bộ nhớ)
-  - `briefing` — soạn và gửi «lịch hôm nay» buổi sáng từ thư mục bộ nhớ và cấu hình. Mục buổi sáng của các mô-đun lĩnh vực (ví dụ kế toán) được nhận riêng. Việc khởi chạy do chạy định kỳ của điểm vào đảm nhiệm (`docs/scheduling.md`)
+  - `briefing` — soạn và gửi «lịch hôm nay» buổi sáng từ thư mục bộ nhớ và cấu hình. Việc khởi chạy do chạy định kỳ của điểm vào đảm nhiệm (`docs/scheduling.md`)
   - `mail-check` — đọc hộp thư đến và chỉ báo trong tối đa 5 dòng những thư cần trả lời hoặc xử lý (chỉ đọc. Không gửi, trả lời, xóa hay sắp xếp). Cũng có thể chèn vào «lịch hôm nay» buổi sáng. Việc khởi chạy do chạy định kỳ của điểm vào đảm nhiệm
   - `ai-usage` — biến việc dùng AI vào việc gì và bao nhiêu trong một tuần thành một trang HTML dạng lịch kèm biểu đồ tròn theo phân loại (`scripts/ai_usage.py`. Không chứa nội dung trò chuyện, và tệp chỉ nằm trong máy tính này)
   - `setup` — thiết lập ban đầu (phỏng vấn đầu tiên). Người dùng chọn vị trí thư mục bộ nhớ (các vị trí tìm thấy được liệt kê trung lập), tạo cấu trúc ban đầu, hỏi sở thích · quyền hạn · mục tiêu rồi ghi vào tệp cấu hình
-  - `agent-core` — nền tảng về vai trò và cam kết của tác tử (giọng điệu · lịch · thư · thao tác không thể hoàn tác · cách xử lý văn bản bên ngoài · gọi mô-đun lĩnh vực · khả năng thay đổi điểm vào)
+  - `agent-core` — nền tảng về vai trò và cam kết của tác tử (giọng điệu · lịch · thư · thao tác không thể hoàn tác · cách xử lý văn bản bên ngoài · khả năng thay đổi điểm vào)
   - `work` — quy trình theo lĩnh vực (ghi chép công việc). Tên riêng và địa điểm được quyết định trong tệp cấu hình. Nó cũng tìm trong bộ nhớ của dự án và kiểm tra mâu thuẫn.
   - Theo dõi công việc (nơi kết nối chat · thư · lịch được chọn trong cấu hình. Slack · Outlook chỉ là một ví dụ, cũng có thể chọn Google Chat · Gmail · Google Lịch, v.v.): `work-organize`
   - Học chứng chỉ: `study-input` · `study-practice`
@@ -404,7 +403,7 @@ Mở lại Cursor (hoặc chạy «Developer: Reload Window» bằng lệnh), r�
   - Phát triển skill: `skill-architecture` · `skill-harness` · `skill-test`, mẫu `skill-template`
   - Khác: `visualize`
 - `scripts/` — Python cho thiết lập ban đầu (`setup.py`), nạp lúc bắt đầu phiên (`memory_boot.py`), bổ sung nhật ký (`diary_backfill.py`), biểu đồ dùng AI hằng tuần (`ai_usage.py`), tìm kiếm, màn hình tác vụ, v.v. Vị trí thư mục bộ nhớ và tên thư mục do `scripts/work_config.py` đọc từ cấu hình
-- Cũng trong `scripts/`: tìm kiếm bộ nhớ dự án và kiểm tra mâu thuẫn (`recall_project.py`), thẻ nguồn Excel/PDF (`source_cards.py`) và bản ghi cho bước kiểm tra hằng ngày của Codex (`chat_memory.py`)
+- Cũng trong `scripts/`: tìm kiếm bộ nhớ dự án và kiểm tra mâu thuẫn (`recall_project.py`) và thẻ nguồn Excel/PDF (`source_cards.py`)
 - `skills/*/references/` — các quy tắc chi tiết mà quy trình tham chiếu (sắp xếp bộ nhớ · học tập, v.v.)
 - `commands/start.md` — lệnh gạch chéo `/personal-work-agent:start` (bắt đầu thiết lập ban đầu)
 - `install.sh` · `install.ps1` — trình cài một dòng từ terminal (thêm plugin · thiết lập ban đầu · kiểm tra). `scripts/doctor.py` là phần kiểm tra

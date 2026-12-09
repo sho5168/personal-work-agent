@@ -162,7 +162,7 @@ Codex 的安裝方法請看下文"在 Codex 中使用"。
 
 - 詢問記憶資料夾的位置，列出選項（不做推薦），由你自己選擇
 - 由智慧代理創建資料夾和最初的檔案
-- 先詢問稱呼方式（稱呼・語氣）和定期任務（只需選擇。由智慧代理創建應用的定期任務），然後詢問工作情況（職位・常用工具・每週例會・行程和郵件的處理方式・希望它記住的事）。不想回答的可以回答"以後再說"
+- 先詢問稱呼方式（稱呼・語氣）和定期任務（只需選擇。由智慧代理創建應用的定期任務），然後詢問工作情況（常用工具・每週例會・行程和郵件的處理方式・希望它記住的事）。不想回答的可以回答"以後再說"
 - 把你的回答寫入設定、目標和工作筆記
 - 最後用「覚えて: 〜」（"請記住：……"）當場確認記憶在起作用
 
@@ -311,7 +311,7 @@ python -X utf8 scripts/setup.py
 
 #### 放置設定檔案
 
-在記憶資料夾根目錄的設定檔案（`settings.md`。首次設定時由 `templates/settings.md` 生成）中，填入你自己的語氣、行程和郵件的權限、領域模塊的清單、各領域的欄目。操作手冊最先讀取這個檔案。
+在記憶資料夾根目錄的設定檔案（`settings.md`。首次設定時由 `templates/settings.md` 生成）中，填入你自己的語氣、行程和郵件的權限、各領域的欄目。操作手冊最先讀取這個檔案。
 
 腳本（`scripts/`）使用的記憶資料夾位置、資料夾名稱、執行環境（`host`）、連接目標（`services`），在 `~/.work-agent/config.json`（首次設定時創建。範本是 `examples/config.example.json`）中修改（存放位置可用環境變量 `WORK_AGENT_CONFIG` 指定，只指定記憶資料夾的話也可以用 `WORK_AGENT_VAULT`）。只有記憶資料夾的位置沒有預設值，必須決定。其他不寫的項目按預設值執行。腳本使用的資料夾名稱（工作是 `work/…`，任務是 `tasks.md`，備份・批量保存・整理狀態等幕後檔案放在隱藏資料夾 `.agent/…`）是此設定中 `paths` 的預設值，可以配合記憶資料夾更改。連接目標（`services`）預設未設定。目錄・決定日誌・日記等核心檔案，由操作手冊（透過連接器）和腳本（本地）共用。
 
@@ -358,7 +358,6 @@ codex plugin add personal-work-agent@personal-work-agent
 - 專屬技能的複製目標是 `~/.agents/skills`
 - 檢查用 `python3 -X utf8 scripts/doctor.py --host codex`
 - 會話開始的掛鉤會執行 `scripts/hook.py`，把專案的操作手冊等必須放在記憶資料夾資料邊界之外的指示，與資料夾內容分開送達。Claude Code、Cursor、Antigravity 和手動的 `--print` 路徑也一樣
-- Stop・Interrupt 掛鉤（`hooks/codex.json`）會把結束或中斷的回合記錄到記憶資料夾的 `.agent/chat-changes/`（`scripts/hook.py stop|interrupt --host codex`）。在 Codex 中，記憶整理（週一至週五 17:00）會讀取這些記錄，確認有沒有漏記。要使用的話，把目標專案寫進 `CODEX_HOME/work-followup-memory.json` 的 `projects`（見 `docs/scheduling.md` 的「Codex の記録漏れの確認（記憶整理の中で）」）
 
 做不到的事：對話日誌的補讀（`diary_backfill.py`）僅限 Claude Code。
 
@@ -392,11 +391,11 @@ git clone https://github.com/sho5168/personal-work-agent ~/.cursor/plugins/local
     - `memory-index` — 記憶整體目錄（index）的制作和維護方法
     - `dreaming` — 夜間記憶整理
     - `dream` — 整理 Claude Code 自身的記憶（auto memory；memory-dreaming 的副本，與記憶資料夾的 `dreaming` 不同）
-  - `briefing` — 根據記憶資料夾和設定，生成並送達早上的"今日行程"。領域模塊（例：會計）的早晨部分另行送達。喚醒由入口的定期任務負責（`docs/scheduling.md`）
+  - `briefing` — 根據記憶資料夾和設定，生成並送達早上的"今日行程"。喚醒由入口的定期任務負責（`docs/scheduling.md`）
   - `mail-check` — 讀取收件箱，只用最多 5 行告知需要回復或處理的郵件（只讀。不發送・回復・刪除・整理）。也可以插入早上的"今日行程"。喚醒由入口的定期任務負責
   - `ai-usage` — 把一週內在什麼事上花了多少 AI 的情況，做成行程表形式加按類別的餅圖的一頁 HTML（`scripts/ai_usage.py`。不包含對話內容，檔案只留在這台電腦內）
   - `setup` — 首次設定（初始訪談）。由使用者選擇記憶資料夾的位置（把找到的位置中立地列出），創建最初的結構，詢問偏好・權限・目標並寫入設定檔案
-  - `agent-core` — 智慧代理的角色和約定的基礎（語氣・行程・郵件・無法撤銷的操作・外部正文的處理・領域模塊的調用・入口的可替換性）
+  - `agent-core` — 智慧代理的角色和約定的基礎（語氣・行程・郵件・無法撤銷的操作・外部正文的處理・入口的可替換性）
   - `work` — 按領域劃分的操作手冊（工作記錄）。專有名稱和位置由設定檔案決定。還會檢索專案的記憶，並確認有沒有矛盾。
   - 工作跟進（聊天・郵件・行程的連接目標在設定中選擇。Slack・Outlook 只是例子之一，也可以選 Google Chat・Gmail・Google 日歷等）：`work-organize`
   - 資格學習：`study-input`・`study-practice`
@@ -404,7 +403,7 @@ git clone https://github.com/sho5168/personal-work-agent ~/.cursor/plugins/local
   - 技能開發：`skill-architecture`・`skill-harness`・`skill-test`，範本 `skill-template`
   - 其他：`visualize`
 - `scripts/` — 首次設定（`setup.py`）・會話開始的載入（`memory_boot.py`）・日記補讀（`diary_backfill.py`）・每週 AI 使用圖（`ai_usage.py`）・搜索・任務界面等 Python。記憶資料夾的位置和資料夾名稱由 `scripts/work_config.py` 從設定中讀取
-- `scripts/` 裡還有：專案記憶的檢索與矛盾確認（`recall_project.py`）、Excel／PDF 的原件卡片（`source_cards.py`）、Codex 每日檢查用的記錄（`chat_memory.py`）
+- `scripts/` 裡還有：專案記憶的檢索與矛盾確認（`recall_project.py`）和 Excel／PDF 的原件卡片（`source_cards.py`）
 - `skills/*/references/` — 操作手冊引用的細則（記憶整理・學習等）
 - `commands/start.md` — 斜槓指令 `/personal-work-agent:start`（開始首次設定）
 - `install.sh`・`install.ps1` — 從終端機安裝的一行安裝器（添加外掛・首次設定・檢查）。`scripts/doctor.py` 用於檢查

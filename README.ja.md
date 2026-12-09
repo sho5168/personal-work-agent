@@ -166,7 +166,7 @@ Codex の入れ方は、下の「Codex で使う」を見る。
 
 - 記憶を置くフォルダの場所を、選択肢を並べて聞く（おすすめはしない）。好きな場所を選ぶ
 - フォルダと最初のファイルを、エージェントが作る
-- 呼び方（呼び名・口調）と定期実行（選ぶだけ。アプリの定期実行をエージェントが作る）を先に聞き、そのあと仕事について聞く（職種・よく使うツール・毎週の定例・予定とメールの扱い・覚えておいてほしいこと）。答えたくないものは「あとで」でよい
+- 呼び方（呼び名・口調）と定期実行（選ぶだけ。アプリの定期実行をエージェントが作る）を先に聞き、そのあと仕事について聞く（よく使うツール・毎週の定例・予定とメールの扱い・覚えておいてほしいこと）。答えたくないものは「あとで」でよい
 - 聞いた答えを、設定・目標・仕事のメモに書く
 - 最後に「覚えて: 〜」で、記憶が働くのをその場で確かめる
 
@@ -329,7 +329,7 @@ python -X utf8 scripts/setup.py
 
 #### 設定ファイルを置く
 
-記憶フォルダの直下の設定ファイル（`settings.md`。初回設定で `templates/settings.md` から作られる）に、口調、予定とメールの権限、分野モジュールの一覧、分野別の欄を自分の値で埋める。手順書はこのファイルを最初に読む。
+記憶フォルダの直下の設定ファイル（`settings.md`。初回設定で `templates/settings.md` から作られる）に、口調、予定とメールの権限、分野別の欄を自分の値で埋める。手順書はこのファイルを最初に読む。
 
 スクリプト（`scripts/`）が使う記憶フォルダの場所・フォルダ名・実行環境（`host`）・接続先（`services`）は、`~/.work-agent/config.json`（初回設定で作られる。雛形は `examples/config.example.json`）で直す（置き場は環境変数 `WORK_AGENT_CONFIG`、記憶フォルダだけなら `WORK_AGENT_VAULT` でも指定できる）。記憶フォルダの場所だけは既定値が無く、必ず決める。それ以外の書かない項目は既定値で動く。スクリプトが使うフォルダ名（仕事は `work/…`、タスクは `tasks.md`、バックアップ・一括保存・整理の状態などの裏方は隠しフォルダ `.agent/…`）は、この設定の `paths` の既定値で、記憶フォルダに合わせて変えられる。接続先（`services`）は既定で未設定。目次・決定ログ・日記などの核になるファイルは、手順書（コネクタ経由）とスクリプト（ローカル）で共通。
 
@@ -376,7 +376,6 @@ codex plugin add personal-work-agent@personal-work-agent
 - あなた専用のスキルの写し先は `~/.agents/skills`
 - 点検は `python3 -X utf8 scripts/doctor.py --host codex`
 - セッション開始のフックは `scripts/hook.py` を呼ぶ。案件の手順など、記憶フォルダの外（データの境界の外）で渡すべき指示を、記憶フォルダの中身とは分けて届ける。Claude Code・Cursor・Antigravity・手動の `--print` でも、どの入口でも同じ手順を同じ形で渡す
-- Stop・Interrupt のフック（`hooks/codex.json`）が、終えた・中断したターンを記憶フォルダの `.agent/chat-changes/` に記録する（`scripts/hook.py stop|interrupt --host codex`）。月〜金17:00の記憶整理が、Codex ではこれを読んで記録漏れを確かめる。使うには、`CODEX_HOME/work-followup-memory.json` の `projects` に対象のプロジェクトを書く（選んだプロジェクトだけ。`docs/scheduling.md` の「Codex の記録漏れの確認（記憶整理の中で）」）
 
 できないこと: 会話ログの拾い直し（`diary_backfill.py`）は Claude Code だけ。
 
@@ -410,18 +409,18 @@ Cursor を開き直す（またはコマンドで「Developer: Reload Window」�
     - `memory-index` — 記憶全体の目次（index）の作り方と保ち方
     - `dreaming` — 記憶整理（旧名は夜間の整理）
     - `dream` — Claude Code 自身のメモリ（auto memory）の整理（memory-dreaming の写し。記憶フォルダの `dreaming` とは別）
-  - `briefing` — 朝の「今日の予定」を記憶フォルダと設定から組み立てて届ける。分野モジュール（例: 経理）の朝の節は別便で受け取る。起こすのは入口の定期実行（`docs/scheduling.md`）
+  - `briefing` — 朝の「今日の予定」を記憶フォルダと設定から組み立てて届ける。起こすのは入口の定期実行（`docs/scheduling.md`）
   - `mail-check` — 受信トレイを読み、返事や対応が要るメールだけを最大5行で知らせる（読むだけ。送信・返信・削除・整理はしない）。朝の「今日の予定」にも差し込める。起こすのは入口の定期実行
   - `ai-usage` — 週次・月次の活動レポート（旧名はAI利用の図）。1週間（月次は1か月）にAIを何にどれだけ使ったかを、予定表の形（月次は日ごとの棒）と分類ごとの円グラフの1枚のHTMLにする（`scripts/ai_usage.py`。会話の中身は入れず、ファイルはこのPCの中だけ）
   - `setup` — 初回設定（初期インタビュー）。記憶フォルダの場所を利用者が選び（見つかった場所を並べて選んでもらう）、最初の構成を作り、好み・権限・目標を聞いて設定ファイルに書く
-  - `agent-core` — エージェントの役割と約束の土台（口調・予定・メール・取り消せない操作・外部の本文の扱い・分野モジュールの呼び出し・入口の交換可能性）
+  - `agent-core` — エージェントの役割と約束の土台（口調・予定・メール・取り消せない操作・外部の本文の扱い・入口の交換可能性）
   - `work` — 分野別の手順（仕事の記録）。固有の名前や場所は設定ファイルで決める。案件の記憶も検索し、矛盾があれば確かめる
   - 業務フォロー（チャット・メール・予定の接続先は設定で選ぶ。Slack・Outlook は例の1つで、Google Chat・Gmail・Google カレンダーなども選べる）：`work-organize`
   - 資格学習：`study-input`・`study-practice`
   - エージェント自己改善：`self-improvement`（月・水・金に日記から直し所を提案する）
   - スキル開発：`skill-architecture`・`skill-harness`・`skill-test`、雛形 `skill-template`
   - その他：`visualize`
-- `scripts/` — 初回設定（`setup.py`）・セッション開始の読み込み（`memory_boot.py`）・日記の拾い直し（`diary_backfill.py`）・週次活動レポート（`ai_usage.py`）・案件の記憶検索と矛盾確認（`recall_project.py`）・Excel／PDF の原本カード（`source_cards.py`）・Codex の記録漏れの確認の記録（`chat_memory.py`）・検索・タスク画面などの Python。記憶フォルダの場所・フォルダ名は `scripts/work_config.py` が設定から読む
+- `scripts/` — 初回設定（`setup.py`）・セッション開始の読み込み（`memory_boot.py`）・日記の拾い直し（`diary_backfill.py`）・週次活動レポート（`ai_usage.py`）・案件の記憶検索と矛盾確認（`recall_project.py`）・Excel／PDF の原本カード（`source_cards.py`）・検索・タスク画面などの Python。記憶フォルダの場所・フォルダ名は `scripts/work_config.py` が設定から読む
 - `skills/*/references/` — 手順書から参照する細則（記憶の整理・学習など）
 - `commands/start.md` — スラッシュコマンド `/personal-work-agent:start`（初回設定を始める）
 - `install.sh`・`install.ps1` — 端末から入れる1行インストーラ（プラグインの追加・初回設定・点検）。`scripts/doctor.py` は点検

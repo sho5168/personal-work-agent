@@ -15,8 +15,6 @@
 | `scripts/recall_project.py` | `recall_project/1` | 案件の記憶の想起（`search`）と、確認事項の記録（`ask`・`resolve`） | `lessons`・`relations`・`source_cards`・`questions`・`pending`・`decisions`（`ask`・`resolve` では `ask`・`state`） | 0=成功、2=案件の指定・構成の誤りなど（標準エラーに「エラー: …」） |
 | `scripts/work_records.py` | `work_records/1` | 記憶・タスクの変更の計画（`prepare`）と承認つきの適用（`apply`） | `change`・`approval`（`apply` では `complete`・`task_id`・`journal` など、または `task`・`version`・`written`） | 0=成功、1=指定・承認の不一致などの失敗（標準エラーに理由） |
 | `scripts/work_checkpoint.py` | `work_checkpoint/1` | 作業の区切りの保存（`--save`）と再開（状態ファイルを読む） | `next_action`・`units`・`version`・`pending` | 0=成功、2=記憶フォルダ未設定などの案内、1=証拠の不足・版の不一致などの失敗 |
-| `scripts/chat_memory.py` | `chat_memory/1` | チャットの点検待ち（`scan`・`pending`・`evidence`・`review`・`weekly`） | `matched`・`new`・`duplicates`（`scan` の場合。`pending` では `pending`・`remaining`・`total_pending`） | 0=成功、2=設定・引数の誤り（標準エラーに「エラー: …」） |
-| `scripts/news_freshness.py` | `news_freshness/1` | ニュースの鮮度判定（公開日で判定） | `ok`・`kept`・`rejected`（`ok`=false のときは `reason`・`message`） | 常に 0（定期実行を失敗扱いにしない。呼び出し側は `ok` を見る） |
 
 `recall_project.py`（案件の想起）は、0.26.0 から one-memory にも書き出す（正本はこのリポジトリ。名札 `recall_project/1` は変えない）。
 
@@ -25,7 +23,7 @@
 - 名札は、出力の JSON の一番上のキー `contract`（`<道具>/<番号>`）。道具の名前はスクリプトの名前（`.py` なし）
 - **キーを足すだけなら、番号は上げない。** 読む側は、知らないキーを無視する
 - **キーの名前を変える・消す・意味を変える・形（文字列を配列にするなど）を変えるときは、番号を上げる**（`/1` → `/2`）。そのときは `CHANGELOG.md` に「既存ユーザーへの影響」を書き、手順書（`skills/`）の読み方も直す。名札と表は同じ変更で直す（`tests/test_contracts.py` が照合する）
-- `ok` は、道具がもともと成功・失敗を JSON で出すものだけが持つ（`growth_report.py`・`news_freshness.py`）。値は真偽。ほかの道具は、成功は終了コード 0、失敗は 0 以外と標準エラーで表す（意味を足さない）
+- `ok` は、道具がもともと成功・失敗を JSON で出すものだけが持つ（`growth_report.py`）。値は真偽。ほかの道具は、成功は終了コード 0、失敗は 0 以外と標準エラーで表す（意味を足さない）
 - 失敗の理由は、標準エラーか `reason`・`message` に書き、記憶フォルダの中身を入れない
 
 ## 名札を付けないもの（例外）

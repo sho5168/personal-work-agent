@@ -162,7 +162,7 @@ Codex 설치 방법은 아래 "Codex에서 사용하기"를 보세요.
 
 - 기억을 둘 폴더의 위치를 선택지를 나열해 묻습니다(추천하지 않습니다). 원하는 곳을 직접 고릅니다
 - 폴더와 첫 파일을 에이전트가 만듭니다
-- 호칭(이름·말투)과 정기 실행(고르기만 하면 됨. 앱의 정기 실행을 에이전트가 만듦)을 먼저 묻고, 그다음 업무에 대해 묻습니다(직무·자주 쓰는 도구·매주 정례 회의·일정과 메일의 취급·기억해 두었으면 하는 것). 대답하고 싶지 않은 것은 "나중에"라고 해도 됩니다
+- 호칭(이름·말투)과 정기 실행(고르기만 하면 됨. 앱의 정기 실행을 에이전트가 만듦)을 먼저 묻고, 그다음 업무에 대해 묻습니다(자주 쓰는 도구·매주 정례 회의·일정과 메일의 취급·기억해 두었으면 하는 것). 대답하고 싶지 않은 것은 "나중에"라고 해도 됩니다
 - 들은 답을 설정·목표·업무 메모에 씁니다
 - 마지막으로 「覚えて: 〜」("기억해줘: ~")로 기억이 작동하는지 그 자리에서 확인합니다
 
@@ -311,7 +311,7 @@ python -X utf8 scripts/setup.py
 
 #### 설정 파일 두기
 
-기억 폴더 최상위의 설정 파일(`settings.md`. 초기 설정에서 `templates/settings.md`로부터 만들어짐)에 말투, 일정과 메일의 권한, 분야 모듈의 목록, 분야별 항목을 자신의 값으로 채웁니다. 절차서는 이 파일을 가장 먼저 읽습니다.
+기억 폴더 최상위의 설정 파일(`settings.md`. 초기 설정에서 `templates/settings.md`로부터 만들어짐)에 말투, 일정과 메일의 권한, 분야별 항목을 자신의 값으로 채웁니다. 절차서는 이 파일을 가장 먼저 읽습니다.
 
 스크립트(`scripts/`)가 사용하는 기억 폴더의 위치·폴더 이름·실행 환경(`host`)·연결 대상(`services`)은 `~/.work-agent/config.json`(초기 설정에서 만들어짐. 틀은 `examples/config.example.json`)에서 고칩니다(위치는 환경 변수 `WORK_AGENT_CONFIG`, 기억 폴더만이라면 `WORK_AGENT_VAULT`로도 지정할 수 있음). 기억 폴더의 위치만은 기본값이 없어 반드시 정해야 합니다. 그 외에 쓰지 않은 항목은 기본값으로 동작합니다. 스크립트가 사용하는 폴더 이름(업무는 `work/…`, 작업은 `tasks.md`, 백업·일괄 저장·정리 상태 등의 뒷단은 숨김 폴더 `.agent/…`)은 이 설정의 `paths` 기본값이며, 기억 폴더에 맞춰 바꿀 수 있습니다. 연결 대상(`services`)은 기본적으로 미설정입니다. 목차·결정 로그·일기 같은 핵심 파일은 절차서(커넥터 경유)와 스크립트(로컬)에서 공통입니다.
 
@@ -358,7 +358,6 @@ codex plugin add personal-work-agent@personal-work-agent
 - 나만의 스킬의 복사 위치는 `~/.agents/skills`
 - 점검은 `python3 -X utf8 scripts/doctor.py --host codex`
 - 세션 시작 훅은 `scripts/hook.py`를 호출합니다. 기억 폴더의 데이터 경계 밖에 두어야 하는 프로젝트 절차 등의 지시를, 폴더의 내용과 따로 전달합니다. Claude Code, Cursor, Antigravity, 수동 `--print` 경로에서도 같다
-- Stop·Interrupt 훅(`hooks/codex.json`)이 끝났거나 중단된 턴을 기억 폴더의 `.agent/chat-changes/`에 기록합니다(`scripts/hook.py stop|interrupt --host codex`). 기억 정리(월~금 17:00)가 Codex에서 이를 읽고 기록 누락을 확인합니다. 사용하려면 `CODEX_HOME/work-followup-memory.json`의 `projects`에 대상 프로젝트를 적습니다(`docs/scheduling.md`의 "Codex の記録漏れの確認（記憶整理の中で）" 참조)
 
 할 수 없는 것: 대화 로그 보충(`diary_backfill.py`)은 Claude Code 전용입니다.
 
@@ -392,11 +391,11 @@ Cursor를 다시 열고(또는 "Developer: Reload Window" 실행), 새 대화에
     - `memory-index` — 기억 전체의 목차(index)를 만들고 유지하는 방법
     - `dreaming` — 밤 기억 정리
     - `dream` — Claude Code 자신의 메모리(auto memory) 정리(memory-dreaming의 사본. 메모리 폴더의 `dreaming`과는 별개)
-  - `briefing` — 아침의 "오늘의 일정"을 기억 폴더와 설정으로 구성하여 전달합니다. 분야 모듈(예: 경리)의 아침 절은 별도로 받습니다. 실행시키는 것은 진입점의 정기 실행(`docs/scheduling.md`)
+  - `briefing` — 아침의 "오늘의 일정"을 기억 폴더와 설정으로 구성하여 전달합니다. 실행시키는 것은 진입점의 정기 실행(`docs/scheduling.md`)
   - `mail-check` — 받은편지함을 읽고 답장이나 대응이 필요한 메일만 최대 5줄로 알려 줍니다(읽기만. 전송·답장·삭제·정리는 하지 않음). 아침의 "오늘의 일정"에도 끼워 넣을 수 있습니다. 실행시키는 것은 진입점의 정기 실행
   - `ai-usage` — 1주일 동안 AI를 무엇에 얼마나 썼는지를 일정표 형태와 분류별 원그래프의 HTML 한 장으로 만듭니다(`scripts/ai_usage.py`. 대화 내용은 넣지 않으며, 파일은 이 PC 안에만 있음)
   - `setup` — 초기 설정(첫 인터뷰). 기억 폴더의 위치를 사용자가 고르고(찾은 위치를 중립적으로 나열), 첫 구성을 만들고, 취향·권한·목표를 물어 설정 파일에 씁니다
-  - `agent-core` — 에이전트의 역할과 약속의 토대(말투·일정·메일·되돌릴 수 없는 작업·외부 본문의 취급·분야 모듈의 호출·진입점의 교체 가능성)
+  - `agent-core` — 에이전트의 역할과 약속의 토대(말투·일정·메일·되돌릴 수 없는 작업·외부 본문의 취급·진입점의 교체 가능성)
   - `work` — 분야별 절차(업무 기록). 고유한 이름이나 위치는 설정 파일에서 정합니다. 프로젝트의 기억도 검색하고 모순이 없는지 확인합니다.
   - 업무 후속 관리(채팅·메일·일정의 연결 대상은 설정에서 고릅니다. Slack·Outlook은 예시 중 하나이며 Google Chat·Gmail·Google 캘린더 등도 고를 수 있음): `work-organize`
   - 자격증 학습: `study-input`·`study-practice`
@@ -404,7 +403,7 @@ Cursor를 다시 열고(또는 "Developer: Reload Window" 실행), 새 대화에
   - 스킬 개발: `skill-architecture`·`skill-harness`·`skill-test`, 틀 `skill-template`
   - 기타: `visualize`
 - `scripts/` — 초기 설정(`setup.py`)·세션 시작 시 읽기(`memory_boot.py`)·일기 보충(`diary_backfill.py`)·주간 AI 사용 그림(`ai_usage.py`)·검색·작업 화면 등의 Python. 기억 폴더의 위치와 폴더 이름은 `scripts/work_config.py`가 설정에서 읽습니다
-- `scripts/`에는 프로젝트 기억 검색·모순 확인(`recall_project.py`), Excel·PDF 원본 카드(`source_cards.py`), Codex 일일 점검용 기록(`chat_memory.py`)도 있습니다
+- `scripts/`에는 프로젝트 기억 검색·모순 확인(`recall_project.py`), Excel·PDF 원본 카드(`source_cards.py`)도 있습니다
 - `skills/*/references/` — 절차서가 참조하는 세부 규칙(기억 정리·학습 등)
 - `commands/start.md` — 슬래시 명령 `/personal-work-agent:start`(초기 설정 시작)
 - `install.sh`·`install.ps1` — 터미널에서 설치하는 한 줄 설치 프로그램(플러그인 추가·초기 설정·점검). `scripts/doctor.py`는 점검

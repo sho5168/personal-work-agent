@@ -162,7 +162,7 @@ Lors de la première conversation, l'agent fait ce qui suit avec des mots simple
 
 - Il demande où ranger la mémoire, en listant les choix (sans recommandation). Vous choisissez l'emplacement
 - L'agent crée le dossier et les premiers fichiers
-- Il demande d'abord comment vous appeler (nom et ton) et les exécutions périodiques (il suffit de choisir ; l'agent crée les exécutions périodiques de l'app), puis il interroge sur votre travail (poste, outils habituels, réunions hebdomadaires, traitement de l'agenda et des e-mails, ce que vous voulez qu'il retienne). Ce que vous ne voulez pas dire peut rester pour « plus tard »
+- Il demande d'abord comment vous appeler (nom et ton) et les exécutions périodiques (il suffit de choisir ; l'agent crée les exécutions périodiques de l'app), puis il interroge sur votre travail (outils habituels, réunions hebdomadaires, traitement de l'agenda et des e-mails, ce que vous voulez qu'il retienne). Ce que vous ne voulez pas dire peut rester pour « plus tard »
 - Il écrit vos réponses dans la configuration, les objectifs et les notes de travail
 - Enfin, avec 「覚えて: 〜」 (« souviens-toi : … »), vous vérifiez sur-le-champ que la mémoire fonctionne
 
@@ -311,7 +311,7 @@ Dans les environnements où l'on ne peut pas ouvrir le dossier directement et o�
 
 #### Placer le fichier de configuration
 
-Dans le fichier de configuration situé à la racine du dossier de mémoire (`settings.md` ; créé lors de la configuration initiale à partir de `templates/settings.md`), remplissez avec vos valeurs le ton, les autorisations d'agenda et d'e-mail, la liste des modules de domaine et les champs propres à chaque domaine. Les procédures lisent ce fichier en premier.
+Dans le fichier de configuration situé à la racine du dossier de mémoire (`settings.md` ; créé lors de la configuration initiale à partir de `templates/settings.md`), remplissez avec vos valeurs le ton, les autorisations d'agenda et d'e-mail et les champs propres à chaque domaine. Les procédures lisent ce fichier en premier.
 
 L'emplacement du dossier de mémoire, les noms de dossiers, l'environnement d'exécution (`host`) et les destinations de connexion (`services`) utilisés par les scripts (`scripts/`) se modifient dans `~/.work-agent/config.json` (créé lors de la configuration initiale ; modèle : `examples/config.example.json`) (l'emplacement peut être indiqué par la variable d'environnement `WORK_AGENT_CONFIG` et, s'il s'agit seulement du dossier de mémoire, aussi par `WORK_AGENT_VAULT`). Seul l'emplacement du dossier de mémoire n'a pas de valeur par défaut et doit toujours être décidé. Ce que vous n'écrivez pas fonctionne avec les valeurs par défaut. Les noms de dossiers utilisés par les scripts (travail dans `work/…`, tâches dans `tasks.md`, et les éléments internes comme les sauvegardes, l'enregistrement groupé et l'état du rangement dans le dossier caché `.agent/…`) sont les valeurs par défaut de `paths` dans cette configuration et peuvent être modifiés pour s'adapter à votre dossier de mémoire. Les destinations de connexion (`services`) ne sont pas définies par défaut. Les fichiers centraux, comme l'index, le journal des décisions et le journal quotidien, sont communs aux procédures (via connecteur) et aux scripts (en local).
 
@@ -358,7 +358,6 @@ Différences :
 - Les skills personnelles sont copiées dans `~/.agents/skills`
 - La vérification se fait avec `python3 -X utf8 scripts/doctor.py --host codex`
 - Le hook de début de session lance `scripts/hook.py`, qui remet les procédures du projet et d'autres consignes devant rester hors de la frontière de données du dossier de mémoire, séparément de son contenu. Il en va de même pour Claude Code, Cursor, Antigravity et la voie manuelle avec `--print`
-- Les hooks Stop et Interrupt (`hooks/codex.json`) consignent chaque tour terminé ou interrompu dans `.agent/chat-changes/` du dossier de mémoire (`scripts/hook.py stop|interrupt --host codex`). Le rangement de la mémoire (lundi-vendredi, 17:00) les lit dans Codex pour repérer les oublis. Pour l'utiliser, indiquez les projets visés dans `projects` de `CODEX_HOME/work-followup-memory.json` (voir « Codex の記録漏れの確認（記憶整理の中で） » dans `docs/scheduling.md`)
 
 Ce qui n'est pas possible : relire les journaux de conversation (`diary_backfill.py`) ne fonctionne que sur Claude Code.
 
@@ -392,11 +391,11 @@ Différences :
     - `memory-index` — comment créer et entretenir l'index (index) de toute la mémoire
     - `dreaming` — rangement nocturne de la mémoire
     - `dream` — rangement de la mémoire propre de Claude Code (auto memory ; copie de memory-dreaming, distinct du `dreaming` du dossier de mémoire)
-  - `briefing` — compose et remet l'« agenda du jour » du matin à partir du dossier de mémoire et de la configuration. La section matinale des modules de domaine (par exemple la comptabilité) est reçue séparément. Le déclenchement est assuré par l'exécution périodique du point d'entrée (`docs/scheduling.md`)
+  - `briefing` — compose et remet l'« agenda du jour » du matin à partir du dossier de mémoire et de la configuration. Le déclenchement est assuré par l'exécution périodique du point d'entrée (`docs/scheduling.md`)
   - `mail-check` — lit la boîte de réception et signale, en 5 lignes au plus, seulement les e-mails qui demandent une réponse ou une action (lecture seule. N'envoie, ne répond, ne supprime ni ne classe). Peut aussi être inséré dans l'« agenda du jour » du matin. Le déclenchement est assuré par l'exécution périodique du point d'entrée
   - `ai-usage` — transforme en une seule page HTML, sous forme d'agenda et de diagrammes circulaires par catégorie, à quoi et combien l'IA a été utilisée pendant une semaine (`scripts/ai_usage.py`. Ne contient pas le contenu des conversations, et les fichiers restent uniquement sur ce PC)
   - `setup` — configuration initiale (entretien de départ). L'utilisateur choisit l'emplacement du dossier de mémoire (les emplacements trouvés sont listés sans recommandation), l'organisation initiale est créée, et l'on interroge sur les préférences, autorisations et objectifs pour les écrire dans le fichier de configuration
-  - `agent-core` — la base du rôle et des engagements de l'agent (ton, agenda, e-mail, actions irréversibles, traitement du texte externe, appel des modules de domaine, interchangeabilité des points d'entrée)
+  - `agent-core` — la base du rôle et des engagements de l'agent (ton, agenda, e-mail, actions irréversibles, traitement du texte externe, interchangeabilité des points d'entrée)
   - `work` — procédures par domaine (enregistrement du travail). Les noms et lieux propres se décident dans le fichier de configuration. Il cherche aussi dans la mémoire du projet et vérifie les contradictions.
   - Suivi du travail (la destination de connexion du chat, de l'e-mail et de l'agenda se choisit dans la configuration. Slack et Outlook ne sont qu'un exemple ; on peut aussi choisir Google Chat, Gmail, Google Agenda, etc.) : `work-organize`
   - Étude des certifications : `study-input` · `study-practice`
@@ -404,7 +403,7 @@ Différences :
   - Développement de skills : `skill-architecture` · `skill-harness` · `skill-test`, modèle `skill-template`
   - Autres : `visualize`
 - `scripts/` — Python pour la configuration initiale (`setup.py`), le chargement au début de la session (`memory_boot.py`), la récupération du journal quotidien (`diary_backfill.py`), le graphique hebdomadaire d'usage de l'IA (`ai_usage.py`), la recherche, l'écran des tâches, etc. L'emplacement du dossier de mémoire et les noms de dossiers sont lus dans la configuration par `scripts/work_config.py`
-- Également dans `scripts/` : recherche dans la mémoire du projet et vérification des contradictions (`recall_project.py`), fiches d'origine Excel/PDF (`source_cards.py`) et enregistrements de la vérification quotidienne de Codex (`chat_memory.py`)
+- Également dans `scripts/` : recherche dans la mémoire du projet et vérification des contradictions (`recall_project.py`) et fiches d'origine Excel/PDF (`source_cards.py`)
 - `skills/*/references/` — règles détaillées auxquelles renvoient les procédures (rangement de la mémoire, apprentissage, etc.)
 - `commands/start.md` — commande slash `/personal-work-agent:start` (démarrer la configuration initiale)
 - `install.sh` · `install.ps1` — installateur en une ligne depuis le terminal (ajout du plugin, configuration initiale, vérification). `scripts/doctor.py` est la vérification

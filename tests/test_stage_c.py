@@ -229,8 +229,8 @@ class ProjectRulesComponentTests(Base):
         self.assertEqual(hook.registered('session-start', 'claude-code'), ['project_rules', 'memory_boot', 'memory_hook:session-start'])
         self.assertEqual(hook.registered('prompt', 'claude-code'), ['memory_recall'])
         self.assertEqual(hook.registered('session-end', 'claude-code'), ['memory_hook:session-end'])
-        self.assertEqual(hook.registered('stop', 'codex'), ['chat_record'])
-        self.assertEqual(hook.registered('interrupt', 'codex'), ['chat_record'])
+        self.assertEqual(hook.registered('stop', 'codex'), [])    # 0.31.0 でチャットの記録漏れの確認を外した
+        self.assertEqual(hook.registered('interrupt', 'codex'), [])
         self.assertEqual(hook.registered('stop', 'claude-code'), [])
 
     def test_rules_come_first_and_equal_the_old_prefix(self):
@@ -286,36 +286,18 @@ class ProjectRulesComponentTests(Base):
         self.assertEqual(old, new)
 
 
-class CodexChatHookTests(Base):
-    def setUp(self):
-        super().setUp()
-        self.workdir = self.base / 'repo'
-        self.workdir.mkdir()
-        (self.codex / 'work-followup-memory.json').write_text(json.dumps({'projects': [str(self.workdir)]}), encoding='utf-8')
+class OldCodexHookTests(Base):
+    """0.31.0: 旧い Codex のフックの定義が hook.py stop|interrupt を呼んでも、何もせず静かに終わる（記憶フォルダへ書かない）。"""
 
-    def records(self):
-        folder = self.vault / '.agent' / 'chat-changes'
-        return sorted(p.name for p in folder.glob('*.json')) if folder.is_dir() else []
-
-    def payload(self, event, turn):
-        return json.dumps({'hook_event_name': event, 'session_id': 'chat-1', 'turn_id': turn, 'cwd': str(self.workdir)})
-
-    def test_stop_and_interrupt_through_hook_py_record_one_turn_each(self):
-        out = self.run_script('hook.py', ['stop', '--host', 'codex'], self.payload('Stop', 'turn-1'))
-        self.assertEqual(out, '')
-        self.run_script('hook.py', ['interrupt', '--host', 'codex'], self.payload('Interrupt', 'turn-2'))
-        self.assertEqual(len(self.records()), 2)
-        self.run_script('hook.py', ['interrupt', '--host', 'codex'], self.payload('Interrupt', 'turn-1'))   # 同じ応答回は1件のまま
-        self.assertEqual(len(self.records()), 2)
-
-    def test_failures_are_absorbed(self):
-        for stdin in ('', '{not json', '[]', json.dumps({'hook_event_name': 'Stop'})):
-            with self.subTest(stdin=stdin):
-                self.assertEqual(self.run_script('hook.py', ['stop', '--host', 'codex'], stdin), '')
-        (self.codex / 'work-followup-memory.json').unlink()
-        self.assertEqual(self.run_script('hook.py', ['stop', '--host', 'codex'], self.payload('Stop', 'turn-9')), '')
-        self.assertEqual(self.records(), [])
-
+    def test_stop_and_interrupt_do_nothing(self):
+        workdir = self.base / 'repo'
+        workdir.mkdir()
+        payload = json.dumps({'hook_event_name': 'Stop', 'session_id': 'chat-1', 'turn_id': 'turn-1', 'cwd': str(workdir)})
+        for event in ('stop', 'interrupt'):
+            for stdin in (payload, '', '{not json', '[]'):
+                with self.subTest(event=event, stdin=stdin):
+                    self.assertEqual(self.run_script('hook.py', [event, '--host', 'codex'], stdin), '')
+        self.assertFalse((self.vault / '.agent' / 'chat-changes').exists())
 
 
 def commands(data, nested=True):
@@ -361,18 +343,19 @@ class UpgradeHookFilesTests(unittest.TestCase):
         for name, relative in self.CURRENT.items():
             with self.subTest(name):
                 before, after = commands(json.loads(self.PREVIOUS[name])), commands(self.load(relative))
-                self.assertEqual(set(before), set(after))
+                dropped = {'Stop', 'Interrupt'} if name == 'codex' else set()   # 0.31.0 で Codex の Stop・Interrupt を外した
+                self.assertEqual(set(before) - dropped, set(after))
                 for event, items in before.items():
+                    if event in dropped:
+                        continue
                     self.assertLessEqual(after[event][0]['timeout'], max(i['timeout'] for i in items))
                     self.assertGreaterEqual(after[event][0]['timeout'], min(i['timeout'] for i in items))
 
-    def test_codex_registers_all_previous_events(self):
+    def test_codex_registers_session_start_and_prompt_only(self):
         before, after = commands(json.loads(PREVIOUS_CODEX)), commands(self.load('hooks/codex.json'))
         self.assertEqual(sorted(before), ['Interrupt', 'SessionStart', 'Stop', 'UserPromptSubmit'])
-        self.assertEqual(sorted(after), sorted(before))
-        self.assertEqual(after['Stop'][0]['timeout'], 3)
-        self.assertEqual(after['Interrupt'][0]['timeout'], 3)
-        for event, arg in (('SessionStart', 'session-start'), ('UserPromptSubmit', 'prompt'), ('Stop', 'stop'), ('Interrupt', 'interrupt')):
+        self.assertEqual(sorted(after), ['SessionStart', 'UserPromptSubmit'])
+        for event, arg in (('SessionStart', 'session-start'), ('UserPromptSubmit', 'prompt')):
             self.assertIn('hook.py" %s --host codex' % arg, after[event][0]['command'])
 
     def test_claude_matchers_are_kept_and_every_duty_has_a_component(self):
@@ -385,7 +368,7 @@ class UpgradeHookFilesTests(unittest.TestCase):
         names = hook.registered('session-start', 'claude-code') + hook.registered('prompt', 'claude-code') + hook.registered('session-end', 'claude-code')
         for needed in ('memory_boot', 'memory_hook:session-start', 'memory_recall', 'memory_hook:session-end', 'project_rules'):
             self.assertIn(needed, names)
-        self.assertIn('chat_record', hook.registered('stop', 'codex') + hook.registered('interrupt', 'codex'))
+        self.assertEqual(hook.registered('stop', 'codex') + hook.registered('interrupt', 'codex'), [])
 
     def test_hosts_in_commands(self):
         for relative, host in (('hooks/hooks.json', 'claude-code'), ('hooks/codex.json', 'codex'), ('hooks/cursor.json', 'cursor'), ('hooks.json', 'antigravity')):

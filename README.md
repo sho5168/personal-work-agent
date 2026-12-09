@@ -162,7 +162,7 @@ In the first conversation, the agent does the following in plain language. You o
 
 - It asks where to put your memory folder, by listing the choices (no recommendation). You pick any location
 - It creates the folder and the first files for you
-- It first asks what to call you and the tone you prefer, and which scheduled runs you want (just pick; the agent creates them in the app you are using). Then it asks about your work (your role, tools you use, weekly routines, how calendar and email may be handled, anything it should remember). Anything you'd rather skip can be "later"
+- It first asks what to call you and the tone you prefer, and which scheduled runs you want (just pick; the agent creates them in the app you are using). Then it asks about your work (tools you use, weekly routines, how calendar and email may be handled, anything it should remember). Anything you'd rather skip can be "later"
 - It writes your answers into your settings, goals, and work notes
 - Finally, with an "I'll remember: …" exchange, you see the memory working on the spot
 
@@ -324,7 +324,7 @@ In an environment that cannot open the folder directly and can only read/write t
 
 #### The settings file
 
-In the settings file at the top of the memory folder (`settings.md`, created from `templates/settings.md` at setup), fill in your tone, calendar and email permissions, the list of domain modules, and per-domain fields. The skills read this file first.
+In the settings file at the top of the memory folder (`settings.md`, created from `templates/settings.md` at setup), fill in your tone, calendar and email permissions and per-domain fields. The skills read this file first.
 
 What the scripts use — memory folder location, folder names, the runtime environment (`host`), and connections (`services`) — is set in `~/.work-agent/config.json` (created at setup; template: `examples/config.example.json`). Locations can also be given by environment variables (`WORK_AGENT_CONFIG`, or `WORK_AGENT_VAULT` for just the memory folder). The memory folder location has no default and must always be chosen; anything you don't write uses defaults. Folder names used by scripts (work under `work/…`, tasks in `tasks.md`, working files in the hidden `.agent/…`) have defaults under `paths` in the settings and can be adapted to your memory folder. Connections (`services`) are unset by default. Core files such as the index, decision log, and diary are shared between the skills (via connector) and the scripts (local).
 
@@ -371,7 +371,6 @@ Differences:
 - Personal skills are synced to `~/.agents/skills`
 - Health check: `python3 -X utf8 scripts/doctor.py --host codex`
 - The session-start hook runs `scripts/hook.py`, which delivers project procedures and other instructions that must sit outside the memory folder's data boundary, separately from the folder's contents. The same applies to Claude Code, Cursor, Antigravity and the manual `--print` path
-- The Stop and Interrupt hooks (`hooks/codex.json`) record each finished or interrupted turn in the memory folder's `.agent/chat-changes/` (`scripts/hook.py stop|interrupt --host codex`). On Codex, the memory tidy (Mon-Fri 17:00) reads them to catch missed records. To use it, list the target projects under `projects` in `CODEX_HOME/work-followup-memory.json` (see "Codex の記録漏れの確認（記憶整理の中で）" in `docs/scheduling.md`)
 
 Not available: conversation-log backfill (`diary_backfill.py`) is Claude Code only.
 
@@ -405,11 +404,11 @@ Differences:
     - `memory-index` — how to build and maintain the memory folder's index
     - `dreaming` — the nightly memory consolidation
     - `dream` — tidying Claude Code's own memory (auto memory; a copy of memory-dreaming, separate from the memory folder's `dreaming`)
-  - `briefing` — builds the morning "today's plan" from the memory folder and settings and delivers it. A domain module's (e.g. accounting) morning section is received and delivered separately. The scheduled run that wakes it is set up by the entry point (`docs/scheduling.md`)
+  - `briefing` — builds the morning "today's plan" from the memory folder and settings and delivers it. The scheduled run that wakes it is set up by the entry point (`docs/scheduling.md`)
   - `mail-check` — reads the inbox and reports only the mails that need your action, in at most 5 lines (read-only: never sends, replies, deletes, or files). It can also be inserted into the morning plan. Woken by the entrance's scheduled run
   - `ai-usage` — turns a week of AI use into one HTML figure: a calendar-style week view and a per-category pie chart (`scripts/ai_usage.py`; no conversation content in the figure, and the file stays on this PC)
   - `setup` — first-time setup (the initial interview). The user picks the memory folder location (detected locations are listed neutrally), the initial structure is created, and preferences, permissions, and goals are written to the settings file
-  - `agent-core` — the foundation of the agent's role and promises (tone, calendar, email, irreversible actions, how to treat external text, calling domain modules, interchangeable entry points)
+  - `agent-core` — the foundation of the agent's role and promises (tone, calendar, email, irreversible actions, how to treat external text, interchangeable entry points)
   - `work` — domain procedures (keeping work records). Names and places specific to you come from the settings file. It also searches project memory and checks for conflicts.
   - Work follow-up (chat, email, and calendar connections are chosen in settings — Slack and Outlook are just examples; Google Chat, Gmail, and Google Calendar work too): `work-organize`
   - Exam study: `study-input`, `study-practice`
@@ -417,7 +416,7 @@ Differences:
   - Skill development: `skill-architecture`, `skill-harness`, `skill-test`, and the `skill-template` template
   - Other: `visualize`
 - `scripts/` — Python for first-time setup (`setup.py`), session-start loading (`memory_boot.py`), diary backfill (`diary_backfill.py`), the weekly AI-use figure (`ai_usage.py`), search, a task view, and more. The memory folder location and folder names are read from settings by `scripts/work_config.py`
-- Also in `scripts/`: project memory search and conflict check (`recall_project.py`), Excel/PDF source cards (`source_cards.py`), and the records for the Codex missed-record check (`chat_memory.py`)
+- Also in `scripts/`: project memory search and conflict check (`recall_project.py`), and Excel/PDF source cards (`source_cards.py`)
 - `skills/*/references/` — detailed rules referenced from the skills (memory consolidation, study, …)
 - `commands/start.md` — the slash command `/personal-work-agent:start` (starts first-time setup)
 - `install.sh` / `install.ps1` — one-line terminal installers (add the plugin, run setup, run the health check). `scripts/doctor.py` is the health check

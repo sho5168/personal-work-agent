@@ -8,7 +8,7 @@
 4. AI利用の分類: 設定の節は旧い見出し「AI利用の分類」も読む（usage_categories の互換）。実体は ai_usage_categories.py
 5. 日記の不満・訂正の印: 追記の道具には足さず、行の頭に「[不満] 」「[訂正] 」を付けた文を渡す（手順書 work-conventions）
 6. 業務フォルダ（business_root）: 設定の paths.business_root があれば、それを案件の想起（recall_project・source_cards）にも使う
-7. フックの部品（hook_components）: セッション開始の案件の手順文（データの区切りの外）と、Codex の Stop・Interrupt の記録。入口は one-memory の hook.py
+7. フックの部品（hook_components）: セッション開始の案件の手順文（データの区切りの外）。入口は one-memory の hook.py
 
 この module は import 時に何も読み込まない（他の module と循環しないよう、必要なものは関数の中で import する）。
 """
@@ -106,20 +106,9 @@ def _project_rules(ctx):
     return project_rules_text()
 
 
-def _chat_record(ctx):
-    """Codex の Stop・Interrupt: 点検待ちに応答回を記録する（何も出さない）。"""
-    import chat_events
-    import chat_memory
-    if isinstance(ctx.payload, dict):
-        chat_events.hook_payload(chat_memory.CONFIG, ctx.payload)
-    return None
-
-
 def hook_components(event, host):
     if event == 'session-start':
         return [{'name': 'project_rules', 'where': 'first', 'run': _project_rules}]
-    if event in ('stop', 'interrupt') and host == 'codex':
-        return [{'name': 'chat_record', 'run': _chat_record}]
     return []
 
 

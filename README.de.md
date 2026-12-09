@@ -162,7 +162,7 @@ Im ersten Gespräch tut der Agent in einfachen Worten Folgendes. Sie müssen nur
 
 - Er fragt, wo das Gedächtnis liegen soll, indem es die Möglichkeiten auflistet (ohne Empfehlung). Sie wählen den Ort selbst
 - Der Agent legt den Ordner und die ersten Dateien an
-- Er fragt zuerst, wie er Sie ansprechen soll (Anrede und Tonfall), und nach den regelmäßigen Läufen (nur auswählen; der Agent erstellt die regelmäßigen Läufe der App), und danach nach Ihrer Arbeit (Berufsbild, häufig genutzte Werkzeuge, wöchentliche Termine, Umgang mit Terminen und E-Mails, was er sich merken soll). Was Sie nicht beantworten möchten, kann auf „später“ bleiben
+- Er fragt zuerst, wie er Sie ansprechen soll (Anrede und Tonfall), und nach den regelmäßigen Läufen (nur auswählen; der Agent erstellt die regelmäßigen Läufe der App), und danach nach Ihrer Arbeit (häufig genutzte Werkzeuge, wöchentliche Termine, Umgang mit Terminen und E-Mails, was er sich merken soll). Was Sie nicht beantworten möchten, kann auf „später“ bleiben
 - Er schreibt die Antworten in die Konfiguration, die Ziele und die Arbeitsnotizen
 - Zum Schluss prüfen Sie mit 「覚えて: 〜」 („merk dir: …“) sofort, dass das Gedächtnis arbeitet
 
@@ -311,7 +311,7 @@ In Umgebungen, in denen man den Ordner nicht direkt öffnen kann und nur über e
 
 #### Konfigurationsdatei ablegen
 
-In der Konfigurationsdatei im Hauptverzeichnis des Gedächtnisordners (`settings.md`; bei der Ersteinrichtung aus `templates/settings.md` erstellt) tragen Sie mit Ihren eigenen Werten Tonfall, Berechtigungen für Termine und E-Mails, die Liste der Bereichsmodule und die Felder je Bereich ein. Die Arbeitsanleitungen lesen diese Datei zuerst.
+In der Konfigurationsdatei im Hauptverzeichnis des Gedächtnisordners (`settings.md`; bei der Ersteinrichtung aus `templates/settings.md` erstellt) tragen Sie mit Ihren eigenen Werten Tonfall, Berechtigungen für Termine und E-Mails und die Felder je Bereich ein. Die Arbeitsanleitungen lesen diese Datei zuerst.
 
 Ort des Gedächtnisordners, Ordnernamen, Ausführungsumgebung (`host`) und Verbindungsziele (`services`), die die Skripte (`scripts/`) verwenden, werden in `~/.work-agent/config.json` angepasst (bei der Ersteinrichtung erstellt; Vorlage: `examples/config.example.json`) (der Speicherort lässt sich über die Umgebungsvariable `WORK_AGENT_CONFIG` angeben, nur der Gedächtnisordner auch über `WORK_AGENT_VAULT`). Nur für den Ort des Gedächtnisordners gibt es keinen Standardwert; er muss immer festgelegt werden. Alles andere, was Sie nicht eintragen, läuft mit den Standardwerten. Die von den Skripten verwendeten Ordnernamen (Arbeit unter `work/…`, Aufgaben in `tasks.md`, Internes wie Sicherungen, Sammelspeichern und der Zustand des Aufräumens im versteckten Ordner `.agent/…`) sind die Standardwerte von `paths` in dieser Konfiguration und lassen sich an Ihren Gedächtnisordner anpassen. Die Verbindungsziele (`services`) sind standardmäßig nicht gesetzt. Die Kerndateien wie Inhaltsverzeichnis, Entscheidungsprotokoll und Tagebuch sind für die Arbeitsanleitungen (über Konnektor) und die Skripte (lokal) gemeinsam.
 
@@ -358,7 +358,6 @@ Unterschiede:
 - Eigene Skills werden nach `~/.agents/skills` kopiert
 - Die Prüfung ist `python3 -X utf8 scripts/doctor.py --host codex`
 - Der Hook beim Sitzungsstart ruft `scripts/hook.py` auf. Es liefert Projektabläufe und andere Anweisungen, die außerhalb der Datengrenze des Gedächtnisordners liegen müssen, getrennt vom Inhalt des Ordners. Dasselbe gilt für Claude Code, Cursor, Antigravity und den manuellen Weg mit `--print`
-- Die Hooks Stop und Interrupt (`hooks/codex.json`) halten jeden beendeten oder unterbrochenen Durchgang in `.agent/chat-changes/` des Gedächtnisordners fest (`scripts/hook.py stop|interrupt --host codex`). Die Gedächtnispflege (Mo-Fr 17:00) liest sie in Codex, um fehlende Einträge zu finden. Zur Nutzung tragen Sie die Zielprojekte unter `projects` in `CODEX_HOME/work-followup-memory.json` ein (siehe „Codex の記録漏れの確認（記憶整理の中で）“ in `docs/scheduling.md`)
 
 Was nicht geht: Das erneute Einlesen der Gesprächsprotokolle (`diary_backfill.py`) funktioniert nur mit Claude Code.
 
@@ -392,11 +391,11 @@ Unterschiede:
     - `memory-index` — wie das Inhaltsverzeichnis (index) des gesamten Gedächtnisses erstellt und gepflegt wird
     - `dreaming` — nächtliches Aufräumen des Gedächtnisses
     - `dream` — Claude Codes eigenes Gedächtnis aufräumen (Auto Memory; Kopie von memory-dreaming, getrennt vom `dreaming` des Gedächtnisordners)
-  - `briefing` — stellt den „Tagesplan“ am Morgen aus Gedächtnisordner und Konfiguration zusammen und liefert ihn. Der Morgenabschnitt der Bereichsmodule (zum Beispiel Buchhaltung) wird separat empfangen. Angestoßen wird er vom regelmäßigen Lauf des Einstiegspunkts (`docs/scheduling.md`)
+  - `briefing` — stellt den „Tagesplan“ am Morgen aus Gedächtnisordner und Konfiguration zusammen und liefert ihn. Angestoßen wird er vom regelmäßigen Lauf des Einstiegspunkts (`docs/scheduling.md`)
   - `mail-check` — liest den Posteingang und meldet in höchstens 5 Zeilen nur die E-Mails, die eine Antwort oder Maßnahme erfordern (nur lesen. Es wird nicht gesendet, geantwortet, gelöscht oder sortiert). Lässt sich auch in den „Tagesplan“ am Morgen einfügen. Angestoßen wird er vom regelmäßigen Lauf des Einstiegspunkts
   - `ai-usage` — macht daraus, wofür und wie viel die KI innerhalb einer Woche genutzt wurde, eine einzige HTML-Seite in Form eines Terminplans mit Kreisdiagrammen je Kategorie (`scripts/ai_usage.py`. Der Inhalt der Gespräche ist nicht enthalten, und die Dateien bleiben nur auf diesem PC)
   - `setup` — Ersteinrichtung (Eingangsinterview). Die Nutzerin oder der Nutzer wählt den Ort des Gedächtnisordners (gefundene Orte werden neutral aufgelistet), der Grundaufbau wird angelegt, und Vorlieben, Berechtigungen und Ziele werden erfragt und in die Konfigurationsdatei geschrieben
-  - `agent-core` — die Grundlage für Rolle und Versprechen des Agenten (Tonfall, Termine, E-Mails, nicht rückgängig zu machende Aktionen, Umgang mit externem Text, Aufruf der Bereichsmodule, Austauschbarkeit der Einstiegspunkte)
+  - `agent-core` — die Grundlage für Rolle und Versprechen des Agenten (Tonfall, Termine, E-Mails, nicht rückgängig zu machende Aktionen, Umgang mit externem Text, Austauschbarkeit der Einstiegspunkte)
   - `work` — Arbeitsanleitungen je Bereich (Arbeitsaufzeichnung). Eigennamen und Orte werden in der Konfigurationsdatei bestimmt. Es durchsucht auch das Projektgedächtnis und prüft auf Widersprüche.
   - Arbeitsnachverfolgung (das Verbindungsziel für Chat, E-Mail und Termine wird in der Konfiguration gewählt. Slack und Outlook sind nur ein Beispiel; auch Google Chat, Gmail, Google Kalender usw. sind wählbar): `work-organize`
   - Zertifizierungslernen: `study-input` · `study-practice`
@@ -404,7 +403,7 @@ Unterschiede:
   - Skill-Entwicklung: `skill-architecture` · `skill-harness` · `skill-test`, Vorlage `skill-template`
   - Sonstiges: `visualize`
 - `scripts/` — Python für die Ersteinrichtung (`setup.py`), das Laden beim Sitzungsstart (`memory_boot.py`), das Nachtragen des Tagebuchs (`diary_backfill.py`), die wöchentliche KI-Nutzungsgrafik (`ai_usage.py`), Suche, Aufgabenansicht usw. Ort und Ordnernamen des Gedächtnisordners liest `scripts/work_config.py` aus der Konfiguration
-- Ebenfalls in `scripts/`: Suche im Projektgedächtnis und Widerspruchsprüfung (`recall_project.py`), Originalkarten für Excel/PDF (`source_cards.py`) und die Aufzeichnungen für die tägliche Codex-Prüfung (`chat_memory.py`)
+- Ebenfalls in `scripts/`: Suche im Projektgedächtnis und Widerspruchsprüfung (`recall_project.py`) und Originalkarten für Excel/PDF (`source_cards.py`)
 - `skills/*/references/` — Detailregeln, auf die die Arbeitsanleitungen verweisen (Aufräumen des Gedächtnisses, Lernen usw.)
 - `commands/start.md` — Slash-Befehl `/personal-work-agent:start` (Ersteinrichtung starten)
 - `install.sh` · `install.ps1` — Einzeiler-Installer fürs Terminal (Plugin hinzufügen, Ersteinrichtung, Prüfung). `scripts/doctor.py` ist die Prüfung
