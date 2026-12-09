@@ -358,7 +358,6 @@ Diferencias:
 - Las skills propias se copian a `~/.agents/skills`
 - La comprobación es `python3 -X utf8 scripts/doctor.py --host codex`
 - El hook de inicio de sesión ejecuta `scripts/hook.py`, que entrega los procedimientos del proyecto y otras instrucciones que deben quedar fuera del límite de datos de la carpeta de memoria, separadas de su contenido. Lo mismo vale para Claude Code, Cursor, Antigravity y la ruta manual con `--print`
-- Los hooks Stop e Interrupt (`hooks/codex.json`) registran cada turno terminado o interrumpido en `.agent/chat-changes/` de la carpeta de memoria (`scripts/hook.py stop|interrupt --host codex`). El orden de la memoria (lunes a viernes, 17:00) los lee en Codex para detectar registros omitidos. Para usarlo, indica los proyectos en `projects` de `CODEX_HOME/work-followup-memory.json` (véase «Codex の記録漏れの確認（記憶整理の中で）» en `docs/scheduling.md`)
 
 Lo que no se puede hacer: volver a leer los registros de conversación (`diary_backfill.py`) solo funciona en Claude Code.
 
@@ -404,7 +403,7 @@ Diferencias:
   - Desarrollo de skills: `skill-architecture` · `skill-harness` · `skill-test`, plantilla `skill-template`
   - Otros: `visualize`
 - `scripts/` — Python para la configuración inicial (`setup.py`), la carga al inicio de la sesión (`memory_boot.py`), la recuperación del diario (`diary_backfill.py`), el gráfico semanal de uso de IA (`ai_usage.py`), la búsqueda, la pantalla de tareas, etc. La ubicación de la carpeta de memoria y los nombres de carpetas los lee de la configuración `scripts/work_config.py`
-- También en `scripts/`: búsqueda en la memoria del proyecto y comprobación de contradicciones (`recall_project.py`), fichas de origen de Excel/PDF (`source_cards.py`) y los registros de la revisión diaria de Codex (`chat_memory.py`)
+- También en `scripts/`: búsqueda en la memoria del proyecto y comprobación de contradicciones (`recall_project.py`) y fichas de origen de Excel/PDF (`source_cards.py`)
 - `skills/*/references/` — normas detalladas a las que remiten los procedimientos (orden de la memoria, aprendizaje, etc.)
 - `commands/start.md` — comando de barra `/personal-work-agent:start` (empezar la configuración inicial)
 - `install.sh` · `install.ps1` — instalador de una línea desde la terminal (añadir el plugin, configuración inicial, comprobación). `scripts/doctor.py` es la comprobación

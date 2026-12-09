@@ -358,7 +358,6 @@ codex plugin add personal-work-agent@personal-work-agent
 - आपकी अपनी स्किल की कॉपी की जगह `~/.agents/skills` है
 - जाँच `python3 -X utf8 scripts/doctor.py --host codex` से होती है
 - सत्र-आरंभ का हुक `scripts/hook.py` चलाता है, जो परियोजना की कार्य-विधियाँ और वे निर्देश, जो मेमोरी फ़ोल्डर की डेटा-सीमा के बाहर रहने चाहिए, फ़ोल्डर की सामग्री से अलग पहुँचाता है। यही Claude Code, Cursor, Antigravity और `--print` वाले मैनुअल रास्ते पर भी लागू होता है
-- Stop और Interrupt के हुक (`hooks/codex.json`) हर पूरे हुए या बीच में रोके गए चरण को मेमोरी फ़ोल्डर के `.agent/chat-changes/` में दर्ज करते हैं (`scripts/hook.py stop|interrupt --host codex`)। मेमोरी की सफ़ाई (सोम-शुक्र 17:00) Codex में इन्हें पढ़कर छूटी प्रविष्टियाँ पकड़ती है। इस्तेमाल के लिए `CODEX_HOME/work-followup-memory.json` के `projects` में लक्षित परियोजनाएँ लिखें (`docs/scheduling.md` में "Codex の記録漏れの確認（記憶整理の中で）" देखें)
 
 जो नहीं हो सकता: बातचीत-लॉग दोबारा पढ़ना (`diary_backfill.py`) केवल Claude Code में है।
 
@@ -404,7 +403,7 @@ Cursor को दोबारा खोलें (या कमांड से 
   - स्किल विकास: `skill-architecture` · `skill-harness` · `skill-test`, टेम्पलेट `skill-template`
   - अन्य: `visualize`
 - `scripts/` — शुरुआती सेटअप (`setup.py`), सत्र-आरंभ का लोड (`memory_boot.py`), डायरी की भरपाई (`diary_backfill.py`), साप्ताहिक AI-उपयोग का चित्र (`ai_usage.py`), खोज, कार्य-स्क्रीन आदि के Python। मेमोरी फ़ोल्डर की जगह और फ़ोल्डर के नाम `scripts/work_config.py` सेटिंग से पढ़ता है
-- `scripts/` में ये भी: परियोजना की मेमोरी की खोज और विरोधाभास की जाँच (`recall_project.py`), Excel/PDF के मूल-कार्ड (`source_cards.py`), और Codex की दैनिक जाँच के रिकॉर्ड (`chat_memory.py`)
+- `scripts/` में ये भी: परियोजना की मेमोरी की खोज और विरोधाभास की जाँच (`recall_project.py`) और Excel/PDF के मूल-कार्ड (`source_cards.py`)
 - `skills/*/references/` — कार्य-विधियों से संदर्भित विस्तृत नियम (मेमोरी की व्यवस्था · सीखना आदि)
 - `commands/start.md` — स्लैश कमांड `/personal-work-agent:start` (शुरुआती सेटअप शुरू करना)
 - `install.sh` · `install.ps1` — टर्मिनल से इंस्टॉल करने वाला एक-पंक्ति इंस्टॉलर (प्लगइन जोड़ना · शुरुआती सेटअप · जाँच)। `scripts/doctor.py` जाँच है

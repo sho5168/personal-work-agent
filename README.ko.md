@@ -358,7 +358,6 @@ codex plugin add personal-work-agent@personal-work-agent
 - 나만의 스킬의 복사 위치는 `~/.agents/skills`
 - 점검은 `python3 -X utf8 scripts/doctor.py --host codex`
 - 세션 시작 훅은 `scripts/hook.py`를 호출합니다. 기억 폴더의 데이터 경계 밖에 두어야 하는 프로젝트 절차 등의 지시를, 폴더의 내용과 따로 전달합니다. Claude Code, Cursor, Antigravity, 수동 `--print` 경로에서도 같다
-- Stop·Interrupt 훅(`hooks/codex.json`)이 끝났거나 중단된 턴을 기억 폴더의 `.agent/chat-changes/`에 기록합니다(`scripts/hook.py stop|interrupt --host codex`). 기억 정리(월~금 17:00)가 Codex에서 이를 읽고 기록 누락을 확인합니다. 사용하려면 `CODEX_HOME/work-followup-memory.json`의 `projects`에 대상 프로젝트를 적습니다(`docs/scheduling.md`의 "Codex の記録漏れの確認（記憶整理の中で）" 참조)
 
 할 수 없는 것: 대화 로그 보충(`diary_backfill.py`)은 Claude Code 전용입니다.
 
@@ -404,7 +403,7 @@ Cursor를 다시 열고(또는 "Developer: Reload Window" 실행), 새 대화에
   - 스킬 개발: `skill-architecture`·`skill-harness`·`skill-test`, 틀 `skill-template`
   - 기타: `visualize`
 - `scripts/` — 초기 설정(`setup.py`)·세션 시작 시 읽기(`memory_boot.py`)·일기 보충(`diary_backfill.py`)·주간 AI 사용 그림(`ai_usage.py`)·검색·작업 화면 등의 Python. 기억 폴더의 위치와 폴더 이름은 `scripts/work_config.py`가 설정에서 읽습니다
-- `scripts/`에는 프로젝트 기억 검색·모순 확인(`recall_project.py`), Excel·PDF 원본 카드(`source_cards.py`), Codex 일일 점검용 기록(`chat_memory.py`)도 있습니다
+- `scripts/`에는 프로젝트 기억 검색·모순 확인(`recall_project.py`), Excel·PDF 원본 카드(`source_cards.py`)도 있습니다
 - `skills/*/references/` — 절차서가 참조하는 세부 규칙(기억 정리·학습 등)
 - `commands/start.md` — 슬래시 명령 `/personal-work-agent:start`(초기 설정 시작)
 - `install.sh`·`install.ps1` — 터미널에서 설치하는 한 줄 설치 프로그램(플러그인 추가·초기 설정·점검). `scripts/doctor.py`는 점검

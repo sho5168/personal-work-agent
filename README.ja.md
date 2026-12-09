@@ -376,7 +376,6 @@ codex plugin add personal-work-agent@personal-work-agent
 - あなた専用のスキルの写し先は `~/.agents/skills`
 - 点検は `python3 -X utf8 scripts/doctor.py --host codex`
 - セッション開始のフックは `scripts/hook.py` を呼ぶ。案件の手順など、記憶フォルダの外（データの境界の外）で渡すべき指示を、記憶フォルダの中身とは分けて届ける。Claude Code・Cursor・Antigravity・手動の `--print` でも、どの入口でも同じ手順を同じ形で渡す
-- Stop・Interrupt のフック（`hooks/codex.json`）が、終えた・中断したターンを記憶フォルダの `.agent/chat-changes/` に記録する（`scripts/hook.py stop|interrupt --host codex`）。月〜金17:00の記憶整理が、Codex ではこれを読んで記録漏れを確かめる。使うには、`CODEX_HOME/work-followup-memory.json` の `projects` に対象のプロジェクトを書く（選んだプロジェクトだけ。`docs/scheduling.md` の「Codex の記録漏れの確認（記憶整理の中で）」）
 
 できないこと: 会話ログの拾い直し（`diary_backfill.py`）は Claude Code だけ。
 
@@ -421,7 +420,7 @@ Cursor を開き直す（またはコマンドで「Developer: Reload Window」�
   - エージェント自己改善：`self-improvement`（月・水・金に日記から直し所を提案する）
   - スキル開発：`skill-architecture`・`skill-harness`・`skill-test`、雛形 `skill-template`
   - その他：`visualize`
-- `scripts/` — 初回設定（`setup.py`）・セッション開始の読み込み（`memory_boot.py`）・日記の拾い直し（`diary_backfill.py`）・週次活動レポート（`ai_usage.py`）・案件の記憶検索と矛盾確認（`recall_project.py`）・Excel／PDF の原本カード（`source_cards.py`）・Codex の記録漏れの確認の記録（`chat_memory.py`）・検索・タスク画面などの Python。記憶フォルダの場所・フォルダ名は `scripts/work_config.py` が設定から読む
+- `scripts/` — 初回設定（`setup.py`）・セッション開始の読み込み（`memory_boot.py`）・日記の拾い直し（`diary_backfill.py`）・週次活動レポート（`ai_usage.py`）・案件の記憶検索と矛盾確認（`recall_project.py`）・Excel／PDF の原本カード（`source_cards.py`）・検索・タスク画面などの Python。記憶フォルダの場所・フォルダ名は `scripts/work_config.py` が設定から読む
 - `skills/*/references/` — 手順書から参照する細則（記憶の整理・学習など）
 - `commands/start.md` — スラッシュコマンド `/personal-work-agent:start`（初回設定を始める）
 - `install.sh`・`install.ps1` — 端末から入れる1行インストーラ（プラグインの追加・初回設定・点検）。`scripts/doctor.py` は点検

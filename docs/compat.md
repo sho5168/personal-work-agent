@@ -12,7 +12,7 @@ one-memory にも書き出すスクリプト（`vault_names.py`・`usage_categor
 | タスク一覧の状態「中断」を「待ち」として読む（書き戻すときは「中断」のまま保つ） | `scripts/task_memory.py`（`STATES`） | 0.9.0 より前（推測） | 未定（利用者の tasks.md に「中断」が残らなくなってから） |
 | 設定の `paths.business_root` を、案件の想起（one-memory の `recall_project`・`source_cards`）にも効かせる（差し込み口 `business_root`）。`agent_paths.rel('business_root')` は、設定の値が先、無ければ one-memory の `vault_names.business_folder` に任せる（旧い2列の表のラベル推定もそちら） | `scripts/memory_extension.py`（`business_root`）・`agent_paths.py` | 0.26.0 | 未定（`paths.business_root` を書く利用者がいなくなってから） |
 | 旧い表示名の依頼文を、新しい依頼文と同じに扱う: `dreaming の手順で夜間の整理をして`・`self-improvement の手順で自己改善の点検をして`・`ai-usage の手順で今週のAI利用の図を作って`・`ai-usage の手順で今月のAI利用の図を作って（今月の最後の平日だけ）`。旧い依頼文で登録した定期実行はそのまま動く（`setup` の「古い登録の見直し」が新しい依頼文へ直す案を出す） | `skills/dreaming/SKILL.md`・`skills/self-improvement/SKILL.md`・`skills/ai-usage/SKILL.md`・`skills/setup/SKILL.md`・`docs/scheduling.md`。旧い名前の説明は各スキルの description にも呼び出しの言葉として残す | 0.29.0 | 未定（旧い依頼文の登録が残らなくなってから。0.30.0 より前には外さない） |
-| 日次点検（月〜金16:45）を記憶整理（17:00）に統合した。旧い依頼文 `定期実行ガイドの日次点検に従い、チャットの記録漏れを確認して` で登録した定期実行は、害なく動く（拾い直しだけを行う。記憶整理と同じ手順）。`setup` の「古い登録の見直し」が、消す案を出す | `docs/scheduling.md`（「Codex の記録漏れの確認（記憶整理の中で）」）・`skills/dreaming/SKILL.md`・`skills/setup/SKILL.md` | 0.30.0 | 未定（日次点検で登録した定期実行が残らなくなってから。0.31.0 より前には外さない） |
+| 日次点検（月〜金16:45）を記憶整理（17:00）に統合した。旧い依頼文 `定期実行ガイドの日次点検に従い、チャットの記録漏れを確認して` で登録した定期実行は、害なく動く（日記の拾い直しだけを行う。記憶整理と同じ手順）。`setup` の「古い登録の見直し」が、消す案を出す | `docs/scheduling.md`（「旧い依頼文も動く」）・`skills/setup/SKILL.md` | 0.30.0 | 未定（日次点検で登録した定期実行が残らなくなってから）。0.31.0 でチャットの記録漏れの確認を外したので、動くのは拾い直しだけ |
 | 日記のログの旧い名前の行（`夜間の整理`・`自己改善の点検`・`AI利用の図`）を、新しい名前（`記憶整理`・`エージェント自己改善`・`週次活動レポート`・`月次活動レポート`）と並べて、数えない行として読む | `scripts/ai_usage_count.py`（`AUTOMATED_PHRASES`） | 0.29.0 | 未定（記憶フォルダの日記に旧い名前の行が残らなくなってから。日記は利用者のデータなので書き換えない） |
 | 設定の旧い欄 `夜間の整理：` を、新しい欄 `記憶整理：` と同じ意味で読む（雛形の差し込みも、どちらの欄にも効く）。利用者の設定ファイルは書き換えない（移行の段は作らない） | `scripts/memory_extension.py`（`starter_text`）・`skills/setup/SKILL.md`・one-memory の `docs/compat.md` | 0.29.0 | one-memory が外すとき（`export/one-memory/overlay/docs/compat.md` の同じ行）に合わせる |
 
@@ -20,6 +20,9 @@ one-memory にも書き出すスクリプト（`vault_names.py`・`usage_categor
 
 | 外したもの | 利用者の設定に残っていたとき | 外した版 |
 |---|---|---|
+| チャットの記録漏れの確認（Codex だけ。`scripts/chat_memory.py`・`chat_events.py`・`chat_queue.py`・`chat_review.py`・`chat_weekly.py`、`hooks/codex.json` の Stop・Interrupt、`hook.py` の部品 `chat_record`、`dreaming` の Codex の手順、`docs/scheduling.md` の手順、旧い日次点検の定期実行） | 記憶フォルダの `.agent/chat-changes/` と、Codex の設定フォルダの `work-followup-memory.json` は、使われなくなるだけで、消してよい（害はない）。旧い Codex のフックの定義が `hook.py stop` や `hook.py interrupt` を呼んでいても、何もせず静かに終わる（終了コード 0）。旧い日次点検の定期実行（`定期実行ガイドの日次点検に従い、チャットの記録漏れを確認して`）は、日記の拾い直しだけを行うので害はなく、`setup` の「古い登録の見直し」が消す案を出す | 0.31.0 |
+| ニュース（`briefing` のニュースの節・`scripts/news_freshness.py`・設定の「今日の予定」欄のニュースの指定）。`briefing` は、カレンダーと記憶のタスクから今日必要なものだけを届ける | 設定に残ったニュースの欄は読まないだけ（消さなくてよい） | 0.31.0 |
+| 定期のタスク完了確認（`work-organize` の `references/completion.md`）。タスク管理（`task_board.py`・完了ボタン）は残り、朝の今日の予定に今日のタスクを渡す役になる | 承認済みの定期完了確認の定期実行が残っていても、手順が無いので、消してよい | 0.31.0 |
 | 分野モジュール（設定の「分野モジュールの一覧」の表、`agent-core` の呼び出し、`briefing` の分野ごとの別便）と、初期インタビューの職種・担当業務の質問 | 表も職種の行も読まないだけで、消さなくてよい（害はない。スクリプトはどちらも読んでいなかった）。`briefing` は「今日の予定」だけを届ける | 0.31.0 |
 
 ## 外した入口
@@ -28,7 +31,7 @@ one-memory にも書き出すスクリプト（`vault_names.py`・`usage_categor
 |---|---|---|
 | `scripts/agent_workflow.py`（`search`・`finish`・`checkpoint`） | 記憶の検索は `memory_quality.py search`、記録の一括保存は `work_records.py`、作業の区切りと再開は `work_checkpoint.py`（出力と名札は同じ） | 0.27.0 |
 | `scripts/agent_config.py`（`import agent_config`） | 記憶フォルダの中の置き場は `agent_paths.py`、接続先は `agent_services.py`（名前は同じ） | 0.27.0 |
-| `scripts/chat_memory.py hook` | Codex の Stop・Interrupt は `hook.py stop|interrupt --host codex`（フックの定義ファイルは 0.26.0 から、こちらを呼んでいる）。`chat_memory.py` の `scan`・`pending`・`evidence`・`review`・`weekly` は変わらない | 0.27.0 |
+| `scripts/chat_memory.py hook` | 0.27.0 では Codex の Stop・Interrupt を `hook.py stop|interrupt --host codex` へ移した。0.31.0 で `chat_memory.py` ごと外した（下の「外した機能」） | 0.27.0 |
 | `scripts/work_memory_boot.py`（`--print --host …`・`--format`・`--write-file`・`shell_quote`・`project_rules`） | 手で読むときは `hook.py session-start --host <入口> --print`（案件の手順文を先頭に付けた記憶の要点。出力は同じ）。フックは 0.26.0 から `hook.py <イベント> --host <入口>`。`shell_quote`・`project_rules` は `recall_project.py` | 0.27.0 |
 
 どれも、プラグインが利用者の PC や記憶フォルダへ書いたものは無い（フックの定義はプラグインの中にあり、更新で入れ替わる。手順書・雛形・定期実行の文面にも名前は無かった）。自分で書いたスクリプト・定期実行の指示文・メモが旧い名前を呼んでいるときだけ、上の表のとおり直す。

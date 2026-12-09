@@ -4,13 +4,18 @@
 
 ## 0.31.0
 
-- 機能を四本の柱（定期実行・学習支援・スキル開発・記憶関連）に絞るため、次の2つを外した
+- 機能を四本の柱（定期実行・学習支援・スキル開発・記憶関連）に絞るため、次の5つを外した・変えた
   - 分野モジュール: 設定の雛形・見本の「分野モジュールの一覧」の表、`agent-core` の呼び出しの節、`briefing` の分野ごとの朝の節と別便、`skill-template`・`docs/scheduling.md`・`SPEC.md`・README の該当の文
   - 初期インタビュー（`work-setup`・`/personal-work-agent:start`）の職種・担当業務の質問と、職種を設定・`work/README.md` へ書く手順。見本の `work/README.md` の職種の行も外した
+  - ニュース: `briefing` のニュースの節と鮮度の約束、`scripts/news_freshness.py`・`tests/test_news_freshness.py`、設定の雛形のニュースの欄、`SPEC.md`・`docs/scheduling.md`・`docs/contracts.md`（と `tests/test_contracts.py`）の該当の文。分類の語としての「ニュース」（`usage_categories.py` の調べもの）は、ただの分類の語なので残した。`briefing` は、カレンダーと、記憶にあるタスクから、今日必要なものを選んで伝える定期実行（朝）として書き直した
+  - チャットの記録漏れの確認（Codex だけ）: `scripts/chat_memory.py`・`chat_events.py`・`chat_queue.py`・`chat_review.py`・`chat_weekly.py`、`memory_extension.py` の部品 `chat_record`、`hooks/codex.json` の Stop・Interrupt（SessionStart・UserPromptSubmit は残す）、`dreaming` の Codex の手順、`docs/scheduling.md` の「Codex の記録漏れの確認」と手順の節（「書き忘れの拾い直し」の短い節にした）、README 12本の該当の文。それぞれの試験（`test_stage_c.py`・`test_project_memory.py`・`test_unix_split.py`・`test_contracts.py` のチャット関係の分）も外し、Stop・Interrupt が何もせず終わる試験に置き換えた。旧い日次点検の依頼文は、日記の拾い直しだけを行って害なく終わり、`setup` の「古い登録の見直し」が消す案を出す
+  - 定期のタスク完了確認: `work-organize` の「定期完了確認」と `references/completion.md`。タスク管理（`task_board.py`・完了ボタン）は残す。タスクの管理は定期実行にはせず、朝の今日の予定に今日のタスクを渡す役
+  - `visualize` は変えていない
+- `scripts/hook.py` の `stop`・`interrupt` は、部品が無いので何も出さず終了コード 0 で終わる（旧い Codex の定義が呼んでも静か）。`docs/compat.md` の「外した機能」に載せた
 - 以前の設定に残った「分野モジュールの一覧」の表と職種の行は、読まない（消さなくてよい）。スクリプトはどちらも読んでいなかった。`agent-core` に1行で書き、`docs/compat.md` の「外した機能」に載せた
 - テスト: 手順書・雛形・文書（テストの見本・変更履歴・互換の一覧を除く）に「分野モジュール」が出ないこと、`work-setup` が職種を聞かないことを確かめる
 - 見本の `work/README.md` は one-memory にも書き出すので、one-memory は 0.22.1
-- 既存ユーザーへの影響: なし（設定に残った分野モジュールの表・職種の行は読まないだけで、消さなくてよい）
+- 既存ユーザーへの影響: なし（設定に残った分野モジュールの表・職種の行・ニュースの欄は読まないだけ。Codex の旧いフックは何もせず終わる。記憶フォルダの .agent/chat-changes/ は使われなくなり、消してよい）
 
 ## 0.30.0
 

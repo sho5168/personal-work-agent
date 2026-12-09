@@ -225,7 +225,7 @@ class BriefingSkill(unittest.TestCase):
         text = path.read_text(encoding='utf-8')
         self.assertIn('name: briefing', text.split('\n---', 1)[0])
         self.assertIn('「今日の予定」で始まる', text)
-        for word in ('着く時刻', '差し込み', '届け方', '書き方', 'ブリーフ', 'news_freshness.py', '— 未解決', '最大2件'):
+        for word in ('着く時刻', '差し込み', '届け方', '書き方', 'ブリーフ', '— 未解決', '最大2件'):
             with self.subTest(word=word):
                 self.assertIn(word, text)
 
@@ -397,7 +397,7 @@ class SetupTriggerAndOrder(unittest.TestCase):
         dreaming = self.read('skills/dreaming/SKILL.md')
         self.assertIn('dreaming の手順で夜間の整理をして', dreaming)
         self.assertIn('dreaming の手順で記憶整理をして', dreaming)
-        self.assertIn('dreaming の手順で夜間の整理をして', text.split('### 手順（Claude デスクトップ）', 1)[1])
+        self.assertIn('dreaming の手順で夜間の整理をして', text.split('## 書き忘れの拾い直し（記憶整理の中で）', 1)[1])
         for name, descr in (('dreaming', ('記憶整理', '夜間の整理')), ('self-improvement', ('エージェント自己改善', '自己改善の点検')),
                             ('ai-usage', ('週次活動レポート', 'AI利用の図'))):
             head = self.read('skills/%s/SKILL.md' % name).split('\n---', 1)[0]
@@ -413,22 +413,18 @@ class SetupTriggerAndOrder(unittest.TestCase):
         text = self.read('docs/scheduling.md')
         self.assertNotIn('月〜金 16:45', text.split('## 定期実行の名前', 1)[0].split('### 旧い依頼文も動く', 1)[0])
         self.assertNotIn('## 日次点検', text)
-        section = text.split('## Codex の記録漏れの確認（記憶整理の中で）', 1)[1].split('\n## ', 1)[0]
-        codex, rest = section.split('### 手順（Claude デスクトップ）', 1)
-        claude, antigravity = rest.split('### 手順（Antigravity）', 1)
-        self.assertIn('chat_memory.py', codex)
-        self.assertIn('work-followup-memory.json', codex)
-        self.assertIn('何も言わずに飛ばす', codex)
-        self.assertIn('diary_backfill.py today', claude)
-        self.assertIn('使えない', antigravity)
+        section = text.split('## 書き忘れの拾い直し（記憶整理の中で）', 1)[1].split('\n## ', 1)[0]
+        self.assertIn('diary_backfill.py today', section)
+        self.assertIn('使えない', section)
+        self.assertNotIn('chat_memory', text)
+        self.assertNotIn('work-followup-memory.json', text)
         old = text.split('### 旧い依頼文も動く', 1)[1].split('### 時刻は重ねない', 1)[0]
         self.assertIn('定期実行ガイドの日次点検に従い、チャットの記録漏れを確認して', old)
         self.assertIn('消す案', old)
+        self.assertIn('日記の拾い直しの部分だけ', old)
         dreaming = self.read('skills/dreaming/SKILL.md')
-        self.assertIn('chat_memory.py', dreaming)
-        self.assertIn('scan', dreaming.split('Codex の記録漏れの確認', 1)[1])
-        self.assertIn('work-followup-memory.json', dreaming)
-        self.assertIn('何も言わず飛ばす', dreaming)
+        self.assertNotIn('chat_memory', dreaming)
+        self.assertNotIn('work-followup-memory.json', dreaming)
         setup = self.read('skills/work-setup/SKILL.md')
         self.assertNotIn('日次点検', setup)
         self.assertNotIn('work-followup-memory.json', setup)

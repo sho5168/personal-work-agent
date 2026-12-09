@@ -1,5 +1,5 @@
 {
-  "description": "セッション開始で、記憶フォルダの要点と書く規則と出力形式の規則を入れる。依頼ごとに、関係しそうな記憶を最大3行だけ先回りで渡す。応答の終了・中断で、記憶の点検待ちに応答回を記録する（Codex 用。イベントごとに scripts/hook.py を1回呼ぶ。どの失敗でも会話を止めない）。",
+  "description": "セッション開始で、記憶フォルダの要点と書く規則と出力形式の規則を入れる。依頼ごとに、関係しそうな記憶を最大3行だけ先回りで渡す（Codex 用。イベントごとに scripts/hook.py を1回呼ぶ。どの失敗でも会話を止めない）。",
   "hooks": {
     "SessionStart": [
       {
@@ -19,28 +19,6 @@
             "type": "command",
             "command": "python3 -X utf8 \"${PLUGIN_ROOT}/scripts/hook.py\" prompt --host codex 2>/dev/null || py -3 -X utf8 \"${PLUGIN_ROOT}/scripts/hook.py\" prompt --host codex 2>/dev/null || python -X utf8 \"${PLUGIN_ROOT}/scripts/hook.py\" prompt --host codex 2>/dev/null || true",
             "timeout": 5
-          }
-        ]
-      }
-    ],
-    "Stop": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "python3 -B -X utf8 \"${PLUGIN_ROOT}/scripts/hook.py\" stop --host codex 2>/dev/null || py -3 -B -X utf8 \"${PLUGIN_ROOT}/scripts/hook.py\" stop --host codex 2>/dev/null || python -B -X utf8 \"${PLUGIN_ROOT}/scripts/hook.py\" stop --host codex 2>/dev/null || true",
-            "timeout": 3
-          }
-        ]
-      }
-    ],
-    "Interrupt": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "python3 -B -X utf8 \"${PLUGIN_ROOT}/scripts/hook.py\" interrupt --host codex 2>/dev/null || py -3 -B -X utf8 \"${PLUGIN_ROOT}/scripts/hook.py\" interrupt --host codex 2>/dev/null || python -B -X utf8 \"${PLUGIN_ROOT}/scripts/hook.py\" interrupt --host codex 2>/dev/null || true",
-            "timeout": 3
           }
         ]
       }

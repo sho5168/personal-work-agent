@@ -358,7 +358,6 @@ Différences :
 - Les skills personnelles sont copiées dans `~/.agents/skills`
 - La vérification se fait avec `python3 -X utf8 scripts/doctor.py --host codex`
 - Le hook de début de session lance `scripts/hook.py`, qui remet les procédures du projet et d'autres consignes devant rester hors de la frontière de données du dossier de mémoire, séparément de son contenu. Il en va de même pour Claude Code, Cursor, Antigravity et la voie manuelle avec `--print`
-- Les hooks Stop et Interrupt (`hooks/codex.json`) consignent chaque tour terminé ou interrompu dans `.agent/chat-changes/` du dossier de mémoire (`scripts/hook.py stop|interrupt --host codex`). Le rangement de la mémoire (lundi-vendredi, 17:00) les lit dans Codex pour repérer les oublis. Pour l'utiliser, indiquez les projets visés dans `projects` de `CODEX_HOME/work-followup-memory.json` (voir « Codex の記録漏れの確認（記憶整理の中で） » dans `docs/scheduling.md`)
 
 Ce qui n'est pas possible : relire les journaux de conversation (`diary_backfill.py`) ne fonctionne que sur Claude Code.
 
@@ -404,7 +403,7 @@ Différences :
   - Développement de skills : `skill-architecture` · `skill-harness` · `skill-test`, modèle `skill-template`
   - Autres : `visualize`
 - `scripts/` — Python pour la configuration initiale (`setup.py`), le chargement au début de la session (`memory_boot.py`), la récupération du journal quotidien (`diary_backfill.py`), le graphique hebdomadaire d'usage de l'IA (`ai_usage.py`), la recherche, l'écran des tâches, etc. L'emplacement du dossier de mémoire et les noms de dossiers sont lus dans la configuration par `scripts/work_config.py`
-- Également dans `scripts/` : recherche dans la mémoire du projet et vérification des contradictions (`recall_project.py`), fiches d'origine Excel/PDF (`source_cards.py`) et enregistrements de la vérification quotidienne de Codex (`chat_memory.py`)
+- Également dans `scripts/` : recherche dans la mémoire du projet et vérification des contradictions (`recall_project.py`) et fiches d'origine Excel/PDF (`source_cards.py`)
 - `skills/*/references/` — règles détaillées auxquelles renvoient les procédures (rangement de la mémoire, apprentissage, etc.)
 - `commands/start.md` — commande slash `/personal-work-agent:start` (démarrer la configuration initiale)
 - `install.sh` · `install.ps1` — installateur en une ligne depuis le terminal (ajout du plugin, configuration initiale, vérification). `scripts/doctor.py` est la vérification

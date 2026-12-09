@@ -358,7 +358,6 @@ Diferenças:
 - As skills próprias são copiadas para `~/.agents/skills`
 - A verificação é `python3 -X utf8 scripts/doctor.py --host codex`
 - O hook de início de sessão executa `scripts/hook.py`, que entrega os procedimentos do projeto e outras instruções que devem ficar fora do limite de dados da pasta de memória, separadas do conteúdo da pasta. O mesmo vale para Claude Code, Cursor, Antigravity e o caminho manual com `--print`
-- Os hooks Stop e Interrupt (`hooks/codex.json`) registram cada turno concluído ou interrompido em `.agent/chat-changes/` da pasta de memória (`scripts/hook.py stop|interrupt --host codex`). A organização da memória (seg.-sex., 17:00) os lê no Codex para achar registros esquecidos. Para usar, liste os projetos-alvo em `projects` de `CODEX_HOME/work-followup-memory.json` (veja «Codex の記録漏れの確認（記憶整理の中で）» em `docs/scheduling.md`)
 
 O que não dá para fazer: reler os registros de conversa (`diary_backfill.py`) só funciona no Claude Code.
 
@@ -404,7 +403,7 @@ Diferenças:
   - Desenvolvimento de skills: `skill-architecture` · `skill-harness` · `skill-test`, modelo `skill-template`
   - Outros: `visualize`
 - `scripts/` — Python para a configuração inicial (`setup.py`), a carga no início da sessão (`memory_boot.py`), a recuperação do diário (`diary_backfill.py`), o gráfico semanal de uso de IA (`ai_usage.py`), a busca, a tela de tarefas etc. A localização da pasta de memória e os nomes das pastas são lidos da configuração por `scripts/work_config.py`
-- Também em `scripts/`: busca na memória do projeto e verificação de contradições (`recall_project.py`), fichas de origem de Excel/PDF (`source_cards.py`) e os registros da verificação diária do Codex (`chat_memory.py`)
+- Também em `scripts/`: busca na memória do projeto e verificação de contradições (`recall_project.py`) e fichas de origem de Excel/PDF (`source_cards.py`)
 - `skills/*/references/` — normas detalhadas às quais os procedimentos remetem (organização da memória, aprendizado etc.)
 - `commands/start.md` — comando de barra `/personal-work-agent:start` (iniciar a configuração inicial)
 - `install.sh` · `install.ps1` — instalador de uma linha pelo terminal (adicionar o plugin, configuração inicial, verificação). `scripts/doctor.py` é a verificação

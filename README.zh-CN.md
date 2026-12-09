@@ -358,7 +358,6 @@ codex plugin add personal-work-agent@personal-work-agent
 - 专属技能的复制目标是 `~/.agents/skills`
 - 检查用 `python3 -X utf8 scripts/doctor.py --host codex`
 - 会话开始的钩子会运行 `scripts/hook.py`，把项目的操作手册等必须放在记忆文件夹数据边界之外的指示，与文件夹内容分开送达。Claude Code、Cursor、Antigravity 和手动的 `--print` 路径也一样
-- Stop・Interrupt 钩子（`hooks/codex.json`）会把结束或中断的回合记录到记忆文件夹的 `.agent/chat-changes/`（`scripts/hook.py stop|interrupt --host codex`）。在 Codex 中，记忆整理（周一至周五 17:00）会读取这些记录，确认有没有漏记。要使用的话，把目标项目写进 `CODEX_HOME/work-followup-memory.json` 的 `projects`（见 `docs/scheduling.md` 的“Codex の記録漏れの確認（記憶整理の中で）”）
 
 做不到的事：对话日志的补读（`diary_backfill.py`）仅限 Claude Code。
 
@@ -404,7 +403,7 @@ git clone https://github.com/sho5168/personal-work-agent ~/.cursor/plugins/local
   - 技能开发：`skill-architecture`・`skill-harness`・`skill-test`，模板 `skill-template`
   - 其他：`visualize`
 - `scripts/` — 首次设置（`setup.py`）・会话开始的载入（`memory_boot.py`）・日记补读（`diary_backfill.py`）・每周 AI 使用图（`ai_usage.py`）・搜索・任务界面等 Python。记忆文件夹的位置和文件夹名称由 `scripts/work_config.py` 从设置中读取
-- `scripts/` 里还有：项目记忆的检索与矛盾确认（`recall_project.py`）、Excel／PDF 的原件卡片（`source_cards.py`）、Codex 每日检查用的记录（`chat_memory.py`）
+- `scripts/` 里还有：项目记忆的检索与矛盾确认（`recall_project.py`）和 Excel／PDF 的原件卡片（`source_cards.py`）
 - `skills/*/references/` — 操作手册引用的细则（记忆整理・学习等）
 - `commands/start.md` — 斜杠命令 `/personal-work-agent:start`（开始首次设置）
 - `install.sh`・`install.ps1` — 从终端安装的一行安装器（添加插件・首次设置・检查）。`scripts/doctor.py` 用于检查

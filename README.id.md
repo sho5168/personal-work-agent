@@ -358,7 +358,6 @@ Perbedaannya:
 - Tujuan salinan skill khusus adalah `~/.agents/skills`
 - Pemeriksaan dengan `python3 -X utf8 scripts/doctor.py --host codex`
 - Hook awal sesi menjalankan `scripts/hook.py`, yang menyampaikan prosedur proyek dan instruksi lain yang harus berada di luar batas data folder memori, terpisah dari isi folder. Hal yang sama berlaku untuk Claude Code, Cursor, Antigravity, dan jalur manual dengan `--print`
-- Hook Stop dan Interrupt (`hooks/codex.json`) mencatat setiap giliran yang selesai atau terputus di `.agent/chat-changes/` pada folder memori (`scripts/hook.py stop|interrupt --host codex`). Perapian memori (Sen-Jum 17:00) membacanya di Codex untuk menemukan catatan yang terlewat. Untuk memakainya, tulis proyek sasaran di `projects` pada `CODEX_HOME/work-followup-memory.json` (lihat «Codex の記録漏れの確認（記憶整理の中で）» di `docs/scheduling.md`)
 
 Yang tidak bisa dilakukan: membaca ulang log percakapan (`diary_backfill.py`) hanya ada di Claude Code.
 
@@ -404,7 +403,7 @@ Perbedaannya:
   - Pengembangan skill: `skill-architecture` · `skill-harness` · `skill-test`, templat `skill-template`
   - Lainnya: `visualize`
 - `scripts/` — Python untuk pengaturan awal (`setup.py`), pemuatan saat awal sesi (`memory_boot.py`), pengisian ulang buku harian (`diary_backfill.py`), grafik pemakaian AI mingguan (`ai_usage.py`), pencarian, layar tugas, dan lainnya. Lokasi folder memori dan nama folder dibaca dari pengaturan oleh `scripts/work_config.py`
-- Juga di `scripts/`: pencarian memori proyek dan pemeriksaan pertentangan (`recall_project.py`), kartu sumber Excel/PDF (`source_cards.py`), dan catatan untuk pemeriksaan harian Codex (`chat_memory.py`)
+- Juga di `scripts/`: pencarian memori proyek dan pemeriksaan pertentangan (`recall_project.py`), dan kartu sumber Excel/PDF (`source_cards.py`)
 - `skills/*/references/` — aturan terperinci yang dirujuk prosedur (perapian memori · pembelajaran, dan lainnya)
 - `commands/start.md` — perintah garis miring `/personal-work-agent:start` (memulai pengaturan awal)
 - `install.sh` · `install.ps1` — pemasang satu baris dari terminal (penambahan plugin · pengaturan awal · pemeriksaan). `scripts/doctor.py` adalah pemeriksaan
