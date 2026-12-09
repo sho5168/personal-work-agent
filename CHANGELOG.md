@@ -2,6 +2,16 @@
 
 新しい版が上。各版に「既存ユーザーへの影響」を1行書く（`なし` / `自動で移行` / `操作が必要（…）`）。書き方は `CONTRIBUTING.md`、形式を変えたときの移行は `export/one-memory/overlay/docs/migrations.md`（one-memory の `docs/migrations.md`）。0.22.0 以前は git の履歴から短くまとめ直したもの。
 
+## 0.31.0
+
+- 機能を四本の柱（定期実行・学習支援・スキル開発・記憶関連）に絞るため、次の2つを外した
+  - 分野モジュール: 設定の雛形・見本の「分野モジュールの一覧」の表、`agent-core` の呼び出しの節、`briefing` の分野ごとの朝の節と別便、`skill-template`・`docs/scheduling.md`・`SPEC.md`・README の該当の文
+  - 初期インタビュー（`work-setup`・`/personal-work-agent:start`）の職種・担当業務の質問と、職種を設定・`work/README.md` へ書く手順。見本の `work/README.md` の職種の行も外した
+- 以前の設定に残った「分野モジュールの一覧」の表と職種の行は、読まない（消さなくてよい）。スクリプトはどちらも読んでいなかった。`agent-core` に1行で書き、`docs/compat.md` の「外した機能」に載せた
+- テスト: 手順書・雛形・文書（テストの見本・変更履歴・互換の一覧を除く）に「分野モジュール」が出ないこと、`work-setup` が職種を聞かないことを確かめる
+- 見本の `work/README.md` は one-memory にも書き出すので、one-memory は 0.22.1
+- 既存ユーザーへの影響: なし（設定に残った分野モジュールの表・職種の行は読まないだけで、消さなくてよい）
+
 ## 0.30.0
 
 - 日次点検（月〜金16:45）を、記憶整理（`dreaming`、月〜金17:00）に統合した。Claude Code の分は、記憶整理の「書き忘れの拾い直し」（`diary_backfill.py today` と `yesterday`）がもう行っている。Codex では、拾い直しのあとで、外側のプラグインに `scripts/chat_memory.py` があり、`CODEX_HOME` に `work-followup-memory.json` があるときだけ、`chat_memory.py scan`・`pending`・`evidence`・`review` で記録漏れも確かめる（無ければ何も言わず飛ばす）。手順は `docs/scheduling.md` の「Codex の記録漏れの確認（記憶整理の中で）」に移した

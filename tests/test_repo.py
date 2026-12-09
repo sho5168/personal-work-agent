@@ -438,6 +438,43 @@ class SetupTriggerAndOrder(unittest.TestCase):
         self.assertIn('日次点検', self.read('docs/compat.md'))
 
 
+class DomainModuleRemoved(unittest.TestCase):
+    """0.31.0: 分野モジュールと職種の質問は外した（以前の設定に残っていても読まないだけ）。"""
+
+    # 「読まない」と書く場所と、外した記録の場所だけが、この語を持ってよい
+    ALLOWED = {'CHANGELOG.md', 'docs/compat.md', 'skills/agent-core/SKILL.md', 'export/one-memory/overlay/CHANGELOG.md'}
+
+    def test_no_domain_module_in_skills_templates_docs(self):
+        found = []
+        for path in tracked_files():
+            rel = path.relative_to(ROOT).as_posix()
+            if rel in self.ALLOWED or '/fixtures/' in rel or rel.startswith('tests/') or '/tests/' in rel:
+                continue
+            if path.suffix not in ('.md', '.json', '.py', '.txt'):
+                continue
+            if '分野モジュール' in path.read_text(encoding='utf-8', errors='replace'):
+                found.append(rel)
+        self.assertEqual(found, [])
+
+    def test_agent_core_ignores_the_old_table(self):
+        text = (ROOT / 'skills' / 'agent-core' / 'SKILL.md').read_text(encoding='utf-8')
+        self.assertIn('「分野モジュールの一覧」', text)
+        self.assertIn('読まない', text)
+
+    def test_work_setup_does_not_ask_job_role(self):
+        for rel in ('skills/work-setup/SKILL.md', 'commands/start.md', 'templates/settings-work.md',
+                    'examples/sample-vault/work/README.md'):
+            with self.subTest(path=rel):
+                self.assertNotIn('職種', (ROOT / rel).read_text(encoding='utf-8'))
+
+    def test_old_settings_with_the_table_load(self):
+        # 以前の設定の表が残っていても、設定を読む処理は止まらない
+        import vault_settings
+        text = ('# 設定\n\n## 分野モジュールの一覧（agent-core）\n\n| 分野 | 入口 | 呼ぶ場面 |\n|---|---|---|\n'
+                '| 経理 | x | 朝のブリーフィング |\n\n- 職種：営業\n')
+        self.assertIsInstance(vault_settings.parse(text), dict)
+
+
 class AiUsageSkill(unittest.TestCase):
     def test_skill_runs_the_script_and_keeps_content_out_of_the_figure(self):
         text = (ROOT / 'skills' / 'ai-usage' / 'SKILL.md').read_text(encoding='utf-8')

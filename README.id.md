@@ -162,7 +162,7 @@ Pada percakapan pertama, agen melakukan hal berikut dengan bahasa yang mudah dip
 
 - Menanyakan lokasi folder untuk menyimpan memori, dengan mendaftar pilihan (tanpa rekomendasi). Anda memilih sendiri lokasinya
 - Agen membuat folder dan berkas pertama
-- Lebih dulu menanyakan cara menyapa (sebutan · nada bicara) dan eksekusi berkala (cukup memilih; agen membuat eksekusi berkala aplikasi), lalu menanyakan pekerjaan Anda (jabatan · alat yang sering dipakai · rapat rutin mingguan · penanganan agenda dan surel · hal yang ingin diingat). Yang tidak ingin dijawab boleh dijawab «nanti saja»
+- Lebih dulu menanyakan cara menyapa (sebutan · nada bicara) dan eksekusi berkala (cukup memilih; agen membuat eksekusi berkala aplikasi), lalu menanyakan pekerjaan Anda (alat yang sering dipakai · rapat rutin mingguan · penanganan agenda dan surel · hal yang ingin diingat). Yang tidak ingin dijawab boleh dijawab «nanti saja»
 - Menuliskan jawaban yang didapat ke pengaturan, tujuan, dan catatan kerja
 - Terakhir, dengan 「覚えて: 〜」 («ingat: …»), Anda memastikan saat itu juga bahwa memori bekerja
 
@@ -311,7 +311,7 @@ Di lingkungan yang tidak dapat membuka folder secara langsung dan hanya membaca 
 
 #### Menaruh berkas pengaturan
 
-Pada berkas pengaturan di direktori utama folder memori (`settings.md`; dibuat dari `templates/settings.md` saat pengaturan awal), isi dengan nilai Anda sendiri untuk nada bicara, wewenang agenda dan surel, daftar modul bidang, dan kolom per bidang. Prosedur membaca berkas ini lebih dulu.
+Pada berkas pengaturan di direktori utama folder memori (`settings.md`; dibuat dari `templates/settings.md` saat pengaturan awal), isi dengan nilai Anda sendiri untuk nada bicara, wewenang agenda dan surel dan kolom per bidang. Prosedur membaca berkas ini lebih dulu.
 
 Lokasi folder memori, nama folder, lingkungan eksekusi (`host`), dan tujuan koneksi (`services`) yang dipakai skrip (`scripts/`) diubah di `~/.work-agent/config.json` (dibuat saat pengaturan awal; templat: `examples/config.example.json`) (lokasinya dapat ditentukan dengan variabel lingkungan `WORK_AGENT_CONFIG`, dan jika hanya folder memori, dapat juga dengan `WORK_AGENT_VAULT`). Hanya lokasi folder memori yang tidak punya nilai bawaan dan harus selalu ditentukan. Butir lain yang tidak ditulis berjalan dengan nilai bawaan. Nama folder yang dipakai skrip (pekerjaan di `work/…`, tugas di `tasks.md`, dan bagian di balik layar seperti cadangan, penyimpanan massal, dan status perapian di folder tersembunyi `.agent/…`) adalah nilai bawaan `paths` pada pengaturan ini dan dapat diubah menyesuaikan folder memori. Tujuan koneksi (`services`) secara bawaan belum diatur. Berkas inti seperti daftar isi, log keputusan, dan buku harian dipakai bersama oleh prosedur (lewat konektor) dan skrip (lokal).
 
@@ -392,11 +392,11 @@ Perbedaannya:
     - `memory-index` — cara membuat dan menjaga daftar isi (index) seluruh memori
     - `dreaming` — perapian memori malam hari
     - `dream` — merapikan memori Claude Code sendiri (auto memory; salinan memory-dreaming, berbeda dari `dreaming` untuk folder memori)
-  - `briefing` — menyusun dan mengirim «agenda hari ini» pagi hari dari folder memori dan pengaturan. Bagian pagi modul bidang (contoh: akuntansi) diterima terpisah. Pemicunya adalah eksekusi berkala pintu masuk (`docs/scheduling.md`)
+  - `briefing` — menyusun dan mengirim «agenda hari ini» pagi hari dari folder memori dan pengaturan. Pemicunya adalah eksekusi berkala pintu masuk (`docs/scheduling.md`)
   - `mail-check` — membaca kotak masuk dan memberi tahu dalam paling banyak 5 baris hanya surel yang perlu dibalas atau ditangani (hanya dibaca. Tidak mengirim, membalas, menghapus, maupun merapikan). Juga dapat disisipkan ke «agenda hari ini» pagi hari. Pemicunya adalah eksekusi berkala pintu masuk
   - `ai-usage` — menjadikan pemakaian AI untuk apa dan seberapa banyak dalam seminggu sebagai satu halaman HTML berbentuk jadwal dan diagram lingkaran per kategori (`scripts/ai_usage.py`. Isi percakapan tidak dimasukkan, dan berkas hanya ada di PC ini)
   - `setup` — pengaturan awal (wawancara awal). Pengguna memilih lokasi folder memori (lokasi yang ditemukan didaftar secara netral), susunan awal dibuat, lalu preferensi · wewenang · tujuan ditanyakan dan ditulis ke berkas pengaturan
-  - `agent-core` — landasan peran dan janji agen (nada bicara · agenda · surel · tindakan yang tidak bisa dibatalkan · penanganan teks eksternal · pemanggilan modul bidang · kemampuan menukar pintu masuk)
+  - `agent-core` — landasan peran dan janji agen (nada bicara · agenda · surel · tindakan yang tidak bisa dibatalkan · penanganan teks eksternal · kemampuan menukar pintu masuk)
   - `work` — prosedur per bidang (catatan pekerjaan). Nama dan tempat khusus ditentukan di berkas pengaturan. Ia juga mencari di memori proyek dan memeriksa pertentangan.
   - Penelusuran pekerjaan (tujuan koneksi obrolan · surel · agenda dipilih di pengaturan. Slack · Outlook hanyalah salah satu contoh, Google Chat · Gmail · Google Kalender dan lainnya juga dapat dipilih): `work-organize`
   - Belajar sertifikasi: `study-input` · `study-practice`

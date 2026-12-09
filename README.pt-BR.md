@@ -162,7 +162,7 @@ Na primeira conversa, o agente faz o seguinte, em palavras simples. Você só pr
 
 - Pergunta onde guardar a memória, listando as opções (sem recomendar). Você escolhe o local
 - O agente cria a pasta e os primeiros arquivos
-- Primeiro pergunta como chamar você (nome e tom) e as execuções periódicas (basta escolher; o agente cria as execuções periódicas do app) e, depois, pergunta sobre o seu trabalho (cargo, ferramentas que mais usa, reuniões semanais, como tratar agenda e e-mail, o que você quer que ele memorize). O que você não quiser responder pode ficar para «depois»
+- Primeiro pergunta como chamar você (nome e tom) e as execuções periódicas (basta escolher; o agente cria as execuções periódicas do app) e, depois, pergunta sobre o seu trabalho (ferramentas que mais usa, reuniões semanais, como tratar agenda e e-mail, o que você quer que ele memorize). O que você não quiser responder pode ficar para «depois»
 - Escreve as respostas na configuração, nas metas e nas notas de trabalho
 - Por fim, com 「覚えて: 〜」 («lembre-se: …»), você confirma na hora que a memória funciona
 
@@ -311,7 +311,7 @@ Em ambientes onde não é possível abrir a pasta diretamente e só se lê e esc
 
 #### Colocar o arquivo de configuração
 
-No arquivo de configuração que fica na raiz da pasta de memória (`settings.md`; criado na configuração inicial a partir de `templates/settings.md`), preencha com seus valores o tom, as permissões de agenda e e-mail, a lista de módulos de área e os campos de cada área. Os procedimentos leem este arquivo primeiro.
+No arquivo de configuração que fica na raiz da pasta de memória (`settings.md`; criado na configuração inicial a partir de `templates/settings.md`), preencha com seus valores o tom, as permissões de agenda e e-mail e os campos de cada área. Os procedimentos leem este arquivo primeiro.
 
 A localização da pasta de memória, os nomes das pastas, o ambiente de execução (`host`) e os destinos de conexão (`services`) que os scripts (`scripts/`) usam são ajustados em `~/.work-agent/config.json` (criado na configuração inicial; modelo: `examples/config.example.json`) (a localização pode ser indicada pela variável de ambiente `WORK_AGENT_CONFIG` e, se for só a pasta de memória, também por `WORK_AGENT_VAULT`). Apenas a localização da pasta de memória não tem valor padrão e sempre precisa ser decidida. O que mais você não escrever funciona com os valores padrão. Os nomes de pastas usados pelos scripts (trabalho em `work/…`, tarefas em `tasks.md` e o que é interno, como backup, salvamento em lote e estado da organização, na pasta oculta `.agent/…`) são os valores padrão de `paths` nesta configuração e podem ser alterados para se ajustar à sua pasta de memória. Os destinos de conexão (`services`) vêm não definidos por padrão. Os arquivos centrais, como o índice, o registro de decisões e o diário, são comuns aos procedimentos (via conector) e aos scripts (locais).
 
@@ -392,11 +392,11 @@ Diferenças:
     - `memory-index` — como criar e manter o índice (index) de toda a memória
     - `dreaming` — organização noturna da memória
     - `dream` — organização da memória do próprio Claude Code (auto memory; cópia do memory-dreaming, diferente do `dreaming` da pasta de memória)
-  - `briefing` — monta e entrega a «agenda de hoje» da manhã a partir da pasta de memória e da configuração. A seção matinal dos módulos de área (por exemplo, contabilidade) é recebida separadamente. Quem aciona é a execução periódica da entrada (`docs/scheduling.md`)
+  - `briefing` — monta e entrega a «agenda de hoje» da manhã a partir da pasta de memória e da configuração. Quem aciona é a execução periódica da entrada (`docs/scheduling.md`)
   - `mail-check` — lê a caixa de entrada e avisa, em no máximo 5 linhas, apenas os e-mails que exigem resposta ou providência (só leitura. Não envia, não responde, não apaga nem organiza). Também pode ser inserido na «agenda de hoje» da manhã. Quem aciona é a execução periódica da entrada
   - `ai-usage` — transforma em uma única página HTML, com formato de agenda e gráficos de pizza por categoria, em que e quanto a IA foi usada durante uma semana (`scripts/ai_usage.py`. Não inclui o conteúdo das conversas e os arquivos ficam apenas neste PC)
   - `setup` — configuração inicial (entrevista inicial). O usuário escolhe a localização da pasta de memória (os locais encontrados são listados de forma neutra), cria-se a estrutura inicial e são perguntados preferências, permissões e metas para escrever no arquivo de configuração
-  - `agent-core` — a base do papel e das promessas do agente (tom, agenda, e-mail, ações irreversíveis, tratamento do texto externo, chamada dos módulos de área, possibilidade de trocar de entrada)
+  - `agent-core` — a base do papel e das promessas do agente (tom, agenda, e-mail, ações irreversíveis, tratamento do texto externo, possibilidade de trocar de entrada)
   - `work` — procedimentos por área (registro do trabalho). Nomes e lugares próprios são decididos no arquivo de configuração. Também pesquisa a memória do projeto e verifica contradições.
   - Acompanhamento do trabalho (o destino de conexão do chat, do e-mail e da agenda é escolhido na configuração. Slack e Outlook são apenas um exemplo; também é possível escolher Google Chat, Gmail, Google Agenda etc.): `work-organize`
   - Estudo de certificações: `study-input` · `study-practice`

@@ -162,7 +162,7 @@ En la primera conversación, el agente hace lo siguiente con palabras sencillas.
 
 - Te pregunta dónde guardar la memoria, mostrando las opciones (sin recomendar). Tú eliges el lugar
 - El agente crea la carpeta y los primeros archivos
-- Primero pregunta cómo llamarte (nombre y tono) y las tareas periódicas (solo hay que elegir; el agente crea las tareas periódicas de la app), y después pregunta por tu trabajo (puesto, herramientas habituales, reuniones semanales, cómo tratar la agenda y el correo, lo que quieres que recuerde). Lo que no quieras responder puede quedar para «más tarde»
+- Primero pregunta cómo llamarte (nombre y tono) y las tareas periódicas (solo hay que elegir; el agente crea las tareas periódicas de la app), y después pregunta por tu trabajo (herramientas habituales, reuniones semanales, cómo tratar la agenda y el correo, lo que quieres que recuerde). Lo que no quieras responder puede quedar para «más tarde»
 - Escribe tus respuestas en la configuración, los objetivos y las notas de trabajo
 - Por último, con 「覚えて: 〜」 («recuerda: …») compruebas en el momento que la memoria funciona
 
@@ -311,7 +311,7 @@ En entornos donde no se puede abrir la carpeta directamente y solo se lee y escr
 
 #### Colocar el archivo de configuración
 
-En el archivo de configuración que está en la raíz de la carpeta de memoria (`settings.md`; se crea en la configuración inicial a partir de `templates/settings.md`), rellena con tus valores el tono, los permisos de agenda y correo, la lista de módulos de ámbito y los campos de cada ámbito. Los procedimientos leen primero este archivo.
+En el archivo de configuración que está en la raíz de la carpeta de memoria (`settings.md`; se crea en la configuración inicial a partir de `templates/settings.md`), rellena con tus valores el tono, los permisos de agenda y correo y los campos de cada ámbito. Los procedimientos leen primero este archivo.
 
 La ubicación de la carpeta de memoria, los nombres de carpetas, el entorno de ejecución (`host`) y los destinos de conexión (`services`) que usan los scripts (`scripts/`) se ajustan en `~/.work-agent/config.json` (se crea en la configuración inicial; plantilla: `examples/config.example.json`) (la ubicación se puede indicar con la variable de entorno `WORK_AGENT_CONFIG`, y si es solo la carpeta de memoria, también con `WORK_AGENT_VAULT`). Solo la ubicación de la carpeta de memoria no tiene valor por defecto y siempre hay que decidirla. Lo demás que no escribas funciona con los valores por defecto. Los nombres de carpetas que usan los scripts (trabajo en `work/…`, tareas en `tasks.md`, y lo interno como copias de seguridad, guardado por lotes y estado del orden en la carpeta oculta `.agent/…`) son los valores por defecto de `paths` en esta configuración y se pueden cambiar para adaptarlos a tu carpeta de memoria. Los destinos de conexión (`services`) están sin definir por defecto. Los archivos centrales, como el índice, el registro de decisiones y el diario, son comunes a los procedimientos (mediante conector) y a los scripts (locales).
 
@@ -392,11 +392,11 @@ Diferencias:
     - `memory-index` — cómo crear y mantener el índice (index) de toda la memoria
     - `dreaming` — orden nocturno de la memoria
     - `dream` — orden de la memoria propia de Claude Code (auto memory; copia de memory-dreaming, distinto del `dreaming` de la carpeta de memoria)
-  - `briefing` — arma y entrega la «agenda de hoy» de la mañana a partir de la carpeta de memoria y la configuración. La sección matinal de los módulos de ámbito (por ejemplo, contabilidad) se recibe aparte. Lo activa la tarea periódica de la entrada (`docs/scheduling.md`)
+  - `briefing` — arma y entrega la «agenda de hoy» de la mañana a partir de la carpeta de memoria y la configuración. Lo activa la tarea periódica de la entrada (`docs/scheduling.md`)
   - `mail-check` — lee la bandeja de entrada y avisa, en 5 líneas como máximo, solo de los correos que requieren respuesta o atención (solo lectura. No envía, responde, borra ni clasifica). También se puede incluir en la «agenda de hoy» de la mañana. Lo activa la tarea periódica de la entrada
   - `ai-usage` — convierte en una sola página HTML, con forma de calendario y gráficos circulares por categoría, en qué y cuánto se ha usado la IA durante una semana (`scripts/ai_usage.py`. No incluye el contenido de las conversaciones y los archivos se quedan solo en este PC)
   - `setup` — configuración inicial (entrevista inicial). El usuario elige la ubicación de la carpeta de memoria (se listan neutralmente los lugares encontrados), se crea la estructura inicial y se preguntan preferencias, permisos y objetivos para escribirlos en el archivo de configuración
-  - `agent-core` — la base del papel y las promesas del agente (tono, agenda, correo, acciones irreversibles, tratamiento del texto externo, llamada a los módulos de ámbito, posibilidad de intercambiar entradas)
+  - `agent-core` — la base del papel y las promesas del agente (tono, agenda, correo, acciones irreversibles, tratamiento del texto externo, posibilidad de intercambiar entradas)
   - `work` — procedimientos por ámbito (registro del trabajo). Los nombres y lugares propios se deciden en el archivo de configuración. También busca en la memoria del proyecto y comprueba si hay contradicciones.
   - Seguimiento del trabajo (el destino de conexión del chat, el correo y la agenda se elige en la configuración. Slack y Outlook son solo un ejemplo; también se pueden elegir Google Chat, Gmail, Google Calendar, etc.): `work-organize`
   - Estudio de certificaciones: `study-input` · `study-practice`
