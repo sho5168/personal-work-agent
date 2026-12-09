@@ -142,7 +142,7 @@ claude plugin uninstall memory-dreaming@memory-dreaming
 git clone https://github.com/sho5168/personal-work-agent ~/.gemini/config/plugins/personal-work-agent
 ```
 
-重新打開應用，在新對話中說「**設定を始める**」（"開始設定"）。關於用 `agy plugin install` 安裝的方法，以及與 Claude Code 的區別，請看下文"在 Antigravity 中使用"。
+重新打開應用，打開 **Customizations → Installed → Personal Work Agent**，點擊「**設定を始める**」（"開始設定"）。也可以在新對話中說「**設定を始める**」來開始。其他安裝方法，請看下文"在 Antigravity 中使用"。
 
 ### 用 Claude Code 開始（3 步）
 
@@ -156,7 +156,7 @@ Codex 的安裝方法請看下文"在 Codex 中使用"。
    ```
 
 2. 重新打開 Claude Code（開啟新會話）
-3. 說「**設定を始める**」（"開始設定"）（用 `/personal-work-agent:start` 效果相同）
+3. 說「**設定を始める**」（"開始設定"）。或者在 Claude Code 桌面應用中，從輸入框的 **+ → Slash commands** 選擇 `/personal-work-agent:start` 並送出（在終端機中執行同一個斜槓指令）。
 
 在第一次對話中，智慧代理會用通俗的語言做下面這些事。你只需回答即可。
 
@@ -245,7 +245,7 @@ agy plugin install https://github.com/sho5168/personal-work-agent
 git clone https://github.com/sho5168/personal-work-agent ~/.gemini/config/plugins/personal-work-agent
 ```
 
-開啟新對話，說「**設定を始める**」（"開始設定"）。首次設定的腳本帶上 `--host antigravity` 執行（由操作手冊附加）。手動執行的話：
+在應用中，打開 **Customizations → Installed → Personal Work Agent**，點擊「**設定を始める**」（"開始設定"）。也可以在新對話中說「**設定を始める**」來開始（使用 CLI 或看不到按鈕時）。首次設定的腳本帶上 `--host antigravity` 執行（由操作手冊附加）。手動執行的話：
 
 ```
 python3 -X utf8 ~/.gemini/config/plugins/personal-work-agent/scripts/setup.py --host antigravity
@@ -350,7 +350,7 @@ codex plugin marketplace add sho5168/personal-work-agent
 codex plugin add personal-work-agent@personal-work-agent
 ```
 
-在應用中，從 `/plugins`（外掛界面）添加同一個市場並安裝。安裝後開啟新對話，說「**設定を始める**」（"開始設定"）。操作手冊會以 `personal-work-agent:setup` 這樣的名稱列出。首次設定的腳本帶上 `--host codex` 執行（由操作手冊附加）。
+在應用中，從 `/plugins` 添加同一個市場並安裝 Personal Work Agent。打開外掛詳情頁，點擊「**設定を始める**」（"開始設定"）。也可以在新對話中說「**設定を始める**」來開始（CLI 用這種方式）。操作手冊會以 `personal-work-agent:setup` 這樣的名稱列出。首次設定的腳本帶上 `--host codex` 執行（由操作手冊附加）。
 
 不同之處：
 

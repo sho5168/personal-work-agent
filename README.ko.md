@@ -142,7 +142,7 @@ claude plugin uninstall memory-dreaming@memory-dreaming
 git clone https://github.com/sho5168/personal-work-agent ~/.gemini/config/plugins/personal-work-agent
 ```
 
-앱을 다시 열고, 새 대화에서 「**設定を始める**」("설정을 시작해줘")라고 말을 겁니다. `agy plugin install`로 설치하는 방법과 Claude Code와의 차이는 아래 "Antigravity에서 사용하기"를 보세요.
+앱을 다시 열고 **Customizations → Installed → Personal Work Agent**를 열어 **設定を始める**("설정을 시작해줘")를 누릅니다. 새 대화에서 「**設定を始める**」라고 말을 걸어도 시작할 수 있습니다. 다른 설치 방법은 아래 "Antigravity에서 사용하기"를 보세요.
 
 ### Claude Code로 시작하기(3단계)
 
@@ -156,7 +156,7 @@ Codex 설치 방법은 아래 "Codex에서 사용하기"를 보세요.
    ```
 
 2. Claude Code를 다시 엽니다(새 세션으로 시작)
-3. 「**設定を始める**」("설정을 시작해줘")라고 말을 겁니다(`/personal-work-agent:start`도 같습니다)
+3. 「**設定を始める**」("설정을 시작해줘")라고 말을 겁니다. 또는 Claude Code 데스크톱 앱에서 **+ → Slash commands**를 열어 `/personal-work-agent:start`를 골라 보냅니다(터미널에서는 같은 슬래시 명령을 실행합니다).
 
 첫 대화에서 에이전트가 쉬운 말로 다음과 같은 일을 합니다. 사용자는 대답만 하면 됩니다.
 
@@ -245,7 +245,7 @@ agy plugin install https://github.com/sho5168/personal-work-agent
 git clone https://github.com/sho5168/personal-work-agent ~/.gemini/config/plugins/personal-work-agent
 ```
 
-새 대화를 시작하여 「**設定を始める**」("설정을 시작해줘")라고 말을 겁니다. 초기 설정 스크립트는 `--host antigravity`를 붙여 실행됩니다(절차서가 붙입니다). 직접 실행한다면:
+앱에서는 **Customizations → Installed → Personal Work Agent**를 열어 **設定を始める**("설정을 시작해줘")를 누릅니다. 새 대화에서 「**設定を始める**」라고 말을 걸어도 시작할 수 있습니다(CLI이거나 버튼이 보이지 않을 때). 초기 설정 스크립트는 `--host antigravity`를 붙여 실행됩니다(절차서가 붙입니다). 직접 실행한다면:
 
 ```
 python3 -X utf8 ~/.gemini/config/plugins/personal-work-agent/scripts/setup.py --host antigravity
@@ -350,7 +350,7 @@ codex plugin marketplace add sho5168/personal-work-agent
 codex plugin add personal-work-agent@personal-work-agent
 ```
 
-앱에서는 `/plugins`(플러그인 화면)에서 같은 마켓플레이스를 추가하여 설치합니다. 설치한 뒤에는 새 대화를 시작하여 「**設定を始める**」("설정을 시작해줘")라고 말을 겁니다. 절차서는 `personal-work-agent:setup` 같은 이름으로 나열됩니다. 초기 설정 스크립트는 `--host codex`를 붙여 실행됩니다(절차서가 붙입니다).
+앱에서는 `/plugins`에서 같은 마켓플레이스를 추가하고 Personal Work Agent를 설치합니다. 플러그인 상세 화면을 열어 **設定を始める**("설정을 시작해줘")를 누릅니다. 새 대화에서 「**設定を始める**」라고 말을 걸어도 시작할 수 있습니다(CLI에서는 이쪽). 절차서는 `personal-work-agent:setup` 같은 이름으로 나열됩니다. 초기 설정 스크립트는 `--host codex`를 붙여 실행됩니다(절차서가 붙입니다).
 
 다른 점:
 

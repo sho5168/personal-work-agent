@@ -142,7 +142,7 @@ Supported entrances (all use the same skills; per-entrance differences are kept 
 git clone https://github.com/sho5168/personal-work-agent ~/.gemini/config/plugins/personal-work-agent
 ```
 
-Restart the app, open a new conversation, and say "**設定を始める**" (start setup). For installing with `agy plugin install`, and for the differences from Claude Code, see "Using it with Antigravity" below.
+Restart the app. Open **Customizations → Installed → Personal Work Agent** and click **設定を始める** (Start setup), or just say "**設定を始める**" in a new conversation. For other installation options, see [Antigravity](#antigravity) below.
 
 ### Start with Claude Code (three steps)
 
@@ -156,7 +156,7 @@ For Codex, see "Using it with Codex" below.
    ```
 
 2. Restart Claude Code (start a new session)
-3. Say "**設定を始める**" ("start setup"; or run `/personal-work-agent:start`)
+3. Say "**設定を始める**" (start setup). Or, in Claude Code Desktop, open **+ → Slash commands**, select `/personal-work-agent:start`, and send it (in the terminal, run the same slash command).
 
 In the first conversation, the agent does the following in plain language. You only need to answer:
 
@@ -259,7 +259,7 @@ Without `agy`, clone into the plugin folder and restart the app:
 git clone https://github.com/sho5168/personal-work-agent ~/.gemini/config/plugins/personal-work-agent
 ```
 
-Start a new conversation and say "設定を始める" (start setup). The setup script runs with `--host antigravity` (the skill passes it). By hand:
+In the app, open **Customizations → Installed → Personal Work Agent** and click **設定を始める** (Start setup), or say "設定を始める" in a new conversation (use this in the CLI, or if you don't see the button). The setup script runs with `--host antigravity` (the skill passes it). By hand:
 
 ```
 python3 -X utf8 ~/.gemini/config/plugins/personal-work-agent/scripts/setup.py --host antigravity
@@ -363,7 +363,7 @@ codex plugin marketplace add sho5168/personal-work-agent
 codex plugin add personal-work-agent@personal-work-agent
 ```
 
-In the app, add the same marketplace and install from `/plugins`. Start a new conversation and say "設定を始める" (start setup). Skills appear as `personal-work-agent:setup` and so on. The setup script runs with `--host codex` (the skill passes it).
+In the app, add the same marketplace from `/plugins` and install Personal Work Agent. Open its plugin page and click **設定を始める** (Start setup), or say "設定を始める" in a new conversation (use this in the CLI). Skills appear as `personal-work-agent:setup` and so on. The setup script runs with `--host codex` (the skill passes it).
 
 Differences:
 

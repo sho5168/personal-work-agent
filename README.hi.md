@@ -142,7 +142,7 @@ claude plugin uninstall memory-dreaming@memory-dreaming
 git clone https://github.com/sho5168/personal-work-agent ~/.gemini/config/plugins/personal-work-agent
 ```
 
-ऐप को दोबारा खोलें और नई बातचीत में 「**設定を始める**」 ("सेटअप शुरू करें") कहें। `agy plugin install` से इंस्टॉल करने का तरीक़ा और Claude Code से अंतर जानने के लिए नीचे "Antigravity के साथ इस्तेमाल" देखें।
+ऐप को दोबारा खोलें, **Customizations → Installed → Personal Work Agent** खोलें और **設定を始める** ("सेटअप शुरू करें") दबाएँ। नई बातचीत में 「**設定を始める**」 कहकर भी शुरू कर सकते हैं। इंस्टॉल के दूसरे तरीक़ों के लिए नीचे "Antigravity के साथ इस्तेमाल" देखें।
 
 ### Claude Code से शुरू करें (3 चरण)
 
@@ -156,7 +156,7 @@ Codex में इंस्टॉल करने का तरीक़ा न
    ```
 
 2. Claude Code को दोबारा खोलें (नया सत्र शुरू करें)
-3. 「**設定を始める**」 ("सेटअप शुरू करें") कहें (`/personal-work-agent:start` से भी वही होता है)
+3. 「**設定を始める**」 ("सेटअप शुरू करें") कहें। या Claude Code के डेस्कटॉप ऐप में **+ → Slash commands** खोलकर `/personal-work-agent:start` चुनें और भेजें (टर्मिनल में वही स्लैश कमांड चलाएँ)।
 
 पहली बातचीत में एजेंट सरल भाषा में ये काम करता है। आपको सिर्फ़ जवाब देना है।
 
@@ -245,7 +245,7 @@ agy plugin install https://github.com/sho5168/personal-work-agent
 git clone https://github.com/sho5168/personal-work-agent ~/.gemini/config/plugins/personal-work-agent
 ```
 
-नई बातचीत शुरू करें और 「**設定を始める**」 ("सेटअप शुरू करें") कहें। शुरुआती सेटअप की स्क्रिप्ट `--host antigravity` के साथ चलती है (कार्य-विधि इसे जोड़ देती है)। हाथ से करना हो तो:
+ऐप में **Customizations → Installed → Personal Work Agent** खोलें और **設定を始める** ("सेटअप शुरू करें") दबाएँ। नई बातचीत में 「**設定を始める**」 कहकर भी शुरू कर सकते हैं (CLI में, या बटन न दिखे तो)। शुरुआती सेटअप की स्क्रिप्ट `--host antigravity` के साथ चलती है (कार्य-विधि इसे जोड़ देती है)। हाथ से करना हो तो:
 
 ```
 python3 -X utf8 ~/.gemini/config/plugins/personal-work-agent/scripts/setup.py --host antigravity
@@ -350,7 +350,7 @@ codex plugin marketplace add sho5168/personal-work-agent
 codex plugin add personal-work-agent@personal-work-agent
 ```
 
-ऐप में `/plugins` (प्लगइन की स्क्रीन) से वही मार्केटप्लेस जोड़कर इंस्टॉल करें। इंस्टॉल के बाद नई बातचीत शुरू करें और 「**設定を始める**」 ("सेटअप शुरू करें") कहें। कार्य-विधियाँ `personal-work-agent:setup` जैसे नामों से दिखती हैं। शुरुआती सेटअप की स्क्रिप्ट `--host codex` के साथ चलती है (कार्य-विधि इसे जोड़ देती है)।
+ऐप में `/plugins` से वही मार्केटप्लेस जोड़कर Personal Work Agent इंस्टॉल करें। प्लगइन का पेज खोलकर **設定を始める** ("सेटअप शुरू करें") दबाएँ। नई बातचीत में 「**設定を始める**」 कहकर भी शुरू कर सकते हैं (CLI में यही तरीक़ा)। कार्य-विधियाँ `personal-work-agent:setup` जैसे नामों से दिखती हैं। शुरुआती सेटअप की स्क्रिप्ट `--host codex` के साथ चलती है (कार्य-विधि इसे जोड़ देती है)।
 
 अंतर:
 

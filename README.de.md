@@ -142,7 +142,7 @@ Verfügbare Einstiegspunkte (alle nutzen dieselben Arbeitsanleitungen; die Unter
 git clone https://github.com/sho5168/personal-work-agent ~/.gemini/config/plugins/personal-work-agent
 ```
 
-Öffnen Sie die App neu und sagen Sie in einem neuen Gespräch 「**設定を始める**」 („Einrichtung starten“). Zur Installation mit `agy plugin install` und zu den Unterschieden gegenüber Claude Code siehe weiter unten „Mit Antigravity nutzen“.
+Öffnen Sie die App neu, öffnen Sie **Customizations → Installed → Personal Work Agent** und klicken Sie auf **設定を始める** („Einrichtung starten“). Sie können auch in einem neuen Gespräch 「**設定を始める**」 sagen. Weitere Installationswege siehe weiter unten „Mit Antigravity nutzen“.
 
 ### Mit Claude Code starten (3 Schritte)
 
@@ -156,7 +156,7 @@ Zur Installation für Codex siehe weiter unten „Mit Codex nutzen“.
    ```
 
 2. Öffnen Sie Claude Code neu (starten Sie eine neue Sitzung)
-3. Sagen Sie 「**設定を始める**」 („Einrichtung starten“) (`/personal-work-agent:start` bewirkt dasselbe)
+3. Sagen Sie 「**設定を始める**」 („Einrichtung starten“). Oder öffnen Sie in der Desktop-App von Claude Code **+ → Slash commands**, wählen Sie `/personal-work-agent:start` und senden Sie ihn (im Terminal führen Sie denselben Slash-Befehl aus).
 
 Im ersten Gespräch tut der Agent in einfachen Worten Folgendes. Sie müssen nur antworten.
 
@@ -245,7 +245,7 @@ Wenn es `agy` nicht gibt, klonen Sie in den Plugin-Ordner und öffnen Sie die Ap
 git clone https://github.com/sho5168/personal-work-agent ~/.gemini/config/plugins/personal-work-agent
 ```
 
-Beginnen Sie ein neues Gespräch und sagen Sie 「**設定を始める**」 („Einrichtung starten“). Das Skript der Ersteinrichtung läuft mit `--host antigravity` (die Arbeitsanleitung hängt es an). Wenn Sie es von Hand ausführen:
+Öffnen Sie in der App **Customizations → Installed → Personal Work Agent** und klicken Sie auf **設定を始める** („Einrichtung starten“). Sie können auch in einem neuen Gespräch 「**設定を始める**」 sagen (in der CLI oder wenn die Schaltfläche fehlt). Das Skript der Ersteinrichtung läuft mit `--host antigravity` (die Arbeitsanleitung hängt es an). Wenn Sie es von Hand ausführen:
 
 ```
 python3 -X utf8 ~/.gemini/config/plugins/personal-work-agent/scripts/setup.py --host antigravity
@@ -350,7 +350,7 @@ codex plugin marketplace add sho5168/personal-work-agent
 codex plugin add personal-work-agent@personal-work-agent
 ```
 
-In der App fügen Sie über `/plugins` (die Plugin-Ansicht) denselben Marketplace hinzu und installieren es. Nach der Installation beginnen Sie ein neues Gespräch und sagen 「**設定を始める**」 („Einrichtung starten“). Die Arbeitsanleitungen erscheinen mit Namen wie `personal-work-agent:setup`. Das Skript der Ersteinrichtung läuft mit `--host codex` (die Arbeitsanleitung hängt es an).
+In der App fügen Sie über `/plugins` denselben Marketplace hinzu und installieren Personal Work Agent. Öffnen Sie die Plugin-Seite und klicken Sie auf **設定を始める** („Einrichtung starten“). Sie können auch in einem neuen Gespräch 「**設定を始める**」 sagen (in der CLI so). Die Arbeitsanleitungen erscheinen mit Namen wie `personal-work-agent:setup`. Das Skript der Ersteinrichtung läuft mit `--host codex` (die Arbeitsanleitung hängt es an).
 
 Unterschiede:
 
