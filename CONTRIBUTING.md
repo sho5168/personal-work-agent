@@ -40,6 +40,7 @@ python -X utf8 -m unittest discover -s tests -v
 - 版を上げるたびに、`CHANGELOG.md` に版の見出しを足し、`- 既存ユーザーへの影響:` の行を書く（`なし` / `自動で移行` / `操作が必要（…）`）。`tests/test_changelog.py` が点検します
 - 記憶フォルダの形式（ファイルの置き場・名前・書式）を変えるときは、ここで `scripts/vault_format.py` の `FORMAT` を上げ、`scripts/migrate.py` に移行の段を足します（one-memory にも書き出されます）。そのうえで、その前の版の見本（`tests/fixtures/vaults/<版>/`。その版の本物のコードで作る。手順は `tests/fixtures/vaults/README.md`）が移行を通ることを `tests/test_upgrade.py` で確かめます。このプラグインだけが記憶フォルダへ書く道具を足したときは、書く前に `vault_format.ensure_writable`（`checked_storage.ensure_writable`）を通します
 - 旧い形を読み続けるだけの互換は、まず移行の段にできないか考え、このプラグインだけのものを足すなら `docs/compat.md` に書きます（one-memory にも書き出すファイルの互換は `export/one-memory/overlay/docs/compat.md`）
+- 既定を変える・機能を外す・名前を変える変更は、`scripts/upkeep_rules.py` に規則を足す（定期実行の名前・時刻・依頼文、設定の欄の名前、外した機能の定期実行）。更新のあとも、既存の利用者の登録・設定が、いまの既定の形に保たれる。足さないと `tests/test_upkeep.py` が落ちる。利用者が自分で変えたものは直さない（`docs/upkeep.md`）。既定を変えたら、`upkeep_rules.py` を直したあと `python -X utf8 scripts/upkeep.py defaults --write` で、この版の既定の形（手本。`docs/defaults.md`）を作り直す（手で直さない。one-memory の手本は書き出し先で作った `docs/defaults.md` を `export/one-memory/overlay/docs/defaults.md` に置く）
 - 版は `.claude-plugin/plugin.json` が正本で、ほかの定義ファイルの版と揃えます
 
 ## 正本はここだけ（one-memory・memory-dreaming はここから書き出す）

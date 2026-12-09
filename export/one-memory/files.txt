@@ -6,6 +6,7 @@ LICENSE
 assets/icon.png
 assets/icon.svg
 docs/images/nested.svg
+docs/upkeep.md
 examples/sample-vault/GOAL.md
 examples/sample-vault/diary/2026-11-25.md
 examples/sample-vault/diary/2026-11-26.md
@@ -45,6 +46,8 @@ scripts/recall_project.py
 scripts/setup.py
 scripts/source_cards.py
 scripts/storage_roots.py
+scripts/upkeep.py
+scripts/upkeep_rules.py
 scripts/usage_categories.py
 scripts/vault_check.py
 scripts/vault_format.py
@@ -87,3 +90,4 @@ tests/test_cards.py
 tests/test_changelog.py
 tests/test_frontmatter.py
 tests/test_graph.py
+tests/test_upkeep.py

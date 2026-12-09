@@ -30,6 +30,7 @@ import memory_boot  # noqa: E402
 import memory_compile  # noqa: E402
 import memory_extension  # noqa: E402
 import recall_project  # noqa: E402
+import upkeep  # noqa: E402
 
 # 前の版（0.25.0）の定義ファイル。イベントごとの部品が、新しい版でも1つも欠けていないことを確かめるために、そのまま埋め込む
 PREVIOUS_CLAUDE = r'''{
@@ -179,6 +180,7 @@ class Base(unittest.TestCase):
             os.environ.pop(name, None)
         for host in ('claude-code', 'codex', 'cursor', 'antigravity'):   # 専用スキルの写し（最初の1回だけ文脈が変わる）を済ませておく
             memory_boot.combined(host=host)
+        upkeep.write_seen()   # 更新のあとの見直しの案内（upkeep。試験は tests/test_upkeep.py）は、ここでは出ない形にしておく
 
     def write_config(self, data):
         self.config.write_text(json.dumps(data), encoding='utf-8')
@@ -225,8 +227,8 @@ class BusinessRootTests(Base):
 
 class ProjectRulesComponentTests(Base):
     def test_components_are_registered_in_order(self):
-        self.assertEqual(hook.registered('session-start', 'cursor'), ['project_rules', 'memory_boot'])
-        self.assertEqual(hook.registered('session-start', 'claude-code'), ['project_rules', 'memory_boot', 'memory_hook:session-start'])
+        self.assertEqual(hook.registered('session-start', 'cursor'), ['project_rules', 'memory_boot', 'upkeep'])
+        self.assertEqual(hook.registered('session-start', 'claude-code'), ['project_rules', 'memory_boot', 'upkeep', 'memory_hook:session-start'])
         self.assertEqual(hook.registered('prompt', 'claude-code'), ['memory_recall'])
         self.assertEqual(hook.registered('session-end', 'claude-code'), ['memory_hook:session-end'])
         self.assertEqual(hook.registered('stop', 'codex'), [])    # 0.31.0 でチャットの記録漏れの確認を外した

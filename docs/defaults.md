@@ -1,0 +1,87 @@
+# この版の既定の形（手本）
+
+<!-- このファイルは scripts/upkeep.py が作る。手で直さない（直すのは scripts/upkeep_rules.py と雛形。そのあと `python -X utf8 scripts/upkeep.py defaults --write`）。 -->
+
+いまの版（personal-work-agent 0.32.0）の既定の形。すでに使っている人の設定・登録・記憶フォルダを、この手本と見比べて、旧い形だけを直す案にする（`docs/upkeep.md`）。機械で読む形は `python -X utf8 scripts/upkeep.py schedules --json`。
+
+**利用者が自分で変えたもの（手本にも旧い形にも一致しないもの）は直さない。**
+
+## 版
+
+- プラグイン: personal-work-agent 0.32.0
+- 記憶フォルダの形式: 1（`.agent/format.json` に記録。変えるときは `scripts/migrate.py` の移行の段）
+
+## 記憶フォルダの既定の形
+
+初回設定（`scripts/setup.py`）が、無いときだけ作る。名前は設定ファイルの「起点ファイルの実名」「テーマ別フォルダの構成」で変えてよい（変えたものは直さない）。
+
+- ファイル: index.md・decisions.md・review-notes.md・GOAL.md・settings.md
+- フォルダ（それぞれに README.md と、日記には日付の例のファイル）: diary/・archive/・skills/・profile/・work/・research/
+
+## 設定ファイルの欄・見出し
+
+設定ファイル（既定 `settings.md`）の、いまの見出し（`## `）:
+
+- 起点ファイルの実名
+- 分野の一覧
+- テーマ別フォルダの構成
+- ストレージ固有の書き込み手順
+- 数値の既定の上書き
+- 口調と呼び方
+- 取り消せない操作の扱い
+- 記憶の種類（types）
+- ログの分類（log-categories）
+- 定期実行（scheduling）
+- 機密の扱い（confidentiality）
+- タスク管理ファイルの例外ルール
+- 予定（カレンダー）の権限（agent-core）
+- メールの権限と宛先（agent-core）
+- 今日の予定（briefing）
+- メールの確認（mail-check）
+- work（仕事）
+
+旧い欄・見出しから、いまの名前へ直す規則（移行の段 `0003-schedule-labels`。値は変えない。新しい名前がすでにあれば直さない）:
+
+| 旧い行 | いまの行 | 変えた版 |
+|---|---|---|
+| - 夜間の整理： | - 記憶整理： | 0.29.0 |
+| ## AI利用の分類（ai-usage） | ## ログの分類（log-categories） | 0.9.0 |
+
+## 定期実行の既定
+
+依頼文が同じなら、名前が利用者の言葉でも同じ定期実行とみなす（依頼文は後ろに宛先などが続いてよい）。
+
+| id | 名前 | 日・時刻 | 依頼文 | 作るプラグイン |
+|---|---|---|---|---|
+| memory-tidy | 記憶整理 | 月〜金 17:00 | dreaming の手順で記憶整理をして | personal-work-agent・one-memory |
+| briefing | 今日の予定 | 月〜金 9:00 | briefing の手順で今日の予定を作って届けて | personal-work-agent |
+| self-improve | エージェント自己改善 | 月・水・金 10:00 | self-improvement の手順でエージェント自己改善をして | personal-work-agent |
+| mail | メールの確認 | 毎日 9:15・12:00・18:00 | mail-check の手順でメールを確認して | personal-work-agent |
+| weekly-report | 週次活動レポート | 毎週金曜 16:15 | ai-usage の手順で週次活動レポートを作って | personal-work-agent |
+| monthly-report | 月次活動レポート | 毎月の最後の平日 16:30 | ai-usage の手順で月次活動レポートを作って（今月の最後の平日だけ） | personal-work-agent |
+
+## 外した定期実行（残っていれば消す案）
+
+| id | 名前 | 依頼文の見分け方 | 外した版 | 理由 |
+|---|---|---|---|---|
+| daily-check | 日次点検・Daily record check | 一字一句 定期実行ガイドの日次点検に従い、チャットの記録漏れを確認して | 0.31.0 | 日次点検は記憶整理に統合され（0.30.0）、チャットの記録漏れの確認は外した（0.31.0）。動くのは日記の拾い直しだけで、記憶整理が同じことをする |
+| task-completion-check | 定期完了確認 | 「定期完了確認」を含む | 0.31.0 | 定期のタスク完了確認は外した（手順が無い）。タスク管理は残り、朝の今日の予定に今日のタスクを渡す |
+
+## 旧い形（一字一句同じときだけ、いまの形に直す案）
+
+| id | 種類 | 旧い値 | 直した先 | 変えた版 |
+|---|---|---|---|---|
+| memory-tidy | 名前 | 夜間の整理 | 記憶整理 | 0.29.0 |
+| memory-tidy | 依頼文 | dreaming の手順で夜間の整理をして | dreaming の手順で記憶整理をして | 0.29.0 |
+| self-improve | 名前 | 自己改善の点検 | エージェント自己改善 | 0.29.0 |
+| self-improve | 依頼文 | self-improvement の手順で自己改善の点検をして | self-improvement の手順でエージェント自己改善をして | 0.29.0 |
+| self-improve | 依頼文 | self-improvement の手順で週次の自己改善の点検をして | self-improvement の手順でエージェント自己改善をして | 0.29.0 |
+| self-improve | 時刻 | 毎週土曜 8:00 | 月・水・金 10:00 | 0.29.0 |
+| weekly-report | 名前 | AI利用の図 | 週次活動レポート | 0.29.0 |
+| weekly-report | 依頼文 | ai-usage の手順で今週のAI利用の図を作って | ai-usage の手順で週次活動レポートを作って | 0.29.0 |
+| weekly-report | 時刻 | 毎週日曜 20:00 | 毎週金曜 16:15 | 0.29.0 |
+| monthly-report | 名前 | AI利用の図 | 月次活動レポート | 0.29.0 |
+| monthly-report | 依頼文 | ai-usage の手順で今月のAI利用の図を作って（今月の最後の平日だけ） | ai-usage の手順で月次活動レポートを作って（今月の最後の平日だけ） | 0.29.0 |
+
+- 重複: 同じ依頼文の定期実行が2つ以上ある（このプラグインが重ねて作ったもの）→ 1つにする案（消すほうは、利用者に選んでもらう）
+- 旧い形と一字一句同じでないもの（利用者が自分で変えた名前・時刻・依頼文）は、直さない・一覧にも入れない
