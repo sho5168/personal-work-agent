@@ -358,7 +358,7 @@ codex plugin add personal-work-agent@personal-work-agent
 - आपकी अपनी स्किल की कॉपी की जगह `~/.agents/skills` है
 - जाँच `python3 -X utf8 scripts/doctor.py --host codex` से होती है
 - सत्र-आरंभ का हुक `scripts/hook.py` चलाता है, जो परियोजना की कार्य-विधियाँ और वे निर्देश, जो मेमोरी फ़ोल्डर की डेटा-सीमा के बाहर रहने चाहिए, फ़ोल्डर की सामग्री से अलग पहुँचाता है। यही Claude Code, Cursor, Antigravity और `--print` वाले मैनुअल रास्ते पर भी लागू होता है
-- Stop और Interrupt के हुक (`hooks/codex.json`) हर पूरे हुए या बीच में रोके गए चरण को मेमोरी फ़ोल्डर के `.agent/chat-changes/` में दर्ज करते हैं (`scripts/hook.py stop|interrupt --host codex`)। कार्यदिवसों की दैनिक जाँच (सोम-शुक्र 16:45) इन्हें पढ़कर छूटी प्रविष्टियाँ पकड़ती है। इस्तेमाल के लिए `CODEX_HOME/work-followup-memory.json` के `projects` में लक्षित परियोजनाएँ लिखें (`docs/scheduling.md` में "दैनिक जाँच (Codex)" देखें)
+- Stop और Interrupt के हुक (`hooks/codex.json`) हर पूरे हुए या बीच में रोके गए चरण को मेमोरी फ़ोल्डर के `.agent/chat-changes/` में दर्ज करते हैं (`scripts/hook.py stop|interrupt --host codex`)। मेमोरी की सफ़ाई (सोम-शुक्र 17:00) Codex में इन्हें पढ़कर छूटी प्रविष्टियाँ पकड़ती है। इस्तेमाल के लिए `CODEX_HOME/work-followup-memory.json` के `projects` में लक्षित परियोजनाएँ लिखें (`docs/scheduling.md` में "Codex の記録漏れの確認（記憶整理の中で）" देखें)
 
 जो नहीं हो सकता: बातचीत-लॉग दोबारा पढ़ना (`diary_backfill.py`) केवल Claude Code में है।
 

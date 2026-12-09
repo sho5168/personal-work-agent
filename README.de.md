@@ -358,7 +358,7 @@ Unterschiede:
 - Eigene Skills werden nach `~/.agents/skills` kopiert
 - Die Prüfung ist `python3 -X utf8 scripts/doctor.py --host codex`
 - Der Hook beim Sitzungsstart ruft `scripts/hook.py` auf. Es liefert Projektabläufe und andere Anweisungen, die außerhalb der Datengrenze des Gedächtnisordners liegen müssen, getrennt vom Inhalt des Ordners. Dasselbe gilt für Claude Code, Cursor, Antigravity und den manuellen Weg mit `--print`
-- Die Hooks Stop und Interrupt (`hooks/codex.json`) halten jeden beendeten oder unterbrochenen Durchgang in `.agent/chat-changes/` des Gedächtnisordners fest (`scripts/hook.py stop|interrupt --host codex`). Die tägliche Prüfung an Werktagen (Mo-Fr 16:45) liest sie, um fehlende Einträge zu finden. Zur Nutzung tragen Sie die Zielprojekte unter `projects` in `CODEX_HOME/work-followup-memory.json` ein (siehe „Tägliche Prüfung (Codex)“ in `docs/scheduling.md`)
+- Die Hooks Stop und Interrupt (`hooks/codex.json`) halten jeden beendeten oder unterbrochenen Durchgang in `.agent/chat-changes/` des Gedächtnisordners fest (`scripts/hook.py stop|interrupt --host codex`). Die Gedächtnispflege (Mo-Fr 17:00) liest sie in Codex, um fehlende Einträge zu finden. Zur Nutzung tragen Sie die Zielprojekte unter `projects` in `CODEX_HOME/work-followup-memory.json` ein (siehe „Codex の記録漏れの確認（記憶整理の中で）“ in `docs/scheduling.md`)
 
 Was nicht geht: Das erneute Einlesen der Gesprächsprotokolle (`diary_backfill.py`) funktioniert nur mit Claude Code.
 

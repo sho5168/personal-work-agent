@@ -358,7 +358,7 @@ Trong ứng dụng, thêm cùng marketplace đó từ `/plugins` rồi cài Pers
 - Nơi sao chép skill riêng là `~/.agents/skills`
 - Kiểm tra bằng `python3 -X utf8 scripts/doctor.py --host codex`
 - Hook lúc bắt đầu phiên chạy `scripts/hook.py`, chuyển các quy trình của dự án và những chỉ dẫn khác phải nằm ngoài ranh giới dữ liệu của thư mục bộ nhớ, tách khỏi nội dung thư mục. Điều tương tự áp dụng cho Claude Code, Cursor, Antigravity và đường thủ công với `--print`
-- Hook Stop và Interrupt (`hooks/codex.json`) ghi mỗi lượt đã xong hoặc bị ngắt vào `.agent/chat-changes/` của thư mục bộ nhớ (`scripts/hook.py stop|interrupt --host codex`). Bước kiểm tra hằng ngày vào ngày làm việc (thứ Hai-thứ Sáu 16:45) đọc chúng để tìm chỗ bị sót. Để dùng, ghi các dự án cần theo dõi vào `projects` trong `CODEX_HOME/work-followup-memory.json` (xem «Kiểm tra hằng ngày (Codex)» trong `docs/scheduling.md`)
+- Hook Stop và Interrupt (`hooks/codex.json`) ghi mỗi lượt đã xong hoặc bị ngắt vào `.agent/chat-changes/` của thư mục bộ nhớ (`scripts/hook.py stop|interrupt --host codex`). Bước dọn dẹp bộ nhớ (thứ Hai-thứ Sáu 17:00) đọc chúng trong Codex để tìm chỗ bị sót. Để dùng, ghi các dự án cần theo dõi vào `projects` trong `CODEX_HOME/work-followup-memory.json` (xem «Codex の記録漏れの確認（記憶整理の中で）» trong `docs/scheduling.md`)
 
 Việc không làm được: đọc lại nhật ký trò chuyện (`diary_backfill.py`) chỉ có ở Claude Code.
 

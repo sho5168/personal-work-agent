@@ -358,7 +358,7 @@ Perbedaannya:
 - Tujuan salinan skill khusus adalah `~/.agents/skills`
 - Pemeriksaan dengan `python3 -X utf8 scripts/doctor.py --host codex`
 - Hook awal sesi menjalankan `scripts/hook.py`, yang menyampaikan prosedur proyek dan instruksi lain yang harus berada di luar batas data folder memori, terpisah dari isi folder. Hal yang sama berlaku untuk Claude Code, Cursor, Antigravity, dan jalur manual dengan `--print`
-- Hook Stop dan Interrupt (`hooks/codex.json`) mencatat setiap giliran yang selesai atau terputus di `.agent/chat-changes/` pada folder memori (`scripts/hook.py stop|interrupt --host codex`). Pemeriksaan harian hari kerja (Sen-Jum 16:45) membacanya untuk menemukan catatan yang terlewat. Untuk memakainya, tulis proyek sasaran di `projects` pada `CODEX_HOME/work-followup-memory.json` (lihat «Pemeriksaan harian (Codex)» di `docs/scheduling.md`)
+- Hook Stop dan Interrupt (`hooks/codex.json`) mencatat setiap giliran yang selesai atau terputus di `.agent/chat-changes/` pada folder memori (`scripts/hook.py stop|interrupt --host codex`). Perapian memori (Sen-Jum 17:00) membacanya di Codex untuk menemukan catatan yang terlewat. Untuk memakainya, tulis proyek sasaran di `projects` pada `CODEX_HOME/work-followup-memory.json` (lihat «Codex の記録漏れの確認（記憶整理の中で）» di `docs/scheduling.md`)
 
 Yang tidak bisa dilakukan: membaca ulang log percakapan (`diary_backfill.py`) hanya ada di Claude Code.
 
