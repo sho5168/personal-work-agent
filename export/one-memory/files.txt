@@ -29,6 +29,7 @@ scripts/file_lock.py
 scripts/hook.py
 scripts/ledger.py
 scripts/ledger_fold.py
+scripts/legacy_autoload.py
 scripts/memory_append.py
 scripts/memory_apply.py
 scripts/memory_backup.py
@@ -45,6 +46,7 @@ scripts/project_note_format.py
 scripts/recall_project.py
 scripts/setup.py
 scripts/source_cards.py
+scripts/starters.py
 scripts/storage_roots.py
 scripts/upkeep.py
 scripts/upkeep_rules.py
@@ -55,6 +57,7 @@ scripts/vault_frontmatter.py
 scripts/vault_graph.py
 scripts/vault_names.py
 scripts/vault_settings.py
+scripts/vault_text.py
 scripts/vault_tools.py
 scripts/work_config.py
 scripts/work_host.py

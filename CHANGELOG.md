@@ -2,6 +2,15 @@
 
 新しい版が上。各版に「既存ユーザーへの影響」を1行書く（`なし` / `自動で移行` / `操作が必要（…）`）。書き方は `CONTRIBUTING.md`、形式を変えたときの移行は `export/one-memory/overlay/docs/migrations.md`（one-memory の `docs/migrations.md`）。0.22.0 以前は git の履歴から短くまとめ直したもの。
 
+## 0.33.0
+
+- 内側を UNIX の哲学で整理した（1つの部品は1つの仕事だけ）。使い方・出力・オプション・これまでの import の名前は、何も変わらない（動きの変更なし）
+- `docs/components.md`（新）: 全スクリプト・全スキルを柱（入口・土台・記憶関連・定期実行・学習支援・スキル開発）に分けた地図と、import の依存の決まり。`tests/test_components.py` が、表の抜け・二重・知らない柱と、依存の決まり（関数の中の import も）を点検する。例外は `memory_hooks` → `memory_extension`（外側のプラグインの差し込み口）の1つだけ
+- 何でも屋だった3本を分けた。`scripts/vault_text.py`（新。`memory_boot.py` から文章を読む・切る・囲む小さな道具: `read_text`・`clip`・`masked_clip`・`table_cells`・`table_pair`・`wrap_data` と定数）、`scripts/starters.py`（新。`setup.py` から雛形を写す部分）、`scripts/legacy_autoload.py`（新。`setup.py` から 0.2.0 より前の自動読み込みの登録）、`scripts/task_board_server.py`（新。`task_board.py` から画面の HTTP サーバーと予定の読み取り）。元のファイルは、これまでの名前（`memory_boot.clip`・`setup.copy_starters`・`setup.enable_autoload`・`task_board.make_server` など）をそのまま読み込み直すので、呼び出しは変わらない。`memory_compile.py`・`memory_recall.py`・`work_skills.py`・`vault_graph.py` は `vault_text` を、`upkeep.py` は `starters` を、`doctor.py` は `legacy_autoload` を直接使う
+- 0.30〜0.31.0 で外したものの残りを直した: `memory_extension.py` の説明が指していた存在しないスキル名 `work-conventions` を `agent-core` に、`skill-template` の「分野別スキル」「新しい分野」の言い方を「あなた専用のスキル」に、設定の見本・README の「分野別」の言い方を直した（`agent-core` の「以前の設定の残り」は、更新の安全のためそのまま）
+- `CONTRIBUTING.md`: 新しいスクリプト・スキルは `docs/components.md` に柱つきで足す、を1行足した
+- 既存ユーザーへの影響: なし
+
 ## 0.32.0
 
 - 形を保つ部品（`upkeep`）を足した。更新のあとも、既存の利用者の設定・登録を、いまの既定の形に保つ。規則は `scripts/upkeep_rules.py` の1か所（定期実行の今の名前・時刻・依頼文と、旧い形、外した機能の定期実行、設定の旧い欄の名前）。足し方は `docs/upkeep.md`

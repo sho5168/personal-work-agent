@@ -42,6 +42,7 @@ python -X utf8 -m unittest discover -s tests -v
 - 旧い形を読み続けるだけの互換は、まず移行の段にできないか考え、このプラグインだけのものを足すなら `docs/compat.md` に書きます（one-memory にも書き出すファイルの互換は `export/one-memory/overlay/docs/compat.md`）
 - 既定を変える・機能を外す・名前を変える変更は、`scripts/upkeep_rules.py` に規則を足す（定期実行の名前・時刻・依頼文、設定の欄の名前、外した機能の定期実行）。更新のあとも、既存の利用者の登録・設定が、いまの既定の形に保たれる。足さないと `tests/test_upkeep.py` が落ちる。利用者が自分で変えたものは直さない（`docs/upkeep.md`）。既定を変えたら、`upkeep_rules.py` を直したあと `python -X utf8 scripts/upkeep.py defaults --write` で、この版の既定の形（手本。`docs/defaults.md`）を作り直す（手で直さない。one-memory の手本は書き出し先で作った `docs/defaults.md` を `export/one-memory/overlay/docs/defaults.md` に置く）
 - 版は `.claude-plugin/plugin.json` が正本で、ほかの定義ファイルの版と揃えます
+- 新しいスクリプト・スキルを足したら、`docs/components.md` の表に柱つきで足す。import は柱の依存の決まりに従う（`tests/test_components.py` が点検します）
 
 ## 正本はここだけ（one-memory・memory-dreaming はここから書き出す）
 
