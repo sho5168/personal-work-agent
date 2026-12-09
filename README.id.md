@@ -311,7 +311,7 @@ Di lingkungan yang tidak dapat membuka folder secara langsung dan hanya membaca 
 
 #### Menaruh berkas pengaturan
 
-Pada berkas pengaturan di direktori utama folder memori (`settings.md`; dibuat dari `templates/settings.md` saat pengaturan awal), isi dengan nilai Anda sendiri untuk nada bicara, wewenang agenda dan surel dan kolom per bidang. Prosedur membaca berkas ini lebih dulu.
+Pada berkas pengaturan di direktori utama folder memori (`settings.md`; dibuat dari `templates/settings.md` saat pengaturan awal), isi dengan nilai Anda sendiri untuk nada bicara, wewenang agenda dan surel, dan kolom lainnya. Prosedur membaca berkas ini lebih dulu.
 
 Lokasi folder memori, nama folder, lingkungan eksekusi (`host`), dan tujuan koneksi (`services`) yang dipakai skrip (`scripts/`) diubah di `~/.work-agent/config.json` (dibuat saat pengaturan awal; templat: `examples/config.example.json`) (lokasinya dapat ditentukan dengan variabel lingkungan `WORK_AGENT_CONFIG`, dan jika hanya folder memori, dapat juga dengan `WORK_AGENT_VAULT`). Hanya lokasi folder memori yang tidak punya nilai bawaan dan harus selalu ditentukan. Butir lain yang tidak ditulis berjalan dengan nilai bawaan. Nama folder yang dipakai skrip (pekerjaan di `work/…`, tugas di `tasks.md`, dan bagian di balik layar seperti cadangan, penyimpanan massal, dan status perapian di folder tersembunyi `.agent/…`) adalah nilai bawaan `paths` pada pengaturan ini dan dapat diubah menyesuaikan folder memori. Tujuan koneksi (`services`) secara bawaan belum diatur. Berkas inti seperti daftar isi, log keputusan, dan buku harian dipakai bersama oleh prosedur (lewat konektor) dan skrip (lokal).
 

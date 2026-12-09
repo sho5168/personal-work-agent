@@ -311,7 +311,7 @@ python -X utf8 scripts/setup.py
 
 #### 放置设置文件
 
-在记忆文件夹根目录的设置文件（`settings.md`。首次设置时由 `templates/settings.md` 生成）中，填入你自己的语气、日程和邮件的权限、各领域的栏目。操作手册最先读取这个文件。
+在记忆文件夹根目录的设置文件（`settings.md`。首次设置时由 `templates/settings.md` 生成）中，填入你自己的语气、日程和邮件的权限等栏目。操作手册最先读取这个文件。
 
 脚本（`scripts/`）使用的记忆文件夹位置、文件夹名称、运行环境（`host`）、连接目标（`services`），在 `~/.work-agent/config.json`（首次设置时创建。模板是 `examples/config.example.json`）中修改（存放位置可用环境变量 `WORK_AGENT_CONFIG` 指定，只指定记忆文件夹的话也可以用 `WORK_AGENT_VAULT`）。只有记忆文件夹的位置没有默认值，必须决定。其他不写的项目按默认值运行。脚本使用的文件夹名称（工作是 `work/…`，任务是 `tasks.md`，备份・批量保存・整理状态等幕后文件放在隐藏文件夹 `.agent/…`）是此设置中 `paths` 的默认值，可以配合记忆文件夹更改。连接目标（`services`）默认未设置。目录・决定日志・日记等核心文件，由操作手册（通过连接器）和脚本（本地）共用。
 
