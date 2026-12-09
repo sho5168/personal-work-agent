@@ -146,7 +146,7 @@ claude plugin uninstall memory-dreaming@memory-dreaming
 git clone https://github.com/sho5168/personal-work-agent ~/.gemini/config/plugins/personal-work-agent
 ```
 
-アプリを開き直し、新しい会話で「**設定を始める**」と話しかける。`agy plugin install` での入れ方や、Claude Code との違いは、下の「Antigravity で使う」を見る。
+アプリを開き直し、**Customizations → Installed → Personal Work Agent** を開いて「**設定を始める**」を押す。新しい会話で「**設定を始める**」と話しかけても始められる。ほかの入れ方は「[Antigravity で使う](#antigravity-で使う)」を参照。
 
 ### Claude Code で始める（3ステップ）
 
@@ -159,8 +159,8 @@ Codex の入れ方は、下の「Codex で使う」を見る。
    /plugin install personal-work-agent@personal-work-agent
    ```
 
-   2. Claude Code を開き直す（新しいセッションにする）
-3. 「**設定を始める**」と話しかける（`/personal-work-agent:start` でも同じ）
+2. Claude Code を開き直す（新しいセッションにする）
+3. 「**設定を始める**」と話しかける。または、デスクトップアプリでは入力欄の **+ → Slash commands** から `/personal-work-agent:start` を選んで送信する（ターミナルでは同じスラッシュコマンドを実行する）。
 
 最初の会話で、エージェントがやさしい言葉で次のことをする。あなたが答えるだけでよい。
 
@@ -263,7 +263,7 @@ agy plugin install https://github.com/sho5168/personal-work-agent
 git clone https://github.com/sho5168/personal-work-agent ~/.gemini/config/plugins/personal-work-agent
 ```
 
-新しい会話を始めて「**設定を始める**」と話しかける。初回設定のスクリプトは `--host antigravity` を付けて動く（手順書が付ける）。手で行うなら:
+アプリでは **Customizations → Installed → Personal Work Agent** を開いて「**設定を始める**」を押す。新しい会話で「設定を始める」と話しかけても始められる（CLI を使う場合や、ボタンが表示されない場合はこちら）。初回設定のスクリプトは `--host antigravity` を付けて動く（手順書が付ける）。手で行うなら:
 
 ```
 python3 -X utf8 ~/.gemini/config/plugins/personal-work-agent/scripts/setup.py --host antigravity
@@ -368,7 +368,7 @@ codex plugin marketplace add sho5168/personal-work-agent
 codex plugin add personal-work-agent@personal-work-agent
 ```
 
-アプリでは `/plugins`（プラグインの画面）から、同じマーケットプレイスを追加して入れる。入れたあとは新しい会話を始めて「**設定を始める**」と話しかける。手順書は `personal-work-agent:setup` のような名前で並ぶ。初回設定のスクリプトは `--host codex` を付けて動く（手順書が付ける）。
+アプリでは `/plugins` で同じマーケットプレイスを追加し、Personal Work Agent を入れる。プラグインの詳細画面を開いて「**設定を始める**」を押す。新しい会話で「設定を始める」と話しかけても始められる（CLI ではこちら）。手順書は `personal-work-agent:setup` のような名前で並ぶ。初回設定のスクリプトは `--host codex` を付けて動く（手順書が付ける）。
 
 違うところ:
 

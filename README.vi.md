@@ -142,7 +142,7 @@ Các điểm vào có thể dùng (đều dùng cùng các quy trình; sự khá
 git clone https://github.com/sho5168/personal-work-agent ~/.gemini/config/plugins/personal-work-agent
 ```
 
-Mở lại ứng dụng rồi trong cuộc trò chuyện mới nói 「**設定を始める**」 («bắt đầu thiết lập»). Cách cài bằng `agy plugin install` và điểm khác với Claude Code, xem phần «Dùng với Antigravity» bên dưới.
+Mở lại ứng dụng, mở **Customizations → Installed → Personal Work Agent** rồi bấm **設定を始める** («bắt đầu thiết lập»). Bạn cũng có thể nói 「**設定を始める**」 trong cuộc trò chuyện mới. Các cách cài khác, xem phần «Dùng với Antigravity» bên dưới.
 
 ### Bắt đầu với Claude Code (3 bước)
 
@@ -156,7 +156,7 @@ Cách cài cho Codex, xem phần «Dùng với Codex» bên dưới.
    ```
 
 2. Mở lại Claude Code (bắt đầu một phiên mới)
-3. Nói 「**設定を始める**」 («bắt đầu thiết lập») (dùng `/personal-work-agent:start` cũng giống vậy)
+3. Nói 「**設定を始める**」 («bắt đầu thiết lập»). Hoặc, trong ứng dụng máy tính Claude Code, mở **+ → Slash commands**, chọn `/personal-work-agent:start` rồi gửi (trong terminal, chạy cùng lệnh gạch chéo đó).
 
 Trong cuộc trò chuyện đầu tiên, tác tử làm những việc sau bằng lời lẽ dễ hiểu. Bạn chỉ cần trả lời.
 
@@ -245,7 +245,7 @@ Nếu không có `agy`, hãy clone vào nơi đặt plugin rồi mở lại ứn
 git clone https://github.com/sho5168/personal-work-agent ~/.gemini/config/plugins/personal-work-agent
 ```
 
-Bắt đầu cuộc trò chuyện mới và nói 「**設定を始める**」 («bắt đầu thiết lập»). Script thiết lập ban đầu chạy kèm `--host antigravity` (quy trình sẽ thêm vào). Nếu làm thủ công:
+Trong ứng dụng, mở **Customizations → Installed → Personal Work Agent** rồi bấm **設定を始める** («bắt đầu thiết lập»). Bạn cũng có thể nói 「**設定を始める**」 trong cuộc trò chuyện mới (khi dùng CLI, hoặc khi không thấy nút). Script thiết lập ban đầu chạy kèm `--host antigravity` (quy trình sẽ thêm vào). Nếu làm thủ công:
 
 ```
 python3 -X utf8 ~/.gemini/config/plugins/personal-work-agent/scripts/setup.py --host antigravity
@@ -350,7 +350,7 @@ codex plugin marketplace add sho5168/personal-work-agent
 codex plugin add personal-work-agent@personal-work-agent
 ```
 
-Trong ứng dụng, thêm cùng marketplace đó từ `/plugins` (màn hình plugin) rồi cài. Sau khi cài, bắt đầu cuộc trò chuyện mới và nói 「**設定を始める**」 («bắt đầu thiết lập»). Các quy trình xuất hiện với tên như `personal-work-agent:setup`. Script thiết lập ban đầu chạy kèm `--host codex` (quy trình sẽ thêm vào).
+Trong ứng dụng, thêm cùng marketplace đó từ `/plugins` rồi cài Personal Work Agent. Mở trang chi tiết của plugin rồi bấm **設定を始める** («bắt đầu thiết lập»). Bạn cũng có thể nói 「**設定を始める**」 trong cuộc trò chuyện mới (cách dùng trong CLI). Các quy trình xuất hiện với tên như `personal-work-agent:setup`. Script thiết lập ban đầu chạy kèm `--host codex` (quy trình sẽ thêm vào).
 
 Điểm khác biệt:
 
