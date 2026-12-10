@@ -331,9 +331,9 @@ class SetupTriggerAndOrder(unittest.TestCase):
     def test_mail_check_default_times_are_four_a_day(self):
         for path in ('docs/scheduling.md', 'skills/mail-check/SKILL.md', 'skills/work-setup/SKILL.md'):
             with self.subTest(path=path):
-                self.assertIn('9:00・12:00・15:00・18:00', self.read(path))
-        self.assertIn('9:00・12:00・15:00・18:00', self.read('docs/scheduling.md'))
-        self.assertIn('9:00・12:00・15:00・18:00', work_settings())
+                self.assertIn('8:45・12:00・15:00・16:45', self.read(path))
+        self.assertIn('8:45・12:00・15:00・16:45', self.read('docs/scheduling.md'))
+        self.assertIn('8:45・12:00・15:00・16:45', work_settings())
         self.assertNotIn('9:15・12:00・18:00', work_settings())
 
     def test_task_names_table_has_twelve_languages_and_six_tasks(self):
