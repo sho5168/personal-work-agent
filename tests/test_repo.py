@@ -411,7 +411,7 @@ class SetupTriggerAndOrder(unittest.TestCase):
 
     def test_daily_check_is_merged_into_dreaming(self):
         text = self.read('docs/scheduling.md')
-        self.assertNotIn('月〜金 16:45', text.split('## 定期実行の名前', 1)[0].split('### 旧い依頼文も動く', 1)[0])
+        self.assertNotIn('日次点検（月〜金 16:45）', text.split('## 定期実行の名前', 1)[0].split('### 旧い依頼文も動く', 1)[0])
         self.assertNotIn('## 日次点検', text)
         section = text.split('## 書き忘れの拾い直し（記憶整理の中で）', 1)[1].split('\n## ', 1)[0]
         self.assertIn('diary_backfill.py today', section)

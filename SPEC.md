@@ -40,7 +40,7 @@
 2. 利用者のタスク管理ファイル（`tasks.md`。勝手に書き換えない）
 3. 接続先（チャット・メール・予定。`services`）: `scripts/agent_services.py`、`setup.py --chat/--mail/--calendar`。記憶フォルダの中の置き場（`paths`）は `scripts/agent_paths.py`
 4. AI利用の分類: `scripts/ai_usage_categories.py`
-5. 日記の不満・訂正の印（行の頭の `[不満] `・`[訂正] `）と、月・水・金のAgent自己改善（`skills/self-improvement`）
+5. 日記の不満・訂正の印（行の頭の `[不満] `・`[訂正] `）と、平日のAgent自己改善（`skills/self-improvement`）
 6. 業務フォルダの上書き（設定の `paths.business_root`。差し込み口 `business_root`）。案件の想起（`scripts/recall_project.py`・`source_cards.py`・`project_note_format.py`・`checked_storage.py`）は、0.26.0 から one-memory の写し（ここでは直さない）
 7. フックの部品（差し込み口 `hook_components`）: セッション開始の案件の手順文（データの区切りの外）。フックの定義ファイル（`hooks/hooks.json`・`codex.json`・`cursor.json`・ルートの `hooks.json`）は、イベントごとに one-memory の `scripts/hook.py` を1つだけ呼ぶ。手で読むときは `hook.py session-start --host <入口> --print`（素の文。案件の手順文を先頭に付ける）
 
@@ -63,7 +63,7 @@
 | AI利用の見える化 | `skills/ai-usage`・`scripts/ai_usage.py`（入口）・`ai_usage_count.py`（数える）・`ai_usage_chart.py`（描く） | 1週間にAIを何にどれだけ使ったかを、日記の「ログ」の行（時間帯と分類つき）だけから数え、1枚のHTMLの図にする（会話ログは夜の拾い直しが日記に写す。図の側は集計と描画だけ）。数えと分類は決まった規則で行い（AIの推測にしない）、図に会話の中身は入れず、ファイルは利用者のPCの中だけに置く |
 | 分野別の手順 | `skills/work`・`study-*`・`work-*` など | 分野ごとの固有の手順だけを持つ。土台の作法は持たず、記憶の作法を借りる。細則の参照文書は、使う手順書の `references/` に置く（学習の `study-input`・`study-practice` は手順書の中で完結する） |
 | 作業の記録・検索・点検（1つの仕事ずつ） | `scripts/work_records.py`（ノート・タスクの保存）・`work_checkpoint.py`（作業の区切りと再開）・`memory_quality.py`（現行優先の検索） | 道具は1つの仕事だけを持ち、JSON で受け渡す。旧い1本の入口は 0.27.0 で外した（`docs/compat.md`） |
-| スキルを育てる道具 | `skills/skill-*`・`self-improvement` | 月・水・金に日記から不満・訂正・繰り返しを見つけて直し所を提案し、承認されたら手順書を試して直す。エージェントが使うほど合っていく仕組み |
+| スキルを育てる道具 | `skills/skill-*`・`self-improvement` | 平日に日記から不満・訂正・繰り返しを見つけて直し所を提案し、承認されたら手順書を試して直す。エージェントが使うほど合っていく仕組み |
 | 雛形 | `templates/`・`examples/` | 使い始めの記憶フォルダと設定ファイルのひな形 |
 | 置き場と接続先 | `scripts/agent_paths.py`・`agent_services.py` | 記憶フォルダの中の置き場（業務フォルダは設定の表の「キー」の列で見つける）と、接続先（チャット・メール・予定）を決める。2つの仕事は別のファイルに分けた（旧い1本の入口は 0.27.0 で外した。`docs/compat.md`） |
 | 道具の JSON の約束 | `docs/contracts.md`・`tests/test_contracts.py` | JSON を出す道具は、出力の一番上に `"contract": "<道具>/<番号>"` を付ける。キーを足すだけなら番号は上げず、名前の変更・削除・意味の変更は番号を上げて `CHANGELOG.md` に影響を書く。手順書は、名札とキーを確かめてから読む（朝の `briefing` など） |
