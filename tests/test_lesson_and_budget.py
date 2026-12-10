@@ -1,0 +1,82 @@
+"""lesson_index.py（教訓カードの索引）と skill_budget.py（説明文の予算）の確認。仮のフォルダだけを使う。"""
+import json
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+SCRIPTS = ROOT / 'scripts'
+sys.path.insert(0, str(SCRIPTS))
+
+import lesson_index  # noqa: E402
+import skill_budget  # noqa: E402
+
+
+def write(path, text):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text, encoding='utf-8')
+
+
+class Lessons(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self.tmp.name)
+        base = self.root / 'archive' / 'skill-tests'
+        write(base / '2026-11-20-議事録' / 'lesson.md', '場面：会議のあとに決定事項だけ欲しいと言われる\nやること：議事録スキルの出力を決定事項から始める\n根拠：前後比較で条件3つ中3つ合格\n確からしさ：中（比べた実行が2回）\n')
+        write(base / '2026-11-25-週報' / 'lesson.md', '場面: 週報の長さを指定される\nやること: 週報スキルに字数の確認を足す\n根拠: 不満の記録2件\n確からしさ: 低（1回きり）\nその後：効いた（2026-12-02）\n')
+        write(base / '2026-11-26-要約' / 'lesson.md', '教訓なし\n')
+        write(base / '2026-11-27-壊れ' / 'lesson.md', 'ただの文章\n')
+        write(base / '2026-11-28-カード無し' / 'result.md', 'x')
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def test_index_lists_newest_first_and_skips_empty(self):
+        report = lesson_index.build(self.root)
+        self.assertEqual([c['skill'] for c in report['cards']], ['週報', '議事録'])
+        self.assertEqual(report['no_lesson'], 1)
+        self.assertEqual(report['cards'][0]['after'], '効いた（2026-12-02）')
+        self.assertIn('場面：週報の長さを指定される', lesson_index.render(report))
+
+    def test_empty(self):
+        self.assertEqual(lesson_index.render(lesson_index.build(self.root / 'none')), '教訓カードはまだありません。')
+
+    def test_cli_json(self):
+        done = subprocess.run([sys.executable, '-X', 'utf8', str(SCRIPTS / 'lesson_index.py'), '--vault', str(self.root), '--json'],
+                              stdout=subprocess.PIPE, stderr=subprocess.PIPE, check=True)
+        self.assertEqual(len(json.loads(done.stdout.decode('utf-8'))['cards']), 2)
+
+
+class Budget(unittest.TestCase):
+    def test_plugin_itself_is_within_budget_with_room(self):
+        report = skill_budget.build()
+        self.assertEqual(report['too_long'], [])
+        self.assertFalse(report['over_total'])
+        self.assertLess(report['total'], skill_budget.TOTAL - 1000, '利用者のスキルの余地を残す')
+
+    def test_warns_on_long_and_total(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            vault = Path(tmp)
+            write(vault / 'skills' / 'long' / 'SKILL.md', '---\nname: long\ndescription: ' + 'あ' * (skill_budget.PER_SKILL + 1) + '\n---\n本文')
+            write(vault / 'skills' / 'ok' / 'SKILL.md', '---\nname: ok\ndescription: 短い説明\n---\n本文')
+            report = skill_budget.build(vault)
+            self.assertEqual([i['name'] for i in report['too_long']], ['long'])
+            self.assertIn('警告: long（記憶フォルダ）', skill_budget.render(report))
+            report['total'] = skill_budget.TOTAL + 1
+            report['over_total'] = True
+            self.assertIn('合計が', skill_budget.render(dict(report, too_long=[])).split('\n')[-1])
+
+    def test_total_over_budget(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            vault = Path(tmp)
+            for n in range(14):
+                write(vault / 'skills' / ('s%d' % n) / 'SKILL.md', '---\nname: s%d\ndescription: %s\n---\n' % (n, 'い' * 400))
+            report = skill_budget.build(vault)
+            self.assertTrue(report['over_total'])
+            self.assertEqual(report['too_long'], [])
+
+
+if __name__ == '__main__':
+    unittest.main()
