@@ -255,11 +255,25 @@ def is_last_weekday(day):
     return day == last_weekday_of_month(day)
 
 
+def first_weekday_of_month(day):
+    """その日の月の、最初の平日（月〜金）。"""
+    first = day.replace(day=1)
+    while first.weekday() >= 5:
+        first += timedelta(days=1)
+    return first
+
+
+def is_first_weekday(day):
+    """その日が、その月の最初の平日（月〜金）か。"""
+    return day == first_weekday_of_month(day)
+
+
 SKIP_REASON = '今月の最後の平日ではありません'
+SKIP_REASON_FIRST = '今月の最初の平日ではありません'
 
 
-def skipped_summary(contract):
-    return {'contract': contract, 'skipped': True, 'reason': SKIP_REASON}
+def skipped_summary(contract, reason=None):
+    return {'contract': contract, 'skipped': True, 'reason': reason or SKIP_REASON}
 
 
 def period_from_args(week, start, month, today=None):
@@ -277,6 +291,8 @@ def add_period_arguments(parser):
     parser.add_argument('--month', help='暦の1か月ぶん。YYYY-MM・this・last（--week・--start と同時には使えない）')
     parser.add_argument('--if-last-weekday', action='store_true', dest='if_last_weekday',
                         help='今日が今月の最後の平日（月〜金）でなければ、何もせず終わる（--month を省くと this）')
+    parser.add_argument('--if-first-weekday', action='store_true', dest='if_first_weekday',
+                        help='今日が今月の最初の平日（月〜金）でなければ、何もせず終わる（--month を省くと last。先月ぶんを月初に作る定期実行のため）')
     parser.add_argument('--vault', help='記憶フォルダ（省略すると設定から）')
 
 
@@ -290,6 +306,8 @@ def main(argv=None):
     args = parser.parse_args(argv)
     if args.month is None and args.if_last_weekday:
         args.month = 'this'
+    if args.month is None and args.if_first_weekday:
+        args.month = 'last'
     if (args.week and args.start) or (args.month and (args.week or args.start)):
         sys.stderr.write('--week・--start・--month は同時に使えません\n')
         return 2
@@ -303,6 +321,12 @@ def main(argv=None):
             sys.stdout.write(json.dumps(skipped_summary(CONTRACT), ensure_ascii=False, indent=2) + '\n')
         else:
             sys.stdout.write(SKIP_REASON + '\n')
+        return 0
+    if args.if_first_weekday and not is_first_weekday(date.today()):
+        if args.json:
+            sys.stdout.write(json.dumps(skipped_summary(CONTRACT, SKIP_REASON_FIRST), ensure_ascii=False, indent=2) + '\n')
+        else:
+            sys.stdout.write(SKIP_REASON_FIRST + '\n')
         return 0
     blocks, notes, sources = collect(start, days, vault=args.vault)
     summary = summarize(start, days, blocks, notes, sources)

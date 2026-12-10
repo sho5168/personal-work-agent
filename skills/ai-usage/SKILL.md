@@ -1,6 +1,6 @@
 ---
 name: ai-usage
-description: '1週間（または1か月）にAIを何にどれだけ使ったかを、予定表の形（左。月は日ごとの棒）と分類ごとの円グラフ（右）の1枚の図にして見せる。「週次活動レポート」「月次活動レポート」「活動レポート」「AIの使用時間」「週次のAI利用」「月次のAI利用」「AI利用の図」「今週の活動レポートを作って」「今週のAI利用の図を作って」「今月のAI利用の図を作って」「今週AIを何に使った？」と言われたとき（図を頼まれても visualize ではなくこちら）、または入口の定期実行（週次は毎週金曜 16:50、月次は毎月の最後の平日 16:30。依頼文は `ai-usage の手順で週次活動レポートを作って` / `ai-usage の手順で月次活動レポートを作って（今月の最後の平日だけ）`。旧い依頼文 `…今週のAI利用の図を作って` / `…今月のAI利用の図を作って（今月の最後の平日だけ）` も同じ）から呼ばれたとき。'
+description: '1週間（または1か月）にAIを何にどれだけ使ったかを、予定表の形（左。月は日ごとの棒）と分類ごとの円グラフ（右）の1枚の図にして見せる。「週次活動レポート」「月次活動レポート」「活動レポート」「AIの使用時間」「週次のAI利用」「月次のAI利用」「AI利用の図」「今週の活動レポートを作って」「今週のAI利用の図を作って」「今月のAI利用の図を作って」「今週AIを何に使った？」と言われたとき（図を頼まれても visualize ではなくこちら）、または入口の定期実行（週次は毎週月曜 9:00（先週ぶん）、月次は毎月の最初の平日 9:10（先月ぶん）。依頼文は `ai-usage の手順で週次活動レポートを作って（先週ぶん）` / `ai-usage の手順で月次活動レポートを作って（先月ぶん。月の最初の平日だけ）`。旧い依頼文 `…今週のAI利用の図を作って` / `…今月のAI利用の図を作って（今月の最後の平日だけ）` も同じ）から呼ばれたとき。'
 ---
 
 # 週次・月次活動レポート
@@ -11,8 +11,8 @@ description: '1週間（または1か月）にAIを何にどれだけ使った�
 
 ## 手順
 
-0. **月次の依頼のとき**（「月次活動レポートを作って（今月の最後の平日だけ）」または旧い依頼文「今月のAI利用の図を作って（今月の最後の平日だけ）」など、定期実行から来たとき）：先に `python3 -X utf8 scripts/ai_usage.py --month this --if-last-weekday --json` を実行する。出力に `"skipped": true` があれば、今日は今月の最後の平日ではないので、**静かに終える**（図も作らず、見せず、日記にも何も書かない）。なければ、同じ出力が月の図の結果なので、手順2へ進む（もう1度実行しない）。利用者が手で「今月の図を作って」と頼んだときは `--if-last-weekday` を付けず、`--month this`（先月は `--month last`、指定は `--month YYYY-MM`）で実行する。書き出し先は `ai-usage-month-<YYYY-MM>.html`
-1. **実行する**：`python3 -X utf8 scripts/ai_usage.py --json`（Windows は `python`。既定は今日までの7日間）。週で区切るなら `--week YYYY-MM-DD`（その日を含む月曜〜日曜）、始まりの日を決めるなら `--start YYYY-MM-DD`。書き出し先は `--out <パス>`。省略すると、記憶フォルダに `reports/` があればそこ、無ければ `~/.work-agent/reports/` に `ai-usage-<始まりの日>.html` を書く。スクリプトはプラグインのフォルダにある（見つからなければ `${CLAUDE_PLUGIN_ROOT}/scripts/`、`~/.gemini/config/plugins/personal-work-agent/scripts/`（Antigravity）、`~/.codex/plugins/cache/personal-work-agent/`（Codex）の下）
+0. **月次の依頼のとき**（「月次活動レポートを作って（先月ぶん。月の最初の平日だけ）」など、定期実行から来たとき）：先に `python3 -X utf8 scripts/ai_usage.py --if-first-weekday --json`（先月ぶん）を実行する。出力に `"skipped": true` があれば、今日は今月の最初の平日ではないので、**静かに終える**（図も作らず、見せず、日記にも何も書かない）。なければ、同じ出力が月の図の結果なので、手順2へ進む（もう1度実行しない）。旧い依頼文（「…（今月の最後の平日だけ）」「今月のAI利用の図を作って（今月の最後の平日だけ）」）で登録した定期実行は、これまでどおり `python3 -X utf8 scripts/ai_usage.py --month this --if-last-weekday --json` を実行する（最後の平日以外は同じく静かに終える）。利用者が手で「今月の図を作って」と頼んだときは `--if-first-weekday`・`--if-last-weekday` を付けず、`--month this`（先月は `--month last`、指定は `--month YYYY-MM`）で実行する。書き出し先は `ai-usage-month-<YYYY-MM>.html`
+1. **実行する**：定期実行の週次（「週次活動レポートを作って（先週ぶん）」。月曜の朝）は `python3 -X utf8 scripts/ai_usage.py --week yesterday --json`（きのう＝日曜を含む週が、先週の月曜〜日曜）。それ以外は `python3 -X utf8 scripts/ai_usage.py --json`（Windows は `python`。既定は今日までの7日間）。週で区切るなら `--week YYYY-MM-DD`（その日を含む月曜〜日曜）、始まりの日を決めるなら `--start YYYY-MM-DD`。書き出し先は `--out <パス>`。省略すると、記憶フォルダに `reports/` があればそこ、無ければ `~/.work-agent/reports/` に `ai-usage-<始まりの日>.html` を書く。スクリプトはプラグインのフォルダにある（見つからなければ `${CLAUDE_PLUGIN_ROOT}/scripts/`、`~/.gemini/config/plugins/personal-work-agent/scripts/`（Antigravity）、`~/.codex/plugins/cache/personal-work-agent/`（Codex）の下）
 2. **見せる**：出力の `out` のHTMLを、入口の画面で見せる（ファイルを添える。入口が表示できればその場で開く）。表示できない入口では、保存先のパスを伝える。Antigravity では、ファイルへのリンクだけだとソースが開くので、組み込みの `generative_ui` の手順で、HTMLを会話の成果物（artifact）として置き、返答に `<agent-embed>` を入れて会話の中に図を出す（人のいない定期実行でも同じ）
 3. **添える**：2〜3行だけ。合計の時間、いちばん多かった分類、（`previous_total_minutes` が出ていれば）前の週（月次は前の月）との差。1行目に結論を書く。`notes` に注記があれば1行で伝える（例: 終わりの時刻が無い古い形の行を15分で数えた）
 4. **記録する**：今日の日記の「ログ」節へ、追記だけで1行足す：`- HH:MM 週次活動レポート — 合計X時間Y分`（月次は `- HH:MM 月次活動レポート — 今月 合計X時間Y分`。旧い名前の「AI利用の図」の行も、数えない行として読む）

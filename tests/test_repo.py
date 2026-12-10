@@ -357,35 +357,35 @@ class SetupTriggerAndOrder(unittest.TestCase):
 
     def test_default_times_do_not_overlap(self):
         text = self.read('docs/scheduling.md')
-        for word in ('月〜金 8:45', '毎週金曜 16:50', '毎月の最後の平日 16:30', '同じ時刻に2つの定期実行を置かない',
+        for word in ('月〜金 8:45', '毎週月曜 9:00', '毎月の最初の平日 9:10', '同じ時刻に2つの定期実行を置かない',
                      '17:00 までに始まるよう前へずらし、記憶整理を最後にしている',
                      '日記に残った1日分をまとめて整理するため'):
             with self.subTest(word=word):
                 self.assertIn(word, text)
         self.assertNotIn('17:20', text)
         self.assertNotIn('17:40', text)
-        # 夕方の順: 週次 < 月次 < 記憶整理（17:00 が最後）
+        # 夕方の順: メール < Agent自己改善 < 記憶整理（17:00 が最後）
         note = text.split('### 時刻は重ねない', 1)[1].split('\n## ', 1)[0]
-        order = [note.index(w) for w in ('最後の平日 16:30', '金曜 16:50', '記憶整理（17:00）')]
+        order = [note.index(w) for w in ('メールの確認（16:40）', 'Agent自己改善（16:45）', '記憶整理（17:00）')]
         self.assertEqual(order, sorted(order))
         self.assertIn('平日 8:45', work_settings())
         self.assertNotIn('日次点検（16:45）', note)
         self.assertNotIn('毎週日曜', text)
 
-    def test_monthly_chart_is_documented_with_the_last_weekday_guard(self):
+    def test_monthly_chart_is_documented_with_the_first_weekday_guard(self):
         text = self.read('docs/scheduling.md')
-        for word in ('ai-usage の手順で月次活動レポートを作って（今月の最後の平日だけ）', '--if-last-weekday', '30 16 * * 1-5', 'skipped'):
+        for word in ('ai-usage の手順で月次活動レポートを作って（先月ぶん。月の最初の平日だけ）', '--if-first-weekday', '10 9 * * 1-5', 'skipped'):
             with self.subTest(word=word):
                 self.assertIn(word, text)
         skill = self.read('skills/ai-usage/SKILL.md')
-        self.assertIn('scripts/ai_usage.py --month this --if-last-weekday --json', skill)
+        self.assertIn('scripts/ai_usage.py --if-first-weekday --json', skill)
         self.assertIn('静かに終える', skill)
         self.assertIn('月次活動レポート', self.read('skills/work-setup/SKILL.md'))
 
     def test_renamed_features_use_new_names_and_old_request_texts_are_still_recognised(self):
         text = self.read('docs/scheduling.md')
         for word in ('dreaming の手順で記憶整理をして', 'self-improvement の手順でAgent自己改善をして',
-                     'ai-usage の手順で週次活動レポートを作って', 'ai-usage の手順で月次活動レポートを作って（今月の最後の平日だけ）'):
+                     'ai-usage の手順で週次活動レポートを作って（先週ぶん）', 'ai-usage の手順で月次活動レポートを作って（先月ぶん。月の最初の平日だけ）'):
             with self.subTest(new=word):
                 self.assertIn(word, text)
         old = ('dreaming の手順で夜間の整理をして', 'self-improvement の手順で自己改善の点検をして',

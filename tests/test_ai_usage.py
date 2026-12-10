@@ -477,6 +477,34 @@ class MonthAndLastWeekday(unittest.TestCase):
         self.assertEqual(summary['total_minutes'], 50)
         self.assertTrue((self.vault / 'reports' / 'ai-usage-month-2026-11.html').is_file())
 
+    def test_first_weekday_of_month(self):
+        self.assertEqual(ai_usage.first_weekday_of_month(date(2026, 12, 20)), date(2026, 12, 1))   # 火曜
+        self.assertEqual(ai_usage.first_weekday_of_month(date(2026, 8, 20)), date(2026, 8, 3))     # 1日が土曜 -> 月曜
+        self.assertEqual(ai_usage.first_weekday_of_month(date(2026, 11, 20)), date(2026, 11, 2))   # 1日が日曜 -> 月曜
+        self.assertTrue(ai_usage.is_first_weekday(date(2026, 8, 3)))
+        self.assertFalse(ai_usage.is_first_weekday(date(2026, 8, 4)))
+
+    def test_if_first_weekday_skips_on_other_days_and_writes_nothing(self):
+        code, out, _ = self.run_main(date(2026, 12, 2), '--if-first-weekday', '--json')   # 水曜。最初の平日は1日（火）
+        self.assertEqual(code, 0)
+        self.assertEqual(json.loads(out), {'contract': 'ai_usage/1', 'skipped': True, 'reason': '今月の最初の平日ではありません'})
+        self.assertEqual(list((self.vault / 'reports').iterdir()), [])
+
+    def test_if_first_weekday_makes_last_months_report(self):
+        code, out, _ = self.run_main(date(2026, 12, 1), '--if-first-weekday', '--json')
+        self.assertEqual(code, 0)
+        summary = json.loads(out)
+        self.assertNotIn('skipped', summary)
+        self.assertEqual(summary['month'], '2026-11')
+        self.assertEqual(summary['total_minutes'], 50)
+        self.assertTrue((self.vault / 'reports' / 'ai-usage-month-2026-11.html').is_file())
+
+    def test_week_yesterday_on_monday_is_last_week(self):
+        code, out, _ = self.run_main(date(2026, 11, 30), '--week', 'yesterday', '--json')   # 月曜の朝。きのう（日曜）を含む週
+        self.assertEqual(code, 0)
+        summary = json.loads(out)
+        self.assertEqual((summary['start'], summary['end']), ('2026-11-23', '2026-11-29'))
+
     def test_count_script_supports_month_and_guard(self):
         import ai_usage_count
         import contextlib
