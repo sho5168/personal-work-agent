@@ -2,6 +2,13 @@
 
 新しい版が上。各版に「既存ユーザーへの影響」を1行書く（`なし` / `自動で移行` / `操作が必要（…）`）。書き方は `CONTRIBUTING.md`、形式を変えたときの移行は `export/one-memory/overlay/docs/migrations.md`（one-memory の `docs/migrations.md`）。0.22.0 以前は git の履歴から短くまとめ直したもの。
 
+## 0.34.1
+
+- 「定期実行ごとの専用チャット」の調べを、`docs/scheduling.md` に「定期実行ごとの会話（チャット）」として書いた。どのアプリでも、定期実行1つにつき名前付きの定期タスクを1つ作り、結果と履歴はその名前のところに集まる。実行のたびに新しい会話が始まる（Claude デスクトップ・Antigravity の `/automation`・Codex の独立した自動化）。固定の1つのチャットに結びつけられるのは、Codex の「チャットの中で予定する」型だけで、ホスト専用の機能は既定にしない（使うかどうかは利用者の選び）。アプリごとの結果の見つけ方の表を足した
+- `work-setup`: 定期実行を作ったあとに、結果と履歴の見つけ方を一言で伝える
+- 既定の定期実行（名前・時刻・依頼文）は変えていないので、`upkeep_rules.py` と `docs/defaults.md` の規則は足していない。one-memory に書き出すファイルは変わらない（one-memory の版は据え置き）
+- 既存ユーザーへの影響: なし
+
 ## 0.34.0
 
 - ローカルのタスク画面（ブラウザで開く画面）を外した。PWA の柱は定期実行・学習支援・スキル開発・記憶関連の4つで、タスク管理は朝の「今日の予定」に今日のタスクを渡すためのものだから。`scripts/task_board_server.py`・`scripts/task_board_page.py` を消し、`task_board.py` の引数なし・`--port`・`--open`・`--calendar-file` は、案内を1行（stderr）出して終了コード 2 で止まる（トレースバックは出さない。古い登録・メモが呼んでも落ち方が分かる）。タスクの読み書き（`--list`・`--query`・`--project`・`--status`・`--limit`・`--due today`・`--save`・`--source`・`--backups`）、`task_memory.py`、`work_records.py`、`briefing` の使い方、`contract: task_board/1` は変わらない。確認テストの画面（`quiz.py`）は学習支援なので残す
