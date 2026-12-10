@@ -229,6 +229,8 @@ class ProjectRulesComponentTests(Base):
     def test_components_are_registered_in_order(self):
         self.assertEqual(hook.registered('session-start', 'cursor'), ['project_rules', 'memory_boot', 'upkeep'])
         self.assertEqual(hook.registered('session-start', 'claude-code'), ['project_rules', 'memory_boot', 'upkeep', 'memory_hook:session-start'])
+        self.assertEqual(hook.registered('session-start', 'codex')[-1], 'memory_hook:session-start')   # Codex 自身のメモリの点検
+        self.assertNotIn('memory_hook:session-start', hook.registered('session-start', 'antigravity'))
         self.assertEqual(hook.registered('prompt', 'claude-code'), ['memory_recall'])
         self.assertEqual(hook.registered('session-end', 'claude-code'), ['memory_hook:session-end'])
         self.assertEqual(hook.registered('stop', 'codex'), [])    # 0.31.0 でチャットの記録漏れの確認を外した

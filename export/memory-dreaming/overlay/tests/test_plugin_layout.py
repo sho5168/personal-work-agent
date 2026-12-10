@@ -29,13 +29,13 @@ class PluginLayout(unittest.TestCase):
     def test_versions_agree_everywhere(self):
         for relative in ('.claude-plugin/plugin.json', '.codex-plugin/plugin.json', '.cursor-plugin/plugin.json',
                          '.antigravity-plugin/plugin.json'):
-            self.assertEqual(load(relative)['version'], '1.4.0', relative)
-        self.assertEqual(load('.claude-plugin/marketplace.json')['plugins'][0]['version'], '1.4.0')
+            self.assertEqual(load(relative)['version'], '1.5.0', relative)
+        self.assertEqual(load('.claude-plugin/marketplace.json')['plugins'][0]['version'], '1.5.0')
 
     def test_manifests_are_valid_and_named(self):
         data = load('.claude-plugin/plugin.json')
         self.assertEqual(data['name'], 'memory-dreaming')
-        self.assertEqual(data['version'], '1.4.0')
+        self.assertEqual(data['version'], '1.5.0')
         market = load('.claude-plugin/marketplace.json')
         self.assertEqual(market['name'], 'memory-dreaming')
         self.assertEqual([p['name'] for p in market['plugins']], ['memory-dreaming'])

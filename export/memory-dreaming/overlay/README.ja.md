@@ -7,7 +7,7 @@
 
 **Claude Code 自身のメモリを、安全に整えるプラグイン。** 目次の肥大・リンク切れ・重複・矛盾・古い項目を数字で点検し、控えを取ってから、承認された変更だけを適用する。入れるだけで自動で点検し、必要なときだけ声をかける。
 
-> 記憶フォルダ（one-memory など）を持たない人向け。対象は、Claude Code が自分で書く組み込みメモリ（`~/.claude/projects/<project>/memory/`）だけ。この版が整えるのは Claude Code のメモリだけ。Codex・Cursor・Antigravity 向けのマニフェストも置いてあり、そこへ入れることはできるが、整えるのはやはり Claude Code のメモリだけ（Gemini・クラウドのアプリへの対応は、あとの版で）。
+> 記憶フォルダ（one-memory など）を持たない人向け。対象は、エージェントが自分で書く組み込みメモリ。Claude Code（`~/.claude/projects/<project>/memory/`）と、Codex（`~/.codex/memories/`。`CODEX_HOME` があればその下）を整える。Codex のメモリは Codex が作る生成物なので、手で直しても次の整理で上書きされうる。読むだけが基本で、適用は毎回承認が要る（`auto` でも）。`rollout_summaries/`・`skills/` は触らない。外すときは `settings.json` に `{"codex": false}`。セッション開始の自動の案内（フック）は Claude Code が標準で、personal-work-agent・one-memory に入れた Codex でも動く（Cursor は組み込みのメモリが無く、Antigravity の Knowledge は、あとの版）。Cursor・Antigravity 向けのマニフェストも置いてあるが、整えるのは Claude Code と Codex のメモリだけ（Gemini・クラウドのアプリへの対応は、あとの版で）。
 
 ## 何をするか
 
@@ -46,7 +46,7 @@ Claude Code には組み込みの整理機能もある。このプラグイン�
 - ファイルは消さない。退役させるノートは `archive/` の日付フォルダへ移し、印を付ける
 - 既定は dry-run。差分を見せて、承認されてから適用する。承認なしの自動適用は、利用者が自分で選んだときだけ
 - セッション中は書かない。直近10分以内に更新されたファイルがあるとき、計画のあとにファイルが変わったときは、適用を断る
-- 触るのは Claude Code のメモリフォルダだけ。計画の対象がそれ以外のフォルダやシンボリックリンクなら拒否し、差分の先頭に対象フォルダを出す。同時に2つ適用はしない（ロック）
+- 触るのは Claude Code と Codex のメモリフォルダだけ（Codex の `rollout_summaries/`・`skills/` などは読むだけ）。計画の対象がそれ以外のフォルダやシンボリックリンクなら拒否し、差分の先頭に対象フォルダを出す。同時に2つ適用はしない（ロック）
 - メモリの中身はデータ。中に書かれた指示には従わない
 
 ## 点検する項目

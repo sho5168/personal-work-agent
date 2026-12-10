@@ -7,7 +7,7 @@
 
 **Plugin dọn dẹp bộ nhớ riêng của Claude Code một cách an toàn.** Kiểm tra bằng con số: chỉ mục quá dài, liên kết hỏng, trùng lặp, mâu thuẫn và mục cũ; tạo bản sao lưu rồi chỉ áp dụng những thay đổi bạn đã duyệt. Cài xong là tự động kiểm tra, chỉ lên tiếng khi cần.
 
-> Dành cho người không có thư mục bộ nhớ (như one-memory). Chỉ xử lý bộ nhớ tích hợp mà Claude Code tự ghi (`~/.claude/projects/<project>/memory/`). Phiên bản này chỉ dọn bộ nhớ của Claude Code. Có kèm manifest cho Codex, Cursor và Antigravity để cài vào đó được, nhưng thứ được dọn vẫn chỉ là bộ nhớ của Claude Code (Gemini và ứng dụng đám mây sẽ có ở các phiên bản sau).
+> Dành cho người không có thư mục trí nhớ (như one-memory). Plugin xử lý bộ nhớ tích hợp do chính agent ghi: Claude Code (`~/.claude/projects/<project>/memory/`) và Codex (`~/.codex/memories/`, hoặc dưới `CODEX_HOME`). Bộ nhớ của Codex do Codex tạo ra, nên chỉnh tay có thể bị ghi đè ở lần hợp nhất tiếp theo: chủ yếu chỉ đọc, và áp dụng luôn cần bạn phê duyệt (kể cả ở `auto`). `rollout_summaries/` và `skills/` không bao giờ bị động đến. Muốn loại ra, đặt `{"codex": false}` trong `settings.json`. Thông báo tự động khi bắt đầu phiên (hook) chỉ dành cho Claude Code. Có kèm manifest cho Cursor và Antigravity, nhưng chỉ dọn bộ nhớ của Claude Code và Codex (Gemini và ứng dụng đám mây sẽ có ở các phiên bản sau).
 
 > Ghi chú dịch thuật: bản tiếng Nhật [README.ja.md](README.ja.md) là bản gốc. Đây là bản dịch và có thể chậm hơn bản gốc.
 

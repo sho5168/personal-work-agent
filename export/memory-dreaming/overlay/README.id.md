@@ -7,7 +7,7 @@
 
 **Plugin yang merapikan memori bawaan Claude Code dengan aman.** Memeriksa dengan angka indeks yang terlalu panjang, tautan rusak, duplikat, kontradiksi, dan item lama, membuat cadangan, lalu hanya menerapkan perubahan yang Anda setujui. Setelah dipasang, ia memeriksa otomatis dan hanya bersuara saat perlu.
 
-> Untuk orang yang tidak punya folder memori (seperti one-memory). Hanya mencakup memori bawaan yang ditulis Claude Code sendiri (`~/.claude/projects/<project>/memory/`). Versi ini hanya merapikan memori Claude Code. Manifes untuk Codex, Cursor, dan Antigravity disertakan agar bisa dipasang di sana, tetapi yang dirapikan tetap hanya memori Claude Code (Gemini dan aplikasi cloud menyusul di versi berikutnya).
+> Untuk orang yang tidak punya folder memori (seperti one-memory). Mencakup memori bawaan yang ditulis agen sendiri: Claude Code (`~/.claude/projects/<project>/memory/`) dan Codex (`~/.codex/memories/`, atau di bawah `CODEX_HOME`). Memori Codex dibuat oleh Codex, jadi suntingan manual bisa tertimpa pada konsolidasi berikutnya: terutama dibaca saja, dan penerapan selalu butuh persetujuan Anda (juga di `auto`). `rollout_summaries/` dan `skills/` tidak pernah disentuh. Untuk mengecualikannya, tulis `{"codex": false}` di `settings.json`. Pemberitahuan otomatis saat sesi dimulai (hook) hanya untuk Claude Code. Manifes untuk Cursor dan Antigravity disertakan, tetapi yang dirapikan hanya memori Claude Code dan Codex (Gemini dan aplikasi cloud menyusul di versi berikutnya).
 
 > Catatan terjemahan: [README.ja.md](README.ja.md) berbahasa Jepang adalah sumber utamanya. Ini adalah terjemahan dan bisa tertinggal.
 

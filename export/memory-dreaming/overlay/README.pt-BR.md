@@ -7,7 +7,7 @@
 
 **Um plugin que organiza com segurança a memória própria do Claude Code.** Verifica com números um índice grande demais, links quebrados, duplicatas, contradições e itens antigos, faz um backup e aplica só as mudanças que você aprovar. Depois de instalado, verifica automaticamente e só avisa quando necessário.
 
-> Para quem não tem uma pasta de memória (como o one-memory). Cobre apenas a memória embutida que o próprio Claude Code escreve (`~/.claude/projects/<project>/memory/`). Esta versão organiza apenas a memória do Claude Code. Há manifestos para Codex, Cursor e Antigravity, para que possa ser instalada lá, mas o que ela organiza continua sendo só a memória do Claude Code (Gemini e os apps na nuvem ficam para versões futuras).
+> Para quem não tem uma pasta de memória (como o one-memory). Cobre a memória embutida que o próprio agente escreve: Claude Code (`~/.claude/projects/<project>/memory/`) e Codex (`~/.codex/memories/`, ou em `CODEX_HOME`). A memória do Codex é gerada pelo Codex, então uma edição manual pode ser sobrescrita na próxima consolidação: ela é lida primeiro, e aplicar sempre exige sua aprovação (mesmo em `auto`). `rollout_summaries/` e `skills/` nunca são tocados. Para excluí-la, coloque `{"codex": false}` em `settings.json`. O aviso automático no início da sessão (hook) é só do Claude Code. Manifestos para Cursor e Antigravity estão incluídos, mas só se organiza a memória do Claude Code e do Codex (Gemini e apps na nuvem virão em versões futuras).
 
 > Nota de tradução: o [README.ja.md](README.ja.md) em japonês é o original. Esta é uma tradução e pode estar atrasada.
 

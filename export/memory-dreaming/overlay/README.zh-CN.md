@@ -7,7 +7,7 @@
 
 **安全地整理 Claude Code 自带记忆的插件。** 用数字检查索引过长、链接失效、重复、矛盾和过时的条目，先做备份，只应用你批准的修改。 安装后会自动检查，只在需要时才出声提醒。
 
-> 面向没有记忆文件夹（如 one-memory）的用户。只处理 Claude Code 自己写入的内置记忆（`~/.claude/projects/<project>/memory/`）。此版本只整理 Claude Code 的记忆。也附带了面向 Codex、Cursor、Antigravity 的清单，可以安装到那里，但整理的对象仍然只是 Claude Code 的记忆（Gemini 和云端应用将在以后的版本中支持）。
+> 面向没有记忆文件夹（如 one-memory）的用户。处理智能体自己写入的内置记忆：Claude Code（`~/.claude/projects/<project>/memory/`）和 Codex（`~/.codex/memories/`，设置了 `CODEX_HOME` 则在其下）。Codex 的记忆由 Codex 生成，手动修改可能在它下次整合时被覆盖：以读取为主，应用每次都需要你的批准（`auto` 模式也一样）。`rollout_summaries/` 和 `skills/` 绝不触碰。要排除它，在 `settings.json` 中写 `{"codex": false}`。会话开始时的自动提示（钩子）只对 Claude Code 生效。也附带了面向 Cursor、Antigravity 的清单，但整理的对象只有 Claude Code 和 Codex 的记忆（Gemini 和云端应用将在以后的版本中支持）。
 
 > 翻译说明：以日文版 [README.ja.md](README.ja.md) 为准。本文是译文，可能落后于原文。
 

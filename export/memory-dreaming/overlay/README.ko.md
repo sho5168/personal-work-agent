@@ -7,7 +7,7 @@
 
 **Claude Code 자체 메모리를 안전하게 정리하는 플러그인.** 색인 비대화, 깨진 링크, 중복, 모순, 오래된 항목을 숫자로 점검하고, 백업을 만든 뒤 승인한 변경만 적용합니다. 설치만 하면 자동으로 점검하고, 필요할 때만 말을 걸어 줍니다.
 
-> 메모리 폴더(one-memory 등)가 없는 사람을 위한 것입니다. 대상은 Claude Code가 직접 쓰는 내장 메모리(`~/.claude/projects/<project>/memory/`)뿐입니다. 이 버전이 정리하는 것은 Claude Code의 메모리뿐입니다. Codex, Cursor, Antigravity용 매니페스트도 들어 있어 그쪽에 설치할 수는 있지만, 정리하는 대상은 여전히 Claude Code의 메모리뿐입니다(Gemini와 클라우드 앱은 이후 버전에서).
+> 기억 폴더(one-memory 등)가 없는 사람을 위한 것입니다. 에이전트가 스스로 쓰는 내장 메모리를 다룹니다: Claude Code(`~/.claude/projects/<project>/memory/`)와 Codex(`~/.codex/memories/`, `CODEX_HOME`이 있으면 그 아래). Codex의 메모리는 Codex가 만드는 생성물이라 손으로 고쳐도 다음 통합 때 덮어써질 수 있습니다. 읽기가 기본이며, 적용에는 항상 승인이 필요합니다(`auto`에서도). `rollout_summaries/`와 `skills/`는 건드리지 않습니다. 제외하려면 `settings.json`에 `{"codex": false}`를 쓰세요. 세션 시작 시 자동 안내(훅)는 Claude Code 전용입니다. Cursor·Antigravity용 매니페스트도 있지만, 정리하는 것은 Claude Code와 Codex의 메모리뿐입니다(Gemini와 클라우드 앱은 이후 버전에서).
 
 > 번역 안내: 일본어판 [README.ja.md](README.ja.md)가 원본입니다. 이 문서는 번역본이며 원본보다 늦을 수 있습니다.
 
