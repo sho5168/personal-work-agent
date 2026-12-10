@@ -20,9 +20,24 @@ Ia mempelajari pekerjaan Anda dari percakapan sehari-hari, membuat skill (prosed
 ![Sebelum dan sesudah: AI biasa lupa setiap obrolan; agen ini mengingat dan tumbuh](docs/images/before-after.svg)
 
 - **Dimulai dari percakapan**: cukup kirim 「設定を始める」 («mulai pengaturan») dan jawab pertanyaannya. Folder tempat menyimpan memori serta eksekusi berkala seperti agenda setiap pagi, perapian malam hari, dan pemeriksaan peningkatan diri akan siap. Tidak perlu menulis perintah maupun berkas pengaturan
-- **Makin berkembang saat dipakai**: setiap percakapan, ia mengingat apa yang Anda putuskan dan cara Anda bekerja. Pada malam hari ia merapikan memori dengan «dreaming»; setiap Senin, Rabu, dan Jumat, dari keluhan dan koreksi yang muncul dalam percakapan, ia membuat dan menguji skill baru sendiri, lalu memakainya mulai berikutnya jika tidak ada masalah
+- **Makin berkembang saat dipakai**: setiap percakapan, ia mengingat apa yang Anda putuskan dan cara Anda bekerja. Pada sore hari ia merapikan memori dengan «dreaming», dan «Peningkatan diri agen» mengusulkan keterampilan baru dari keluhan dan koreksi dalam percakapan Anda; setelah Anda menyetujui, ia membuat dan mengujinya, lalu hanya memakainya sesudahnya jika lulus
 - **Memori adalah milik Anda**: memori dan skill tersimpan sebagai berkas teks biasa di folder yang Anda pilih. Plugin-nya sama untuk semua orang; yang berbeda hanya folder memorinya
 - **Berhenti di tempat yang semestinya**: sebelum tindakan yang tidak bisa dibatalkan seperti menghapus, mengirim, atau membayar, ia selalu menampilkan isinya dan meminta konfirmasi
+- **Hanya empat pilar**: eksekusi berkala, dukungan belajar, pengembangan keterampilan, dan memori. Setiap bagian hanya mengerjakan satu hal dan terhubung lewat kontrak kecil (`docs/components.md`)
+- **Pembaruan tidak membuat pengaturan usang**: setelah pembaruan, pengaturan dan eksekusi berkala orang yang sudah memakainya otomatis dijaga dalam bentuk bawaan saat ini (`docs/defaults.md`). Yang Anda ubah sendiri tidak pernah disentuh (`docs/upkeep.md`)
+
+### Eksekusi berkala bawaan
+
+Di akhir pengaturan awal, daftar di bawah ditampilkan dengan nomor. Anda cukup memilih nomor; jam dan frekuensi bisa diubah nanti (katakan «ubah eksekusi berkala saya»). Agar berjalan, aplikasi harus tetap terbuka dan PC tetap menyala.
+
+| Eksekusi berkala | Hari dan jam bawaan | Yang dilakukan |
+|---|---|---|
+| Rapikan memori | Hari kerja 17:00 | Memindahkan hal yang dipelajari dari buku harian, memeriksa duplikat dan kontradiksi, menyusun ulang daftar isi |
+| Rencana hari ini | Hari kerja 8:45 | Memilih dari agenda dan tugas di memori hanya yang Anda perlukan hari ini, lalu mengirimkannya |
+| Cek email | Setiap hari 8:30, 12:00, 15:00, 16:30 | Memberi tahu surel yang perlu dibalas atau ditindak (hanya membaca) |
+| Peningkatan diri agen | Hari kerja 16:40 | Mengusulkan perbaikan dari keluhan dan koreksi; diam bila tidak ada |
+| Laporan aktivitas mingguan | Senin 9:00 | Mengubah penggunaan AI minggu lalu menjadi satu halaman HTML |
+| Laporan aktivitas bulanan | Hari kerja pertama bulan itu, 9:10 | Sama, untuk bulan lalu |
 
 ## Cara kerja
 
@@ -34,8 +49,8 @@ Alur percakapan menjadi memori dan terus tumbuh terdiri atas empat tahap pada di
 
 1. **Membaca**: saat sesi dimulai, lokasi folder memori, poin utama berkas pengaturan, daftar isi, baris terbaru log keputusan, catatan pemeriksaan yang belum selesai, dan aturan penulisan dimuat otomatis (`scripts/memory_boot.py`. Pada Claude Code, dimuat lewat `hooks/hooks.json` plugin; pada Antigravity, Codex, dan Cursor, lewat hook pintu masuk masing-masing). Jika folder memori digunakan lewat konektor, aturan membaca lewat konektor yang dimuat
 2. **Menulis**: selama percakapan, ia langsung menulis hal yang diputuskan, preferensi, dan «tolong ingat ini» di bagian atas `decisions.md`; hal terkait pekerjaan pribadi ke `profile/`; dan di akhir setiap giliran ke bagian «Log» pada buku harian di `diary/`
-3. **Merapikan (malam · `dreaming`)**: memindahkan hal yang dipelajari dari log buku harian ke `profile/` dan tempat lain, memeriksa duplikasi, pembengkakan, dan kontradiksi, lalu menyusun ulang daftar isi. Ketidakcocokan antarcatatan ditulis di catatan pemeriksaan dan ditanyakan kepada pengguna di «agenda hari ini» keesokan paginya. Percakapan yang lupa dicatat dicari dari log percakapan lokal dan ditambahkan ke buku harian (`scripts/diary_backfill.py`. Hanya Claude Code. Teks lengkap percakapan tidak disimpan)
-4. **Menumbuhkan (Sen · Rab · Jum · `self-improvement`)**: mengusulkan perbaikan dari keluhan dan koreksi dalam percakapan; jika disetujui, membuat dan menguji skill, dan hanya mulai memakai yang lolos (lihat «Mekanisme memperbaiki diri» di bawah)
+3. **Merapikan memori (sore · `dreaming`)**: memindahkan hal yang dipelajari dari log buku harian ke `profile/` dan tempat lain, memeriksa duplikasi, pembengkakan, dan kontradiksi, lalu menyusun ulang daftar isi. Ketidakcocokan antarcatatan ditulis di catatan pemeriksaan dan ditanyakan kepada pengguna di «agenda hari ini» keesokan paginya. Percakapan yang lupa dicatat dicari dari log percakapan lokal dan ditambahkan ke buku harian (`scripts/diary_backfill.py`. Hanya Claude Code. Teks lengkap percakapan tidak disimpan)
+4. **Menumbuhkan (hari kerja 16:40 · `self-improvement`)**: mengusulkan perbaikan dari keluhan dan koreksi dalam percakapan; jika disetujui, membuat dan menguji skill, dan hanya mulai memakai yang lolos (lihat «Mekanisme memperbaiki diri» di bawah)
 
 Cara memicu eksekusi malam dan pagi (eksekusi berkala aplikasi desktop Claude, Codex, dan Antigravity; cukup minta «atur eksekusi berkala» dan agen akan membuatnya) ada di `docs/scheduling.md`. Aturan membaca dan menulis memori ada di `skills/memory-conventions`. Untuk menghentikannya, gunakan variabel lingkungan `WORK_AGENT_MEMORY_BOOT=0` (hanya pemuatan otomatis saat awal sesi yang berhenti).
 
@@ -43,7 +58,7 @@ Cara memicu eksekusi malam dan pagi (eksekusi berkala aplikasi desktop Claude, C
 
 ![Cara memperbaiki diri: keluhan menjadi usulan, dan skill yang disetujui baru dipakai setelah lulus tes](docs/images/self-improvement.svg)
 
-Eksekusi berkala setiap Senin, Rabu, dan Jumat (`self-improvement`) mengumpulkan keluhan, koreksi, pekerjaan ulang, dan permintaan yang berulang dari buku harian, log keputusan, dan catatan pemeriksaan 7 hari terakhir, lalu mengusulkan paling banyak 3 perbaikan. Ia tidak mengusulkan hanya berdasarkan dugaan; hanya jika kejadiannya terjadi 2 kali atau lebih, atau pengguna jelas menyatakan keluhan.
+Pada hari kerja pukul 16:40, eksekusi berkala (`self-improvement`) memeriksa 7 hari terakhir buku harian, log keputusan, dan catatan konfirmasi untuk mencari keluhan, koreksi, pengulangan kerja, dan permintaan berulang, lalu mengusulkan hingga tiga perbaikan. Ia tidak pernah mengusulkan hanya berdasarkan dugaan: hanya untuk hal yang terjadi sedikitnya dua kali atau yang jelas dikeluhkan pengguna. Pada hari tanpa usulan, ia berakhir diam-diam dan tidak memberi tahu apa pun.
 
 Setelah disetujui, proses berjalan dengan urutan berikut. **Sebelum lolos uji, tidak dimasukkan ke versi yang Anda pakai sehari-hari.**
 
@@ -70,14 +85,15 @@ Bagian memori (membaca dan menulis memori, pengaturan awal, hook, perapian malam
 - **Pasang hanya salah satu dari keduanya.** Jika ditumpuk, ada dua `dreaming` bernama sama berdampingan. Dengan plugin ini terpasang, one-memory tidak diperlukan
 - Satu-satunya sumber utama adalah personal-work-agent. one-memory dan memory-dreaming dihasilkan darinya dengan `tools/export_plugin.py` dan tidak diubah di sana
 
-## Merapikan memori Claude sendiri (termasuk memory-dreaming)
+## Merapikan memori milik agen sendiri (sudah termasuk memory-dreaming)
 
-Plugin ini menyertakan [memory-dreaming](https://github.com/sho5168/memory-dreaming), yang merapikan memori Claude Code sendiri (auto memory: `MEMORY.md` dan berkas topik di bawah `~/.claude/projects/`). Ini berbeda dari merapikan folder memori (`dreaming`).
+Plugin ini menyertakan [memory-dreaming](https://github.com/sho5168/memory-dreaming), yang merapikan memori milik Claude Code sendiri (auto memory: `MEMORY.md` dan berkas topik di bawah `~/.claude/projects/`) serta memori Codex (`~/.codex/memories/`). Ini berbeda dari merapikan folder memori (`dreaming`).
 
 - Skill `dream`: periksa, rencanakan, setujui, terapkan. Secara bawaan ia mengusulkan lalu menunggu persetujuan Anda
 - Saat sesi dimulai ia melakukan pemeriksaan baca-saja dan hanya memberi tahu bila ada yang perlu diperhatikan. Saat sesi berakhir ia hanya mencatat waktu
 - Selalu membuat cadangan sebelum mengubah apa pun. Tidak pernah menghapus berkas, melainkan memindahkannya ke `archive/`
 - Untuk mematikan hook, tulis `{"hooks": false}` di `~/.claude/memory-dreaming/settings.json`
+- Memori Codex dibuat oleh Codex, jadi suntingan manual bisa tertimpa pada perapian berikutnya: bawaannya hanya membaca. Penerapan selalu butuh persetujuan, bahkan dalam `auto`, dan `rollout_summaries/` serta `skills/` tidak pernah disentuh. Untuk mengecualikan Codex, tulis `{"codex": false}` di `settings.json` yang sama. Pengingat saat sesi dimulai berjalan di Claude Code dan Codex (Cursor tidak punya memori bawaan; Knowledge Antigravity menyusul di versi berikutnya)
 
 Jika sebelumnya Anda memasang memory-dreaming tersendiri, hapus pemasangannya (meski keduanya terpasang, hook tidak memberi tahu dua kali dalam sesi yang sama, tetapi satu salinan sudah cukup).
 
@@ -160,10 +176,11 @@ Untuk cara memasang di Codex, lihat «Menggunakan dengan Codex» di bawah.
 
 Pada percakapan pertama, agen melakukan hal berikut dengan bahasa yang mudah dipahami. Anda cukup menjawab.
 
-- Menanyakan lokasi folder untuk menyimpan memori, dengan mendaftar pilihan (tanpa rekomendasi). Anda memilih sendiri lokasinya
+- Menanyakan folder memori (folder tempat memori disimpan) dengan nomor: «1 buat baru / 2 sudah punya». Untuk yang baru, Anda memilih lokasi dari daftar (tanpa rekomendasi; folder baru bernama `Agent Memory`). Untuk yang sudah ada, ia memakai lokasi dan nama itu apa adanya
 - Agen membuat folder dan berkas pertama
-- Lebih dulu menanyakan cara menyapa (sebutan · nada bicara) dan eksekusi berkala (cukup memilih; agen membuat eksekusi berkala aplikasi), lalu menanyakan pekerjaan Anda (alat yang sering dipakai · rapat rutin mingguan · penanganan agenda dan surel · hal yang ingin diingat). Yang tidak ingin dijawab boleh dijawab «nanti saja»
-- Menuliskan jawaban yang didapat ke pengaturan, tujuan, dan catatan kerja
+- Menanyakan cara menyapa (sebutan · nada bicara), lalu menampilkan eksekusi berkala sebagai satu daftar bernomor dengan jam bawaan: Anda cukup memilih nomor (jam dan frekuensi bisa diubah nanti; agen mendaftarkannya di dalam obrolan dan tidak pernah mengoperasikan layar). Setelah itu ia menanyakan pekerjaan Anda (alat yang sering dipakai · rapat rutin mingguan · penanganan agenda dan surel). Yang ingin dilewati boleh dijawab «nanti»
+- Menuliskan jawaban Anda ke pengaturan dan catatan pekerjaan
+- Berjalan sekaligus sebagai satu alur (pengaturan awal `setup`, lalu `work-setup`), tanpa berhenti di tengah
 - Terakhir, dengan 「覚えて: 〜」 («ingat: …»), Anda memastikan saat itu juga bahwa memori bekerja
 
 
@@ -297,11 +314,11 @@ python -X utf8 scripts/setup.py
   - Templat ada di `templates/` (`README.md` tiap folder di `templates/folders/<nama>/`)
 - Jika dilakukan tanpa interaksi: `python -X utf8 scripts/setup.py --vault <jalur> --host claude-code --yes`. Jika hanya `--yes` tanpa `--vault`, berhenti, tidak memilih lokasi (Anda yang menentukan)
 
-Setelah itu, jika Anda mengatakan 「設定を始める」 («mulai pengaturan») kepada agen, prosedur `setup` menanyakan sebutan · nada bicara, wewenang untuk agenda dan surel, bidang yang dipakai, serta tujuan, lalu menuliskannya ke berkas pengaturan, `GOAL.md`, dan `decisions.md`.
+Setelah itu, jika Anda mengatakan 「設定を始める」 («mulai pengaturan») kepada agen, prosedur `setup` memastikan folder memori; lalu prosedur `work-setup` menanyakan sebutan · nada bicara, eksekusi berkala, alat yang dipakai, dan penanganan agenda dan surel, kemudian menuliskannya ke berkas pengaturan dan `decisions.md`.
 
 #### Jika folder memori ada di penyimpanan cloud
 
-Di lingkungan yang tidak dapat membuka folder secara langsung dan hanya membaca serta menulis lewat konektor, `setup.py` tidak membuat folder memori. Prosedur `setup` meminta pengguna memilih lokasi folder memori (yang disarankan adalah folder `Agent Memory/` di tingkat teratas penyimpanan) dan membuat susunan di atas lewat konektor. Lokasinya dapat ditulis di pengaturan dengan `python -X utf8 scripts/setup.py --connector "Agent Memory/ di Google Drive" --yes` (`vault_access` dan `vault_hint`).
+Di lingkungan yang tidak dapat membuka folder secara langsung dan hanya membaca serta menulis lewat konektor, `setup.py` tidak membuat folder memori. Prosedur `setup` meminta pengguna memilih lokasi folder memori (nama bawaannya `Agent Memory/`; lokasinya Anda yang memilih) dan membuat susunan di atas lewat konektor. Lokasinya dapat ditulis di pengaturan dengan `python -X utf8 scripts/setup.py --connector "Agent Memory/ di Google Drive" --yes` (`vault_access` dan `vault_hint`).
 
 
 1. Di claude.ai, tambahkan konektor penyimpanan tersebut (contoh: Google Drive)
@@ -384,22 +401,23 @@ Perbedaannya:
 - `SPEC.md` — gagasan, makna tiap bagian, dan janji yang dijaga
 - `.claude-plugin/plugin.json` · `marketplace.json` — definisi plugin Claude Code (acuan). `skills/` di direktori utama dimuat otomatis
 - `.antigravity-plugin/plugin.json` · `hooks.json` · `rules/AGENTS.md` — definisi untuk Antigravity, hook awal sesi, dan aturan tetap (nama dan versi sama dengan di atas)
-- `.codex-plugin/plugin.json` · `.agents/plugins/marketplace.json` · `hooks/codex.json` — definisi untuk Codex, marketplace, dan hook awal sesi (nama dan versi sama dengan di atas). Awal sesi menjalankan `hook.py`; Stop dan Interrupt menjalankan `hook.py stop|interrupt --host codex`.
+- `.codex-plugin/plugin.json` · `.agents/plugins/marketplace.json` · `hooks/codex.json` — definisi untuk Codex, marketplace, dan hook awal sesi (nama dan versi sama dengan di atas). Awal sesi menjalankan `hook.py`.
 - `skills/` — prosedur (sudah digabung menjadi satu plugin)
   - Memori (aturan acuannya `memory-conventions`)
     - `memory-conventions` — aturan membaca dan menulis memori (berkas pengaturan, cara menentukan sumber acuan, urutan membaca, tujuan dan format penulisan, asal dan tingkat kepastian). Menjadi acuan di lingkungan mana pun
     - `memory-index` — cara membuat dan menjaga daftar isi (index) seluruh memori
     - `dreaming` — perapian memori malam hari
-    - `dream` — merapikan memori Claude Code sendiri (auto memory; salinan memory-dreaming, berbeda dari `dreaming` untuk folder memori)
+    - `dream` — merapikan memori milik Claude Code dan Codex sendiri (auto memory dan sejenisnya; salinan memory-dreaming, terpisah dari `dreaming` folder memori)
   - `briefing` — menyusun dan mengirim «agenda hari ini» pagi hari dari folder memori dan pengaturan. Pemicunya adalah eksekusi berkala pintu masuk (`docs/scheduling.md`)
   - `mail-check` — membaca kotak masuk dan memberi tahu dalam paling banyak 5 baris hanya surel yang perlu dibalas atau ditangani (hanya dibaca. Tidak mengirim, membalas, menghapus, maupun merapikan). Juga dapat disisipkan ke «agenda hari ini» pagi hari. Pemicunya adalah eksekusi berkala pintu masuk
   - `ai-usage` — menjadikan pemakaian AI untuk apa dan seberapa banyak dalam seminggu sebagai satu halaman HTML berbentuk jadwal dan diagram lingkaran per kategori (`scripts/ai_usage.py`. Isi percakapan tidak dimasukkan, dan berkas hanya ada di PC ini)
-  - `setup` — pengaturan awal (wawancara awal). Pengguna memilih lokasi folder memori (lokasi yang ditemukan didaftar secara netral), susunan awal dibuat, lalu preferensi · wewenang · tujuan ditanyakan dan ditulis ke berkas pengaturan
+  - `setup` — pengaturan awal (wawancara awal). Memastikan folder memori baru atau sudah ada, pengguna memilih lokasi (lokasi yang ditemukan didaftar secara netral), susunan awal dibuat, dan eksekusi berkala merapikan memori dipilih
+  - `work-setup` — pengaturan lanjutan setelah `setup` (sebutan, daftar bernomor eksekusi berkala, alat, penanganan agenda dan surel). Menyambung dari `setup` tanpa berhenti
   - `agent-core` — landasan peran dan janji agen (nada bicara · agenda · surel · tindakan yang tidak bisa dibatalkan · penanganan teks eksternal · kemampuan menukar pintu masuk)
   - `work` — prosedur per bidang (catatan pekerjaan). Nama dan tempat khusus ditentukan di berkas pengaturan. Ia juga mencari di memori proyek dan memeriksa pertentangan.
   - Penelusuran pekerjaan (tujuan koneksi obrolan · surel · agenda dipilih di pengaturan. Slack · Outlook hanyalah salah satu contoh, Google Chat · Gmail · Google Kalender dan lainnya juga dapat dipilih): `work-organize`
   - Belajar sertifikasi: `study-input` · `study-practice`
-  - Peningkatan diri: `self-improvement` (mengusulkan bagian yang perlu diperbaiki dari buku harian setiap Senin, Rabu, dan Jumat)
+  - Peningkatan diri: `self-improvement` (tinjauan pada hari kerja pukul 16:40 yang mengusulkan perbaikan dari buku harian Anda; diam bila tidak ada usulan)
   - Pengembangan skill: `skill-architecture` · `skill-harness` · `skill-test`, templat `skill-template`
   - Lainnya: `visualize`
 - `scripts/` — Python untuk pengaturan awal (`setup.py`), pemuatan saat awal sesi (`memory_boot.py`), pengisian ulang buku harian (`diary_backfill.py`), grafik pemakaian AI mingguan (`ai_usage.py`), pencarian, dan lainnya. Lokasi folder memori dan nama folder dibaca dari pengaturan oleh `scripts/work_config.py`
@@ -410,11 +428,11 @@ Perbedaannya:
 - `hooks/` — definisi hook. `codex.json` (untuk Codex) dan `cursor.json` (untuk Cursor). `hooks.json` (untuk Claude Code; dibaca otomatis saat plugin dipasang). Untuk Antigravity adalah `hooks.json` di direktori utama
 - `examples/` — templat pengaturan untuk skrip (`config.example.json`) dan contoh folder memori yang sudah berkembang ([sample-vault/](examples/sample-vault/README.md). 5 hari dari tokoh fiktif)
 - `templates/` — templat berkas memori (daftar isi · log keputusan · catatan pemeriksaan · buku harian · tujuan · pengaturan, dan `README.md` tiap folder). Templat pengaturan `settings.md` menyatukan pengaturan memori · per bidang dengan pengaturan penelusuran pekerjaan · skrip menjadi satu
-- `docs/` — cara memakai penelusuran pekerjaan dan belajar sertifikasi (`work-follow.md`), cara memicu eksekusi berkala malam dan pagi (`scheduling.md`), pemasangan otomatis di cloud dan tim (`cloud.md`), diagram struktur keseluruhan (`images/architecture.png`), catatan penyerapan (`import-notes.md`)
+- `docs/` — cara memakai penelusuran pekerjaan dan belajar sertifikasi (`work-follow.md`), cara memicu eksekusi berkala malam dan pagi (`scheduling.md`), pemasangan otomatis di cloud dan tim (`cloud.md`), diagram struktur keseluruhan (`images/architecture.png`), catatan penyerapan (`import-notes.md`) Selain itu: contoh bentuk bawaan saat ini (`defaults.md`), peta bagian-bagian (`components.md`), dan cara pengaturan dijaga tetap sesuai setelah pembaruan (`upkeep.md`).
 
 ### Pengujian
 
-Python di `scripts/` (hanya pustaka standar, sekitar 12,800 baris) diperiksa dengan 561 uji otomatis. GitHub Actions menjalankannya setiap kali di tiga lingkungan: Linux (Python 3.9 dan 3.13) dan Windows (Python 3.13).
+Python di `scripts/` (hanya pustaka standar, sekitar 13,700 baris) diperiksa dengan 649 uji otomatis. GitHub Actions menjalankannya setiap kali di tiga lingkungan: Linux (Python 3.9 dan 3.13) dan Windows (Python 3.13).
 
 ```
 python3 -X utf8 -m unittest discover -s tests
@@ -422,7 +440,7 @@ python3 -X utf8 -m unittest discover -s tests
 
 ## Status (pemeriksaan operasi)
 
-Versi 0.28.0. Repositori publik (lisensi MIT). Karya peserta Google AI Challenge (Google Japan), kategori Bekerja dan Belajar.
+Versi 0.37.0. Repositori publik (lisensi MIT). Karya peserta Google AI Challenge (Google Japan), kategori Bekerja dan Belajar.
 
 **Yang berjalan** (dipastikan dengan uji otomatis. Uji berjalan di Python 3.9 dan 3.13 pada Linux dan Python 3.13 pada Windows)
 

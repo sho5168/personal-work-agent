@@ -17,10 +17,25 @@ It learns your work from everyday conversations, builds its own skills, and beco
 
 ![Before and after: ordinary AI forgets every chat; this agent remembers and grows](docs/images/before-after.svg)
 
-- **Starts with a conversation**: send "設定を始める" (start setup) and answer a few questions. The memory folder and the scheduled runs — the morning plan, nightly consolidation, the self-improvement check — are set up for you. No commands, no settings files to write
-- **Grows as you use it**: every conversation records decisions and how you work. At night, "dreaming" consolidates memory; on Mondays, Wednesdays and Fridays, it turns complaints and corrections from your conversations into new skills, tests them, and uses them from then on only if they pass
+- **Starts with a conversation**: send "設定を始める" (start setup) and answer a few questions. The memory folder and the scheduled runs — the morning plan, memory tidying, Agent self-improvement — are set up for you. No commands, no settings files to write
+- **Grows as you use it**: every conversation records decisions and how you work. In the evening, "dreaming" tidies memory, and "Agent self-improvement" proposes new skills from complaints and corrections in your conversations; once you approve, it builds and tests them, and uses them from then on only if they pass
 - **Your memory is yours**: memory and skills live as plain text files in a folder you choose. The plugin is the same for everyone; the only difference is the memory folder
 - **Stops where it should**: before anything irreversible — deleting, sending, paying — it always shows what it will do and asks first
+- **Four pillars only**: scheduled runs, learning support, skill building, and memory. Each part does one job and they connect through small contracts (`docs/components.md`)
+- **Updates do not leave your settings stale**: after an update, the settings and scheduled runs of people already using it are kept in the current default shape (`docs/defaults.md`) automatically. Anything you changed yourself is never touched (`docs/upkeep.md`)
+
+### Default scheduled runs
+
+At the end of first-time setup, the list below is shown with numbers. You only pick numbers; times and frequency can be changed later (ask "change my scheduled runs"). To run, the app must stay open and the PC awake.
+
+| Scheduled run | Default day and time | What it does |
+|---|---|---|
+| Memory tidy | Weekdays 17:00 | Moves learnings from the diary, checks for duplicates and contradictions, rebuilds the index |
+| Today's plan | Weekdays 8:45 | Picks only what you need today from your calendar and the tasks in memory, and delivers it |
+| Mail check | Daily 8:30, 12:00, 15:00, 16:30 | Reports mail that needs a reply or action (read-only) |
+| Agent self-improvement | Weekdays 16:40 | Proposes fixes from complaints and corrections; says nothing on days with no proposals |
+| Weekly activity report | Mondays 9:00 | Turns last week's AI use into one HTML page |
+| Monthly activity report | First weekday of the month, 9:10 | The same, for last month |
 
 ## How it works
 
@@ -32,10 +47,10 @@ The flow by which conversations become memory, and memory grows, has the four st
 
 1. **Read**: when a session starts, the memory folder location, the key points of the settings file, the index, the newest decision-log lines, unresolved review notes, and the writing rules are loaded automatically (`scripts/memory_boot.py`; Claude Code loads it through the plugin's `hooks/hooks.json`, and Antigravity, Codex, and Cursor load it through their own hooks). When the memory folder is connector-based, connector read/write rules are loaded instead. On top of that, for each request, up to 3 lines of possibly related memory are handed over in advance from an index that `scripts/memory_compile.py` builds into `.agent/build/` (at night and after each append) (`scripts/memory_recall.py`; they are only candidates, so wrong ones are ignored; set the environment variable `WORK_AGENT_RECALL=0` to stop it)
 2. **Write**: during a conversation, decisions, preferences, and anything you say "remember" go to the top of `decisions.md`; facts about you go to `profile/`; and at the end of a turn, a log line goes into that day's `diary/` — all written on the spot
-3. **Consolidate (nightly, `dreaming`)**: moves learnings from diary logs into `profile/` and elsewhere, checks for duplication, bloat, and contradictions, and rebuilds the index. Contradictions between records go into the review notes and are asked about in the next morning's "today's plan". Conversations whose writing was missed are found in the local conversation logs and added to the diary (`scripts/diary_backfill.py`; Claude Code only; full conversation text is never stored)
-4. **Grow (Mon/Wed/Fri, `self-improvement`)**: proposes fixes from complaints and corrections that came up in conversation; once approved, it builds a skill, tests it, and starts using it only if it passes (see "How it fixes itself" below)
+3. **Tidy memory (evening, `dreaming`)**: moves learnings from diary logs into `profile/` and elsewhere, checks for duplication, bloat, and contradictions, and rebuilds the index. Contradictions between records go into the review notes and are asked about in the next morning's "today's plan". Conversations whose writing was missed are found in the local conversation logs and added to the diary (`scripts/diary_backfill.py`; Claude Code only; full conversation text is never stored)
+4. **Grow (Agent self-improvement, weekdays 16:40, `self-improvement`)**: proposes fixes from complaints and corrections that came up in conversation; once approved, it builds a skill, tests it, and starts using it only if it passes (see "How it fixes itself" below)
 
-How to schedule the nightly/morning runs (the desktop apps' schedules: Claude, Codex, Antigravity — just ask the agent to "set up scheduled runs" and it creates them) is in `docs/scheduling.md`. The rules for reading and writing memory are in `skills/memory-conventions`. To stop just the automatic session-start loading, set the environment variable `WORK_AGENT_MEMORY_BOOT=0`.
+How to schedule the runs (the desktop apps' schedules: Claude, Codex, Antigravity — just ask the agent to "set up scheduled runs" and it creates them) is in `docs/scheduling.md`. The rules for reading and writing memory are in `skills/memory-conventions`. To stop just the automatic session-start loading, set the environment variable `WORK_AGENT_MEMORY_BOOT=0`.
 
 When one memory folder in a synced drive is used from several computers, create a `ledger/` folder inside it to turn on "ledger mode": daytime writes (decision-log lines and diary logs) become append-only to this device's own file (`ledger/YYYY-MM/<device>.md`) and never touch a shared file, so no sync-conflict copies appear. At night **one machine only** folds the ledger into the decision log and the diary (`scripts/ledger_fold.py`, run by the nightly pass), so schedule the nightly job on a single machine. Ledger lines that have not been folded yet are also read by the session-start context, the search index, the backfill, the AI-usage chart and the growth numbers. Setup creates `ledger/` for a new memory folder; for an existing one run `python -X utf8 scripts/setup.py --vault <path> --ledger on` (it only adds `ledger/`). The device name is `device` in the settings (or the environment variable `WORK_AGENT_DEVICE`; the host name by default). A memory folder without `ledger/` works exactly as before.
 
@@ -43,7 +58,7 @@ When one memory folder in a synced drive is used from several computers, create 
 
 ![How it fixes itself: complaints become proposals, and an approved skill is not used until it passes a test](docs/images/self-improvement.svg)
 
-On Mondays, Wednesdays and Fridays, a scheduled run (`self-improvement`) looks through the last 7 days of diary, decision log and review notes for complaints, corrections, redos and repeated requests, and proposes up to three fixes. It never proposes on a guess alone: only for something that happened at least twice, or that the user clearly complained about.
+On weekdays at 16:40, a scheduled run (`self-improvement`) looks through the last 7 days of diary, decision log and review notes for complaints, corrections, redos and repeated requests, and proposes up to three fixes. It never proposes on a guess alone: only for something that happened at least twice, or that the user clearly complained about. On a day with nothing to propose, it ends quietly and tells you nothing.
 
 Once approved, it proceeds in this order. **Nothing enters the version you use every day until it passes its tests.**
 
@@ -65,19 +80,20 @@ If you find yourself asking for the same thing repeatedly, or correcting the age
 
 ![Nested relationship: personal-work-agent contains one-memory (the dreaming skill and shared scripts included). personal-work-agent is the source of truth and one-memory is exported from it. Install only one of the two](docs/images/nested.svg)
 
-The memory part (reading and writing memory, first-time setup, hooks, the nightly pass) is a verbatim copy of [one-memory](https://github.com/sho5168/one-memory). What only this plugin has is the work features: calendar, mail, tasks, personal skills, the AI-usage chart, self-improvement.
+The memory part (reading and writing memory, first-time setup, hooks, memory tidying) is a verbatim copy of [one-memory](https://github.com/sho5168/one-memory). What only this plugin has is the work features: calendar, mail, tasks, personal skills, the AI-usage chart, self-improvement.
 
 - **Install only one of the two.** Stacking them puts two `dreaming` skills with the same name side by side. With this plugin installed you do not need one-memory
 - The only source of truth is personal-work-agent. one-memory and memory-dreaming are generated from it with `tools/export_plugin.py` and are not edited there
 
-## Tidying Claude's own memory (memory-dreaming included)
+## Tidying the agent's own memory (memory-dreaming included)
 
-This plugin bundles [memory-dreaming](https://github.com/sho5168/memory-dreaming), which tidies Claude Code's own memory (auto memory: `MEMORY.md` and topic files under `~/.claude/projects/`). It is separate from tidying the memory folder (`dreaming`).
+This plugin bundles [memory-dreaming](https://github.com/sho5168/memory-dreaming), which tidies Claude Code's own memory (auto memory: `MEMORY.md` and topic files under `~/.claude/projects/`) and Codex's memory (`~/.codex/memories/`). It is separate from tidying the memory folder (`dreaming`).
 
 - The `dream` skill: check, plan, approval, apply. By default it proposes and waits for your approval
 - At session start it runs a read-only check and speaks up only when something needs attention. At session end it only records the time
 - It always takes a backup before changing anything. It never deletes files; it moves them to `archive/`
 - To turn the hooks off, put `{"hooks": false}` in `~/.claude/memory-dreaming/settings.json`
+- Codex's memory is generated by Codex, so a manual edit can be overwritten by the next pass: reading is the default. Applying needs approval every time, even in `auto`, and `rollout_summaries/` and `skills/` are never touched. To leave Codex out, put `{"codex": false}` in the same `settings.json`. The session-start nudge runs in Claude Code and Codex (Cursor has no built-in memory; Antigravity's Knowledge comes in a later version)
 
 If you had the standalone memory-dreaming installed, uninstall it (the hooks do not nudge twice in the same session even if both are installed, but one copy is enough).
 
@@ -160,10 +176,11 @@ For Codex, see "Using it with Codex" below.
 
 In the first conversation, the agent does the following in plain language. You only need to answer:
 
-- It asks where to put your memory folder, by listing the choices (no recommendation). You pick any location
+- It asks about the memory folder (the folder that holds your memory) by number: "1 create a new one / 2 I already have one". For a new one you pick the location from a list (no recommendation; the new folder is named `Agent Memory`). For an existing one it uses that place and name as they are
 - It creates the folder and the first files for you
-- It first asks what to call you and the tone you prefer, and which scheduled runs you want (just pick; the agent creates them in the app you are using). Then it asks about your work (tools you use, weekly routines, how calendar and email may be handled, anything it should remember). Anything you'd rather skip can be "later"
-- It writes your answers into your settings, goals, and work notes
+- It asks what to call you and the tone you prefer, then shows the scheduled runs as one numbered list with default times, and you just pick numbers (times and frequency can be changed later; the agent registers them inside the chat and never operates the screen). Then it asks about your work (tools you use, weekly routines, how calendar and email may be handled). Anything you'd rather skip can be "later"
+- It writes your answers into your settings and work notes
+- It runs straight through as one flow (first-time setup `setup`, then `work-setup`), without stopping in between
 - Finally, with an "I'll remember: …" exchange, you see the memory working on the spot
 
 
@@ -311,11 +328,11 @@ python -X utf8 scripts/setup.py
   - Templates live in `templates/` (folder READMEs in `templates/folders/<name>/`)
 - Non-interactive: `python -X utf8 scripts/setup.py --vault <path> --host claude-code --yes`. With `--yes` alone and no `--vault`, it stops instead of choosing a location (you decide where)
 
-Afterwards, say "設定を始める" ("start setup") to the agent and the `setup` skill will ask about how to address you, tone, calendar and email permissions, which domains to use, and your goals, and write them to the settings file, `GOAL.md`, and `decisions.md`.
+Afterwards, say "設定を始める" ("start setup") to the agent and the `setup` skill confirms the memory folder, and the `work-setup` skill that follows asks about how to address you, tone, scheduled runs, the tools you use, and how calendar and email may be handled, and writes them to the settings file and `decisions.md`.
 
 #### When the memory folder is in a cloud drive
 
-In an environment that cannot open the folder directly and can only read/write through a connector, `setup.py` does not create the memory folder. The `setup` skill has you choose the location (recommended: a top-level `Agent Memory/` folder in the drive) and creates the structure above through the connector. The location can be recorded in settings with `python -X utf8 scripts/setup.py --connector "Agent Memory/ in Google Drive" --yes` (`vault_access` and `vault_hint`).
+In an environment that cannot open the folder directly and can only read/write through a connector, `setup.py` does not create the memory folder. The `setup` skill has you choose the location (the default name is `Agent Memory/`; you choose the location) and creates the structure above through the connector. The location can be recorded in settings with `python -X utf8 scripts/setup.py --connector "Agent Memory/ in Google Drive" --yes` (`vault_access` and `vault_hint`).
 
 1. Add the drive's connector (e.g. Google Drive) in claude.ai
 2. Use Claude Code signed in with that claude.ai account (with `CLAUDE_CODE_OAUTH_TOKEN` authentication, claude.ai connectors are not loaded)
@@ -397,22 +414,23 @@ Differences:
 - `SPEC.md` — the concept, what each part is for, and the promises kept
 - `.claude-plugin/plugin.json` / `marketplace.json` — the Claude Code plugin definition (canonical). The `skills/` directory is loaded automatically
 - `.antigravity-plugin/plugin.json`, `hooks.json`, `rules/AGENTS.md` — the Antigravity definition, session-start hook, and always-on rules (same name and version)
-- `.codex-plugin/plugin.json`, `.agents/plugins/marketplace.json`, `hooks/codex.json` — the Codex definition, marketplace, and session-start hook (same name and version). Session start runs `hook.py`; Stop and Interrupt run `hook.py stop|interrupt --host codex`.
+- `.codex-plugin/plugin.json`, `.agents/plugins/marketplace.json`, `hooks/codex.json` — the Codex definition, marketplace, and session-start hook (same name and version). Session start and each prompt run `hook.py`.
 - `skills/` — the procedures, integrated into a single plugin
   - Memory (the canonical rules are `memory-conventions`)
     - `memory-conventions` — how memory is read and written (the settings file, deciding the source of truth, reading order, where and in what form to write, provenance and certainty). Canonical in every environment
     - `memory-index` — how to build and maintain the memory folder's index
-    - `dreaming` — the nightly memory consolidation
-    - `dream` — tidying Claude Code's own memory (auto memory; a copy of memory-dreaming, separate from the memory folder's `dreaming`)
+    - `dreaming` — memory tidying (formerly the nightly tidy)
+    - `dream` — tidying Claude Code's and Codex's own memory (auto memory and the like; a copy of memory-dreaming, separate from the memory folder's `dreaming`)
   - `briefing` — builds the morning "today's plan" from the memory folder and settings and delivers it. The scheduled run that wakes it is set up by the entry point (`docs/scheduling.md`)
   - `mail-check` — reads the inbox and reports only the mails that need your action, in at most 5 lines (read-only: never sends, replies, deletes, or files). It can also be inserted into the morning plan. Woken by the entrance's scheduled run
   - `ai-usage` — turns a week of AI use into one HTML figure: a calendar-style week view and a per-category pie chart (`scripts/ai_usage.py`; no conversation content in the figure, and the file stays on this PC)
-  - `setup` — first-time setup (the initial interview). The user picks the memory folder location (detected locations are listed neutrally), the initial structure is created, and preferences, permissions, and goals are written to the settings file
+  - `setup` — first-time setup (the initial interview). The user picks the memory folder location (detected locations are listed neutrally), the initial structure is created, and the memory-tidying schedule is chosen (a new folder is named `Agent Memory`)
+  - `work-setup` — the setup that follows `setup` (how to address you, the numbered list of scheduled runs, tools, how calendar and email are handled). It continues from `setup` without stopping
   - `agent-core` — the foundation of the agent's role and promises (tone, calendar, email, irreversible actions, how to treat external text, interchangeable entry points)
   - `work` — domain procedures (keeping work records). Names and places specific to you come from the settings file. It also searches project memory and checks for conflicts.
   - Work follow-up (chat, email, and calendar connections are chosen in settings — Slack and Outlook are just examples; Google Chat, Gmail, and Google Calendar work too): `work-organize`
   - Exam study: `study-input`, `study-practice`
-  - Self-improvement: `self-improvement` (a review on Mondays, Wednesdays and Fridays that proposes fixes from your diary)
+  - Self-improvement: `self-improvement` (a review on weekdays at 16:40 that proposes fixes from your diary; quiet when there is nothing to propose)
   - Skill development: `skill-architecture`, `skill-harness`, `skill-test`, and the `skill-template` template
   - Other: `visualize`
 - `scripts/` — Python for first-time setup (`setup.py`), session-start loading (`memory_boot.py`), diary backfill (`diary_backfill.py`), the weekly AI-use figure (`ai_usage.py`), search, and more. The memory folder location and folder names are read from settings by `scripts/work_config.py`
@@ -423,11 +441,11 @@ Differences:
 - `hooks/` — hook definitions. `codex.json` (for Codex) and `cursor.json` (for Cursor). `hooks.json` (for Claude Code; read automatically when the plugin is installed). The Antigravity hook is the root `hooks.json`
 - `examples/` — a sample script config (`config.example.json`) and a sample grown memory folder ([sample-vault/](examples/sample-vault/README.md) — five days of a fictional person)
 - `templates/` — templates for memory files (index, decision log, review notes, diary, goals, settings, plus a `README.md` per folder). The `settings.md` template combines memory/domain settings and work-follow-up/script settings in one file
-- `docs/` — how to use work follow-up and exam study (`work-follow.md`), how to schedule the nightly/morning runs (`scheduling.md`), automated rollout for cloud and teams (`cloud.md`), an architecture diagram (`images/architecture.png`), and import notes (`import-notes.md`)
+- `docs/` — how to use work follow-up and exam study (`work-follow.md`), how to schedule the runs (`scheduling.md`), automated rollout for cloud and teams (`cloud.md`), an architecture diagram (`images/architecture.png`), the model of the current default shape (`defaults.md`), the map of parts (`components.md`), how settings are kept in shape after an update (`upkeep.md`), and import notes (`import-notes.md`)
 
 ### Tests
 
-The Python in `scripts/` (standard library only, about 12,800 lines) is covered by 561 automated tests. GitHub Actions runs them on every push in three environments: Linux (Python 3.9, 3.13) and Windows (Python 3.13).
+The Python in `scripts/` (standard library only, about 13,700 lines) is covered by 649 automated tests. GitHub Actions runs them on every push in three environments: Linux (Python 3.9, 3.13) and Windows (Python 3.13).
 
 ```
 python3 -X utf8 -m unittest discover -s tests
@@ -435,7 +453,7 @@ python3 -X utf8 -m unittest discover -s tests
 
 ## Status
 
-Version 0.28.0. Public repository (MIT License). An entry to the Google AI Challenge (Google Japan), Work & Learning category.
+Version 0.37.0. Public repository (MIT License). An entry to the Google AI Challenge (Google Japan), Work & Learning category.
 
 **Working** (verified by automated tests, which run on Linux with Python 3.9 and 3.13, and on Windows with Python 3.13):
 

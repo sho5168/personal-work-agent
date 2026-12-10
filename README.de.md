@@ -20,9 +20,24 @@ Er lernt Ihre Arbeit aus den alltäglichen Gesprächen, erstellt selbst Skills (
 ![Vorher und nachher: gewöhnliche KI vergisst jedes Gespräch; dieser Agent merkt sich alles und wächst](docs/images/before-after.svg)
 
 - **Beginnt mit einem Gespräch**: Es genügt, 「設定を始める」 („Einrichtung starten“) zu senden und die Fragen zu beantworten. Der Ordner für das Gedächtnis und die regelmäßigen Läufe, etwa der Tagesplan am Morgen, das Aufräumen am Abend und die Wochenrückschau, stehen dann bereit. Sie müssen weder Befehle noch Konfigurationsdateien schreiben
-- **Wächst mit der Nutzung**: Bei jedem Gespräch merkt er sich, was Sie entschieden haben und wie Sie arbeiten. Abends räumt er das Gedächtnis mit dem „Dreaming“ auf; montags, mittwochs und freitags erstellt und testet er aus den im Gespräch geäußerten Beschwerden und Korrekturen selbst neue Skills und nutzt sie von da an, wenn es keine Probleme gibt
+- **Wächst mit der Nutzung**: Bei jedem Gespräch merkt er sich, was Sie entschieden haben und wie Sie arbeiten. Abends räumt er das Gedächtnis mit dem „Dreaming“ auf, und die „Selbstverbesserung des Agenten“ schlägt aus Beschwerden und Korrekturen in Ihren Gesprächen neue Fähigkeiten vor; nach Ihrer Zustimmung baut und testet er sie und nutzt sie danach nur, wenn sie bestehen
 - **Das Gedächtnis gehört Ihnen**: Gedächtnis und Skills bleiben als gewöhnliche Textdateien in dem Ordner, den Sie gewählt haben. Das Plugin ist für alle gleich; nur der Gedächtnisordner unterscheidet sich
 - **Hält an, wo er anhalten muss**: Vor nicht rückgängig zu machenden Aktionen wie Löschen, Senden oder Bezahlen zeigt er immer den Inhalt und lässt ihn bestätigen
+- **Nur vier Säulen**: regelmäßige Läufe, Lernunterstützung, Fähigkeitenentwicklung und Gedächtnis. Jeder Teil erledigt genau eine Aufgabe, und die Teile hängen über kleine Verträge zusammen (`docs/components.md`)
+- **Updates lassen Einstellungen nicht veralten**: Nach einem Update werden Einstellungen und regelmäßige Läufe bestehender Nutzer automatisch in der aktuellen Standardform gehalten (`docs/defaults.md`). Was Sie selbst geändert haben, wird nie angefasst (`docs/upkeep.md`)
+
+### Standardmäßige regelmäßige Läufe
+
+Am Ende der Ersteinrichtung wird die folgende Liste mit Nummern angezeigt. Sie wählen nur Nummern; Zeiten und Häufigkeit lassen sich später ändern (sagen Sie „ändere meine regelmäßigen Läufe“). Damit sie laufen, muss die App geöffnet und der PC wach bleiben.
+
+| Regelmäßiger Lauf | Standardtag und -zeit | Was er tut |
+|---|---|---|
+| Gedächtnis aufräumen | Werktage 17:00 | Überträgt Gelerntes aus dem Tagebuch, prüft Doppeltes und Widersprüche und baut das Inhaltsverzeichnis neu |
+| Plan für heute | Werktage 8:45 | Wählt aus Kalender und Aufgaben im Gedächtnis nur aus, was Sie heute brauchen, und liefert es |
+| Mail-Check | Täglich 8:30, 12:00, 15:00, 16:30 | Meldet Mails, die eine Antwort oder Handlung brauchen (nur lesend) |
+| Selbstverbesserung des Agenten | Werktage 16:40 | Schlägt aus Beschwerden und Korrekturen Verbesserungen vor; still, wenn nichts anliegt |
+| Wöchentlicher Aktivitätsbericht | Montags 9:00 | Macht aus der KI-Nutzung der letzten Woche eine HTML-Seite |
+| Monatlicher Aktivitätsbericht | Erster Werktag des Monats, 9:10 | Dasselbe für den letzten Monat |
 
 ## So funktioniert es
 
@@ -34,8 +49,8 @@ Der Weg, auf dem aus Gesprächen Gedächtnis wird und wächst, besteht aus den v
 
 1. **Lesen**: Beim Start der Sitzung werden der Ort des Gedächtnisordners, das Wichtigste aus der Konfigurationsdatei, das Inhaltsverzeichnis, die neuesten Zeilen des Entscheidungsprotokolls, ungeklärte Prüfnotizen und die Schreibregeln automatisch geladen (`scripts/memory_boot.py`. Bei Claude Code über die `hooks/hooks.json` des Plugins; bei Antigravity, Codex und Cursor über den Hook des jeweiligen Einstiegspunkts). Wird der Gedächtnisordner über einen Konnektor genutzt, wird die Regel zum Lesen über den Konnektor geladen
 2. **Schreiben**: Während des Gesprächs schreibt er Entschiedenes, Vorlieben und „merk dir das“ sofort an den Anfang von `decisions.md`, Arbeitsbezogenes über die Person nach `profile/` und am Ende jedes Durchgangs in den Abschnitt „Protokoll“ des Tagebuchs in `diary/`
-3. **Aufräumen (Abend · `dreaming`)**: Er verschiebt Gelerntes aus dem Tagebuchprotokoll nach `profile/` und anderswohin, prüft auf Doppeltes, Aufblähung und Widersprüche und baut das Inhaltsverzeichnis neu auf. Unstimmigkeiten zwischen Aufzeichnungen schreibt er in die Prüfnotizen und fragt die Nutzerin oder den Nutzer am nächsten Morgen im „Tagesplan“. Nicht festgehaltene Gespräche werden im lokalen Gesprächsprotokoll gesucht und ins Tagebuch ergänzt (`scripts/diary_backfill.py`. Nur Claude Code. Der vollständige Gesprächstext wird nicht gespeichert)
-4. **Wachsenlassen (Mo · Mi · Fr · `self-improvement`)**: Er schlägt aus den im Gespräch geäußerten Beschwerden und Korrekturen Verbesserungen vor; bei Genehmigung erstellt und testet er den Skill und nimmt nur den in Gebrauch, der den Test besteht (siehe „So korrigiert er sich selbst“ weiter unten)
+3. **Gedächtnis aufräumen (Abend · `dreaming`)**: Er verschiebt Gelerntes aus dem Tagebuchprotokoll nach `profile/` und anderswohin, prüft auf Doppeltes, Aufblähung und Widersprüche und baut das Inhaltsverzeichnis neu auf. Unstimmigkeiten zwischen Aufzeichnungen schreibt er in die Prüfnotizen und fragt die Nutzerin oder den Nutzer am nächsten Morgen im „Tagesplan“. Nicht festgehaltene Gespräche werden im lokalen Gesprächsprotokoll gesucht und ins Tagebuch ergänzt (`scripts/diary_backfill.py`. Nur Claude Code. Der vollständige Gesprächstext wird nicht gespeichert)
+4. **Wachsenlassen (Werktage 16:40 · `self-improvement`)**: Er schlägt aus den im Gespräch geäußerten Beschwerden und Korrekturen Verbesserungen vor; bei Genehmigung erstellt und testet er den Skill und nimmt nur den in Gebrauch, der den Test besteht (siehe „So korrigiert er sich selbst“ weiter unten)
 
 Wie die Läufe am Abend und am Morgen angestoßen werden (regelmäßige Ausführungen der Desktop-Apps von Claude, Codex und Antigravity; es genügt, „richte die regelmäßigen Läufe ein“ zu sagen, dann erstellt der Agent sie), steht in `docs/scheduling.md`. Die Regeln zum Lesen und Schreiben des Gedächtnisses stehen in `skills/memory-conventions`. Zum Abschalten dient die Umgebungsvariable `WORK_AGENT_MEMORY_BOOT=0` (es wird nur das automatische Laden beim Sitzungsstart gestoppt).
 
@@ -43,7 +58,7 @@ Wie die Läufe am Abend und am Morgen angestoßen werden (regelmäßige Ausführ
 
 ![Wie er sich selbst korrigiert: aus Unzufriedenheit werden Vorschläge, und eine genehmigte Fähigkeit wird erst nach bestandenem Test genutzt](docs/images/self-improvement.svg)
 
-Ein regelmäßiger Lauf montags, mittwochs und freitags (`self-improvement`) sammelt aus Tagebuch, Entscheidungsprotokoll und Prüfnotizen der letzten 7 Tage Beschwerden, Korrekturen, Nacharbeiten und wiederholte Bitten und schlägt höchstens 3 Verbesserungen vor. Er schlägt nichts auf bloße Vermutung hin vor, sondern nur, wenn etwas mindestens 2-mal vorgekommen ist oder die Nutzerin oder der Nutzer sich deutlich beschwert hat.
+An Werktagen um 16:40 durchsucht ein regelmäßiger Lauf (`self-improvement`) die letzten 7 Tage von Tagebuch, Entscheidungsprotokoll und Prüfnotizen nach Beschwerden, Korrekturen, Wiederholungen und wiederholten Bitten und schlägt bis zu drei Verbesserungen vor. Er schlägt nie nur auf Verdacht etwas vor: nur bei etwas, das mindestens zweimal vorkam oder worüber sich der Nutzer deutlich beschwert hat. An Tagen ohne Vorschlag endet er still und meldet nichts.
 
 Nach der Genehmigung geht es in dieser Reihenfolge weiter. **Bis der Test bestanden ist, kommt nichts in die Version, die Sie täglich nutzen.**
 
@@ -70,14 +85,15 @@ Der Gedächtnisteil (Gedächtnis lesen und schreiben, Ersteinrichtung, Hooks, di
 - **Installieren Sie nur eines der beiden.** Übereinander installiert, stünden zwei gleichnamige `dreaming` nebeneinander. Mit diesem Plugin brauchen Sie one-memory nicht
 - Die einzige maßgebliche Quelle ist personal-work-agent. one-memory und memory-dreaming werden daraus mit `tools/export_plugin.py` erzeugt und dort nicht bearbeitet
 
-## Claudes eigenes Gedächtnis aufräumen (memory-dreaming enthalten)
+## Das eigene Gedächtnis des Agenten aufräumen (memory-dreaming enthalten)
 
-Dieses Plugin enthält [memory-dreaming](https://github.com/sho5168/memory-dreaming), das Claude Codes eigenes Gedächtnis aufräumt (Auto Memory: `MEMORY.md` und Themendateien unter `~/.claude/projects/`). Das ist etwas anderes als das Aufräumen des Gedächtnisordners (`dreaming`).
+Dieses Plugin enthält [memory-dreaming](https://github.com/sho5168/memory-dreaming), das das eigene Gedächtnis von Claude Code (Auto Memory: `MEMORY.md` und Themendateien unter `~/.claude/projects/`) und das von Codex (`~/.codex/memories/`) aufräumt. Es ist etwas anderes als das Aufräumen des Gedächtnisordners (`dreaming`).
 
 - Der Skill `dream`: prüfen, planen, genehmigen, anwenden. Standardmäßig schlägt er vor und wartet auf Ihre Genehmigung
 - Beim Sitzungsstart macht er eine schreibgeschützte Prüfung und meldet sich nur, wenn etwas auffällt. Beim Sitzungsende speichert er nur die Uhrzeit
 - Vor jeder Änderung legt er immer eine Sicherung an. Er löscht keine Dateien, sondern verschiebt sie nach `archive/`
 - Zum Abschalten der Hooks schreiben Sie `{"hooks": false}` in `~/.claude/memory-dreaming/settings.json`
+- Das Gedächtnis von Codex wird von Codex erzeugt, eine manuelle Änderung kann beim nächsten Durchlauf überschrieben werden: Standard ist daher nur Lesen. Das Anwenden braucht immer eine Freigabe, auch in `auto`, und `rollout_summaries/` und `skills/` werden nie angefasst. Um Codex auszunehmen, schreiben Sie `{"codex": false}` in dieselbe `settings.json`. Der Hinweis beim Sitzungsstart läuft in Claude Code und Codex (Cursor hat kein eingebautes Gedächtnis; das Knowledge von Antigravity folgt in einer späteren Version)
 
 Falls Sie das eigenständige memory-dreaming installiert hatten, deinstallieren Sie es (auch mit beiden installiert weisen die Hooks in derselben Sitzung nicht doppelt hin, aber eine Kopie genügt).
 
@@ -160,10 +176,11 @@ Zur Installation für Codex siehe weiter unten „Mit Codex nutzen“.
 
 Im ersten Gespräch tut der Agent in einfachen Worten Folgendes. Sie müssen nur antworten.
 
-- Er fragt, wo das Gedächtnis liegen soll, indem es die Möglichkeiten auflistet (ohne Empfehlung). Sie wählen den Ort selbst
+- Er fragt nach dem Gedächtnisordner (dem Ordner, in dem das Gedächtnis liegt) per Nummer: „1 neu anlegen / 2 habe ich schon“. Für einen neuen wählen Sie den Ort aus einer Liste (ohne Empfehlung; der neue Ordner heißt `Agent Memory`). Bei einem vorhandenen nutzt er Ort und Namen unverändert
 - Der Agent legt den Ordner und die ersten Dateien an
-- Er fragt zuerst, wie er Sie ansprechen soll (Anrede und Tonfall), und nach den regelmäßigen Läufen (nur auswählen; der Agent erstellt die regelmäßigen Läufe der App), und danach nach Ihrer Arbeit (häufig genutzte Werkzeuge, wöchentliche Termine, Umgang mit Terminen und E-Mails, was er sich merken soll). Was Sie nicht beantworten möchten, kann auf „später“ bleiben
-- Er schreibt die Antworten in die Konfiguration, die Ziele und die Arbeitsnotizen
+- Er fragt, wie er Sie ansprechen soll (Anrede und Tonfall), und zeigt die regelmäßigen Läufe als nummerierte Liste mit Standardzeiten: Sie wählen nur Nummern (Zeiten und Häufigkeit lassen sich später ändern; der Agent legt sie im Chat an und bedient nie den Bildschirm). Danach fragt er nach Ihrer Arbeit (genutzte Werkzeuge, wöchentliche Termine, Umgang mit Kalender und E-Mail). Was Sie überspringen möchten, kann auf „später“ bleiben
+- Er schreibt Ihre Antworten in die Einstellungen und die Arbeitsnotizen
+- Er läuft als ein durchgehender Ablauf (Ersteinrichtung `setup`, dann `work-setup`), ohne dazwischen anzuhalten
 - Zum Schluss prüfen Sie mit 「覚えて: 〜」 („merk dir: …“) sofort, dass das Gedächtnis arbeitet
 
 
@@ -297,11 +314,11 @@ python -X utf8 scripts/setup.py
   - Die Vorlagen liegen in `templates/` (die `README.md` der Ordner in `templates/folders/<Name>/`)
 - Ohne Dialog: `python -X utf8 scripts/setup.py --vault <Pfad> --host claude-code --yes`. Mit `--yes` ohne `--vault` bricht es ab, statt einen Ort zu wählen (Sie entscheiden)
 
-Wenn Sie danach dem Agenten 「設定を始める」 („Einrichtung starten“) sagen, fragt die Arbeitsanleitung `setup` nach Anrede und Tonfall, den Berechtigungen für Termine und E-Mails, den genutzten Bereichen und den Zielen und schreibt sie in die Konfigurationsdatei, `GOAL.md` und `decisions.md`.
+Wenn Sie danach dem Agenten 「設定を始める」 („Einrichtung starten“) sagen, bestätigt die Arbeitsanleitung `setup` den Gedächtnisordner; die folgende Arbeitsanleitung `work-setup` fragt nach Anrede und Tonfall, den regelmäßigen Läufen, den genutzten Werkzeugen und dem Umgang mit Kalender und E-Mail und schreibt alles in die Einstellungsdatei und `decisions.md`.
 
 #### Wenn der Gedächtnisordner auf einem Cloud-Laufwerk liegt
 
-In Umgebungen, in denen man den Ordner nicht direkt öffnen kann und nur über einen Konnektor liest und schreibt, legt `setup.py` den Gedächtnisordner nicht an. Die Arbeitsanleitung `setup` lässt die Nutzerin oder den Nutzer den Ort des Gedächtnisordners wählen (empfohlen wird der Ordner `Agent Memory/` ganz oben im Laufwerk) und legt den obigen Aufbau über den Konnektor an. Der Ort lässt sich mit `python -X utf8 scripts/setup.py --connector "Agent Memory/ in Google Drive" --yes` in der Konfiguration festhalten (`vault_access` und `vault_hint`).
+In Umgebungen, in denen man den Ordner nicht direkt öffnen kann und nur über einen Konnektor liest und schreibt, legt `setup.py` den Gedächtnisordner nicht an. Die Arbeitsanleitung `setup` lässt die Nutzerin oder den Nutzer den Ort des Gedächtnisordners wählen (der Standardname ist `Agent Memory/`; den Ort wählen Sie selbst) und legt den obigen Aufbau über den Konnektor an. Der Ort lässt sich mit `python -X utf8 scripts/setup.py --connector "Agent Memory/ in Google Drive" --yes` in der Konfiguration festhalten (`vault_access` und `vault_hint`).
 
 
 1. Fügen Sie in claude.ai den Konnektor dieses Laufwerks hinzu (zum Beispiel Google Drive)
@@ -384,22 +401,23 @@ Unterschiede:
 - `SPEC.md` — die Vision, die Bedeutung der einzelnen Teile und die Versprechen, die eingehalten werden
 - `.claude-plugin/plugin.json` · `marketplace.json` — Plugin-Definition für Claude Code (maßgeblich). Das `skills/` im Hauptverzeichnis wird automatisch geladen
 - `.antigravity-plugin/plugin.json` · `hooks.json` · `rules/AGENTS.md` — Definition für Antigravity, Hook beim Sitzungsstart und dauerhafte Regeln (Name und Version wie oben)
-- `.codex-plugin/plugin.json` · `.agents/plugins/marketplace.json` · `hooks/codex.json` — Definition für Codex, Marketplace und Hook beim Sitzungsstart (Name und Version wie oben). Beim Sitzungsstart läuft `hook.py`; Stop und Interrupt starten `hook.py stop|interrupt --host codex`.
+- `.codex-plugin/plugin.json` · `.agents/plugins/marketplace.json` · `hooks/codex.json` — Definition für Codex, Marketplace und Hook beim Sitzungsstart (Name und Version wie oben). Beim Sitzungsstart läuft `hook.py`.
 - `skills/` — Arbeitsanleitungen (in einem einzigen Plugin zusammengeführt)
   - Gedächtnis (maßgebliche Regel ist `memory-conventions`)
     - `memory-conventions` — Regeln zum Lesen und Schreiben des Gedächtnisses (Konfigurationsdatei, wie die maßgebliche Quelle bestimmt wird, Lesereihenfolge, Schreibziel und Format, Herkunft und Gewissheit). In jeder Umgebung maßgeblich
     - `memory-index` — wie das Inhaltsverzeichnis (index) des gesamten Gedächtnisses erstellt und gepflegt wird
     - `dreaming` — nächtliches Aufräumen des Gedächtnisses
-    - `dream` — Claude Codes eigenes Gedächtnis aufräumen (Auto Memory; Kopie von memory-dreaming, getrennt vom `dreaming` des Gedächtnisordners)
+    - `dream` — Aufräumen des eigenen Gedächtnisses von Claude Code und Codex (Auto Memory und Ähnliches; eine Kopie von memory-dreaming, getrennt vom `dreaming` des Gedächtnisordners)
   - `briefing` — stellt den „Tagesplan“ am Morgen aus Gedächtnisordner und Konfiguration zusammen und liefert ihn. Angestoßen wird er vom regelmäßigen Lauf des Einstiegspunkts (`docs/scheduling.md`)
   - `mail-check` — liest den Posteingang und meldet in höchstens 5 Zeilen nur die E-Mails, die eine Antwort oder Maßnahme erfordern (nur lesen. Es wird nicht gesendet, geantwortet, gelöscht oder sortiert). Lässt sich auch in den „Tagesplan“ am Morgen einfügen. Angestoßen wird er vom regelmäßigen Lauf des Einstiegspunkts
   - `ai-usage` — macht daraus, wofür und wie viel die KI innerhalb einer Woche genutzt wurde, eine einzige HTML-Seite in Form eines Terminplans mit Kreisdiagrammen je Kategorie (`scripts/ai_usage.py`. Der Inhalt der Gespräche ist nicht enthalten, und die Dateien bleiben nur auf diesem PC)
-  - `setup` — Ersteinrichtung (Eingangsinterview). Die Nutzerin oder der Nutzer wählt den Ort des Gedächtnisordners (gefundene Orte werden neutral aufgelistet), der Grundaufbau wird angelegt, und Vorlieben, Berechtigungen und Ziele werden erfragt und in die Konfigurationsdatei geschrieben
+  - `setup` — Ersteinrichtung (Eingangsinterview). Klärt, ob der Gedächtnisordner neu ist oder schon existiert, die Nutzerin oder der Nutzer wählt den Ort (gefundene Orte werden neutral aufgelistet), der Grundaufbau wird angelegt und der regelmäßige Lauf zum Aufräumen des Gedächtnisses wird gewählt
+  - `work-setup` — die Einrichtung im Anschluss an `setup` (Anrede, nummerierte Liste der regelmäßigen Läufe, Werkzeuge, Umgang mit Kalender und E-Mail). Sie schließt ohne Halt an `setup` an
   - `agent-core` — die Grundlage für Rolle und Versprechen des Agenten (Tonfall, Termine, E-Mails, nicht rückgängig zu machende Aktionen, Umgang mit externem Text, Austauschbarkeit der Einstiegspunkte)
   - `work` — Arbeitsanleitungen je Bereich (Arbeitsaufzeichnung). Eigennamen und Orte werden in der Konfigurationsdatei bestimmt. Es durchsucht auch das Projektgedächtnis und prüft auf Widersprüche.
   - Arbeitsnachverfolgung (das Verbindungsziel für Chat, E-Mail und Termine wird in der Konfiguration gewählt. Slack und Outlook sind nur ein Beispiel; auch Google Chat, Gmail, Google Kalender usw. sind wählbar): `work-organize`
   - Zertifizierungslernen: `study-input` · `study-practice`
-  - Selbstverbesserung: `self-improvement` (schlägt montags, mittwochs und freitags aus dem Tagebuch Korrekturbedarf vor)
+  - Selbstverbesserung: `self-improvement` (eine Durchsicht an Werktagen um 16:40, die aus Ihrem Tagebuch Verbesserungen vorschlägt; still, wenn nichts vorzuschlagen ist)
   - Skill-Entwicklung: `skill-architecture` · `skill-harness` · `skill-test`, Vorlage `skill-template`
   - Sonstiges: `visualize`
 - `scripts/` — Python für die Ersteinrichtung (`setup.py`), das Laden beim Sitzungsstart (`memory_boot.py`), das Nachtragen des Tagebuchs (`diary_backfill.py`), die wöchentliche KI-Nutzungsgrafik (`ai_usage.py`), Suche usw. Ort und Ordnernamen des Gedächtnisordners liest `scripts/work_config.py` aus der Konfiguration
@@ -410,11 +428,11 @@ Unterschiede:
 - `hooks/` — Definition der Hooks. `codex.json` (für Codex) und `cursor.json` (für Cursor). `hooks.json` (für Claude Code; wird bei der Installation des Plugins automatisch gelesen). Der für Antigravity ist die `hooks.json` im Hauptverzeichnis
 - `examples/` — Konfigurationsvorlage für die Skripte (`config.example.json`) und ein Muster eines gewachsenen Gedächtnisordners ([sample-vault/](examples/sample-vault/README.md). 5 Tage einer fiktiven Person)
 - `templates/` — Vorlagen für die Gedächtnisdateien (Inhaltsverzeichnis, Entscheidungsprotokoll, Prüfnotizen, Tagebuch, Ziele, Konfiguration und die `README.md` je Ordner). Die Konfigurationsvorlage `settings.md` fasst die Einstellungen für Gedächtnis und Bereiche mit denen der Arbeitsnachverfolgung und der Skripte in einer Datei zusammen
-- `docs/` — Nutzung der Arbeitsnachverfolgung und des Zertifizierungslernens (`work-follow.md`), Anstoßen der regelmäßigen Läufe am Abend und Morgen (`scheduling.md`), automatische Einführung in der Cloud und im Team (`cloud.md`), Gesamtstrukturdiagramm (`images/architecture.png`), Importnotizen (`import-notes.md`)
+- `docs/` — Nutzung der Arbeitsnachverfolgung und des Zertifizierungslernens (`work-follow.md`), Anstoßen der regelmäßigen Läufe am Abend und Morgen (`scheduling.md`), automatische Einführung in der Cloud und im Team (`cloud.md`), Gesamtstrukturdiagramm (`images/architecture.png`), Importnotizen (`import-notes.md`) Außerdem: das Muster der aktuellen Standardform (`defaults.md`), die Karte der Teile (`components.md`) und wie Einstellungen nach einem Update in Form gehalten werden (`upkeep.md`).
 
 ### Tests
 
-Das Python in `scripts/` (nur Standardbibliothek, etwa 12,800 Zeilen) wird durch 561 automatische Tests geprüft. GitHub Actions führt sie bei jeder Änderung in drei Umgebungen aus: Linux (Python 3.9 und 3.13) und Windows (Python 3.13).
+Das Python in `scripts/` (nur Standardbibliothek, etwa 13,700 Zeilen) wird durch 649 automatische Tests geprüft. GitHub Actions führt sie bei jeder Änderung in drei Umgebungen aus: Linux (Python 3.9 und 3.13) und Windows (Python 3.13).
 
 ```
 python3 -X utf8 -m unittest discover -s tests
@@ -422,7 +440,7 @@ python3 -X utf8 -m unittest discover -s tests
 
 ## Stand (Funktionsprüfung)
 
-Version 0.28.0. Öffentliches Repository (MIT-Lizenz). Beitrag zum Google AI Challenge (Google Japan), Kategorie Arbeiten und Lernen.
+Version 0.37.0. Öffentliches Repository (MIT-Lizenz). Beitrag zum Google AI Challenge (Google Japan), Kategorie Arbeiten und Lernen.
 
 **Was funktioniert** (durch automatische Tests bestätigt. Die Tests laufen unter Linux mit Python 3.9 und 3.13 und unter Windows mit Python 3.13)
 

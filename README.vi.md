@@ -20,9 +20,24 @@ Nó học công việc của bạn từ những cuộc trò chuyện hằng ngà
 ![Trước và sau: AI thông thường quên sau mỗi cuộc trò chuyện; tác tử này ghi nhớ và lớn lên](docs/images/before-after.svg)
 
 - **Bắt đầu bằng trò chuyện**: chỉ cần gửi 「設定を始める」 («bắt đầu thiết lập») rồi trả lời các câu hỏi. Thư mục để lưu bộ nhớ và các lần chạy định kỳ như lịch buổi sáng, sắp xếp buổi tối, kiểm tra tự cải tiến sẽ được chuẩn bị đầy đủ. Không cần gõ lệnh hay viết tệp cấu hình
-- **Càng dùng càng lớn**: mỗi lần trò chuyện, nó ghi nhớ những gì bạn đã quyết định và cách bạn làm việc. Buổi tối nó sắp xếp bộ nhớ bằng «dreaming»; vào thứ Hai, thứ Tư và thứ Sáu, từ những phàn nàn và chỉnh sửa xuất hiện trong trò chuyện, nó tự tạo skill mới, kiểm thử, và nếu không có vấn đề thì dùng từ lần sau
+- **Càng dùng càng lớn**: mỗi lần trò chuyện, nó ghi nhớ những gì bạn đã quyết định và cách bạn làm việc. Cuối ngày nó sắp xếp bộ nhớ bằng «dreaming», còn «Tự cải thiện của agent» đề xuất kỹ năng mới từ những phàn nàn và chỉnh sửa trong các cuộc trò chuyện; sau khi bạn đồng ý, nó tự tạo, kiểm thử, và chỉ dùng từ đó trở đi nếu đạt
 - **Bộ nhớ là của bạn**: bộ nhớ và skill được lưu thành các tệp văn bản thông thường trong thư mục bạn chọn. Plugin giống nhau với mọi người; thứ khác nhau chỉ là thư mục bộ nhớ
 - **Dừng đúng chỗ cần dừng**: trước những thao tác không thể hoàn tác như xóa, gửi, thanh toán, nó luôn trình bày nội dung và xin xác nhận
+- **Chỉ bốn trụ cột**: chạy định kỳ, hỗ trợ học tập, phát triển kỹ năng và bộ nhớ. Mỗi bộ phận chỉ làm một việc và nối với nhau bằng những giao ước nhỏ (`docs/components.md`)
+- **Cập nhật không làm cấu hình bị cũ**: sau khi cập nhật, cấu hình và các lần chạy định kỳ của người đang dùng được tự động giữ đúng dạng mặc định hiện tại (`docs/defaults.md`). Những gì bạn tự thay đổi sẽ không bao giờ bị đụng đến (`docs/upkeep.md`)
+
+### Các lần chạy định kỳ mặc định
+
+Cuối phần thiết lập ban đầu, danh sách dưới đây được hiện kèm số. Bạn chỉ chọn số; giờ và tần suất có thể đổi sau (hãy nói «đổi các lần chạy định kỳ của tôi»). Để chạy được, ứng dụng phải còn mở và máy tính phải thức.
+
+| Lần chạy định kỳ | Ngày và giờ mặc định | Việc làm |
+|---|---|---|
+| Dọn dẹp bộ nhớ | Ngày làm việc 17:00 | Chuyển những điều học được từ nhật ký, kiểm tra trùng lặp và mâu thuẫn, dựng lại mục lục |
+| Kế hoạch hôm nay | Ngày làm việc 8:45 | Chọn từ lịch và các việc trong bộ nhớ chỉ những gì cần hôm nay rồi gửi đến |
+| Kiểm tra email | Mỗi ngày 8:30, 12:00, 15:00, 16:30 | Báo những thư cần trả lời hoặc xử lý (chỉ đọc) |
+| Tự cải thiện của agent | Ngày làm việc 16:40 | Đề xuất cách sửa từ phàn nàn và chỉnh sửa; im lặng khi không có gì |
+| Báo cáo hoạt động hằng tuần | Thứ Hai 9:00 | Biến việc dùng AI của tuần trước thành một trang HTML |
+| Báo cáo hoạt động hằng tháng | Ngày làm việc đầu tiên của tháng, 9:10 | Tương tự, cho tháng trước |
 
 ## Cách hoạt động
 
@@ -34,8 +49,8 @@ Quá trình trò chuyện trở thành bộ nhớ và lớn dần gồm bốn b�
 
 1. **Đọc**: khi bắt đầu phiên, vị trí thư mục bộ nhớ, các điểm chính của tệp cấu hình, mục lục, các dòng mới nhất của nhật ký quyết định, các ghi chú kiểm tra chưa giải quyết và quy tắc ghi được nạp tự động (`scripts/memory_boot.py`. Với Claude Code, nạp qua `hooks/hooks.json` của plugin; với Antigravity, Codex và Cursor, nạp qua hook của từng điểm vào). Khi thư mục bộ nhớ dùng qua trình kết nối, quy tắc đọc qua trình kết nối sẽ được nạp
 2. **Ghi**: trong lúc trò chuyện, nó ghi ngay những điều đã quyết, sở thích và các «hãy nhớ điều này» vào đầu `decisions.md`; những điều về công việc của bản thân vào `profile/`; và cuối mỗi lượt vào mục «Nhật ký» của nhật ký ngày trong `diary/`
-3. **Sắp xếp (buổi tối · `dreaming`)**: chuyển những điều học được từ nhật ký sang `profile/` và các nơi khác, kiểm tra trùng lặp, phình to và mâu thuẫn, rồi dựng lại mục lục. Những chỗ ghi chép không khớp được ghi vào ghi chú kiểm tra và hỏi người dùng trong «lịch hôm nay» sáng hôm sau. Những cuộc trò chuyện quên ghi được tìm trong nhật ký trò chuyện cục bộ rồi bổ sung vào nhật ký ngày (`scripts/diary_backfill.py`. Chỉ Claude Code. Toàn văn cuộc trò chuyện không được lưu)
-4. **Nuôi lớn (thứ Hai · Tư · Sáu · `self-improvement`)**: đề xuất cách sửa từ những phàn nàn và chỉnh sửa trong trò chuyện; nếu được duyệt thì tạo skill, kiểm thử, và chỉ bắt đầu dùng những skill đạt (xem «Cơ chế tự sửa» bên dưới)
+3. **Sắp xếp bộ nhớ (cuối ngày · `dreaming`)**: chuyển những điều học được từ nhật ký sang `profile/` và các nơi khác, kiểm tra trùng lặp, phình to và mâu thuẫn, rồi dựng lại mục lục. Những chỗ ghi chép không khớp được ghi vào ghi chú kiểm tra và hỏi người dùng trong «lịch hôm nay» sáng hôm sau. Những cuộc trò chuyện quên ghi được tìm trong nhật ký trò chuyện cục bộ rồi bổ sung vào nhật ký ngày (`scripts/diary_backfill.py`. Chỉ Claude Code. Toàn văn cuộc trò chuyện không được lưu)
+4. **Nuôi lớn (ngày làm việc 16:40 · `self-improvement`)**: đề xuất cách sửa từ những phàn nàn và chỉnh sửa trong trò chuyện; nếu được duyệt thì tạo skill, kiểm thử, và chỉ bắt đầu dùng những skill đạt (xem «Cơ chế tự sửa» bên dưới)
 
 Cách kích hoạt các lần chạy buổi tối và buổi sáng (chạy định kỳ của ứng dụng máy tính Claude, Codex và Antigravity; chỉ cần nhờ «hãy thiết lập chạy định kỳ» là tác tử tạo giúp) có trong `docs/scheduling.md`. Quy tắc đọc và ghi bộ nhớ có trong `skills/memory-conventions`. Muốn dừng, dùng biến môi trường `WORK_AGENT_MEMORY_BOOT=0` (chỉ dừng việc nạp tự động lúc bắt đầu phiên).
 
@@ -43,7 +58,7 @@ Cách kích hoạt các lần chạy buổi tối và buổi sáng (chạy đị
 
 ![Cơ chế tự sửa: phàn nàn thành đề xuất, kỹ năng được duyệt chỉ dùng khi đã qua kiểm thử](docs/images/self-improvement.svg)
 
-Một lần chạy định kỳ vào thứ Hai, thứ Tư và thứ Sáu (`self-improvement`) nhặt ra từ nhật ký, nhật ký quyết định và ghi chú kiểm tra của 7 ngày gần nhất những phàn nàn, chỉnh sửa, việc làm lại và yêu cầu lặp đi lặp lại, rồi đề xuất tối đa 3 cách sửa. Nó không đề xuất chỉ dựa trên phỏng đoán, mà chỉ khi việc đó xảy ra từ 2 lần trở lên hoặc người dùng đã nói rõ sự không hài lòng.
+Vào các ngày làm việc lúc 16:40, một lần chạy định kỳ (`self-improvement`) xem lại 7 ngày gần nhất của nhật ký, nhật ký quyết định và ghi chú xác nhận để tìm phàn nàn, chỉnh sửa, việc phải làm lại và yêu cầu lặp lại, rồi đề xuất tối đa ba cách sửa. Nó không bao giờ đề xuất chỉ dựa trên phỏng đoán: chỉ khi việc đó xảy ra ít nhất hai lần, hoặc người dùng phàn nàn rõ ràng. Ngày không có gì để đề xuất thì nó kết thúc lặng lẽ, không báo gì.
 
 Sau khi được duyệt, quy trình tiến hành theo thứ tự sau. **Cho đến khi vượt qua kiểm thử, nó không được đưa vào phiên bản bạn dùng hằng ngày.**
 
@@ -70,14 +85,15 @@ Phần bộ nhớ (đọc và ghi bộ nhớ, thiết lập lần đầu, hook, 
 - **Chỉ cài một trong hai.** Cài chồng sẽ có hai `dreaming` trùng tên nằm cạnh nhau. Đã cài plugin này thì không cần one-memory
 - Bản gốc duy nhất là personal-work-agent. one-memory và memory-dreaming được tạo từ đây bằng `tools/export_plugin.py` và không sửa ở bên đó
 
-## Dọn bộ nhớ của chính Claude (kèm memory-dreaming)
+## Sắp xếp bộ nhớ riêng của agent (đã kèm memory-dreaming)
 
-Plugin này đi kèm [memory-dreaming](https://github.com/sho5168/memory-dreaming), dùng để dọn bộ nhớ của chính Claude Code (auto memory: `MEMORY.md` và các tệp chủ đề trong `~/.claude/projects/`). Việc này khác với dọn thư mục bộ nhớ (`dreaming`).
+Plugin này kèm sẵn [memory-dreaming](https://github.com/sho5168/memory-dreaming), dùng để sắp xếp bộ nhớ riêng của Claude Code (auto memory: `MEMORY.md` và các tệp chủ đề dưới `~/.claude/projects/`) và của Codex (`~/.codex/memories/`). Việc này khác với việc sắp xếp thư mục bộ nhớ (`dreaming`).
 
 - Skill `dream`: kiểm tra, lập kế hoạch, phê duyệt, áp dụng. Mặc định là đề xuất rồi chờ bạn phê duyệt
 - Khi bắt đầu phiên, nó kiểm tra ở chế độ chỉ đọc và chỉ báo khi có điều đáng chú ý. Khi kết thúc phiên, nó chỉ ghi lại thời gian
 - Luôn sao lưu trước khi thay đổi. Không bao giờ xóa tệp, mà chuyển vào `archive/`
 - Để tắt hook, ghi `{"hooks": false}` vào `~/.claude/memory-dreaming/settings.json`
+- Bộ nhớ của Codex do Codex tạo ra, nên sửa tay có thể bị ghi đè ở lần sắp xếp sau: mặc định chỉ đọc. Việc áp dụng luôn cần phê duyệt, kể cả ở chế độ `auto`, và `rollout_summaries/` cùng `skills/` không bao giờ bị đụng đến. Để loại Codex ra, ghi `{"codex": false}` vào cùng tệp `settings.json`. Lời nhắc khi bắt đầu phiên chạy trong Claude Code và Codex (Cursor không có bộ nhớ tích hợp; Knowledge của Antigravity để phiên bản sau)
 
 Nếu trước đây bạn đã cài memory-dreaming riêng, hãy gỡ nó (dù cài cả hai, hook cũng không nhắc hai lần trong cùng một phiên, nhưng một bản là đủ).
 
@@ -160,10 +176,11 @@ Cách cài cho Codex, xem phần «Dùng với Codex» bên dưới.
 
 Trong cuộc trò chuyện đầu tiên, tác tử làm những việc sau bằng lời lẽ dễ hiểu. Bạn chỉ cần trả lời.
 
-- Hỏi vị trí thư mục để lưu bộ nhớ, bằng cách liệt kê các lựa chọn (không gợi ý). Bạn tự chọn vị trí
+- Hỏi về thư mục bộ nhớ (thư mục chứa bộ nhớ) bằng số: «1 tạo mới / 2 đã có». Với thư mục mới, bạn chọn vị trí từ danh sách (không gợi ý; thư mục mới tên là `Agent Memory`). Với thư mục đã có, nó dùng nguyên vị trí và tên đó
 - Tác tử tạo thư mục và các tệp đầu tiên
-- Hỏi trước cách xưng hô (tên gọi · giọng điệu) và chạy định kỳ (chỉ cần chọn; tác tử tạo các lần chạy định kỳ của ứng dụng), sau đó hỏi về công việc (công cụ hay dùng · họp định kỳ hằng tuần · cách xử lý lịch và thư · điều muốn nó ghi nhớ). Điều gì không muốn trả lời có thể để «để sau»
-- Ghi các câu trả lời vào cấu hình, mục tiêu và ghi chú công việc
+- Hỏi cách xưng hô (tên gọi · giọng điệu), rồi hiện các lần chạy định kỳ thành một danh sách đánh số kèm giờ mặc định: bạn chỉ cần chọn số (giờ và tần suất có thể đổi sau; agent đăng ký ngay trong cuộc trò chuyện, không thao tác màn hình). Sau đó hỏi về công việc (công cụ hay dùng · họp định kỳ hằng tuần · cách xử lý lịch và thư). Mục nào không muốn trả lời thì để «để sau»
+- Ghi câu trả lời của bạn vào cấu hình và ghi chú công việc
+- Chạy liền một mạch như một luồng (thiết lập ban đầu `setup`, rồi `work-setup`), không dừng giữa chừng
 - Cuối cùng, bằng 「覚えて: 〜」 («hãy nhớ: …») bạn xác nhận ngay tại chỗ rằng bộ nhớ đang hoạt động
 
 
@@ -297,11 +314,11 @@ python -X utf8 scripts/setup.py
   - Các mẫu nằm ở `templates/` (`README.md` của từng thư mục ở `templates/folders/<tên>/`)
 - Khi làm không qua hội thoại: `python -X utf8 scripts/setup.py --vault <đường-dẫn> --host claude-code --yes`. Nếu chỉ có `--yes` mà không có `--vault` thì dừng lại, không chọn vị trí (bạn quyết định)
 
-Sau đó, khi nói với tác tử 「設定を始める」 («bắt đầu thiết lập»), quy trình `setup` sẽ hỏi cách xưng hô · giọng điệu, quyền về lịch và thư, các lĩnh vực sẽ dùng, mục tiêu, rồi ghi vào tệp cấu hình, `GOAL.md` và `decisions.md`.
+Sau đó, khi nói với agent 「設定を始める」 («bắt đầu thiết lập»), quy trình `setup` xác nhận thư mục bộ nhớ; tiếp theo quy trình `work-setup` hỏi cách xưng hô · giọng điệu, các lần chạy định kỳ, công cụ đang dùng và cách xử lý lịch và thư, rồi ghi vào tệp cấu hình và `decisions.md`.
 
 #### Khi thư mục bộ nhớ nằm trên ổ đám mây
 
-Trong môi trường không mở trực tiếp được thư mục mà chỉ đọc ghi qua trình kết nối, `setup.py` không tạo thư mục bộ nhớ. Quy trình `setup` để người dùng chọn vị trí thư mục bộ nhớ (nên chọn thư mục `Agent Memory/` ở cấp cao nhất của ổ) và tạo cấu trúc trên qua trình kết nối. Vị trí có thể ghi vào cấu hình bằng `python -X utf8 scripts/setup.py --connector "Agent Memory/ trong Google Drive" --yes` (`vault_access` và `vault_hint`).
+Trong môi trường không mở trực tiếp được thư mục mà chỉ đọc ghi qua trình kết nối, `setup.py` không tạo thư mục bộ nhớ. Quy trình `setup` để người dùng chọn vị trí thư mục bộ nhớ (tên mặc định là `Agent Memory/`; vị trí do bạn chọn) và tạo cấu trúc trên qua trình kết nối. Vị trí có thể ghi vào cấu hình bằng `python -X utf8 scripts/setup.py --connector "Agent Memory/ trong Google Drive" --yes` (`vault_access` và `vault_hint`).
 
 
 1. Trong claude.ai, thêm trình kết nối của ổ đó (ví dụ Google Drive)
@@ -384,22 +401,23 @@ Mở lại Cursor (hoặc chạy «Developer: Reload Window» bằng lệnh), r�
 - `SPEC.md` — ý tưởng, ý nghĩa của từng phần và các cam kết phải giữ
 - `.claude-plugin/plugin.json` · `marketplace.json` — định nghĩa plugin của Claude Code (bản gốc). `skills/` ở thư mục gốc được nạp tự động
 - `.antigravity-plugin/plugin.json` · `hooks.json` · `rules/AGENTS.md` — định nghĩa cho Antigravity, hook lúc bắt đầu phiên và quy tắc thường trực (tên và phiên bản giống ở trên)
-- `.codex-plugin/plugin.json` · `.agents/plugins/marketplace.json` · `hooks/codex.json` — định nghĩa cho Codex, marketplace và hook lúc bắt đầu phiên (tên và phiên bản giống ở trên). Lúc bắt đầu phiên chạy `hook.py`; Stop và Interrupt chạy `hook.py stop|interrupt --host codex`.
+- `.codex-plugin/plugin.json` · `.agents/plugins/marketplace.json` · `hooks/codex.json` — định nghĩa cho Codex, marketplace và hook lúc bắt đầu phiên (tên và phiên bản giống ở trên). Lúc bắt đầu phiên chạy `hook.py`.
 - `skills/` — các quy trình (đã gộp thành một plugin)
   - Bộ nhớ (quy tắc gốc là `memory-conventions`)
     - `memory-conventions` — quy tắc đọc và ghi bộ nhớ (tệp cấu hình, cách xác định nguồn gốc, thứ tự đọc, nơi ghi và định dạng, nguồn gốc và độ chắc chắn). Là chuẩn trong mọi môi trường
     - `memory-index` — cách tạo và duy trì mục lục (index) của toàn bộ bộ nhớ
     - `dreaming` — sắp xếp bộ nhớ ban đêm
-    - `dream` — dọn bộ nhớ của chính Claude Code (auto memory; bản sao của memory-dreaming, khác với `dreaming` của thư mục bộ nhớ)
+    - `dream` — sắp xếp bộ nhớ riêng của Claude Code và Codex (auto memory và tương tự; bản sao của memory-dreaming, tách biệt với `dreaming` của thư mục bộ nhớ)
   - `briefing` — soạn và gửi «lịch hôm nay» buổi sáng từ thư mục bộ nhớ và cấu hình. Việc khởi chạy do chạy định kỳ của điểm vào đảm nhiệm (`docs/scheduling.md`)
   - `mail-check` — đọc hộp thư đến và chỉ báo trong tối đa 5 dòng những thư cần trả lời hoặc xử lý (chỉ đọc. Không gửi, trả lời, xóa hay sắp xếp). Cũng có thể chèn vào «lịch hôm nay» buổi sáng. Việc khởi chạy do chạy định kỳ của điểm vào đảm nhiệm
   - `ai-usage` — biến việc dùng AI vào việc gì và bao nhiêu trong một tuần thành một trang HTML dạng lịch kèm biểu đồ tròn theo phân loại (`scripts/ai_usage.py`. Không chứa nội dung trò chuyện, và tệp chỉ nằm trong máy tính này)
-  - `setup` — thiết lập ban đầu (phỏng vấn đầu tiên). Người dùng chọn vị trí thư mục bộ nhớ (các vị trí tìm thấy được liệt kê trung lập), tạo cấu trúc ban đầu, hỏi sở thích · quyền hạn · mục tiêu rồi ghi vào tệp cấu hình
+  - `setup` — thiết lập ban đầu (phỏng vấn đầu tiên). Xác nhận thư mục bộ nhớ là mới hay đã có, người dùng chọn vị trí (các vị trí tìm thấy được liệt kê trung lập), tạo cấu trúc ban đầu và chọn lần chạy định kỳ sắp xếp bộ nhớ
+  - `work-setup` — phần thiết lập nối tiếp `setup` (cách xưng hô, danh sách đánh số các lần chạy định kỳ, công cụ, cách xử lý lịch và thư). Nối liền từ `setup`, không dừng
   - `agent-core` — nền tảng về vai trò và cam kết của tác tử (giọng điệu · lịch · thư · thao tác không thể hoàn tác · cách xử lý văn bản bên ngoài · khả năng thay đổi điểm vào)
   - `work` — quy trình theo lĩnh vực (ghi chép công việc). Tên riêng và địa điểm được quyết định trong tệp cấu hình. Nó cũng tìm trong bộ nhớ của dự án và kiểm tra mâu thuẫn.
   - Theo dõi công việc (nơi kết nối chat · thư · lịch được chọn trong cấu hình. Slack · Outlook chỉ là một ví dụ, cũng có thể chọn Google Chat · Gmail · Google Lịch, v.v.): `work-organize`
   - Học chứng chỉ: `study-input` · `study-practice`
-  - Tự cải tiến: `self-improvement` (vào thứ Hai, thứ Tư và thứ Sáu đề xuất chỗ cần sửa từ nhật ký)
+  - Tự cải thiện: `self-improvement` (một lần xem lại vào ngày làm việc lúc 16:40, đề xuất chỗ cần sửa từ nhật ký; im lặng khi không có gì để đề xuất)
   - Phát triển skill: `skill-architecture` · `skill-harness` · `skill-test`, mẫu `skill-template`
   - Khác: `visualize`
 - `scripts/` — Python cho thiết lập ban đầu (`setup.py`), nạp lúc bắt đầu phiên (`memory_boot.py`), bổ sung nhật ký (`diary_backfill.py`), biểu đồ dùng AI hằng tuần (`ai_usage.py`), tìm kiếm, v.v. Vị trí thư mục bộ nhớ và tên thư mục do `scripts/work_config.py` đọc từ cấu hình
@@ -410,11 +428,11 @@ Mở lại Cursor (hoặc chạy «Developer: Reload Window» bằng lệnh), r�
 - `hooks/` — định nghĩa hook. `codex.json` (cho Codex) và `cursor.json` (cho Cursor). `hooks.json` (cho Claude Code; được đọc tự động khi cài plugin). Của Antigravity là `hooks.json` ở thư mục gốc
 - `examples/` — mẫu cấu hình cho script (`config.example.json`) và ví dụ thư mục bộ nhớ đã lớn lên ([sample-vault/](examples/sample-vault/README.md). 5 ngày của một nhân vật hư cấu)
 - `templates/` — mẫu của các tệp bộ nhớ (mục lục, nhật ký quyết định, ghi chú kiểm tra, nhật ký ngày, mục tiêu, cấu hình và `README.md` của từng thư mục). Mẫu cấu hình `settings.md` gộp cài đặt bộ nhớ · theo lĩnh vực với cài đặt theo dõi công việc · script thành một tệp
-- `docs/` — cách dùng theo dõi công việc và học chứng chỉ (`work-follow.md`), cách khởi chạy các lần chạy định kỳ buổi tối và buổi sáng (`scheduling.md`), triển khai tự động trên đám mây và cho nhóm (`cloud.md`), sơ đồ cấu trúc tổng thể (`images/architecture.png`), ghi chú tiếp nhận (`import-notes.md`)
+- `docs/` — cách dùng theo dõi công việc và học chứng chỉ (`work-follow.md`), cách khởi chạy các lần chạy định kỳ buổi tối và buổi sáng (`scheduling.md`), triển khai tự động trên đám mây và cho nhóm (`cloud.md`), sơ đồ cấu trúc tổng thể (`images/architecture.png`), ghi chú tiếp nhận (`import-notes.md`) Ngoài ra: bản mẫu của dạng mặc định hiện tại (`defaults.md`), bản đồ các bộ phận (`components.md`), và cách giữ cấu hình đúng dạng sau khi cập nhật (`upkeep.md`).
 
 ### Kiểm thử
 
-Python trong `scripts/` (chỉ dùng thư viện chuẩn, khoảng 12,800 dòng) được xác nhận bằng 561 bài kiểm thử tự động. GitHub Actions chạy chúng mỗi lần trong ba môi trường: Linux (Python 3.9 và 3.13) và Windows (Python 3.13).
+Python trong `scripts/` (chỉ dùng thư viện chuẩn, khoảng 13,700 dòng) được xác nhận bằng 649 bài kiểm thử tự động. GitHub Actions chạy chúng mỗi lần trong ba môi trường: Linux (Python 3.9 và 3.13) và Windows (Python 3.13).
 
 ```
 python3 -X utf8 -m unittest discover -s tests
@@ -422,7 +440,7 @@ python3 -X utf8 -m unittest discover -s tests
 
 ## Tình trạng (xác nhận hoạt động)
 
-Phiên bản 0.28.0. Kho mã công khai (giấy phép MIT). Tác phẩm dự thi Google AI Challenge (Google Japan), hạng mục Làm việc và Học tập.
+Phiên bản 0.37.0. Kho mã công khai (giấy phép MIT). Tác phẩm dự thi Google AI Challenge (Google Japan), hạng mục Làm việc và Học tập.
 
 **Những phần chạy được** (đã xác nhận bằng kiểm thử tự động. Kiểm thử chạy trên Python 3.9 và 3.13 của Linux và Python 3.13 của Windows)
 
