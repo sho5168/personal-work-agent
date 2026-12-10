@@ -7,7 +7,7 @@
 
 **Ein Plugin, das den eigenen Speicher von Claude Code sicher aufräumt.** Es prüft mit Zahlen einen zu langen Index, defekte Links, Duplikate, Widersprüche und veraltete Einträge, legt eine Sicherung an und wendet nur die Änderungen an, die Sie freigeben. Nach der Installation prüft es automatisch und meldet sich nur, wenn es nötig ist.
 
-> Für alle ohne Gedächtnisordner (wie one-memory). Es betrifft nur den eingebauten Speicher, den Claude Code selbst schreibt (`~/.claude/projects/<project>/memory/`). Diese Version räumt nur den Speicher von Claude Code auf. Manifeste für Codex, Cursor und Antigravity liegen bei, damit man es dort installieren kann, aufgeräumt wird aber weiterhin nur der Speicher von Claude Code (Gemini und Cloud-Apps folgen in späteren Versionen).
+> Für alle ohne Gedächtnisordner (wie one-memory). Es betrifft den eingebauten Speicher, den ein Agent selbst schreibt: Claude Code (`~/.claude/projects/<project>/memory/`) und Codex (`~/.codex/memories/`, bzw. unter `CODEX_HOME`). Der Codex-Speicher wird von Codex erzeugt, eine manuelle Änderung kann bei der nächsten Konsolidierung überschrieben werden: Es wird vor allem gelesen, und Anwenden braucht immer Ihre Freigabe (auch in `auto`). `rollout_summaries/` und `skills/` werden nie angefasst. Zum Ausschließen `{"codex": false}` in `settings.json` setzen. Der automatische Hinweis beim Sitzungsstart (Hook) gilt nur für Claude Code. Manifeste für Cursor und Antigravity liegen bei, aufgeräumt wird aber nur der Speicher von Claude Code und Codex (Gemini und Cloud-Apps folgen in späteren Versionen).
 
 > Hinweis zur Übersetzung: Maßgeblich ist das japanische [README.ja.md](README.ja.md). Dies ist eine Übersetzung und kann hinterherhinken.
 

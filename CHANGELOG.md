@@ -2,6 +2,12 @@
 
 新しい版が上。各版に「既存ユーザーへの影響」を1行書く（`なし` / `自動で移行` / `操作が必要（…）`）。書き方は `CONTRIBUTING.md`、形式を変えたときの移行は `export/one-memory/overlay/docs/migrations.md`（one-memory の `docs/migrations.md`）。0.22.0 以前は git の履歴から短くまとめ直したもの。
 
+## 0.37.0
+
+- `dream`（エージェント自身のメモリの整理）が、Claude Code に加えて **Codex のメモリ**（`$CODEX_HOME` か `~/.codex` の下の `memories/`、無ければ `memories_v2/`）も対象にした（Sho の決定 2026-12-10）。ホストごとの違いは `scripts/claude_memory.py` に集め（`projects()` が Codex の分も返す。`host` 欄）、点検・控え・適用はそのまま使う。Codex のメモリは Codex が作る生成物で、手で直しても次の整理で上書きされうる（公式の説明）ため、**読むだけが基本**。`rollout_summaries/`・`skills/`・`raw_memories.md`・`memory_summary.md` は触らず（`memory_apply.py` も拒否）、frontmatter・目次の上限は当てず、適用は `auto` モードでも承認の印が毎回要る。利用者の CLAUDE.md は Codex の計画では触れない。`~/.claude/memory-dreaming/settings.json` の `{"codex": false}` で対象から外せる。セッション開始の案内（フック）は Claude Code だけ
+- `skills/dream/SKILL.md`・READMEs（12言語）・`memory_check.py`・`memory_backup.py`・`memory_apply.py` を直し、試験 `tests/test_codex_memory.py`（memory-dreaming 側）を足した。Codex のメモリの中身の形式は公式に細かく書かれていないので、ファイル名ごとの決めつけはせず、置き場所と「触らない一覧」だけを決めた。Antigravity の Knowledge は、あとの版（同じホスト別の仕組みに足せる）。memory-dreaming 1.5.0・one-memory 0.24.12（スクリプトと手順書の書き出しのみ。既定の定期実行は変わらない）
+- 既存ユーザーへの影響: なし（Codex のメモリがある人は、点検が `codex` も一覧に出す。外すには `{"codex": false}`。既定の定期実行・設定は変わらないので `upkeep_rules.py` の規則は要らない）
+
 ## 0.36.1
 
 - 夕方の時刻を前へ寄せた（Sho の決定 2026-12-10）。メールの確認: 毎日 8:30・12:00・15:00・16:40 → **毎日 8:30・12:00・15:00・16:30**。Agent自己改善: 月〜金 16:45 → **月〜金 16:40**。夕方の順は、メールの確認 16:30、Agent自己改善 16:40、記憶整理 17:00（同じ時刻の重なりはない）

@@ -74,14 +74,15 @@
 - **2つのうち、どちらか1つだけ入れる**。重ねると同じ名前の `dreaming` が2つ並ぶ。このプラグインを入れたら、one-memory は要らない
 - 正本は personal-work-agent だけ。one-memory と memory-dreaming は、ここから `tools/export_plugin.py` で書き出した生成物で、あちらでは直さない
 
-## Claude のメモリ整理（memory-dreaming を同梱）
+## エージェント自身のメモリ整理（memory-dreaming を同梱）
 
-Claude Code 自身のメモリ（auto memory。`~/.claude/projects/` の `MEMORY.md` とトピックファイル）を整える [memory-dreaming](https://github.com/sho5168/memory-dreaming) を同梱している。記憶フォルダの整理（`dreaming`）とは別もの。
+Claude Code 自身のメモリ（auto memory。`~/.claude/projects/` の `MEMORY.md` とトピックファイル）と、Codex のメモリ（`~/.codex/memories/`）を整える [memory-dreaming](https://github.com/sho5168/memory-dreaming) を同梱している。記憶フォルダの整理（`dreaming`）とは別もの。
 
 - スキル `dream`：点検 → 計画 → 承認 → 適用。既定は、提案して承認を待つ
 - セッション開始に読み取り専用の点検をして、気になる点があるときだけ案内する。セッション終了は時刻を記録するだけ
 - 変更の前に必ず控えを取る。ファイルは消さず、`archive/` へ移す
 - 止めるときは `~/.claude/memory-dreaming/settings.json` に `{"hooks": false}`
+- Codex のメモリは Codex が作る生成物。手で直しても次の整理で上書きされうるので、読むだけが基本。適用は `auto` でも毎回承認が要り、`rollout_summaries/`・`skills/` は触らない。対象から外すときは同じ `settings.json` に `{"codex": false}`。セッション開始の案内は Claude Code だけ
 
 以前に単体の memory-dreaming を入れていたら、外す（入れたままでも、フックは同じセッションで二重には案内しないが、1つあれば足りる）。
 
@@ -408,7 +409,7 @@ Cursor を開き直す（またはコマンドで「Developer: Reload Window」�
     - `memory-conventions` — 記憶の読み書きの作法（設定ファイル、正本の決め方、読む順、書く先と形式、出どころと確かさ）。どの環境でも正
     - `memory-index` — 記憶全体の目次（index）の作り方と保ち方
     - `dreaming` — 記憶整理（旧名は夜間の整理）
-    - `dream` — Claude Code 自身のメモリ（auto memory）の整理（memory-dreaming の写し。記憶フォルダの `dreaming` とは別）
+    - `dream` — Claude Code・Codex 自身のメモリ（auto memory など）の整理（memory-dreaming の写し。記憶フォルダの `dreaming` とは別）
   - `briefing` — 朝の「今日の予定」を記憶フォルダと設定から組み立てて届ける。起こすのは入口の定期実行（`docs/scheduling.md`）
   - `mail-check` — 受信トレイを読み、返事や対応が要るメールだけを最大5行で知らせる（読むだけ。送信・返信・削除・整理はしない）。朝の「今日の予定」にも差し込める。起こすのは入口の定期実行
   - `ai-usage` — 週次・月次の活動レポート（旧名はAI利用の図）。1週間（月次は1か月）にAIを何にどれだけ使ったかを、予定表の形（月次は日ごとの棒）と分類ごとの円グラフの1枚のHTMLにする（`scripts/ai_usage.py`。会話の中身は入れず、ファイルはこのPCの中だけ）
