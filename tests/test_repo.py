@@ -331,9 +331,9 @@ class SetupTriggerAndOrder(unittest.TestCase):
     def test_mail_check_default_times_are_four_a_day(self):
         for path in ('docs/scheduling.md', 'skills/mail-check/SKILL.md', 'skills/work-setup/SKILL.md'):
             with self.subTest(path=path):
-                self.assertIn('8:30・12:00・15:00・16:40', self.read(path))
-        self.assertIn('8:30・12:00・15:00・16:40', self.read('docs/scheduling.md'))
-        self.assertIn('8:30・12:00・15:00・16:40', work_settings())
+                self.assertIn('8:30・12:00・15:00・16:30', self.read(path))
+        self.assertIn('8:30・12:00・15:00・16:30', self.read('docs/scheduling.md'))
+        self.assertIn('8:30・12:00・15:00・16:30', work_settings())
         self.assertNotIn('9:15・12:00・18:00', work_settings())
 
     def test_task_names_table_has_twelve_languages_and_six_tasks(self):
@@ -366,7 +366,7 @@ class SetupTriggerAndOrder(unittest.TestCase):
         self.assertNotIn('17:40', text)
         # 夕方の順: メール < Agent自己改善 < 記憶整理（17:00 が最後）
         note = text.split('### 時刻は重ねない', 1)[1].split('\n## ', 1)[0]
-        order = [note.index(w) for w in ('メールの確認（16:40）', 'Agent自己改善（16:45）', '記憶整理（17:00）')]
+        order = [note.index(w) for w in ('メールの確認（16:30）', 'Agent自己改善（16:40）', '記憶整理（17:00）')]
         self.assertEqual(order, sorted(order))
         self.assertIn('平日 8:45', work_settings())
         self.assertNotIn('日次点検（16:45）', note)
