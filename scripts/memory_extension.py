@@ -197,7 +197,7 @@ def starter_text(template_name, text, names):
         text = _after_line(text, '- （例）除外:', ['- （例）数えない: 家事（足した分類のうち、仕事・学びでないもの）',
                                               '', '足した分類は、仕事・学びとして数える。数えるのは仕事と学びだけで、仕事・学びでない活動は図に入れない。'])
         text = _after_line(text, ('- 記憶整理：', '- 夜間の整理：'), ['- 受け取るもの：（例）記憶整理・今日の予定・Agent自己改善（ほかに、メールの確認・週次活動レポート・月次活動レポート。「なし」でもよい）',
-                                              '- 朝の時刻：（例）平日 9:00', '- メールの確認の時刻：（例）毎日 8:45・12:00・15:00・16:45（既定）'])
+                                              '- 朝の時刻：（例）平日 8:45', '- メールの確認の時刻：（例）毎日 8:30・12:00・15:00・16:40（既定）'])
         from pathlib import Path
         extra = (Path(__file__).resolve().parent.parent / 'templates' / 'settings-work.md').read_bytes().decode('utf-8')
         text = text.rstrip('\n') + '\n\n' + extra
