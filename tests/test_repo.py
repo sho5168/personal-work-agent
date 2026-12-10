@@ -328,13 +328,13 @@ class SetupTriggerAndOrder(unittest.TestCase):
         self.assertIn('選ぶ質問の出し方', self.read('skills/work-setup/SKILL.md'))
         self.assertIn('選ぶ質問の出し方', self.read('commands/start.md'))
 
-    def test_mail_check_default_times_start_at_nine_fifteen(self):
+    def test_mail_check_default_times_are_four_a_day(self):
         for path in ('docs/scheduling.md', 'skills/mail-check/SKILL.md', 'skills/work-setup/SKILL.md'):
             with self.subTest(path=path):
-                self.assertIn('9:15', self.read(path))
-        self.assertIn('9:15・12:00・18:00', self.read('docs/scheduling.md'))
-        self.assertIn('9:15', work_settings())
-        self.assertNotIn('9:00・12:00・18:00', work_settings())
+                self.assertIn('9:00・12:00・15:00・18:00', self.read(path))
+        self.assertIn('9:00・12:00・15:00・18:00', self.read('docs/scheduling.md'))
+        self.assertIn('9:00・12:00・15:00・18:00', work_settings())
+        self.assertNotIn('9:15・12:00・18:00', work_settings())
 
     def test_task_names_table_has_twelve_languages_and_six_tasks(self):
         text = self.read('docs/scheduling.md')
@@ -357,8 +357,8 @@ class SetupTriggerAndOrder(unittest.TestCase):
 
     def test_default_times_do_not_overlap(self):
         text = self.read('docs/scheduling.md')
-        for word in ('月〜金 9:00', '毎週金曜 16:15', '毎月の最後の平日 16:30', '同じ時刻に2つの定期実行を置かない',
-                     '数分ずつずらしてある', '17:00 までに始まるよう前へずらし、記憶整理を最後にしている',
+        for word in ('月〜金 9:00', '毎週金曜 16:30', '毎月の最後の平日 16:30', '同じ時刻に2つの定期実行を置かない',
+                     '17:00 までに始まるよう前へずらし、記憶整理を最後にしている',
                      '日記に残った1日分をまとめて整理するため'):
             with self.subTest(word=word):
                 self.assertIn(word, text)
@@ -366,7 +366,7 @@ class SetupTriggerAndOrder(unittest.TestCase):
         self.assertNotIn('17:40', text)
         # 夕方の順: 週次 < 月次 < 記憶整理（17:00 が最後）
         note = text.split('### 時刻は重ねない', 1)[1].split('\n## ', 1)[0]
-        order = [note.index(w) for w in ('金曜 16:15', '最後の平日 16:30', '記憶整理（17:00）')]
+        order = [note.index(w) for w in ('金曜 16:30', '最後の平日 16:30', '記憶整理（17:00）')]
         self.assertEqual(order, sorted(order))
         self.assertIn('平日 9:00', work_settings())
         self.assertNotIn('日次点検（16:45）', note)
