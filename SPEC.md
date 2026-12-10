@@ -40,7 +40,7 @@
 2. 利用者のタスク管理ファイル（`tasks.md`。勝手に書き換えない）
 3. 接続先（チャット・メール・予定。`services`）: `scripts/agent_services.py`、`setup.py --chat/--mail/--calendar`。記憶フォルダの中の置き場（`paths`）は `scripts/agent_paths.py`
 4. AI利用の分類: `scripts/ai_usage_categories.py`
-5. 日記の不満・訂正の印（行の頭の `[不満] `・`[訂正] `）と、月・水・金のエージェント自己改善（`skills/self-improvement`）
+5. 日記の不満・訂正の印（行の頭の `[不満] `・`[訂正] `）と、月・水・金のAgent自己改善（`skills/self-improvement`）
 6. 業務フォルダの上書き（設定の `paths.business_root`。差し込み口 `business_root`）。案件の想起（`scripts/recall_project.py`・`source_cards.py`・`project_note_format.py`・`checked_storage.py`）は、0.26.0 から one-memory の写し（ここでは直さない）
 7. フックの部品（差し込み口 `hook_components`）: セッション開始の案件の手順文（データの区切りの外）。フックの定義ファイル（`hooks/hooks.json`・`codex.json`・`cursor.json`・ルートの `hooks.json`）は、イベントごとに one-memory の `scripts/hook.py` を1つだけ呼ぶ。手で読むときは `hook.py session-start --host <入口> --print`（素の文。案件の手順文を先頭に付ける）
 

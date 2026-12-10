@@ -344,7 +344,7 @@ class SetupTriggerAndOrder(unittest.TestCase):
         self.assertEqual(header[1:], ['ja', 'en', 'zh-CN', 'zh-TW', 'ko', 'es', 'fr', 'de', 'pt-BR', 'id', 'vi', 'hi'])
         body = [[c.strip() for c in line.strip('|').split('|')] for line in table[2:]]
         self.assertEqual([r[0] for r in body], ['記憶整理', '今日の予定', 'メールの確認',
-                                                'エージェント自己改善', '週次活動レポート', '月次活動レポート'])
+                                                'Agent自己改善', '週次活動レポート', '月次活動レポート'])
         for row in body:
             with self.subTest(task=row[0]):
                 self.assertEqual(len(row), 13)
@@ -384,7 +384,7 @@ class SetupTriggerAndOrder(unittest.TestCase):
 
     def test_renamed_features_use_new_names_and_old_request_texts_are_still_recognised(self):
         text = self.read('docs/scheduling.md')
-        for word in ('dreaming の手順で記憶整理をして', 'self-improvement の手順でエージェント自己改善をして',
+        for word in ('dreaming の手順で記憶整理をして', 'self-improvement の手順でAgent自己改善をして',
                      'ai-usage の手順で週次活動レポートを作って', 'ai-usage の手順で月次活動レポートを作って（今月の最後の平日だけ）'):
             with self.subTest(new=word):
                 self.assertIn(word, text)
@@ -398,7 +398,7 @@ class SetupTriggerAndOrder(unittest.TestCase):
         self.assertIn('dreaming の手順で夜間の整理をして', dreaming)
         self.assertIn('dreaming の手順で記憶整理をして', dreaming)
         self.assertIn('dreaming の手順で夜間の整理をして', text.split('## 書き忘れの拾い直し（記憶整理の中で）', 1)[1])
-        for name, descr in (('dreaming', ('記憶整理', '夜間の整理')), ('self-improvement', ('エージェント自己改善', '自己改善の点検')),
+        for name, descr in (('dreaming', ('記憶整理', '夜間の整理')), ('self-improvement', ('Agent自己改善', '自己改善の点検')),
                             ('ai-usage', ('週次活動レポート', 'AI利用の図'))):
             head = self.read('skills/%s/SKILL.md' % name).split('\n---', 1)[0]
             for word in descr:
