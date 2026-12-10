@@ -287,7 +287,7 @@ done
 python -X utf8 scripts/setup.py
 ```
 
-- 會顯示位置候選清單。找到的同步資料夾（公司的 OneDrive、SharePoint 同步資料夾、個人 OneDrive、iCloud Drive、Google Drive、Dropbox、Box，macOS・Windows・Linux 皆可）會各自寫明是什麼，最後是「僅限本機」的 `~/Documents/PersonalAgent`（沒有 `Documents` 時為 `~/PersonalAgent`；不與其他電腦共用）和「輸入其他位置」。不做推薦，也不自動選擇；輸入編號或任意資料夾路徑即可。
+- 會顯示位置候選清單。找到的同步資料夾（公司的 OneDrive、SharePoint 同步資料夾、個人 OneDrive、iCloud Drive、Google Drive、Dropbox、Box，macOS・Windows・Linux 皆可）會各自寫明是什麼，最後是「僅限本機」的 `~/Documents/Agent Memory`（沒有 `Documents` 時為 `~/Agent Memory`；不與其他電腦共用）和「輸入其他位置」。不做推薦，也不自動選擇；輸入編號或任意資料夾路徑即可。
 - 如何決定：如果處理公司資訊，位置是否符合公司規定由你自己判斷。
 - 資料夾不存在時，確認後再創建
 - 參照 `examples/config.example.json` 創建 `~/.work-agent/config.json`（可用環境變量 `WORK_AGENT_CONFIG` 更改位置）。已有的設定不經確認不會改寫
@@ -301,7 +301,7 @@ python -X utf8 scripts/setup.py
 
 #### 記憶資料夾在雲盤上時
 
-在無法直接打開資料夾、只能透過連接器讀寫的環境中，`setup.py` 不會創建記憶資料夾。`setup` 操作手冊會讓使用者選擇記憶資料夾的位置（推薦雲盤最上層的 `PersonalAgent/` 資料夾），並透過連接器創建上述結構。位置可以用 `python -X utf8 scripts/setup.py --connector "Google Drive 中的 PersonalAgent/" --yes` 寫入設定（`vault_access` 和 `vault_hint`）。
+在無法直接打開資料夾、只能透過連接器讀寫的環境中，`setup.py` 不會創建記憶資料夾。`setup` 操作手冊會讓使用者選擇記憶資料夾的位置（推薦雲盤最上層的 `Agent Memory/` 資料夾），並透過連接器創建上述結構。位置可以用 `python -X utf8 scripts/setup.py --connector "Google Drive 中的 Agent Memory/" --yes` 寫入設定（`vault_access` 和 `vault_hint`）。
 
 
 1. 在 claude.ai 中添加該雲盤的連接器（例：Google Drive）

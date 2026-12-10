@@ -305,7 +305,7 @@ done
 python -X utf8 scripts/setup.py
 ```
 
-- 記憶フォルダの場所の候補が一覧で出る。見つかった同期フォルダ（会社の OneDrive・SharePoint の同期フォルダ・個人の OneDrive・iCloud Drive・Google ドライブ・Dropbox・Box。macOS・Windows・Linux のどれでも）を、それぞれ何かを書いて並べ、最後に「このPCの中だけ」の `~/Documents/PersonalAgent`（`Documents` が無ければ `~/PersonalAgent`。ほかのPCとは共有されない）と「別の場所を入力する」が付く。おすすめも自動の選択もしない。番号か、好きなフォルダのパスを入力して選ぶ
+- 記憶フォルダの場所の候補が一覧で出る。見つかった同期フォルダ（会社の OneDrive・SharePoint の同期フォルダ・個人の OneDrive・iCloud Drive・Google ドライブ・Dropbox・Box。macOS・Windows・Linux のどれでも）を、それぞれ何かを書いて並べ、最後に「このPCの中だけ」の `~/Documents/Agent Memory`（`Documents` が無ければ `~/Agent Memory`。ほかのPCとは共有されない）と「別の場所を入力する」が付く。おすすめも自動の選択もしない。番号か、好きなフォルダのパスを入力して選ぶ
 - 場所の決め方：会社の情報を扱うなら、置き場所が会社の決まりに合うかは利用者が判断する
 - フォルダが無ければ、確認してから作る
 - `~/.work-agent/config.json`（環境変数 `WORK_AGENT_CONFIG` で場所を変えられる）を、`examples/config.example.json` をもとに作る。既存の設定は、確認なしに書き換えない
@@ -319,7 +319,7 @@ python -X utf8 scripts/setup.py
 
 #### 記憶フォルダがクラウドドライブにあるとき
 
-フォルダを直接開けず、コネクタだけで読み書きする環境では、`setup.py` で記憶フォルダは作らない。`setup` 手順書が、記憶フォルダの場所を利用者に選んでもらい（おすすめは、ドライブの一番上の `PersonalAgent/` フォルダ）、コネクタ経由で上の構成を作る。場所は `python -X utf8 scripts/setup.py --connector "Google Drive の PersonalAgent/" --yes` で設定に書いておける（`vault_access` と `vault_hint`）。
+フォルダを直接開けず、コネクタだけで読み書きする環境では、`setup.py` で記憶フォルダは作らない。`setup` 手順書が、記憶フォルダの場所を利用者に選んでもらい（おすすめは、ドライブの一番上の `Agent Memory/` フォルダ）、コネクタ経由で上の構成を作る。場所は `python -X utf8 scripts/setup.py --connector "Google Drive の Agent Memory/" --yes` で設定に書いておける（`vault_access` と `vault_hint`）。
 
 
 1. claude.ai で、そのドライブのコネクタ（例：Google Drive）を追加する

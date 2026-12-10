@@ -2,6 +2,13 @@
 
 新しい版が上。各版に「既存ユーザーへの影響」を1行書く（`なし` / `自動で移行` / `操作が必要（…）`）。書き方は `CONTRIBUTING.md`、形式を変えたときの移行は `export/one-memory/overlay/docs/migrations.md`（one-memory の `docs/migrations.md`）。0.22.0 以前は git の履歴から短くまとめ直したもの。
 
+## 0.35.0
+
+- 初回設定が**新しく**作る記憶フォルダの既定の名前を `Agent Memory` にした（旧い既定: `PersonalAgent`）。候補の一覧（同期フォルダごと・このPCの中）のパスも `Agent Memory`。同じ場所に旧い名前（`AgentMemory`・`PersonalAgent`・`agent-memory`）のフォルダが既にあれば、そのフォルダを候補に出す（名前を変えない）。`--vault` で指したパス・設定の `vault`・コネクタ先に既にある記憶フォルダは、名前も場所も変えない・動かさない。スマホの好み設定の一行の名前の既定も `Agent Memory`
+- `scripts/upkeep_rules.py` に `VAULT_FOLDER_NAME`・`LEGACY_VAULT_FOLDER_NAMES` と規則 `vault-folder-name`（直す処理は無い。既存のフォルダに触れないための明記）を足し、`docs/defaults.md` に「新しく作る記憶フォルダの名前」の節を足して作り直した。`docs/compat.md` に行を足した
+- README（日本語版が正本・11の翻訳版）・`install.ps1`・`install.sh`・`docs/cloud.md`・`skills/setup` の例の名前を `Agent Memory` に直した
+- 既存ユーザーへの影響: なし（既にある記憶フォルダは名前も場所もそのまま。新しく作るときの既定だけが変わる）
+
 ## 0.34.2
 
 - 定期実行の登録で、エージェントが画面を操作しない決まりを足した。実機の Codex で、初期設定がコンピューター操作（computer use）でアプリの画面を開いて登録し始めた。定期実行は、チャットの中で内部的に作る（Claude: 自分の道具、Codex: チャットで自動化を作るよう頼む、Antigravity: `/automation`）。コンピューター操作・画面の撮影・マウスやキーボードの代行・ブラウザの操作での登録はしない。許可も求めない。内部で作れないアプリでは、利用者に最少の手順（貼る依頼文つき）を見せるだけ。`skills/setup`（「定期実行の設定」）・`skills/work-setup`・`docs/scheduling.md`（「画面は操作しない」の節）に書いた

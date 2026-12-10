@@ -287,7 +287,7 @@ Elle se fait une seule fois, au début, après l'installation. L'emplacement du 
 python -X utf8 scripts/setup.py
 ```
 
-- Une liste d'emplacements est affichée. Les dossiers synchronisés trouvés (OneDrive de l'entreprise, dossiers SharePoint synchronisés, OneDrive personnel, iCloud Drive, Google Drive, Dropbox, Box — sous macOS, Windows ou Linux) sont listés avec une description simple, suivis de « ce PC uniquement » `~/Documents/PersonalAgent` (`~/PersonalAgent` s'il n'y a pas de `Documents` ; non partagé avec les autres PC) et de « saisir un autre emplacement ». Rien n'est recommandé ni choisi automatiquement ; vous saisissez un numéro ou n'importe quel chemin de dossier.
+- Une liste d'emplacements est affichée. Les dossiers synchronisés trouvés (OneDrive de l'entreprise, dossiers SharePoint synchronisés, OneDrive personnel, iCloud Drive, Google Drive, Dropbox, Box — sous macOS, Windows ou Linux) sont listés avec une description simple, suivis de « ce PC uniquement » `~/Documents/Agent Memory` (`~/Agent Memory` s'il n'y a pas de `Documents` ; non partagé avec les autres PC) et de « saisir un autre emplacement ». Rien n'est recommandé ni choisi automatiquement ; vous saisissez un numéro ou n'importe quel chemin de dossier.
 - Comment décider : si vous manipulez des informations d'entreprise, c'est à vous de juger si l'emplacement respecte les règles de votre entreprise.
 - Si le dossier n'existe pas, il est créé après confirmation
 - Il crée `~/.work-agent/config.json` (l'emplacement peut être changé avec la variable d'environnement `WORK_AGENT_CONFIG`) à partir de `examples/config.example.json`. La configuration existante n'est pas réécrite sans confirmation
@@ -301,7 +301,7 @@ Ensuite, quand vous dites à l'agent 「設定を始める」 (« commencer la c
 
 #### Quand le dossier de mémoire est sur un lecteur cloud
 
-Dans les environnements où l'on ne peut pas ouvrir le dossier directement et où l'on ne lit et n'écrit que par un connecteur, `setup.py` ne crée pas le dossier de mémoire. La procédure `setup` fait choisir l'emplacement du dossier de mémoire à l'utilisateur (le recommandé est le dossier `PersonalAgent/` tout en haut du lecteur) et crée l'organisation ci-dessus par le connecteur. L'emplacement peut être consigné dans la configuration avec `python -X utf8 scripts/setup.py --connector "PersonalAgent/ dans Google Drive" --yes` (`vault_access` et `vault_hint`).
+Dans les environnements où l'on ne peut pas ouvrir le dossier directement et où l'on ne lit et n'écrit que par un connecteur, `setup.py` ne crée pas le dossier de mémoire. La procédure `setup` fait choisir l'emplacement du dossier de mémoire à l'utilisateur (le recommandé est le dossier `Agent Memory/` tout en haut du lecteur) et crée l'organisation ci-dessus par le connecteur. L'emplacement peut être consigné dans la configuration avec `python -X utf8 scripts/setup.py --connector "Agent Memory/ dans Google Drive" --yes` (`vault_access` et `vault_hint`).
 
 
 1. Dans claude.ai, ajoutez le connecteur de ce lecteur (par exemple Google Drive)

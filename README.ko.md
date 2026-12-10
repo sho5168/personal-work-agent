@@ -287,7 +287,7 @@ done
 python -X utf8 scripts/setup.py
 ```
 
-- 위치 후보가 목록으로 표시됩니다. 찾은 동기화 폴더(회사 OneDrive, SharePoint 동기화 폴더, 개인 OneDrive, iCloud Drive, Google Drive, Dropbox, Box — macOS·Windows·Linux 모두)를 각각 무엇인지 적어 나열하고, 마지막에 '이 PC 안에만'인 `~/Documents/PersonalAgent`(`Documents`가 없으면 `~/PersonalAgent`, 다른 PC와는 공유되지 않음)와 '다른 위치 입력'이 붙습니다. 추천도 자동 선택도 하지 않으며, 번호나 원하는 폴더 경로를 입력합니다.
+- 위치 후보가 목록으로 표시됩니다. 찾은 동기화 폴더(회사 OneDrive, SharePoint 동기화 폴더, 개인 OneDrive, iCloud Drive, Google Drive, Dropbox, Box — macOS·Windows·Linux 모두)를 각각 무엇인지 적어 나열하고, 마지막에 '이 PC 안에만'인 `~/Documents/Agent Memory`(`Documents`가 없으면 `~/Agent Memory`, 다른 PC와는 공유되지 않음)와 '다른 위치 입력'이 붙습니다. 추천도 자동 선택도 하지 않으며, 번호나 원하는 폴더 경로를 입력합니다.
 - 정하는 방법: 회사 정보를 다룬다면 그 위치가 회사 규칙에 맞는지는 사용자가 판단합니다.
 - 폴더가 없으면 확인한 뒤에 만듭니다
 - `~/.work-agent/config.json`(환경 변수 `WORK_AGENT_CONFIG`로 위치를 바꿀 수 있음)을 `examples/config.example.json`을 바탕으로 만듭니다. 기존 설정은 확인 없이 고쳐 쓰지 않습니다
@@ -301,7 +301,7 @@ python -X utf8 scripts/setup.py
 
 #### 기억 폴더가 클라우드 드라이브에 있을 때
 
-폴더를 직접 열 수 없고 커넥터로만 읽고 쓰는 환경에서는 `setup.py`로 기억 폴더를 만들지 않습니다. `setup` 절차서가 기억 폴더의 위치를 사용자에게 고르게 하고(추천은 드라이브 최상위의 `PersonalAgent/` 폴더), 커넥터를 통해 위의 구성을 만듭니다. 위치는 `python -X utf8 scripts/setup.py --connector "Google Drive의 PersonalAgent/" --yes`로 설정에 적어 둘 수 있습니다(`vault_access`와 `vault_hint`).
+폴더를 직접 열 수 없고 커넥터로만 읽고 쓰는 환경에서는 `setup.py`로 기억 폴더를 만들지 않습니다. `setup` 절차서가 기억 폴더의 위치를 사용자에게 고르게 하고(추천은 드라이브 최상위의 `Agent Memory/` 폴더), 커넥터를 통해 위의 구성을 만듭니다. 위치는 `python -X utf8 scripts/setup.py --connector "Google Drive의 Agent Memory/" --yes`로 설정에 적어 둘 수 있습니다(`vault_access`와 `vault_hint`).
 
 
 1. claude.ai에서 해당 드라이브의 커넥터(예: Google Drive)를 추가합니다

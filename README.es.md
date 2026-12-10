@@ -287,7 +287,7 @@ Se hace una sola vez, al principio, después de instalar. La ubicación de la ca
 python -X utf8 scripts/setup.py
 ```
 
-- Se muestra una lista de ubicaciones. Las carpetas sincronizadas encontradas (OneDrive de la empresa, carpetas sincronizadas de SharePoint, OneDrive personal, iCloud Drive, Google Drive, Dropbox, Box — en macOS, Windows o Linux) se listan con una descripción sencilla, seguidas de «solo este PC» `~/Documents/PersonalAgent` (`~/PersonalAgent` si no existe `Documents`; no se comparte con otros PC) y «introducir otra ubicación». No se recomienda ni se elige nada automáticamente; escribes un número o cualquier ruta de carpeta.
+- Se muestra una lista de ubicaciones. Las carpetas sincronizadas encontradas (OneDrive de la empresa, carpetas sincronizadas de SharePoint, OneDrive personal, iCloud Drive, Google Drive, Dropbox, Box — en macOS, Windows o Linux) se listan con una descripción sencilla, seguidas de «solo este PC» `~/Documents/Agent Memory` (`~/Agent Memory` si no existe `Documents`; no se comparte con otros PC) y «introducir otra ubicación». No se recomienda ni se elige nada automáticamente; escribes un número o cualquier ruta de carpeta.
 - Cómo decidir: si manejas información de la empresa, tú juzgas si la ubicación cumple las reglas de tu empresa.
 - Si la carpeta no existe, la crea después de confirmarlo
 - Crea `~/.work-agent/config.json` (la ubicación se puede cambiar con la variable de entorno `WORK_AGENT_CONFIG`) a partir de `examples/config.example.json`. La configuración existente no se reescribe sin confirmación
@@ -301,7 +301,7 @@ Después, al decirle al agente 「設定を始める」 («empezar la configurac
 
 #### Cuando la carpeta de memoria está en una unidad en la nube
 
-En entornos donde no se puede abrir la carpeta directamente y solo se lee y escribe mediante un conector, `setup.py` no crea la carpeta de memoria. El procedimiento `setup` hace que el usuario elija la ubicación de la carpeta de memoria (se recomienda la carpeta `PersonalAgent/` en lo más alto de la unidad) y crea la estructura anterior mediante el conector. La ubicación se puede dejar anotada en la configuración con `python -X utf8 scripts/setup.py --connector "PersonalAgent/ en Google Drive" --yes` (`vault_access` y `vault_hint`).
+En entornos donde no se puede abrir la carpeta directamente y solo se lee y escribe mediante un conector, `setup.py` no crea la carpeta de memoria. El procedimiento `setup` hace que el usuario elija la ubicación de la carpeta de memoria (se recomienda la carpeta `Agent Memory/` en lo más alto de la unidad) y crea la estructura anterior mediante el conector. La ubicación se puede dejar anotada en la configuración con `python -X utf8 scripts/setup.py --connector "Agent Memory/ en Google Drive" --yes` (`vault_access` y `vault_hint`).
 
 
 1. En claude.ai, añade el conector de esa unidad (por ejemplo, Google Drive)

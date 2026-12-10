@@ -301,7 +301,7 @@ Done once, right after installing. You decide where the memory folder (your memo
 python -X utf8 scripts/setup.py
 ```
 
-- A list of candidate locations is shown. Detected sync folders (company OneDrive, SharePoint synced folders, personal OneDrive, iCloud Drive, Google Drive, Dropbox, Box — on macOS, Windows or Linux) are listed with a plain description of what each is, followed by "this PC only" `~/Documents/PersonalAgent` (`~/PersonalAgent` if there is no `Documents`; not shared with other PCs) and "enter another location". Nothing is recommended or chosen automatically; you type a number or any folder path.
+- A list of candidate locations is shown. Detected sync folders (company OneDrive, SharePoint synced folders, personal OneDrive, iCloud Drive, Google Drive, Dropbox, Box — on macOS, Windows or Linux) are listed with a plain description of what each is, followed by "this PC only" `~/Documents/Agent Memory` (`~/Agent Memory` if there is no `Documents`; not shared with other PCs) and "enter another location". Nothing is recommended or chosen automatically; you type a number or any folder path.
 - How to decide: if you handle company information, you judge whether the location fits your company's rules.
 - If the folder doesn't exist, it is created after confirming with you
 - It creates `~/.work-agent/config.json` (location changeable via `WORK_AGENT_CONFIG`) from `examples/config.example.json`. Existing settings are never overwritten without confirmation
@@ -315,7 +315,7 @@ Afterwards, say "設定を始める" ("start setup") to the agent and the `setup
 
 #### When the memory folder is in a cloud drive
 
-In an environment that cannot open the folder directly and can only read/write through a connector, `setup.py` does not create the memory folder. The `setup` skill has you choose the location (recommended: a top-level `PersonalAgent/` folder in the drive) and creates the structure above through the connector. The location can be recorded in settings with `python -X utf8 scripts/setup.py --connector "PersonalAgent/ in Google Drive" --yes` (`vault_access` and `vault_hint`).
+In an environment that cannot open the folder directly and can only read/write through a connector, `setup.py` does not create the memory folder. The `setup` skill has you choose the location (recommended: a top-level `Agent Memory/` folder in the drive) and creates the structure above through the connector. The location can be recorded in settings with `python -X utf8 scripts/setup.py --connector "Agent Memory/ in Google Drive" --yes` (`vault_access` and `vault_hint`).
 
 1. Add the drive's connector (e.g. Google Drive) in claude.ai
 2. Use Claude Code signed in with that claude.ai account (with `CLAUDE_CODE_OAUTH_TOKEN` authentication, claude.ai connectors are not loaded)

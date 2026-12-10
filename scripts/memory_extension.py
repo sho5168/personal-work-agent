@@ -22,7 +22,7 @@ FOLDER_KEYS = ('skills',)        # 専用スキルの手順書は、記憶では
 ROOT_FILE_KEYS = ('tasks',)      # 直下に置いてよい（余計なファイルにしない）
 # セッション開始の文脈に入れる設定の節
 KEY_HEADINGS = ('タスク管理ファイルの例外', '予定', 'メールの権限')
-VAULT_FOLDER_NAME = 'PersonalAgent'
+VAULT_FOLDER_NAME = 'Agent Memory'   # 新しく作るときの既定。旧い PersonalAgent が同じ場所にあれば、setup が使う（名前は変えない）
 
 CONNECTOR_SKILLS_NOTE = ('あなた専用のスキルは、記憶フォルダの skills/ フォルダの一覧をコネクタで読み、話題に合うものの SKILL.md を開いて使う'
                          '（PC には写せない）。')
