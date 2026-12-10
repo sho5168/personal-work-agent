@@ -9,6 +9,7 @@ import claude_memory as cm
 import memory_apply as ma
 import memory_backup as mb
 import memory_check as mc
+import memory_hook as mh
 
 
 class CodexCase(HomeCase):
@@ -103,6 +104,45 @@ class Apply(CodexCase):
         self.assertFalse((self.codex / 'notes2.md').exists())
         self.assertTrue((mb.backup_root() / 'codex').is_dir())
         self.assertTrue((self.codex / 'rollout_summaries' / 't1.md').is_file())
+
+
+class Hook(CodexCase):
+    n = 0
+
+    def event(self):
+        Hook.n += 1
+        return {'session_id': 'cx%d' % Hook.n, 'cwd': '/work/x'}
+
+    def run_hook(self, host):
+        import io
+        from contextlib import redirect_stdout
+        buf = io.StringIO()
+        with redirect_stdout(buf):
+            mh.session_start(self.event(), host=host)
+        return buf.getvalue()
+
+    def test_codex_host_nudges_on_duplicates_then_throttles(self):
+        out = self.run_hook('codex')
+        self.assertIn('Codex のメモリ', json.loads(out)['hookSpecificOutput']['additionalContext'])
+        self.assertIn('重複', out)
+        self.assertEqual(self.run_hook('codex'), '')  # 20時間は黙る（重複が残っていても。いまは「重い」問題ではない）
+
+    def test_codex_host_quiet_when_tidy(self):
+        (self.codex / 'notes2.md').unlink()
+        self.assertEqual(self.run_hook('codex'), '')
+
+    def test_other_hosts_have_no_target(self):
+        for host in ('cursor', 'antigravity'):
+            self.assertEqual(self.run_hook(host), '')
+
+    def test_claude_host_ignores_codex_memory(self):
+        self.assertEqual(self.run_hook('claude-code'), '')
+
+    def test_hooks_off_stops_codex_too(self):
+        d = self.config / 'memory-dreaming'
+        d.mkdir(parents=True)
+        (d / 'settings.json').write_text(json.dumps({'hooks': False}), encoding='utf-8')
+        self.assertEqual(self.run_hook('codex'), '')
 
 
 if __name__ == '__main__':

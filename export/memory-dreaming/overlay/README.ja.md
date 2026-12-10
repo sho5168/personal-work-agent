@@ -7,7 +7,7 @@
 
 **Claude Code 自身のメモリを、安全に整えるプラグイン。** 目次の肥大・リンク切れ・重複・矛盾・古い項目を数字で点検し、控えを取ってから、承認された変更だけを適用する。入れるだけで自動で点検し、必要なときだけ声をかける。
 
-> 記憶フォルダ（one-memory など）を持たない人向け。対象は、エージェントが自分で書く組み込みメモリ。Claude Code（`~/.claude/projects/<project>/memory/`）と、Codex（`~/.codex/memories/`。`CODEX_HOME` があればその下）を整える。Codex のメモリは Codex が作る生成物なので、手で直しても次の整理で上書きされうる。読むだけが基本で、適用は毎回承認が要る（`auto` でも）。`rollout_summaries/`・`skills/` は触らない。外すときは `settings.json` に `{"codex": false}`。セッション開始の自動の案内（フック）は Claude Code だけ。Cursor・Antigravity 向けのマニフェストも置いてあるが、整えるのは Claude Code と Codex のメモリだけ（Gemini・クラウドのアプリへの対応は、あとの版で）。
+> 記憶フォルダ（one-memory など）を持たない人向け。対象は、エージェントが自分で書く組み込みメモリ。Claude Code（`~/.claude/projects/<project>/memory/`）と、Codex（`~/.codex/memories/`。`CODEX_HOME` があればその下）を整える。Codex のメモリは Codex が作る生成物なので、手で直しても次の整理で上書きされうる。読むだけが基本で、適用は毎回承認が要る（`auto` でも）。`rollout_summaries/`・`skills/` は触らない。外すときは `settings.json` に `{"codex": false}`。セッション開始の自動の案内（フック）は Claude Code が標準で、personal-work-agent・one-memory に入れた Codex でも動く（Cursor は組み込みのメモリが無く、Antigravity の Knowledge は、あとの版）。Cursor・Antigravity 向けのマニフェストも置いてあるが、整えるのは Claude Code と Codex のメモリだけ（Gemini・クラウドのアプリへの対応は、あとの版で）。
 
 ## 何をするか
 

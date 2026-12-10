@@ -82,7 +82,7 @@ Claude Code 自身のメモリ（auto memory。`~/.claude/projects/` の `MEMORY
 - セッション開始に読み取り専用の点検をして、気になる点があるときだけ案内する。セッション終了は時刻を記録するだけ
 - 変更の前に必ず控えを取る。ファイルは消さず、`archive/` へ移す
 - 止めるときは `~/.claude/memory-dreaming/settings.json` に `{"hooks": false}`
-- Codex のメモリは Codex が作る生成物。手で直しても次の整理で上書きされうるので、読むだけが基本。適用は `auto` でも毎回承認が要り、`rollout_summaries/`・`skills/` は触らない。対象から外すときは同じ `settings.json` に `{"codex": false}`。セッション開始の案内は Claude Code だけ
+- Codex のメモリは Codex が作る生成物。手で直しても次の整理で上書きされうるので、読むだけが基本。適用は `auto` でも毎回承認が要り、`rollout_summaries/`・`skills/` は触らない。対象から外すときは同じ `settings.json` に `{"codex": false}`。セッション開始の案内は Claude Code と Codex（Cursor は組み込みのメモリが無く、Antigravity の Knowledge は、あとの版）
 
 以前に単体の memory-dreaming を入れていたら、外す（入れたままでも、フックは同じセッションで二重には案内しないが、1つあれば足りる）。
 

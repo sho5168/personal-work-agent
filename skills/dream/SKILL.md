@@ -29,7 +29,7 @@ description: エージェント自身のメモリの整理。Claude Code のメ�
 - **Codex が動いているときは待つ。** Codex は会話が止まってから裏でメモリを書く。直近10分以内の更新があれば、これまでどおり適用を見送る
 - 控えは `~/.claude/memory-dreaming/backups/codex/<日時>/`。戻すときは、そこからコピーする
 - Codex のメモリを対象から外すには、`~/.claude/memory-dreaming/settings.json` に `{"codex": false}`
-- Codex では、セッション開始時のフックの案内は出ない（フックは Claude Code 用）。依頼されたとき・定期実行から呼ぶ
+- セッション開始時のフックは、Codex でも Claude Code と同じように動く（`hook.py` が入口ごとに、その入口自身のメモリを読み取り専用で点検する。20時間に1回。重複・大きすぎるファイルがあるときだけ案内。`{"hooks": false}` で止まる）。案内が出たら、一言尋ねて、承諾されたら上の手順で進める。Cursor は組み込みのメモリが無く、Antigravity の Knowledge は形が違うため、いまは対象外（フックは何もしない）
 
 ## 手順
 
