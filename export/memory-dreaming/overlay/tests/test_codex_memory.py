@@ -28,7 +28,8 @@ class CodexCase(HomeCase):
     def put(self, rel, text):
         p = self.codex / rel
         p.parent.mkdir(parents=True, exist_ok=True)
-        p.write_text(text, encoding='utf-8', newline='\n')
+        with open(str(p), 'w', encoding='utf-8', newline='\n') as fh:
+            fh.write(text)
         os.utime(str(p), (OLD, OLD))
         return p
 
