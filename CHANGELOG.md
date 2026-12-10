@@ -2,6 +2,12 @@
 
 新しい版が上。各版に「既存ユーザーへの影響」を1行書く（`なし` / `自動で移行` / `操作が必要（…）`）。書き方は `CONTRIBUTING.md`、形式を変えたときの移行は `export/one-memory/overlay/docs/migrations.md`（one-memory の `docs/migrations.md`）。0.22.0 以前は git の履歴から短くまとめ直したもの。
 
+## 0.35.1
+
+- 初回設定が、記憶整理の定期実行を決めたところで終わってしまう問題を直した（実機で、呼び方・定期実行・ツールの設定に進まなかった）。`setup` → `work-setup` を1つの流れにした。`setup` の手順7は、「続けて設定しますか」と聞かず・完了と言わず、そのまま `work-setup` の手順1へ進む。claude.ai・スマホ用の一行と「最初の5分」の案内は、`work-setup` の最後の手順（流れ全体の終わり）に移した。どの入口（Claude Code・Codex・Antigravity）でも同じ。定期実行の登録は引き続きチャットの中だけ（画面は操作しない）
+- `one-memory` 単体（`work-setup` が無い）は、これまで通り手順7と「最初の5分」で終わる（同じ `skills/setup` に、`work-setup` の有無で分けて書いた）。one-memory は 0.24.1
+- 既存ユーザーへの影響: なし（手順書の流れだけが変わる。既定の定期実行・設定は変えていない）
+
 ## 0.35.0
 
 - 初回設定が**新しく**作る記憶フォルダの既定の名前を `Agent Memory` にした（旧い既定: `PersonalAgent`）。候補の一覧（同期フォルダごと・このPCの中）のパスも `Agent Memory`。同じ場所に旧い名前（`AgentMemory`・`PersonalAgent`・`agent-memory`）のフォルダが既にあれば、そのフォルダを候補に出す（名前を変えない）。`--vault` で指したパス・設定の `vault`・コネクタ先に既にある記憶フォルダは、名前も場所も変えない・動かさない。スマホの好み設定の一行の名前の既定も `Agent Memory`
