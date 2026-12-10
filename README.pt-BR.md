@@ -287,7 +287,7 @@ done
 python -X utf8 scripts/setup.py
 ```
 
-- Uma lista de locais é exibida. As pastas sincronizadas encontradas (OneDrive da empresa, pastas sincronizadas do SharePoint, OneDrive pessoal, iCloud Drive, Google Drive, Dropbox, Box — em macOS, Windows ou Linux) são listadas com uma descrição simples, seguidas de «somente neste PC» `~/Documents/PersonalAgent` (`~/PersonalAgent` se não houver `Documents`; não compartilhado com outros PCs) e «digitar outro local». Nada é recomendado nem escolhido automaticamente; você digita um número ou qualquer caminho de pasta.
+- Uma lista de locais é exibida. As pastas sincronizadas encontradas (OneDrive da empresa, pastas sincronizadas do SharePoint, OneDrive pessoal, iCloud Drive, Google Drive, Dropbox, Box — em macOS, Windows ou Linux) são listadas com uma descrição simples, seguidas de «somente neste PC» `~/Documents/Agent Memory` (`~/Agent Memory` se não houver `Documents`; não compartilhado com outros PCs) e «digitar outro local». Nada é recomendado nem escolhido automaticamente; você digita um número ou qualquer caminho de pasta.
 - Como decidir: se você lida com informações da empresa, você mesmo julga se o local atende às regras da empresa.
 - Se a pasta não existir, ela é criada depois de uma confirmação
 - Cria `~/.work-agent/config.json` (a localização pode ser alterada com a variável de ambiente `WORK_AGENT_CONFIG`) a partir de `examples/config.example.json`. A configuração existente não é reescrita sem confirmação
@@ -301,7 +301,7 @@ Depois, ao dizer ao agente 「設定を始める」 («iniciar a configuração�
 
 #### Quando a pasta de memória está em um drive na nuvem
 
-Em ambientes onde não é possível abrir a pasta diretamente e só se lê e escreve por meio de um conector, o `setup.py` não cria a pasta de memória. O procedimento `setup` faz o usuário escolher a localização da pasta de memória (recomenda-se a pasta `PersonalAgent/` no nível mais alto do drive) e cria a estrutura acima pelo conector. A localização pode ser registrada na configuração com `python -X utf8 scripts/setup.py --connector "PersonalAgent/ no Google Drive" --yes` (`vault_access` e `vault_hint`).
+Em ambientes onde não é possível abrir a pasta diretamente e só se lê e escreve por meio de um conector, o `setup.py` não cria a pasta de memória. O procedimento `setup` faz o usuário escolher a localização da pasta de memória (recomenda-se a pasta `Agent Memory/` no nível mais alto do drive) e cria a estrutura acima pelo conector. A localização pode ser registrada na configuração com `python -X utf8 scripts/setup.py --connector "Agent Memory/ no Google Drive" --yes` (`vault_access` e `vault_hint`).
 
 
 1. No claude.ai, adicione o conector desse drive (por exemplo, Google Drive)

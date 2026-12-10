@@ -287,7 +287,7 @@ Dilakukan satu kali saja di awal setelah dipasang. Lokasi folder memori (folder 
 python -X utf8 scripts/setup.py
 ```
 
-- Daftar lokasi ditampilkan. Folder sinkronisasi yang ditemukan (OneDrive perusahaan, folder SharePoint yang disinkronkan, OneDrive pribadi, iCloud Drive, Google Drive, Dropbox, Box — di macOS, Windows, atau Linux) didaftar dengan keterangan sederhana, diikuti "hanya di PC ini" `~/Documents/PersonalAgent` (`~/PersonalAgent` jika tidak ada `Documents`; tidak dibagikan ke PC lain) dan "masukkan lokasi lain". Tidak ada yang direkomendasikan atau dipilih otomatis; Anda mengetik nomor atau path folder apa pun.
+- Daftar lokasi ditampilkan. Folder sinkronisasi yang ditemukan (OneDrive perusahaan, folder SharePoint yang disinkronkan, OneDrive pribadi, iCloud Drive, Google Drive, Dropbox, Box — di macOS, Windows, atau Linux) didaftar dengan keterangan sederhana, diikuti "hanya di PC ini" `~/Documents/Agent Memory` (`~/Agent Memory` jika tidak ada `Documents`; tidak dibagikan ke PC lain) dan "masukkan lokasi lain". Tidak ada yang direkomendasikan atau dipilih otomatis; Anda mengetik nomor atau path folder apa pun.
 - Cara memutuskan: jika Anda menangani informasi perusahaan, Anda sendiri yang menilai apakah lokasi sesuai aturan perusahaan.
 - Jika folder belum ada, dibuat setelah konfirmasi
 - Membuat `~/.work-agent/config.json` (lokasinya dapat diubah dengan variabel lingkungan `WORK_AGENT_CONFIG`) berdasarkan `examples/config.example.json`. Pengaturan yang sudah ada tidak ditulis ulang tanpa konfirmasi
@@ -301,7 +301,7 @@ Setelah itu, jika Anda mengatakan 「設定を始める」 («mulai pengaturan»
 
 #### Jika folder memori ada di penyimpanan cloud
 
-Di lingkungan yang tidak dapat membuka folder secara langsung dan hanya membaca serta menulis lewat konektor, `setup.py` tidak membuat folder memori. Prosedur `setup` meminta pengguna memilih lokasi folder memori (yang disarankan adalah folder `PersonalAgent/` di tingkat teratas penyimpanan) dan membuat susunan di atas lewat konektor. Lokasinya dapat ditulis di pengaturan dengan `python -X utf8 scripts/setup.py --connector "PersonalAgent/ di Google Drive" --yes` (`vault_access` dan `vault_hint`).
+Di lingkungan yang tidak dapat membuka folder secara langsung dan hanya membaca serta menulis lewat konektor, `setup.py` tidak membuat folder memori. Prosedur `setup` meminta pengguna memilih lokasi folder memori (yang disarankan adalah folder `Agent Memory/` di tingkat teratas penyimpanan) dan membuat susunan di atas lewat konektor. Lokasinya dapat ditulis di pengaturan dengan `python -X utf8 scripts/setup.py --connector "Agent Memory/ di Google Drive" --yes` (`vault_access` dan `vault_hint`).
 
 
 1. Di claude.ai, tambahkan konektor penyimpanan tersebut (contoh: Google Drive)

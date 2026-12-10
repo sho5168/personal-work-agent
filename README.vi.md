@@ -287,7 +287,7 @@ Chỉ làm một lần ngay sau khi cài. Vị trí thư mục bộ nhớ (thư 
 python -X utf8 scripts/setup.py
 ```
 
-- Danh sách vị trí được hiển thị. Các thư mục đồng bộ tìm thấy (OneDrive của công ty, thư mục SharePoint đã đồng bộ, OneDrive cá nhân, iCloud Drive, Google Drive, Dropbox, Box — trên macOS, Windows hoặc Linux) được liệt kê kèm mô tả đơn giản, sau đó là "chỉ trong PC này" `~/Documents/PersonalAgent` (`~/PersonalAgent` nếu không có `Documents`; không chia sẻ với PC khác) và "nhập vị trí khác". Không có gợi ý hay lựa chọn tự động; bạn nhập số hoặc đường dẫn thư mục bất kỳ.
+- Danh sách vị trí được hiển thị. Các thư mục đồng bộ tìm thấy (OneDrive của công ty, thư mục SharePoint đã đồng bộ, OneDrive cá nhân, iCloud Drive, Google Drive, Dropbox, Box — trên macOS, Windows hoặc Linux) được liệt kê kèm mô tả đơn giản, sau đó là "chỉ trong PC này" `~/Documents/Agent Memory` (`~/Agent Memory` nếu không có `Documents`; không chia sẻ với PC khác) và "nhập vị trí khác". Không có gợi ý hay lựa chọn tự động; bạn nhập số hoặc đường dẫn thư mục bất kỳ.
 - Cách quyết định: nếu xử lý thông tin công ty, bạn tự đánh giá vị trí có phù hợp quy định của công ty hay không.
 - Nếu chưa có thư mục, nó sẽ hỏi xác nhận rồi tạo
 - Tạo `~/.work-agent/config.json` (có thể đổi vị trí bằng biến môi trường `WORK_AGENT_CONFIG`) dựa trên `examples/config.example.json`. Cấu hình hiện có không bị ghi đè khi chưa xác nhận
@@ -301,7 +301,7 @@ Sau đó, khi nói với tác tử 「設定を始める」 («bắt đầu thi�
 
 #### Khi thư mục bộ nhớ nằm trên ổ đám mây
 
-Trong môi trường không mở trực tiếp được thư mục mà chỉ đọc ghi qua trình kết nối, `setup.py` không tạo thư mục bộ nhớ. Quy trình `setup` để người dùng chọn vị trí thư mục bộ nhớ (nên chọn thư mục `PersonalAgent/` ở cấp cao nhất của ổ) và tạo cấu trúc trên qua trình kết nối. Vị trí có thể ghi vào cấu hình bằng `python -X utf8 scripts/setup.py --connector "PersonalAgent/ trong Google Drive" --yes` (`vault_access` và `vault_hint`).
+Trong môi trường không mở trực tiếp được thư mục mà chỉ đọc ghi qua trình kết nối, `setup.py` không tạo thư mục bộ nhớ. Quy trình `setup` để người dùng chọn vị trí thư mục bộ nhớ (nên chọn thư mục `Agent Memory/` ở cấp cao nhất của ổ) và tạo cấu trúc trên qua trình kết nối. Vị trí có thể ghi vào cấu hình bằng `python -X utf8 scripts/setup.py --connector "Agent Memory/ trong Google Drive" --yes` (`vault_access` và `vault_hint`).
 
 
 1. Trong claude.ai, thêm trình kết nối của ổ đó (ví dụ Google Drive)

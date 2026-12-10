@@ -287,7 +287,7 @@ Sie wird nach der Installation einmalig am Anfang durchgeführt. Den Ort des Ged
 python -X utf8 scripts/setup.py
 ```
 
-- Es erscheint eine Liste möglicher Orte. Gefundene Sync-Ordner (OneDrive der Firma, synchronisierte SharePoint-Ordner, privates OneDrive, iCloud Drive, Google Drive, Dropbox, Box — unter macOS, Windows oder Linux) werden mit einer schlichten Beschreibung aufgelistet, danach „nur dieser PC“ `~/Documents/PersonalAgent` (`~/PersonalAgent`, falls es kein `Documents` gibt; nicht mit anderen PCs geteilt) und „anderen Ort eingeben“. Nichts wird empfohlen oder automatisch gewählt; Sie geben eine Nummer oder einen beliebigen Ordnerpfad ein.
+- Es erscheint eine Liste möglicher Orte. Gefundene Sync-Ordner (OneDrive der Firma, synchronisierte SharePoint-Ordner, privates OneDrive, iCloud Drive, Google Drive, Dropbox, Box — unter macOS, Windows oder Linux) werden mit einer schlichten Beschreibung aufgelistet, danach „nur dieser PC“ `~/Documents/Agent Memory` (`~/Agent Memory`, falls es kein `Documents` gibt; nicht mit anderen PCs geteilt) und „anderen Ort eingeben“. Nichts wird empfohlen oder automatisch gewählt; Sie geben eine Nummer oder einen beliebigen Ordnerpfad ein.
 - Entscheidung: Bei Firmeninformationen beurteilen Sie selbst, ob der Ort zu den Regeln Ihrer Firma passt.
 - Gibt es den Ordner nicht, wird er nach Rückfrage angelegt
 - Er erstellt `~/.work-agent/config.json` (der Ort lässt sich mit der Umgebungsvariable `WORK_AGENT_CONFIG` ändern) auf Grundlage von `examples/config.example.json`. Eine vorhandene Konfiguration wird nicht ohne Rückfrage überschrieben
@@ -301,7 +301,7 @@ Wenn Sie danach dem Agenten 「設定を始める」 („Einrichtung starten“)
 
 #### Wenn der Gedächtnisordner auf einem Cloud-Laufwerk liegt
 
-In Umgebungen, in denen man den Ordner nicht direkt öffnen kann und nur über einen Konnektor liest und schreibt, legt `setup.py` den Gedächtnisordner nicht an. Die Arbeitsanleitung `setup` lässt die Nutzerin oder den Nutzer den Ort des Gedächtnisordners wählen (empfohlen wird der Ordner `PersonalAgent/` ganz oben im Laufwerk) und legt den obigen Aufbau über den Konnektor an. Der Ort lässt sich mit `python -X utf8 scripts/setup.py --connector "PersonalAgent/ in Google Drive" --yes` in der Konfiguration festhalten (`vault_access` und `vault_hint`).
+In Umgebungen, in denen man den Ordner nicht direkt öffnen kann und nur über einen Konnektor liest und schreibt, legt `setup.py` den Gedächtnisordner nicht an. Die Arbeitsanleitung `setup` lässt die Nutzerin oder den Nutzer den Ort des Gedächtnisordners wählen (empfohlen wird der Ordner `Agent Memory/` ganz oben im Laufwerk) und legt den obigen Aufbau über den Konnektor an. Der Ort lässt sich mit `python -X utf8 scripts/setup.py --connector "Agent Memory/ in Google Drive" --yes` in der Konfiguration festhalten (`vault_access` und `vault_hint`).
 
 
 1. Fügen Sie in claude.ai den Konnektor dieses Laufwerks hinzu (zum Beispiel Google Drive)

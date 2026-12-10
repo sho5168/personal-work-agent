@@ -43,9 +43,21 @@ class SetupRecommendation(unittest.TestCase):
         return [p for _, p in setup_module.vault_candidates(self.home, [])]
 
     def test_falls_back_to_documents_then_home(self):
-        self.assertEqual(self.paths(), [self.home / 'PersonalAgent'])
+        self.assertEqual(self.paths(), [self.home / 'Agent Memory'])
         (self.home / 'Documents').mkdir()
+        self.assertEqual(self.paths(), [self.home / 'Documents' / 'Agent Memory'])
+
+    def test_existing_folder_name_is_kept(self):
+        """旧い既定の名前（AgentMemory・PersonalAgent）の記憶フォルダが同じ場所にあれば、それを候補に出す（名前を変えない）。"""
+        (self.home / 'Documents').mkdir()
+        (self.home / 'Documents' / 'PersonalAgent').mkdir()
         self.assertEqual(self.paths(), [self.home / 'Documents' / 'PersonalAgent'])
+        (self.home / 'Documents' / 'Agent Memory').mkdir()   # 新しい名前もあるなら、そちらが先
+        self.assertEqual(self.paths(), [self.home / 'Documents' / 'Agent Memory'])
+        (self.home / 'Dropbox').mkdir()
+        (self.home / 'Dropbox' / 'AgentMemory').mkdir()
+        self.assertIn(self.home / 'Dropbox' / 'AgentMemory', self.paths())
+        self.assertNotIn(self.home / 'Dropbox' / 'Agent Memory', self.paths())
 
     def test_candidates_are_listed_neutrally_with_plain_labels(self):
         (self.home / 'Documents').mkdir()
@@ -58,7 +70,7 @@ class SetupRecommendation(unittest.TestCase):
         labels = [label for label, _ in items]
         for expected in ('会社の OneDrive（会社）', '個人の OneDrive', '個人の iCloud Drive', '個人の Dropbox'):
             self.assertIn(expected, labels)
-        self.assertEqual(items[-1], ('このPCの中だけ（ほかのPCとは共有されません）', self.home / 'Documents' / 'PersonalAgent'))
+        self.assertEqual(items[-1], ('このPCの中だけ（ほかのPCとは共有されません）', self.home / 'Documents' / 'Agent Memory'))
 
     def test_interactive_never_preselects_and_enter_does_not_pick(self):
         (self.home / 'OneDrive - 会社').mkdir()
@@ -70,7 +82,7 @@ class SetupRecommendation(unittest.TestCase):
         self.assertTrue(any('別の場所を入力する' in line for line in lines))
         self.assertEqual(setup_module.choose_vault_text(lambda _q: '/some/where', lambda _l: None, self.home), '/some/where')
         self.assertEqual(setup_module.choose_vault_text(lambda _q: '2', lambda _l: None, self.home),
-                         str(self.home / 'PersonalAgent'))
+                         str(self.home / 'Agent Memory'))
         other = iter(['3', '/typed/path'])
         self.assertEqual(setup_module.choose_vault_text(lambda _q: next(other), lambda _l: None, self.home), '/typed/path')
 
@@ -81,7 +93,7 @@ class SetupRecommendation(unittest.TestCase):
         self.assertEqual(result.returncode, 1)
         self.assertIn('--vault PATH', result.stderr.decode('utf-8', 'replace'))
         self.assertFalse(config.exists())
-        self.assertFalse((self.home / 'PersonalAgent').exists())
+        self.assertFalse((self.home / 'Agent Memory').exists())
 
 
 class SetupStructure(unittest.TestCase):
