@@ -20,9 +20,24 @@ Aprende tu trabajo a partir de las conversaciones de cada día, crea sus propias
 ![Antes y después: la IA común olvida cada chat; este agente recuerda y crece](docs/images/before-after.svg)
 
 - **Empieza con una conversación**: basta con enviar 「設定を始める」 («empezar la configuración») y responder a las preguntas. Se preparan la carpeta donde se guarda la memoria y las tareas periódicas, como la agenda de cada mañana, el orden de la noche y la revisión de automejora. No hay que escribir comandos ni archivos de configuración
-- **Mejora con el uso**: en cada conversación recuerda lo que has decidido y cómo trabajas. Por la noche ordena la memoria con el «dreaming»; los lunes, miércoles y viernes, a partir de las quejas y correcciones de las conversaciones, crea y prueba por sí mismo nuevas skills y, si no hay problemas, empieza a usarlas
+- **Mejora con el uso**: en cada conversación recuerda lo que has decidido y cómo trabajas. Por la tarde ordena la memoria con el «dreaming», y la «Automejora del agente» propone habilidades nuevas a partir de las quejas y correcciones de tus conversaciones; una vez que las apruebas, las crea, las prueba y solo las usa a partir de entonces si pasan
 - **La memoria es tuya**: la memoria y las skills se guardan como archivos de texto normales en la carpeta que elijas. El plugin es igual para todos; lo único que cambia es la carpeta de memoria
 - **Se detiene donde debe**: antes de acciones irreversibles, como borrar, enviar o pagar, siempre muestra el contenido y pide confirmación
+- **Solo cuatro pilares**: ejecuciones programadas, apoyo al estudio, creación de habilidades y memoria. Cada pieza hace un solo trabajo y se conectan con pequeños contratos (`docs/components.md`)
+- **Las actualizaciones no dejan los ajustes obsoletos**: tras actualizar, los ajustes y las ejecuciones programadas de quien ya lo usa se mantienen automáticamente en la forma por defecto actual (`docs/defaults.md`). Lo que cambiaste tú nunca se toca (`docs/upkeep.md`)
+
+### Ejecuciones programadas por defecto
+
+Al final de la configuración inicial se muestra esta lista con números. Solo eliges números; los horarios y la frecuencia se pueden cambiar después (di «cambia mis ejecuciones programadas»). Para que se ejecuten, la aplicación debe seguir abierta y el PC despierto.
+
+| Ejecución programada | Día y hora por defecto | Qué hace |
+|---|---|---|
+| Orden de la memoria | Días laborables 17:00 | Traslada lo aprendido del diario, revisa duplicados y contradicciones y reconstruye el índice |
+| Plan de hoy | Días laborables 8:45 | Elige solo lo que necesitas hoy del calendario y de las tareas en memoria, y lo entrega |
+| Revisión del correo | Todos los días 8:30, 12:00, 15:00, 16:30 | Avisa de los correos que piden respuesta o acción (solo lectura) |
+| Automejora del agente | Días laborables 16:40 | Propone arreglos a partir de quejas y correcciones; en silencio si no hay nada |
+| Informe semanal de actividad | Lunes 9:00 | Convierte el uso de IA de la semana pasada en una página HTML |
+| Informe mensual de actividad | Primer día laborable del mes, 9:10 | Lo mismo, del mes pasado |
 
 ## Cómo funciona
 
@@ -34,8 +49,8 @@ El camino por el que la conversación se convierte en memoria y va creciendo con
 
 1. **Leer**: al empezar la sesión se carga automáticamente la ubicación de la carpeta de memoria, lo esencial del archivo de configuración, el índice, las últimas líneas del registro de decisiones, las notas de revisión sin resolver y las reglas de escritura (`scripts/memory_boot.py`. En Claude Code entra mediante el `hooks/hooks.json` del plugin; en Antigravity, Codex y Cursor, mediante el hook de cada entrada). Si la carpeta de memoria se usa a través de un conector, se carga la regla para leerla mediante el conector
 2. **Escribir**: durante la conversación escribe en el momento lo decidido, las preferencias y los «recuerda esto» al principio de `decisions.md`; lo relativo al trabajo de la persona en `profile/`; y, al final de cada turno, en la sección «Registro» del diario en `diary/`
-3. **Ordenar (noche · `dreaming`)**: traslada lo aprendido del registro del diario a `profile/` y otros sitios, revisa duplicados, exceso de tamaño y contradicciones, y reconstruye el índice. Las incoherencias entre registros se anotan en las notas de revisión y se le preguntan al usuario en la «agenda de hoy» de la mañana siguiente. Las conversaciones que no se registraron se buscan en el registro local de conversaciones y se añaden al diario (`scripts/diary_backfill.py`. Solo Claude Code. No se guarda el texto completo de las conversaciones)
-4. **Hacer crecer (lunes, miércoles y viernes · `self-improvement`)**: propone mejoras a partir de las quejas y correcciones de las conversaciones; si se aprueban, crea y prueba la skill, y solo empieza a usar la que supera la prueba (véase «Cómo se corrige a sí mismo» más abajo)
+3. **Ordenar la memoria (tarde · `dreaming`)**: traslada lo aprendido del registro del diario a `profile/` y otros sitios, revisa duplicados, exceso de tamaño y contradicciones, y reconstruye el índice. Las incoherencias entre registros se anotan en las notas de revisión y se le preguntan al usuario en la «agenda de hoy» de la mañana siguiente. Las conversaciones que no se registraron se buscan en el registro local de conversaciones y se añaden al diario (`scripts/diary_backfill.py`. Solo Claude Code. No se guarda el texto completo de las conversaciones)
+4. **Hacer crecer (días laborables 16:40 · `self-improvement`)**: propone mejoras a partir de las quejas y correcciones de las conversaciones; si se aprueban, crea y prueba la skill, y solo empieza a usar la que supera la prueba (véase «Cómo se corrige a sí mismo» más abajo)
 
 La forma de activar las tareas de noche y de mañana (tareas periódicas de las aplicaciones de escritorio de Claude, Codex y Antigravity; basta pedir «configura las tareas periódicas» y el agente las crea) está en `docs/scheduling.md`. Las normas para leer y escribir la memoria están en `skills/memory-conventions`. Para desactivarlo, usa la variable de entorno `WORK_AGENT_MEMORY_BOOT=0` (solo se detiene la carga automática al inicio de la sesión).
 
@@ -43,7 +58,7 @@ La forma de activar las tareas de noche y de mañana (tareas periódicas de las 
 
 ![Cómo se corrige: las quejas se vuelven propuestas, y una habilidad aprobada no se usa hasta que pasa una prueba](docs/images/self-improvement.svg)
 
-Una tarea periódica de lunes, miércoles y viernes (`self-improvement`) recoge, de los últimos 7 días de diario, registro de decisiones y notas de revisión, las quejas, correcciones, repeticiones de trabajo y peticiones reiteradas, y propone como máximo 3 mejoras. No propone nada basándose solo en suposiciones: solo cuando algo ha ocurrido 2 o más veces, o cuando el usuario ha expresado claramente su queja.
+En los días laborables a las 16:40, una ejecución programada (`self-improvement`) revisa los últimos 7 días del diario, el registro de decisiones y las notas de revisión en busca de quejas, correcciones, rehacer y peticiones repetidas, y propone hasta tres arreglos. Nunca propone solo por una suposición: únicamente por algo que ocurrió al menos dos veces o de lo que la persona se quejó con claridad. Si no hay nada que proponer, termina en silencio y no avisa de nada.
 
 Una vez aprobada, se avanza en este orden. **Hasta que no supere la prueba, no se incorpora a la versión que usas a diario.**
 
@@ -70,14 +85,15 @@ La parte de memoria (lectura y escritura de la memoria, configuración inicial, 
 - **Instala solo uno de los dos.** Si se superponen, quedan dos `dreaming` con el mismo nombre. Con este plugin instalado no necesitas one-memory
 - La única fuente de verdad es personal-work-agent. one-memory y memory-dreaming se generan desde él con `tools/export_plugin.py` y no se editan allí
 
-## Ordenar la memoria propia de Claude (incluye memory-dreaming)
+## Ordenar la memoria propia del agente (incluye memory-dreaming)
 
-Este plugin incluye [memory-dreaming](https://github.com/sho5168/memory-dreaming), que ordena la memoria propia de Claude Code (auto memory: `MEMORY.md` y los archivos de temas bajo `~/.claude/projects/`). Es distinto de ordenar la carpeta de memoria (`dreaming`).
+Este plugin incluye [memory-dreaming](https://github.com/sho5168/memory-dreaming), que ordena la memoria propia de Claude Code (auto memory: `MEMORY.md` y los archivos de tema en `~/.claude/projects/`) y la de Codex (`~/.codex/memories/`). Es distinto de ordenar la carpeta de memoria (`dreaming`).
 
 - La skill `dream`: revisar, planificar, aprobar, aplicar. Por defecto propone y espera tu aprobación
 - Al iniciar la sesión hace una revisión de solo lectura y avisa únicamente si hay algo que atender. Al terminar la sesión solo registra la hora
 - Siempre hace una copia de seguridad antes de cambiar algo. Nunca borra archivos: los mueve a `archive/`
 - Para desactivar los hooks, escribe `{"hooks": false}` en `~/.claude/memory-dreaming/settings.json`
+- La memoria de Codex la genera Codex, así que una edición manual puede sobrescribirse en la siguiente pasada: por defecto solo se lee. Aplicar requiere aprobación cada vez, incluso en `auto`, y `rollout_summaries/` y `skills/` no se tocan. Para dejar fuera Codex, escribe `{"codex": false}` en el mismo `settings.json`. El aviso al iniciar la sesión funciona en Claude Code y Codex (Cursor no tiene memoria integrada; el Knowledge de Antigravity llegará en una versión posterior)
 
 Si tenías instalado memory-dreaming por separado, desinstálalo (aunque estén ambos, los hooks no avisan dos veces en la misma sesión, pero con una copia basta).
 
@@ -160,10 +176,11 @@ Para instalar en Codex, consulta «Usarlo con Codex» más abajo.
 
 En la primera conversación, el agente hace lo siguiente con palabras sencillas. Tú solo tienes que responder.
 
-- Te pregunta dónde guardar la memoria, mostrando las opciones (sin recomendar). Tú eliges el lugar
+- Pregunta por la carpeta de memoria (la carpeta donde se guarda la memoria) con un número: «1 crear una nueva / 2 ya tengo una». Para una nueva, eliges el lugar entre las opciones (sin recomendar; la carpeta nueva se llama `Agent Memory`). Si ya tienes una, usa ese lugar y ese nombre tal cual
 - El agente crea la carpeta y los primeros archivos
-- Primero pregunta cómo llamarte (nombre y tono) y las tareas periódicas (solo hay que elegir; el agente crea las tareas periódicas de la app), y después pregunta por tu trabajo (herramientas habituales, reuniones semanales, cómo tratar la agenda y el correo, lo que quieres que recuerde). Lo que no quieras responder puede quedar para «más tarde»
-- Escribe tus respuestas en la configuración, los objetivos y las notas de trabajo
+- Pregunta cómo llamarte (nombre y tono) y muestra las ejecuciones programadas en una lista numerada con horarios por defecto: solo eliges números (horarios y frecuencia se pueden cambiar después; el agente las registra dentro del chat y nunca maneja la pantalla). Luego pregunta por tu trabajo (herramientas, rutinas semanales, cómo tratar calendario y correo). Lo que prefieras saltar puede quedar para «más tarde»
+- Escribe tus respuestas en tus ajustes y notas de trabajo
+- Va de principio a fin como un solo flujo (configuración inicial `setup`, luego `work-setup`), sin detenerse en medio
 - Por último, con 「覚えて: 〜」 («recuerda: …») compruebas en el momento que la memoria funciona
 
 
@@ -297,11 +314,11 @@ python -X utf8 scripts/setup.py
   - Las plantillas están en `templates/` (el `README.md` de cada carpeta, en `templates/folders/<nombre>/`)
 - Para hacerlo sin interacción: `python -X utf8 scripts/setup.py --vault <ruta> --host claude-code --yes`. Con `--yes` sin `--vault`, se detiene en lugar de elegir una ubicación (decides tú)
 
-Después, al decirle al agente 「設定を始める」 («empezar la configuración»), el procedimiento `setup` pregunta cómo llamarte y el tono, los permisos de agenda y correo, los ámbitos que vas a usar y tus objetivos, y los escribe en el archivo de configuración, `GOAL.md` y `decisions.md`.
+Después, dile al agente «設定を始める» («empezar la configuración») y la habilidad `setup` confirma la carpeta de memoria; a continuación la habilidad `work-setup` pregunta cómo llamarte, el tono, las ejecuciones programadas, las herramientas que usas y cómo tratar calendario y correo, y lo escribe en el archivo de ajustes y en `decisions.md`.
 
 #### Cuando la carpeta de memoria está en una unidad en la nube
 
-En entornos donde no se puede abrir la carpeta directamente y solo se lee y escribe mediante un conector, `setup.py` no crea la carpeta de memoria. El procedimiento `setup` hace que el usuario elija la ubicación de la carpeta de memoria (se recomienda la carpeta `Agent Memory/` en lo más alto de la unidad) y crea la estructura anterior mediante el conector. La ubicación se puede dejar anotada en la configuración con `python -X utf8 scripts/setup.py --connector "Agent Memory/ en Google Drive" --yes` (`vault_access` y `vault_hint`).
+En entornos donde no se puede abrir la carpeta directamente y solo se lee y escribe mediante un conector, `setup.py` no crea la carpeta de memoria. El procedimiento `setup` hace que el usuario elija la ubicación de la carpeta de memoria (el nombre por defecto es `Agent Memory/`; el lugar lo eliges tú) y crea la estructura anterior mediante el conector. La ubicación se puede dejar anotada en la configuración con `python -X utf8 scripts/setup.py --connector "Agent Memory/ en Google Drive" --yes` (`vault_access` y `vault_hint`).
 
 
 1. En claude.ai, añade el conector de esa unidad (por ejemplo, Google Drive)
@@ -384,22 +401,23 @@ Diferencias:
 - `SPEC.md` — la visión, el significado de cada pieza y las promesas que se respetan
 - `.claude-plugin/plugin.json` · `marketplace.json` — definición del plugin de Claude Code (fuente de referencia). El `skills/` de la raíz se carga automáticamente
 - `.antigravity-plugin/plugin.json` · `hooks.json` · `rules/AGENTS.md` — definición para Antigravity, hook de inicio de sesión y reglas permanentes (nombre y versión, los mismos que arriba)
-- `.codex-plugin/plugin.json` · `.agents/plugins/marketplace.json` · `hooks/codex.json` — definición para Codex, marketplace y hook de inicio de sesión (nombre y versión, los mismos que arriba). Al iniciar la sesión se ejecuta `hook.py`; Stop e Interrupt ejecutan `hook.py stop|interrupt --host codex`.
+- `.codex-plugin/plugin.json` · `.agents/plugins/marketplace.json` · `hooks/codex.json` — definición para Codex, marketplace y hook de inicio de sesión (nombre y versión, los mismos que arriba). Al iniciar la sesión se ejecuta `hook.py`.
 - `skills/` — procedimientos (integrados en un único plugin)
   - Memoria (la norma de referencia es `memory-conventions`)
     - `memory-conventions` — normas para leer y escribir la memoria (archivo de configuración, cómo fijar la fuente de referencia, orden de lectura, dónde y en qué formato escribir, origen y grado de certeza). Es la referencia en cualquier entorno
     - `memory-index` — cómo crear y mantener el índice (index) de toda la memoria
     - `dreaming` — orden nocturno de la memoria
-    - `dream` — orden de la memoria propia de Claude Code (auto memory; copia de memory-dreaming, distinto del `dreaming` de la carpeta de memoria)
+    - `dream` — ordenar la memoria propia de Claude Code y de Codex (auto memory y similares; copia de memory-dreaming, distinta del `dreaming` de la carpeta de memoria)
   - `briefing` — arma y entrega la «agenda de hoy» de la mañana a partir de la carpeta de memoria y la configuración. Lo activa la tarea periódica de la entrada (`docs/scheduling.md`)
   - `mail-check` — lee la bandeja de entrada y avisa, en 5 líneas como máximo, solo de los correos que requieren respuesta o atención (solo lectura. No envía, responde, borra ni clasifica). También se puede incluir en la «agenda de hoy» de la mañana. Lo activa la tarea periódica de la entrada
   - `ai-usage` — convierte en una sola página HTML, con forma de calendario y gráficos circulares por categoría, en qué y cuánto se ha usado la IA durante una semana (`scripts/ai_usage.py`. No incluye el contenido de las conversaciones y los archivos se quedan solo en este PC)
-  - `setup` — configuración inicial (entrevista inicial). El usuario elige la ubicación de la carpeta de memoria (se listan neutralmente los lugares encontrados), se crea la estructura inicial y se preguntan preferencias, permisos y objetivos para escribirlos en el archivo de configuración
+  - `setup` — configuración inicial (la primera entrevista). Confirma si la carpeta de memoria es nueva o ya existe, la persona elige el lugar (se listan neutralmente los lugares encontrados), se crea la estructura inicial y se elige la ejecución programada de ordenar la memoria
+  - `work-setup` — la configuración que sigue a `setup` (cómo llamarte, la lista numerada de ejecuciones programadas, herramientas, trato de calendario y correo). Continúa desde `setup` sin detenerse
   - `agent-core` — la base del papel y las promesas del agente (tono, agenda, correo, acciones irreversibles, tratamiento del texto externo, posibilidad de intercambiar entradas)
   - `work` — procedimientos por ámbito (registro del trabajo). Los nombres y lugares propios se deciden en el archivo de configuración. También busca en la memoria del proyecto y comprueba si hay contradicciones.
   - Seguimiento del trabajo (el destino de conexión del chat, el correo y la agenda se elige en la configuración. Slack y Outlook son solo un ejemplo; también se pueden elegir Google Chat, Gmail, Google Calendar, etc.): `work-organize`
   - Estudio de certificaciones: `study-input` · `study-practice`
-  - AutoMejora: `self-improvement` (lunes, miércoles y viernes propone qué corregir a partir del diario)
+  - Automejora: `self-improvement` (una revisión en días laborables a las 16:40 que propone arreglos a partir de tu diario; en silencio si no hay nada que proponer)
   - Desarrollo de skills: `skill-architecture` · `skill-harness` · `skill-test`, plantilla `skill-template`
   - Otros: `visualize`
 - `scripts/` — Python para la configuración inicial (`setup.py`), la carga al inicio de la sesión (`memory_boot.py`), la recuperación del diario (`diary_backfill.py`), el gráfico semanal de uso de IA (`ai_usage.py`), la búsqueda, etc. La ubicación de la carpeta de memoria y los nombres de carpetas los lee de la configuración `scripts/work_config.py`
@@ -410,11 +428,11 @@ Diferencias:
 - `hooks/` — definición de los hooks. `codex.json` (para Codex) y `cursor.json` (para Cursor). `hooks.json` (para Claude Code; se lee automáticamente al instalar el plugin). El de Antigravity es el `hooks.json` de la raíz
 - `examples/` — plantilla de configuración para los scripts (`config.example.json`) y un ejemplo de carpeta de memoria ya crecida ([sample-vault/](examples/sample-vault/README.md). 5 días de una persona ficticia)
 - `templates/` — plantillas de los archivos de memoria (índice, registro de decisiones, notas de revisión, diario, objetivos, configuración y el `README.md` de cada carpeta). La plantilla de configuración `settings.md` reúne en uno solo los ajustes de memoria y de cada ámbito con los del seguimiento del trabajo y los scripts
-- `docs/` — uso del seguimiento del trabajo y del estudio de certificaciones (`work-follow.md`), cómo activar las tareas periódicas de noche y de mañana (`scheduling.md`), instalación automática en la nube y en equipos (`cloud.md`), diagrama de la estructura general (`images/architecture.png`), notas de incorporación (`import-notes.md`)
+- `docs/` — uso del seguimiento del trabajo y del estudio de certificaciones (`work-follow.md`), cómo activar las tareas periódicas de noche y de mañana (`scheduling.md`), instalación automática en la nube y en equipos (`cloud.md`), diagrama de la estructura general (`images/architecture.png`), notas de incorporación (`import-notes.md`) Además: el modelo de la forma por defecto actual (`defaults.md`), el mapa de piezas (`components.md`) y cómo se mantienen los ajustes tras una actualización (`upkeep.md`).
 
 ### Pruebas
 
-El Python de `scripts/` (solo biblioteca estándar, unas 12,800 líneas) se verifica con 561 pruebas automáticas. GitHub Actions las ejecuta en cada cambio en tres entornos: Linux (Python 3.9 y 3.13) y Windows (Python 3.13).
+El Python de `scripts/` (solo biblioteca estándar, unas 13,700 líneas) se verifica con 649 pruebas automáticas. GitHub Actions las ejecuta en cada cambio en tres entornos: Linux (Python 3.9 y 3.13) y Windows (Python 3.13).
 
 ```
 python3 -X utf8 -m unittest discover -s tests
@@ -422,7 +440,7 @@ python3 -X utf8 -m unittest discover -s tests
 
 ## Estado (comprobación de funcionamiento)
 
-Versión 0.28.0. Repositorio público (licencia MIT). Proyecto presentado al Google AI Challenge (Google Japan), categoría Trabajo y Aprendizaje.
+Versión 0.37.0. Repositorio público (licencia MIT). Proyecto presentado al Google AI Challenge (Google Japan), categoría Trabajo y Aprendizaje.
 
 **Lo que funciona** (verificado con pruebas automáticas. Las pruebas se ejecutan en Python 3.9 y 3.13 en Linux y en Python 3.13 en Windows)
 

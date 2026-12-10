@@ -20,9 +20,24 @@
 ![사용 전과 후: 보통의 AI는 매번 잊지만, 이 에이전트는 기억하고 자란다](docs/images/before-after.svg)
 
 - **대화로 시작**: 「設定を始める」("설정을 시작해줘")라고 보내고 질문에 답하기만 하면, 기억을 저장할 폴더와 매일 아침의 일정·밤의 정리·자기 개선 점검 같은 정기 실행이 갖춰집니다. 명령어도 설정 파일도 쓸 필요가 없습니다
-- **쓸수록 성장**: 대화할 때마다 결정한 일과 업무 방식을 기억합니다. 밤에는 "드리밍"으로 기억을 정리하고, 월·수·금에는 대화에서 나온 불만이나 정정 사항을 바탕으로 새 스킬을 스스로 만들어 테스트하며, 문제가 없으면 다음부터 사용합니다
+- **쓸수록 성장**: 대화할 때마다 결정한 일과 업무 방식을 기억합니다. 저녁에는 "드리밍"으로 기억을 정리하고, "에이전트 자기 개선"은 대화에서 나온 불만이나 정정 사항을 바탕으로 새 스킬을 제안합니다. 승인하면 스스로 만들어 테스트하고, 문제가 없으면 다음부터 사용합니다
 - **기억은 내 것**: 기억과 스킬은 사용자가 고른 폴더에 일반 텍스트 파일로 남습니다. 플러그인은 누구에게나 같고, 다른 것은 기억 폴더뿐입니다
 - **멈춰야 할 곳에서 멈춤**: 삭제·전송·결제처럼 되돌릴 수 없는 작업 전에는 반드시 내용을 보여주고 확인합니다
+- **네 개의 기둥만**: 정기 실행·학습 지원·스킬 개발·기억. 부품은 한 가지 일만 하고 작은 약속으로 이어집니다(`docs/components.md`)
+- **업데이트해도 설정이 낡지 않음**: 업데이트 뒤, 이미 쓰고 있는 사람의 설정과 정기 실행이 현재의 기본 형태(`docs/defaults.md`)로 자동 유지됩니다. 사용자가 직접 바꾼 것은 건드리지 않습니다(`docs/upkeep.md`)
+
+### 기본 정기 실행
+
+초기 설정의 마지막에 번호가 붙은 목록이 나옵니다. 번호만 고르면 되고, 시각과 빈도는 나중에 바꿀 수 있습니다("정기 실행을 바꿔줘"라고 말하세요). 실행하려면 앱을 열어 두고 PC를 켜 두어야 합니다.
+
+| 정기 실행 | 기본 요일·시각 | 하는 일 |
+|---|---|---|
+| 기억 정리 | 평일 17:00 | 일기에서 배운 점을 옮기고, 중복·모순을 점검해 목차를 다시 만듭니다 |
+| 오늘의 일정 | 평일 8:45 | 일정표와 기억의 할 일에서 오늘 필요한 것만 골라 전달합니다 |
+| 메일 확인 | 매일 8:30·12:00·15:00·16:30 | 답장이나 대응이 필요한 메일을 알립니다(읽기만) |
+| 에이전트 자기 개선 | 평일 16:40 | 불만과 정정에서 개선안을 제안합니다. 제안이 없는 날은 알리지 않습니다 |
+| 주간 활동 리포트 | 매주 월요일 9:00 | 지난주의 AI 사용을 HTML 한 장으로 만듭니다 |
+| 월간 활동 리포트 | 매월 첫 평일 9:10 | 같은 내용을 지난달 분으로 |
 
 ## 동작 방식
 
@@ -34,8 +49,8 @@
 
 1. **읽기**: 세션을 시작하면 기억 폴더의 위치·설정 파일의 요점·목차·결정 로그의 최근 줄·확인 메모의 미해결 항목·쓰기 규칙이 자동으로 들어갑니다(`scripts/memory_boot.py`. Claude Code는 플러그인의 `hooks/hooks.json`으로, Antigravity·Codex·Cursor는 각 진입점의 훅으로 들어갑니다). 기억 폴더가 커넥터를 통하는 경우에는 커넥터로 읽는 규칙이 들어갑니다
 2. **쓰기**: 대화 중에 결정된 일·취향·"기억해줘"는 `decisions.md`의 맨 앞에, 본인의 업무 관련 내용은 `profile/`에, 턴이 끝날 때 `diary/` 일기의 "로그" 절에 그 자리에서 씁니다
-3. **정리(밤·`dreaming`)**: 일기 로그에서 배운 점을 `profile/` 등으로 옮기고, 중복·비대화·모순을 점검하여 목차를 다시 만듭니다. 기록의 불일치는 확인 메모에 적어 두고, 다음 날 아침 "오늘의 일정"에서 사용자에게 묻습니다. 기록하지 못한 대화는 로컬 대화 로그에서 찾아 일기에 보충합니다(`scripts/diary_backfill.py`. Claude Code 전용. 대화 전문은 저장하지 않음)
-4. **키우기(월·수·금·`self-improvement`)**: 대화에서 나온 불만이나 정정 사항을 바탕으로 개선안을 제안하고, 승인되면 스킬을 만들어 테스트하여 통과한 것만 사용하기 시작합니다(아래 "스스로 고치는 구조")
+3. **기억 정리(저녁·`dreaming`)**: 일기 로그에서 배운 점을 `profile/` 등으로 옮기고, 중복·비대화·모순을 점검하여 목차를 다시 만듭니다. 기록의 불일치는 확인 메모에 적어 두고, 다음 날 아침 "오늘의 일정"에서 사용자에게 묻습니다. 기록하지 못한 대화는 로컬 대화 로그에서 찾아 일기에 보충합니다(`scripts/diary_backfill.py`. Claude Code 전용. 대화 전문은 저장하지 않음)
+4. **키우기(평일 16:40·`self-improvement`)**: 대화에서 나온 불만이나 정정 사항을 바탕으로 개선안을 제안하고, 승인되면 스킬을 만들어 테스트하여 통과한 것만 사용하기 시작합니다(아래 "스스로 고치는 구조")
 
 밤·아침에 실행시키는 방법(Claude·Codex·Antigravity 데스크톱 앱의 정기 실행. "정기 실행을 설정해줘"라고 부탁하면 에이전트가 만듭니다)은 `docs/scheduling.md`를 보세요. 기억을 읽고 쓰는 규범은 `skills/memory-conventions`에 있습니다. 멈추고 싶을 때는 환경 변수 `WORK_AGENT_MEMORY_BOOT=0`을 설정합니다(세션 시작 시 자동 읽기만 멈춥니다).
 
@@ -43,7 +58,7 @@
 
 ![스스로 고치는 구조: 불만에서 제안하고, 승인 후 만든 스킬은 테스트를 통과할 때까지 쓰지 않는다](docs/images/self-improvement.svg)
 
-월·수·금의 정기 실행(`self-improvement`)이 최근 7일의 일기·결정 로그·확인 메모에서 불만·정정·재작업·반복되는 요청을 찾아, 개선안을 최대 3건 제안합니다. 추측만으로는 제안하지 않으며, 같은 일이 2회 이상 있었거나 사용자가 분명히 불만을 말했을 때만 제안합니다.
+평일 16:40의 정기 실행(`self-improvement`)이 최근 7일의 일기·결정 로그·확인 메모에서 불만·정정·다시 하기·반복되는 요청을 찾아 개선안을 최대 3건 제안합니다. 추측만으로는 제안하지 않고, 2번 이상 있었던 일이거나 사용자가 분명히 불만을 말했을 때만 냅니다. 제안할 것이 없는 날은 아무 알림 없이 조용히 끝납니다.
 
 승인되면 다음 순서로 진행됩니다. **테스트에 통과하기 전에는 평소 쓰는 버전에 넣지 않습니다.**
 
@@ -70,14 +85,15 @@
 - **둘 중 하나만 설치합니다**. 겹치면 같은 이름의 `dreaming`이 둘 나란히 놓입니다. 이 플러그인을 설치했다면 one-memory는 필요 없습니다
 - 유일한 원본은 personal-work-agent입니다. one-memory와 memory-dreaming은 여기서 `tools/export_plugin.py`로 만들어 내보낸 결과물이며, 그쪽에서는 고치지 않습니다
 
-## Claude 자신의 메모리 정리(memory-dreaming 포함)
+## 에이전트 자신의 메모리 정리(memory-dreaming 포함)
 
-이 플러그인에는 Claude Code 자신의 메모리(auto memory: `~/.claude/projects/` 아래의 `MEMORY.md`와 주제 파일)를 정리하는 [memory-dreaming](https://github.com/sho5168/memory-dreaming)이 들어 있습니다. 메모리 폴더를 정리하는 `dreaming`과는 별개입니다.
+이 플러그인에는 [memory-dreaming](https://github.com/sho5168/memory-dreaming)이 들어 있어, Claude Code 자체의 메모리(auto memory: `~/.claude/projects/` 아래의 `MEMORY.md`와 주제 파일)와 Codex의 메모리(`~/.codex/memories/`)를 정리합니다. 기억 폴더를 정리하는 `dreaming`과는 별개입니다.
 
 - 스킬 `dream`: 점검 → 계획 → 승인 → 적용. 기본값은 제안하고 승인을 기다리는 것입니다
 - 세션 시작 때 읽기 전용 점검을 하고, 신경 쓸 점이 있을 때만 알립니다. 세션 종료 때는 시각만 기록합니다
 - 변경 전에 반드시 백업합니다. 파일은 지우지 않고 `archive/`로 옮깁니다
 - 훅을 끄려면 `~/.claude/memory-dreaming/settings.json`에 `{"hooks": false}`를 쓰세요
+- Codex의 메모리는 Codex가 만드는 생성물이라 손으로 고쳐도 다음 정리에서 덮어써질 수 있으므로, 읽기만 하는 것이 기본입니다. 적용은 `auto`에서도 매번 승인이 필요하고, `rollout_summaries/`와 `skills/`는 건드리지 않습니다. 제외하려면 같은 `settings.json`에 `{"codex": false}`를 씁니다. 세션 시작 안내는 Claude Code와 Codex에서 동작합니다(Cursor는 내장 메모리가 없고, Antigravity의 Knowledge는 이후 버전)
 
 예전에 단독 memory-dreaming을 설치했다면 제거하세요(둘 다 설치돼 있어도 훅이 같은 세션에서 두 번 안내하지는 않지만, 하나면 충분합니다).
 
@@ -160,10 +176,11 @@ Codex 설치 방법은 아래 "Codex에서 사용하기"를 보세요.
 
 첫 대화에서 에이전트가 쉬운 말로 다음과 같은 일을 합니다. 사용자는 대답만 하면 됩니다.
 
-- 기억을 둘 폴더의 위치를 선택지를 나열해 묻습니다(추천하지 않습니다). 원하는 곳을 직접 고릅니다
+- 기억 폴더(기억을 두는 폴더)를 번호로 묻습니다: "1 새로 만들기 / 2 이미 있음". 새로 만들 때는 선택지에서 위치를 고릅니다(추천하지 않습니다. 새 폴더 이름은 `Agent Memory`). 이미 있을 때는 그 위치와 이름을 그대로 씁니다
 - 폴더와 첫 파일을 에이전트가 만듭니다
-- 호칭(이름·말투)과 정기 실행(고르기만 하면 됨. 앱의 정기 실행을 에이전트가 만듦)을 먼저 묻고, 그다음 업무에 대해 묻습니다(자주 쓰는 도구·매주 정례 회의·일정과 메일의 취급·기억해 두었으면 하는 것). 대답하고 싶지 않은 것은 "나중에"라고 해도 됩니다
-- 들은 답을 설정·목표·업무 메모에 씁니다
+- 호칭(부르는 이름·말투)을 묻고, 정기 실행은 기본 시각이 붙은 번호 목록에서 번호만 고르면 됩니다(시각과 빈도는 나중에 바꿀 수 있습니다. 등록은 에이전트가 채팅 안에서 하며 화면은 조작하지 않습니다). 그다음 업무에 대해 묻습니다(자주 쓰는 도구·주간 정례 업무·일정과 메일 처리 방식). 답하고 싶지 않은 항목은 "나중에"라고 해도 됩니다
+- 답변을 설정과 업무 메모에 씁니다
+- 여기까지 멈추지 않고 하나의 흐름으로 진행합니다(초기 설정 `setup` → 이어지는 `work-setup`)
 - 마지막으로 「覚えて: 〜」("기억해줘: ~")로 기억이 작동하는지 그 자리에서 확인합니다
 
 
@@ -297,11 +314,11 @@ python -X utf8 scripts/setup.py
   - 틀은 `templates/`(폴더의 `README.md`는 `templates/folders/<이름>/`)
 - 대화 없이 할 때는 `python -X utf8 scripts/setup.py --vault <경로> --host claude-code --yes`. `--vault` 없이 `--yes`만 쓰면 위치를 고르지 않고 멈춥니다(위치는 사용자가 정합니다)
 
-그다음 에이전트에게 「設定を始める」("설정을 시작해줘")라고 말을 걸면, `setup` 절차서가 호칭·말투, 일정과 메일의 권한, 사용할 분야, 목표를 물어 설정 파일과 `GOAL.md`·`decisions.md`에 씁니다.
+그 후 에이전트에게 「設定を始める」("설정 시작")라고 말하면 `setup` 지침서가 기억 폴더를 확인하고, 이어서 `work-setup` 지침서가 호칭·말투, 정기 실행, 쓰는 도구, 일정과 메일 처리 방식을 물어 설정 파일과 `decisions.md`에 씁니다.
 
 #### 기억 폴더가 클라우드 드라이브에 있을 때
 
-폴더를 직접 열 수 없고 커넥터로만 읽고 쓰는 환경에서는 `setup.py`로 기억 폴더를 만들지 않습니다. `setup` 절차서가 기억 폴더의 위치를 사용자에게 고르게 하고(추천은 드라이브 최상위의 `Agent Memory/` 폴더), 커넥터를 통해 위의 구성을 만듭니다. 위치는 `python -X utf8 scripts/setup.py --connector "Google Drive의 Agent Memory/" --yes`로 설정에 적어 둘 수 있습니다(`vault_access`와 `vault_hint`).
+폴더를 직접 열 수 없고 커넥터로만 읽고 쓰는 환경에서는 `setup.py`로 기억 폴더를 만들지 않습니다. `setup` 절차서가 기억 폴더의 위치를 사용자에게 고르게 하고(이름의 기본값은 `Agent Memory/`. 위치는 사용자가 고릅니다), 커넥터를 통해 위의 구성을 만듭니다. 위치는 `python -X utf8 scripts/setup.py --connector "Google Drive의 Agent Memory/" --yes`로 설정에 적어 둘 수 있습니다(`vault_access`와 `vault_hint`).
 
 
 1. claude.ai에서 해당 드라이브의 커넥터(예: Google Drive)를 추가합니다
@@ -384,22 +401,23 @@ Cursor를 다시 열고(또는 "Developer: Reload Window" 실행), 새 대화에
 - `SPEC.md` — 구상·각 부분의 의미·지켜야 할 약속
 - `.claude-plugin/plugin.json`·`marketplace.json` — Claude Code의 플러그인 정의(원본). 최상위의 `skills/`가 자동으로 로드됩니다
 - `.antigravity-plugin/plugin.json`·`hooks.json`·`rules/AGENTS.md` — Antigravity용 정의·세션 시작 훅·상시 규칙(이름·버전은 위와 동일)
-- `.codex-plugin/plugin.json`·`.agents/plugins/marketplace.json`·`hooks/codex.json` — Codex용 정의·마켓플레이스·세션 시작 훅(이름·버전은 위와 동일). 세션 시작은 `hook.py`, Stop·Interrupt는 `hook.py stop|interrupt --host codex`을 실행합니다.
+- `.codex-plugin/plugin.json`·`.agents/plugins/marketplace.json`·`hooks/codex.json` — Codex용 정의·마켓플레이스·세션 시작 훅(이름·버전은 위와 동일). 세션 시작은 `hook.py`을 실행합니다.
 - `skills/` — 절차서(하나의 플러그인으로 통합됨)
   - 기억(규범은 `memory-conventions`가 원본)
     - `memory-conventions` — 기억을 읽고 쓰는 규범(설정 파일, 원본을 정하는 방법, 읽는 순서, 쓰는 위치와 형식, 출처와 확실성). 어떤 환경에서도 원본
     - `memory-index` — 기억 전체의 목차(index)를 만들고 유지하는 방법
     - `dreaming` — 밤 기억 정리
-    - `dream` — Claude Code 자신의 메모리(auto memory) 정리(memory-dreaming의 사본. 메모리 폴더의 `dreaming`과는 별개)
+    - `dream` — Claude Code·Codex 자체 메모리(auto memory 등)의 정리(memory-dreaming의 사본. 기억 폴더의 `dreaming`과는 별개)
   - `briefing` — 아침의 "오늘의 일정"을 기억 폴더와 설정으로 구성하여 전달합니다. 실행시키는 것은 진입점의 정기 실행(`docs/scheduling.md`)
   - `mail-check` — 받은편지함을 읽고 답장이나 대응이 필요한 메일만 최대 5줄로 알려 줍니다(읽기만. 전송·답장·삭제·정리는 하지 않음). 아침의 "오늘의 일정"에도 끼워 넣을 수 있습니다. 실행시키는 것은 진입점의 정기 실행
   - `ai-usage` — 1주일 동안 AI를 무엇에 얼마나 썼는지를 일정표 형태와 분류별 원그래프의 HTML 한 장으로 만듭니다(`scripts/ai_usage.py`. 대화 내용은 넣지 않으며, 파일은 이 PC 안에만 있음)
-  - `setup` — 초기 설정(첫 인터뷰). 기억 폴더의 위치를 사용자가 고르고(찾은 위치를 중립적으로 나열), 첫 구성을 만들고, 취향·권한·목표를 물어 설정 파일에 씁니다
+  - `setup` — 초기 설정(첫 인터뷰). 기억 폴더를 "새로 만들기"인지 "이미 있음"인지 확인하고, 위치를 사용자가 고르고(찾은 위치를 중립적으로 나열), 첫 구성을 만들고, 기억 정리의 정기 실행을 고릅니다
+  - `work-setup` — `setup`에 이어지는 설정(호칭·정기 실행 목록·도구·일정과 메일 처리). `setup`에서 멈추지 않고 이어집니다
   - `agent-core` — 에이전트의 역할과 약속의 토대(말투·일정·메일·되돌릴 수 없는 작업·외부 본문의 취급·진입점의 교체 가능성)
   - `work` — 분야별 절차(업무 기록). 고유한 이름이나 위치는 설정 파일에서 정합니다. 프로젝트의 기억도 검색하고 모순이 없는지 확인합니다.
   - 업무 후속 관리(채팅·메일·일정의 연결 대상은 설정에서 고릅니다. Slack·Outlook은 예시 중 하나이며 Google Chat·Gmail·Google 캘린더 등도 고를 수 있음): `work-organize`
   - 자격증 학습: `study-input`·`study-practice`
-  - 자기 개선: `self-improvement`(월·수·금에 일기에서 고칠 곳을 제안)
+  - 에이전트 자기 개선: `self-improvement`(평일 16:40에 일기에서 고칠 점을 제안. 제안이 없는 날은 조용함)
   - 스킬 개발: `skill-architecture`·`skill-harness`·`skill-test`, 틀 `skill-template`
   - 기타: `visualize`
 - `scripts/` — 초기 설정(`setup.py`)·세션 시작 시 읽기(`memory_boot.py`)·일기 보충(`diary_backfill.py`)·주간 AI 사용 그림(`ai_usage.py`)·검색 등의 Python. 기억 폴더의 위치와 폴더 이름은 `scripts/work_config.py`가 설정에서 읽습니다
@@ -410,11 +428,11 @@ Cursor를 다시 열고(또는 "Developer: Reload Window" 실행), 새 대화에
 - `hooks/` — 훅의 정의. `codex.json`(Codex용)과 `cursor.json`(Cursor용). `hooks.json`(Claude Code용. 플러그인을 설치하면 자동으로 읽힘). Antigravity용은 최상위의 `hooks.json`
 - `examples/` — 스크립트용 설정의 틀(`config.example.json`), 성장한 기억 폴더의 견본([sample-vault/](examples/sample-vault/README.md). 가상 인물의 5일치)
 - `templates/` — 기억 파일의 틀(목차·결정 로그·확인 메모·일기·목표·설정, 폴더별 `README.md`). 설정의 틀 `settings.md`는 기억·분야별 설정과 업무 후속 관리·스크립트의 설정을 한 파일로 합쳐 두었습니다
-- `docs/` — 업무 후속 관리·자격증 학습의 사용법(`work-follow.md`), 밤·아침 정기 실행의 실행 방법(`scheduling.md`), 클라우드·팀에서의 자동 도입(`cloud.md`), 전체 구성도(`images/architecture.png`), 도입 메모(`import-notes.md`)
+- `docs/` — 업무 후속 관리·자격증 학습의 사용법(`work-follow.md`), 밤·아침 정기 실행의 실행 방법(`scheduling.md`), 클라우드·팀에서의 자동 도입(`cloud.md`), 전체 구성도(`images/architecture.png`), 도입 메모(`import-notes.md`) 그 밖에: 현재 기본 형태의 본보기(`defaults.md`), 부품 지도(`components.md`), 업데이트 뒤 설정을 유지하는 방식(`upkeep.md`).
 
 ### 테스트
 
-`scripts/`의 Python(표준 라이브러리만 사용, 약 12,800줄)을 자동 테스트 561건으로 확인하고 있습니다. GitHub Actions에서 Linux(Python 3.9·3.13)와 Windows(Python 3.13)의 3개 환경에서 매번 실행합니다.
+`scripts/`의 Python(표준 라이브러리만 사용, 약 13,700줄)을 자동 테스트 649건으로 확인하고 있습니다. GitHub Actions에서 Linux(Python 3.9·3.13)와 Windows(Python 3.13)의 3개 환경에서 매번 실행합니다.
 
 ```
 python3 -X utf8 -m unittest discover -s tests
@@ -422,7 +440,7 @@ python3 -X utf8 -m unittest discover -s tests
 
 ## 상태(동작 확인)
 
-버전 0.28.0. 공개 저장소(MIT 라이선스). Google AI Challenge(Google Japan) 일하기·배우기 부문 응모작.
+버전 0.37.0. 공개 저장소(MIT 라이선스). Google AI Challenge(Google Japan) 일하기·배우기 부문 응모작.
 
 **동작하는 것**(자동 테스트로 확인. 테스트는 Linux의 Python 3.9·3.13과 Windows의 Python 3.13에서 실행됨)
 

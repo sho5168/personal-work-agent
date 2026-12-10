@@ -20,9 +20,24 @@
 ![使用前后对比：普通 AI 每次都会忘记，这个代理会记住并成长](docs/images/before-after.svg)
 
 - **从对话开始**：只需发送「設定を始める」（"开始设置"）并回答问题，存放记忆的文件夹，以及每天早上的日程、晚上的整理、自我改进的检查等定期任务就都准备好了。无需输入命令，也无需编写设置文件
-- **越用越好用**：每次对话，它都会记住你做出的决定和你的工作方式。夜间通过"Dreaming"整理记忆；每周一、三、五，它会根据对话中出现的不满和纠正，自己生成新技能并测试，没有问题就从下次开始使用
+- **越用越好用**：每次对话，它都会记住你做出的决定和你的工作方式。傍晚通过"Dreaming"整理记忆，"Agent 自我改进"会根据对话中出现的不满和纠正提出新技能的方案；获批后自己创建并测试，没有问题就从下次开始使用
 - **记忆属于你自己**：记忆和技能保存为你所选文件夹中的普通文本文件。插件对每个人都一样，不同的只有记忆文件夹
 - **该停的地方一定会停**：在删除、发送、付款等无法撤销的操作之前，一定会先展示内容并请你确认
+- **只有四根支柱**：定期任务・学习支持・技能开发・记忆。每个部件只做一件事，通过小小的约定相连（`docs/components.md`）
+- **更新后设置不会过时**：更新之后，已在使用的人的设置和定期任务会自动保持为当前的默认形态（`docs/defaults.md`）。用户自己改过的内容不会被动（`docs/upkeep.md`）
+
+### 默认的定期任务
+
+首次设置的最后会显示带编号的清单。只需选编号；时间和频率之后可以改（说"帮我修改定期任务"即可）。要运行，需要应用保持打开、电脑保持唤醒。
+
+| 定期任务 | 默认的日期・时间 | 做什么 |
+|---|---|---|
+| 记忆整理 | 工作日 17:00 | 把日记中的收获移入记忆，检查重复和矛盾，重建目录 |
+| 今日安排 | 工作日 8:45 | 从日程和记忆中的任务里，只挑出今天需要的并送达 |
+| 邮件检查 | 每天 8:30・12:00・15:00・16:30 | 告知需要回复或处理的邮件（只读） |
+| 智能体自我改进 | 工作日 16:40 | 根据不满和纠正提出改进方案；没有方案的日子什么都不通知 |
+| 每周活动报告 | 每周一 9:00 | 把上周的 AI 使用情况做成一页 HTML |
+| 每月活动报告 | 每月第一个工作日 9:10 | 同上，针对上个月 |
 
 ## 工作原理
 
@@ -34,8 +49,8 @@
 
 1. **读取**：会话开始时，记忆文件夹的位置、设置文件的要点、目录、决定日志的最新几行、确认备忘中未解决的事项，以及写入规则，会自动载入（`scripts/memory_boot.py`。Claude Code 通过插件的 `hooks/hooks.json`、Antigravity・Codex・Cursor 通过各自入口的钩子载入）。记忆文件夹通过连接器访问时，载入的是通过连接器读取的规则
 2. **写入**：对话中，已决定的事项、偏好和"请记住"的内容写到 `decisions.md` 的开头；与本人工作相关的内容写到 `profile/`；每轮结束时写入 `diary/` 日记的"日志"一节，当场完成
-3. **整理（夜间・`dreaming`）**：把日记日志中的收获移入 `profile/` 等位置，检查重复、臃肿和矛盾，并重建目录。记录之间的不一致会写进确认备忘，第二天早上在"今日日程"中询问你。漏写的对话，会从本地的对话日志中查找并补进日记（`scripts/diary_backfill.py`。仅限 Claude Code。不保存对话全文）
-4. **培养（周一・周三・周五・`self-improvement`）**：根据对话中出现的不满和纠正提出改进方案，获批后创建技能并测试，只有通过的才开始使用（见下文"自我改进的机制"）
+3. **整理记忆（傍晚・`dreaming`）**：把日记日志中的收获移入 `profile/` 等位置，检查重复、臃肿和矛盾，并重建目录。记录之间的不一致会写进确认备忘，第二天早上在"今日日程"中询问你。漏写的对话，会从本地的对话日志中查找并补进日记（`scripts/diary_backfill.py`。仅限 Claude Code。不保存对话全文）
+4. **培养（工作日 16:40・`self-improvement`）**：根据对话中出现的不满和纠正提出改进方案，获批后创建技能并测试，只有通过的才开始使用（见下文"自我改进的机制"）
 
 夜间和早晨的唤醒方式（Claude、Codex、Antigravity 桌面应用的定期任务。只要说"帮我设置定期任务"，智能体就会创建）见 `docs/scheduling.md`。记忆读写的规范见 `skills/memory-conventions`。想停用时，设置环境变量 `WORK_AGENT_MEMORY_BOOT=0`（只会停止会话开始时的自动载入）。
 
@@ -43,7 +58,7 @@
 
 ![自我改进：从不满中提出建议，批准后做出的技能在通过测试前不会使用](docs/images/self-improvement.svg)
 
-每周一、三、五的定期任务（`self-improvement`），会从最近 7 天的日记、决定日志和确认备忘中找出不满、纠正、返工和重复的请求，最多提出 3 条改进方案。不会仅凭猜测提案，只有在同类事情出现 2 次以上，或用户明确表达了不满时才会提出。
+每个工作日 16:40 的定期任务（`self-improvement`），会从最近 7 天的日记、决定日志和确认备忘中找出不满、纠正、返工和重复的请求，最多提出 3 条改进方案。不会仅凭猜测提案，只有在同类事情出现 2 次以上，或用户明确表达了不满时才会提出。没有可提的方案时，什么都不通知，安静地结束。
 
 获批后，按以下顺序进行。**在通过测试之前，不会放进平时使用的版本。**
 
@@ -70,14 +85,15 @@
 - **两者只安装一个**。叠加安装会出现两个同名的 `dreaming`。安装本插件后不需要 one-memory
 - 唯一的正本是 personal-work-agent。one-memory 和 memory-dreaming 由这里用 `tools/export_plugin.py` 生成，不在那边直接修改
 
-## 整理 Claude 自己的记忆（内置 memory-dreaming）
+## 整理智能体自己的记忆（内置 memory-dreaming）
 
-本插件内置了 [memory-dreaming](https://github.com/sho5168/memory-dreaming)，用来整理 Claude Code 自身的记忆（auto memory：`~/.claude/projects/` 下的 `MEMORY.md` 和主题文件）。它与整理记忆文件夹的 `dreaming` 是两回事。
+本插件内置了 [memory-dreaming](https://github.com/sho5168/memory-dreaming)，用来整理 Claude Code 自身的记忆（auto memory：`~/.claude/projects/` 下的 `MEMORY.md` 和主题文件）以及 Codex 的记忆（`~/.codex/memories/`）。它与整理记忆文件夹的 `dreaming` 是两回事。
 
 - 技能 `dream`：检查 → 计划 → 批准 → 应用。默认先提出方案，等你批准
 - 会话开始时做只读检查，只在有值得注意的地方时才提示。会话结束时只记录时间
 - 修改前一定先备份。不删除文件，而是移动到 `archive/`
 - 要关闭钩子，请在 `~/.claude/memory-dreaming/settings.json` 中写入 `{"hooks": false}`
+- Codex 的记忆由 Codex 自己生成，手动修改可能在下次整理时被覆盖，所以以只读为主。应用时即使在 `auto` 模式也每次都要批准，`rollout_summaries/` 和 `skills/` 不会被动。要排除 Codex，请在同一个 `settings.json` 中写入 `{"codex": false}`。会话开始时的提示在 Claude Code 和 Codex 中生效（Cursor 没有内置记忆；Antigravity 的 Knowledge 留待以后的版本）
 
 如果你之前装过单独的 memory-dreaming，请卸载它（即使两者都装了，钩子在同一会话里也不会重复提示，但一份就够了）。
 
@@ -160,10 +176,11 @@ Codex 的安装方法请看下文"在 Codex 中使用"。
 
 在第一次对话中，智能体会用通俗的语言做下面这些事。你只需回答即可。
 
-- 询问记忆文件夹的位置，列出选项（不做推荐），由你自己选择
+- 用编号询问记忆文件夹（存放记忆的文件夹）：「1 新建 / 2 已有」。新建时从选项中选位置（不做推荐；新文件夹名为 `Agent Memory`）。已有时直接沿用那个位置和名称
 - 由智能体创建文件夹和最初的文件
-- 先询问称呼方式（称呼・语气）和定期任务（只需选择。由智能体创建应用的定期任务），然后询问工作情况（常用工具・每周例会・日程和邮件的处理方式・希望它记住的事）。不想回答的可以回答"以后再说"
-- 把你的回答写入设置、目标和工作笔记
+- 询问称呼方式（称呼・语气），定期任务则以带默认时间的编号清单给出，只需选编号（时间和频率之后可以改。由智能体在聊天中注册，不操作屏幕）。然后询问工作情况（常用工具・每周例会・日程和邮件的处理方式）。不想回答的可以回答"以后再说"
+- 把你的回答写入设置和工作笔记
+- 以上一气呵成，一个流程走完（首次设置 `setup` → 后续的 `work-setup`），中途不停
 - 最后用「覚えて: 〜」（"请记住：……"）当场确认记忆在起作用
 
 
@@ -297,11 +314,11 @@ python -X utf8 scripts/setup.py
   - 模板在 `templates/`（文件夹的 `README.md` 在 `templates/folders/<名称>/`）
 - 不使用交互方式时，运行 `python -X utf8 scripts/setup.py --vault <路径> --host claude-code --yes`。只加 `--yes` 而不加 `--vault`，则会停下而不是替你选位置（位置由你决定）
 
-之后对智能体说「設定を始める」（"开始设置"），`setup` 操作手册会询问称呼・语气、日程和邮件的权限、使用的领域和目标，并写入设置文件、`GOAL.md` 和 `decisions.md`。
+之后对智能体说「設定を始める」（"开始设置"），`setup` 操作手册会确认记忆文件夹，接着 `work-setup` 操作手册会询问称呼・语气、定期任务、使用的工具、日程和邮件的处理方式，并写入设置文件和 `decisions.md`。
 
 #### 记忆文件夹在云盘上时
 
-在无法直接打开文件夹、只能通过连接器读写的环境中，`setup.py` 不会创建记忆文件夹。`setup` 操作手册会让用户选择记忆文件夹的位置（推荐云盘最上层的 `Agent Memory/` 文件夹），并通过连接器创建上述结构。位置可以用 `python -X utf8 scripts/setup.py --connector "Google Drive 中的 Agent Memory/" --yes` 写入设置（`vault_access` 和 `vault_hint`）。
+在无法直接打开文件夹、只能通过连接器读写的环境中，`setup.py` 不会创建记忆文件夹。`setup` 操作手册会让用户选择记忆文件夹的位置（名称默认为 `Agent Memory/`，位置由用户选择），并通过连接器创建上述结构。位置可以用 `python -X utf8 scripts/setup.py --connector "Google Drive 中的 Agent Memory/" --yes` 写入设置（`vault_access` 和 `vault_hint`）。
 
 
 1. 在 claude.ai 中添加该云盘的连接器（例：Google Drive）
@@ -384,22 +401,23 @@ git clone https://github.com/sho5168/personal-work-agent ~/.cursor/plugins/local
 - `SPEC.md` — 构想・各部分的含义・必须遵守的约定
 - `.claude-plugin/plugin.json`・`marketplace.json` — Claude Code 的插件定义（正本）。根目录的 `skills/` 会被自动载入
 - `.antigravity-plugin/plugin.json`・`hooks.json`・`rules/AGENTS.md` — Antigravity 用的定义・会话开始的钩子・常驻规则（名称・版本与上面相同）
-- `.codex-plugin/plugin.json`・`.agents/plugins/marketplace.json`・`hooks/codex.json` — Codex 用的定义・市场・会话开始的钩子（名称・版本与上面相同）。会话开始时运行 `hook.py`，Stop・Interrupt 运行 `hook.py stop|interrupt --host codex`。
+- `.codex-plugin/plugin.json`・`.agents/plugins/marketplace.json`・`hooks/codex.json` — Codex 用的定义・市场・会话开始的钩子（名称・版本与上面相同）。会话开始时运行 `hook.py`。
 - `skills/` — 操作手册（已整合为一个插件）
   - 记忆（规范以 `memory-conventions` 为准）
     - `memory-conventions` — 记忆读写的规范（设置文件、正本的确定方式、阅读顺序、写入位置和格式、出处和可信度）。在任何环境中都以它为准
     - `memory-index` — 记忆整体目录（index）的制作和维护方法
     - `dreaming` — 夜间记忆整理
-    - `dream` — 整理 Claude Code 自身的记忆（auto memory；memory-dreaming 的副本，与记忆文件夹的 `dreaming` 不同）
+    - `dream` — 整理 Claude Code・Codex 自身的记忆（auto memory 等；memory-dreaming 的副本，与记忆文件夹的 `dreaming` 不同）
   - `briefing` — 根据记忆文件夹和设置，生成并送达早上的"今日日程"。唤醒由入口的定期任务负责（`docs/scheduling.md`）
   - `mail-check` — 读取收件箱，只用最多 5 行告知需要回复或处理的邮件（只读。不发送・回复・删除・整理）。也可以插入早上的"今日日程"。唤醒由入口的定期任务负责
   - `ai-usage` — 把一周内在什么事上花了多少 AI 的情况，做成日程表形式加按类别的饼图的一页 HTML（`scripts/ai_usage.py`。不包含对话内容，文件只留在这台电脑内）
-  - `setup` — 首次设置（初始访谈）。由用户选择记忆文件夹的位置（把找到的位置中立地列出），创建最初的结构，询问偏好・权限・目标并写入设置文件
+  - `setup` — 首次设置（初始访谈）。确认记忆文件夹是"新建"还是"已有"，由用户选择位置（把找到的位置中立地列出），创建最初的结构，并选择记忆整理的定期任务
+  - `work-setup` — 接在 `setup` 之后的设置（称呼・定期任务清单・工具・日程和邮件的处理方式）。从 `setup` 不停顿地接续
   - `agent-core` — 智能体的角色和约定的基础（语气・日程・邮件・无法撤销的操作・外部正文的处理・入口的可替换性）
   - `work` — 按领域划分的操作手册（工作记录）。专有名称和位置由设置文件决定。还会检索项目的记忆，并确认有没有矛盾。
   - 工作跟进（聊天・邮件・日程的连接目标在设置中选择。Slack・Outlook 只是例子之一，也可以选 Google Chat・Gmail・Google 日历等）：`work-organize`
   - 资格学习：`study-input`・`study-practice`
-  - 自我改进：`self-improvement`（每周一、三、五根据日记提出需要改进之处）
+  - 自我改进：`self-improvement`（每个工作日 16:40 根据日记提出需要改进之处；没有方案的日子保持安静）
   - 技能开发：`skill-architecture`・`skill-harness`・`skill-test`，模板 `skill-template`
   - 其他：`visualize`
 - `scripts/` — 首次设置（`setup.py`）・会话开始的载入（`memory_boot.py`）・日记补读（`diary_backfill.py`）・每周 AI 使用图（`ai_usage.py`）・搜索等 Python。记忆文件夹的位置和文件夹名称由 `scripts/work_config.py` 从设置中读取
@@ -410,11 +428,11 @@ git clone https://github.com/sho5168/personal-work-agent ~/.cursor/plugins/local
 - `hooks/` — 钩子的定义。`codex.json`（Codex 用）和 `cursor.json`（Cursor 用）。`hooks.json`（Claude Code 用，安装插件后会自动读取）。Antigravity 用的是根目录的 `hooks.json`
 - `examples/` — 脚本用的设置模板（`config.example.json`），以及成长之后的记忆文件夹示例（[sample-vault/](examples/sample-vault/README.md)。虚构人物的 5 天记录）
 - `templates/` — 记忆文件的模板（目录・决定日志・确认备忘・日记・目标・设置，以及各文件夹的 `README.md`）。设置的模板 `settings.md`，把记忆・各领域的设置和工作跟进・脚本的设置合并成了一份
-- `docs/` — 工作跟进・资格学习的用法（`work-follow.md`），夜间・早晨定期任务的唤醒方式（`scheduling.md`），云端・团队的自动部署（`cloud.md`），整体结构图（`images/architecture.png`），导入笔记（`import-notes.md`）
+- `docs/` — 工作跟进・资格学习的用法（`work-follow.md`），夜间・早晨定期任务的唤醒方式（`scheduling.md`），云端・团队的自动部署（`cloud.md`），整体结构图（`images/architecture.png`），导入笔记（`import-notes.md`） 另有：现行默认形态的范本（`defaults.md`）、部件地图（`components.md`）、更新后保持设置的机制（`upkeep.md`）。
 
 ### 测试
 
-`scripts/` 的 Python（只用标准库，约 12,800 行），由 561 个自动测试来验证。通过 GitHub Actions，每次都在 Linux（Python 3.9・3.13）和 Windows（Python 3.13）这 3 个环境中运行。
+`scripts/` 的 Python（只用标准库，约 13,700 行），由 649 个自动测试来验证。通过 GitHub Actions，每次都在 Linux（Python 3.9・3.13）和 Windows（Python 3.13）这 3 个环境中运行。
 
 ```
 python3 -X utf8 -m unittest discover -s tests
@@ -422,7 +440,7 @@ python3 -X utf8 -m unittest discover -s tests
 
 ## 状态（运行验证）
 
-版本 0.28.0。公开仓库（MIT 许可证）。参赛作品：Google AI Challenge（Google Japan）「工作・学习」部门。
+版本 0.37.0。公开仓库（MIT 许可证）。参赛作品：Google AI Challenge（Google Japan）「工作・学习」部门。
 
 **可以运行的部分**（由自动测试验证。测试在 Linux 的 Python 3.9・3.13 和 Windows 的 Python 3.13 上运行）
 
