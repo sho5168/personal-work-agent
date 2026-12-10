@@ -2,13 +2,13 @@
 
 <!-- このファイルは scripts/upkeep.py が作る。手で直さない（直すのは scripts/upkeep_rules.py と雛形。そのあと `python -X utf8 scripts/upkeep.py defaults --write`）。 -->
 
-いまの版（personal-work-agent 0.35.6）の既定の形。すでに使っている人の設定・登録・記憶フォルダを、この手本と見比べて、旧い形だけを直す案にする（`docs/upkeep.md`）。機械で読む形は `python -X utf8 scripts/upkeep.py schedules --json`。
+いまの版（personal-work-agent 0.35.7）の既定の形。すでに使っている人の設定・登録・記憶フォルダを、この手本と見比べて、旧い形だけを直す案にする（`docs/upkeep.md`）。機械で読む形は `python -X utf8 scripts/upkeep.py schedules --json`。
 
 **利用者が自分で変えたもの（手本にも旧い形にも一致しないもの）は直さない。**
 
 ## 版
 
-- プラグイン: personal-work-agent 0.35.6
+- プラグイン: personal-work-agent 0.35.7
 - 記憶フォルダの形式: 1（`.agent/format.json` に記録。変えるときは `scripts/migrate.py` の移行の段）
 
 ## 記憶フォルダの既定の形
@@ -62,7 +62,7 @@
 | briefing | 今日の予定 | 月〜金 9:00 | briefing の手順で今日の予定を作って届けて | personal-work-agent |
 | self-improve | Agent自己改善 | 月・水・金 10:00 | self-improvement の手順でAgent自己改善をして | personal-work-agent |
 | mail | メールの確認 | 毎日 8:45・12:00・15:00・16:45 | mail-check の手順でメールを確認して | personal-work-agent |
-| weekly-report | 週次活動レポート | 毎週金曜 16:30 | ai-usage の手順で週次活動レポートを作って | personal-work-agent |
+| weekly-report | 週次活動レポート | 毎週金曜 16:50 | ai-usage の手順で週次活動レポートを作って | personal-work-agent |
 | monthly-report | 月次活動レポート | 毎月の最後の平日 16:30 | ai-usage の手順で月次活動レポートを作って（今月の最後の平日だけ） | personal-work-agent |
 
 ## 外した定期実行（残っていれば消す案）
@@ -88,8 +88,9 @@
 | mail | 時刻 | 毎日 9:00・12:00・15:00・18:00 | 毎日 8:45・12:00・15:00・16:45 | 0.35.6 |
 | weekly-report | 名前 | AI利用の図 | 週次活動レポート | 0.29.0 |
 | weekly-report | 依頼文 | ai-usage の手順で今週のAI利用の図を作って | ai-usage の手順で週次活動レポートを作って | 0.29.0 |
-| weekly-report | 時刻 | 毎週日曜 20:00 | 毎週金曜 16:30 | 0.29.0 |
-| weekly-report | 時刻 | 毎週金曜 16:15 | 毎週金曜 16:30 | 0.35.5 |
+| weekly-report | 時刻 | 毎週日曜 20:00 | 毎週金曜 16:50 | 0.29.0 |
+| weekly-report | 時刻 | 毎週金曜 16:15 | 毎週金曜 16:50 | 0.35.5 |
+| weekly-report | 時刻 | 毎週金曜 16:30 | 毎週金曜 16:50 | 0.35.7 |
 | monthly-report | 名前 | AI利用の図 | 月次活動レポート | 0.29.0 |
 | monthly-report | 依頼文 | ai-usage の手順で今月のAI利用の図を作って（今月の最後の平日だけ） | ai-usage の手順で月次活動レポートを作って（今月の最後の平日だけ） | 0.29.0 |
 

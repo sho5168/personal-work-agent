@@ -357,7 +357,7 @@ class SetupTriggerAndOrder(unittest.TestCase):
 
     def test_default_times_do_not_overlap(self):
         text = self.read('docs/scheduling.md')
-        for word in ('月〜金 9:00', '毎週金曜 16:30', '毎月の最後の平日 16:30', '同じ時刻に2つの定期実行を置かない',
+        for word in ('月〜金 9:00', '毎週金曜 16:50', '毎月の最後の平日 16:30', '同じ時刻に2つの定期実行を置かない',
                      '17:00 までに始まるよう前へずらし、記憶整理を最後にしている',
                      '日記に残った1日分をまとめて整理するため'):
             with self.subTest(word=word):
@@ -366,7 +366,7 @@ class SetupTriggerAndOrder(unittest.TestCase):
         self.assertNotIn('17:40', text)
         # 夕方の順: 週次 < 月次 < 記憶整理（17:00 が最後）
         note = text.split('### 時刻は重ねない', 1)[1].split('\n## ', 1)[0]
-        order = [note.index(w) for w in ('金曜 16:30', '最後の平日 16:30', '記憶整理（17:00）')]
+        order = [note.index(w) for w in ('最後の平日 16:30', '金曜 16:50', '記憶整理（17:00）')]
         self.assertEqual(order, sorted(order))
         self.assertIn('平日 9:00', work_settings())
         self.assertNotIn('日次点検（16:45）', note)
