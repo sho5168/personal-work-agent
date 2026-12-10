@@ -2,7 +2,7 @@
 
 記憶のエンジンの「拾い直す」「育てる」は、夜間や決まった曜日・時刻に、手順書を呼んで動かす。プラグインは時刻を持たない。起こす役は、**自分が使っているデスクトップアプリの定期実行（自動化）の機能**に任せる。専門の知識は要らない。**主な道は、エージェント自身が、いま使っているアプリの中で定期実行を作ること**。利用者は「定期実行を設定して」と言い、選ぶだけの質問に答え、出てきた一覧に1回「はい」と言うだけでよい。画面を開いて自分で作る手順は、エージェントがそのアプリでどうしても作れないときの予備。
 
-**対象はデスクトップアプリ（Claude・Codex・Antigravity）の定期実行だけ。** CLI（ターミナルの Claude Code・Antigravity の CLI など）と Cursor での定期実行は想定しない。それらの入口では、必要なときに「記憶整理をして」「エージェント自己改善をして」などと頼めば、その場で同じ手順が動く。
+**対象はデスクトップアプリ（Claude・Codex・Antigravity）の定期実行だけ。** CLI（ターミナルの Claude Code・Antigravity の CLI など）と Cursor での定期実行は想定しない。それらの入口では、必要なときに「記憶整理をして」「Agent自己改善をして」などと頼めば、その場で同じ手順が動く。
 
 画面の名前や場所は、アプリのバージョンで変わることがある。見つからないときは、エージェントに「定期実行を設定して」と頼んで、アプリ自身に作らせるのが確実。
 
@@ -12,7 +12,7 @@
 |---|---|---|
 | 平日の夕方（既定: 月〜金 17:00） | `dreaming の手順で記憶整理をして` | `dreaming`（日記の拾い直し（下記）→ 学びを `profile/` などへ移す → 掃除 → 目次の作り直し） |
 | 朝（既定: 月〜金 9:00） | `briefing の手順で今日の予定を作って届けて` | `briefing`（カレンダーと、記憶にあるタスクから、今日必要なものを選んで伝える。届け方は設定の「今日の予定」欄） |
-| 月・水・金 10:00 | `self-improvement の手順でエージェント自己改善をして` | `self-improvement`（直近7日の日記から不満・訂正・繰り返しを見つけ、最大3件を `review-notes.md` に提案する。直すのは承認のあと） |
+| 月・水・金 10:00 | `self-improvement の手順でAgent自己改善をして` | `self-improvement`（直近7日の日記から不満・訂正・繰り返しを見つけ、最大3件を `review-notes.md` に提案する。直すのは承認のあと） |
 | 日中（既定: 毎日 9:15・12:00・18:00） | `mail-check の手順でメールを確認して` | `mail-check`（前回の確認から今までの受信トレイを読み、返事や対応が要るメールだけを最大5行で知らせる。読むだけ。メールのコネクタが要る。届け方は設定の「メールの確認」欄） |
 | 毎週金曜 16:15 | `ai-usage の手順で週次活動レポートを作って` | `ai-usage`（日記の「ログ」の行だけから、1週間のAIの使い方を予定表と円グラフの1枚のHTMLにする。ファイルはこのPCの中だけ） |
 | 毎月の最後の平日 16:30 | `ai-usage の手順で月次活動レポートを作って（今月の最後の平日だけ）` | `ai-usage`（同じ日記の行から、1か月の日ごとの棒と分類の円グラフの1枚のHTMLにする。最後の平日かどうかは、スクリプトが見分ける。下記の「月次活動レポート」） |
@@ -29,7 +29,7 @@
 
 ## 定期実行ごとの会話（チャット）
 
-**定期実行1つにつき、アプリの定期実行（定期タスク・自動化）を1つ、名前（上の表）を付けて作る。** どのアプリでも、実行は人のいない会話として始まり、結果と履歴は、その定期実行の名前のところに集まる。「今日の予定」「エージェント自己改善」などが、それぞれ別の置き場を持つ。実行の中身を見たいときは、その定期実行の名前から開く。
+**定期実行1つにつき、アプリの定期実行（定期タスク・自動化）を1つ、名前（上の表）を付けて作る。** どのアプリでも、実行は人のいない会話として始まり、結果と履歴は、その定期実行の名前のところに集まる。「今日の予定」「Agent自己改善」などが、それぞれ別の置き場を持つ。実行の中身を見たいときは、その定期実行の名前から開く。
 
 **1つの固定チャットに毎回戻って実行することは、公式の文書が確かめられるアプリでは、Claude デスクトップと Antigravity ではできない。** 実行のたびに新しい会話が始まる。これは記憶整理などの設計に合っている（毎回まっさらで、記憶フォルダを読んで動くため。1つのチャットに積み続けると文脈が膨らむ）。アプリごとの違いを隠さず、次の通りにする。
 
@@ -50,7 +50,7 @@
 | 記憶整理 | 記憶整理 | Memory tidy | 记忆整理 | 記憶整理 | 기억 정리 | Orden de la memoria | Rangement de la mémoire | Gedächtnis aufräumen | Organização da memória | Rapikan memori | Dọn dẹp bộ nhớ | मेमोरी की सफ़ाई |
 | 今日の予定 | 今日の予定 | Today's plan | 今日安排 | 今日行程 | 오늘의 일정 | Plan de hoy | Programme du jour | Plan für heute | Plano de hoje | Rencana hari ini | Kế hoạch hôm nay | आज की योजना |
 | メールの確認 | メールの確認 | Mail check | 邮件检查 | 郵件檢查 | 메일 확인 | Revisión del correo | Vérification des e-mails | Mail-Check | Verificação de e-mails | Cek email | Kiểm tra email | ईमेल जाँच |
-| エージェント自己改善 | エージェント自己改善 | Agent self-improvement | 智能体自我改进 | 代理自我改進 | 에이전트 자기 개선 | Automejora del agente | Auto-amélioration de l'agent | Selbstverbesserung des Agenten | Autoaperfeiçoamento do agente | Peningkatan diri agen | Tự cải thiện của agent | एजेंट का आत्म-सुधार |
+| Agent自己改善 | Agent自己改善 | Agent self-improvement | 智能体自我改进 | 代理自我改進 | 에이전트 자기 개선 | Automejora del agente | Auto-amélioration de l'agent | Selbstverbesserung des Agenten | Autoaperfeiçoamento do agente | Peningkatan diri agen | Tự cải thiện của agent | एजेंट का आत्म-सुधार |
 | 週次活動レポート | 週次活動レポート | Weekly activity report | 每周活动报告 | 每週活動報告 | 주간 활동 리포트 | Informe semanal de actividad | Rapport d'activité hebdomadaire | Wöchentlicher Aktivitätsbericht | Relatório semanal de atividades | Laporan aktivitas mingguan | Báo cáo hoạt động hằng tuần | साप्ताहिक गतिविधि रिपोर्ट |
 | 月次活動レポート | 月次活動レポート | Monthly activity report | 每月活动报告 | 每月活動報告 | 월간 활동 리포트 | Informe mensual de actividad | Rapport d'activité mensuel | Monatlicher Aktivitätsbericht | Relatório mensal de atividades | Laporan aktivitas bulanan | Báo cáo hoạt động hằng tháng | मासिक गतिविधि रिपोर्ट |
 
@@ -100,7 +100,7 @@ Claude Code だけの話。Claude Code 自身の組み込みメモリ（`MEMORY.
   - アプリを起動していて、プロジェクトのフォルダがPCの中にある間だけ動く
   - 権限は「ワークスペースに書ける」（workspace-write）を勧める。「フルアクセス」にはしない
   - 許可が要る操作は、Triage に出る。よく使うものは前もって許可しておく
-  - スキルの試験は別のスレッドで行い、判定が済んだら、そのスレッドを立てた会話（親）がアーカイブする。取りこぼしはエージェント自己改善が片付ける
+  - スキルの試験は別のスレッドで行い、判定が済んだら、そのスレッドを立てた会話（親）がアーカイブする。取りこぼしはAgent自己改善が片付ける
 
 ## Antigravity（アプリ・IDE の `/automation`）
 
@@ -163,7 +163,7 @@ Claude デスクトップ・Codex・Antigravity の定期実行は、「毎月�
 ## うまく動いているかの確かめ方
 
 - 翌朝、記憶フォルダの `diary/` の前日の日記に、「ログ」節の行が増えているか
-- `review-notes.md` に、整理で見つけた確認・提案が足されているか（エージェント自己改善は `[提案] 自己改善:` の行）
+- `review-notes.md` に、整理で見つけた確認・提案が足されているか（Agent自己改善は `[提案] 自己改善:` の行）
 - 朝は、朝の時刻のあとに、チャットかメールに「今日の予定」が届いているか。届いていなければ アプリの定期実行の履歴（実行結果の画面）を見る
 - 昼と夕方に、チャットに（または本人宛てのメールで）要対応のメールの知らせが届いているか。日記のログに「メールの確認 — 要対応N件」の行が増えているか（次の確認はこの行の時刻から始まる）
 - 金曜の夕方に、`reports/` に `ai-usage-<日付>.html` ができているか。月の最後の平日には `ai-usage-month-<YYYY-MM>.html` もできているか

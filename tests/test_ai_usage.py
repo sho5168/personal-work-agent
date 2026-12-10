@@ -181,11 +181,11 @@ class Diary(unittest.TestCase):
         self.assertEqual([b['label'] for b in self.blocks(text)], ['本物の作業'])
 
     def test_new_and_old_names_are_both_automated_lines(self):
-        for phrase in ('記憶整理', 'エージェント自己改善', '週次活動レポート', '月次活動レポート',
+        for phrase in ('記憶整理', 'Agent自己改善', '週次活動レポート', '月次活動レポート',
                        '夜間の整理', '自己改善の点検', 'AI利用の図'):
             with self.subTest(phrase=phrase):
                 self.assertIn(phrase, ai_usage_count.AUTOMATED_PHRASES)
-        text = ('## ログ\n- 03:10 記憶整理 — 完了\n- 03:00 エージェント自己改善 — 提案1件\n- 20:00 週次活動レポート — 合計1時間\n'
+        text = ('## ログ\n- 03:10 記憶整理 — 完了\n- 03:00 Agent自己改善 — 提案1件\n- 20:00 週次活動レポート — 合計1時間\n'
                 '- 20:10 月次活動レポート — 今月 合計9時間\n- 03:20 夜間の整理 — 完了\n- 03:30 自己改善の点検 — 提案0件\n'
                 '- 20:20 AI利用の図 — 合計1時間\n- 10:00〜10:30（開発）本物の作業 — y\n')
         self.assertEqual([b['label'] for b in self.blocks(text)], ['本物の作業'])
@@ -198,7 +198,7 @@ class Diary(unittest.TestCase):
             text = base.replace('- 記憶整理：', '- ' + label)
             out = memory_extension.starter_text('settings.md', text, vault_names.parse(''))
             with self.subTest(label=label):
-                self.assertIn('- 受け取るもの：（例）記憶整理・今日の予定・エージェント自己改善', out)
+                self.assertIn('- 受け取るもの：（例）記憶整理・今日の予定・Agent自己改善', out)
                 self.assertIn('週次活動レポート・月次活動レポート', out)
 
     def test_private_lines_are_excluded_even_in_the_new_format(self):
