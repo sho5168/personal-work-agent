@@ -2,6 +2,12 @@
 
 新しい版が上。各版に「既存ユーザーへの影響」を1行書く（`なし` / `自動で移行` / `操作が必要（…）`）。書き方は `CONTRIBUTING.md`、形式を変えたときの移行は `export/one-memory/overlay/docs/migrations.md`（one-memory の `docs/migrations.md`）。0.22.0 以前は git の履歴から短くまとめ直したもの。
 
+## 0.38.0
+
+- Agent自己改善（`skills/self-improvement`）の進め方を3点直した（Google Research の Harness² との比較から、Sho が選んだ案）。(1) 効果の判定に4つ目の「**混ざっていて分からない**」を足した。1回の改善でいくつかの所を同時に変えたときや、差を支える出来事が1回きりのときに、当て推量をせずこれを選ぶ。あわせて、1件の改善で変えるのは1つのスキルか1つの規則だけとした。`scripts/growth_report.py` と試験もこの判定を数える（決定ログの行の形は `- YYYY-MM-DD [分野] 自己改善の効果: <内容> — <判定>` のまま）。(2) 提案する手段は軽いものから選ぶ（一度きりのミスは記録だけ → 繰り返す機械的な作業はスクリプト → 決まった多段の手順はスキル → ふつうの順番や心がけは短い規則）。「変えない」も正しい結論で、直したあとの前後比較で良くなっていなければ今の版を残す。(3) `skills/skill-test` の比較は、意味判断の部分を目隠し（前後をA・Bにして順番を入れ替え、判定のあとで明かす）で行い、機械的に確かめられる条件は決定的な検査を優先する
+- one-memory は 0.24.13（版のみ。これらのスキルは同梱しない）
+- 既存ユーザーへの影響: なし（手順書の変更。決定ログの既存の行はそのまま読める）
+
 ## 0.37.0
 
 - `dream`（エージェント自身のメモリの整理）が、Claude Code に加えて **Codex のメモリ**（`$CODEX_HOME` か `~/.codex` の下の `memories/`、無ければ `memories_v2/`）も対象にした（Sho の決定 2026-12-10）。ホストごとの違いは `scripts/claude_memory.py` に集め（`projects()` が Codex の分も返す。`host` 欄）、点検・控え・適用はそのまま使う。Codex のメモリは Codex が作る生成物で、手で直しても次の整理で上書きされうる（公式の説明）ため、**読むだけが基本**。`rollout_summaries/`・`skills/`・`raw_memories.md`・`memory_summary.md` は触らず（`memory_apply.py` も拒否）、frontmatter・目次の上限は当てず、適用は `auto` モードでも承認の印が毎回要る。利用者の CLAUDE.md は Codex の計画では触れない。`~/.claude/memory-dreaming/settings.json` の `{"codex": false}` で対象から外せる。セッション開始の案内（フック）は、Claude Code に加えて **Codex でも動く**（Sho の追加の依頼）: `hook.py` の session-start が、入口ごとに**その入口自身のメモリ**を読み取り専用で点検し（`memory_hook.py` の `locate_for`）、20時間に1回・重複と大きすぎるファイルがあるときだけ短く案内する。止めるのは `{"hooks": false}`。Cursor は 3.0 で組み込みのメモリを廃止、Antigravity の Knowledge は1件ごとのフォルダ（`metadata.json` と `artifacts/`）で形が違う（保存場所は第三者の資料のみで未確認）ので、フックは登録済みでも何もしない（Antigravity は、あとの版）

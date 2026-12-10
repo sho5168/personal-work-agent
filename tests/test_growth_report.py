@@ -33,7 +33,7 @@ class Growth(unittest.TestCase):
         # 先週（11-17〜11-23）
         write(self.root / 'diary' / '2026-11-20.md', '# x\n\n## ログ\n- 10:00 [訂正] a\n- 10:10 [訂正] b\n- 10:20 [不満] c\n')
         write(self.root / 'decisions.md', '# 決定ログ\n\n- 2026-11-29 [仕事] 週次は火曜\n- 2026-11-28 [仕事] 自己改善: 議事録スキルを新しく作った\n'
-              '- 2026-11-27 [仕事] 自己改善の効果: 議事録スキル — 効いた\n- 2026-11-20 [仕事] 古い決定\n')
+              '- 2026-11-27 [仕事] 自己改善の効果: 議事録スキル — 効いた\n- 2026-11-26 [仕事] 自己改善の効果: 週報の規則とスキル — 混ざっていて分からない\n- 2026-11-20 [仕事] 古い決定\n')
         write(self.root / 'decisions' / '2026-10.md', '# decisions 2026-10\n\n- 2026-10-20 [仕事] 月別へ移った行\n')
 
     def tearDown(self):
@@ -44,9 +44,10 @@ class Growth(unittest.TestCase):
         this, last = report['weeks'][0], report['weeks'][1]
         self.assertEqual((this['corrections'], this['complaints']), (1, 1))
         self.assertEqual((last['corrections'], last['complaints']), (2, 1))
-        self.assertEqual(this['decisions'], 3)
+        self.assertEqual(this['decisions'], 4)
         self.assertEqual(this['new_skills'], 1)
         self.assertEqual(this['effect']['効いた'], 1)
+        self.assertEqual(this['effect']['混ざっていて分からない'], 1)
         self.assertEqual(last['decisions'], 1)
         self.assertEqual(this['repeated'], [{'topic': '週報の下書き', 'times': 3}])
         self.assertEqual(report['weeks'][3]['decisions'], 0)
@@ -65,8 +66,9 @@ class Growth(unittest.TestCase):
         text = growth_report.render(growth_report.build(self.root, TODAY, 4))
         self.assertIn('「訂正」の印: 今週 1件、先週 2件 → 減りました（よい動きです）', text)
         self.assertIn('「不満」の印: 今週 1件、先週 1件 → 変わりません', text)
-        self.assertIn('決定ログに足した行: 今週 3件、先週 1件 → 増えました', text)
+        self.assertIn('決定ログに足した行: 今週 4件、先週 1件 → 増えました', text)
         self.assertIn('効いた 1', text)
+        self.assertIn('混ざっていて分からない 1', text)
         self.assertIn('週報の下書き 3回', text)
 
     def test_empty_vault(self):
