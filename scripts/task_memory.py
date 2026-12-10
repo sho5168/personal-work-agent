@@ -17,7 +17,15 @@ STATES = {'未着手': 'todo', '進行中': 'doing', '待ち': 'waiting', '完�
 PRIORITIES = {'高': 'high', '通常': 'normal', '低': 'low'}
 FIELDS = {'状態', '優先度', '期限', '案件', '確認日', '根拠'}
 MARKER = '<!-- task-memory:v1 -->'
+# 空のタスク一覧の本文。初回設定・定期の直し（upkeep）・--save が、無いときだけ作る。説明の行は「- [」や行頭の空白＋「- 」で始めない（タスクと読まれる）
+EMPTY_TEXT = (MARKER + '\n\n# タスク\n\n'
+              'あなたのタスク一覧です。まだタスクはありません。エージェントは、頼まれたときだけ書き足します（勝手には書き換えません）。\n'
+              '1つのタスクは、チェック欄・題名・固定ID（^で始める）の行と、その下の状態・優先度・期限・案件・確認日・根拠の6項目です。'
+              '先頭の行（task-memory:v1 の印）は消さないでください。\n')
 
+
+class TaskListMissing(ValueError):
+    """タスク一覧が無く、既存のタスクを直そうとしたとき（新規の保存だけが一覧を作る）。"""
 
 
 def now_local():
@@ -121,8 +129,13 @@ def now():
     return now_local().isoformat(timespec='seconds')
 
 
-def snapshot(path):
-    raw = Path(path).read_bytes()
+def snapshot(path, missing_ok=False):
+    """一覧を読む。missing_ok=True でファイルが無いときは、空の一覧（EMPTY_TEXT）として読む（何も書かない）。"""
+    path = Path(path)
+    if missing_ok and not path.exists():
+        raw = EMPTY_TEXT.encode('utf-8')
+    else:
+        raw = path.read_bytes()
     tasks = parse_tasks(raw.decode('utf-8-sig'), path, annotations=True)
     return raw, dict(tasks=tasks, version=hashlib.sha256(raw).hexdigest(), checked_at=now())
 
@@ -137,9 +150,26 @@ def save_task(path, backup_root, edit):
     """UIとAIの共通保存経路。版の不一致では書き込まない。"""
     path = Path(path)
     checked_storage.ensure_writable(path)   # 新しい形式の記憶フォルダには書かない（FormatTooNew は ValueError）
+    if not path.exists():
+        if not isinstance(edit, dict) or edit.get('id') is not None:
+            raise TaskListMissing('タスク一覧がまだありません（%s）。新しいタスク（id は null）から保存してください' % path)
+        path.parent.mkdir(parents=True, exist_ok=True)   # ロックの置き場（同じフォルダ）を先に用意する
     # プロセス間ロックで、この保存経路の同時更新を直列化する。
     with file_lock(path.with_suffix('.lock'), busy_message='他の保存処理が実行中です。更新してから再試行してください'):
+        if not path.exists():
+            _create_empty(path, edit)
         return _save_task(path, backup_root, edit)
+
+
+def _create_empty(path, edit):
+    """一覧が無いとき、新規（id が null）の保存に限り、空の一覧を作る（ロックの中。既にあれば上書きしない）。"""
+    try:
+        with open(str(path), 'xb') as handle:   # x: 既にあれば作らない
+            handle.write(EMPTY_TEXT.encode('utf-8'))
+            handle.flush()
+            os.fsync(handle.fileno())
+    except FileExistsError:
+        pass
 
 
 def _save_task(path, backup_root, edit):

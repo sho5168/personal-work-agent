@@ -2,7 +2,7 @@
 
 [同梱スクリプト](../../../scripts/work_records.py)を使う（OSを問わず同じ）。操作ごとに一時JSONを作り、`python -X utf8 <work_records.py> prepare --vault <記憶フォルダの絶対パス> <入力.json>` で変更を用意する。
 
-- タスク入力は `kind: "task"`、タスク一覧の絶対パス `path`、`edit` を持つ。編集項目は `id`、`title`、`status`（todo/doing/waiting/done/cancelled）、`priority`（high/normal/low）、`due`（日付またはnull）、`project`（案件またはnull）、`source`（根拠）。新規は `id: null` を渡す。タスク一覧は現行の `task-memory:v1` 形式を使う。未作成の場合は利用者が保存先と書式を確認してから初期化する。
+- タスク入力は `kind: "task"`、タスク一覧の絶対パス `path`、`edit` を持つ。編集項目は `id`、`title`、`status`（todo/doing/waiting/done/cancelled）、`priority`（high/normal/low）、`due`（日付またはnull）、`project`（案件またはnull）、`source`（根拠）。新規は `id: null` を渡す。タスク一覧は現行の `task-memory:v1` 形式を使う。初回設定（と更新のあとの自動の直し）が、空の一覧を無いときだけ作るので、ふつうは既にある。無いままのときは、新規（`id: null`）の保存が空の一覧を作ってから書く（`task_board.py --save` の場合。保存先は設定の「タスク管理ファイル」）。既存の一覧は、作り直さず上書きしない。
 - 記憶入力は `kind: "note"`、記憶フォルダからの相対パス `path`、最終Markdown本文 `content` を持つ。
 
 完了日が確認済みなら、タスクの `edit.completed_on` に日付を入れる。現行の完了日を取り消す場合は `null` を指定する。
