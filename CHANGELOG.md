@@ -2,6 +2,12 @@
 
 新しい版が上。各版に「既存ユーザーへの影響」を1行書く（`なし` / `自動で移行` / `操作が必要（…）`）。書き方は `CONTRIBUTING.md`、形式を変えたときの移行は `export/one-memory/overlay/docs/migrations.md`（one-memory の `docs/migrations.md`）。0.22.0 以前は git の履歴から短くまとめ直したもの。
 
+## 0.40.0
+
+- **タスク一覧（`tasks.md`）が、どこからも作られていなかった**ため、今日の予定が `task_board.py --due today`・`--list` を呼ぶと、ファイルが無い人ではトレースバック（終了コード 1）で止まっていた。直したのは4点。(1) **初回設定**（`scripts/setup.py`）が、空のタスク一覧を、無いときだけ作る（先頭の行が `<!-- task-memory:v1 -->` の形式と、短い説明。名前は設定の「起点ファイルの実名」の「タスク管理ファイル」に従う。`--dry-run` の「作る予定」にも出る）。差し込み口に `starter_files(names)` を足し（`docs/extension.md`）、中身は PWA の `memory_extension.py` が持つ。one-memory 単体には差し込みが無いので、何も作らない。(2) **既存の利用者**: 更新のあとの自動の直し（`upkeep`。セッション開始のフック）に、移行の段 `0004-starter-files` と規則 `task-list-created`（`scripts/upkeep_rules.py` の `VAULT_FILE_RULES`）を足した。一覧が無いときだけ空の一覧を作り、既にあるファイルには触らない・読みもしない。設定の `paths.task_list` で別の置き場を決めている人には作らない。「エージェントは利用者のタスク一覧を書き換えない」の約束は、空の新規作成には当たらない（`skills/agent-core`・`docs/compat.md`）。(3) **`task_board.py`**: 一覧が無いとき、`--list`・`--query`・`--due today` は空の一覧（タスク0件）を終了コード 0 で返す（何も作らない）。`--save` は、新規（`id` が null）のときだけ、空の一覧を作ってから通常の保存経路（ロック・控え・読み戻し）で書く。既存の `id` を直す保存は、一覧が無ければ1行の案内を出して終了コード 1（トレースバックなし）。`docs/contracts.md`・`skills/work-organize/references/save.md`・`skills/briefing` を直した。(4) `examples/sample-vault/tasks.md` を、読める形（task-memory:v1）に書き直した（内容は架空のまま）
+- `docs/defaults.md` を作り直した（初回設定が作るファイルに `tasks.md`）。試験 `tests/test_task_list_setup.py` を足した。one-memory は 0.24.14（共有の `starters.py`・`migrate.py`・`memory_hooks.py`・`upkeep.py`・`upkeep_rules.py` の書き出し。one-memory 単体の動きは変わらない）
+- 既存ユーザーへの影響: 自動で移行（`tasks.md` が無い記憶フォルダに、次のセッション開始で空の一覧が1つできる。既にある `tasks.md` は何も変わらない）
+
 ## 0.39.0
 
 - Agent自己改善（`skills/self-improvement`）に、Google Research の Harness² から借りた2点を足した（Sho が選んだ案の続き）。(1) **教訓カード**: 改善の1回が終わるたび（入れたときも見送りのときも）、その試験の記録フォルダ `archive/skill-tests/<YYYY-MM-DD>-<スキル名>/lesson.md` に「場面／やること／根拠／確からしさ」の4行を書く（再利用できる差が無ければ `教訓なし` の1行）。効果の判定（手順6）が出たら `その後：` の行を足し、確からしさを直す。提案の前に、新しい `scripts/lesson_index.py`（読み取り専用。カードを新しい順に一覧）で読み、近い場面の効いた直し方を使い、見送りの直し方は新しい根拠が無い限り繰り返さない。(2) **常に読み込まれる文の予算**: 新しい `scripts/skill_budget.py`（読み取り専用）が、スキルの説明文（毎回の会話で読み込まれる）の長さを数え、1スキル450文字・合計5000文字（プラグイン＋記憶フォルダのスキル）を超えると平易な日本語で警告する。今のプラグインは最長431文字・合計3464文字。自己改善は、スキルを作る・直すとき説明文を短く・合図を狭くし、合計が上限を超えるなら理由を書くか使っていないスキルを外す案を添える。session-start の本文の上限（`memory_boot.py` の TOTAL_CAP）はすでにあるので、そのまま

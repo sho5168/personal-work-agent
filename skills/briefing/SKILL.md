@@ -41,6 +41,7 @@ description: '朝の「今日の予定」（予定・やること・最近決め
 - タスク管理ファイル：未完了の先頭3件を「など」つきで。書き換えない（設定に例外ルールがあればそれに従う）。道具が使える入口では、次の2つの JSON から組む（スクリプトはプラグインのフォルダの `scripts/` にある。見つからなければ `${CLAUDE_PLUGIN_ROOT}/scripts/`、`~/.gemini/config/plugins/personal-work-agent/scripts/`（Antigravity）、`~/.codex/plugins/cache/personal-work-agent/`（Codex）の下。Windows は `python`。どちらも読むだけ）
   - `python3 -X utf8 scripts/task_board.py --due today`：`contract` が `task_board/1` であることを確かめ、`overdue`（期限切れ）と `due_today`（今日が期限）を読む。各タスクは `title`・`due`・`project`。期限切れを先に、「期限切れ」と分かる形で載せる
   - `python3 -X utf8 scripts/task_board.py --list`：`tasks` のうち `status` が `done`・`cancelled` でないものの先頭3件を「など」つきで（`overdue`・`due_today` と重なるものは1回だけ）
+  - タスク管理ファイルがまだ無いときは、どちらも空の一覧（タスク0件）を返す（エラーにならない）。その日はタスクの項は「なし」でよい
   - 終了コードが 0 でない・`contract` が違う・JSON にならないときは、タスク管理ファイルを直接読んで同じように組む（取れなかったと言わずに飛ばさない）
 - 確認メモ：末尾が「— 未解決」の行から最大2件。利用者が答えたら、末尾を「— 解決: <結論>（YYYY-MM-DD）」にする。「[提案] 自己改善:」の行に利用者が承認したときは、`self-improvement` の「直す」へ進み、解決にするのは `self-improvement` の手順5（入れたあと）か手順4（見送り）で行う。承認しないなら、その場で「— 解決: 見送り（理由）（YYYY-MM-DD）」にする。定期実行など答えが返らない入口では、聞くだけ
 - 前日の日記：今日の計画の材料にする。読み上げない

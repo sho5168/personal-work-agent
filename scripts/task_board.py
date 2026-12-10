@@ -1,6 +1,7 @@
 """タスクを JSON で読み書きする道具（--list・--query・--project・--status・--due・--save）。
 
-読むだけの道具（--list・--query・--due）と、共通の保存経路を通す --save がある。ブラウザのタスク画面（--port・--open）は 0.34.0 で外した。
+読むだけの道具（--list・--query・--due）と、共通の保存経路を通す --save がある。
+タスク一覧がまだ無いときは、読む道具は空の一覧（タスク0件）を返す（何も作らない）。--save は新規（id が null）のときだけ空の一覧を作ってから保存する。ブラウザのタスク画面（--port・--open）は 0.34.0 で外した。
 古い呼び方（JSON の指定なし・--open・--port・--calendar-file）は、案内を1行出して終了コード2で止まる。
 """
 import argparse
@@ -46,19 +47,23 @@ if __name__ == '__main__':
     if args.open or args.port is not None or args.calendar_file is not None:
         sys.exit(removed_notice())
     if args.due:
-        data = snapshot(args.source)[1]
+        data = snapshot(args.source, missing_ok=True)[1]
         data.update(task_memory.due_buckets(data.pop('tasks'), date.today()))
         data = dict(contract=CONTRACT, **data)
         print(json.dumps(data, ensure_ascii=False))
     elif args.list or args.query is not None or args.project is not None or args.status is not None:
-        data = snapshot(args.source)[1]
+        data = snapshot(args.source, missing_ok=True)[1]
         data = dict(contract=CONTRACT, **data)
         if args.query is not None or args.project is not None or args.status is not None:
             data.update(select_tasks(data['tasks'], query=args.query or '', project=args.project,
                                      status=args.status, limit=args.limit))
         print(json.dumps(data, ensure_ascii=False))
     elif args.save:
-        saved = save_task(args.source, args.backups, json.loads(args.save.read_text(encoding='utf-8-sig')))
+        try:
+            saved = save_task(args.source, args.backups, json.loads(args.save.read_text(encoding='utf-8-sig')))
+        except task_memory.TaskListMissing as error:
+            print(error, file=sys.stderr)
+            sys.exit(1)
         print(json.dumps(dict(contract=CONTRACT, **saved), ensure_ascii=False))
     else:
         sys.exit(removed_notice())

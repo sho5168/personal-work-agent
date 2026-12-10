@@ -3,7 +3,7 @@
 このファイルは one-memory へは書き出さない（export/one-memory/files.txt に無い）。ここは、そのスクリプトが memory_hooks 経由で読む差し込み口を、
 このプラグインの分だけ埋める。契約は export/one-memory/overlay/docs/extension.md。足すのは次の7つ。
 1. 専用スキルの写し（記憶フォルダの skills/ を PC の個人用スキルの置き場へ）: NAMES の「スキルフォルダ」・FOLDER_KEYS・context_sections・starter_folders・doctor_items
-2. タスク管理ファイル（tasks.md）: NAMES の「タスク管理ファイル」・ROOT_FILE_KEYS・KEY_HEADINGS・starter_text（目次の行・設定の節）
+2. タスク管理ファイル（tasks.md）: NAMES の「タスク管理ファイル」・ROOT_FILE_KEYS・KEY_HEADINGS・starter_text（目次の行・設定の節）・starter_files（空の一覧を無いときだけ作る）
 3. 接続先（services: チャット・メール・予定）: add_arguments・prepare_setup（setup.py --chat/--mail/--calendar）。実体は agent_services.py
 4. AI利用の分類: 設定の節は旧い見出し「AI利用の分類」も読む（usage_categories の互換）。実体は ai_usage_categories.py
 5. 日記の不満・訂正の印: 追記の道具には足さず、行の頭に「[不満] 」「[訂正] 」を付けた文を渡す（手順書 agent-core）
@@ -175,6 +175,17 @@ def prepare_setup(args):
 
 def starter_folders(names):
     return [(names.get('skills', 'skills'), 'skills')]
+
+
+def starter_files(names):
+    """直下に、無いときだけ作るファイル [(実名, 本文)]。空のタスク一覧（task-memory:v1 の形式）。既にあるファイルは、共有の側が上書きしない。"""
+    import agent_paths
+    import task_memory
+    import work_config
+    explicit = (work_config.load().get('paths') or {}).get('task_list')
+    if isinstance(explicit, str) and explicit.strip() and explicit != agent_paths.DEFAULT_PATHS['task_list']:
+        return []   # 設定の paths.task_list で別の置き場を決めている人には、こちらでは作らない
+    return [(names.get('tasks', 'tasks.md'), task_memory.EMPTY_TEXT)]
 
 
 def _after_line(text, prefix, new_lines):
