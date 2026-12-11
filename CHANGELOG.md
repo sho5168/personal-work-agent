@@ -2,6 +2,13 @@
 
 新しい版が上。各版に「既存ユーザーへの影響」を1行書く（`なし` / `自動で移行` / `操作が必要（…）`）。書き方は `CONTRIBUTING.md`、形式を変えたときの移行は `export/one-memory/overlay/docs/migrations.md`（one-memory の `docs/migrations.md`）。0.22.0 以前は git の履歴から短くまとめ直したもの。
 
+## 0.41.1
+
+- 記憶整理の最後の「古い定期実行の会話のアーカイブ」の、「残す日数」の既定を2日から1日にした（Sho の決定 2026-12-11）。`scripts/run_chat_cleanup.py` の `DEFAULT_KEEP_DAYS`、`skills/dreaming` の手順7、`templates/settings.md`、`docs/scheduling.md`、`examples/sample-vault/settings.md` を直した。更新のあとの自動の直し（`scripts/upkeep_rules.py` の `SETTINGS_RULES` に `settings-keep-days-default-1`）が、設定ファイルの雛形のままの行 `- 残す日数：2（既定。これより新しい定期実行の会話は残す）` だけを1の行に直す（控えを取る。自分で変えた値は触らない）。`docs/compat.md` に行を足し、`docs/defaults.md` の版を更新した
+- one-memory は 0.24.16（同じ変更。`docs/scheduling.md`・`docs/compat.md`・`docs/defaults.md`）
+- 既存ユーザーへの影響: 自動で移行（設定ファイルに既定のまま「残す日数：2」の行があれば1に直す。自分で変えた値はそのまま。設定に書いていない人は、既定が1日になり、1日より古い定期実行の会話がアーカイブの対象になる。削除はしない）
+
+
 ## 0.41.0
 
 - 定期実行ごとに新しい会話が始まり、アプリの会話の一覧が溜まる問題を、3つで減らした（会話ごとの固定は足さない）。(1) 結果は会話を開かなくても届く（今日の予定・メールの確認は設定の「届け方」でメール、記憶整理・Agent自己改善は記憶フォルダ）。(2) 知らせることが無い定期実行は、静かに終える。`skills/mail-check` は、定期実行から呼ばれて要対応が0件のとき、何も返さず何も届けない（日記のログの行 `- HH:MM メールの確認 — 要対応0件` は今までどおり書く。会話で頼まれたときは「要対応のメールはありません」）。`skills/dreaming` は、定期実行から始まって変更が無かった夜は何も出さない（会話で頼まれたときは「変更なし」の1行）。(3) `skills/dreaming` の最後（手順7）で、Claude デスクトップ（Code タブ）と Codex で、残す日数（既定2日）より古い定期実行の会話をアーカイブする（削除はしない。Claude は承認カードに答えなければ次回に回す。Codex は新しい `scripts/run_chat_cleanup.py` が公式の `codex app-server` の `thread/archive` で行い、`codex unarchive <ID>` で戻せる。設定の「古い定期実行の会話のアーカイブ」「残す日数」で止める・変えられる。Antigravity・Cowork は公式の文書に道具が無くできない。画面操作もしない）。(4) `docs/scheduling.md` に「定期実行の会話を溜めない」を足した（アプリごとに古い実行の会話を隠す・片づける方法。確かめた公式の文書つき）。`templates/settings.md` の「定期実行（scheduling）」に上の2欄を足した（既定のまま使うなら書かなくてよい）
