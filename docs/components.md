@@ -87,6 +87,7 @@
 | memory_hook | 記憶関連 | Claude Code のメモリ整理のフックの入口（時刻の記録と案内） |
 | task_board | 定期実行 | タスクを JSON で読み書きする道具（画面は 0.34.0 で外した） |
 | ai_usage | 定期実行 | 週のAI利用レポートの入口（数える部品と描く部品をつなぐ） |
+| run_chat_cleanup | 定期実行 | 古い定期実行の会話を、Codex の公式の app-server でアーカイブする（一覧が既定。削除しない） |
 | ai_usage_count | 定期実行 | 日記から週のAI利用を数える（数えるだけ） |
 | ai_usage_chart | 定期実行 | 数えた結果から予定表と円グラフの HTML を描く（描くだけ） |
 | ai_usage_categories | 定期実行 | AI利用の分類（このプラグインだけの分類の部品） |
