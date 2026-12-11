@@ -17,6 +17,7 @@ one-memory にも書き出すスクリプト（`vault_names.py`・`usage_categor
 | 日次点検（月〜金16:45）を記憶整理（17:00）に統合した。旧い依頼文 `定期実行ガイドの日次点検に従い、チャットの記録漏れを確認して` で登録した定期実行は、害なく動く（日記の拾い直しだけを行う。記憶整理と同じ手順）。`setup` の「古い登録の見直し」が、消す案を出す （upkeep: daily-check） | `docs/scheduling.md`（「旧い依頼文も動く」）・`skills/setup/SKILL.md` | 0.30.0 | 未定（日次点検で登録した定期実行が残らなくなってから）。0.31.0 でチャットの記録漏れの確認を外したので、動くのは拾い直しだけ |
 | 日記のログの旧い名前の行（`夜間の整理`・`自己改善の点検`・`エージェント自己改善`・`AI利用の図`）を、新しい名前（`記憶整理`・`Agent自己改善`・`週次活動レポート`・`月次活動レポート`）と並べて、数えない行として読む （upkeep: diary-old-names） | `scripts/ai_usage_count.py`（`AUTOMATED_PHRASES`） | 0.29.0 | 未定（記憶フォルダの日記に旧い名前の行が残らなくなってから。日記は利用者のデータなので書き換えない） |
 | 設定の旧い欄 `夜間の整理：` を、新しい欄 `記憶整理：` と同じ意味で読む（雛形の差し込みも、どちらの欄にも効く）。欄の名前だけを、移行の段 `0003-schedule-labels` が `記憶整理：` に直す（控えを取ってから。欄の値は変えない。新しい欄がすでにあるときは直さない。規則は `scripts/upkeep_rules.py`）。読む処理は、直す前の形も読み続ける （upkeep: settings-label-memory-tidy） | `scripts/memory_extension.py`（`starter_text`）・`skills/setup/SKILL.md`・one-memory の `docs/compat.md` | 0.29.0 | one-memory が外すとき（`export/one-memory/overlay/docs/compat.md` の同じ行）に合わせる |
+| 設定の旧い欄「残す日数」（古い定期実行の会話のアーカイブ）の既定を 2日から1日にした。雛形が書いた旧い既定の行 `- 残す日数：2（既定。これより新しい定期実行の会話は残す）` と一字一句同じときだけ、移行の段 `0003-schedule-labels` が1の行に直す（控えを取ってから。自分で変えた値・書き方を変えた行は直さない）（upkeep: settings-keep-days-default-1） | `scripts/run_chat_cleanup.py`（`DEFAULT_KEEP_DAYS`）・`skills/dreaming/SKILL.md`・`templates/settings.md` | 0.41.1 | 未定（旧い既定の行を持つ利用者が残らなくなったら） |
 
 ## 外した機能
 
