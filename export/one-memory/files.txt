@@ -44,6 +44,7 @@ scripts/output_format.py
 scripts/plugin_identity.py
 scripts/project_note_format.py
 scripts/recall_project.py
+scripts/run_chat_cleanup.py
 scripts/setup.py
 scripts/source_cards.py
 scripts/starters.py
