@@ -57,7 +57,7 @@ description: 記憶整理（旧名は夜間の整理・ドリーミング）。�
    `- YYYY-MM-DD [矛盾|確認|提案] 内容（場所） — 未解決`
    利用者が答えたら、行を消さず末尾を「— 解決: <結論>（YYYY-MM-DD）」に変える
 5. **目次を作り直す**：`references/memory-index.md` の手順で目次を更新する。そのあと、`scripts/` を実行できる環境では `python -X utf8 scripts/memory_boot.py --write-file` で、記憶フォルダの `.agent/boot.md`（Python もフックも使えない入口が読む、記憶の要点）を作り直す（失敗しても整理は止めない）。続けて `python -X utf8 scripts/memory_compile.py` で、AI が引くための索引と要約・関係の一覧（`index.json`・`digest.md`・`graph.json`・人が読む地図 `map.md`。`.agent/build/`。原本の Markdown から作る作り物で、いつでも作り直せる）を作り直す（これも失敗しても止めない）
-6. **報告**：下の形式で返す。何も変えなかった夜は「変更なし」の1行だけ
+6. **報告**：下の形式で返す。何も変えなかった夜は、定期実行から始まったなら何も出さずに静かに終える。会話で頼まれたなら「変更なし」の1行だけ
 
 ## 報告の形式
 
