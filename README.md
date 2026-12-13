@@ -7,7 +7,7 @@
 
 **A plugin that lets business people who can't yet get the most out of AI build their own dedicated AI agent, in their own environment.**
 
-![Architecture: the read / write / consolidate / grow cycle around the memory folder](docs/images/architecture.png)
+![Architecture: entry points, a single hook, four pillars (scheduled runs, learning support, skill development, memory), the foundation and the memory folder, plus PWA as the single source exported to one-memory and memory-dreaming](docs/images/architecture.en.png)
 
 It learns your work from everyday conversations, builds its own skills, and becomes more yours the more you use it. It remembers every topic (work, learning and private life); sensitive content goes into a dedicated folder, and "don't remember this" and your settings are respected. It works as a plugin for Antigravity, Claude Code, Codex, and Cursor (awaiting real-device check).
 

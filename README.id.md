@@ -7,7 +7,7 @@
 
 **Plugin yang memungkinkan para pekerja yang belum mahir memanfaatkan AI untuk membangun agen AI khusus milik sendiri, di lingkungan mereka sendiri.**
 
-![Arsitektur: siklus membaca, menulis, merapikan, dan menumbuhkan di sekitar folder memori](docs/images/architecture.png)
+![Arsitektur: titik masuk, satu hook, empat pilar (eksekusi berkala, dukungan belajar, pengembangan skill, memori), fondasi dan folder memori; PWA adalah satu-satunya sumber yang mengekspor one-memory dan memory-dreaming](docs/images/architecture.en.png)
 
 Ia mempelajari pekerjaan Anda dari percakapan sehari-hari, membuat skill (prosedur) sendiri, dan makin menjadi milik Anda seiring pemakaian. Ia mengingat semua topik (pekerjaan, pembelajaran, dan kehidupan pribadi); yang sensitif masuk ke folder khusus, dan "jangan ingat ini" serta pengaturan Anda dihormati. Bisa digunakan sebagai plugin Antigravity, Claude Code, Codex, dan Cursor (menunggu pengecekan di perangkat nyata).
 

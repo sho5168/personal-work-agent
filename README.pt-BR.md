@@ -7,7 +7,7 @@
 
 **Um plugin que permite a profissionais que ainda não aproveitam bem a IA construir o seu próprio agente de IA, no seu próprio ambiente.**
 
-![Arquitetura: o ciclo de ler, escrever, organizar e fazer crescer, em torno da pasta de memória](docs/images/architecture.png)
+![Arquitetura: pontos de entrada, um único hook, quatro pilares (execuções agendadas, apoio ao aprendizado, desenvolvimento de skills, memória), a base e a pasta de memória; o PWA é a única fonte e exporta one-memory e memory-dreaming](docs/images/architecture.en.png)
 
 Ele aprende o seu trabalho a partir das conversas do dia a dia, cria skills (procedimentos) por conta própria e fica cada vez mais seu quanto mais você usa. Ele memoriza qualquer assunto (trabalho, aprendizado e vida pessoal); o sensível vai para uma pasta dedicada, e "não lembre disso" e suas configurações são respeitados. Funciona como plugin do Antigravity, do Claude Code, do Codex e do Cursor (aguardando verificação em equipamento real).
 

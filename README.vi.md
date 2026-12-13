@@ -7,7 +7,7 @@
 
 **Một plugin giúp những người đi làm chưa dùng AI thạo có thể tự xây dựng tác tử AI riêng của mình, ngay trong môi trường của mình.**
 
-![Kiến trúc: vòng lặp đọc, ghi, sắp xếp và nuôi lớn quanh thư mục bộ nhớ](docs/images/architecture.png)
+![Kiến trúc: các điểm vào, một hook duy nhất, bốn trụ cột (chạy định kỳ, hỗ trợ học tập, phát triển skill, bộ nhớ), nền tảng và thư mục bộ nhớ; PWA là nguồn duy nhất, xuất ra one-memory và memory-dreaming](docs/images/architecture.en.png)
 
 Nó học công việc của bạn từ những cuộc trò chuyện hằng ngày, tự tạo ra các skill (quy trình) và càng dùng càng trở thành của riêng bạn. Nó ghi nhớ mọi chủ đề (công việc, học tập và đời tư); nội dung nhạy cảm vào thư mục riêng, và "đừng nhớ chuyện này" cùng các thiết lập của bạn luôn được tôn trọng. Có thể dùng như plugin của Antigravity, Claude Code, Codex và Cursor (đang chờ kiểm tra trên máy thật).
 
