@@ -11,7 +11,7 @@
 - Install it, then just say "設定を始める" (start setup). No commands, no settings files
 - Works with Codex (ChatGPT), Claude Code and Antigravity (Cursor: awaiting a real-device check)
 
-![Architecture: entry points, a single hook, four pillars (scheduled runs, learning support, skill development, memory), the foundation and the memory folder](docs/images/architecture.en.png)
+![Architecture: entry points, a single hook, four pillars (scheduled runs, learning support, skill development, memory), the foundation and the memory folder, plus the separate one-memory and memory-dreaming repositories](docs/images/architecture.en.png)
 
 > An entry to the Google AI Challenge (Google Japan), Work & Learning category.
 
