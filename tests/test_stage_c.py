@@ -25,6 +25,7 @@ SAMPLE = ROOT / 'examples' / 'sample-vault'
 sys.path.insert(0, str(SCRIPTS))
 
 import agent_paths  # noqa: E402
+import conductor  # noqa: E402
 import hook  # noqa: E402
 import memory_boot  # noqa: E402
 import memory_compile  # noqa: E402
@@ -228,7 +229,7 @@ class BusinessRootTests(Base):
 class ProjectRulesComponentTests(Base):
     def test_components_are_registered_in_order(self):
         self.assertEqual(hook.registered('session-start', 'cursor'), ['project_rules', 'memory_boot', 'upkeep'])
-        self.assertEqual(hook.registered('session-start', 'claude-code'), ['project_rules', 'memory_boot', 'upkeep', 'memory_hook:session-start'])
+        self.assertEqual(hook.registered('session-start', 'claude-code'), ['project_rules', 'conductor', 'memory_boot', 'upkeep', 'memory_hook:session-start'])
         self.assertEqual(hook.registered('session-start', 'codex')[-1], 'memory_hook:session-start')   # Codex 自身のメモリの点検
         self.assertNotIn('memory_hook:session-start', hook.registered('session-start', 'antigravity'))
         self.assertEqual(hook.registered('prompt', 'claude-code'), ['memory_recall'])
@@ -241,8 +242,9 @@ class ProjectRulesComponentTests(Base):
         for host in ('claude-code', 'codex'):
             with self.subTest(host=host):
                 text = self.context(self.run_script('hook.py', ['session-start', '--host', host], json.dumps({'hook_event_name': 'SessionStart', 'source': 'startup'})))
-                self.assertTrue(text.startswith(recall_project.project_rules() + '\n\n' + memory_boot.combined(host=host)[:40]), host)
-                self.assertEqual(text, recall_project.project_rules() + '\n\n' + memory_boot.combined(host=host))
+                head = recall_project.project_rules() + '\n\n' + conductor.hook_text() + '\n\n'   # 案件の手順文 → 指揮 → 記憶
+                self.assertTrue(text.startswith(head + memory_boot.combined(host=host)[:40]), host)
+                self.assertEqual(text, head + memory_boot.combined(host=host))
 
     def test_cursor_and_antigravity_match_the_old_output(self):
         out = json.loads(self.run_script('hook.py', ['session-start', '--host', 'cursor', '--format', 'cursor']))
@@ -264,13 +266,13 @@ class ProjectRulesComponentTests(Base):
 
     def test_hook_py_prints_rules_then_boot_text(self):
         payload = json.dumps({'hook_event_name': 'SessionStart', 'source': 'startup'})
-        old = recall_project.project_rules() + '\n\n' + memory_boot.combined(host='claude-code')
+        old = recall_project.project_rules() + '\n\n' + conductor.hook_text() + '\n\n' + memory_boot.combined(host='claude-code')
         new = self.context(self.run_script('hook.py', ['session-start', '--host', 'claude-code'], payload))
         self.assertTrue(new.startswith(old))
         self.assertEqual(new[len(old):], '')    # Claude のメモリの点検は、案内が要るときだけ足される（ここでは無い）
 
     def test_dream_notice_is_appended_after_the_boot_text(self):
-        old = recall_project.project_rules() + '\n\n' + memory_boot.combined(host='claude-code')
+        old = recall_project.project_rules() + '\n\n' + conductor.hook_text() + '\n\n' + memory_boot.combined(host='claude-code')
         with mock.patch.object(hook, 'run_dream_start', return_value='DREAM'):
             texts = hook.collect('session-start', 'claude-code', 'claude', {'hook_event_name': 'SessionStart', 'source': 'startup'})
         self.assertEqual('\n\n'.join(texts), old + '\n\nDREAM')

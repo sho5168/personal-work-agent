@@ -66,7 +66,7 @@
 | 置き場と接続先 | `scripts/agent_paths.py`・`agent_services.py` | 記憶フォルダの中の置き場（業務フォルダは設定の表の「キー」の列で見つける）と、接続先（チャット・メール・予定）を決める。2つの仕事は別のファイルに分けた（旧い1本の入口は 0.27.0 で外した。`docs/compat.md`） |
 | 道具の JSON の約束 | `docs/contracts.md`・`tests/test_contracts.py` | JSON を出す道具は、出力の一番上に `"contract": "<道具>/<番号>"` を付ける。キーを足すだけなら番号は上げず、名前の変更・削除・意味の変更は番号を上げて `CHANGELOG.md` に影響を書く。手順書は、名札とキーを確かめてから読む（朝の `briefing` など） |
 | 環境の差を吸収する層 | `scripts/work_config.py`・`work_host.py`・`file_lock.py`、`hooks/` | 実行環境（Claude Code・Antigravity・Codex・Cursor）、OS、接続先の違いをここに閉じ込め、ほかのスクリプトと手順書を環境から切り離す |
-| 定義ファイル | `.claude-plugin/`（正）・`.antigravity-plugin/`・`.codex-plugin/`・`.cursor-plugin/`・`rules/AGENTS.md`・`hooks.json`・`hooks/`（Claude Code 用のフックは `hooks/hooks.json`。どの定義ファイルも `scripts/hook.py` を、イベントごとに1つだけ呼ぶ。旧方式で利用者の設定に登録した分は `setup.py --claude-autoload off` で外す） | 入口ごとに入れるための名札と文脈ファイル（Antigravity・Codex・Cursor）。手順書は入口で分けない。名前と版はそろえる |
+| 定義ファイル | `.claude-plugin/`（正）・`.antigravity-plugin/`・`.codex-plugin/`・`.cursor-plugin/`・`rules/AGENTS.md`（指揮の1枚。どの入口でも同じ。Antigravity はそのまま読む。Cursor は `rules/personal-work-agent.mdc` を生成して `rules` で読む。Claude Code はプラグインの CLAUDE.md を読まず、Codex はプラグインに AGENTS.md を置けないので、セッション開始のフックが `scripts/conductor.py` の短い文として渡す）・`hooks.json`・`hooks/`（Claude Code 用のフックは `hooks/hooks.json`。どの定義ファイルも `scripts/hook.py` を、イベントごとに1つだけ呼ぶ。旧方式で利用者の設定に登録した分は `setup.py --claude-autoload off` で外す） | 入口ごとに入れるための名札と文脈ファイル（Antigravity・Codex・Cursor）。手順書は入口で分けない。名前と版はそろえる |
 
 使い方の説明は `README.ja.md`、業務フォローの詳しい使い方は `docs/work-follow.md`。
 

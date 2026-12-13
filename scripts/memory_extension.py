@@ -106,9 +106,23 @@ def _project_rules(ctx):
     return project_rules_text()
 
 
+def _conductor(ctx):
+    """指揮の短い文（rules/AGENTS.md から）。Claude Code・Codex はプラグインの CLAUDE.md・AGENTS.md を読まないので、ここで渡す。手での読み込み（--print）には付けない。"""
+    if not ctx.valid or ctx.fmt == 'print':
+        return None
+    import conductor
+    return conductor.hook_text() or None
+
+
+CONDUCTOR_HOSTS = ('claude-code', 'codex')   # Antigravity・Cursor は rules/ のファイルを自分で読むので、フックでは渡さない（二重にしない）
+
+
 def hook_components(event, host):
     if event == 'session-start':
-        return [{'name': 'project_rules', 'where': 'first', 'run': _project_rules}]
+        found = [{'name': 'project_rules', 'where': 'first', 'run': _project_rules}]
+        if host in CONDUCTOR_HOSTS:   # 案件の手順文の次（案件の手順文が先頭、という既存の約束を保つ）
+            found.append({'name': 'conductor', 'where': 'first', 'run': _conductor})
+        return found
     return []
 
 
