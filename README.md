@@ -11,7 +11,7 @@
 - Install it, then just say "設定を始める" (start setup). No commands, no settings files
 - Works with Codex (ChatGPT), Claude Code and Antigravity (Cursor: awaiting a real-device check)
 
-![Architecture: entry points, a single hook, four pillars (scheduled runs, learning support, skill development, memory), the foundation and the memory folder, plus PWA as the single source exported to one-memory and memory-dreaming](docs/images/architecture.en.png)
+![Architecture: entry points, a single hook, four pillars (scheduled runs, learning support, skill development, memory), the foundation and the memory folder](docs/images/architecture.en.png)
 
 > An entry to the Google AI Challenge (Google Japan), Work & Learning category.
 
@@ -142,7 +142,7 @@ Folder names can be changed (the memory folder in the demo video uses `topics/` 
 
 ## Status
 
-Version 0.41.1. Public repository (MIT License). An entry to the Google AI Challenge (Google Japan), Work & Learning category.
+Version 0.42.0. Public repository (MIT License). An entry to the Google AI Challenge (Google Japan), Work & Learning category.
 
 ## License
 

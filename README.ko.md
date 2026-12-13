@@ -11,7 +11,7 @@
 - 설치한 뒤 「設定を始める」(설정 시작)라고 말하기만 하면 됩니다. 명령어도 설정 파일도 필요 없습니다
 - Codex(ChatGPT)·Claude Code·Antigravity에서 사용할 수 있습니다(Cursor는 실기기 확인 대기)
 
-![전체 구성: 입구, 단일 훅, 네 개의 기둥(정기 실행·학습 지원·스킬 개발·기억), 토대와 기억 폴더, 그리고 PWA를 유일한 원본으로 one-memory·memory-dreaming을 내보내는 흐름](docs/images/architecture.en.png)
+![전체 구성: 입구, 단일 훅, 네 개의 기둥(정기 실행·학습 지원·스킬 개발·기억), 토대와 기억 폴더](docs/images/architecture.en.png)
 
 > Google AI Challenge(Google Japan) 일하기·배우기 부문 응모작.
 
@@ -144,7 +144,7 @@ codex plugin add personal-work-agent@personal-work-agent
 
 ## 상태(동작 확인)
 
-버전 0.41.1. 공개 저장소(MIT 라이선스). Google AI Challenge(Google Japan) 일하기·배우기 부문 응모작.
+버전 0.42.0. 공개 저장소(MIT 라이선스). Google AI Challenge(Google Japan) 일하기·배우기 부문 응모작.
 
 ## 라이선스
 

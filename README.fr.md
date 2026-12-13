@@ -11,7 +11,7 @@
 - Installez-le, puis dites simplement « 設定を始める » (lancer la configuration). Ni commande ni fichier de configuration
 - Fonctionne avec Codex (ChatGPT), Claude Code et Antigravity (Cursor : en attente d'essai sur appareil réel)
 
-![Architecture : points d’entrée, un seul hook, quatre piliers (exécutions planifiées, aide à l’apprentissage, développement de skills, mémoire), le socle et le dossier de mémoire ; PWA est l’unique source et exporte one-memory et memory-dreaming](docs/images/architecture.en.png)
+![Architecture : points d’entrée, un seul hook, quatre piliers (exécutions planifiées, aide à l’apprentissage, développement de skills, mémoire), le socle et le dossier de mémoire](docs/images/architecture.en.png)
 
 > Projet présenté au Google AI Challenge (Google Japan), catégorie Travail et Apprentissage.
 
@@ -144,7 +144,7 @@ Les noms de dossiers peuvent être modifiés (le dossier de mémoire de la vidé
 
 ## État (vérification du fonctionnement)
 
-Version 0.41.1. Dépôt public (licence MIT). Projet présenté au Google AI Challenge (Google Japan), catégorie Travail et Apprentissage.
+Version 0.42.0. Dépôt public (licence MIT). Projet présenté au Google AI Challenge (Google Japan), catégorie Travail et Apprentissage.
 
 ## Licence
 

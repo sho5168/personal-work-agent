@@ -54,12 +54,12 @@
 
 ## 巢狀結構（內建 one-memory）
 
-![巢狀關係：personal-work-agent 包含 one-memory（含 dreaming 技能與共用腳本）。正本是 personal-work-agent，one-memory 由它匯出。兩者只安裝一個](images/nested.svg)
+![巢狀關係：personal-work-agent 包含 one-memory（含 dreaming 技能與共用腳本）。one-memory 也以獨立儲存庫發布。兩者只安裝一個](images/nested.svg)
 
 記憶部分（記憶的讀寫、首次設定、掛鉤、夜間整理）原樣複製並內建了 [one-memory](https://github.com/sho5168/one-memory)。只有本外掛才有的是工作功能：行程、郵件、任務、專用技能、AI 使用圖表、自我改進。
 
 - **兩者只安裝一個**。疊加安裝會出現兩個同名的 `dreaming`。安裝本外掛後不需要 one-memory
-- 唯一的正本是 personal-work-agent。one-memory 與 memory-dreaming 由這裡用 `tools/export_plugin.py` 產生，不在那邊直接修改
+- one-memory 與 memory-dreaming 是獨立、分開的儲存庫。personal-work-agent 自帶記憶腳本與 Claude 記憶整理的副本，分開維護
 
 ## 整理智慧代理自己的記憶（內建 memory-dreaming）
 
@@ -331,7 +331,7 @@ python3 -X utf8 -m unittest discover -s tests
 
 ## 狀態（執行驗證）
 
-版本 0.41.1。公開儲存庫（MIT 許可證）。參賽作品：Google AI Challenge（Google Japan）「工作・學習」部門。
+版本 0.42.0。公開儲存庫（MIT 許可證）。參賽作品：Google AI Challenge（Google Japan）「工作・學習」部門。
 
 **可以執行的部分**（由自動測試驗證。測試在 Linux 的 Python 3.9・3.13 和 Windows 的 Python 3.13 上執行）
 

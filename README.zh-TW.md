@@ -11,7 +11,7 @@
 - 安裝後只要說「設定を始める」（開始設定）。不需要指令，也不需要設定檔
 - 可用於 Codex（ChatGPT）、Claude Code 與 Antigravity（Cursor 待實機確認）
 
-![整體結構：入口、單一鉤子、四大支柱（定期執行、學習支援、技能開發、記憶）、基礎層與記憶資料夾，以及以 PWA 為唯一來源匯出 one-memory 與 memory-dreaming](docs/images/architecture.en.png)
+![整體結構：入口、單一鉤子、四大支柱（定期執行、學習支援、技能開發、記憶）、基礎層與記憶資料夾](docs/images/architecture.en.png)
 
 > 參賽作品：Google AI Challenge（Google Japan）「工作・學習」部門。
 
@@ -144,7 +144,7 @@ codex plugin add personal-work-agent@personal-work-agent
 
 ## 狀態（執行驗證）
 
-版本 0.41.1。公開儲存庫（MIT 許可證）。參賽作品：Google AI Challenge（Google Japan）「工作・學習」部門。
+版本 0.42.0。公開儲存庫（MIT 許可證）。參賽作品：Google AI Challenge（Google Japan）「工作・學習」部門。
 
 ## 許可證
 

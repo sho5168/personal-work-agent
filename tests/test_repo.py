@@ -439,7 +439,7 @@ class DomainModuleRemoved(unittest.TestCase):
     """0.31.0: 分野モジュールと職種の質問は外した（以前の設定に残っていても読まないだけ）。"""
 
     # 「読まない」と書く場所と、外した記録の場所だけが、この語を持ってよい
-    ALLOWED = {'CHANGELOG.md', 'docs/compat.md', 'skills/agent-core/SKILL.md', 'export/one-memory/overlay/CHANGELOG.md'}
+    ALLOWED = {'CHANGELOG.md', 'docs/compat.md', 'skills/agent-core/SKILL.md'}
 
     def test_no_domain_module_in_skills_templates_docs(self):
         found = []
