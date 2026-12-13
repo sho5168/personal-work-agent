@@ -56,10 +56,10 @@ class Conductor(unittest.TestCase):
     def test_hook_text_is_compact_and_has_no_duplicated_sections(self):
         text = conductor.hook_text()
         self.assertTrue(text.startswith(MARK))
-        self.assertLessEqual(len(text), 1500)
+        self.assertLessEqual(len(text), 3500)
         self.assertNotIn(output_format.INSTRUCTION, text)
         self.assertNotIn('会話の最初に', text)
-        for word in ('守ること', '手順書', 'setup'):
+        for word in ('守ること', '手順書', '記憶フォルダ', 'setup'):
             self.assertIn(word, text)
 
     def test_claude_code_and_codex_get_conductor_and_output_rule_once(self):
@@ -79,6 +79,48 @@ class Conductor(unittest.TestCase):
         for host in ('claude-code', 'codex', 'antigravity', 'cursor'):
             with self.subTest(print=host):
                 self.assertNotIn(MARK, self.context(['session-start', '--host', host, '--print'], None))
+
+    def test_every_skill_is_listed_in_source_and_hook(self):
+        names = sorted(p.name for p in (ROOT / 'skills').iterdir() if (p / 'SKILL.md').is_file())
+        self.assertGreaterEqual(len(names), 22)
+        listed = conductor.sections(conductor.source_text())['手順書（スキル）の使い所']
+        hooked = conductor.hook_text()
+        for name in names:
+            with self.subTest(skill=name):
+                self.assertIn('`%s`:' % name, listed)
+                self.assertIn('`%s`:' % name, hooked)
+
+    def test_source_has_memory_section_and_output_rule_once(self):
+        text = conductor.source_text()
+        self.assertIn('## 記憶フォルダ', text)
+        self.assertIn('config.json', text)
+        self.assertEqual(text.count(output_format.INSTRUCTION), 1)
+        self.assertLessEqual(len(text), 7000)
+
+    def test_hook_text_shows_configured_vault_or_not_set(self):
+        saved = {k: os.environ.get(k) for k in ('WORK_AGENT_VAULT', 'WORK_AGENT_CONFIG', 'HOME', 'USERPROFILE')}
+        try:
+            with tempfile.TemporaryDirectory() as tmp:
+                base = Path(tmp)
+                os.environ['HOME'] = os.environ['USERPROFILE'] = str(base)
+                os.environ['WORK_AGENT_CONFIG'] = str(base / 'config.json')
+                os.environ.pop('WORK_AGENT_VAULT', None)
+                self.assertIn('記憶フォルダ: まだ決まっていません', conductor.hook_text())
+                vault = base / 'my-vault'
+                (base / 'config.json').write_text(json.dumps({'vault': str(vault)}), encoding='utf-8')
+                self.assertIn('記憶フォルダ: %s' % vault, conductor.hook_text())
+                (base / 'config.json').write_text('{broken', encoding='utf-8')
+                self.assertIn('まだ決まっていません', conductor.hook_text())
+                other = base / 'env-vault'
+                os.environ['WORK_AGENT_VAULT'] = str(other)
+                self.assertIn('記憶フォルダ: %s' % other, conductor.hook_text())
+                self.assertEqual(conductor.hook_text().count(output_format.INSTRUCTION), 0)
+        finally:
+            for k, v in saved.items():
+                if v is None:
+                    os.environ.pop(k, None)
+                else:
+                    os.environ[k] = v
 
 
 if __name__ == '__main__':

@@ -17,10 +17,10 @@ import plugin_identity
 ROOT = Path(__file__).resolve().parent.parent
 SOURCE = ROOT / 'rules' / 'AGENTS.md'
 MDC = ROOT / 'rules' / 'personal-work-agent.mdc'
-SECTIONS = ('役割', '会話の最初に', '手順書（スキル）', '出力の規則', '守ること')
-HOOK_SECTIONS = ('役割', '手順書（スキル）', '守ること')   # フックは記憶と出力の規則を別に渡す。「会話の最初に」はフックが動かないときの手順
-HOOK_LIMIT = 1500
-MDC_DESCRIPTION = '個人エージェントの指揮（役割・手順書の使い方・出力の規則・守ること）。常に読む'
+SECTIONS = ('役割', '会話の最初に', '記憶フォルダ', '手順書（スキル）の使い所', '出力の規則', '守ること')
+HOOK_SECTIONS = ('役割', '記憶フォルダ', '手順書（スキル）の使い所', '守ること')   # 出力の規則はフックが別に渡す。「会話の最初に」はフックが動かないときの手順
+HOOK_LIMIT = 3500
+MDC_DESCRIPTION = '個人エージェントの指揮（役割・記憶フォルダ・手順書の使い所・出力の規則・守ること）。常に読む'
 
 
 def source_text():
@@ -47,6 +47,21 @@ def sections(text):
     return found
 
 
+def vault_line():
+    """フックで渡す「記憶フォルダ: …」の1行。決まっていなければ未設定の案内。何があっても例外を出さない。"""
+    try:
+        import work_config
+        try:
+            return '記憶フォルダ: %s' % work_config.vault_path()
+        except Exception:
+            if work_config.vault_access() == 'connector':
+                hint = work_config.vault_hint()
+                return '記憶フォルダ: コネクタ経由%s' % ('（%s）' % hint if hint else '')
+    except Exception:
+        pass
+    return '記憶フォルダ: まだ決まっていません。スキル `setup` で決める'
+
+
 def hook_text():
     """Claude Code・Codex のセッション開始で渡す、短い指揮の文。読めなければ空の文字列。"""
     try:
@@ -54,7 +69,10 @@ def hook_text():
         parts = ['[指揮（%s）]' % plugin_identity.name()]
         for name in HOOK_SECTIONS:
             if found.get(name):
-                parts.append('【%s】\n%s' % (name, found[name]))
+                body = found[name]
+                if name == '記憶フォルダ':
+                    body = '%s\n%s' % (vault_line(), body)
+                parts.append('【%s】\n%s' % (name, body))
         text = '\n\n'.join(parts) if len(parts) > 1 else ''
         return text[:HOOK_LIMIT].rstrip()
     except Exception:
