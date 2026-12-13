@@ -11,7 +11,7 @@
 - Pasang, lalu cukup ucapkan «設定を始める» (mulai pengaturan). Tanpa perintah dan tanpa berkas pengaturan
 - Dapat dipakai dengan Codex (ChatGPT), Claude Code, dan Antigravity (Cursor: menunggu uji di perangkat nyata)
 
-![Arsitektur: titik masuk, satu hook, empat pilar (eksekusi berkala, dukungan belajar, pengembangan skill, memori), fondasi dan folder memori; PWA adalah satu-satunya sumber yang mengekspor one-memory dan memory-dreaming](docs/images/architecture.en.png)
+![Arsitektur: titik masuk, satu hook, empat pilar (eksekusi berkala, dukungan belajar, pengembangan skill, memori), fondasi dan folder memori](docs/images/architecture.en.png)
 
 > Karya peserta Google AI Challenge (Google Japan), kategori Bekerja dan Belajar.
 
@@ -144,7 +144,7 @@ Nama folder bisa diubah (folder memori dalam video demonstrasi memakai `topics/`
 
 ## Status (pemeriksaan operasi)
 
-Versi 0.41.1. Repositori publik (lisensi MIT). Karya peserta Google AI Challenge (Google Japan), kategori Bekerja dan Belajar.
+Versi 0.42.0. Repositori publik (lisensi MIT). Karya peserta Google AI Challenge (Google Japan), kategori Bekerja dan Belajar.
 
 ## Lisensi
 

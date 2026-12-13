@@ -1,6 +1,14 @@
 # 変更履歴
 
-新しい版が上。各版に「既存ユーザーへの影響」を1行書く（`なし` / `自動で移行` / `操作が必要（…）`）。書き方は `CONTRIBUTING.md`、形式を変えたときの移行は `export/one-memory/overlay/docs/migrations.md`（one-memory の `docs/migrations.md`）。0.22.0 以前は git の履歴から短くまとめ直したもの。
+新しい版が上。各版に「既存ユーザーへの影響」を1行書く（`なし` / `自動で移行` / `操作が必要（…）`）。書き方は `CONTRIBUTING.md`、形式を変えたときの移行は `docs/migrations.md`）。0.22.0 以前は git の履歴から短くまとめ直したもの。
+
+## 0.42.0
+
+- 書き出しの仕組みをやめた。one-memory と memory-dreaming は、このリポジトリから書き出す生成物ではなく、独立した別のリポジトリになった（利用者はそれぞれ単体でダウンロードできる）。このリポジトリから `export/`・`tools/export_plugin.py`・`tests/test_export_plugin.py` と、CI の「子のプラグインの書き出しとテスト」を外した。personal-work-agent は、記憶のスクリプトと Claude のメモリ整理を自分の写しとして同梱し、あちらとは別々に保守する
+- 子のリポジトリだけに置いていた、このプラグインにも同梱するスクリプトの試験（`helpers.py`・`test_claude_memory.py`・`test_codex_memory.py`・`test_followups.py`・`test_memory_apply.py`・`test_memory_backup.py`・`test_memory_check.py`・`test_memory_hook.py`・`test_security_fixes.py`・`test_mobile_entry.py`・`test_security_0_12_1.py`）を `tests/` へ移した。拡張の契約 `docs/extension.md` と形式の移行 `docs/migrations.md` も `docs/` へ移し、`docs/compat.md` に共有スクリプトの互換の行と要約カードの説明を取り込んだ（一覧がこの1枚で完結する）
+- `SPEC.md`・`CONTRIBUTING.md`・各言語の `docs/details.*.md`・`README.*.md` の図の説明・`docs/images/nested.svg` から、「正本はここだけ・書き出す」の記述を外した
+- one-memory は 0.25.0、memory-dreaming は 1.6.0（どちらも書き出しの記述を外しただけ。動きは同じ）
+- 既存ユーザーへの影響: なし — 書き出しの仕組みは開発用で、利用者の動きは変わらない
 
 ## 0.42.0
 

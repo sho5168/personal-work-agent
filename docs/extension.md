@@ -1,14 +1,14 @@
 # 外側のプラグインが足せる差し込み口（拡張の契約）
 
-one-memory の `scripts/` は、入れ子の外側のプラグイン（personal-work-agent。ここの正本）にもそのまま入っている。外側のプラグインが「自分だけの機能」を足したいときは、ここにある共有スクリプトを直さず、外側の `scripts/memory_extension.py` から、次の小さな差し込み口だけを使う。
+personal-work-agent の `scripts/` には、記憶まわりの共有スクリプト（one-memory と同系統のもの。one-memory は別のリポジトリで、あちらにも似た写しがある）が入っている。このプラグインだけの機能は、共有スクリプトを直さず、`scripts/memory_extension.py` から、次の小さな差し込み口だけを使って足す。
 
-- `memory_extension.py` は、**one-memory には無い**。外側のプラグインが自分の `scripts/` に置く（あれば読み、無ければ何も変わらない）
+- `memory_extension.py` は、このプラグイン（外側）が自分の `scripts/` に置く。単体の one-memory には無い（あれば読み、無ければ何も変わらない）
 - 共有のスクリプトは `memory_hooks.py` 経由でだけ読む。どの差し込み口も省略できる。差し込みの関数が失敗しても、共有のスクリプトは止まらない（無いものとして動く）
 - 差し込み口に、特定のプラグインの名前や動きを書かない。足す中身は外側が持つ
 
 ## プラグインの名前
 
-プラグインの名前は、スクリプトを入れているプラグインの `.claude-plugin/plugin.json` の `name` から実行時に読む（`scripts/plugin_identity.py`）。「[記憶のルール（<名前>）]」「[出力形式の規則（<名前>）]」「<名前>:setup」、doctor の `<名前>@<名前>`、導入先のフォルダ名、導入の案内（`repository` から読む）が、外側のプラグインの名前になる。旧名（`agent-memory-dreaming`）は、one-memory が今まで挙げていたものだけを残す。
+プラグインの名前は、スクリプトを入れているプラグインの `.claude-plugin/plugin.json` の `name` から実行時に読む（`scripts/plugin_identity.py`）。「[記憶のルール（<名前>）]」「[出力形式の規則（<名前>）]」「<名前>:setup」、doctor の `<名前>@<名前>`、導入先のフォルダ名、導入の案内（`repository` から読む）が、外側のプラグインの名前になる。旧名（`agent-memory-dreaming`）は、今まで挙げていたものだけを残す。
 
 ## 差し込み口の一覧
 
@@ -21,13 +21,13 @@ one-memory の `scripts/` は、入れ子の外側のプラグイン（personal-
 | `ROOT_FILE_KEYS` | キーの並び | `vault_check` | `NAMES` のうち、記憶フォルダの直下に置いてよいファイルのキー（「余計なファイル」にしない） |
 | `KEY_HEADINGS` | 見出しの並び | `memory_boot` | セッション開始の文脈に入れる設定ファイルの節の見出し（先頭の語）を足す |
 | `context_sections(vault, names, host, side_effects)` | 文字列のリストを返す | `memory_boot` | 文脈に足す文章。`vault`・`names` が `None` のときはコネクタ経由。`side_effects` が False のとき（`--print`・`boot.md` の書き出し）は、写しなどの副作用を起こさない |
-| `doctor_items(host)` | 点検項目のリストを返す | `doctor`（one-memory） | doctor の点検項目を足す |
-| `add_arguments(parser)` | 引数を足す | `setup`（one-memory） | `setup.py` に引数を足す |
-| `prepare_setup(args)` | `(config_file, out)` を受ける関数か `None` を返す | `setup`（one-memory） | 引数の検査（`SetupError` で止める）と、設定ファイルへ書く処理。設定ファイルを書いたあとに呼ばれる |
-| `starter_folders(names)` | `[(実名, 雛形のフォルダ名)]` を返す | `setup`（one-memory） | 新しい記憶フォルダに作るフォルダを足す（雛形は `templates/folders/<雛形>/README.md`） |
-| `starter_files(names)` | `[(実名, 本文)]` を返す | `starters`（`setup`・移行の段 `0004-starter-files`） | 記憶フォルダの直下に、**無いときだけ**作るファイルを足す（既にあれば読まず・上書きしない）。新しい記憶フォルダの作成と、既存の記憶フォルダへの定期の直しの両方で使う。one-memory 単体は差し込みが無いので何も作らない |
-| `starter_text(template_name, text, names)` | 文字列を返す | `setup`（one-memory） | 写す雛形（`index.md`・`settings.md`・`diary.md` など）の本文を加工する |
-| `VAULT_FOLDER_NAME` | 文字列 | `setup`（one-memory） | 新しく作る記憶フォルダの既定の名前 |
+| `doctor_items(host)` | 点検項目のリストを返す | `doctor` | doctor の点検項目を足す |
+| `add_arguments(parser)` | 引数を足す | `setup` | `setup.py` に引数を足す |
+| `prepare_setup(args)` | `(config_file, out)` を受ける関数か `None` を返す | `setup` | 引数の検査（`SetupError` で止める）と、設定ファイルへ書く処理。設定ファイルを書いたあとに呼ばれる |
+| `starter_folders(names)` | `[(実名, 雛形のフォルダ名)]` を返す | `setup` | 新しい記憶フォルダに作るフォルダを足す（雛形は `templates/folders/<雛形>/README.md`） |
+| `starter_files(names)` | `[(実名, 本文)]` を返す | `starters`（`setup`・移行の段 `0004-starter-files`） | 記憶フォルダの直下に、**無いときだけ**作るファイルを足す（既にあれば読まず・上書きしない）。新しい記憶フォルダの作成と、既存の記憶フォルダへの定期の直しの両方で使う。差し込みが無い単体の one-memory は何も作らない |
+| `starter_text(template_name, text, names)` | 文字列を返す | `setup` | 写す雛形（`index.md`・`settings.md`・`diary.md` など）の本文を加工する |
+| `VAULT_FOLDER_NAME` | 文字列 | `setup` | 新しく作る記憶フォルダの既定の名前 |
 | `business_root(vault, names)` | 記憶フォルダからの相対フォルダ（`/` 区切り）か `None` を返す | `vault_names.business_folder`（`recall_project`・`source_cards`） | 案件・業務のフォルダを、外側の設定（例: `paths.business_root`）で決める。`None`（や絶対パス・`..` を含む値）なら、設定の表のキー `business` → ラベルの推定 → `work` の順で決まる。`vault` が `None`（記憶フォルダが未設定）のときも呼ばれる |
 | `hook_components(event, host)` | 部品のリストを返す | `hook`（`scripts/hook.py`） | フックの入口が、そのイベント・入口で動かす部品を足す。下の「フックの入口」を見る |
 
@@ -60,4 +60,4 @@ one-memory の `scripts/` は、入れ子の外側のプラグイン（personal-
 ## 守ること
 
 - 差し込み口を増やすときは、ここ（`docs/extension.md`）と `tests/test_extension_hooks.py` に足す。足す前に、外側のプラグインの自前のスクリプト（共有のモジュールを import して使う）で済まないかを考える
-- 共有スクリプト・手順書・雛形の正本は personal-work-agent で、one-memory へは書き出される。one-memory のリポジトリでは直さない
+- 共有スクリプト・手順書・雛形は、one-memory のリポジトリとは別々に直す。このリポジトリの写しを直したら、one-memory 側にも必要か、別に確かめる

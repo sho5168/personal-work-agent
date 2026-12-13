@@ -11,7 +11,7 @@
 - 入れて「設定を始める」と話しかけるだけ。コマンドも設定ファイルも要らない
 - 使える入口：Codex（ChatGPT）・Claude Code・Antigravity（Cursor は実機確認待ち）
 
-![全体構成：入口・フック1つ・4つの柱（定期実行・学習支援・スキル開発・記憶関連）・土台・記憶フォルダと、PWAを唯一の正本にして one-memory・memory-dreaming を書き出す流れ](docs/images/architecture.png)
+![全体構成：入口・フック1つ・4つの柱（定期実行・学習支援・スキル開発・記憶関連）・土台・記憶フォルダと](docs/images/architecture.png)
 
 [![デモ：「設定を始める」の会話で初期設定し、毎朝の予定・週に一度の見直しでスキルが育つまで（2倍速）](docs/images/demo.gif)](docs/images/demo.mp4)
 
@@ -146,7 +146,7 @@ codex plugin add personal-work-agent@personal-work-agent
 
 ## 状態（動作確認）
 
-バージョン 0.41.1。公開リポジトリ（MIT ライセンス）。Google AI Challenge（Google Japan）はたらく・まなぶ部門への応募作品。
+バージョン 0.42.0。公開リポジトリ（MIT ライセンス）。Google AI Challenge（Google Japan）はたらく・まなぶ部門への応募作品。
 
 ## ライセンス
 

@@ -56,12 +56,12 @@ If you find yourself asking for the same thing repeatedly, or correcting the age
 
 ## Nested layout (bundles one-memory)
 
-![Nested relationship: personal-work-agent contains one-memory (the dreaming skill and shared scripts included). personal-work-agent is the source of truth and one-memory is exported from it. Install only one of the two](images/nested.svg)
+![Nested relationship: personal-work-agent contains one-memory (the dreaming skill and shared scripts included). one-memory is also published as its own repository. Install only one of the two](images/nested.svg)
 
 The memory part (reading and writing memory, first-time setup, hooks, memory tidying) is a verbatim copy of [one-memory](https://github.com/sho5168/one-memory). What only this plugin has is the work features: calendar, mail, tasks, personal skills, the AI-usage chart, self-improvement.
 
 - **Install only one of the two.** Stacking them puts two `dreaming` skills with the same name side by side. With this plugin installed you do not need one-memory
-- The only source of truth is personal-work-agent. one-memory and memory-dreaming are generated from it with `tools/export_plugin.py` and are not edited there
+- one-memory and memory-dreaming are separate, independent repositories. personal-work-agent bundles its own copies of the memory scripts and the Claude memory tidy-up, and they are maintained separately
 
 ## Tidying the agent's own memory (memory-dreaming included)
 
@@ -347,7 +347,7 @@ python3 -X utf8 -m unittest discover -s tests
 
 ## Status
 
-Version 0.41.1. Public repository (MIT License). An entry to the Google AI Challenge (Google Japan), Work & Learning category.
+Version 0.42.0. Public repository (MIT License). An entry to the Google AI Challenge (Google Japan), Work & Learning category.
 
 **Working** (verified by automated tests, which run on Linux with Python 3.9 and 3.13, and on Windows with Python 3.13):
 

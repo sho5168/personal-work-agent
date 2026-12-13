@@ -11,7 +11,7 @@
 - Installieren und einfach „設定を始める“ (Einrichtung starten) sagen. Keine Befehle, keine Konfigurationsdateien
 - Läuft mit Codex (ChatGPT), Claude Code und Antigravity (Cursor: Test auf echtem Gerät steht aus)
 
-![Architektur: Einstiegspunkte, ein einziger Hook, vier Säulen (geplante Läufe, Lernunterstützung, Skill-Entwicklung, Gedächtnis), Fundament und Gedächtnisordner; PWA ist die einzige Quelle und exportiert one-memory und memory-dreaming](docs/images/architecture.en.png)
+![Architektur: Einstiegspunkte, ein einziger Hook, vier Säulen (geplante Läufe, Lernunterstützung, Skill-Entwicklung, Gedächtnis), Fundament und Gedächtnisordner](docs/images/architecture.en.png)
 
 > Beitrag zum Google AI Challenge (Google Japan), Kategorie Arbeiten und Lernen.
 
@@ -144,7 +144,7 @@ Die Ordnernamen lassen sich ändern (der Gedächtnisordner im Demovideo nutzt `t
 
 ## Stand (Funktionsprüfung)
 
-Version 0.41.1. Öffentliches Repository (MIT-Lizenz). Beitrag zum Google AI Challenge (Google Japan), Kategorie Arbeiten und Lernen.
+Version 0.42.0. Öffentliches Repository (MIT-Lizenz). Beitrag zum Google AI Challenge (Google Japan), Kategorie Arbeiten und Lernen.
 
 ## Lizenz
 

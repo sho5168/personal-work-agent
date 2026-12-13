@@ -54,12 +54,12 @@ Si haces repetidamente la misma petición o pides que algo se corrija, la revisi
 
 ## Estructura anidada (incluye one-memory)
 
-![Relación anidada: personal-work-agent contiene one-memory (con la habilidad dreaming y los scripts compartidos). personal-work-agent es la fuente de verdad y one-memory se exporta desde él. Instala solo uno de los dos](images/nested.svg)
+![Relación anidada: personal-work-agent contiene one-memory (con la habilidad dreaming y los scripts compartidos). one-memory también se publica como repositorio propio. Instala solo uno de los dos](images/nested.svg)
 
 La parte de memoria (lectura y escritura de la memoria, configuración inicial, hooks, la puesta en orden nocturna) es una copia tal cual de [one-memory](https://github.com/sho5168/one-memory). Lo que solo tiene este plugin son las funciones de trabajo: calendario, correo, tareas, habilidades propias, el gráfico de uso de IA y la automejora.
 
 - **Instala solo uno de los dos.** Si se superponen, quedan dos `dreaming` con el mismo nombre. Con este plugin instalado no necesitas one-memory
-- La única fuente de verdad es personal-work-agent. one-memory y memory-dreaming se generan desde él con `tools/export_plugin.py` y no se editan allí
+- one-memory y memory-dreaming son repositorios independientes y separados. personal-work-agent incluye sus propias copias de los scripts de memoria y del ordenado de memoria de Claude, que se mantienen por separado
 
 ## Ordenar la memoria propia del agente (incluye memory-dreaming)
 
@@ -331,7 +331,7 @@ python3 -X utf8 -m unittest discover -s tests
 
 ## Estado (comprobación de funcionamiento)
 
-Versión 0.41.1. Repositorio público (licencia MIT). Proyecto presentado al Google AI Challenge (Google Japan), categoría Trabajo y Aprendizaje.
+Versión 0.42.0. Repositorio público (licencia MIT). Proyecto presentado al Google AI Challenge (Google Japan), categoría Trabajo y Aprendizaje.
 
 **Lo que funciona** (verificado con pruebas automáticas. Las pruebas se ejecutan en Python 3.9 y 3.13 en Linux y en Python 3.13 en Windows)
 

@@ -11,7 +11,7 @@
 - Cài đặt rồi chỉ cần nói «設定を始める» (bắt đầu thiết lập). Không cần lệnh hay tệp cấu hình
 - Dùng được với Codex (ChatGPT), Claude Code và Antigravity (Cursor: chờ kiểm tra trên thiết bị thật)
 
-![Kiến trúc: các điểm vào, một hook duy nhất, bốn trụ cột (chạy định kỳ, hỗ trợ học tập, phát triển skill, bộ nhớ), nền tảng và thư mục bộ nhớ; PWA là nguồn duy nhất, xuất ra one-memory và memory-dreaming](docs/images/architecture.en.png)
+![Kiến trúc: các điểm vào, một hook duy nhất, bốn trụ cột (chạy định kỳ, hỗ trợ học tập, phát triển skill, bộ nhớ), nền tảng và thư mục bộ nhớ](docs/images/architecture.en.png)
 
 > Tác phẩm dự thi Google AI Challenge (Google Japan), hạng mục Làm việc và Học tập.
 
@@ -144,7 +144,7 @@ Tên thư mục có thể đổi (thư mục bộ nhớ trong video minh họa d
 
 ## Tình trạng (xác nhận hoạt động)
 
-Phiên bản 0.41.1. Kho mã công khai (giấy phép MIT). Tác phẩm dự thi Google AI Challenge (Google Japan), hạng mục Làm việc và Học tập.
+Phiên bản 0.42.0. Kho mã công khai (giấy phép MIT). Tác phẩm dự thi Google AI Challenge (Google Japan), hạng mục Làm việc và Học tập.
 
 ## Giấy phép
 

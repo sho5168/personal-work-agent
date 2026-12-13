@@ -54,12 +54,12 @@
 
 ## 嵌套结构（内置 one-memory）
 
-![嵌套关系：personal-work-agent 包含 one-memory（含 dreaming 技能和共用脚本）。正本是 personal-work-agent，one-memory 由它导出。两者只安装一个](images/nested.svg)
+![嵌套关系：personal-work-agent 包含 one-memory（含 dreaming 技能和共用脚本）。one-memory 也作为独立仓库发布。两者只安装一个](images/nested.svg)
 
 记忆部分（记忆的读写、首次设置、钩子、夜间整理）原样复制并内置了 [one-memory](https://github.com/sho5168/one-memory)。只有本插件才有的是工作功能：日程、邮件、任务、专用技能、AI 使用图表、自我改进。
 
 - **两者只安装一个**。叠加安装会出现两个同名的 `dreaming`。安装本插件后不需要 one-memory
-- 唯一的正本是 personal-work-agent。one-memory 和 memory-dreaming 由这里用 `tools/export_plugin.py` 生成，不在那边直接修改
+- one-memory 和 memory-dreaming 是独立的、单独的仓库。personal-work-agent 自带记忆脚本和 Claude 记忆整理的副本，分别维护
 
 ## 整理智能体自己的记忆（内置 memory-dreaming）
 
@@ -331,7 +331,7 @@ python3 -X utf8 -m unittest discover -s tests
 
 ## 状态（运行验证）
 
-版本 0.41.1。公开仓库（MIT 许可证）。参赛作品：Google AI Challenge（Google Japan）「工作・学习」部门。
+版本 0.42.0。公开仓库（MIT 许可证）。参赛作品：Google AI Challenge（Google Japan）「工作・学习」部门。
 
 **可以运行的部分**（由自动测试验证。测试在 Linux 的 Python 3.9・3.13 和 Windows 的 Python 3.13 上运行）
 
