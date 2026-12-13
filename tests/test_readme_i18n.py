@@ -22,6 +22,14 @@ ALL = (SOURCE,) + TRANSLATIONS
 SOURCE_ONLY_LINKS = ('docs/images/demo.gif', 'docs/images/demo.mp4')
 # 翻訳版では、日本語の文字入りの図を英語の図に替える（正本のリンク先 → 翻訳版のリンク先）
 TRANSLATED_LINKS = {'docs/images/architecture.png': 'docs/images/architecture.en.png'}
+# 詳しい説明（README から移した節）は、言語ごとに docs/details*.md に置く（日本語版 → 各翻訳版）
+SOURCE_DETAILS = 'docs/details.ja.md'
+
+
+def details_name(readme):
+    """README.<言語>.md → docs/details.<言語>.md（英語の README.md は docs/details.md）。"""
+    stem = readme[len('README'):-len('.md')]
+    return 'docs/details%s.md' % stem
 
 
 def read(name):
@@ -108,14 +116,21 @@ class TranslationsFollowSource(unittest.TestCase):
                 expected = link_targets(source)
                 for only in SOURCE_ONLY_LINKS:
                     expected.pop(only, None)
-                for src, dst in TRANSLATED_LINKS.items():
+                for src, dst in dict(TRANSLATED_LINKS, **{SOURCE_DETAILS: details_name(name)}).items():
                     if src in expected:
                         expected[dst] = expected.pop(src)
                 self.assertEqual(link_targets(text), expected)
 
+    def test_details_files_exist_and_link_back(self):
+        for name in ALL:
+            with self.subTest(name=name):
+                path = details_name(name)
+                self.assertTrue((ROOT / path).is_file(), path)
+                self.assertIn('(../%s)' % name, read(path))
+
     def test_no_scheduler_words(self):
         for name in TRANSLATIONS:
-            text = read(name)
+            text = read(name) + read(details_name(name))
             with self.subTest(name=name):
                 self.assertNotIn('launchd', text)
                 self.assertNotIn('claude -p', text)
