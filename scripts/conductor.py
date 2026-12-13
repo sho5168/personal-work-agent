@@ -1,0 +1,101 @@
+"""指揮の1枚（rules/AGENTS.md）を、入口ごとの形にする。標準ライブラリと plugin_identity だけ。
+
+rules/AGENTS.md が、どの入口でも同じ「指揮」の正本。入口ごとの読み込み方:
+- Antigravity: rules/AGENTS.md をそのまま読む（常時ルール）
+- Cursor: rules/personal-work-agent.mdc（このスクリプトが rules/AGENTS.md から作る。alwaysApply: true）
+- Claude Code・Codex: プラグインに同梱した CLAUDE.md・AGENTS.md は読まれないため、セッション開始のフックが hook_text() を渡す
+  （memory_extension.hook_components の conductor 部品）
+
+    python -X utf8 scripts/conductor.py --write   rules/personal-work-agent.mdc を作り直す
+    python -X utf8 scripts/conductor.py --check   .mdc が古ければ終了コード1
+"""
+import sys
+from pathlib import Path
+
+import plugin_identity
+
+ROOT = Path(__file__).resolve().parent.parent
+SOURCE = ROOT / 'rules' / 'AGENTS.md'
+MDC = ROOT / 'rules' / 'personal-work-agent.mdc'
+SECTIONS = ('役割', '会話の最初に', '手順書（スキル）', '出力の規則', '守ること')
+HOOK_SECTIONS = ('役割', '手順書（スキル）', '守ること')   # フックは記憶と出力の規則を別に渡す。「会話の最初に」はフックが動かないときの手順
+HOOK_LIMIT = 1500
+MDC_DESCRIPTION = '個人エージェントの指揮（役割・手順書の使い方・出力の規則・守ること）。常に読む'
+
+
+def source_text():
+    """rules/AGENTS.md の中身。読めなければ空の文字列。"""
+    try:
+        return SOURCE.read_text(encoding='utf-8').replace('\r\n', '\n')
+    except Exception:
+        return ''
+
+
+def sections(text):
+    """{節の名前: 本文}。節の見出しは SECTIONS にある名前の「## 」の行だけ（出力の規則の中の「## 結論」などは本文）。"""
+    found, current, lines = {}, None, []
+    for line in text.split('\n'):
+        title = line[3:].strip() if line.startswith('## ') else None
+        if title in SECTIONS:
+            if current:
+                found[current] = '\n'.join(lines).strip()
+            current, lines = title, []
+        elif current:
+            lines.append(line)
+    if current:
+        found[current] = '\n'.join(lines).strip()
+    return found
+
+
+def hook_text():
+    """Claude Code・Codex のセッション開始で渡す、短い指揮の文。読めなければ空の文字列。"""
+    try:
+        found = sections(source_text())
+        parts = ['[指揮（%s）]' % plugin_identity.name()]
+        for name in HOOK_SECTIONS:
+            if found.get(name):
+                parts.append('【%s】\n%s' % (name, found[name]))
+        text = '\n\n'.join(parts) if len(parts) > 1 else ''
+        return text[:HOOK_LIMIT].rstrip()
+    except Exception:
+        return ''
+
+
+def mdc_text():
+    """Cursor の常時ルール（rules/personal-work-agent.mdc）の中身。"""
+    body = source_text()
+    if not body:
+        return ''
+    return '---\ndescription: %s\nalwaysApply: true\n---\n\n%s' % (MDC_DESCRIPTION, body.lstrip('\n'))
+
+
+def is_current():
+    try:
+        return MDC.read_text(encoding='utf-8').replace('\r\n', '\n') == mdc_text()
+    except Exception:
+        return False
+
+
+def main(argv=None):
+    argv = list(sys.argv[1:] if argv is None else argv)
+    if '--write' in argv:
+        text = mdc_text()
+        if not text:
+            sys.stderr.write('rules/AGENTS.md を読めません\n')
+            return 1
+        with open(str(MDC), 'w', encoding='utf-8', newline='\n') as handle:
+            handle.write(text)
+        print('書きました: rules/personal-work-agent.mdc')
+        return 0
+    if '--check' in argv:
+        if is_current():
+            print('rules/personal-work-agent.mdc は最新です')
+            return 0
+        sys.stderr.write('rules/personal-work-agent.mdc が古い。`python -X utf8 scripts/conductor.py --write` で作り直す\n')
+        return 1
+    print(__doc__)
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())

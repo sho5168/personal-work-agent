@@ -2,6 +2,11 @@
 
 新しい版が上。各版に「既存ユーザーへの影響」を1行書く（`なし` / `自動で移行` / `操作が必要（…）`）。書き方は `CONTRIBUTING.md`、形式を変えたときの移行は `export/one-memory/overlay/docs/migrations.md`（one-memory の `docs/migrations.md`）。0.22.0 以前は git の履歴から短くまとめ直したもの。
 
+## 0.42.0
+
+- 指揮の1枚を `rules/AGENTS.md` に一本化した。どの入口でも同じ内容（役割・会話の最初に・手順書（スキル）・出力の規則・守ること）で、入口ごとの読み込みは次のとおり。Antigravity は `rules/AGENTS.md` をそのまま常時ルールとして読む。Cursor は新しい `rules/personal-work-agent.mdc`（`alwaysApply: true`。`python -X utf8 scripts/conductor.py --write` が `rules/AGENTS.md` から作る。`--check` で古さを点検）を `.cursor-plugin/plugin.json` の `rules` で読む。Claude Code と Codex は、プラグインに同梱した CLAUDE.md・AGENTS.md を読まないため、セッション開始のフックが、新しい `scripts/conductor.py` の `hook_text()`（役割・手順書・守ることを1500字以内に縮めた文。先頭は `[指揮（personal-work-agent）]`）を渡す（`memory_extension.hook_components` の `conductor` 部品。出力の規則と記憶は今までどおり別に1回だけ渡す）。手での読み込み（`--print`）には付けない。`tests/test_conductor.py` を足し、`docs/components.md` と `SPEC.md` の定義ファイルの行を更新した
+- 既存ユーザーへの影響: なし（Claude Code・Codex のセッション開始の文脈に、短い指揮の文が1つ増える）
+
 ## 0.41.1
 
 - 記憶整理の最後の「古い定期実行の会話のアーカイブ」の、「残す日数」の既定を2日から1日にした（Sho の決定 2026-12-11）。`scripts/run_chat_cleanup.py` の `DEFAULT_KEEP_DAYS`、`skills/dreaming` の手順7、`templates/settings.md`、`docs/scheduling.md`、`examples/sample-vault/settings.md` を直した。更新のあとの自動の直し（`scripts/upkeep_rules.py` の `SETTINGS_RULES` に `settings-keep-days-default-1`）が、設定ファイルの雛形のままの行 `- 残す日数：2（既定。これより新しい定期実行の会話は残す）` だけを1の行に直す（控えを取る。自分で変えた値は触らない）。`docs/compat.md` に行を足し、`docs/defaults.md` の版を更新した

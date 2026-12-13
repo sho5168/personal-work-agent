@@ -19,6 +19,7 @@ ROOT = Path(__file__).resolve().parent.parent
 SCRIPTS = ROOT / 'scripts'
 sys.path.insert(0, str(SCRIPTS))
 
+import conductor  # noqa: E402
 import hook  # noqa: E402
 import memory_boot  # noqa: E402
 import recall_project  # noqa: E402
@@ -82,6 +83,7 @@ class WorkMemoryBootTests(unittest.TestCase):
         with mock.patch.object(hook, 'read_payload', return_value={'hook_event_name': 'SessionStart'}), \
                 mock.patch.object(hook, 'run_dream_start', return_value=None), \
                 mock.patch.object(hook, 'run_upkeep', return_value=None), \
+                mock.patch.object(conductor, 'hook_text', return_value=''), \
                 mock.patch.multiple(memory_boot, **patches), redirect_stdout(out):
             code = hook.main(['session-start', '--host', 'claude-code'])
         self.assertEqual(code, 0)
