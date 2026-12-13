@@ -215,20 +215,25 @@ class StartCommand(unittest.TestCase):
 class ReadmeAndDocs(unittest.TestCase):
     def test_readme_quickstart_comes_first(self):
         text = (ROOT / 'README.ja.md').read_text(encoding='utf-8')
-        self.assertLess(text.index('## すぐ使い始める（3分）'), text.index('## 考え方'))
-        for phrase in ('/plugin marketplace add', '/plugin install', '設定を始める', 'install.sh', 'install.ps1', 'doctor.py',
-                       'claude plugin uninstall', 'docs/cloud.md'):
+        details = (ROOT / 'docs' / 'details.ja.md').read_text(encoding='utf-8')
+        # README は、仕事での価値（4つの柱）→ 定期実行 → すぐ使い始める の順。入れ方の細かい説明は docs/details.ja.md
+        self.assertLess(text.index('## 仕事で役に立つ4つの柱'), text.index('## すぐ使い始める（3分）'))
+        self.assertLess(text.index('## すぐ使い始める（3分）'), text.index('## スマホ・ほかのAIアプリでも使う'))
+        for phrase in ('/plugin marketplace add', '/plugin install', '設定を始める', 'codex plugin add'):
             self.assertIn(phrase, text)
+        for phrase in ('install.sh', 'install.ps1', 'doctor.py', 'claude plugin uninstall', 'docs/cloud.md'):
+            self.assertIn(phrase, details)
         # 端末なしの方法が、端末の方法より先
-        self.assertLess(text.index('/plugin marketplace add'), text.index('curl -fsSL'))
+        self.assertLess(text.index('/plugin marketplace add'), details.index('curl -fsSL'))
 
     def test_readme_state_section_lists_unverified_items(self):
-        text = (ROOT / 'README.ja.md').read_text(encoding='utf-8')
+        readme = (ROOT / 'README.ja.md').read_text(encoding='utf-8')
+        text = (ROOT / 'docs' / 'details.ja.md').read_text(encoding='utf-8')
         state = text[text.index('## 状態'):]
         for phrase in ('動くもの', 'まだ実機で確かめていない', 'install.ps1', 'Antigravity', '定期実行'):
             self.assertIn(phrase, state)
         self.assertNotIn('2026-11-21', state)
-        self.assertIn('## 記憶フォルダの中身', text)
+        self.assertIn('## 記憶フォルダの中身', readme)
 
     def test_architecture_diagram_is_an_image_not_html(self):
         self.assertFalse((ROOT / 'docs' / 'architecture.html').exists())
