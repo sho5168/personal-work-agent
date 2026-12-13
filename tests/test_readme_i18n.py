@@ -20,6 +20,8 @@ TRANSLATIONS = (
 ALL = (SOURCE,) + TRANSLATIONS
 # 日本語版だけに置くリンク先（デモ動画は日本語の音声なので、翻訳版には載せない）
 SOURCE_ONLY_LINKS = ('docs/images/demo.gif', 'docs/images/demo.mp4')
+# 翻訳版では、日本語の文字入りの図を英語の図に替える（正本のリンク先 → 翻訳版のリンク先）
+TRANSLATED_LINKS = {'docs/images/architecture.png': 'docs/images/architecture.en.png'}
 
 
 def read(name):
@@ -106,6 +108,9 @@ class TranslationsFollowSource(unittest.TestCase):
                 expected = link_targets(source)
                 for only in SOURCE_ONLY_LINKS:
                     expected.pop(only, None)
+                for src, dst in TRANSLATED_LINKS.items():
+                    if src in expected:
+                        expected[dst] = expected.pop(src)
                 self.assertEqual(link_targets(text), expected)
 
     def test_no_scheduler_words(self):

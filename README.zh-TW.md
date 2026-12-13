@@ -7,7 +7,7 @@
 
 **一款外掛，讓還沒能用好 AI 的職場人，在自己的環境裡構建專屬的 AI 智慧代理。**
 
-![整體結構：讀取、寫入、整理、培養的循環，以及位於中心的記憶資料夾](docs/images/architecture.png)
+![整體結構：入口、單一鉤子、四大支柱（定期執行、學習支援、技能開發、記憶）、基礎層與記憶資料夾，以及以 PWA 為唯一來源匯出 one-memory 與 memory-dreaming](docs/images/architecture.en.png)
 
 它從日常對話中記住你的工作，自動生成技能，越用越貼合你。它記住任何話題（工作、學習與私生活）；敏感內容放進專用資料夾，「這個別記」和你的設定都會遵守。可作為 Antigravity、Claude Code、Codex、Cursor（等待實機驗證）的外掛使用。
 

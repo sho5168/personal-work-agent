@@ -7,7 +7,7 @@
 
 **Ein Plugin, mit dem Berufstätige, die KI noch nicht gut nutzen können, in ihrer eigenen Umgebung einen eigenen KI-Agenten aufbauen können.**
 
-![Architektur: der Kreislauf aus Lesen, Schreiben, Aufräumen und Wachsenlassen rund um den Gedächtnisordner](docs/images/architecture.png)
+![Architektur: Einstiegspunkte, ein einziger Hook, vier Säulen (geplante Läufe, Lernunterstützung, Skill-Entwicklung, Gedächtnis), Fundament und Gedächtnisordner; PWA ist die einzige Quelle und exportiert one-memory und memory-dreaming](docs/images/architecture.en.png)
 
 Er lernt Ihre Arbeit aus den alltäglichen Gesprächen, erstellt selbst Skills (Arbeitsanleitungen) und wird mit jeder Nutzung mehr zu Ihrem eigenen. Er merkt sich jedes Thema (Arbeit, Lernen und Privatleben); Sensibles kommt in einen eigenen Ordner, und „das nicht merken“ sowie Ihre Einstellungen werden respektiert. Er funktioniert als Plugin für Antigravity, Claude Code, Codex und Cursor (Prüfung auf echter Hardware steht aus).
 

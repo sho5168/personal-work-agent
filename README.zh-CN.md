@@ -7,7 +7,7 @@
 
 **一款插件，让还没能用好 AI 的职场人，在自己的环境里构建专属的 AI 智能体。**
 
-![整体结构：读取、写入、整理、培养的循环，以及位于中心的记忆文件夹](docs/images/architecture.png)
+![整体结构：入口、单一钩子、四大支柱（定期运行、学习支持、技能开发、记忆）、基础层与记忆文件夹，以及以 PWA 为唯一源头导出 one-memory 与 memory-dreaming](docs/images/architecture.en.png)
 
 它从日常对话中记住你的工作，自动生成技能，越用越贴合你。它记住任何话题（工作、学习和私生活）；敏感内容放进专用文件夹，「这个别记」和你的设置都会遵守。可作为 Antigravity、Claude Code、Codex、Cursor（等待实机验证）的插件使用。
 
