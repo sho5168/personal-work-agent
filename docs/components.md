@@ -81,11 +81,11 @@
 | task_memory | 記憶関連 | タスクの一覧（Markdown の正本）を読み、版つきで書く |
 | work_records | 記憶関連 | ノート・タスクの保存（準備→承認→適用） |
 | work_checkpoint | 記憶関連 | 作業の区切りの保存と再開 |
-| claude_memory | 記憶関連 | Claude Code 自身のメモリ（auto memory）の場所と中身を読む |
-| memory_check | 記憶関連 | Claude Code のメモリの点検（読み取り専用） |
-| memory_backup | 記憶関連 | Claude Code のメモリの控えを取る |
-| memory_apply | 記憶関連 | 承認された計画を、Claude Code のメモリへ適用する |
-| memory_hook | 記憶関連 | Claude Code のメモリ整理のフックの入口（時刻の記録と案内） |
+| claude_memory | 記憶関連 | エージェント自身のメモリ（Claude Code の auto memory・Codex のメモリ）の場所と中身を読む |
+| memory_check | 記憶関連 | Claude Code・Codex のメモリの点検（読み取り専用） |
+| memory_backup | 記憶関連 | Claude Code・Codex のメモリの控えを取る |
+| memory_apply | 記憶関連 | 承認された計画を、Claude Code・Codex のメモリへ適用する |
+| memory_hook | 記憶関連 | Claude Code・Codex のメモリ整理のフックの入口（時刻の記録と案内） |
 | task_board | 定期実行 | タスクを JSON で読み書きする道具（画面は 0.34.0 で外した） |
 | ai_usage | 定期実行 | 週のAI利用レポートの入口（数える部品と描く部品をつなぐ） |
 | run_chat_cleanup | 定期実行 | 古い定期実行の会話を、Codex の公式の app-server でアーカイブする（一覧が既定。削除しない） |
@@ -113,7 +113,7 @@
 | memory-index | 記憶関連 | 目次（index）を作る・更新する手順 |
 | memory-bootstrap | 記憶関連 | 「覚えて」「前に決めたこと」など記憶の話題の入口 |
 | dreaming | 記憶関連 | 記憶フォルダの整理（記憶整理）の手順 |
-| dream | 記憶関連 | Claude Code 自身のメモリの整理の手順 |
+| dream | 記憶関連 | エージェント自身のメモリ（Claude Code・Codex）の整理の手順 |
 | work | 記憶関連 | 仕事の記録・案件・会議の準備の手順 |
 | work-organize | 記憶関連 | 確認した対応候補を、タスク一覧と記憶へ反映する手順 |
 | briefing | 定期実行 | 朝の「今日の予定」をまとめる手順 |
