@@ -144,7 +144,7 @@ Les noms de dossiers peuvent être modifiés (le dossier de mémoire de la vidé
 
 ## État (vérification du fonctionnement)
 
-Version 0.43.0. Dépôt public (licence MIT). Projet présenté au Google AI Challenge (Google Japan), catégorie Travail et Apprentissage.
+Version 0.44.0. Dépôt public (licence MIT). Projet présenté au Google AI Challenge (Google Japan), catégorie Travail et Apprentissage.
 
 ## Licence
 
