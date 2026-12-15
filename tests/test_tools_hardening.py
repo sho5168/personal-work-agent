@@ -1,11 +1,9 @@
 """開発用の道具（スキル点検）がリポジトリの外へ出ないことの点検（標準ライブラリだけ）。"""
 import importlib.util
-import json
 import sys
 import tempfile
 import unittest
 from pathlib import Path
-from unittest import mock
 
 ROOT = Path(__file__).resolve().parent.parent
 

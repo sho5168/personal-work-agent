@@ -2,6 +2,17 @@
 
 新しい版が上。各版に「既存ユーザーへの影響」を1行書く（`なし` / `自動で移行` / `操作が必要（…）`）。書き方は `CONTRIBUTING.md`、形式を変えたときの移行は `docs/migrations.md`）。0.22.0 以前は git の履歴から短くまとめ直したもの。
 
+## 0.45.0
+
+- 依頼ごとの先回りの引き出し（`scripts/memory_recall.py`）を直した。決定ログ（`decisions.md`）・日記（`diary/`）は、エージェントが毎日書いて更新時刻が変わるため、索引を作ったあとの夜までは、これらの行がすべて（古い行も）引き出されなくなっていた。元ファイルが索引のあとで変わっていたときは、そのファイルだけを今のまま読み直し、行がまだ残っていれば引き出す（ファイルが消えた・行が消えた・禁止語を含む行は今までどおり出さない。読むのは候補のファイルだけで、待つ上限も今までどおり）。索引のあとに足した新しい行は、次の記憶整理の索引づくりまで出ない
+- 初回設定（`scripts/setup.py`）の最後に、記憶フォルダの索引（`.agent/build/index.json`）を作るようにした（このPCで開ける記憶フォルダだけ。コネクタ経由では作らない。失敗しても設定は成功のまま）。今までは、最初の夜の記憶整理まで先回りの引き出しが空だった
+- 初めての利用者の最初の会話で、「不明 から 0.xx に更新されました」と定期実行の見直しを頼む文が出ていたのを直した。初回設定が、設定ファイルが無かった人の分だけ、いまの版を「見た」と記録する（`upkeep.write_seen`。設定をやり直しただけの既存の利用者には記録しない）。見た版の記録が無い人に更新の案内を出す動きは、0.32.0 より前から更新した利用者のために残した
+- 4つの定義ファイルの説明文を、「Claude Code でエージェントのメモリを整理する」と読めない書き方にした（同梱の `dream` は Claude Code と Codex の組み込みのメモリを整える）。定義ファイル5つの文言は同じ
+- CI の試験に macOS（macos-latest・Python 3.13）を足した
+- `install.sh`・`install.ps1` が、既定で公開された最新の版（`git ls-remote --tags --refs` で見つけた一番新しい `v*` のタグ）を入れるようにした（`git clone --branch <タグ> --depth 1`。入っているものは最新のタグへ切り替える。タグが見つからなければ main にして知らせる）。開発中の main を入れたいときは `--channel main`（PowerShell は `-Channel main`）。git で入れる入口（Cursor・git 経由の Antigravity）に効き、Claude Code・Codex の plugin marketplace 経由は今までどおり
+- 使っていない import・変数を整理した（`pyflakes`）。`setup.py`・`ai_usage.py`・`task_board.py`・`memory_boot.py` の、これまでの名前のまま使える再公開（`# noqa: F401`）は互換のため残した
+- 既存ユーザーへの影響: なし（git で入れた Cursor・Antigravity の利用者は、次に `install.sh` を実行すると main ではなく最新のタグに切り替わる。`--channel main` で今までどおり）
+
 ## 0.44.0
 
 - 指揮の1枚 `rules/AGENTS.md` から、スキル `skills/using-personal-work-agent/SKILL.md` も作るようにした（`scripts/conductor.py --write` が `.mdc` と一緒に作り、`--check` が両方を点検する。`skill_text()` を追加）。フックが働かない入口でも、名前で読み込めば、役割・記憶フォルダ・スキルの使い所・出力の規則・守ることをまとめて読める。手で直さない。`rules/AGENTS.md` の使い所の節に1行足し、`docs/components.md` のスキルの表を更新した

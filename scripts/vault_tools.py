@@ -11,7 +11,7 @@ import os
 import re
 import sys
 import tempfile
-from datetime import date, datetime, timedelta, timezone
+from datetime import date, datetime
 from pathlib import Path
 
 import vault_format

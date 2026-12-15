@@ -2,9 +2,11 @@
 # Personal Work Agent のインストーラ（macOS / Linux）。
 #
 #   curl -fsSL https://raw.githubusercontent.com/sho5168/personal-work-agent/main/install.sh | bash
-#   bash install.sh [--local] [--vault PATH] [--connector 説明] [--host claude-code|antigravity|codex|cursor] [--yes] [--overwrite-config] [--no-doctor]
+#   bash install.sh [--local] [--channel latest|main] [--vault PATH] [--connector 説明] [--host claude-code|antigravity|codex|cursor] [--yes] [--overwrite-config] [--no-doctor]
 #
 # やること: 入口（既定は Claude Code。--host で Antigravity・Codex・Cursor も選べる）にプラグインを入れる（入っていれば更新）→ 初回設定（scripts/setup.py）→ 点検（scripts/doctor.py）。
+# 版: 既定（--channel latest）は、公開された最新の版（タグ v*）を入れる。main の開発中の状態にしたいときだけ --channel main。
+#     git で入れる入口（Antigravity の git 経由・Cursor）に効く。Claude Code・Codex は、それぞれの plugin marketplace の取り方に従う。
 # sudo は使わない。記憶フォルダの場所は利用者が決める。
 set -euo pipefail
 
@@ -21,6 +23,7 @@ usage() {
   cat <<'USAGE'
 使い方: bash install.sh [オプション]
   --local              GitHub ではなく、いまのクローン（このスクリプトのあるフォルダ）から入れる
+  --channel NAME       latest（既定。公開された最新の版のタグを入れる）/ main（開発中の最新。git で入れる入口だけに効く）
   --vault PATH         記憶フォルダ（対話なしで決める）
   --connector 説明     記憶フォルダがコネクタ経由のとき、その場所の説明（例: "Google Drive の Agent Memory/"）
   --host NAME          使う入口（claude-code / antigravity / codex / cursor。既定は claude-code）
@@ -32,6 +35,7 @@ USAGE
 }
 
 LOCAL=0
+CHANNEL="latest"
 DOCTOR=1
 YES=0
 HAVE_TARGET=0
@@ -42,6 +46,8 @@ while [ $# -gt 0 ]; do
   case "$1" in
     --local) LOCAL=1 ;;
     --no-doctor) DOCTOR=0 ;;
+    --channel) [ $# -ge 2 ] || die "$1 には値が要る"; CHANNEL="$2"; shift ;;
+    --channel=*) CHANNEL="${1#*=}" ;;
     --yes|-y) YES=1; SETUP_ARGS+=(--yes) ;;
     --overwrite-config) SETUP_ARGS+=(--overwrite-config) ;;
     --vault|--connector|--host)
@@ -57,6 +63,10 @@ while [ $# -gt 0 ]; do
   shift
 done
 
+case "$CHANNEL" in
+  latest|main) ;;
+  *) die "--channel は latest / main のどちらか（指定値: $CHANNEL）" ;;
+esac
 case "$HOST" in
   claude-code|antigravity|codex|cursor) ;;
   *) die "--host は claude-code / antigravity / codex / cursor のどれか（指定値: $HOST）" ;;
@@ -108,6 +118,52 @@ if paths:
 }
 # latest_dir end
 
+# latest_tag begin
+# 公開された一番新しい版のタグ（v0.45.0 の形）を、数値で比べて返す。見つからない・つながらないときは空
+latest_tag() {
+  git ls-remote --tags --refs "https://github.com/$REPO" 2>/dev/null | "$PY" -I -c 'import re, sys
+best = None
+for line in sys.stdin:
+    match = re.search(r"refs/tags/(v(\d+(?:\.\d+)*))$", line.strip())
+    if match:
+        key = [int(n) for n in match.group(2).split(".")]
+        if best is None or key > best[0]:
+            best = (key, match.group(1))
+if best:
+    print(best[1])' 2>/dev/null || true
+}
+# latest_tag end
+
+# git で入れる（$PLUGIN_DIR と $URL を使う）。--channel latest は最新のタグ、main は main。タグが見つからなければ main にして知らせる
+git_install() {
+  local tag=""
+  if [ "$CHANNEL" = "latest" ]; then
+    tag="$(latest_tag)"
+    [ -n "$tag" ] || say "  （公開された版のタグが見つからないので、main を入れる）"
+  fi
+  if [ -d "$PLUGIN_DIR/.git" ]; then
+    if [ -n "$tag" ]; then
+      say "  入っているので、最新の版 $tag に更新する"
+      { git -C "$PLUGIN_DIR" fetch --tags --force --quiet origin && git -C "$PLUGIN_DIR" -c advice.detachedHead=false checkout --quiet "$tag"; } \
+        || say "  （更新できなかった。入っているものをそのまま使う）"
+    elif git -C "$PLUGIN_DIR" symbolic-ref -q HEAD >/dev/null 2>&1; then
+      say "  入っているので、更新する（git pull）"
+      git -C "$PLUGIN_DIR" pull --ff-only || say "  （更新できなかった。入っているものをそのまま使う）"
+    else
+      say "  入っているので、main に戻して更新する"
+      { git -C "$PLUGIN_DIR" fetch --quiet origin main && git -C "$PLUGIN_DIR" checkout --quiet -B main FETCH_HEAD; } \
+        || say "  （更新できなかった。入っているものをそのまま使う）"
+    fi
+  elif [ -e "$PLUGIN_DIR" ]; then
+    say "  既にある: $PLUGIN_DIR（git のフォルダではないので、そのまま使う）"
+  elif [ -n "$tag" ]; then
+    say "  最新の版 $tag を入れる"
+    git -c advice.detachedHead=false clone --branch "$tag" --depth 1 "$URL" "$PLUGIN_DIR" || die "git clone が失敗した。GitHub への接続を確かめる"
+  else
+    git clone "$URL" "$PLUGIN_DIR" || die "git clone が失敗した。GitHub への接続を確かめる"
+  fi
+}
+
 # 入力の元: 端末があればそこから聞く（curl | bash でも聞ける）。無ければ対話なしで決める必要がある
 INTERACTIVE=0
 TTY_IN=""
@@ -152,14 +208,7 @@ if [ "$HOST" = "antigravity" ]; then
     command -v git >/dev/null 2>&1 || die "git が見つからない。git を入れてから、もう一度実行する"
     mkdir -p "$(dirname "$PLUGIN_DIR")"
     drop_broken_link "$PLUGIN_DIR"
-    if [ -d "$PLUGIN_DIR/.git" ]; then
-      say "  入っているので、更新する（git pull）"
-      git -C "$PLUGIN_DIR" pull --ff-only || say "  （更新できなかった。入っているものをそのまま使う）"
-    elif [ -e "$PLUGIN_DIR" ]; then
-      say "  既にある: $PLUGIN_DIR（git のフォルダではないので、そのまま使う）"
-    else
-      git clone "$URL" "$PLUGIN_DIR" || die "git clone が失敗した。GitHub への接続を確かめる"
-    fi
+    git_install
   fi
   VERSION="$("$PY" -I -c 'import json,sys; print(json.load(open(sys.argv[1], encoding="utf-8-sig")).get("version", ""))' "$PLUGIN_DIR/.antigravity-plugin/plugin.json" 2>/dev/null || true)"
 elif [ "$HOST" = "cursor" ]; then
@@ -176,13 +225,8 @@ elif [ "$HOST" = "cursor" ]; then
     else
       ln -s "$SOURCE" "$PLUGIN_DIR" || die "リンクを作れなかった: $PLUGIN_DIR"
     fi
-  elif [ -d "$PLUGIN_DIR/.git" ]; then
-    say "  入っているので、更新する（git pull）"
-    git -C "$PLUGIN_DIR" pull --ff-only || say "  （更新できなかった。入っているものをそのまま使う）"
-  elif [ -e "$PLUGIN_DIR" ]; then
-    say "  既にある: $PLUGIN_DIR（git のフォルダではないので、そのまま使う）"
   else
-    git clone "$URL" "$PLUGIN_DIR" || die "git clone が失敗した。GitHub への接続を確かめる"
+    git_install
   fi
   VERSION="$("$PY" -I -c 'import json,sys; print(json.load(open(sys.argv[1], encoding="utf-8-sig")).get("version", ""))' "$PLUGIN_DIR/.cursor-plugin/plugin.json" 2>/dev/null || true)"
 elif [ "$HOST" = "codex" ]; then

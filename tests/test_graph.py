@@ -179,7 +179,7 @@ class Recall(Base):
 
     def test_missing_or_corrupt_or_stale_graph_is_harmless(self):
         self.build()
-        hit = self.hit_file()
+        self.hit_file()
         path = self.vault / '.agent' / 'build' / 'graph.json'
         atoms, index = memory_recall.recall_with_index(self.vault, '昼に会議入れていい？')
         path.write_text('{ broken', encoding='utf-8')

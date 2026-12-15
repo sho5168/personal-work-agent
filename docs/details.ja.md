@@ -104,6 +104,7 @@ irm https://raw.githubusercontent.com/sho5168/personal-work-agent/main/install.p
 - 前提は Python 3.9 以上と、入れる入口のコマンド（既定は Claude Code の `claude`。`--host` で選ぶと、Codex は `codex`、Antigravity は `agy` か git、Cursor は git）。無ければ、案内を出して止まる。管理者権限（sudo）は使わない
 - Claude Code の会話の始めの自動読み込みは、プラグインの `hooks/hooks.json` が行う。以前の版で利用者の設定（`~/.claude/settings.json`）に登録していたときは、二重にならないよう `install.sh` / `install.ps1` が外す（自分で外すなら `setup.py --claude-autoload off`）
 - クローン済みなら `bash install.sh --local`（Windows は `.\install.ps1 -Local`）で、そのクローンから入れる
+- git で入れる入口（Cursor、git 経由の Antigravity）は、既定で公開された最新の版（タグ `v*`）を入れ、更新のときも最新のタグに合わせる（タグが見つからなければ main にして知らせる）。開発中の main を入れたいときは `--channel main`（Windows は `-Channel main`）。Claude Code・Codex は、それぞれの plugin marketplace の取り方のまま
 - 対話なしで入れるときは `--vault <パス>`（`--yes` だけでは場所を選ばない）（Windows は `-Yes`・`-Vault`）。Antigravity・Codex・Cursor に入れるときは `--host antigravity`・`--host codex`・`--host cursor`（Windows は `-Entrance`。Cursor は `~/.cursor/plugins/local/personal-work-agent` に置く）。コネクタ経由の記憶フォルダは `--connector "<場所の説明>"`
 - クラウドの使い捨て環境やチームでの自動導入は [docs/cloud.md](cloud.md)
 
@@ -346,7 +347,7 @@ python3 -X utf8 -m unittest discover -s tests
 
 ## 状態（動作確認）
 
-バージョン 0.44.0。公開リポジトリ（MIT ライセンス）。Google AI Challenge（Google Japan）はたらく・まなぶ部門への応募作品。
+バージョン 0.45.0。公開リポジトリ（MIT ライセンス）。Google AI Challenge（Google Japan）はたらく・まなぶ部門への応募作品。
 
 **動くもの**（自動テストで確かめている。テストは Linux の Python 3.9・3.13 と Windows の Python 3.13 で動く）
 

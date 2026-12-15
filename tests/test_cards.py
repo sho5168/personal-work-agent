@@ -1,7 +1,6 @@
 """要約カード（md 以外の原本の横の「<原本名>.md」）の点検・種類の推定・地図の確認（標準ライブラリだけ・一時フォルダだけ）。"""
 import json
 import os
-import shutil
 import sys
 import tempfile
 import unittest

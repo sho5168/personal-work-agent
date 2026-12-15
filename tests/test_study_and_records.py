@@ -1,5 +1,4 @@
 """学習記録の保存・確認テストの回答、記憶・タスク変更の保存先の境界の点検（標準ライブラリだけ）。"""
-import copy
 import json
 import sys
 import tempfile

@@ -15,7 +15,6 @@
 段（MIGRATIONS）の足し方は docs/migrations.md。
 """
 import argparse
-import json
 import re
 import shutil
 import sys

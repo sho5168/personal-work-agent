@@ -33,7 +33,6 @@ from stat import S_ISREG
 
 import file_lock
 import ledger
-import memory_hooks
 import vault_frontmatter
 import vault_graph
 import vault_names

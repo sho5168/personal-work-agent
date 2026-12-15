@@ -2,8 +2,6 @@
 
 仮の HOME・設定・記憶フォルダだけを使い、本物の ~/.work-agent・~/.claude には触れない。
 """
-import contextlib
-import io
 import json
 import os
 import shutil

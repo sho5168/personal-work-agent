@@ -17,7 +17,6 @@ sys.path.insert(0, str(SCRIPTS))
 import agent_services  # noqa: E402
 import memory_extension  # noqa: E402
 import setup as setup_module  # noqa: E402
-import work_config  # noqa: E402
 
 MESSAGE = '接続先が未設定です。初回設定（設定を始める）か設定ファイルの services で選んでください'
 

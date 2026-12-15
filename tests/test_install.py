@@ -99,6 +99,40 @@ class InstallScripts(unittest.TestCase):
             done = subprocess.run([bash, '-c', script, 'x', folder], stdout=subprocess.PIPE, timeout=60)
         self.assertEqual(Path(done.stdout.decode('utf-8').strip()).name, '0.14.2')
 
+    def test_install_sh_installs_latest_release_tag_by_default(self):
+        self.assertIn('git ls-remote --tags --refs', self.sh)
+        self.assertIn('--branch "$tag" --depth 1', self.sh)
+        self.assertIn('--channel', self.sh)
+        self.assertIn('CHANNEL="latest"', self.sh)
+        text = (ROOT / 'install.ps1').read_text(encoding='utf-8-sig')
+        for token in ("[string]$Channel = 'latest'", 'ls-remote --tags --refs', '--branch $tag --depth 1'):
+            self.assertIn(token, text)
+
+    def test_install_sh_rejects_unknown_channel(self):
+        bash = shutil.which('bash')
+        if not bash:
+            self.skipTest('bash が無い')
+        done = subprocess.run([bash, str(ROOT / 'install.sh'), '--channel', 'beta', '--host', 'cursor', '--vault', 'x', '--yes'],
+                              stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=60)
+        self.assertNotEqual(done.returncode, 0)
+        self.assertIn('--channel', done.stderr.decode('utf-8'))
+
+    @unittest.skipIf(os.name == 'nt', 'install.sh は Mac・Linux 用。Windows は install.ps1')
+    def test_install_sh_picks_latest_tag_numerically(self):
+        bash = shutil.which('bash')
+        if not bash:
+            self.skipTest('bash が無い')
+        match = re.search(r'# latest_tag begin\n(.*?)# latest_tag end', self.sh, re.S)
+        self.assertIsNotNone(match)
+        with tempfile.TemporaryDirectory() as folder:
+            fake = Path(folder) / 'git'
+            fake.write_text('#!/bin/sh\nprintf "a\\trefs/tags/v0.9.0\\nb\\trefs/tags/v0.14.2\\nc\\trefs/tags/v0.10.1\\nd\\trefs/tags/v0.14.2-rc1\\ne\\trefs/tags/other\\n"\n', encoding='utf-8')
+            fake.chmod(0o755)
+            script = 'PY=%s\nREPO=x/y\n%s\nlatest_tag' % (shlex.quote(sys.executable), match.group(1))
+            env = dict(os.environ, PATH=folder + os.pathsep + os.environ.get('PATH', ''))
+            done = subprocess.run([bash, '-c', script], stdout=subprocess.PIPE, env=env, timeout=60)
+        self.assertEqual(done.stdout.decode('utf-8').strip(), 'v0.14.2')
+
     def test_install_ps1_is_hardened(self):
         text = (ROOT / 'install.ps1').read_text(encoding='utf-8-sig')
         self.assertNotIn('Sort-Object Name', text)

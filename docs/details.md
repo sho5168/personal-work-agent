@@ -104,6 +104,7 @@ irm https://raw.githubusercontent.com/sho5168/personal-work-agent/main/install.p
 - Requires Python 3.9+ and the command of the entrance you install into (by default the `claude` command of Claude Code; with `--host`, `codex` for Codex, `agy` or git for Antigravity, git for Cursor). If one is missing, it explains and stops. It never uses administrator rights (sudo)
 - Claude Code's automatic loading at the start of a conversation is done by the plugin's `hooks/hooks.json`. If an earlier version registered it in your own settings (`~/.claude/settings.json`), `install.sh` / `install.ps1` remove it so it is not loaded twice (to remove it yourself: `setup.py --claude-autoload off`)
 - If you already have a clone, use `bash install.sh --local` (Windows: `.\install.ps1 -Local`) to install from that clone
+- Entrances installed through git (Cursor, and Antigravity without `agy`) get the latest published release tag (`v*`) by default, and updates move to the newest tag (falling back to main with a notice if no tag is found). Use `--channel main` (Windows: `-Channel main`) for the development head. Claude Code and Codex keep using their own plugin marketplace.
 - Non-interactive options: `--vault <path>` (`--yes` alone never picks a location) (Windows: `-Yes`, `-Vault`). For a connector-based memory folder, use `--connector "<description of the location>"`. To install into Antigravity, Codex, or Cursor, use `--host antigravity`, `--host codex`, or `--host cursor` (Windows: `-Entrance`; Cursor is placed in `~/.cursor/plugins/local/personal-work-agent`)
 - For disposable cloud environments and team rollouts, see [docs/cloud.md](cloud.md)
 
@@ -347,7 +348,7 @@ python3 -X utf8 -m unittest discover -s tests
 
 ## Status
 
-Version 0.44.0. Public repository (MIT License). An entry to the Google AI Challenge (Google Japan), Work & Learning category.
+Version 0.45.0. Public repository (MIT License). An entry to the Google AI Challenge (Google Japan), Work & Learning category.
 
 **Working** (verified by automated tests, which run on Linux with Python 3.9 and 3.13, and on Windows with Python 3.13):
 

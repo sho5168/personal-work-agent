@@ -26,7 +26,7 @@ _error = None        # 読み込みに失敗したときの理由（doctor が�
 def _load():
     """memory_extension を1回だけ読む。無い（ImportError）なら無いものとして動く。壊れている（それ以外の例外）ときは、
     差し込みなしで動き続けるが、理由を load_error() に残し、標準エラーへ1回だけ知らせる（会話は止めない）。"""
-    global _ext, _loaded, _error
+    global _ext, _loaded
     if _loaded:
         return
     _loaded = True

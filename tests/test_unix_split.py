@@ -7,11 +7,9 @@
 import ast
 import json
 import os
-import sqlite3
 import subprocess
 import sys
 import tempfile
-import time
 import unittest
 from datetime import date
 from pathlib import Path
@@ -24,7 +22,6 @@ sys.path.insert(0, str(SCRIPTS))
 import ai_usage  # noqa: E402
 import ai_usage_chart  # noqa: E402
 import ai_usage_count  # noqa: E402
-import memory_quality  # noqa: E402
 import work_checkpoint  # noqa: E402
 import work_records  # noqa: E402
 
