@@ -365,7 +365,8 @@ def record_trust(vault, trusted):
     data[TRUST_KEY] = table
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_name(path.name + '.tmp')
-    tmp.write_text(json.dumps(data, ensure_ascii=False, indent=2) + '\n', encoding='utf-8', newline='\n')
+    with open(str(tmp), 'w', encoding='utf-8', newline='\n') as handle:   # write_text の newline= は 3.10 から
+        handle.write(json.dumps(data, ensure_ascii=False, indent=2) + '\n')
     os.replace(str(tmp), str(path))
     return path
 
