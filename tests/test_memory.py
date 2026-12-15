@@ -339,7 +339,6 @@ class PersonalSkills(BootBase):
         self.assertFalse((copied / 'linkdir').exists() or (copied / 'linkdir').is_symlink())
 
     def test_interrupted_copy_leaves_no_half_folder_and_recovers(self):
-        import memory_boot
         skill = {'dir': 'meeting-notes', 'name': 'meeting-notes', 'path': self.vault_skill}
         target = self.target_home / 'skills'
         target.mkdir(parents=True)
@@ -459,7 +458,6 @@ class PersonalSkills(BootBase):
         self.assertIn('hash:', (self.copied() / '.from-vault').read_text(encoding='utf-8'))
 
     def test_leftover_temp_folders_are_cleaned_and_old_version_restored(self):
-        import memory_boot
         target = self.target_home / 'skills'
         target.mkdir(parents=True)
         stale = target / '.meeting-notes.from-vault-tmp-1-2'

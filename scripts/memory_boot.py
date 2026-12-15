@@ -195,7 +195,7 @@ def index_summary(vault, cap=600, names=None):
     banned = _banned(vault)
     if banned:
         text = vault_settings.mask(text, banned)
-    groups, other, current = [], [], None
+    groups, current = [], None
     for line in text.splitlines():
         stripped = line.strip()
         if stripped.startswith('## '):

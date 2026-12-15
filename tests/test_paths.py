@@ -17,7 +17,6 @@ sys.path.insert(0, str(SCRIPTS))
 
 import agent_paths  # noqa: E402
 import setup as setup_module  # noqa: E402
-import work_config  # noqa: E402
 
 
 class PathsBase(unittest.TestCase):

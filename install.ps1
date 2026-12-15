@@ -1,16 +1,19 @@
 ﻿# Personal Work Agent のインストーラ（Windows PowerShell）。
 #
 #   irm https://raw.githubusercontent.com/sho5168/personal-work-agent/main/install.ps1 | iex
-#   .\install.ps1 [-Local] [-Vault PATH] [-Connector 説明] [-Entrance claude-code|antigravity|codex|cursor] [-Yes] [-OverwriteConfig] [-NoDoctor]
+#   .\install.ps1 [-Local] [-Channel latest|main] [-Vault PATH] [-Connector 説明] [-Entrance claude-code|antigravity|codex|cursor] [-Yes] [-OverwriteConfig] [-NoDoctor]
 #
 # 引数を付けて GitHub から直接実行するとき:
 #   & ([scriptblock]::Create((irm https://raw.githubusercontent.com/sho5168/personal-work-agent/main/install.ps1))) -Vault "$HOME\Documents\Agent Memory" -Yes
 #
 # 入口は -Entrance で選ぶ（claude-code が既定。antigravity・codex・cursor も選べる。-Host は PowerShell の自動変数と紛らわしいので使わない。旧名 -HostName も同じ意味）。
 # やること: 入口にプラグインを入れる（入っていれば更新）→ 初回設定（scripts/setup.py）→ 点検（scripts/doctor.py）。
+# 版: 既定（-Channel latest）は、公開された最新の版（タグ v*）を入れる。main の開発中の状態にしたいときだけ -Channel main。
+#     git で入れる入口（Antigravity の git 経由・Cursor）に効く。Claude Code・Codex は、それぞれの plugin marketplace の取り方に従う。
 # 管理者権限は使わない。記憶フォルダの場所は利用者が決める。
 param(
     [switch]$Local,
+    [string]$Channel = 'latest',
     [string]$Vault = '',
     [string]$Connector = '',
     [string]$Entrance = '',
@@ -48,6 +51,8 @@ function Get-LatestVersionDir([string]$Parent) {
         Select-Object -Last 1
 }
 
+$Channel = $Channel.Trim().ToLower()
+if (@('latest', 'main') -notcontains $Channel) { Die "-Channel は latest / main のどちらか（指定値: $Channel）" }
 if ($Entrance -eq '') { $Entrance = $HostName }
 $Target = 'claude-code'
 if ($Entrance -ne '') { $Target = $Entrance.Trim().ToLower() }
@@ -90,6 +95,59 @@ if (-not $HaveTarget -and ([Console]::IsInputRedirected -or $Yes)) {
     Die '記憶フォルダの場所は利用者が決めます（-Yes だけでは選びません）。-Vault PATH で場所を付けて、もう一度実行する（端末があれば、-Yes なしで実行すると一覧から選べる）'
 }
 
+# 公開された一番新しい版のタグ（v0.45.0 の形）を、数値で比べて返す。見つからない・つながらないときは空文字
+function Get-LatestTag {
+    $best = $null
+    $bestKey = $null
+    $lines = Invoke-Quiet { & git ls-remote --tags --refs "https://github.com/$Repo" 2>$null }
+    foreach ($line in @($lines)) {
+        if ("$line" -match 'refs/tags/(v(\d+(?:\.\d+)*))$') {
+            $key = [regex]::Replace($Matches[2], '\d+', { param($m) $m.Value.PadLeft(10, '0') })
+            if ($null -eq $bestKey -or $key -gt $bestKey) { $bestKey = $key; $best = $Matches[1] }
+        }
+    }
+    if ($best) { return $best }
+    return ''
+}
+
+# git で入れる（$PluginDir と $Url を使う）。-Channel latest は最新のタグ、main は main。タグが見つからなければ main にして知らせる
+function Install-WithGit {
+    $tag = ''
+    if ($Channel -eq 'latest') {
+        $tag = Get-LatestTag
+        if (-not $tag) { Say '  （公開された版のタグが見つからないので、main を入れる）' }
+    }
+    if (Test-Path (Join-Path $PluginDir '.git')) {
+        if ($tag) {
+            Say "  入っているので、最新の版 $tag に更新する"
+            & git -C $PluginDir fetch --tags --force --quiet origin
+            if ($LASTEXITCODE -eq 0) { & git -C $PluginDir -c advice.detachedHead=false checkout --quiet $tag }
+            if ($LASTEXITCODE -ne 0) { Say '  （更新できなかった。入っているものをそのまま使う）' }
+        } else {
+            Invoke-Quiet { & git -C $PluginDir symbolic-ref -q HEAD *> $null } | Out-Null
+            if ($LASTEXITCODE -eq 0) {
+                Say '  入っているので、更新する（git pull）'
+                & git -C $PluginDir pull --ff-only
+            } else {
+                Say '  入っているので、main に戻して更新する'
+                & git -C $PluginDir fetch --quiet origin main
+                if ($LASTEXITCODE -eq 0) { & git -C $PluginDir checkout --quiet -B main FETCH_HEAD }
+            }
+            if ($LASTEXITCODE -ne 0) { Say '  （更新できなかった。入っているものをそのまま使う）' }
+        }
+    } elseif (Test-Path $PluginDir) {
+        Say "  既にある: $PluginDir（git のフォルダではないので、そのまま使う）"
+    } else {
+        if ($tag) {
+            Say "  最新の版 $tag を入れる"
+            & git -c advice.detachedHead=false clone --branch $tag --depth 1 $Url $PluginDir
+        } else {
+            & git clone $Url $PluginDir
+        }
+        if ($LASTEXITCODE -ne 0) { Die 'git clone が失敗した。GitHub への接続を確かめる' }
+    }
+}
+
 # --- プラグインを入れる ---
 function Get-LocalSource {
     if (-not $PSScriptRoot) { Die '-Local は、クローンした install.ps1 を直接実行したときだけ使える' }
@@ -114,16 +172,7 @@ if ($Target -eq 'antigravity') {
         else { Copy-Item -Recurse $Source $PluginDir }
     } else {
         New-Item -ItemType Directory -Force (Split-Path $PluginDir) | Out-Null
-        if (Test-Path (Join-Path $PluginDir '.git')) {
-            Say '  入っているので、更新する（git pull）'
-            & git -C $PluginDir pull --ff-only
-            if ($LASTEXITCODE -ne 0) { Say '  （更新できなかった。入っているものをそのまま使う）' }
-        } elseif (Test-Path $PluginDir) {
-            Say "  既にある: $PluginDir（git のフォルダではないので、そのまま使う）"
-        } else {
-            & git clone $Url $PluginDir
-            if ($LASTEXITCODE -ne 0) { Die 'git clone が失敗した。GitHub への接続を確かめる' }
-        }
+        Install-WithGit
     }
     $Version = ''
     try { $Version = [string]((Get-Content -Raw -Encoding UTF8 (Join-Path $PluginDir '.antigravity-plugin/plugin.json') | ConvertFrom-Json).version) } catch { }
@@ -137,15 +186,8 @@ if ($Target -eq 'antigravity') {
         if (-not (Test-Path (Join-Path $Source '.cursor-plugin/plugin.json'))) { Die "プラグインの定義が見つからない: $Source" }
         if (Test-Path $PluginDir) { Say "  既にある: $PluginDir（そのまま使う）" }
         else { Copy-Item -Recurse $Source $PluginDir }
-    } elseif (Test-Path (Join-Path $PluginDir '.git')) {
-        Say '  入っているので、更新する（git pull）'
-        & git -C $PluginDir pull --ff-only
-        if ($LASTEXITCODE -ne 0) { Say '  （更新できなかった。入っているものをそのまま使う）' }
-    } elseif (Test-Path $PluginDir) {
-        Say "  既にある: $PluginDir（git のフォルダではないので、そのまま使う）"
     } else {
-        & git clone $Url $PluginDir
-        if ($LASTEXITCODE -ne 0) { Die 'git clone が失敗した。GitHub への接続を確かめる' }
+        Install-WithGit
     }
     $Version = ''
     try { $Version = [string]((Get-Content -Raw -Encoding UTF8 (Join-Path $PluginDir '.cursor-plugin/plugin.json') | ConvertFrom-Json).version) } catch { }

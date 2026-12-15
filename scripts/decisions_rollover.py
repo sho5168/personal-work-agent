@@ -16,7 +16,6 @@ import re
 import sys
 from collections import Counter
 from datetime import timedelta
-from pathlib import Path
 
 import vault_names
 import vault_tools

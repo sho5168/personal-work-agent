@@ -58,7 +58,7 @@ class Roots(unittest.TestCase):
         self.assertEqual(len([1 for label, _ in items if 'OneDrive' in label]), 2)
 
     def test_sharepoint_synced_folder_is_listed_but_not_recommended(self):
-        onedrive = self.mk('OneDrive - Contoso')
+        self.mk('OneDrive - Contoso')
         library = self.mk('Contoso', '営業部 - 共有ドキュメント')
         items = self.labels()
         self.assertTrue(any(p == library / 'Agent Memory' and label.startswith('会社の SharePoint') for label, p in items))

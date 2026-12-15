@@ -1,8 +1,7 @@
 """1.1.5 の直し（UTF-8・改行・リンク先・上限超過・場所の判定・frontmatter）の回帰テスト。"""
 import unittest
-from pathlib import Path
 
-from helpers import HomeCase, topic
+from helpers import HomeCase
 import claude_memory as cm
 import memory_apply as ma
 import memory_backup as mb

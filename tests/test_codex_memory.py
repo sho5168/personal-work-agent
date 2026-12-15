@@ -4,7 +4,7 @@ import os
 import unittest
 from unittest import mock
 
-from helpers import HomeCase, topic, OLD
+from helpers import HomeCase, OLD
 import claude_memory as cm
 import memory_apply as ma
 import memory_backup as mb

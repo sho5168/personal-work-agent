@@ -2,13 +2,11 @@
 
     python -X utf8 -m unittest discover -s tests
 """
-import io
 import os
 import re
 import sys
 import tempfile
 import unittest
-from datetime import date
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
