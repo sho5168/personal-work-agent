@@ -125,7 +125,7 @@ Das ist die Standardaufteilung, die die Ersteinrichtung anlegt. Die Namen lassen
 | `work/` | Erkenntnisse aus der Arbeit, Vorgänge, Besprechungen (auch das Lernprotokoll für Zertifizierungen) |
 | `research/` | Recherchen |
 | `archive/` | Abgeschlossenes oder Eingefrorenes (wird nicht gelöscht) |
-| `skills/` | Ihre eigenen Skills (ein Ordner pro Skill. Werden nach Genehmigung im Gespräch erstellt) |
+| `skills/` | Ihre eigenen Skills (ein Ordner pro Skill. Werden nach Genehmigung im Gespräch erstellt. Vor dem Kopieren auf Ihren PC wird einmal gefragt, ob Sie den Skills dieses Gedächtnisordners vertrauen) |
 | `.agent/` | Interne Dateien, die die Werkzeuge anlegen (Sicherungen, Zustand des Aufräumens usw.). Ein versteckter Ordner, den man nicht anfassen muss. Wird bei Bedarf angelegt |
 
 Die Ordnernamen lassen sich ändern (der Gedächtnisordner im Demovideo nutzt `topics/` statt `profile/` und `work/`). Jeder Ordner hat eine `README.md`, die den Inhalt mit einer Tabelle „Pfad | welche Datei“ erklärt. Wie es aussieht, nachdem er gewachsen ist, zeigt [examples/sample-vault/](examples/sample-vault/README.md) (5 Tage einer fiktiven Person).
@@ -144,7 +144,7 @@ Die Ordnernamen lassen sich ändern (der Gedächtnisordner im Demovideo nutzt `t
 
 ## Stand (Funktionsprüfung)
 
-Version 0.46.0. Öffentliches Repository (MIT-Lizenz). Beitrag zum Google AI Challenge (Google Japan), Kategorie Arbeiten und Lernen.
+Version 0.47.0. Öffentliches Repository (MIT-Lizenz). Beitrag zum Google AI Challenge (Google Japan), Kategorie Arbeiten und Lernen.
 
 ## Lizenz
 

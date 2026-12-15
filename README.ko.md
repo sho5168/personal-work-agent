@@ -125,7 +125,7 @@ codex plugin add personal-work-agent@personal-work-agent
 | `work/` | 업무에서 배운 점·안건·회의(자격증 학습 기록도 여기) |
 | `research/` | 조사 자료 |
 | `archive/` | 끝났거나 동결한 것(삭제하지 않음) |
-| `skills/` | 나만의 스킬(스킬 하나당 폴더 하나. 승인 후 대화 속에서 만들어짐) |
+| `skills/` | 나만의 스킬(스킬 하나당 폴더 하나. 승인 후 대화 속에서 만들어짐. PC로 복사하기 전에, 이 기억 폴더의 스킬을 신뢰할지 한 번 확인) |
 | `.agent/` | 도구가 만드는 뒷단 파일(백업·정리 상태 등). 숨김 폴더이며 사용자가 만질 필요 없음. 사용할 때 만들어짐 |
 
 폴더 이름은 바꿀 수 있습니다(데모 영상의 기억 폴더는 `profile/`·`work/` 대신 `topics/`를 사용합니다). 각 폴더에는 `README.md`가 있으며, "경로｜어떤 파일인가" 표로 내용을 안내합니다. 성장한 뒤의 모습은 [examples/sample-vault/](examples/sample-vault/README.md)(가상 인물의 5일치)에서 볼 수 있습니다.
@@ -144,7 +144,7 @@ codex plugin add personal-work-agent@personal-work-agent
 
 ## 상태(동작 확인)
 
-버전 0.46.0. 공개 저장소(MIT 라이선스). Google AI Challenge(Google Japan) 일하기·배우기 부문 응모작.
+버전 0.47.0. 공개 저장소(MIT 라이선스). Google AI Challenge(Google Japan) 일하기·배우기 부문 응모작.
 
 ## 라이선스
 

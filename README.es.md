@@ -125,7 +125,7 @@ Es la estructura por defecto que crea la configuración inicial. Los nombres se 
 | `work/` | Aprendizajes del trabajo, casos, reuniones (también el registro de estudio de certificaciones) |
 | `research/` | Investigaciones |
 | `archive/` | Lo terminado o congelado (no se borra) |
-| `skills/` | Tus skills propias (una carpeta por skill. Se crean dentro de la conversación tras la aprobación) |
+| `skills/` | Tus skills propias (una carpeta por skill. Se crean dentro de la conversación tras la aprobación. Antes de copiarlas al PC se pregunta una vez si confías en las skills de esta carpeta de memoria) |
 | `.agent/` | Archivos internos que crean las herramientas (copias de seguridad, estado del orden, etc.). Es una carpeta oculta que el usuario no necesita tocar. Se crea cuando se usa |
 
 Los nombres de las carpetas se pueden cambiar (la carpeta de memoria del vídeo de demostración usa `topics/` en lugar de `profile/` y `work/`). Cada carpeta tiene un `README.md` que explica su contenido con una tabla de «ruta | qué archivo es». Puedes ver cómo queda después de crecer en [examples/sample-vault/](examples/sample-vault/README.md) (5 días de una persona ficticia).
@@ -144,7 +144,7 @@ Los nombres de las carpetas se pueden cambiar (la carpeta de memoria del vídeo 
 
 ## Estado (comprobación de funcionamiento)
 
-Versión 0.46.0. Repositorio público (licencia MIT). Proyecto presentado al Google AI Challenge (Google Japan), categoría Trabajo y Aprendizaje.
+Versión 0.47.0. Repositorio público (licencia MIT). Proyecto presentado al Google AI Challenge (Google Japan), categoría Trabajo y Aprendizaje.
 
 ## Licencia
 

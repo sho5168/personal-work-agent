@@ -125,7 +125,7 @@ A fonte de referência das regras é `skills/agent-core/SKILL.md`.
 | `work/` | Aprendizados do trabalho, casos, reuniões (o registro de estudo de certificações também fica aqui) |
 | `research/` | Pesquisas |
 | `archive/` | O que terminou ou foi congelado (não é apagado) |
-| `skills/` | Suas skills próprias (uma pasta por skill. São criadas dentro da conversa após a aprovação) |
+| `skills/` | Suas skills próprias (uma pasta por skill. São criadas dentro da conversa após a aprovação. Antes de copiá-las para o PC, pergunta-se uma vez se você confia nas skills desta pasta de memória) |
 | `.agent/` | Arquivos internos criados pelas ferramentas (backup, estado da organização etc.). É uma pasta oculta que o usuário não precisa tocar. É criada quando usada |
 
 Os nomes das pastas podem ser alterados (a pasta de memória do vídeo de demonstração usa `topics/` no lugar de `profile/` e `work/`). Cada pasta tem um `README.md` que apresenta o conteúdo com uma tabela de «caminho | que arquivo é». Como fica depois de crescer pode ser visto em [examples/sample-vault/](examples/sample-vault/README.md) (5 dias de uma pessoa fictícia).
@@ -144,7 +144,7 @@ Os nomes das pastas podem ser alterados (a pasta de memória do vídeo de demons
 
 ## Situação (verificação de funcionamento)
 
-Versão 0.46.0. Repositório público (licença MIT). Projeto inscrito no Google AI Challenge (Google Japan), categoria Trabalho e Aprendizado.
+Versão 0.47.0. Repositório público (licença MIT). Projeto inscrito no Google AI Challenge (Google Japan), categoria Trabalho e Aprendizado.
 
 ## Licença
 

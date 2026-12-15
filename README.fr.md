@@ -125,7 +125,7 @@ C'est l'organisation par défaut créée par la configuration initiale. Les noms
 | `work/` | Enseignements du travail, dossiers, réunions (le suivi d'étude des certifications s'y trouve aussi) |
 | `research/` | Recherches |
 | `archive/` | Ce qui est terminé ou gelé (ne se supprime pas) |
-| `skills/` | Vos skills personnelles (un dossier par skill. Créées au sein de la conversation après approbation) |
+| `skills/` | Vos skills personnelles (un dossier par skill. Créées au sein de la conversation après approbation. Avant de les copier sur le PC, on demande une fois si vous faites confiance aux skills de ce dossier de mémoire) |
 | `.agent/` | Fichiers internes créés par les outils (sauvegardes, état du rangement, etc.). Dossier caché que l'utilisateur n'a pas besoin de toucher. Créé quand on l'utilise |
 
 Les noms de dossiers peuvent être modifiés (le dossier de mémoire de la vidéo de démonstration utilise `topics/` à la place de `profile/` et `work/`). Chaque dossier a un `README.md` qui présente son contenu avec un tableau « chemin | quel fichier ». On peut voir ce que cela donne après un certain temps dans [examples/sample-vault/](examples/sample-vault/README.md) (5 jours d'une personne fictive).
@@ -144,7 +144,7 @@ Les noms de dossiers peuvent être modifiés (le dossier de mémoire de la vidé
 
 ## État (vérification du fonctionnement)
 
-Version 0.46.0. Dépôt public (licence MIT). Projet présenté au Google AI Challenge (Google Japan), catégorie Travail et Apprentissage.
+Version 0.47.0. Dépôt public (licence MIT). Projet présenté au Google AI Challenge (Google Japan), catégorie Travail et Apprentissage.
 
 ## Licence
 

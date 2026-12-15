@@ -102,6 +102,8 @@
 
 ## スキル（skills/）
 
+front matter に `disable-model-invocation: true` を書いたスキルは、人が呼ぶだけ（モデルに毎回渡す一覧に入らない。`skill_budget` も合計に数えない）。ほかのスキル・指揮・フック・定期実行がモデルに呼ばせるスキルには付けない（`tests/test_manual_skills.py` が点検する）。いまの同梱のスキルには付けていない。
+
 | 部品 | 柱 | 役目 |
 |---|---|---|
 | agent-core | 土台 | どの会話でも守る役割と約束（口調・権限・安全） |

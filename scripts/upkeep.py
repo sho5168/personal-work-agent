@@ -260,6 +260,12 @@ def defaults_text(plugin=None):
                   '| id | ファイル | 役割 | 中身 | 足した版 |', '|---|---|---|---|---|']
         for rule in file_rules:
             lines.append('| %s | %s | %s | %s | %s |' % (rule['id'], rule['file'], _cell(rule['role']), _cell(rule['content']), rule['since']))
+    key_rules = upkeep_rules.for_plugin(upkeep_rules.CONFIG_KEY_RULES, plugin)
+    if key_rules:
+        lines += ['', '## 設定ファイル（~/.work-agent/config.json）の項目', '',
+                  '| id | 項目 | 形 | 足した版 | 更新のときの扱い |', '|---|---|---|---|---|']
+        for rule in key_rules:
+            lines.append('| %s | %s | %s | %s | %s |' % (rule['id'], rule['key'], _cell(rule['shape']), rule['since'], _cell(rule['note'])))
     schedules = upkeep_rules.for_plugin(upkeep_rules.SCHEDULES, plugin)
     lines += ['', '## 定期実行の既定', '',
               '依頼文が同じなら、名前が利用者の言葉でも同じ定期実行とみなす（依頼文は後ろに宛先などが続いてよい）。', '',

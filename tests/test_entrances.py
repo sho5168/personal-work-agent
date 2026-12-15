@@ -242,7 +242,9 @@ class MemoryBootEntrances(unittest.TestCase):
         (vault / 'skills' / 'my-skill').mkdir(parents=True)
         (vault / 'settings.md').write_text('# 設定\n', encoding='utf-8')   # 設定ファイルがある（初回設定が済んだ）記憶フォルダ
         (vault / 'skills' / 'my-skill' / 'SKILL.md').write_text('---\nname: my-skill\ndescription: テスト\n---\n本文\n', encoding='utf-8')
-        env = dict(self.env, WORK_AGENT_VAULT=str(vault))
+        trusted = self.base / 'trusted.json'     # 記憶フォルダのスキルを信頼する、と答えた記録（未回答のあいだは写さない）
+        trusted.write_text(json.dumps({'vault_skills_trust': {str(vault.resolve()): 'trusted'}}), encoding='utf-8')
+        env = dict(self.env, WORK_AGENT_VAULT=str(vault), WORK_AGENT_CONFIG=str(trusted))
         run([SCRIPTS / 'memory_boot.py', '--host', 'codex'], json.dumps({'hookEventName': 'SessionStart'}), env)
         self.assertTrue((self.base / '.agents' / 'skills' / 'my-skill' / 'SKILL.md').is_file())
         run([SCRIPTS / 'memory_boot.py', '--host', 'antigravity', '--format', 'antigravity'], '{}', env)

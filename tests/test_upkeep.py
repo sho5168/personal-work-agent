@@ -131,6 +131,20 @@ class RulesAgreeWithDocs(unittest.TestCase):
     def test_session_start_points_at_defaults_md(self):
         self.assertIn('docs/defaults.md', upkeep.update_notice('0.1.0', '0.2.0', PLUGIN))
 
+    def test_config_key_rules_are_in_the_defaults_model(self):
+        """設定ファイル（config.json）の項目の規則は、手本（docs/defaults.md）に出る。信頼の項目は、更新前から使っている人を信頼済みとして扱うと書く。"""
+        rules = mine(upkeep_rules.CONFIG_KEY_RULES)
+        self.assertTrue(rules)
+        text = read('docs/defaults.md')
+        for rule in rules:
+            for key in ('id', 'key', 'shape', 'since', 'note'):
+                self.assertTrue(rule[key])
+            self.assertRegex(rule['since'], r'^\d+\.\d+\.\d+$')
+            self.assertIn(rule['key'], text)
+        trust = [r for r in rules if r['id'] == 'vault-skills-trust'][0]
+        self.assertIn('.from-vault', trust['note'])
+        self.assertIn(trust['key'], read('docs/compat.md'))
+
     def test_old_requests_are_not_current_anywhere(self):
         table = section(read('docs/scheduling.md'), '起こす内容')
         for item in upkeep_rules.SCHEDULES:

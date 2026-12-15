@@ -127,7 +127,7 @@ codex plugin add personal-work-agent@personal-work-agent
 | `work/` | 仕事の学び・案件・会議（資格の学習記録もここ） |
 | `research/` | 調べもの |
 | `archive/` | 終わった・凍結したもの（消さない） |
-| `skills/` | あなた専用のスキル（1スキル1フォルダ。承認後に会話の中で作られる） |
+| `skills/` | あなた専用のスキル（1スキル1フォルダ。承認後に会話の中で作られる。PC へ写す前に、この記憶フォルダのスキルを信頼するか1回確かめる） |
 | `.agent/` | 道具が作る裏方のファイル（バックアップ・整理の状態など）。隠しフォルダで、利用者は触らなくてよい。使うときに作られる |
 
 フォルダ名は変えられる（デモ動画の記憶フォルダは、`profile/`・`work/` の代わりに `topics/` を使っている）。各フォルダには `README.md` があり、「パス｜何のファイルか」の表で中身を案内する。育った後の姿は [examples/sample-vault/](examples/sample-vault/README.md)（架空の人物の5日分）で見られる。
@@ -146,7 +146,7 @@ codex plugin add personal-work-agent@personal-work-agent
 
 ## 状態（動作確認）
 
-バージョン 0.46.0。公開リポジトリ（MIT ライセンス）。Google AI Challenge（Google Japan）はたらく・まなぶ部門への応募作品。
+バージョン 0.47.0。公開リポジトリ（MIT ライセンス）。Google AI Challenge（Google Japan）はたらく・まなぶ部門への応募作品。
 
 ## ライセンス
 
