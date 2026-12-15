@@ -168,6 +168,21 @@ SETTINGS_RULES = [
 # （paths の中の calendar_events は、最上位ではないので外さない。読まれないだけで害はない）
 CONFIG_REMOVED_KEYS = ('calendar_url',)
 
+# ~/.work-agent の設定ファイル（config.json）の、この版で足した項目と、更新のときの扱い（docs/defaults.md の手本に出る）。
+# 項目が無い人（足す前から使っている人）を、どう扱うかを決めて書く。利用者が書いた値は、直さない。
+CONFIG_KEY_RULES = [
+    {
+        'id': 'vault-skills-trust',
+        'plugins': (PWA,),
+        'key': 'vault_skills_trust',
+        'shape': '{"<記憶フォルダの絶対パス>": "trusted" | "declined"}',
+        'since': '0.47.0',
+        'note': '記憶フォルダの skills/ を PC のスキルの置き場へ写してよいか、利用者が答えた記録（答えるまで写さない）。'
+                '項目が無くても、写したスキル（印 .from-vault）が PC に既にある人は、更新前から使っていたとみなして信頼済み（尋ねない。次の会話の開始時に自動で記録する）。'
+                '記録した値は、更新で書き換えない・消さない',
+    },
+]
+
 # 記憶フォルダの直下に、無いときだけ作るファイル（初回設定と、更新のあとの自動の直しの両方。中身は外側のプラグインの差し込み memory_extension.starter_files）。
 # 既にあるファイル（利用者が書いたもの・名前を変えたもの）は、読みもしない・書き換えもしない。one-memory 単体には差し込みが無いので、何も作らない。
 VAULT_FILE_RULES = [
@@ -199,7 +214,7 @@ NO_RULE = {
 
 def rule_ids():
     """規則の id（compat の行の `upkeep:` が指してよい名前）。"""
-    ids = {s['id'] for s in SCHEDULES} | {s['id'] for s in REMOVED_SCHEDULES} | {r['id'] for r in SETTINGS_RULES} | {r['id'] for r in VAULT_FILE_RULES} | set(NO_RULE)
+    ids = {s['id'] for s in SCHEDULES} | {s['id'] for s in REMOVED_SCHEDULES} | {r['id'] for r in SETTINGS_RULES} | {r['id'] for r in VAULT_FILE_RULES} | {r['id'] for r in CONFIG_KEY_RULES} | set(NO_RULE)
     return ids
 
 

@@ -287,10 +287,14 @@ class PersonalSkills(BootBase):
         (self.vault_skill / 'SKILL.md').write_text(
             '---\nname: meeting-notes\ndescription: 会議のメモを3つに整える\n---\n# 手順\n', encoding='utf-8')
 
-    def run_boot(self, **env):
+    def run_boot(self, trust='trusted', **env):
+        """trust: 'trusted'（信頼済みの記録つき。既定）・'declined'・None（未回答。記録なし）。"""
         env_extra = {'CLAUDE_CONFIG_DIR': str(self.target_home)}
         env_extra.update(env)
-        return self.context(self.boot({'vault': str(self.vault)}, env_extra=env_extra))
+        config = {'vault': str(self.vault)}
+        if trust:
+            config['vault_skills_trust'] = {str(self.vault.resolve()): trust}
+        return self.context(self.boot(config, env_extra=env_extra))
 
     def copied(self):
         return self.target_home / 'skills' / 'meeting-notes'
@@ -303,6 +307,57 @@ class PersonalSkills(BootBase):
         self.assertTrue((self.copied() / 'SKILL.md').is_file())
         self.assertTrue((self.copied() / '.from-vault').is_file())
         self.assertNotIn('新しく使えるようにしたスキル', self.run_boot())
+
+    def test_undecided_vault_is_not_copied_and_asks_once_per_start(self):
+        text = self.run_boot(trust=None)
+        self.assertIn('[確認が要る]', text)
+        self.assertIn('trust --vault', text)
+        self.assertIn('meeting-notes', text)
+        self.assertNotIn('新しく使えるようにしたスキル', text)
+        self.assertFalse((self.target_home / 'skills').exists())
+        self.assertIn('[確認が要る]', self.run_boot(trust=None))   # 答えるまで毎回出る
+
+    def test_declined_vault_is_not_copied_and_stays_quiet(self):
+        text = self.run_boot(trust='declined')
+        self.assertNotIn('[確認が要る]', text)
+        self.assertNotIn('あなた専用のスキル', text)
+        self.assertFalse((self.target_home / 'skills').exists())
+
+    def test_trust_command_records_the_answer_and_keeps_other_settings(self):
+        self.config.write_text(json.dumps({'vault': str(self.vault), 'host': 'claude-code'}), encoding='utf-8')
+        env = dict(os.environ, WORK_AGENT_CONFIG=str(self.config), CLAUDE_CONFIG_DIR=str(self.target_home))
+        for flag, expected in (('--yes', 'trusted'), ('--no', 'declined')):
+            done = subprocess.run([sys.executable, '-X', 'utf8', str(SCRIPTS / 'work_skills.py'), 'trust', '--vault', str(self.vault), flag],
+                                  stdout=subprocess.PIPE, stderr=subprocess.PIPE, env=env)
+            self.assertEqual(done.returncode, 0, done.stderr.decode('utf-8', 'replace'))
+            data = json.loads(self.config.read_text(encoding='utf-8'))
+            self.assertEqual(data['vault_skills_trust'][str(self.vault.resolve())], expected)
+            self.assertEqual(data['host'], 'claude-code')
+        # 答え（--yes / --no）が無いときは拒否する
+        bad = subprocess.run([sys.executable, '-X', 'utf8', str(SCRIPTS / 'work_skills.py'), 'trust', '--vault', str(self.vault)],
+                             stdout=subprocess.PIPE, stderr=subprocess.PIPE, env=env)
+        self.assertNotEqual(bad.returncode, 0)
+
+    def test_unreadable_config_is_never_overwritten_by_trust(self):
+        self.config.write_text('{壊れた', encoding='utf-8')
+        env = dict(os.environ, WORK_AGENT_CONFIG=str(self.config))
+        done = subprocess.run([sys.executable, '-X', 'utf8', str(SCRIPTS / 'work_skills.py'), 'trust', '--vault', str(self.vault), '--yes'],
+                              stdout=subprocess.PIPE, stderr=subprocess.PIPE, env=env)
+        self.assertNotEqual(done.returncode, 0)
+        self.assertEqual(self.config.read_text(encoding='utf-8'), '{壊れた')
+
+    def test_upgrade_existing_copies_are_trusted_without_a_question(self):
+        """この版より前から使っている人（写したスキルがある。信頼の記録は無い）は、尋ねずに信頼済みとして続け、記録する。"""
+        copied = self.copied()
+        copied.mkdir(parents=True)
+        (copied / 'SKILL.md').write_text('---\nname: meeting-notes\ndescription: 旧い版\n---\n', encoding='utf-8')
+        (copied / '.from-vault').write_text('記憶フォルダから写したスキルです。\n', encoding='utf-8')
+        text = self.run_boot(trust=None)
+        self.assertNotIn('[確認が要る]', text)
+        self.assertIn('meeting-notes — 会議のメモを3つに整える', text)
+        self.assertIn('hash:', (copied / '.from-vault').read_text(encoding='utf-8'))   # これまでどおり同期も働く
+        data = json.loads(self.config.read_text(encoding='utf-8'))
+        self.assertEqual(data['vault_skills_trust'][str(self.vault.resolve())], 'trusted')
 
     def test_updates_when_vault_is_newer_and_marker_exists(self):
         self.run_boot()

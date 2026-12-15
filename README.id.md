@@ -125,7 +125,7 @@ Ini tata letak bawaan yang dibuat oleh pengaturan awal. Namanya bisa diubah pada
 | `work/` | Pelajaran kerja, perkara, rapat (catatan belajar sertifikasi juga di sini) |
 | `research/` | Riset |
 | `archive/` | Yang sudah selesai atau dibekukan (tidak dihapus) |
-| `skills/` | Skill khusus milik Anda (satu folder per skill. Dibuat di dalam percakapan setelah disetujui) |
+| `skills/` | Skill khusus milik Anda (satu folder per skill. Dibuat di dalam percakapan setelah disetujui. Sebelum disalin ke PC, Anda ditanya sekali apakah percaya pada skill folder memori ini) |
 | `.agent/` | Berkas di balik layar yang dibuat oleh alat (cadangan, status perapian, dan lain-lain). Folder tersembunyi yang tidak perlu disentuh pengguna. Dibuat saat digunakan |
 
 Nama folder bisa diubah (folder memori dalam video demonstrasi memakai `topics/` sebagai ganti `profile/` dan `work/`). Setiap folder punya `README.md` yang menjelaskan isinya dengan tabel «jalur | berkas apa». Bentuknya setelah berkembang bisa dilihat di [examples/sample-vault/](examples/sample-vault/README.md) (5 hari dari tokoh fiktif).
@@ -144,7 +144,7 @@ Nama folder bisa diubah (folder memori dalam video demonstrasi memakai `topics/`
 
 ## Status (pemeriksaan operasi)
 
-Versi 0.46.0. Repositori publik (lisensi MIT). Karya peserta Google AI Challenge (Google Japan), kategori Bekerja dan Belajar.
+Versi 0.47.0. Repositori publik (lisensi MIT). Karya peserta Google AI Challenge (Google Japan), kategori Bekerja dan Belajar.
 
 ## Lisensi
 

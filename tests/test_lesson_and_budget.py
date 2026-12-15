@@ -68,6 +68,24 @@ class Budget(unittest.TestCase):
             report['over_total'] = True
             self.assertIn('合計が', skill_budget.render(dict(report, too_long=[])).split('\n')[-1])
 
+    def test_manual_only_skills_are_not_counted_and_are_reported_apart(self):
+        """`disable-model-invocation: true` のスキルは、モデルに渡す一覧に入らない。合計・1スキルの上限に数えず、別に報告する。"""
+        with tempfile.TemporaryDirectory() as tmp:
+            vault = Path(tmp)
+            write(vault / 'skills' / 'manual' / 'SKILL.md',
+                  '---\nname: manual\ndescription: ' + 'あ' * (skill_budget.PER_SKILL + 50) + '\ndisable-model-invocation: true\n---\n本文')
+            write(vault / 'skills' / 'auto' / 'SKILL.md', '---\nname: auto\ndescription: 短い説明\n---\n本文')
+            write(vault / 'skills' / 'off' / 'SKILL.md', '---\nname: off\ndescription: 短い\ndisable-model-invocation: false\n---\n本文')
+            report = skill_budget.build(vault)
+            vault_total = sum(i['chars'] for i in report['skills'] if i['where'] == 'vault')
+            self.assertEqual(report['manual_only'], ['manual'])
+            self.assertEqual(report['too_long'], [])
+            self.assertEqual(report['manual_total'], skill_budget.PER_SKILL + 50)
+            self.assertEqual(report['total'], skill_budget.build()['total'] + len('短い説明') + len('短い'))
+            self.assertGreater(vault_total, report['total'] - skill_budget.build()['total'])
+            self.assertIn('人が呼ぶだけのスキル', skill_budget.render(report))
+            self.assertIn('manual', skill_budget.render(report))
+
     def test_total_over_budget(self):
         with tempfile.TemporaryDirectory() as tmp:
             vault = Path(tmp)

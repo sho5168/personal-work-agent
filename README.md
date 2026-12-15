@@ -123,7 +123,7 @@ The default layout created by first-time setup. Names can be changed in the memo
 | `work/` | Work learnings, projects, meetings (exam study records live here too) |
 | `research/` | Research |
 | `archive/` | Finished or frozen items (never deleted) |
-| `skills/` | Your own personal skills, one folder per skill (created in conversation after you approve) |
+| `skills/` | Your own personal skills, one folder per skill (created in conversation after you approve; before copying them to your PC, you are asked once whether to trust this memory folder's skills) |
 | `.agent/` | Working files created by tools (backups, consolidation state). A hidden folder; you don't need to touch it. Created when needed |
 
 Folder names can be changed (the memory folder in the demo video uses `topics/` instead of `profile/` and `work/`). Each folder has a `README.md` with a "path | what the file is" table. See [examples/sample-vault/](examples/sample-vault/README.md) for what a grown folder looks like (five days of a fictional person).
@@ -142,7 +142,7 @@ Folder names can be changed (the memory folder in the demo video uses `topics/` 
 
 ## Status
 
-Version 0.46.0. Public repository (MIT License). An entry to the Google AI Challenge (Google Japan), Work & Learning category.
+Version 0.47.0. Public repository (MIT License). An entry to the Google AI Challenge (Google Japan), Work & Learning category.
 
 ## License
 

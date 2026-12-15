@@ -68,7 +68,12 @@ def doctor_items(host):
     synced = [s['dir'] for s in skills if (target / s['dir'] / work_skills.SKILL_MARKER).is_file()]
     waiting = [s['dir'] for s in skills if s['dir'] not in synced and s['dir'] not in core]
     detail = '%d 件（PC に写し済み %d 件）' % (len(skills), len(synced))
-    if waiting:
+    state = work_skills.trust_state(vault, target=target)
+    if state == work_skills.UNDECIDED:
+        detail += '。この記憶フォルダのスキルを信頼するか、まだ答えていない（次の会話の開始時に尋ねる。答えるまで写さない）'
+    elif state == work_skills.DECLINED:
+        detail += '。この記憶フォルダのスキルは「信頼しない」と答えてあるため、写さない'
+    elif waiting:
         detail += '。次の会話の開始時に写される: ' + '・'.join(waiting)
     return [doctor.item('skills', label, True, detail, required=False)]
 

@@ -2,7 +2,7 @@
 
 新しい版が上。各版に「既存ユーザーへの影響」を1行書く（`なし` / `自動で移行` / `操作が必要（…）`）。書き方は `CONTRIBUTING.md`、形式を変えたときの移行は `docs/migrations.md`）。0.22.0 以前は git の履歴から短くまとめ直したもの。
 
-## 0.46.0
+## 0.47.0
 
 - セッション開始の文脈（Claude Code・Codex）を、約1,700字（サンプルの記憶フォルダで 約6,000字 → 約4,300字）縮めた。
   - 指揮の文（`scripts/conductor.py` の `hook_text(host)`）から、Claude Code・Codex では「手順書（スキル）の使い所」の一覧を省いた（アプリが手順書の名前と説明を自分で一覧にして渡す）。「話題に合う手順書があれば、その手順書に従う。」の1行とスクリプトの場所の案内は残す。一覧は、Cursor の `rules/personal-work-agent.mdc`・Antigravity の `rules/AGENTS.md`・スキル `using-personal-work-agent` には今までどおり残る

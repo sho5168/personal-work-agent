@@ -125,7 +125,7 @@ codex plugin add personal-work-agent@personal-work-agent
 | `work/` | 工作中的收獲、項目、會議（資格證學習記錄也在這裡） |
 | `research/` | 調查資料 |
 | `archive/` | 已結束或已凍結的內容（不刪除） |
-| `skills/` | 你專屬的技能（每個技能一個資料夾。獲準後在對話中創建） |
+| `skills/` | 你專屬的技能（每個技能一個資料夾。獲準後在對話中創建。複製到電腦之前，會先確認一次是否信任此記憶資料夾裡的技能） |
 | `.agent/` | 工具生成的幕後檔案（備份、整理狀態等）。是隱藏資料夾，使用者無需觸碰。使用時才會創建 |
 
 資料夾名稱可以更改（演示影片中的記憶資料夾用 `topics/` 代替了 `profile/` 和 `work/`）。每個資料夾裡都有 `README.md`，用"路徑｜是什麼檔案"的表格介紹內容。成長之後的樣子，可以在 [examples/sample-vault/](examples/sample-vault/README.md)（虛構人物的 5 天記錄）中看到。
@@ -144,7 +144,7 @@ codex plugin add personal-work-agent@personal-work-agent
 
 ## 狀態（執行驗證）
 
-版本 0.46.0。公開儲存庫（MIT 許可證）。參賽作品：Google AI Challenge（Google Japan）「工作・學習」部門。
+版本 0.47.0。公開儲存庫（MIT 許可證）。參賽作品：Google AI Challenge（Google Japan）「工作・學習」部門。
 
 ## 許可證
 

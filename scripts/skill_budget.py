@@ -4,7 +4,8 @@
     python -X utf8 scripts/skill_budget.py --json
     python -X utf8 scripts/skill_budget.py --vault <記憶フォルダ>
 
-どの入口も、会話のたびにスキルの名前と説明文を読み込む。説明文が長い・多いほど、毎回の文脈を使う（Harness² は常時読む文に上限を置く）。
+どの入口も、会話のたびにスキルの名前と説明文を読み込む。ただし front matter に `disable-model-invocation: true` があるスキル（人が呼ぶだけ）は
+モデルに渡す一覧に入らないので、合計に数えず、別に報告する。説明文が長い・多いほど、毎回の文脈を使う（Harness² は常時読む文に上限を置く）。
 数えるだけで、直さない。上限を超えても終了コードは 0（警告として出す）。
 """
 import argparse
@@ -26,23 +27,31 @@ def plugin_skills(skills_dir=None):
         text = work_skills.read_text(path, 20000)
         if text is not None:
             found.append({'name': path.parent.name, 'where': 'plugin',
-                          'chars': len(work_skills.front_matter(text).get('description', ''))})
+                          'chars': len(work_skills.front_matter(text).get('description', '')),
+                          'manual': work_skills.is_manual_only(text)})
     return found
 
 
 def build(vault=None, skills_dir=None):
     items = plugin_skills(skills_dir)
     if vault:
-        items += [{'name': s['dir'], 'where': 'vault', 'chars': len(s['description'])} for s in work_skills.vault_skills(vault)]
-    total = sum(i['chars'] for i in items)
+        items += [{'name': s['dir'], 'where': 'vault', 'chars': len(s['description']), 'manual': bool(s.get('manual'))}
+                  for s in work_skills.vault_skills(vault)]
+    manual = [i for i in items if i.get('manual')]
+    counted = [i for i in items if not i.get('manual')]     # 常に読み込まれるのは、モデルが呼べるスキルだけ
+    total = sum(i['chars'] for i in counted)
     return {'skills': items, 'total': total, 'per_skill_limit': PER_SKILL, 'total_limit': TOTAL,
-            'plugin_total': sum(i['chars'] for i in items if i['where'] == 'plugin'),
-            'too_long': [i for i in items if i['chars'] > PER_SKILL],
+            'plugin_total': sum(i['chars'] for i in counted if i['where'] == 'plugin'),
+            'manual_only': [i['name'] for i in manual], 'manual_total': sum(i['chars'] for i in manual),
+            'too_long': [i for i in counted if i['chars'] > PER_SKILL],
             'over_total': total > TOTAL}
 
 
 def render(report):
     lines = ['スキルの説明文の合計: %d文字（上限の目安 %d）。1スキルの目安は %d文字まで。' % (report['total'], report['total_limit'], report['per_skill_limit'])]
+    if report.get('manual_only'):
+        lines.append('人が呼ぶだけのスキル（disable-model-invocation）%d件（%s。説明文 %d文字）は、毎回の文脈に入らないので合計に数えない。' % (
+            len(report['manual_only']), '・'.join(report['manual_only']), report['manual_total']))
     for i in report['too_long']:
         lines.append('警告: %s（%s）の説明文が %d文字で長い。「いつ使うか」だけに絞って %d文字以内にする。' % (
             i['name'], '記憶フォルダ' if i['where'] == 'vault' else 'プラグイン', i['chars'], report['per_skill_limit']))

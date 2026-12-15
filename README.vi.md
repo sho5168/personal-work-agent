@@ -125,7 +125,7 @@ Nguồn gốc của các quy tắc là `skills/agent-core/SKILL.md`.
 | `work/` | Điều học được trong công việc, vụ việc, cuộc họp (cả ghi chép học chứng chỉ cũng ở đây) |
 | `research/` | Tìm hiểu, nghiên cứu |
 | `archive/` | Những thứ đã xong hoặc đã đóng băng (không xóa) |
-| `skills/` | Skill riêng của bạn (mỗi skill một thư mục. Được tạo trong lúc trò chuyện sau khi duyệt) |
+| `skills/` | Skill riêng của bạn (mỗi skill một thư mục. Được tạo trong lúc trò chuyện sau khi duyệt. Trước khi sao chép sang máy, bạn được hỏi một lần có tin tưởng skill của thư mục ghi nhớ này không) |
 | `.agent/` | Các tệp hậu trường do công cụ tạo ra (sao lưu, trạng thái sắp xếp, v.v.). Là thư mục ẩn, người dùng không cần chạm vào. Được tạo khi dùng đến |
 
 Tên thư mục có thể đổi (thư mục bộ nhớ trong video minh họa dùng `topics/` thay cho `profile/` và `work/`). Mỗi thư mục có một `README.md` giới thiệu nội dung bằng bảng «đường dẫn | là tệp gì». Hình dạng sau khi đã lớn có thể xem trong [examples/sample-vault/](examples/sample-vault/README.md) (5 ngày của một nhân vật hư cấu).
@@ -144,7 +144,7 @@ Tên thư mục có thể đổi (thư mục bộ nhớ trong video minh họa d
 
 ## Tình trạng (xác nhận hoạt động)
 
-Phiên bản 0.46.0. Kho mã công khai (giấy phép MIT). Tác phẩm dự thi Google AI Challenge (Google Japan), hạng mục Làm việc và Học tập.
+Phiên bản 0.47.0. Kho mã công khai (giấy phép MIT). Tác phẩm dự thi Google AI Challenge (Google Japan), hạng mục Làm việc và Học tập.
 
 ## Giấy phép
 
