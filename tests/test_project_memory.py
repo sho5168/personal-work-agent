@@ -83,6 +83,7 @@ class WorkMemoryBootTests(unittest.TestCase):
         with mock.patch.object(hook, 'read_payload', return_value={'hook_event_name': 'SessionStart'}), \
                 mock.patch.object(hook, 'run_dream_start', return_value=None), \
                 mock.patch.object(hook, 'run_upkeep', return_value=None), \
+                mock.patch.object(recall_project, 'has_projects', return_value=True), \
                 mock.patch.object(conductor, 'hook_text', return_value=''), \
                 mock.patch.multiple(memory_boot, **patches), redirect_stdout(out):
             code = hook.main(['session-start', '--host', 'claude-code'])
@@ -107,6 +108,40 @@ class WorkMemoryBootTests(unittest.TestCase):
         self.assertNotIn('--vault', context)
         self.assertIn(recall_project.shell_quote(sys.executable), context)
         self.assertTrue(context.endswith('BASE'))
+
+    def test_project_rules_only_when_the_business_folder_has_a_project(self):
+        with tempfile.TemporaryDirectory() as folder:
+            vault = Path(folder)
+            (vault / 'settings.md').write_text('# 設定\n- 呼び方: テスト\n', encoding='utf-8')
+            env = {'WORK_AGENT_VAULT': folder, 'WORK_AGENT_MEMORY_BOOT': '1', 'HOME': folder, 'USERPROFILE': folder}
+
+            def context():
+                out = io.StringIO()
+                with mock.patch.object(hook, 'read_payload', return_value={'hook_event_name': 'SessionStart'}), \
+                        mock.patch.object(hook, 'run_dream_start', return_value=None), \
+                        mock.patch.object(hook, 'run_upkeep', return_value=None), \
+                        mock.patch.dict(os.environ, env), redirect_stdout(out):
+                    hook.main(['session-start', '--host', 'claude-code'])
+                return json.loads(out.getvalue())['hookSpecificOutput']['additionalContext']
+            self.assertNotIn('案件が特定できたら', context())      # 業務フォルダが無い
+            (vault / 'work').mkdir()
+            (vault / 'work' / 'memo.md').write_text('x', encoding='utf-8')
+            (vault / 'work' / 'plain').mkdir()
+            self.assertFalse(recall_project.has_projects(vault))
+            self.assertNotIn('案件が特定できたら', context())      # 案件の形のフォルダが無い
+            (vault / 'work' / 'demo' / 'Lessons').mkdir(parents=True)
+            self.assertTrue(recall_project.has_projects(vault))
+            self.assertIn('案件が特定できたら', context())
+            self.assertTrue(context().startswith(recall_project.project_rules()))
+
+    def test_has_projects_swallows_errors_and_accepts_source_cards(self):
+        with tempfile.TemporaryDirectory() as folder:
+            vault = Path(folder)
+            (vault / 'work' / 'demo' / 'Source-Cards').mkdir(parents=True)
+            self.assertTrue(recall_project.has_projects(vault))
+            with mock.patch.object(recall_project.vault_names, 'business_folder', side_effect=OSError('x')):
+                self.assertFalse(recall_project.has_projects(vault))
+        self.assertFalse(recall_project.has_projects(Path('/nonexistent-vault-for-test')))
 
     def test_shell_quote(self):
         if os.name == 'nt':
@@ -141,6 +176,7 @@ class WorkMemoryBootEntranceTests(unittest.TestCase):
         with mock.patch.object(hook, 'read_payload', return_value=payload), \
                 mock.patch.object(hook, 'run_dream_start', return_value=None), \
                 mock.patch.object(hook, 'run_upkeep', return_value=None), \
+                mock.patch.object(recall_project, 'has_projects', return_value=True), \
                 mock.patch.object(memory_boot, 'setup_state', state), \
                 mock.patch.object(memory_boot, 'combined', mock.Mock(return_value='BASE')) as combined, \
                 mock.patch.object(memory_boot, 'memory_context', mock.Mock(return_value='MEM')), \
@@ -179,6 +215,7 @@ class WorkMemoryBootEntranceTests(unittest.TestCase):
             vault = Path(folder)
             (vault / 'settings.md').write_text('# 設定\n- 呼び方: テスト\n', encoding='utf-8')
             (vault / 'decisions.md').write_text('# 決定ログ\n- 2026-11-01 [生活] テスト\n', encoding='utf-8')
+            (vault / 'work' / 'demo' / 'Lessons').mkdir(parents=True)   # 案件が1つ（無ければ案件の手順文は渡らない）
             out = io.StringIO()
             with mock.patch.object(hook, 'read_payload', return_value={}), \
                     mock.patch.dict(os.environ, {'WORK_AGENT_VAULT': folder, 'WORK_AGENT_MEMORY_BOOT': '1',

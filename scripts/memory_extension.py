@@ -96,6 +96,8 @@ def project_rules_text():
     state, vault = memory_boot.setup_state()
     if state != 'ready' or vault is None:
         return None
+    if not recall_project.has_projects(vault):   # 案件が1つも無いなら、案件の手順文は要らない（毎回の文脈を軽く）
+        return None
     return recall_project.project_rules()
 
 
@@ -111,7 +113,7 @@ def _conductor(ctx):
     if not ctx.valid or ctx.fmt == 'print':
         return None
     import conductor
-    return conductor.hook_text() or None
+    return conductor.hook_text(ctx.host) or None
 
 
 CONDUCTOR_HOSTS = ('claude-code', 'codex')   # Antigravity・Cursor は rules/ のファイルを自分で読むので、フックでは渡さない（二重にしない）

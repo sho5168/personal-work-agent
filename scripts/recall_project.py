@@ -175,6 +175,18 @@ def shell_quote(value):
     return shlex.quote(value)
 
 
+def has_projects(vault):
+    """業務フォルダの直下に案件のフォルダ（Lessons/ か Source-Cards/ を持つもの）が1つでもあるか。最初の1つで止める。失敗は False。"""
+    try:
+        business = Path(vault) / vault_names.business_folder(Path(vault))
+        for child in business.iterdir():
+            if child.is_dir() and any((child / name).is_dir() for name in ('Lessons', 'Source-Cards')):
+                return True
+    except Exception:
+        pass
+    return False
+
+
 def project_rules():
     """案件の記憶を引く手順文（セッション開始で、記憶フォルダの外＝データの区切りの外で渡すための文）。
     記憶フォルダのパスは埋め込まない（このスクリプトは設定から記憶フォルダを読む）。インタプリタは、いま動いているもの。
