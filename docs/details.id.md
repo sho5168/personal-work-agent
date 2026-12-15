@@ -309,7 +309,7 @@ Perbedaannya:
   - Penelusuran pekerjaan (tujuan koneksi obrolan · surel · agenda dipilih di pengaturan. Slack · Outlook hanyalah salah satu contoh, Google Chat · Gmail · Google Kalender dan lainnya juga dapat dipilih): `work-organize`
   - Belajar sertifikasi: `study-input` · `study-practice`
   - Peningkatan diri: `self-improvement` (tinjauan pada hari kerja pukul 16:40 yang mengusulkan perbaikan dari buku harian Anda; diam bila tidak ada usulan)
-  - Pengembangan skill: `skill-architecture` · `skill-harness` · `skill-test`, templat `skill-template`
+  - Pengembangan skill: `skill-architecture` · `skill-harness` · `skill-test`, templat `skill-template`; audit setelah skill kerja dijalankan: `audit-skill-run`
   - Lainnya: `visualize`
 - `scripts/` — Python untuk pengaturan awal (`setup.py`), pemuatan saat awal sesi (`memory_boot.py`), pengisian ulang buku harian (`diary_backfill.py`), grafik pemakaian AI mingguan (`ai_usage.py`), pencarian, dan lainnya. Lokasi folder memori dan nama folder dibaca dari pengaturan oleh `scripts/work_config.py`
 - Juga di `scripts/`: pencarian memori proyek dan pemeriksaan pertentangan (`recall_project.py`), dan kartu sumber Excel/PDF (`source_cards.py`)
@@ -331,7 +331,7 @@ python3 -X utf8 -m unittest discover -s tests
 
 ## Status (pemeriksaan operasi)
 
-Versi 0.47.0. Repositori publik (lisensi MIT). Karya peserta Google AI Challenge (Google Japan), kategori Bekerja dan Belajar.
+Versi 0.48.0. Repositori publik (lisensi MIT). Karya peserta Google AI Challenge (Google Japan), kategori Bekerja dan Belajar.
 
 **Yang berjalan** (dipastikan dengan uji otomatis. Uji berjalan di Python 3.9 dan 3.13 pada Linux dan Python 3.13 pada Windows)
 

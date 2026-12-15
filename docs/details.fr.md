@@ -309,7 +309,7 @@ Différences :
   - Suivi du travail (la destination de connexion du chat, de l'e-mail et de l'agenda se choisit dans la configuration. Slack et Outlook ne sont qu'un exemple ; on peut aussi choisir Google Chat, Gmail, Google Agenda, etc.) : `work-organize`
   - Étude des certifications : `study-input` · `study-practice`
   - Auto-amélioration : `self-improvement` (une revue les jours ouvrés à 16:40 qui propose des corrections à partir de votre journal ; silencieuse quand il n'y a rien à proposer)
-  - Développement de skills : `skill-architecture` · `skill-harness` · `skill-test`, modèle `skill-template`
+  - Développement de skills : `skill-architecture` · `skill-harness` · `skill-test`, modèle `skill-template` ; audit après exécution d'une skill métier : `audit-skill-run`
   - Autres : `visualize`
 - `scripts/` — Python pour la configuration initiale (`setup.py`), le chargement au début de la session (`memory_boot.py`), la récupération du journal quotidien (`diary_backfill.py`), le graphique hebdomadaire d'usage de l'IA (`ai_usage.py`), la recherche, etc. L'emplacement du dossier de mémoire et les noms de dossiers sont lus dans la configuration par `scripts/work_config.py`
 - Également dans `scripts/` : recherche dans la mémoire du projet et vérification des contradictions (`recall_project.py`) et fiches d'origine Excel/PDF (`source_cards.py`)
@@ -331,7 +331,7 @@ python3 -X utf8 -m unittest discover -s tests
 
 ## État (vérification du fonctionnement)
 
-Version 0.47.0. Dépôt public (licence MIT). Projet présenté au Google AI Challenge (Google Japan), catégorie Travail et Apprentissage.
+Version 0.48.0. Dépôt public (licence MIT). Projet présenté au Google AI Challenge (Google Japan), catégorie Travail et Apprentissage.
 
 **Ce qui fonctionne** (vérifié par des tests automatiques. Les tests s'exécutent avec Python 3.9 et 3.13 sous Linux et Python 3.13 sous Windows)
 

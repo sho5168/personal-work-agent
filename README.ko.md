@@ -144,7 +144,7 @@ codex plugin add personal-work-agent@personal-work-agent
 
 ## 상태(동작 확인)
 
-버전 0.47.0. 공개 저장소(MIT 라이선스). Google AI Challenge(Google Japan) 일하기·배우기 부문 응모작.
+버전 0.48.0. 공개 저장소(MIT 라이선스). Google AI Challenge(Google Japan) 일하기·배우기 부문 응모작.
 
 ## 라이선스
 

@@ -309,7 +309,7 @@ Unterschiede:
   - Arbeitsnachverfolgung (das Verbindungsziel für Chat, E-Mail und Termine wird in der Konfiguration gewählt. Slack und Outlook sind nur ein Beispiel; auch Google Chat, Gmail, Google Kalender usw. sind wählbar): `work-organize`
   - Zertifizierungslernen: `study-input` · `study-practice`
   - Selbstverbesserung: `self-improvement` (eine Durchsicht an Werktagen um 16:40, die aus Ihrem Tagebuch Verbesserungen vorschlägt; still, wenn nichts vorzuschlagen ist)
-  - Skill-Entwicklung: `skill-architecture` · `skill-harness` · `skill-test`, Vorlage `skill-template`
+  - Skill-Entwicklung: `skill-architecture` · `skill-harness` · `skill-test`, Vorlage `skill-template`; Prüfung nach Ausführung einer Fach-Skill: `audit-skill-run`
   - Sonstiges: `visualize`
 - `scripts/` — Python für die Ersteinrichtung (`setup.py`), das Laden beim Sitzungsstart (`memory_boot.py`), das Nachtragen des Tagebuchs (`diary_backfill.py`), die wöchentliche KI-Nutzungsgrafik (`ai_usage.py`), Suche usw. Ort und Ordnernamen des Gedächtnisordners liest `scripts/work_config.py` aus der Konfiguration
 - Ebenfalls in `scripts/`: Suche im Projektgedächtnis und Widerspruchsprüfung (`recall_project.py`) und Originalkarten für Excel/PDF (`source_cards.py`)
@@ -331,7 +331,7 @@ python3 -X utf8 -m unittest discover -s tests
 
 ## Stand (Funktionsprüfung)
 
-Version 0.47.0. Öffentliches Repository (MIT-Lizenz). Beitrag zum Google AI Challenge (Google Japan), Kategorie Arbeiten und Lernen.
+Version 0.48.0. Öffentliches Repository (MIT-Lizenz). Beitrag zum Google AI Challenge (Google Japan), Kategorie Arbeiten und Lernen.
 
 **Was funktioniert** (durch automatische Tests bestätigt. Die Tests laufen unter Linux mit Python 3.9 und 3.13 und unter Windows mit Python 3.13)
 

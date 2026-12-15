@@ -326,7 +326,7 @@ Differences:
   - Work follow-up (chat, email, and calendar connections are chosen in settings — Slack and Outlook are just examples; Google Chat, Gmail, and Google Calendar work too): `work-organize`
   - Exam study: `study-input`, `study-practice`
   - Self-improvement: `self-improvement` (a review on weekdays at 16:40 that proposes fixes from your diary; quiet when there is nothing to propose)
-  - Skill development: `skill-architecture`, `skill-harness`, `skill-test`, and the `skill-template` template
+  - Skill development: `skill-architecture`, `skill-harness`, `skill-test`, and the `skill-template` template; post-run audit of business skills: `audit-skill-run`
   - Other: `visualize`
 - `scripts/` — Python for first-time setup (`setup.py`), session-start loading (`memory_boot.py`), diary backfill (`diary_backfill.py`), the weekly AI-use figure (`ai_usage.py`), search, and more. The memory folder location and folder names are read from settings by `scripts/work_config.py`
 - Also in `scripts/`: project memory search and conflict check (`recall_project.py`), and Excel/PDF source cards (`source_cards.py`)
@@ -348,7 +348,7 @@ python3 -X utf8 -m unittest discover -s tests
 
 ## Status
 
-Version 0.47.0. Public repository (MIT License). An entry to the Google AI Challenge (Google Japan), Work & Learning category.
+Version 0.48.0. Public repository (MIT License). An entry to the Google AI Challenge (Google Japan), Work & Learning category.
 
 **Working** (verified by automated tests, which run on Linux with Python 3.9 and 3.13, and on Windows with Python 3.13):
 

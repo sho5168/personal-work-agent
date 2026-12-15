@@ -309,7 +309,7 @@ Diferencias:
   - Seguimiento del trabajo (el destino de conexión del chat, el correo y la agenda se elige en la configuración. Slack y Outlook son solo un ejemplo; también se pueden elegir Google Chat, Gmail, Google Calendar, etc.): `work-organize`
   - Estudio de certificaciones: `study-input` · `study-practice`
   - Automejora: `self-improvement` (una revisión en días laborables a las 16:40 que propone arreglos a partir de tu diario; en silencio si no hay nada que proponer)
-  - Desarrollo de skills: `skill-architecture` · `skill-harness` · `skill-test`, plantilla `skill-template`
+  - Desarrollo de skills: `skill-architecture` · `skill-harness` · `skill-test`, plantilla `skill-template`; auditoría tras ejecutar una skill de trabajo: `audit-skill-run`
   - Otros: `visualize`
 - `scripts/` — Python para la configuración inicial (`setup.py`), la carga al inicio de la sesión (`memory_boot.py`), la recuperación del diario (`diary_backfill.py`), el gráfico semanal de uso de IA (`ai_usage.py`), la búsqueda, etc. La ubicación de la carpeta de memoria y los nombres de carpetas los lee de la configuración `scripts/work_config.py`
 - También en `scripts/`: búsqueda en la memoria del proyecto y comprobación de contradicciones (`recall_project.py`) y fichas de origen de Excel/PDF (`source_cards.py`)
@@ -331,7 +331,7 @@ python3 -X utf8 -m unittest discover -s tests
 
 ## Estado (comprobación de funcionamiento)
 
-Versión 0.47.0. Repositorio público (licencia MIT). Proyecto presentado al Google AI Challenge (Google Japan), categoría Trabajo y Aprendizaje.
+Versión 0.48.0. Repositorio público (licencia MIT). Proyecto presentado al Google AI Challenge (Google Japan), categoría Trabajo y Aprendizaje.
 
 **Lo que funciona** (verificado con pruebas automáticas. Las pruebas se ejecutan en Python 3.9 y 3.13 en Linux y en Python 3.13 en Windows)
 
