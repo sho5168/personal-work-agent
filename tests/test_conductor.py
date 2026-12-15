@@ -78,6 +78,13 @@ class Conductor(unittest.TestCase):
             self.assertIn('`%s`' % name, conductor.source_text())
             self.assertIn(name, hook)
 
+    def test_audit_rule_survives_each_entrance_once(self):
+        entrypoints = [conductor.hook_text(host) for host in ('claude-code', 'codex')]
+        entrypoints.extend([conductor.mdc_text(), conductor.source_text(), conductor.skill_text()])
+        for text in entrypoints:
+            self.assertEqual(text.count('その実行を1回だけ監査する。'), 1)
+            self.assertIn('監査自体を再監査しない。', text)
+
     def test_cursor_manifest_loads_rules(self):
         data = json.loads((ROOT / '.cursor-plugin' / 'plugin.json').read_text(encoding='utf-8'))
         self.assertEqual(data.get('rules'), './rules/')
