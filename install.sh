@@ -65,11 +65,11 @@ done
 
 case "$CHANNEL" in
   latest|main) ;;
-  *) die "--channel は latest / main のどちらか（指定値: $CHANNEL）" ;;
+  *) die "--channel は latest / main のどちらか（指定値: ${CHANNEL}）" ;;
 esac
 case "$HOST" in
   claude-code|antigravity|codex|cursor) ;;
-  *) die "--host は claude-code / antigravity / codex / cursor のどれか（指定値: $HOST）" ;;
+  *) die "--host は claude-code / antigravity / codex / cursor のどれか（指定値: ${HOST}）" ;;
 esac
 
 # --- 前提の確認 ---
@@ -155,7 +155,7 @@ git_install() {
         || say "  （更新できなかった。入っているものをそのまま使う）"
     fi
   elif [ -e "$PLUGIN_DIR" ]; then
-    say "  既にある: $PLUGIN_DIR（git のフォルダではないので、そのまま使う）"
+    say "  既にある: ${PLUGIN_DIR}（git のフォルダではないので、そのまま使う）"
   elif [ -n "$tag" ]; then
     say "  最新の版 $tag を入れる"
     git -c advice.detachedHead=false clone --branch "$tag" --depth 1 "$URL" "$PLUGIN_DIR" || die "git clone が失敗した。GitHub への接続を確かめる"
@@ -200,7 +200,7 @@ if [ "$HOST" = "antigravity" ]; then
     mkdir -p "$(dirname "$PLUGIN_DIR")"
     drop_broken_link "$PLUGIN_DIR"
     if [ -e "$PLUGIN_DIR" ]; then
-      say "  既にある: $PLUGIN_DIR（そのまま使う）"
+      say "  既にある: ${PLUGIN_DIR}（そのまま使う）"
     else
       ln -s "$SOURCE" "$PLUGIN_DIR" || die "リンクを作れなかった: $PLUGIN_DIR"
     fi
@@ -221,7 +221,7 @@ elif [ "$HOST" = "cursor" ]; then
     SOURCE="$(local_source)"
     [ -f "$SOURCE/.cursor-plugin/plugin.json" ] || die "プラグインの定義が見つからない: $SOURCE/.cursor-plugin/plugin.json"
     if [ -e "$PLUGIN_DIR" ]; then
-      say "  既にある: $PLUGIN_DIR（そのまま使う）"
+      say "  既にある: ${PLUGIN_DIR}（そのまま使う）"
     else
       ln -s "$SOURCE" "$PLUGIN_DIR" || die "リンクを作れなかった: $PLUGIN_DIR"
     fi
@@ -251,7 +251,7 @@ if [ "$LOCAL" = 1 ]; then
   [ -f "$SOURCE/.claude-plugin/marketplace.json" ] || die "プラグインの定義が見つからない: $SOURCE/.claude-plugin/marketplace.json"
 fi
 
-say "▶ マーケットプレイスを追加する（$SOURCE）"
+say "▶ マーケットプレイスを追加する（${SOURCE}）"
 if ! claude plugin marketplace add "$SOURCE"; then
   say "  追加できなかったので、既にある定義を更新する"
   claude plugin marketplace update "$PLUGIN" || die "マーケットプレイスを追加も更新もできない。GitHub への接続を確かめる"

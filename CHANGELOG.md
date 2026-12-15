@@ -9,6 +9,7 @@
 - 初めての利用者の最初の会話で、「不明 から 0.xx に更新されました」と定期実行の見直しを頼む文が出ていたのを直した。初回設定が、設定ファイルが無かった人の分だけ、いまの版を「見た」と記録する（`upkeep.write_seen`。設定をやり直しただけの既存の利用者には記録しない）。見た版の記録が無い人に更新の案内を出す動きは、0.32.0 より前から更新した利用者のために残した
 - 4つの定義ファイルの説明文を、「Claude Code でエージェントのメモリを整理する」と読めない書き方にした（同梱の `dream` は Claude Code と Codex の組み込みのメモリを整える）。定義ファイル5つの文言は同じ
 - CI の試験に macOS（macos-latest・Python 3.13）を足した
+- `install.sh` の案内文で、変数の直後に全角の文字が続く所を `${名前}` の形にした（macOS の bash 3.2 で文字が欠ける。macOS の試験で見つかった）
 - `install.sh`・`install.ps1` が、既定で公開された最新の版（`git ls-remote --tags --refs` で見つけた一番新しい `v*` のタグ）を入れるようにした（`git clone --branch <タグ> --depth 1`。入っているものは最新のタグへ切り替える。タグが見つからなければ main にして知らせる）。開発中の main を入れたいときは `--channel main`（PowerShell は `-Channel main`）。git で入れる入口（Cursor・git 経由の Antigravity）に効き、Claude Code・Codex の plugin marketplace 経由は今までどおり
 - 使っていない import・変数を整理した（`pyflakes`）。`setup.py`・`ai_usage.py`・`task_board.py`・`memory_boot.py` の、これまでの名前のまま使える再公開（`# noqa: F401`）は互換のため残した
 - 既存ユーザーへの影響: なし（git で入れた Cursor・Antigravity の利用者は、次に `install.sh` を実行すると main ではなく最新のタグに切り替わる。`--channel main` で今までどおり）
