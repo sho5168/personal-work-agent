@@ -227,6 +227,10 @@ class BusinessRootTests(Base):
 
 
 class ProjectRulesComponentTests(Base):
+    def setUp(self):
+        super().setUp()
+        (self.vault / 'work' / 'demo' / 'Lessons').mkdir(parents=True)   # 案件が1つ（案件の手順文は、案件があるときだけ渡る）
+
     def test_components_are_registered_in_order(self):
         self.assertEqual(hook.registered('session-start', 'cursor'), ['project_rules', 'memory_boot', 'upkeep'])
         self.assertEqual(hook.registered('session-start', 'claude-code'), ['project_rules', 'conductor', 'memory_boot', 'upkeep', 'memory_hook:session-start'])

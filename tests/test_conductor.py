@@ -73,7 +73,7 @@ class Conductor(unittest.TestCase):
     def test_every_skill_is_named_in_conductor_and_hook_text(self):
         names = sorted(p.parent.name for p in (ROOT / 'skills').glob('*/SKILL.md'))
         self.assertIn('using-personal-work-agent', names)
-        hook = conductor.hook_text()
+        hook = conductor.hook_text('cursor')
         for name in names:
             self.assertIn('`%s`' % name, conductor.source_text())
             self.assertIn(name, hook)
@@ -113,11 +113,62 @@ class Conductor(unittest.TestCase):
         names = sorted(p.name for p in (ROOT / 'skills').iterdir() if (p / 'SKILL.md').is_file())
         self.assertGreaterEqual(len(names), 22)
         listed = conductor.sections(conductor.source_text())['手順書（スキル）の使い所']
-        hooked = conductor.hook_text()
+        hooked = conductor.hook_text('cursor')   # 一覧を省くのは claude-code・codex だけ
         for name in names:
             with self.subTest(skill=name):
                 self.assertIn('`%s`:' % name, listed)
                 self.assertIn('`%s`:' % name, hooked)
+
+    def test_skill_list_is_left_out_of_claude_code_and_codex_hook_text_only(self):
+        names = sorted(p.name for p in (ROOT / 'skills').iterdir() if (p / 'SKILL.md').is_file())
+        for host in ('claude-code', 'codex'):
+            text = conductor.hook_text(host)
+            with self.subTest(host=host):
+                self.assertIn('話題に合う手順書があれば、その手順書に従う。', text)
+                self.assertIn('`setup.py` は入口の名前', text)   # スクリプトの場所の段落は残る
+                self.assertNotIn('**設定**', text)
+                for name in names:
+                    self.assertNotIn('`%s`:' % name, text)
+        self.assertEqual(conductor.hook_text(), conductor.hook_text('claude-code'))
+        self.assertIn('**設定**', conductor.hook_text('cursor'))
+        # 一覧は、Cursor の .mdc・スキル・Antigravity が読む正本には残る
+        mdc = (ROOT / 'rules' / 'personal-work-agent.mdc').read_text(encoding='utf-8')
+        skill = (ROOT / 'skills' / 'using-personal-work-agent' / 'SKILL.md').read_text(encoding='utf-8')
+        for text in (conductor.source_text(), mdc, skill):
+            for name in names:
+                self.assertIn('`%s`:' % name, text)
+
+    def test_hook_text_drops_lines_the_memory_rules_already_say(self):
+        source = conductor.source_text()
+        for mark in conductor.HOOK_DUPLICATE_LINES:
+            self.assertEqual(sum(1 for line in source.split('\n') if line.lstrip('- ').startswith(mark)), 1, mark)
+        for host in ('claude-code', 'codex', 'cursor'):
+            text = conductor.hook_text(host)
+            for mark in conductor.HOOK_DUPLICATE_LINES:
+                self.assertNotIn(mark, text, host)
+            for kept in ('予定は読む・登録するだけ', '取り消せない操作は', '口調は簡潔で丁寧に', '設定の禁止語', 'キー・トークンの値'):
+                self.assertIn(kept, text, host)
+        for mark in conductor.HOOK_DUPLICATE_LINES:   # 常時ルール（Cursor・Antigravity）とスキルには残る
+            self.assertIn(mark, source)
+            self.assertIn(mark, (ROOT / 'rules' / 'personal-work-agent.mdc').read_text(encoding='utf-8'))
+
+    def test_claude_code_hook_output_has_no_duplicated_rule_lines(self):
+        import tempfile as _t
+        with _t.TemporaryDirectory() as folder:
+            vault = Path(folder) / 'vault'
+            vault.mkdir()
+            (vault / 'settings.md').write_text('# 設定\n- 呼び方: テスト\n', encoding='utf-8')
+            env = dict(self.env, WORK_AGENT_VAULT=str(vault), WORK_AGENT_MEMORY_BOOT='1')
+            for host in ('claude-code', 'codex'):
+                out = run_hook(['session-start', '--host', host], json.dumps({'hook_event_name': 'SessionStart', 'source': 'startup'}), env)
+                text = json.loads(out.stdout.decode('utf-8'))['hookSpecificOutput']['additionalContext']
+                with self.subTest(host=host):
+                    self.assertIn('[記憶のルール（personal-work-agent）]', text)
+                    self.assertIn(MARK, text)
+                    for mark in conductor.HOOK_DUPLICATE_LINES:
+                        self.assertNotIn(mark, text)
+                    self.assertNotIn('**設定**', text)
+                    self.assertNotIn('案件が特定できたら', text)   # 案件が無い記憶フォルダ
 
     def test_source_has_memory_section_and_output_rule_once(self):
         text = conductor.source_text()
