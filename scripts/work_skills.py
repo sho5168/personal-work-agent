@@ -119,7 +119,7 @@ MANUAL_KEY = 'disable-model-invocation'
 
 def is_manual_only(text):
     """front matter に `disable-model-invocation: true` があるか（人がスラッシュコマンドなどで呼ぶだけのスキル。
-    モデルに毎回渡す一覧から外れる。Claude Code と Freehand（MIT）が同じキーを読む）。キーは写しても消えない（フォルダごと写す）。"""
+    モデルに毎回渡す一覧から外れる。Claude Code がこのキーを読む）。キーは写しても消えない（フォルダごと写す）。"""
     fields, _ = parse_front(text)
     values = fields.get(MANUAL_KEY) or []
     return bool(values) and values[-1].strip().lower() in ('true', 'yes', 'on', '1')
@@ -312,7 +312,7 @@ def copy_skill_atomically(source, destination, digest, signature, replace=False)
         shutil.rmtree(str(old), ignore_errors=True)
 
 
-# ---- 記憶フォルダのスキルを信頼するか（Freehand（MIT）が、フォルダの AGENTS.md・スキルを「信頼する」と答えるまで読まない作りを参考にした）----
+# ---- 記憶フォルダのスキルを信頼するか----
 # 記録は ~/.work-agent/config.json の "vault_skills_trust": {"<記憶フォルダの絶対パス>": "trusted" | "declined"}。
 # 未回答のあいだは、スキルを PC へ写さず、セッション開始の文脈で利用者に確かめるよう促すだけ。
 TRUST_KEY = 'vault_skills_trust'
