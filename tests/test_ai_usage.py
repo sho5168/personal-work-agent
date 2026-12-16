@@ -524,6 +524,37 @@ class MonthAndLastWeekday(unittest.TestCase):
         summary = json.loads(out)
         self.assertEqual((summary['start'], summary['end']), ('2026-11-23', '2026-11-29'))
 
+    def test_week_last_on_a_tuesday_is_the_previous_monday_to_sunday(self):
+        code, out, _ = self.run_main(date(2026, 12, 1), '--week', 'last', '--json')   # 火曜。追いつき実行
+        self.assertEqual(code, 0)
+        summary = json.loads(out)
+        self.assertEqual((summary['start'], summary['end']), ('2026-11-23', '2026-11-29'))
+        self.assertEqual(self.run_main(date(2026, 12, 6), '--week', 'last', '--json')[0], 0)   # 日曜でも、今週の月曜の前の週
+        self.assertEqual(ai_usage.start_from_args('last', None), date.today() - timedelta(days=date.today().weekday() + 7))
+
+    def test_if_missing_with_week_last_makes_the_weekly_report_when_missing(self):
+        code, out, _ = self.run_main(date(2026, 12, 1), '--week', 'last', '--if-missing', '--json')
+        self.assertEqual(code, 0)
+        summary = json.loads(out)
+        self.assertNotIn('skipped', summary)
+        self.assertNotIn('month', summary)
+        self.assertEqual((summary['start'], summary['end']), ('2026-11-23', '2026-11-29'))
+        self.assertTrue((self.vault / 'reports' / 'ai-usage-2026-11-23.html').is_file())
+
+    def test_if_missing_with_week_last_skips_and_writes_nothing_when_the_file_exists(self):
+        target = self.vault / 'reports' / 'ai-usage-2026-11-23.html'
+        target.write_text('done', encoding='utf-8')
+        code, out, _ = self.run_main(date(2026, 12, 2), '--week', 'last', '--if-missing', '--json')
+        self.assertEqual(code, 0)
+        self.assertEqual(json.loads(out), {'contract': 'ai_usage/1', 'skipped': True, 'reason': '先週ぶんの週次レポートはもう作ってあります'})
+        self.assertEqual(target.read_text(encoding='utf-8'), 'done')
+        self.assertEqual([p.name for p in (self.vault / 'reports').iterdir()], ['ai-usage-2026-11-23.html'])
+        code, out, _ = self.run_main(date(2026, 12, 2), '--week', 'last', '--if-missing')
+        self.assertEqual(out.strip(), '先週ぶんの週次レポートはもう作ってあります')
+        # 月次の番人は、週次のファイルがあっても動く（月を指すため）
+        code, out, _ = self.run_main(date(2026, 12, 2), '--if-missing', '--json')
+        self.assertNotIn('skipped', json.loads(out))
+
     def test_count_script_supports_month_and_guard(self):
         import ai_usage_count
         import contextlib
