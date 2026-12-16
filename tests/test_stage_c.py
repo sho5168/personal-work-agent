@@ -354,7 +354,8 @@ class UpgradeHookFilesTests(unittest.TestCase):
             with self.subTest(name):
                 before, after = commands(json.loads(self.PREVIOUS[name])), commands(self.load(relative))
                 dropped = {'Stop', 'Interrupt'} if name == 'codex' else set()   # 0.31.0 で Codex の Stop・Interrupt を外した
-                self.assertEqual(set(before) - dropped, set(after))
+                added = {'claude': {'PreToolUse'}, 'codex': {'PreToolUse'}, 'cursor': {'beforeMCPExecution'}}.get(name, set())   # 0.51.0 で道具の直前の点検を足した
+                self.assertEqual(set(before) - dropped, set(after) - added)
                 for event, items in before.items():
                     if event in dropped:
                         continue
@@ -364,7 +365,7 @@ class UpgradeHookFilesTests(unittest.TestCase):
     def test_codex_registers_session_start_and_prompt_only(self):
         before, after = commands(json.loads(PREVIOUS_CODEX)), commands(self.load('hooks/codex.json'))
         self.assertEqual(sorted(before), ['Interrupt', 'SessionStart', 'Stop', 'UserPromptSubmit'])
-        self.assertEqual(sorted(after), ['SessionStart', 'UserPromptSubmit'])
+        self.assertEqual(sorted(after), ['PreToolUse', 'SessionStart', 'UserPromptSubmit'])   # 0.51.0 で PreToolUse（道具の直前の点検）を足した
         for event, arg in (('SessionStart', 'session-start'), ('UserPromptSubmit', 'prompt')):
             self.assertIn('hook.py" %s --host codex' % arg, after[event][0]['command'])
 

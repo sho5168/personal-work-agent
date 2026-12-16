@@ -53,9 +53,12 @@ LEDGER_DAYS = 90   # 台帳のうち、決定ログ・日記へ合流前の件�
 KEY_HEADINGS = ('起点ファイルの実名', '口調と呼び方', '取り消せない操作', '分野の一覧', 'テーマ別フォルダの構成', 'ストレージ固有')
 
 
-def key_headings():
-    """拾う節の見出し。外側のプラグインが足す節（memory_extension.KEY_HEADINGS）も入る。"""
-    return KEY_HEADINGS + tuple(h for h in (memory_hooks.get('KEY_HEADINGS') or ()) if isinstance(h, str))
+def key_headings(vault=None):
+    """拾う節の見出し。外側のプラグインが足す節（memory_extension.KEY_HEADINGS）も入る。
+    vault を渡すと、外側のプラグインが別のファイルへ移した節（replaced_headings）は除く。"""
+    found = KEY_HEADINGS + tuple(h for h in (memory_hooks.get('KEY_HEADINGS') or ()) if isinstance(h, str))
+    skip = (memory_hooks.call('replaced_headings', vault) or ()) if vault is not None else ()
+    return tuple(h for h in found if h not in skip)
 SETTINGS_NAMES = vault_names.SETTINGS_NAMES
 DATED_LINE = re.compile(r'^\s*-\s+\d{4}-\d{2}-\d{2}\b')
 
@@ -151,10 +154,11 @@ def settings_summary(vault, cap=1200):
     if text is None:
         return ''
     sections, current = [], None
+    headings = key_headings(vault)
     for line in text.splitlines():
         if line.startswith('## '):
             heading = line[3:].strip()
-            current = [heading, []] if heading.startswith(key_headings()) else None
+            current = [heading, []] if heading.startswith(headings) else None
             if current:
                 sections.append(current)
             continue
@@ -307,6 +311,12 @@ def extension_sections(vault, names, host, side_effects):
     return [s for s in (found or []) if isinstance(s, str) and s.strip()]
 
 
+def rules_sections(vault, names, host):
+    """外側のプラグインが足す、規則の側の文脈（memory_extension.rules_sections。利用者本人が決める決まり。データの区切りの外）。無い・失敗したときは空。"""
+    found = memory_hooks.call('rules_sections', vault, names, host)
+    return [s for s in (found or []) if isinstance(s, str) and s.strip()]
+
+
 def migration_notice(vault, side_effects=True):
     """記憶フォルダの形式についての短い案内（自分の文。記憶フォルダから読んだデータではない）。
     side_effects が真のとき（セッション開始）だけ、自動でよい移行（印を足すなど）を行う。失敗しても会話は止めない。"""
@@ -348,6 +358,7 @@ def local_context(vault, today=None, host=None, side_effects=True, split=False):
     notice = migration_notice(vault, side_effects)
     if notice:
         parts.append(notice)
+    parts.extend(rules_sections(vault, names, host))   # 利用者本人の規則（業務ルール）。データの区切りの外
     outside, parts = parts, []
     for section in (settings_summary(vault), index_summary(vault, names=names), digest_summary(vault), map_pointer(vault), decisions_summary(vault, names=names, today=today),
                     review_summary(vault, names=names), '\n'.join(extension_sections(vault, names, host, side_effects)),

@@ -103,6 +103,7 @@ Trong ứng dụng, thêm cùng marketplace đó từ `/plugins` rồi cài Pers
 - **Thư chỉ đọc**: việc kiểm tra thư (`mail-check`) chỉ báo những thư cần trả lời hoặc xử lý; không gửi, trả lời, xóa hay sắp xếp
 - **Không làm gián đoạn trò chuyện**: các hook lúc bắt đầu phiên và các script được làm sao cho dù lỗi ở đâu cũng không làm dừng cuộc trò chuyện
 - **Mọi chủ đề đều được ghi nhớ**: công việc, học tập và đời tư. Nội dung nhạy cảm vào thư mục riêng như `private/`; lệnh "đừng nhớ chuyện này" / "quên đi" và các thiết lập thư mục, từ không ghi lại được tôn trọng
+- **Quy tắc nghiệp vụ do bạn quyết định, phần kiểm tra được sẽ được kiểm tra ngay trước khi công cụ chạy**: các quy tắc như người nhận thư, thay đổi lịch và thao tác cần xác nhận do bạn viết trong `business-rules.md`; tác tử và tự cải tiến đều không sửa. Trước khi một công cụ MCP (thư, lịch, v.v.) chạy, hook kiểm tra đọc cùng tệp đó rồi chặn hoặc yêu cầu xác nhận (Claude Code, Codex, Cursor; chỉ là lan can, không phải ranh giới bảo mật đầy đủ)
 
 Nguồn gốc của các quy tắc là `skills/agent-core/SKILL.md`.
 
@@ -120,6 +121,7 @@ Nguồn gốc của các quy tắc là `skills/agent-core/SKILL.md`.
 | `review-notes.md` | Mâu thuẫn, điều cần xác nhận và đề xuất mà bước sắp xếp buổi tối tìm thấy. Phần chưa giải quyết được hỏi vào buổi sáng |
 | `GOAL.md` | Danh sách mục tiêu (nguồn gốc của số liệu và thời hạn) |
 | `tasks.md` | Công việc của người dùng (tác tử không tự ý sửa) |
+| `business-rules.md` | Quy tắc nghiệp vụ (của bạn: được gửi thư cho ai, có được sửa sự kiện lịch không, thao tác nào cần xác nhận. Được đọc ở đầu mỗi cuộc trò chuyện; tác tử không sửa) |
 | `diary/` | Ghi chép theo ngày (tóm tắt và mục «Nhật ký»). Là nguồn của những điều học được |
 | `profile/` | Những điều về công việc của bản thân (cách làm việc, sở thích, thói quen làm việc, những người liên quan) |
 | `work/` | Điều học được trong công việc, vụ việc, cuộc họp (cả ghi chép học chứng chỉ cũng ở đây) |
@@ -144,7 +146,7 @@ Tên thư mục có thể đổi (thư mục bộ nhớ trong video minh họa d
 
 ## Tình trạng (xác nhận hoạt động)
 
-Phiên bản 0.50.0. Kho mã công khai (giấy phép MIT). Tác phẩm dự thi Google AI Challenge (Google Japan), hạng mục Làm việc và Học tập.
+Phiên bản 0.51.0. Kho mã công khai (giấy phép MIT). Tác phẩm dự thi Google AI Challenge (Google Japan), hạng mục Làm việc và Học tập.
 
 ## Giấy phép
 

@@ -103,6 +103,7 @@ codex plugin add personal-work-agent@personal-work-agent
 - **메일은 읽기만**: 메일 확인(`mail-check`)은 답장이나 대응이 필요한 것을 알려 주기만 하며, 전송·답장·삭제·정리는 하지 않습니다
 - **대화를 멈추지 않음**: 세션 시작 훅과 스크립트는 어떤 실패에서도 대화를 멈추지 않도록 만들어져 있습니다
 - **모든 주제를 기억**: 업무, 학습, 사생활 모두. 민감한 내용은 `private/` 같은 전용 폴더에 나눠 두고, "기억하지 마" / "잊어줘"와 설정의 기록하지 않는 폴더·단어를 지킵니다
+- **업무 규칙은 사용자가 정하고, 확인할 수 있는 부분은 도구 실행 직전에 점검**: 메일 수신자, 일정 변경, 확인이 필요한 작업 등의 규칙은 사용자가 `business-rules.md`에 적습니다. 에이전트도 자기 개선도 고치지 않습니다. 메일·일정 등의 도구(MCP)는 실행 직전에 점검 훅이 같은 파일을 읽고 막거나 확인을 요청합니다(Claude Code・Codex・Cursor. 안전 장치일 뿐 완전한 보안 경계는 아님)
 
 규칙의 원본은 `skills/agent-core/SKILL.md`입니다.
 
@@ -120,6 +121,7 @@ codex plugin add personal-work-agent@personal-work-agent
 | `review-notes.md` | 밤 정리가 발견한 모순·확인·제안. 미해결 항목은 아침에 물음 |
 | `GOAL.md` | 목표 목록(숫자·기한의 원본) |
 | `tasks.md` | 사용자의 작업(에이전트는 마음대로 고치지 않음) |
+| `business-rules.md` | 업무 규칙(사용자의 것: 메일을 보낼 수 있는 대상, 일정 변경 가능 여부, 확인이 필요한 작업. 매 대화 시작에 읽히며 에이전트는 고치지 않음) |
 | `diary/` | 날짜별 기록(요약과 "로그" 절). 학습의 바탕이 됨 |
 | `profile/` | 본인의 업무에 관한 것(진행 방식·취향·일하는 방식·관련된 사람) |
 | `work/` | 업무에서 배운 점·안건·회의(자격증 학습 기록도 여기) |
@@ -144,7 +146,7 @@ codex plugin add personal-work-agent@personal-work-agent
 
 ## 상태(동작 확인)
 
-버전 0.50.0. 공개 저장소(MIT 라이선스). Google AI Challenge(Google Japan) 일하기·배우기 부문 응모작.
+버전 0.51.0. 공개 저장소(MIT 라이선스). Google AI Challenge(Google Japan) 일하기·배우기 부문 응모작.
 
 ## 라이선스
 

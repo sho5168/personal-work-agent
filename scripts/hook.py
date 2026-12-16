@@ -9,6 +9,8 @@
   （Claude Code 自身のメモリの点検。入口が claude-code のときだけ。起動の種類が startup・resume のときだけ）
 - prompt: UserPromptSubmit。部品は memory_recall（依頼ごとの先回りの記憶）
 - session-end: SessionEnd。部品は memory_hook の session-end（時刻の記録だけ。入口が claude-code のときだけ。何も出さない）
+- pre-tool: PreToolUse（Cursor は beforeMCPExecution）。MCP の道具の実行の直前の点検（business_guard。業務ルールの（guard）の欄だけ読む。部品の仕組みは使わない。
+  入口: claude-code・codex・cursor。Antigravity には無い）。決めないときは何も出さない（cursor は {}）。どの失敗でも通す
 - それ以外の名前（stop・interrupt など）: 部品は外側のプラグインのものだけ。何も出さない（副作用だけ）
 
 部品は上の順に1回ずつ動く。1つ失敗しても、ほかの部品は動く（例外は飲み込む）。外側のプラグインは、memory_extension.hook_components(event, host)
@@ -30,7 +32,7 @@ import time
 
 import memory_hooks
 
-EVENTS = ('session-start', 'prompt', 'session-end')
+EVENTS = ('session-start', 'prompt', 'session-end', 'pre-tool')
 HOOK_EVENT_NAMES = {'session-start': 'SessionStart', 'prompt': 'UserPromptSubmit', 'session-end': 'SessionEnd'}
 SEPARATOR = '\n\n'
 DREAM_HOST = 'claude-code'                     # セッション終了の時刻の記録をするのは、この入口だけ
@@ -246,12 +248,19 @@ def main(argv=None):
         host = resolve_host(args.host)
         fmt = 'print' if args.show else format_for(host, args.fmt)
         payload = None if args.show else read_payload()
+        if event == 'pre-tool':   # 道具の実行の直前の点検。部品を順に動かす仕組みとは別（速く、決めなければ何も出さない）
+            import business_guard
+            output = business_guard.hook_output(host, fmt, payload)
+            if output:
+                sys.stdout.write(output + '\n')
+                sys.stdout.flush()
+            return 0
         output = render(event, fmt, collect(event, host, fmt, payload))
         if output:
             sys.stdout.write(output + '\n')
             sys.stdout.flush()
     except BaseException:
-        if fmt in ('antigravity', 'cursor') and event == 'session-start':
+        if fmt in ('antigravity', 'cursor') and event in ('session-start', 'pre-tool'):
             try:
                 sys.stdout.write('{}\n')
             except Exception:

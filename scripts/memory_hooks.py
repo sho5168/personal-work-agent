@@ -7,6 +7,8 @@
 - FOLDER_KEYS: NAMES のうち、フォルダのキー（名前の末尾の / を取る）。記憶のテーマ別フォルダではないので memory_compile は索引に入れない
 - ROOT_FILE_KEYS: NAMES のうち、記憶フォルダの直下に置いてよいファイルのキー（vault_check の「余計なファイル」にしない）
 - KEY_HEADINGS: セッション開始の文脈に入れる設定ファイルの節の見出し（先頭の語）を足す
+- replaced_headings(vault): KEY_HEADINGS などのうち、いま文脈へ入れない見出し（別のファイルに移した節。移した先があるときだけ返す）
+- rules_sections(vault, names, host): 規則の側（データの区切りの外）へ足す文章のリスト。利用者本人が決める規則を、データ扱いにしないため
 - context_sections(vault, names, host, side_effects): 文脈に足す文章のリスト。vault・names が None のときはコネクタ経由
 - doctor_items(host): doctor の点検項目のリスト
 - add_arguments(parser) / prepare_setup(args): setup.py の引数を足す・指定の検査と、設定を書く関数（config_file, out を受ける）を返す

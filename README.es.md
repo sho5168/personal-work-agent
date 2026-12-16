@@ -103,6 +103,7 @@ En la app, añade el mismo marketplace desde `/plugins` e instala Personal Work 
 - **El correo es solo de lectura**: la revisión de correo (`mail-check`) solo avisa de lo que requiere respuesta o atención; no envía, responde, borra ni clasifica
 - **No interrumpe la conversación**: los hooks de inicio de sesión y los scripts están hechos para no detener la conversación ante ningún fallo
 - **Se recuerda cualquier tema**: trabajo, aprendizaje y vida privada por igual. Lo sensible va a una carpeta aparte como `private/`; se respetan «no recuerdes esto» / «olvídalo» y los ajustes de carpetas y palabras que no se registran
+- **Las reglas de negocio las defines tú, y lo comprobable se comprueba justo antes de ejecutar una herramienta**: reglas como los destinatarios de correo, los cambios de calendario y las operaciones que piden confirmación las escribes tú en `business-rules.md`; ni el agente ni la automejora la editan. Antes de que se ejecute una herramienta MCP (correo, calendario, etc.), un hook previo lee el mismo archivo y la bloquea o pide confirmación (Claude Code, Codex, Cursor; una barandilla, no un límite de seguridad completo)
 
 La fuente de referencia de las reglas es `skills/agent-core/SKILL.md`.
 
@@ -120,6 +121,7 @@ Es la estructura por defecto que crea la configuración inicial. Los nombres se 
 | `review-notes.md` | Contradicciones, comprobaciones y propuestas que ha encontrado el orden nocturno. Por la mañana se pregunta lo que está sin resolver |
 | `GOAL.md` | Lista de objetivos (fuente de referencia de cifras y plazos) |
 | `tasks.md` | Tareas del usuario (el agente no las reescribe por su cuenta) |
+| `business-rules.md` | Reglas de negocio (tuyas: a quién se puede enviar correo, si se pueden cambiar eventos del calendario, qué operaciones piden confirmación. Se lee al inicio de cada conversación; el agente no la edita) |
 | `diary/` | Registro por días (resumen y sección «Registro»). Es la base de lo que se aprende |
 | `profile/` | Lo relativo al trabajo de la persona (forma de trabajar, preferencias, cómo trabaja, personas con las que se relaciona) |
 | `work/` | Aprendizajes del trabajo, casos, reuniones (también el registro de estudio de certificaciones) |
@@ -144,7 +146,7 @@ Los nombres de las carpetas se pueden cambiar (la carpeta de memoria del vídeo 
 
 ## Estado (comprobación de funcionamiento)
 
-Versión 0.50.0. Repositorio público (licencia MIT). Proyecto presentado al Google AI Challenge (Google Japan), categoría Trabajo y Aprendizaje.
+Versión 0.51.0. Repositorio público (licencia MIT). Proyecto presentado al Google AI Challenge (Google Japan), categoría Trabajo y Aprendizaje.
 
 ## Licencia
 
