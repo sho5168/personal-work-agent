@@ -2,6 +2,19 @@
 
 新しい版が上。各版に「既存ユーザーへの影響」を1行書く（`なし` / `自動で移行` / `操作が必要（…）`）。書き方は `CONTRIBUTING.md`、形式を変えたときの移行は `docs/migrations.md`）。0.22.0 以前は git の履歴から短くまとめ直したもの。
 
+## 0.51.0
+
+- 業務ルールを、進め方（ハーネス）から分けて、1つのファイル `business-rules.md`（記憶フォルダ直下）に集めた。メールをどこへ送ってよいか・予定を登録／変更／削除してよいか・どの操作は確認するか・タスク管理ファイルの例外を書く。毎回の会話の最初に必ず読み込まれ（規則の側。データの区切りの外）、このプラグインの進め方の案内より優先する。エージェントも Agent自己改善も書き換えない（直すのは利用者だけ）。
+  - 雛形 `templates/business-rules.md`（新しい記憶フォルダの既定は、メール送信＝確認してから・予定の登録＝自由・変更と削除＝確認してから）。差し込み口は `memory_extension`（`rules_sections`・`replaced_headings`・起点ファイルの実名「業務ルール」）。読む部品は `scripts/business_rules.py`。ファイルがあるときは、設定ファイルの旧い4つの節の要点を文脈へ入れない（ファイルが無い間は、これまでどおり設定の節を読む）。長いときは約2,500字（Codex は約1,500字）で切り、全文の場所を添える
+  - 手順書（`agent-core`・`briefing`・`mail-check`・`work-setup`・`work-organize`・`self-improvement`）と指揮の文（`rules/AGENTS.md`。`rules/personal-work-agent.mdc`・スキル `using-personal-work-agent` は作り直した）の参照先を、設定の旧い節から `business-rules.md` に変えた。`self-improvement` は、業務ルールを提案の対象にしない
+- 機械で確かめられる部分を、道具を使う直前の点検（pre-tool-use フック）で守るようにした。新しい `scripts/business_guard.py` が、同じ `business-rules.md` の（guard）の節だけを読む。
+  - メールの送信（Gmail・Outlook などの send・reply・forward。下書きは対象外）: しない＝止める／確認してから＝確認を求める／許した宛先だけ＝to・cc・bcc が許した宛先（アドレスか @ドメイン）に全部当たるときだけ通す。予定の登録・変更・削除（calendar の create・update・delete など）も同じ。取り消せない操作は、「確認する道具の語」（delete・trash・pay など）を操作名に含む MCP の道具で確認を求める
+  - 登録: Claude Code・Codex は `PreToolUse`（`mcp__.*`）、Cursor は `beforeMCPExecution`。Antigravity には点検の入口が無いので、業務ルールの文脈だけが効く。Codex は確認（ask）を扱えないので、止めずに確認を促す文脈を返す。記憶フォルダが無い・ファイルが無い・欄が未設定・入力が壊れている・例外のどれでも、何も決めずに通す（手すりで、安全の境界のすべてではない）。宛先・本文は出力にも記録にも書かない
+  - `scripts/hook.py` に `pre-tool` を足した。`scripts/business_guard.py check --tool … --input …` で判定を JSON（`business_guard/1`。`docs/contracts.md`）で確かめられる
+- 更新のとき、設定ファイルの旧い4つの節（予定（カレンダー）の権限・メールの権限と宛先・取り消せない操作の扱い・タスク管理ファイルの例外ルール）を、移行の段 `0005-business-rules` が `business-rules.md` へ引き継ぐ（規則 `business-rules-created`。`docs/defaults.md`・`docs/compat.md`）。
+  - 設定ファイルを先に `archive/migrations/<日付>/` へ控えてから、`business-rules.md` が無いときだけ作る。例でない行は、対応する節に「- 引き継ぎ：…」として移す。点検の欄（送信・登録・変更・削除など）は推し量らず**未設定**にする。設定ファイルのその4つの節は「business-rules.md（業務ルール）へ移しました」の1行になる。何度実行しても同じで、すでにある `business-rules.md` には触れない
+- 既存ユーザーへの影響: 自動で移行（設定ファイルの旧い4つの節の中身が、控えを取ったうえで `business-rules.md` に移る。点検の欄は未設定のままなので、利用者が送信・登録・変更・削除などの欄を選ぶまで、点検は何も止めず、これまでの動きは変わらない。新しい記憶フォルダだけ、雛形の既定の値で始まる）
+
 ## 0.50.0
 
 - 週次活動レポートの定期実行を、月曜が抜けても先週ぶんを作るようにした。手順書 `ai-usage` が実行するのは、`ai_usage.py --week yesterday` から `--week last --if-missing` に変わった。

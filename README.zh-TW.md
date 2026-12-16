@@ -103,6 +103,7 @@ codex plugin add personal-work-agent@personal-work-agent
 - **郵件只讀**：郵件檢查（`mail-check`）只會告知需要回復或處理的郵件，不會發送、回復、刪除或整理
 - **不打斷對話**：會話開始的掛鉤和腳本，無論哪種失敗，都被設計為不會中斷對話
 - **任何話題都記憶**：工作、學習與私生活一視同仁。敏感內容放進 `private/` 這類專用資料夾；「這個別記」「忘了它」以及設定中的不記錄資料夾與詞語都會遵守
+- **業務規則由使用者決定，能檢查的在工具執行前檢查**：郵件收件人、行程修改、需要確認的操作等規則，由使用者寫在 `business-rules.md` 中，智慧代理與自我改進都不會改寫。郵件、行程等工具（MCP）執行前，檢查掛鉤會讀取同一檔案，並阻止或請求確認（Claude Code・Codex・Cursor。這是護欄，不是完整的安全邊界）
 
 規則的正本是 `skills/agent-core/SKILL.md`。
 
@@ -120,6 +121,7 @@ codex plugin add personal-work-agent@personal-work-agent
 | `review-notes.md` | 夜間整理發現的矛盾、待確認事項和建議。早上詢問未解決的部分 |
 | `GOAL.md` | 目標清單（數字和期限的正本） |
 | `tasks.md` | 使用者的任務（智慧代理不會擅自改寫） |
+| `business-rules.md` | 業務規則（使用者自己的：郵件可寄給誰、行程能否修改、哪些操作需要確認。每次對話開始時讀取，智慧代理不會改寫） |
 | `diary/` | 每日記錄（摘要和"日誌"一節）。是學習內容的來源 |
 | `profile/` | 本人的工作情況（做事方式、偏好、工作習慣、相關人員） |
 | `work/` | 工作中的收獲、項目、會議（資格證學習記錄也在這裡） |
@@ -144,7 +146,7 @@ codex plugin add personal-work-agent@personal-work-agent
 
 ## 狀態（執行驗證）
 
-版本 0.50.0。公開儲存庫（MIT 許可證）。參賽作品：Google AI Challenge（Google Japan）「工作・學習」部門。
+版本 0.51.0。公開儲存庫（MIT 許可證）。參賽作品：Google AI Challenge（Google Japan）「工作・學習」部門。
 
 ## 許可證
 

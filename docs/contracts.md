@@ -16,6 +16,7 @@
 | `scripts/work_records.py` | `work_records/1` | 記憶・タスクの変更の計画（`prepare`）と承認つきの適用（`apply`） | `change`・`approval`（`apply` では `complete`・`task_id`・`journal` など、または `task`・`version`・`written`） | 0=成功、1=指定・承認の不一致などの失敗（標準エラーに理由） |
 | `scripts/work_checkpoint.py` | `work_checkpoint/1` | 作業の区切りの保存（`--save`）と再開（状態ファイルを読む） | `next_action`・`units`・`version`・`pending` | 0=成功、2=記憶フォルダ未設定などの案内、1=証拠の不足・版の不一致などの失敗 |
 | `scripts/diary_backfill.py` | `diary_backfill/1` | 日記の拾い直しのうち、前回の記憶整理の日から今日までをまとめて調べる `--since-last-run`（日ごとに、1日ぶんの出力と同じ中身）と、整理を終えた日を記録する `--mark-done`（1日ぶんの出力（`diary_backfill.py <日付>`）には名札を付けず、形も変えない） | `ok`・`dates`・`days`・`last_run`（`--mark-done` では `ok`・`last_run`、または `ok`=false と `reason`） | 0=成功、1=会話ログを読めない日がある・記録を書けない、2=引数の誤り |
+| `scripts/business_guard.py` | `business_guard/1` | 道具（メール・予定など）の実行の直前の点検の判定（`check`。試験・確かめ用。フックの入口は `hook.py pre-tool` で、入口ごとの形式を出す） | `decision`・`reason`（`decision` は `deny`・`ask`・`none`。決まらないときの `reason` は null。宛先・本文は出さない） | 0（判定を出す。記憶フォルダが無い・ファイルが無い・読めないときも `none`）。引数の誤りは2 |
 
 `recall_project.py`（案件の想起）は、one-memory にも似た写しがある（別のリポジトリ。名札 `recall_project/1` は、どちらも変えない）。
 
@@ -31,5 +32,5 @@
 
 - `scripts/task_memory.py`: 読み書きの部品（ライブラリ）で、コマンドは持たない。JSON の入口は `task_board.py`
 - `scripts/quiz.py`: 画面の URL を出すだけで、JSON は出さない
-- `scripts/hook.py`: 入口（Claude Code・Antigravity・Cursor・Codex）が決めた形のフックの出力で、こちらでは変えない。`--print` は文章。`hook.py stop|interrupt` は何も出さず、終了コード 0（会話を止めないための決まり）
+- `scripts/hook.py`: 入口（Claude Code・Antigravity・Cursor・Codex）が決めた形のフックの出力で、こちらでは変えない。`--print` は文章。`hook.py stop|interrupt` は何も出さず、終了コード 0（会話を止めないための決まり）。`hook.py pre-tool`（道具の実行の直前の点検。Claude Code・Codex は `permissionDecision`、Cursor は `permission`）も入口が決めた形で、判定の中身は `business_guard.py check` の `business_guard/1` で確かめる
 - 先頭が配列の JSON を出す道具は、今は無い。出すことになったら、配列を包まず例外としてここに書く

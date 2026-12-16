@@ -109,6 +109,7 @@ class Base(unittest.TestCase):
         data = self.base / 'data.json'
         data.write_text(json.dumps({'next_action': '続き', 'units': [{'id': 'u1', 'status': 'pending', 'inputs': [str(source)]}]}), encoding='utf-8')
         out.append(('work_checkpoint/1', self.run_tool('work_checkpoint.py', state, '--save', data)))
+        out.append(('business_guard/1', self.run_tool('business_guard.py', 'check', '--tool', 'mcp__gmail__send_message', '--input', '{}')))
         return out
 
 

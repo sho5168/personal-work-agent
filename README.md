@@ -101,6 +101,7 @@ In the app, add the same marketplace from `/plugins` and install Personal Work A
 - **Mail is read-only**: the mail check (`mail-check`) only flags messages that need a reply or action; it never sends, replies, deletes or files
 - **Never blocks the conversation**: the session-start hook and the scripts are built so that no failure stops the conversation
 - **Every topic is remembered**: work, learning and private life alike. Sensitive content goes into a dedicated folder such as `private/`; "don't remember this" / "forget it" and the settings' not-to-record folders and words are respected
+- **Business rules are yours, and what can be checked is checked right before a tool runs**: rules such as mail recipients, calendar changes and operations that need confirmation are written by you in `business-rules.md`; neither the agent nor self-improvement edits it. Before an MCP tool (mail, calendar, etc.) runs, a pre-tool hook reads the same file and blocks it or asks for confirmation (Claude Code, Codex, Cursor; a guardrail, not a full security boundary)
 
 The canonical rules are in `skills/agent-core/SKILL.md`.
 
@@ -118,6 +119,7 @@ The default layout created by first-time setup. Names can be changed in the memo
 | `review-notes.md` | Contradictions, questions, and proposals found by the nightly consolidation. Unresolved items are asked about in the morning |
 | `GOAL.md` | Your goals (the source of truth for numbers and deadlines) |
 | `tasks.md` | Your tasks (the agent does not rewrite this on its own) |
+| `business-rules.md` | Business rules (yours: who mail may go to, whether calendar events may be changed, which operations need confirmation. Read at the start of every conversation; the agent never edits it) |
 | `diary/` | Daily records (a summary and a "log" section). The source of learnings |
 | `profile/` | About you at work (working style, preferences, people you work with) |
 | `work/` | Work learnings, projects, meetings (exam study records live here too) |
@@ -142,7 +144,7 @@ Folder names can be changed (the memory folder in the demo video uses `topics/` 
 
 ## Status
 
-Version 0.50.0. Public repository (MIT License). An entry to the Google AI Challenge (Google Japan), Work & Learning category.
+Version 0.51.0. Public repository (MIT License). An entry to the Google AI Challenge (Google Japan), Work & Learning category.
 
 ## License
 

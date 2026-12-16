@@ -103,6 +103,7 @@ In der App fügen Sie über `/plugins` denselben Marketplace hinzu und installie
 - **E-Mails nur lesen**: Die E-Mail-Prüfung (`mail-check`) weist nur auf das hin, was eine Antwort oder Maßnahme erfordert; sie sendet, antwortet, löscht oder sortiert nichts
 - **Das Gespräch wird nicht angehalten**: Die Hooks beim Sitzungsstart und die Skripte sind so gebaut, dass sie das Gespräch bei keinem Fehler anhalten
 - **Jedes Thema wird gemerkt**: Arbeit, Lernen und Privatleben gleichermaßen. Sensibles kommt in einen eigenen Ordner wie `private/`; „das nicht merken“ / „vergiss es“ und die Einstellungen für nicht aufzuzeichnende Ordner und Wörter werden respektiert
+- **Die Geschäftsregeln legen Sie fest, und was prüfbar ist, wird direkt vor dem Start eines Werkzeugs geprüft**: Regeln zu Mail-Empfängern, Kalenderänderungen und bestätigungspflichtigen Vorgängen schreiben Sie selbst in `business-rules.md`; weder der Agent noch die Selbstverbesserung ändert sie. Bevor ein MCP-Werkzeug (Mail, Kalender usw.) läuft, liest ein Pre-Tool-Hook dieselbe Datei und blockiert es oder fragt nach (Claude Code, Codex, Cursor; eine Leitplanke, keine vollständige Sicherheitsgrenze)
 
 Maßgeblich für die Regeln ist `skills/agent-core/SKILL.md`.
 
@@ -120,6 +121,7 @@ Das ist die Standardaufteilung, die die Ersteinrichtung anlegt. Die Namen lassen
 | `review-notes.md` | Widersprüche, Prüfpunkte und Vorschläge, die das abendliche Aufräumen gefunden hat. Ungeklärtes wird morgens erfragt |
 | `GOAL.md` | Liste der Ziele (maßgeblich für Zahlen und Fristen) |
 | `tasks.md` | Aufgaben der Nutzerin oder des Nutzers (der Agent schreibt sie nicht eigenmächtig um) |
+| `business-rules.md` | Geschäftsregeln (Ihre eigenen: an wen Mails gehen dürfen, ob Kalendereinträge geändert werden dürfen, welche Vorgänge eine Bestätigung brauchen. Wird zu Beginn jedes Gesprächs gelesen; der Agent ändert sie nicht) |
 | `diary/` | Aufzeichnung pro Tag (Zusammenfassung und Abschnitt „Protokoll“). Quelle des Gelernten |
 | `profile/` | Arbeitsbezogenes über die Person (Arbeitsweise, Vorlieben, Arbeitsstil, beteiligte Personen) |
 | `work/` | Erkenntnisse aus der Arbeit, Vorgänge, Besprechungen (auch das Lernprotokoll für Zertifizierungen) |
@@ -144,7 +146,7 @@ Die Ordnernamen lassen sich ändern (der Gedächtnisordner im Demovideo nutzt `t
 
 ## Stand (Funktionsprüfung)
 
-Version 0.50.0. Öffentliches Repository (MIT-Lizenz). Beitrag zum Google AI Challenge (Google Japan), Kategorie Arbeiten und Lernen.
+Version 0.51.0. Öffentliches Repository (MIT-Lizenz). Beitrag zum Google AI Challenge (Google Japan), Kategorie Arbeiten und Lernen.
 
 ## Lizenz
 

@@ -55,6 +55,18 @@ def user_lines(vault):
     return found
 
 
+def moved_lines(lines):
+    """設定ファイルの空でない行から、業務ルールへ移った旧い4つの節の中身（見出しは含まない）。"""
+    import business_rules
+    found, inside = [], False
+    for line in lines:
+        if line.startswith('## '):
+            inside = any(line[3:].strip().startswith(old) for old, _ in business_rules.LEGACY_SECTIONS)
+        elif inside and line != '---':
+            found.append(line)
+    return found
+
+
 class Base(unittest.TestCase):
     def setUp(self):
         self.folder = tempfile.TemporaryDirectory()
@@ -120,7 +132,7 @@ class UpgradeFromOldVersions(Base):
 
                 first = migrate.run(self.vault)
                 self.assertTrue(first['ok'], first)
-                self.assertEqual(first['applied'], ['0001-format-marker', '0002-theme-keys', '0003-schedule-labels'])
+                self.assertEqual(first['applied'], ['0001-format-marker', '0002-theme-keys', '0003-schedule-labels', '0005-business-rules'])
                 self.assertEqual(vault_format.read_format(self.vault), 1)
                 data = json.loads((self.vault / '.agent' / 'format.json').read_text(encoding='utf-8'))
                 self.assertEqual(data['format'], 1)
@@ -165,10 +177,20 @@ class UpgradeFromOldVersions(Base):
 
                 self.assertEqual(vault_format.read_format(self.vault), 1)
                 after = user_lines(self.vault)
+                # 0.51.0: 設定ファイルの旧い4つの節は業務ルールへ移った。例でない行は business-rules.md に残り、例の行（雛形の見本）だけが消える
+                moved = moved_lines(before['settings.md'])
+                carried = after['business-rules.md']
+                for line in moved:
+                    if '（例' not in line:
+                        item = line.lstrip('-* ').strip()
+                        self.assertTrue('- 引き継ぎ：' + item in carried or '- ' + item in carried, '業務ルールへ引き継がれていない: %s' % line)   # 雛形に同じ行があれば、重ねない
                 for relative, lines in before.items():
                     self.assertIn(relative, after, relative)
                     remaining = list(after[relative])
                     for line in lines:
+                        if relative == 'settings.md' and line in moved:
+                            remaining = [r for r in remaining if r != line]
+                            continue
                         if line not in remaining and line.startswith('|'):
                             # 設定の表は「キー」の列が足される。元の行が、足された行の前半として残っていればよい
                             head = line.rstrip('|').rstrip()

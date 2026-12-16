@@ -62,11 +62,11 @@ class Base(unittest.TestCase):
 
 
 class HookWiringTests(unittest.TestCase):
-    def test_codex_hooks_have_only_session_start_and_prompt(self):
-        # 0.31.0: チャットの記録漏れの確認を外し、Stop・Interrupt は登録しない
+    def test_codex_hooks_are_session_start_prompt_and_pre_tool(self):
+        # 0.31.0: チャットの記録漏れの確認を外し、Stop・Interrupt は登録しない。0.51.0: 道具の直前の点検（PreToolUse）を足した
         data = json.loads((ROOT / 'hooks' / 'codex.json').read_text(encoding='utf-8'))
-        self.assertEqual(sorted(data['hooks']), ['SessionStart', 'UserPromptSubmit'])
-        for event, arg in (('SessionStart', 'session-start'), ('UserPromptSubmit', 'prompt')):
+        self.assertEqual(sorted(data['hooks']), ['PreToolUse', 'SessionStart', 'UserPromptSubmit'])
+        for event, arg in (('SessionStart', 'session-start'), ('UserPromptSubmit', 'prompt'), ('PreToolUse', 'pre-tool')):
             with self.subTest(event):
                 command = data['hooks'][event][0]['hooks'][0]['command']
                 parts = [x.strip() for x in command.split('||')]
