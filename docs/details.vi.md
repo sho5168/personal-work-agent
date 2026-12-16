@@ -312,7 +312,7 @@ Mở lại Cursor (hoặc chạy «Developer: Reload Window» bằng lệnh), r�
   - Phát triển skill: `skill-architecture` · `skill-harness` · `skill-test`, mẫu `skill-template`; kiểm tra sau khi chạy skill nghiệp vụ: `audit-skill-run`
   - Khác: `visualize`
 - `scripts/` — Python cho thiết lập ban đầu (`setup.py`), nạp lúc bắt đầu phiên (`memory_boot.py`), bổ sung nhật ký (`diary_backfill.py`), biểu đồ dùng AI hằng tuần (`ai_usage.py`), tìm kiếm, v.v. Vị trí thư mục bộ nhớ và tên thư mục do `scripts/work_config.py` đọc từ cấu hình
-- Cũng trong `scripts/`: tìm kiếm bộ nhớ dự án và kiểm tra mâu thuẫn (`recall_project.py`) và thẻ nguồn Excel/PDF (`source_cards.py`)
+- Cũng trong `scripts/`: tìm kiếm bộ nhớ dự án và kiểm tra mâu thuẫn (`recall_project.py`), tạo và liệt kê thư mục vụ việc với `context.md` và `rules.md` (`project_folder.py`) và thẻ nguồn Excel/PDF (`source_cards.py`)
 - `skills/*/references/` — các quy tắc chi tiết mà quy trình tham chiếu (sắp xếp bộ nhớ · học tập, v.v.)
 - `commands/start.md` — lệnh gạch chéo `/personal-work-agent:start` (bắt đầu thiết lập ban đầu)
 - `install.sh` · `install.ps1` — trình cài một dòng từ terminal (thêm plugin · thiết lập ban đầu · kiểm tra). `scripts/doctor.py` là phần kiểm tra
@@ -331,7 +331,7 @@ python3 -X utf8 -m unittest discover -s tests
 
 ## Tình trạng (xác nhận hoạt động)
 
-Phiên bản 0.51.1. Kho mã công khai (giấy phép MIT). Tác phẩm dự thi Google AI Challenge (Google Japan), hạng mục Làm việc và Học tập.
+Phiên bản 0.52.0. Kho mã công khai (giấy phép MIT). Tác phẩm dự thi Google AI Challenge (Google Japan), hạng mục Làm việc và Học tập.
 
 **Những phần chạy được** (đã xác nhận bằng kiểm thử tự động. Kiểm thử chạy trên Python 3.9 và 3.13 của Linux và Python 3.13 của Windows)
 

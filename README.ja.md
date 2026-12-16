@@ -126,7 +126,7 @@ codex plugin add personal-work-agent@personal-work-agent
 | `business-rules.md` | 業務ルール（利用者のもの。メールの宛先・予定の変更・確認する操作など。毎回の会話の最初に読み込まれ、エージェントは書き換えない） |
 | `diary/` | 日ごとの記録（要約と「ログ」節）。学びの元になる |
 | `profile/` | 本人の仕事のこと（進め方・好み・働き方・関わる人） |
-| `work/` | 仕事の学び・案件・会議（資格の学習記録もここ） |
+| `work/` | 仕事の学び・案件・会議（資格の学習記録もここ）。案件は `projects/<案件名>/` に、文脈 `context.md` とその案件のルール `rules.md` を置く |
 | `research/` | 調べもの |
 | `archive/` | 終わった・凍結したもの（消さない） |
 | `skills/` | あなた専用のスキル（1スキル1フォルダ。承認後に会話の中で作られる。PC へ写す前に、この記憶フォルダのスキルを信頼するか1回確かめる） |
@@ -148,7 +148,7 @@ codex plugin add personal-work-agent@personal-work-agent
 
 ## 状態（動作確認）
 
-バージョン 0.51.1。公開リポジトリ（MIT ライセンス）。Google AI Challenge（Google Japan）はたらく・まなぶ部門への応募作品。
+バージョン 0.52.0。公開リポジトリ（MIT ライセンス）。Google AI Challenge（Google Japan）はたらく・まなぶ部門への応募作品。
 
 ## ライセンス
 

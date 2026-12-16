@@ -221,7 +221,14 @@ def prepare_setup(args):
 # ---- setup.py: 雛形 ------------------------------------------------------------
 
 def starter_folders(names):
-    return [(names.get('skills', 'skills'), 'skills')]
+    """作るフォルダ [(実名, 雛形のフォルダ名)]。専用スキルの置き場と、案件のフォルダの置き場（<業務フォルダ>/projects/。案件ごとの context.md・rules.md は project_folder.py が作る）。"""
+    import vault_names
+    found = [(names.get('skills', 'skills'), 'skills')]
+    try:
+        found.append(('%s/projects' % vault_names.business_folder(None, names), 'projects'))
+    except Exception:
+        pass
+    return found
 
 
 def starter_files(names):

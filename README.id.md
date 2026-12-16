@@ -124,7 +124,7 @@ Ini tata letak bawaan yang dibuat oleh pengaturan awal. Namanya bisa diubah pada
 | `business-rules.md` | Aturan bisnis (milik Anda: surel boleh dikirim ke siapa, apakah acara kalender boleh diubah, operasi mana yang perlu konfirmasi. Dibaca di awal setiap percakapan; agen tidak mengubahnya) |
 | `diary/` | Catatan per hari (ringkasan dan bagian «Log»). Menjadi dasar hal yang dipelajari |
 | `profile/` | Hal tentang pekerjaan pribadi (cara kerja, preferensi, gaya kerja, orang yang terlibat) |
-| `work/` | Pelajaran kerja, perkara, rapat (catatan belajar sertifikasi juga di sini) |
+| `work/` | Pelajaran kerja, perkara, rapat (catatan belajar sertifikasi juga di sini). Setiap perkara punya `projects/<nama>/` berisi `context.md` (konteks) dan `rules.md` (aturan perkara itu) |
 | `research/` | Riset |
 | `archive/` | Yang sudah selesai atau dibekukan (tidak dihapus) |
 | `skills/` | Skill khusus milik Anda (satu folder per skill. Dibuat di dalam percakapan setelah disetujui. Sebelum disalin ke PC, Anda ditanya sekali apakah percaya pada skill folder memori ini) |
@@ -146,7 +146,7 @@ Nama folder bisa diubah (folder memori dalam video demonstrasi memakai `topics/`
 
 ## Status (pemeriksaan operasi)
 
-Versi 0.51.1. Repositori publik (lisensi MIT). Karya peserta Google AI Challenge (Google Japan), kategori Bekerja dan Belajar.
+Versi 0.52.0. Repositori publik (lisensi MIT). Karya peserta Google AI Challenge (Google Japan), kategori Bekerja dan Belajar.
 
 ## Lisensi
 

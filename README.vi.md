@@ -124,7 +124,7 @@ Nguồn gốc của các quy tắc là `skills/agent-core/SKILL.md`.
 | `business-rules.md` | Quy tắc nghiệp vụ (của bạn: được gửi thư cho ai, có được sửa sự kiện lịch không, thao tác nào cần xác nhận. Được đọc ở đầu mỗi cuộc trò chuyện; tác tử không sửa) |
 | `diary/` | Ghi chép theo ngày (tóm tắt và mục «Nhật ký»). Là nguồn của những điều học được |
 | `profile/` | Những điều về công việc của bản thân (cách làm việc, sở thích, thói quen làm việc, những người liên quan) |
-| `work/` | Điều học được trong công việc, vụ việc, cuộc họp (cả ghi chép học chứng chỉ cũng ở đây) |
+| `work/` | Điều học được trong công việc, vụ việc, cuộc họp (cả ghi chép học chứng chỉ cũng ở đây). Mỗi vụ việc có `projects/<tên>/` gồm `context.md` (bối cảnh) và `rules.md` (quy tắc của vụ việc đó) |
 | `research/` | Tìm hiểu, nghiên cứu |
 | `archive/` | Những thứ đã xong hoặc đã đóng băng (không xóa) |
 | `skills/` | Skill riêng của bạn (mỗi skill một thư mục. Được tạo trong lúc trò chuyện sau khi duyệt. Trước khi sao chép sang máy, bạn được hỏi một lần có tin tưởng skill của thư mục ghi nhớ này không) |
@@ -146,7 +146,7 @@ Tên thư mục có thể đổi (thư mục bộ nhớ trong video minh họa d
 
 ## Tình trạng (xác nhận hoạt động)
 
-Phiên bản 0.51.1. Kho mã công khai (giấy phép MIT). Tác phẩm dự thi Google AI Challenge (Google Japan), hạng mục Làm việc và Học tập.
+Phiên bản 0.52.0. Kho mã công khai (giấy phép MIT). Tác phẩm dự thi Google AI Challenge (Google Japan), hạng mục Làm việc và Học tập.
 
 ## Giấy phép
 

@@ -124,7 +124,7 @@ codex plugin add personal-work-agent@personal-work-agent
 | `business-rules.md` | 업무 규칙(사용자의 것: 메일을 보낼 수 있는 대상, 일정 변경 가능 여부, 확인이 필요한 작업. 매 대화 시작에 읽히며 에이전트는 고치지 않음) |
 | `diary/` | 날짜별 기록(요약과 "로그" 절). 학습의 바탕이 됨 |
 | `profile/` | 본인의 업무에 관한 것(진행 방식·취향·일하는 방식·관련된 사람) |
-| `work/` | 업무에서 배운 점·안건·회의(자격증 학습 기록도 여기) |
+| `work/` | 업무에서 배운 점·안건·회의(자격증 학습 기록도 여기). 안건마다 `projects/<이름>/`에 `context.md`(맥락)와 `rules.md`(그 안건의 규칙)를 둡니다 |
 | `research/` | 조사 자료 |
 | `archive/` | 끝났거나 동결한 것(삭제하지 않음) |
 | `skills/` | 나만의 스킬(스킬 하나당 폴더 하나. 승인 후 대화 속에서 만들어짐. PC로 복사하기 전에, 이 기억 폴더의 스킬을 신뢰할지 한 번 확인) |
@@ -146,7 +146,7 @@ codex plugin add personal-work-agent@personal-work-agent
 
 ## 상태(동작 확인)
 
-버전 0.51.1. 공개 저장소(MIT 라이선스). Google AI Challenge(Google Japan) 일하기·배우기 부문 응모작.
+버전 0.52.0. 공개 저장소(MIT 라이선스). Google AI Challenge(Google Japan) 일하기·배우기 부문 응모작.
 
 ## 라이선스
 

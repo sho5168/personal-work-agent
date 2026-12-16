@@ -97,6 +97,7 @@ class Base(unittest.TestCase):
         out.append(('growth_report/1', self.run_tool('growth_report.py', '--vault', self.vault, '--today', '2026-11-30', '--json')))
         out.append(('memory_quality/1', self.run_tool('memory_quality.py', '--vault', self.vault, 'search', '予算')))
         out.append(('recall_project/1', self.run_tool('recall_project.py', 'search', '--project', 'work/alpha', '--query', '締め処理')))
+        out.append(('project_folder/1', self.run_tool('project_folder.py', 'list', '--vault', self.vault, '--json')))
         (self.home / '.claude' / 'projects').mkdir(parents=True)
         out.append(('diary_backfill/1', self.run_tool('diary_backfill.py', '--since-last-run', '--vault', self.vault)))
         out.append(('diary_backfill/1', self.run_tool('diary_backfill.py', '--mark-done')))
