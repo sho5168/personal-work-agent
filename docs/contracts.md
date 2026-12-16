@@ -8,13 +8,14 @@
 |---|---|---|---|---|
 | `scripts/task_board.py` | `task_board/1` | タスク一覧の読み取り（`--list`・`--query`・`--project`・`--status`）、今日・期限切れの一覧（`--due today`。読むだけ）、共通の保存（`--save`） | `tasks`・`version`・`checked_at`（`--due today` では `date`・`overdue`・`due_today`。`tasks` は出さない。`--save` では `task`・`version`・`written`） | 0=成功、2=記憶フォルダ未設定などの案内、1=タスク一覧の書式不正・版の不一致などの失敗（標準エラーに理由）。タスク一覧のファイルが無いとき、`--list`・`--query`・`--due today` は空の一覧（`tasks` が0件。`version` は空の一覧の版）を終了コード 0 で返し、何も作らない。`--save` は新規（`id` が null）のときだけ空の一覧を作ってから保存し（ロックと控えは通常どおり）、既存の `id` を直す保存は、一覧が無ければ1行の案内を出して終了コード 1 |
 | `scripts/study_log.py` | `study_log/1` | 学習記録の集計（`report` のみ。`init`・`record`・`lesson` は `saved` と出すだけ） | `exam`・`version`・`as_of`・`domains`・`review_due` | 0=成功、2=新しい形式の記憶フォルダなどの案内、1=記録の書式不正 |
-| `scripts/ai_usage.py` | `ai_usage/1` | 1週間（`--month` なら暦の1か月）の AI 利用の集計と、HTML の図の書き出し（`--json`） | `start`・`end`・`total_minutes`・`by_category`・`out`（`--month` では `month` も出る。`--if-last-weekday` で最後の平日でないとき、`--if-first-weekday` で最初の平日でないとき、`--if-missing` でそのHTMLがもうあるときは、書き出さず `skipped`=true と `reason` だけを出す） | 0=成功、1=書き出せない・新しい形式の記憶フォルダ、2=引数の誤り |
-| `scripts/ai_usage_count.py` | `ai_usage_count/1` | 1週間（`--month` なら暦の1か月）の AI 利用の集計だけ（`--json`。ファイルは書かない。`--if-last-weekday` の挙動は `ai_usage.py` と同じ） | `start`・`end`・`total_minutes`・`by_category`・`blocks`・`notes` | 0=成功、2=引数の誤り |
+| `scripts/ai_usage.py` | `ai_usage/1` | 1週間（`--month` なら暦の1か月）の AI 利用の集計と、HTML の図の書き出し（`--json`） | `start`・`end`・`total_minutes`・`by_category`・`out`（`--month` では `month` も出る。`--if-last-weekday` で最後の平日でないとき、`--if-first-weekday` で最初の平日でないとき、`--if-missing`（`--week last` と使えば先週ぶんの週次）でそのHTMLがもうあるときは、書き出さず `skipped`=true と `reason` だけを出す） | 0=成功、1=書き出せない・新しい形式の記憶フォルダ、2=引数の誤り |
+| `scripts/ai_usage_count.py` | `ai_usage_count/1` | 1週間（`--week last` なら先週。`--month` なら暦の1か月）の AI 利用の集計だけ（`--json`。ファイルは書かない。`--if-last-weekday` の挙動は `ai_usage.py` と同じ） | `start`・`end`・`total_minutes`・`by_category`・`blocks`・`notes` | 0=成功、2=引数の誤り |
 | `scripts/growth_report.py` | `growth_report/1` | 週ごとの成長の数字（`--json`） | `ok`・`today`・`weeks`・`diary_days`（失敗のときは `ok`=false と `reason`） | 0=成功、1=記憶フォルダが無い・読めない（`--json` なら `ok`=false の JSON を出す） |
 | `scripts/memory_quality.py` | `memory_quality/1` | 現行を優先した記憶の検索（`search`） | `matches`・`total`・`limit`・`truncated`・`scope` | 0=成功、2=記憶フォルダ未設定などの案内 |
 | `scripts/recall_project.py` | `recall_project/1` | 案件の記憶の想起（`search`）と、確認事項の記録（`ask`・`resolve`） | `lessons`・`relations`・`source_cards`・`questions`・`pending`・`decisions`（`ask`・`resolve` では `ask`・`state`） | 0=成功、2=案件の指定・構成の誤りなど（標準エラーに「エラー: …」） |
 | `scripts/work_records.py` | `work_records/1` | 記憶・タスクの変更の計画（`prepare`）と承認つきの適用（`apply`） | `change`・`approval`（`apply` では `complete`・`task_id`・`journal` など、または `task`・`version`・`written`） | 0=成功、1=指定・承認の不一致などの失敗（標準エラーに理由） |
 | `scripts/work_checkpoint.py` | `work_checkpoint/1` | 作業の区切りの保存（`--save`）と再開（状態ファイルを読む） | `next_action`・`units`・`version`・`pending` | 0=成功、2=記憶フォルダ未設定などの案内、1=証拠の不足・版の不一致などの失敗 |
+| `scripts/diary_backfill.py` | `diary_backfill/1` | 日記の拾い直しのうち、前回の記憶整理の日から今日までをまとめて調べる `--since-last-run`（日ごとに、1日ぶんの出力と同じ中身）と、整理を終えた日を記録する `--mark-done`（1日ぶんの出力（`diary_backfill.py <日付>`）には名札を付けず、形も変えない） | `ok`・`dates`・`days`・`last_run`（`--mark-done` では `ok`・`last_run`、または `ok`=false と `reason`） | 0=成功、1=会話ログを読めない日がある・記録を書けない、2=引数の誤り |
 
 `recall_project.py`（案件の想起）は、one-memory にも似た写しがある（別のリポジトリ。名札 `recall_project/1` は、どちらも変えない）。
 
@@ -23,7 +24,7 @@
 - 名札は、出力の JSON の一番上のキー `contract`（`<道具>/<番号>`）。道具の名前はスクリプトの名前（`.py` なし）
 - **キーを足すだけなら、番号は上げない。** 読む側は、知らないキーを無視する
 - **キーの名前を変える・消す・意味を変える・形（文字列を配列にするなど）を変えるときは、番号を上げる**（`/1` → `/2`）。そのときは `CHANGELOG.md` に「既存ユーザーへの影響」を書き、手順書（`skills/`）の読み方も直す。名札と表は同じ変更で直す（`tests/test_contracts.py` が照合する）
-- `ok` は、道具がもともと成功・失敗を JSON で出すものだけが持つ（`growth_report.py`）。値は真偽。ほかの道具は、成功は終了コード 0、失敗は 0 以外と標準エラーで表す（意味を足さない）
+- `ok` は、道具がもともと成功・失敗を JSON で出すものだけが持つ（`growth_report.py`・`diary_backfill.py`）。値は真偽。ほかの道具は、成功は終了コード 0、失敗は 0 以外と標準エラーで表す（意味を足さない）
 - 失敗の理由は、標準エラーか `reason`・`message` に書き、記憶フォルダの中身を入れない
 
 ## 名札を付けないもの（例外）

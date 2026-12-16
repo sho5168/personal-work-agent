@@ -144,7 +144,7 @@ Tên thư mục có thể đổi (thư mục bộ nhớ trong video minh họa d
 
 ## Tình trạng (xác nhận hoạt động)
 
-Phiên bản 0.49.0. Kho mã công khai (giấy phép MIT). Tác phẩm dự thi Google AI Challenge (Google Japan), hạng mục Làm việc và Học tập.
+Phiên bản 0.50.0. Kho mã công khai (giấy phép MIT). Tác phẩm dự thi Google AI Challenge (Google Japan), hạng mục Làm việc và Học tập.
 
 ## Giấy phép
 

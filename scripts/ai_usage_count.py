@@ -2,6 +2,7 @@
 
     python scripts/ai_usage_count.py --json                        # 今日までの7日間を JSON で出す
     python scripts/ai_usage_count.py --week 2026-11-25 --json      # その日を含む週（月曜〜日曜）
+    python scripts/ai_usage_count.py --week last --json            # 先週（今日を含む週の、ひとつ前の月曜〜日曜）
     python scripts/ai_usage_count.py --start 2026-11-23            # その日からの7日間。短い文で出す
     python scripts/ai_usage_count.py --month last --json           # 先月（this・last・YYYY-MM）の1か月ぶん
 
@@ -212,7 +213,10 @@ def summarize(start_day, days, blocks, notes, sources):
 
 
 def start_from_args(week, start):
-    """--week / --start の指定から、始まりの日を決める。どちらも無ければ今日までの7日間。日付がおかしければ ValueError。"""
+    """--week / --start の指定から、始まりの日を決める。どちらも無ければ今日までの7日間。日付がおかしければ ValueError。
+    --week last は、今日を含む週のひとつ前の週（月曜〜日曜）。追いつき実行が火曜以降になっても、先週を指す。"""
+    if week and week.strip().lower() == 'last':
+        return week_start(date.today()) - timedelta(days=7)
     if week:
         return week_start(parse_day(week))
     if start:
@@ -271,6 +275,7 @@ def is_first_weekday(day):
 SKIP_REASON = '今月の最後の平日ではありません'
 SKIP_REASON_FIRST = '今月の最初の平日ではありません'
 SKIP_REASON_HAVE = '先月ぶんの月次レポートはもう作ってあります'
+SKIP_REASON_HAVE_WEEK = '先週ぶんの週次レポートはもう作ってあります'
 
 
 def skipped_summary(contract, reason=None):
@@ -287,7 +292,7 @@ def period_from_args(week, start, month, today=None):
 
 def add_period_arguments(parser):
     """期間の引数（--week・--start・--month・--if-last-weekday・--if-first-weekday・--if-missing・--vault）を足す。ai_usage.py と共有。"""
-    parser.add_argument('--week', help='この日を含む週（月曜〜日曜）。YYYY-MM-DD・today・yesterday')
+    parser.add_argument('--week', help='この日を含む週（月曜〜日曜）。YYYY-MM-DD・today・yesterday。last は先週（今日を含む週のひとつ前）')
     parser.add_argument('--start', help='この日からの7日間。YYYY-MM-DD・today・yesterday（--week と同時には使えない）')
     parser.add_argument('--month', help='暦の1か月ぶん。YYYY-MM・this・last（--week・--start と同時には使えない）')
     parser.add_argument('--if-last-weekday', action='store_true', dest='if_last_weekday',
@@ -295,7 +300,7 @@ def add_period_arguments(parser):
     parser.add_argument('--if-first-weekday', action='store_true', dest='if_first_weekday',
                         help='今日が今月の最初の平日（月〜金）でなければ、何もせず終わる（--month を省くと last。先月ぶんを月初に作る定期実行のため）')
     parser.add_argument('--if-missing', action='store_true', dest='if_missing',
-                        help='先月ぶんの月次レポート（HTML）がもうあれば、何もせず終わる（--month を省くと last。月初の最初の平日が祝日・不在でも、次の平日に作れる。ai_usage.py だけの番人で、ai_usage_count.py は月を last にするだけ）')
+                        help='書き出し先のレポート（HTML）がもうあれば、何もせず終わる（--week・--start が無ければ月次で、--month を省くと last。月初の最初の平日が祝日・不在でも、次の平日に作れる。--week last と使えば週次。ai_usage.py だけの番人で、ai_usage_count.py は月を last にするだけ）')
     parser.add_argument('--vault', help='記憶フォルダ（省略すると設定から）')
 
 
@@ -309,7 +314,7 @@ def main(argv=None):
     args = parser.parse_args(argv)
     if args.month is None and args.if_last_weekday:
         args.month = 'this'
-    if args.month is None and (args.if_first_weekday or args.if_missing):
+    if args.month is None and (args.if_first_weekday or (args.if_missing and not (args.week or args.start))):
         args.month = 'last'
     if (args.week and args.start) or (args.month and (args.week or args.start)):
         sys.stderr.write('--week・--start・--month は同時に使えません\n')

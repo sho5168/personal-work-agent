@@ -380,6 +380,11 @@ class SetupTriggerAndOrder(unittest.TestCase):
         skill = self.read('skills/ai-usage/SKILL.md')
         self.assertIn('scripts/ai_usage.py --if-missing --json', skill)
         self.assertIn('静かに終える', skill)
+        self.assertIn('scripts/ai_usage.py --week last --if-missing --json', skill)
+        self.assertNotIn('--week yesterday --json', skill)
+        self.assertIn('--week last --if-missing --json', text)
+        self.assertNotIn('--week yesterday --json', text)
+        self.assertIn('週次活動レポート: 先週ぶんがもうあるとき', text)
         self.assertIn('月次活動レポート', self.read('skills/work-setup/SKILL.md'))
 
     def test_renamed_features_use_new_names_and_old_request_texts_are_still_recognised(self):
@@ -414,7 +419,7 @@ class SetupTriggerAndOrder(unittest.TestCase):
         self.assertNotIn('日次点検（月〜金 16:45）', text.split('## 定期実行の名前', 1)[0].split('### 旧い依頼文も動く', 1)[0])
         self.assertNotIn('## 日次点検', text)
         section = text.split('## 書き忘れの拾い直し（記憶整理の中で）', 1)[1].split('\n## ', 1)[0]
-        self.assertIn('diary_backfill.py today', section)
+        self.assertIn('diary_backfill.py --since-last-run', section)
         self.assertIn('使えない', section)
         self.assertNotIn('chat_memory', text)
         self.assertNotIn('work-followup-memory.json', text)

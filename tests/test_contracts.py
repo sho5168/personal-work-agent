@@ -97,6 +97,9 @@ class Base(unittest.TestCase):
         out.append(('growth_report/1', self.run_tool('growth_report.py', '--vault', self.vault, '--today', '2026-11-30', '--json')))
         out.append(('memory_quality/1', self.run_tool('memory_quality.py', '--vault', self.vault, 'search', '予算')))
         out.append(('recall_project/1', self.run_tool('recall_project.py', 'search', '--project', 'work/alpha', '--query', '締め処理')))
+        (self.home / '.claude' / 'projects').mkdir(parents=True)
+        out.append(('diary_backfill/1', self.run_tool('diary_backfill.py', '--since-last-run', '--vault', self.vault)))
+        out.append(('diary_backfill/1', self.run_tool('diary_backfill.py', '--mark-done')))
         request = self.base / 'request.json'
         request.write_text(json.dumps({'kind': 'note', 'path': 'work/案件/新規.md', 'content': '# 新規\n\n本文\n'}), encoding='utf-8')
         out.append(('work_records/1', self.run_tool('work_records.py', 'prepare', '--vault', self.vault, request)))

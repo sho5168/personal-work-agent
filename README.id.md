@@ -144,7 +144,7 @@ Nama folder bisa diubah (folder memori dalam video demonstrasi memakai `topics/`
 
 ## Status (pemeriksaan operasi)
 
-Versi 0.49.0. Repositori publik (lisensi MIT). Karya peserta Google AI Challenge (Google Japan), kategori Bekerja dan Belajar.
+Versi 0.50.0. Repositori publik (lisensi MIT). Karya peserta Google AI Challenge (Google Japan), kategori Bekerja dan Belajar.
 
 ## Lisensi
 
