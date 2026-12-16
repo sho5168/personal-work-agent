@@ -5,9 +5,12 @@
     python scripts/ai_usage.py --start 2026-11-23 --json           # その日からの7日間。要約を JSON で出す
     python scripts/ai_usage.py --month this --if-last-weekday --json   # 今月ぶん。今日が最後の平日でなければ何もしない（旧い定期実行向け）
     python scripts/ai_usage.py --if-first-weekday --json               # 先月ぶん。今日が今月の最初の平日でなければ何もしない（月初に出す定期実行）
+    python scripts/ai_usage.py --if-missing --json                     # 先月ぶん。そのHTMLがもうあれば何もしない（月次の定期実行。祝日・不在でも次の平日に作る）
     python scripts/ai_usage.py --week yesterday --out x.html           # 先週ぶん（月曜の朝に、きのう＝日曜を含む週を出す）
 
 - --month（YYYY-MM・this・last）は暦の1か月ぶん。左は日ごとの棒、右は同じ分類の円グラフ。書き出し先は ai-usage-month-YYYY-MM.html。
+- --if-missing は、書き出し先（--out・--vault を含め、ふだんの実行と同じ場所）にそのHTMLがもうあれば、何も書かず {"skipped": true, …} を出して終わる（--month を省くと last）。
+  最初の平日が祝日・PCの停止で抜けても、次の平日の実行が作る。--if-first-weekday は旧い登録のために残してある。
 - --if-last-weekday は、今日（ローカルの日付）が今月の最後の平日（月〜金）でなければ、何も書かず {"skipped": true, …} を出して終わる（月の最後の平日を
   指せない定期実行の機能のための番人。--month を省くと this）。
 
@@ -35,7 +38,7 @@ import vault_format
 import work_config
 
 # 数える側（ai_usage_count.py）と描く側（ai_usage_chart.py）の名前を、これまでどおり ai_usage.* で使えるように出し直す
-from ai_usage_count import (AUTOMATED_PHRASES, DIARY_BLOCK_MINUTES, DIARY_LINE, SKIP_REASON, SKIP_REASON_FIRST, TAG, add_period_arguments,  # noqa: F401
+from ai_usage_count import (AUTOMATED_PHRASES, DIARY_BLOCK_MINUTES, DIARY_LINE, SKIP_REASON, SKIP_REASON_FIRST, SKIP_REASON_HAVE, TAG, add_period_arguments,  # noqa: F401
                             build_diary_blocks, clock, collect, counts, day_start, diary_lines, duration_text, is_automated,
                             first_weekday_of_month, is_first_weekday, is_last_weekday, last_weekday_of_month, month_days, parse_day, parse_month, period_from_args,
                             skipped_summary, start_from_args, summarize, totals, week_start)
@@ -101,7 +104,7 @@ def main(argv=None):
     args = parser.parse_args(argv)
     if args.month is None and args.if_last_weekday:
         args.month = 'this'
-    if args.month is None and args.if_first_weekday:
+    if args.month is None and (args.if_first_weekday or args.if_missing):
         args.month = 'last'
     if (args.week and args.start) or (args.month and (args.week or args.start)):
         sys.stderr.write('--week・--start・--month は同時に使えません\n')
@@ -123,6 +126,18 @@ def main(argv=None):
         else:
             sys.stdout.write(SKIP_REASON_FIRST + '\n')
         return 0
+    if args.if_missing:
+        try:
+            have = Path(args.out) if args.out else default_out(start, args.vault, bool(args.month))
+            have = have.is_file()
+        except OSError:
+            have = False
+        if have:
+            if args.json:
+                sys.stdout.write(json.dumps(skipped_summary(CONTRACT, SKIP_REASON_HAVE), ensure_ascii=False, indent=2) + '\n')
+            else:
+                sys.stdout.write(SKIP_REASON_HAVE + '\n')
+            return 0
     try:
         summary = run(start, args.out, days=days, vault=args.vault, month=bool(args.month))
     except vault_format.FormatTooNew as error:

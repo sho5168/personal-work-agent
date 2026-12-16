@@ -372,13 +372,13 @@ class SetupTriggerAndOrder(unittest.TestCase):
         self.assertNotIn('日次点検（16:45）', note)
         self.assertNotIn('毎週日曜', text)
 
-    def test_monthly_chart_is_documented_with_the_first_weekday_guard(self):
+    def test_monthly_chart_is_documented_with_the_if_missing_guard(self):
         text = self.read('docs/scheduling.md')
-        for word in ('ai-usage の手順で月次活動レポートを作って（先月ぶん。月の最初の平日だけ）', '--if-first-weekday', '10 9 * * 1-5', 'skipped'):
+        for word in ('ai-usage の手順で月次活動レポートを作って（先月ぶん。月の最初の平日だけ）', '--if-missing', '10 9 * * 1-5', 'skipped'):
             with self.subTest(word=word):
                 self.assertIn(word, text)
         skill = self.read('skills/ai-usage/SKILL.md')
-        self.assertIn('scripts/ai_usage.py --if-first-weekday --json', skill)
+        self.assertIn('scripts/ai_usage.py --if-missing --json', skill)
         self.assertIn('静かに終える', skill)
         self.assertIn('月次活動レポート', self.read('skills/work-setup/SKILL.md'))
 
