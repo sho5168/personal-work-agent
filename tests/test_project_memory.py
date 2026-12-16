@@ -156,7 +156,7 @@ class WorkMemoryBootTests(unittest.TestCase):
             lessons = vault / 'work' / 'demo' / 'Lessons'
             lessons.mkdir(parents=True)
             (lessons / 'closing.md').write_text(NOTE, encoding='utf-8')
-            command = recall_project.project_rules().split('案件が特定できたら ', 1)[1].split(' --project ', 1)[0]
+            command = recall_project.project_rules().split('続けて ', 1)[1].split(' --project ', 1)[0]
             done = subprocess.run(['powershell.exe', '-NoProfile', '-Command',
                                    '[Console]::OutputEncoding = [Text.UTF8Encoding]::new($false); '
                                    + command + ' --project work/demo --query closing; exit $LASTEXITCODE'],
