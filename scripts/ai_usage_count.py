@@ -270,6 +270,7 @@ def is_first_weekday(day):
 
 SKIP_REASON = '今月の最後の平日ではありません'
 SKIP_REASON_FIRST = '今月の最初の平日ではありません'
+SKIP_REASON_HAVE = '先月ぶんの月次レポートはもう作ってあります'
 
 
 def skipped_summary(contract, reason=None):
@@ -285,7 +286,7 @@ def period_from_args(week, start, month, today=None):
 
 
 def add_period_arguments(parser):
-    """期間の引数（--week・--start・--month・--if-last-weekday・--vault）を足す。ai_usage.py と共有。"""
+    """期間の引数（--week・--start・--month・--if-last-weekday・--if-first-weekday・--if-missing・--vault）を足す。ai_usage.py と共有。"""
     parser.add_argument('--week', help='この日を含む週（月曜〜日曜）。YYYY-MM-DD・today・yesterday')
     parser.add_argument('--start', help='この日からの7日間。YYYY-MM-DD・today・yesterday（--week と同時には使えない）')
     parser.add_argument('--month', help='暦の1か月ぶん。YYYY-MM・this・last（--week・--start と同時には使えない）')
@@ -293,6 +294,8 @@ def add_period_arguments(parser):
                         help='今日が今月の最後の平日（月〜金）でなければ、何もせず終わる（--month を省くと this）')
     parser.add_argument('--if-first-weekday', action='store_true', dest='if_first_weekday',
                         help='今日が今月の最初の平日（月〜金）でなければ、何もせず終わる（--month を省くと last。先月ぶんを月初に作る定期実行のため）')
+    parser.add_argument('--if-missing', action='store_true', dest='if_missing',
+                        help='先月ぶんの月次レポート（HTML）がもうあれば、何もせず終わる（--month を省くと last。月初の最初の平日が祝日・不在でも、次の平日に作れる。ai_usage.py だけの番人で、ai_usage_count.py は月を last にするだけ）')
     parser.add_argument('--vault', help='記憶フォルダ（省略すると設定から）')
 
 
@@ -306,7 +309,7 @@ def main(argv=None):
     args = parser.parse_args(argv)
     if args.month is None and args.if_last_weekday:
         args.month = 'this'
-    if args.month is None and args.if_first_weekday:
+    if args.month is None and (args.if_first_weekday or args.if_missing):
         args.month = 'last'
     if (args.week and args.start) or (args.month and (args.week or args.start)):
         sys.stderr.write('--week・--start・--month は同時に使えません\n')

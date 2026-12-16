@@ -499,6 +499,25 @@ class MonthAndLastWeekday(unittest.TestCase):
         self.assertEqual(summary['total_minutes'], 50)
         self.assertTrue((self.vault / 'reports' / 'ai-usage-month-2026-11.html').is_file())
 
+    def test_if_missing_makes_last_months_report_on_a_later_weekday(self):
+        code, out, _ = self.run_main(date(2026, 12, 2), '--if-missing', '--json')   # 最初の平日（1日）が抜けた次の日
+        self.assertEqual(code, 0)
+        summary = json.loads(out)
+        self.assertNotIn('skipped', summary)
+        self.assertEqual(summary['month'], '2026-11')
+        self.assertTrue((self.vault / 'reports' / 'ai-usage-month-2026-11.html').is_file())
+
+    def test_if_missing_skips_and_writes_nothing_when_the_file_exists(self):
+        target = self.vault / 'reports' / 'ai-usage-month-2026-11.html'
+        target.write_text('done', encoding='utf-8')
+        code, out, _ = self.run_main(date(2026, 12, 3), '--if-missing', '--json')
+        self.assertEqual(code, 0)
+        self.assertEqual(json.loads(out), {'contract': 'ai_usage/1', 'skipped': True, 'reason': '先月ぶんの月次レポートはもう作ってあります'})
+        self.assertEqual(target.read_text(encoding='utf-8'), 'done')
+        self.assertEqual([p.name for p in (self.vault / 'reports').iterdir()], ['ai-usage-month-2026-11.html'])
+        code, out, _ = self.run_main(date(2026, 12, 3), '--if-missing')
+        self.assertEqual(out.strip(), '先月ぶんの月次レポートはもう作ってあります')
+
     def test_week_yesterday_on_monday_is_last_week(self):
         code, out, _ = self.run_main(date(2026, 11, 30), '--week', 'yesterday', '--json')   # 月曜の朝。きのう（日曜）を含む週
         self.assertEqual(code, 0)
