@@ -103,10 +103,30 @@ def _reason(name, text):
     return '業務ルール（%s）: %s' % (name, text)
 
 
+def _tokens(operation):
+    """操作名を語に分ける（_ - . 空白と camelCase で区切り、小文字）。"""
+    spaced = re.sub(r'([a-z0-9])([A-Z])', r'\1 \2', operation or '')
+    return [t for t in re.split(r'[^A-Za-z0-9]+', spaced.lower()) if t]
+
+
+def _has_word(operation, words):
+    """操作名の語のどれかが、words の語そのもの（-s・-es・-ed・-ing の形も）か。部分一致はしない（bookmarks を book と取らない）。"""
+    tokens = _tokens(operation)
+    for word in words:
+        word = (word or '').strip().lower()
+        if not word:
+            continue
+        forms = (word, word + 's', word + 'es', word + 'ed', word + 'd', word + 'ing', word.rstrip('e') + 'ing')
+        if any(t in forms for t in tokens):
+            return word
+    return None
+
+
 def decide(tool_name, tool_input, rules, server='', name=DEFAULT_NAME):
     """(判定, 理由)。判定は deny・ask・none。rules は business_rules.parse の結果。"""
-    text, operation = split_tool(tool_name, server)
-    if any(w in text for w in MAIL_WORDS) and any(w in operation for w in MAIL_SEND_WORDS):
+    text, _ = split_tool(tool_name, server)
+    operation = str(tool_name or '').rsplit('__', 1)[-1]   # 語に分けるので、camelCase の形のまま
+    if any(w in text for w in MAIL_WORDS) and _has_word(operation, MAIL_SEND_WORDS):
         mode = rules.get('mail_send')
         if mode == 'deny':
             return DENY, _reason(name, 'メールの送信は「しない」です。送らずに、下書きか案として利用者に見せてください。')
@@ -124,7 +144,7 @@ def decide(tool_name, tool_input, rules, server='', name=DEFAULT_NAME):
             return NONE, ''
     elif any(w in text for w in CALENDAR_WORDS):
         for key, label, verbs in CALENDAR_VERBS:
-            if any(v in operation for v in verbs):
+            if _has_word(operation, verbs):
                 mode = rules.get(key)
                 if mode == 'deny':
                     return DENY, _reason(name, '予定の%sは「しない」です。実行せずに、提案として利用者に見せてください。' % label)
@@ -133,9 +153,9 @@ def decide(tool_name, tool_input, rules, server='', name=DEFAULT_NAME):
                 if mode == 'free':
                     return NONE, ''
                 break
-    for word in rules.get('tool_words') or []:
-        if word and word in operation:
-            return ASK, _reason(name, '取り消せない操作（操作名に「%s」を含む道具）です。実行の前に、内容を利用者に見せて承認を得てください。' % word)
+    word = _has_word(operation, rules.get('tool_words') or [])
+    if word:
+        return ASK, _reason(name, '取り消せない操作（操作名に「%s」を含む道具）です。実行の前に、内容を利用者に見せて承認を得てください。' % word)
     return NONE, ''
 
 

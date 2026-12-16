@@ -196,13 +196,13 @@ class Allowlist(unittest.TestCase):
         self.assertEqual(self.decide({'to': ['a@example.org', 'b@example.org']}), 'none')
         self.assertEqual(self.decide({'to': 'someone@example.com'}), 'deny')
         self.assertEqual(self.decide({'to': 'a@evil-example.org'}), 'deny')
-        self.assertEqual(self.decide({'to': 'a@sub.example.org'}), 'deny')
+        self.assertEqual(self.decide({'to': 'a@sub.' + 'example.org'}), 'deny')   # 下位のドメインは @example.org に当たらない
 
     def test_cc_bcc_and_shapes(self):
-        self.assertEqual(self.decide({'to': 'me@example.com', 'cc': 'x@other.test'}), 'deny')
-        self.assertEqual(self.decide({'to': 'me@example.com', 'bcc': ['x@other.test']}), 'deny')
+        self.assertEqual(self.decide({'to': 'me@example.com', 'cc': 'x@example.jp'}), 'deny')
+        self.assertEqual(self.decide({'to': 'me@example.com', 'bcc': ['x@example.jp']}), 'deny')
         self.assertEqual(self.decide({'toRecipients': [{'emailAddress': {'address': 'me@example.com'}}],
-                                      'ccRecipients': [{'emailAddress': {'address': 'x@other.test'}}]}), 'deny')
+                                      'ccRecipients': [{'emailAddress': {'address': 'x@example.jp'}}]}), 'deny')
         self.assertEqual(self.decide({'message': {'to': 'Me <me@example.com>'}}), 'none')
         self.assertEqual(self.decide({'recipients': [{'email': 'me@example.com'}, {'address': 'a@example.org'}]}), 'none')
 
@@ -211,14 +211,14 @@ class Allowlist(unittest.TestCase):
         self.assertEqual(self.decide({}), 'ask')
 
     def test_body_addresses_are_not_recipients(self):
-        self.assertEqual(self.decide({'to': 'me@example.com', 'body': '転送先は stranger@other.test です'}), 'none')
+        self.assertEqual(self.decide({'to': 'me@example.com', 'body': '転送先は stranger@example.jp です'}), 'none')
 
     def test_empty_allowlist_denies_all(self):
         rules = business_rules.parse(rules_text(send='許した宛先だけ'))
         self.assertEqual(business_guard.decide('mcp__gmail__send_message', {'to': 'me@example.com'}, rules)[0], 'deny')
 
     def test_reason_never_echoes_addresses(self):
-        decision, reason = business_guard.decide('mcp__gmail__send_message', {'to': 'secret@other.test', 'body': 'ひみつの本文'}, business_rules.parse(self.RULES))
+        decision, reason = business_guard.decide('mcp__gmail__send_message', {'to': 'secret@example.jp', 'body': 'ひみつの本文'}, business_rules.parse(self.RULES))
         self.assertEqual(decision, 'deny')
         self.assertNotIn('secret', reason)
         self.assertNotIn('ひみつ', reason)
@@ -251,15 +251,15 @@ class Output(unittest.TestCase):
         self.assertEqual(business_guard.render('cursor', 'cursor', 'none', ''), '{}')
 
     def test_cursor_tool_input_is_a_json_string(self):
-        payload = {'tool_name': 'send_message', 'mcp_server_name': 'gmail', 'tool_input': json.dumps({'to': ['x@other.test']})}
-        self.assertEqual(business_guard.tool_input_of(payload), {'to': ['x@other.test']})
+        payload = {'tool_name': 'send_message', 'mcp_server_name': 'gmail', 'tool_input': json.dumps({'to': ['x@example.jp']})}
+        self.assertEqual(business_guard.tool_input_of(payload), {'to': ['x@example.jp']})
         self.assertEqual(business_guard.tool_input_of({'tool_input': 'not json'}), {})
         self.assertEqual(business_guard.tool_input_of({'tool_input': {'to': 'a'}}), {'to': 'a'})
 
 
 class Hook(Base):
     def payload(self, tool='mcp__gmail__send_message', **extra):
-        data = {'hook_event_name': 'PreToolUse', 'tool_name': tool, 'tool_input': {'to': 'someone@other.test', 'body': '本文'}}
+        data = {'hook_event_name': 'PreToolUse', 'tool_name': tool, 'tool_input': {'to': 'someone@example.jp', 'body': '本文'}}
         data.update(extra)
         return data
 
@@ -279,7 +279,7 @@ class Hook(Base):
 
     def test_cursor_string_input_and_empty_object(self):
         self.make_vault(rules_text(send='許した宛先だけ', allowed='me@example.com'))
-        payload = {'tool_name': 'send_message', 'mcp_server_name': 'gmail', 'tool_input': json.dumps({'to': ['someone@other.test']})}
+        payload = {'tool_name': 'send_message', 'mcp_server_name': 'gmail', 'tool_input': json.dumps({'to': ['someone@example.jp']})}
         out = json.loads(self.run_hook(['pre-tool', '--host', 'cursor', '--format', 'cursor'], payload))
         self.assertEqual(out['permission'], 'deny')
         payload['tool_input'] = json.dumps({'to': ['me@example.com']})
@@ -322,7 +322,7 @@ class Hook(Base):
     def test_standalone_check_prints_the_contract(self):
         self.make_vault(rules_text(send='しない'))
         done = subprocess.run([sys.executable, '-B', '-X', 'utf8', str(SCRIPTS / 'business_guard.py'), 'check', '--tool', 'mcp__gmail__send_message',
-                               '--input', '{"to": "x@other.test"}'], capture_output=True, text=True, encoding='utf-8', env=dict(os.environ), timeout=60)
+                               '--input', '{"to": "x@example.jp"}'], capture_output=True, text=True, encoding='utf-8', env=dict(os.environ), timeout=60)
         self.assertEqual(done.returncode, 0, done.stderr)
         out = json.loads(done.stdout)
         self.assertEqual((out['contract'], out['decision']), ('business_guard/1', 'deny'))
@@ -380,7 +380,7 @@ class Migration(Base):
             self.assertIn(line, text)
         rules = business_rules.parse(text)
         self.assertEqual({k: v for k, v in rules.items() if v}, {}, '移行した直後は、点検の欄は未設定（これまでの動きのまま）')
-        self.assertEqual(business_guard.decide('mcp__gmail__send_message', {'to': 'x@other.test'}, rules)[0], 'none')
+        self.assertEqual(business_guard.decide('mcp__gmail__send_message', {'to': 'x@example.jp'}, rules)[0], 'none')
         # 設定ファイルの旧い4つの節は1行の案内になり、控えが元と同じ
         settings = (self.vault / 'settings.md').read_text(encoding='utf-8')
         self.assertEqual(settings.count(business_rules.POINTER_LINE), 4)
@@ -507,3 +507,23 @@ class SessionStart(Base):
         self.make_vault()
         self.assertNotIn('[業務ルール（', self.context(side_effects=False))
         self.assertIn('[業務ルール（', self.context())   # セッション開始は、旧い記憶フォルダに業務ルールを自動で作ってから読む
+
+
+class WordMatchTest(unittest.TestCase):
+    """操作名は語で見る。部分一致で、関係ない道具を止めない。"""
+
+    RULES = {'mail_send': 'ask', 'calendar_create': 'free', 'calendar_update': 'ask',
+             'calendar_delete': 'ask', 'tool_words': ['delete', 'trash', 'pay', 'book']}
+
+    def decision(self, tool):
+        return business_guard.decide(tool, {}, self.RULES)[0]
+
+    def test_words(self):
+        self.assertEqual(self.decision('mcp__outlook__sendMail'), 'ask')
+        self.assertEqual(self.decision('mcp__gmail__get_sender_info'), 'none')
+        self.assertEqual(self.decision('mcp__drive__list_bookmarks'), 'none')
+        self.assertEqual(self.decision('mcp__x__get_display_settings'), 'none')
+        self.assertEqual(self.decision('mcp__google_calendar__get_address'), 'none')
+        self.assertEqual(self.decision('mcp__shop__booking'), 'ask')
+        self.assertEqual(self.decision('mcp__drive__trash_file'), 'ask')
+        self.assertEqual(self.decision('mcp__x__deleteItems'), 'ask')
