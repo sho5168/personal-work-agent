@@ -124,7 +124,7 @@ C'est l'organisation par défaut créée par la configuration initiale. Les noms
 | `business-rules.md` | Règles métier (les vôtres : à qui l'on peut écrire, si les événements du calendrier peuvent être modifiés, quelles opérations demandent confirmation. Lu au début de chaque conversation ; l'agent ne la modifie pas) |
 | `diary/` | Enregistrement jour par jour (résumé et section « Journal »). Base de ce qui est appris |
 | `profile/` | Ce qui concerne le travail de la personne (façon de travailler, préférences, habitudes, personnes concernées) |
-| `work/` | Enseignements du travail, dossiers, réunions (le suivi d'étude des certifications s'y trouve aussi) |
+| `work/` | Enseignements du travail, dossiers, réunions (le suivi d'étude des certifications s'y trouve aussi). Chaque dossier a `projects/<nom>/` avec `context.md` (contexte) et `rules.md` (règles du dossier) |
 | `research/` | Recherches |
 | `archive/` | Ce qui est terminé ou gelé (ne se supprime pas) |
 | `skills/` | Vos skills personnelles (un dossier par skill. Créées au sein de la conversation après approbation. Avant de les copier sur le PC, on demande une fois si vous faites confiance aux skills de ce dossier de mémoire) |
@@ -146,7 +146,7 @@ Les noms de dossiers peuvent être modifiés (le dossier de mémoire de la vidé
 
 ## État (vérification du fonctionnement)
 
-Version 0.51.1. Dépôt public (licence MIT). Projet présenté au Google AI Challenge (Google Japan), catégorie Travail et Apprentissage.
+Version 0.52.0. Dépôt public (licence MIT). Projet présenté au Google AI Challenge (Google Japan), catégorie Travail et Apprentissage.
 
 ## Licence
 

@@ -109,7 +109,7 @@ class Upkeep(Base):
     def test_rule_is_registered_for_this_plugin_only(self):
         self.assertIn('task-list-created', upkeep_rules.rule_ids())
         self.assertEqual(len(upkeep_rules.for_plugin(upkeep_rules.VAULT_FILE_RULES, 'one-memory')), 0)
-        self.assertEqual(len(upkeep_rules.for_plugin(upkeep_rules.VAULT_FILE_RULES, 'personal-work-agent')), 2)
+        self.assertEqual(len(upkeep_rules.for_plugin(upkeep_rules.VAULT_FILE_RULES, 'personal-work-agent')), 3)
 
     def test_missing_list_is_created_once_with_a_log(self):
         (self.vault / 'tasks.md').unlink()

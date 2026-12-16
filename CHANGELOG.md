@@ -2,6 +2,16 @@
 
 新しい版が上。各版に「既存ユーザーへの影響」を1行書く（`なし` / `自動で移行` / `操作が必要（…）`）。書き方は `CONTRIBUTING.md`、形式を変えたときの移行は `docs/migrations.md`）。0.22.0 以前は git の履歴から短くまとめ直したもの。
 
+## 0.52.0
+
+- 仕事はたいてい案件ごとに進むため、案件ごとに文脈とルールを書き込める記憶フォルダの形を、既定にした。業務フォルダ（既定は `work/`）の `projects/<案件名>/` を1案件のフォルダにする。
+  - `context.md`（案件の文脈。目的・関係者・用語・資料の場所・進み具合・決めたこと・次の一歩・欠かせない文脈）、`rules.md`（その案件だけのルール。提出の形式・命名・使ってはいけない表現・確認が要る相手など）、`meetings/`（その案件の会議。案件に結びつかない会議は `work/meetings/`）。`Lessons/`・`Source-Cards/` は、これまでどおり必要になったときに作る。雛形は `templates/project/`
+  - 優先順位は、業務ルール（`business-rules.md`）、案件の `rules.md`、エージェント自身の進め方の順。エージェントが `rules.md` に足すのは、利用者がその案件の決まりとして、はっきり言ったときだけ（足したら1行で知らせる）。Agent自己改善は `rules.md` を書き換えず、外す提案もしない
+  - 新しい `scripts/project_folder.py`: `new <案件名>` が、案件のフォルダと `context.md`・`rules.md` を、無いときだけ作る（上書きしない。パスの区切り・`..`・先頭のドット・Windows で使えない文字や予約名の案件名は断る）。旧い1ファイルの案件メモ（`projects/<案件名>.md`）があれば、その本文を `context.md` の末尾へ写す（元のファイルは残す）。`list` は案件の一覧（`--json` の名札は `project_folder/1`。`docs/contracts.md`）
+  - 手順書 `work`・`memory-conventions`、指揮の文（`rules/AGENTS.md`。`rules/personal-work-agent.mdc`・スキル `using-personal-work-agent` は作り直した）、`self-improvement`、セッション開始の案件の手順文（`recall_project.project_rules`）を、この形に合わせた。案件が特定できたら、先に案件の `rules.md` と `context.md` を読む。`recall_project.has_projects` は、`projects/<案件名>/` の `context.md`・`rules.md` も案件として数える（`recall_project/1` は変えない）
+- 新しい記憶フォルダには、`work/projects/README.md`（案件のフォルダの案内）を作る。既存の記憶フォルダには、移行の段 `0006-project-folders` が、無いときだけ同じ案内を足す（規則 `project-folders-readme-created`。`docs/defaults.md`・`docs/migrations.md`）。ほかのファイル・フォルダには触らず、形式の版も上げない
+- 既存ユーザーへの影響: 自動で移行（次のセッション開始で、`work/projects/README.md` の案内だけが足される。旧い `projects/<案件名>.md` の案件メモはこれまでどおり読め、何も動かさない。案件のフォルダは、案件の話をするとき、または `project_folder.py new` で作る）
+
 ## 0.51.1
 
 - Agent自己改善（`skills/self-improvement`）に、規則を「外して試す」提案を足した（引き算）。足した指示は減らさない限り増える一方で、強いモデルほど細かい指示は無いほうがよく動くことがあるため。直近4週の `[不満]`・`[訂正]` に関わっていない進め方の規則を、1回の実行で1件まで候補にする。承認のあと、規則のある版と外した版を `skill-harness`・`skill-test` で同じ条件で比べ、どの条件も悪くならなければ外す（1つでも悪くなれば残す）。外した文は消さず `archive/` に残し、その規則が防いでいた種類の不満・訂正が出たら戻す提案を出す。業務ルール・安全の約束・監査（`audit-skill-run`）・出力形式の規則は候補にしない

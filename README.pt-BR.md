@@ -124,7 +124,7 @@ A fonte de referência das regras é `skills/agent-core/SKILL.md`.
 | `business-rules.md` | Regras de negócio (suas: para quem o e-mail pode ir, se eventos do calendário podem ser alterados, quais operações exigem confirmação. Lido no início de cada conversa; o agente não a edita) |
 | `diary/` | Registro por dia (resumo e seção «Registro»). É a base do que se aprende |
 | `profile/` | O que diz respeito ao trabalho da pessoa (jeito de trabalhar, preferências, rotina, pessoas com quem se relaciona) |
-| `work/` | Aprendizados do trabalho, casos, reuniões (o registro de estudo de certificações também fica aqui) |
+| `work/` | Aprendizados do trabalho, casos, reuniões (o registro de estudo de certificações também fica aqui). Cada caso tem `projects/<nome>/` com `context.md` (contexto) e `rules.md` (regras do caso) |
 | `research/` | Pesquisas |
 | `archive/` | O que terminou ou foi congelado (não é apagado) |
 | `skills/` | Suas skills próprias (uma pasta por skill. São criadas dentro da conversa após a aprovação. Antes de copiá-las para o PC, pergunta-se uma vez se você confia nas skills desta pasta de memória) |
@@ -146,7 +146,7 @@ Os nomes das pastas podem ser alterados (a pasta de memória do vídeo de demons
 
 ## Situação (verificação de funcionamento)
 
-Versão 0.51.1. Repositório público (licença MIT). Projeto inscrito no Google AI Challenge (Google Japan), categoria Trabalho e Aprendizado.
+Versão 0.52.0. Repositório público (licença MIT). Projeto inscrito no Google AI Challenge (Google Japan), categoria Trabalho e Aprendizado.
 
 ## Licença
 

@@ -219,7 +219,7 @@ python -X utf8 scripts/setup.py
 - `~/.work-agent/config.json`（環境変数 `WORK_AGENT_CONFIG` で場所を変えられる）を、`examples/config.example.json` をもとに作る。既存の設定は、確認なしに書き換えない
 - 記憶フォルダに、最初の構成を作る。無いものだけ作り、既存のファイルは上書きしない
   - 直下：`settings.md`（`設定.md` が既にあれば `settings.md` は作らない）・`index.md`・`decisions.md`・`review-notes.md`・`GOAL.md`
-  - フォルダ（それぞれに `README.md`。「パス｜何のファイルか」の表と、何を置くかの一文つき）：`diary/`（今日の日記つき）・`profile/`（本人の仕事のこと）・`work/`（仕事）・`research/`（調べもの）・`archive/`（終わったもの）・`skills/`（あなた専用のスキル）
+  - フォルダ（それぞれに `README.md`。「パス｜何のファイルか」の表と、何を置くかの一文つき）：`diary/`（今日の日記つき）・`profile/`（本人の仕事のこと）・`work/`（仕事。案件は `projects/<案件名>/`）・`research/`（調べもの）・`archive/`（終わったもの）・`skills/`（あなた専用のスキル）
   - 雛形は `templates/`（フォルダの `README.md` は `templates/folders/<名前>/`）
 - 対話なしで行うときは `python -X utf8 scripts/setup.py --vault <パス> --host claude-code --yes`。`--vault` を付けずに `--yes` だけなら、場所を選ばずに止まる（場所は利用者が決める）
 
@@ -328,7 +328,7 @@ Cursor を開き直す（またはコマンドで「Developer: Reload Window」�
   - Agent自己改善：`self-improvement`（平日 16:40 に日記から直し所を提案する。提案が無い日は静か）
   - スキル開発：`skill-architecture`・`skill-harness`・`skill-test`、雛形 `skill-template`。業務スキルの実行後の監査：`audit-skill-run`
   - その他：`visualize`
-- `scripts/` — 初回設定（`setup.py`）・セッション開始の読み込み（`memory_boot.py`）・日記の拾い直し（`diary_backfill.py`）・週次活動レポート（`ai_usage.py`）・案件の記憶検索と矛盾確認（`recall_project.py`）・Excel／PDF の原本カード（`source_cards.py`）・検索などの Python。記憶フォルダの場所・フォルダ名は `scripts/work_config.py` が設定から読む
+- `scripts/` — 初回設定（`setup.py`）・セッション開始の読み込み（`memory_boot.py`）・日記の拾い直し（`diary_backfill.py`）・週次活動レポート（`ai_usage.py`）・案件の記憶検索と矛盾確認（`recall_project.py`）・案件のフォルダ（`context.md`・`rules.md`）の作成と一覧（`project_folder.py`）・Excel／PDF の原本カード（`source_cards.py`）・検索などの Python。記憶フォルダの場所・フォルダ名は `scripts/work_config.py` が設定から読む
 - `skills/*/references/` — 手順書から参照する細則（記憶の整理・学習など）
 - `commands/start.md` — スラッシュコマンド `/personal-work-agent:start`（初回設定を始める）
 - `install.sh`・`install.ps1` — 端末から入れる1行インストーラ（プラグインの追加・初回設定・点検）。`scripts/doctor.py` は点検
@@ -347,7 +347,7 @@ python3 -X utf8 -m unittest discover -s tests
 
 ## 状態（動作確認）
 
-バージョン 0.51.1。公開リポジトリ（MIT ライセンス）。Google AI Challenge（Google Japan）はたらく・まなぶ部門への応募作品。
+バージョン 0.52.0。公開リポジトリ（MIT ライセンス）。Google AI Challenge（Google Japan）はたらく・まなぶ部門への応募作品。
 
 **動くもの**（自動テストで確かめている。テストは Linux の Python 3.9・3.13 と Windows の Python 3.13 で動く）
 

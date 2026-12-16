@@ -15,6 +15,7 @@
 段（MIGRATIONS）の足し方は docs/migrations.md。
 """
 import argparse
+import os
 import re
 import shutil
 import sys
@@ -257,6 +258,38 @@ def _business_rules_apply(vault):
         vault_tools.write_doc(path, moved)
 
 
+def _projects_readme(vault):
+    """案件の置き場の案内（<業務フォルダ>/projects/README.md）の置き場。業務フォルダがフォルダでないときは None。"""
+    business = vault_names.inside(vault, *vault_names.business_folder(vault).split('/'))
+    if not business.is_dir():
+        return None   # 業務フォルダが無い記憶フォルダには、フォルダを新しく作らない
+    return business / 'projects' / 'README.md'
+
+
+def _project_folders_target(vault):
+    """作る予定の README.md の Path。もう有る・置けない（projects が同名のファイル）・業務フォルダが無いときは None。"""
+    try:
+        path = _projects_readme(vault)
+    except (OSError, ValueError):
+        return None
+    if path is None or os.path.lexists(str(path)) or (os.path.lexists(str(path.parent)) and not path.parent.is_dir()):
+        return None
+    return path
+
+
+def _project_folders_needed(vault):
+    return _project_folders_target(vault) is not None
+
+
+def _project_folders_apply(vault):
+    """案件の置き場の案内（projects/README.md）を、無いときだけ作る。ほかのファイル・フォルダには触らない。"""
+    path = _project_folders_target(vault)
+    if path is None:
+        return
+    template = (Path(__file__).resolve().parent.parent / 'templates' / 'folders' / 'projects' / 'README.md').read_bytes().decode('utf-8')
+    vault_tools.write_doc(path, template)
+
+
 # 古い順。新しい段は末尾へ足す（docs/migrations.md）。
 MIGRATIONS = [
     Step('0001-format-marker', None, 1, False,
@@ -275,6 +308,9 @@ MIGRATIONS = [
          '業務ルール（business-rules.md）を、無いときだけ作り、設定ファイルの旧い4つの節（予定の権限・メールの権限と宛先・取り消せない操作の扱い・タスク管理ファイルの例外ルール）の中身を引き継ぎます'
          '（設定ファイルは先に控えを取り、その節は「移しました」の1行にします。点検の欄は未設定のままで、これまでの動きは変わりません）',
          _theme_keys_files, _business_rules_apply, needed=_business_rules_needed),
+    Step('0006-project-folders', 1, 1, False,
+         '案件のフォルダの置き場（業務フォルダの projects/）の案内 README.md を、無いときだけ作ります（案件のフォルダ・既にあるファイルには触りません。案件の context.md・rules.md は、案件を作るとき scripts/project_folder.py が作ります）',
+         lambda vault: [], _project_folders_apply, needed=_project_folders_needed),
 ]
 
 

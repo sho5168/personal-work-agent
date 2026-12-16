@@ -122,7 +122,7 @@ The default layout created by first-time setup. Names can be changed in the memo
 | `business-rules.md` | Business rules (yours: who mail may go to, whether calendar events may be changed, which operations need confirmation. Read at the start of every conversation; the agent never edits it) |
 | `diary/` | Daily records (a summary and a "log" section). The source of learnings |
 | `profile/` | About you at work (working style, preferences, people you work with) |
-| `work/` | Work learnings, projects, meetings (exam study records live here too) |
+| `work/` | Work learnings, projects, meetings (exam study records live here too). Each project gets `projects/<name>/` with `context.md` (background) and `rules.md` (that project's rules) |
 | `research/` | Research |
 | `archive/` | Finished or frozen items (never deleted) |
 | `skills/` | Your own personal skills, one folder per skill (created in conversation after you approve; before copying them to your PC, you are asked once whether to trust this memory folder's skills) |
@@ -144,7 +144,7 @@ Folder names can be changed (the memory folder in the demo video uses `topics/` 
 
 ## Status
 
-Version 0.51.1. Public repository (MIT License). An entry to the Google AI Challenge (Google Japan), Work & Learning category.
+Version 0.52.0. Public repository (MIT License). An entry to the Google AI Challenge (Google Japan), Work & Learning category.
 
 ## License
 

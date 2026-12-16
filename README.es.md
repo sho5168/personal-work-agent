@@ -124,7 +124,7 @@ Es la estructura por defecto que crea la configuración inicial. Los nombres se 
 | `business-rules.md` | Reglas de negocio (tuyas: a quién se puede enviar correo, si se pueden cambiar eventos del calendario, qué operaciones piden confirmación. Se lee al inicio de cada conversación; el agente no la edita) |
 | `diary/` | Registro por días (resumen y sección «Registro»). Es la base de lo que se aprende |
 | `profile/` | Lo relativo al trabajo de la persona (forma de trabajar, preferencias, cómo trabaja, personas con las que se relaciona) |
-| `work/` | Aprendizajes del trabajo, casos, reuniones (también el registro de estudio de certificaciones) |
+| `work/` | Aprendizajes del trabajo, casos, reuniones (también el registro de estudio de certificaciones). Cada caso tiene `projects/<nombre>/` con `context.md` (contexto) y `rules.md` (reglas del caso) |
 | `research/` | Investigaciones |
 | `archive/` | Lo terminado o congelado (no se borra) |
 | `skills/` | Tus skills propias (una carpeta por skill. Se crean dentro de la conversación tras la aprobación. Antes de copiarlas al PC se pregunta una vez si confías en las skills de esta carpeta de memoria) |
@@ -146,7 +146,7 @@ Los nombres de las carpetas se pueden cambiar (la carpeta de memoria del vídeo 
 
 ## Estado (comprobación de funcionamiento)
 
-Versión 0.51.1. Repositorio público (licencia MIT). Proyecto presentado al Google AI Challenge (Google Japan), categoría Trabajo y Aprendizaje.
+Versión 0.52.0. Repositorio público (licencia MIT). Proyecto presentado al Google AI Challenge (Google Japan), categoría Trabajo y Aprendizaje.
 
 ## Licencia
 

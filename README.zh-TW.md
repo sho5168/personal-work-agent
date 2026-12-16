@@ -124,7 +124,7 @@ codex plugin add personal-work-agent@personal-work-agent
 | `business-rules.md` | 業務規則（使用者自己的：郵件可寄給誰、行程能否修改、哪些操作需要確認。每次對話開始時讀取，智慧代理不會改寫） |
 | `diary/` | 每日記錄（摘要和"日誌"一節）。是學習內容的來源 |
 | `profile/` | 本人的工作情況（做事方式、偏好、工作習慣、相關人員） |
-| `work/` | 工作中的收獲、項目、會議（資格證學習記錄也在這裡） |
+| `work/` | 工作中的收獲、項目、會議（資格證學習記錄也在這裡）。每個項目有 `projects/<名稱>/`，放 `context.md`（背景）和 `rules.md`（該項目的規則） |
 | `research/` | 調查資料 |
 | `archive/` | 已結束或已凍結的內容（不刪除） |
 | `skills/` | 你專屬的技能（每個技能一個資料夾。獲準後在對話中創建。複製到電腦之前，會先確認一次是否信任此記憶資料夾裡的技能） |
@@ -146,7 +146,7 @@ codex plugin add personal-work-agent@personal-work-agent
 
 ## 狀態（執行驗證）
 
-版本 0.51.1。公開儲存庫（MIT 許可證）。參賽作品：Google AI Challenge（Google Japan）「工作・學習」部門。
+版本 0.52.0。公開儲存庫（MIT 許可證）。參賽作品：Google AI Challenge（Google Japan）「工作・學習」部門。
 
 ## 許可證
 

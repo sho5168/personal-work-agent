@@ -2,13 +2,13 @@
 
 <!-- このファイルは scripts/upkeep.py が作る。手で直さない（直すのは scripts/upkeep_rules.py と雛形。そのあと `python -X utf8 scripts/upkeep.py defaults --write`）。 -->
 
-いまの版（personal-work-agent 0.51.1）の既定の形。すでに使っている人の設定・登録・記憶フォルダを、この手本と見比べて、旧い形だけを直す案にする（`docs/upkeep.md`）。機械で読む形は `python -X utf8 scripts/upkeep.py schedules --json`。
+いまの版（personal-work-agent 0.52.0）の既定の形。すでに使っている人の設定・登録・記憶フォルダを、この手本と見比べて、旧い形だけを直す案にする（`docs/upkeep.md`）。機械で読む形は `python -X utf8 scripts/upkeep.py schedules --json`。
 
 **利用者が自分で変えたもの（手本にも旧い形にも一致しないもの）は直さない。**
 
 ## 版
 
-- プラグイン: personal-work-agent 0.51.1
+- プラグイン: personal-work-agent 0.52.0
 - 記憶フォルダの形式: 1（`.agent/format.json` に記録。変えるときは `scripts/migrate.py` の移行の段）
 
 ## 記憶フォルダの既定の形
@@ -16,7 +16,7 @@
 初回設定（`scripts/setup.py`）が、無いときだけ作る。名前は設定ファイルの「起点ファイルの実名」「テーマ別フォルダの構成」で変えてよい（変えたものは直さない）。
 
 - ファイル: index.md・decisions.md・review-notes.md・GOAL.md・settings.md・tasks.md・business-rules.md
-- フォルダ（それぞれに README.md と、日記には日付の例のファイル）: diary/・archive/・skills/・profile/・work/・research/
+- フォルダ（それぞれに README.md と、日記には日付の例のファイル）: diary/・archive/・skills/・work/projects/・profile/・work/・research/
 
 ## 新しく作る記憶フォルダの名前
 
@@ -49,12 +49,13 @@
 | ## AI利用の分類（ai-usage） | ## ログの分類（log-categories） | 0.9.0 |
 | - 残す日数：2（既定。これより新しい定期実行の会話は残す） | - 残す日数：1（既定。これより新しい定期実行の会話は残す） | 0.41.1 |
 
-無いときだけ作るファイル（移行の段 `0004-starter-files`。既にあるファイルには触らない・上書きしない）:
+無いときだけ作るファイル（移行の段 `0004-starter-files`・`0005-business-rules`・`0006-project-folders`。既にあるファイルには触らない・上書きしない）:
 
 | id | ファイル | 役割 | 中身 | 足した版 |
 |---|---|---|---|---|
 | task-list-created | tasks.md | タスク管理ファイル（設定の「起点ファイルの実名」で名前を変えてよい） | 空のタスク一覧（先頭の行が `<!-- task-memory:v1 -->` の形式と、短い説明） | 0.40.0 |
 | business-rules-created | business-rules.md | 業務ルール（設定の「起点ファイルの実名」で名前を変えてよい） | 業務ルールの雛形。更新で作るときは、点検（guard）の欄を未設定にし、設定ファイルの旧い4つの節の中身を「引き継ぎ」の行として移す（欄の値は推し量らない）。設定ファイルのその4つの節は、「business-rules.md（業務ルール）へ移しました」の1行にする | 0.51.0 |
+| project-folders-readme-created | work/projects/README.md | 案件のフォルダの置き場の案内（業務フォルダの projects/。業務フォルダの名前は設定の表のキー business で変えてよい） | 案件ごとのフォルダの構成の案内（雛形 templates/folders/projects/README.md）。1案件のフォルダは context.md（案件の文脈）と rules.md（案件のルール）と meetings/。すでにあるファイル・フォルダには触らない。業務フォルダが無い記憶フォルダには、フォルダを新しく作らない | 0.52.0 |
 
 ## 設定ファイル（~/.work-agent/config.json）の項目
 
