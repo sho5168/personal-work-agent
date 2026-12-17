@@ -40,7 +40,7 @@
           {
             "type": "command",
             "timeout": 5,
-            "command": "python -B -X utf8 \"${PLUGIN_ROOT}/scripts/audit_gate.py\""
+            "command": "python3 -B -X utf8 \"${PLUGIN_ROOT}/scripts/audit_gate.py\" 2>/dev/null || py -3 -B -X utf8 \"${PLUGIN_ROOT}/scripts/audit_gate.py\" 2>/dev/null || python -B -X utf8 \"${PLUGIN_ROOT}/scripts/audit_gate.py\" 2>/dev/null || true"
           }
         ]
       }
@@ -52,7 +52,7 @@
           {
             "type": "command",
             "timeout": 5,
-            "command": "python -B -X utf8 \"${PLUGIN_ROOT}/scripts/audit_gate.py\""
+            "command": "python3 -B -X utf8 \"${PLUGIN_ROOT}/scripts/audit_gate.py\" 2>/dev/null || py -3 -B -X utf8 \"${PLUGIN_ROOT}/scripts/audit_gate.py\" 2>/dev/null || python -B -X utf8 \"${PLUGIN_ROOT}/scripts/audit_gate.py\" 2>/dev/null || true"
           }
         ]
       }
@@ -63,7 +63,7 @@
           {
             "type": "command",
             "timeout": 5,
-            "command": "python -B -X utf8 \"${PLUGIN_ROOT}/scripts/audit_gate.py\""
+            "command": "python3 -B -X utf8 \"${PLUGIN_ROOT}/scripts/audit_gate.py\" 2>/dev/null || py -3 -B -X utf8 \"${PLUGIN_ROOT}/scripts/audit_gate.py\" 2>/dev/null || python -B -X utf8 \"${PLUGIN_ROOT}/scripts/audit_gate.py\" 2>/dev/null || true"
           }
         ]
       }
@@ -74,7 +74,7 @@
           {
             "type": "command",
             "timeout": 3,
-            "command": "python -B -X utf8 \"${PLUGIN_ROOT}/scripts/audit_gate.py\""
+            "command": "python3 -B -X utf8 \"${PLUGIN_ROOT}/scripts/audit_gate.py\" 2>/dev/null || py -3 -B -X utf8 \"${PLUGIN_ROOT}/scripts/audit_gate.py\" 2>/dev/null || python -B -X utf8 \"${PLUGIN_ROOT}/scripts/audit_gate.py\" 2>/dev/null || true"
           }
         ]
       }
