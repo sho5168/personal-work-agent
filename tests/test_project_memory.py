@@ -62,10 +62,10 @@ class Base(unittest.TestCase):
 
 
 class HookWiringTests(unittest.TestCase):
-    def test_codex_hooks_are_session_start_prompt_and_pre_tool(self):
-        # 0.31.0: チャットの記録漏れの確認を外し、Stop・Interrupt は登録しない。0.51.0: 道具の直前の点検（PreToolUse）を足した
+    def test_codex_hooks_include_audit_and_keep_original_commands(self):
+        # Stop と Interrupt は監査専用。元の記憶フックは引き続き独立して扱う。
         data = json.loads((ROOT / 'hooks' / 'codex.json').read_text(encoding='utf-8'))
-        self.assertEqual(sorted(data['hooks']), ['PreToolUse', 'SessionStart', 'UserPromptSubmit'])
+        self.assertEqual(sorted(data['hooks']), ['Interrupt', 'PostToolUse', 'PreToolUse', 'SessionStart', 'Stop', 'UserPromptSubmit'])
         for event, arg in (('SessionStart', 'session-start'), ('UserPromptSubmit', 'prompt'), ('PreToolUse', 'pre-tool')):
             with self.subTest(event):
                 command = data['hooks'][event][0]['hooks'][0]['command']
