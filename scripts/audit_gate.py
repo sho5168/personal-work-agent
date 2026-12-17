@@ -13,10 +13,22 @@ AUDIT = BASE / 'skills' / 'audit-skill-run' / 'SKILL.md'
 INTERNAL = {'audit-skill-run', 'using-personal-work-agent', 'agent-core',
             'memory-core', 'memory-conventions', 'memory-bootstrap', 'memory-index'}
 NAME = r'[A-Za-z0-9][A-Za-z0-9_.-]{0,119}'
-PATH = re.compile(r'(?:^|/)(?:skills|migrated-command-skills)/(?:\.system/)?(' + NAME +
+PATH = re.compile(r'(?:^|/)(?:skills|migrated-command-skills)/(\.system/)?(' + NAME +
                   r')/(SKILL\.md\b|scripts/[\w.-]+)', re.I)
 MARK = 'PWA_AUDIT_RECEIPT:'
-HELP = 'python -B -X utf8 "' + str(Path(__file__).resolve()) + '" '
+
+
+def internal_names():
+    # Skills shipped in this plugin are never business skills (derived at runtime from skills/).
+    names = set(INTERNAL)
+    try:
+        names.update(p.name for p in (BASE / 'skills').iterdir() if p.is_dir())
+    except OSError:
+        pass
+    return names
+
+
+HELP = '"' + (sys.executable or 'python3') + '" -B -X utf8 "' + str(Path(__file__).resolve()) + '" '
 
 
 def detect(event):
@@ -38,10 +50,13 @@ def detect(event):
         names = re.findall(r'\baudit_gate\.py["\x27]?\s+begin\s+(' + NAME + r')\b', src)
         if '/skills/' not in src and re.search(r'\b(?:Get-Content|cat|type|head|more)\b',src,re.I):
             names.extend(re.findall(r'(?:^|[/\s\x27"])([\w.-]+)/SKILL\.md\b',src,re.I))
-        for name, part in PATH.findall(src):
+        for system, name, part in PATH.findall(src):
+            if system:
+                continue  # Codex system skills are never business skills
             if part.lower() == 'skill.md' or re.search(r'\b(python[0-9.]*|py|node|bash|pwsh)\b',src,re.I):
                 names.append(name)
-    return list(dict.fromkeys(n for n in names if re.fullmatch(NAME,n) and n not in INTERNAL))
+    skip = internal_names()
+    return list(dict.fromkeys(n for n in names if re.fullmatch(NAME,n) and n not in skip))
 
 
 def assess(record):
@@ -120,6 +135,8 @@ def receipt(event):
 
 def handle(e, directory):
     event=e['hook_event_name']
+    if event=='Stop' and e.get('stop_hook_active') is True:
+        return {}  # already continued by a Stop hook: never block twice in a row
     names=detect(e)
     data=receipt(e) if event=='PostToolUse' else None
     if event not in ('Stop','Interrupt') and not names and not data:
@@ -191,7 +208,7 @@ def handle(e, directory):
 
 def main():
     if sys.argv[1:2]==['begin']:
-        if len(sys.argv)!=3 or not re.fullmatch(NAME,sys.argv[2]) or sys.argv[2] in INTERNAL:
+        if len(sys.argv)!=3 or not re.fullmatch(NAME,sys.argv[2]) or sys.argv[2] in internal_names():
             raise SystemExit('begin SKILL_NAME')
         print('監査登録リクエスト。フックからのID通知を確認する。')
     elif sys.argv[1:2]==['submit']:
@@ -203,14 +220,34 @@ def main():
             raise SystemExit('記録が長すぎます。対象は範囲IDにまとめ、証拠は保存先と要点を記載してください。')
         print(MARK+packet)
     else:
-        e=json.load(sys.stdin)
-        folder=Path(os.environ.get('CODEX_HOME') or Path.home()/'.codex')/'personal-work-agent'
-        try:
-            out=handle(e,folder)
-        except Exception as exc:
-            msg='監査管理エラー '+type(exc).__name__+'。監査の完了を確認できません。'
-            out=context(e['hook_event_name'],msg)
-        print(json.dumps(out,ensure_ascii=False))
+        run_hook()
+
+
+def safe_output(event):
+    # A failure inside the hook must never block or deny: only PostToolUse may carry a note.
+    if event == 'PostToolUse':
+        return {'hookSpecificOutput':{'hookEventName':event,
+                'additionalContext':'監査管理エラー。監査の登録を確認できませんでした。'}}
+    return {}
+
+
+def run_hook():
+    event = None
+    try:
+        e = json.load(sys.stdin)
+        if isinstance(e, dict):
+            event = e.get('hook_event_name')
+        folder = Path(os.environ.get('CODEX_HOME') or Path.home()/'.codex')/'personal-work-agent'
+        out = handle(e, folder)
+        if not isinstance(out, dict):
+            out = safe_output(event)
+    except BaseException:
+        out = safe_output(event)
+    try:
+        print(json.dumps(out, ensure_ascii=False))
+    except Exception:
+        print('{}')
+    sys.stdout.flush()
 
 
 if __name__=='__main__':
