@@ -1,3 +1,5 @@
+<p align="center"><img src="assets/logo.png" alt="Personal Work Agent" width="128" height="128"></p>
+
 # Personal Work Agent
 
 [![tests](https://github.com/sho5168/personal-work-agent/actions/workflows/ci.yml/badge.svg)](https://github.com/sho5168/personal-work-agent/actions/workflows/ci.yml)
@@ -144,7 +146,7 @@ Folder names can be changed (the memory folder in the demo video uses `topics/` 
 
 ## Status
 
-Version 0.65.0. Public repository (MIT License). An entry to the Google AI Challenge (Google Japan), Work & Learning category.
+Version 0.65.1. Public repository (MIT License). An entry to the Google AI Challenge (Google Japan), Work & Learning category.
 
 ## License
 

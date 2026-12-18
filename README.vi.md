@@ -1,3 +1,5 @@
+<p align="center"><img src="assets/logo.png" alt="Personal Work Agent" width="128" height="128"></p>
+
 # Personal Work Agent
 
 [![tests](https://github.com/sho5168/personal-work-agent/actions/workflows/ci.yml/badge.svg)](https://github.com/sho5168/personal-work-agent/actions/workflows/ci.yml)
@@ -146,7 +148,7 @@ Tên thư mục có thể đổi (thư mục bộ nhớ trong video minh họa d
 
 ## Tình trạng (xác nhận hoạt động)
 
-Phiên bản 0.65.0. Kho mã công khai (giấy phép MIT). Tác phẩm dự thi Google AI Challenge (Google Japan), hạng mục Làm việc và Học tập.
+Phiên bản 0.65.1. Kho mã công khai (giấy phép MIT). Tác phẩm dự thi Google AI Challenge (Google Japan), hạng mục Làm việc và Học tập.
 
 ## Giấy phép
 

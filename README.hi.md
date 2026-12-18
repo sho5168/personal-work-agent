@@ -1,3 +1,5 @@
+<p align="center"><img src="assets/logo.png" alt="Personal Work Agent" width="128" height="128"></p>
+
 # Personal Work Agent
 
 [![tests](https://github.com/sho5168/personal-work-agent/actions/workflows/ci.yml/badge.svg)](https://github.com/sho5168/personal-work-agent/actions/workflows/ci.yml)
@@ -146,7 +148,7 @@ codex plugin add personal-work-agent@personal-work-agent
 
 ## स्थिति (कार्य की जाँच)
 
-संस्करण 0.65.0। सार्वजनिक रिपॉज़िटरी (MIT लाइसेंस)। Google AI Challenge (Google Japan) की "काम करना और सीखना" श्रेणी में भेजी गई प्रविष्टि।
+संस्करण 0.65.1। सार्वजनिक रिपॉज़िटरी (MIT लाइसेंस)। Google AI Challenge (Google Japan) की "काम करना और सीखना" श्रेणी में भेजी गई प्रविष्टि।
 
 ## लाइसेंस
 
