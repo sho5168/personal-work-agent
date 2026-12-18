@@ -17,9 +17,11 @@ GATE=ROOT/'scripts/audit_gate.py'
 HOOKS=json.loads((ROOT/'hooks/codex.json').read_text(encoding='utf8'))['hooks']
 A='Get-Content "$HOME/.codex/skills/review-example/SKILL.md"'
 B='python "$HOME/.codex/skills/simulate-example/scripts/dry_run.py"'
-GOOD=dict(scope=['a','b'],checked=['a','b'],evidence='fixture v1 rows a,b',
-          normal='direct status accepted',abnormal='piped status rejected',
-          normal_passed=True,abnormal_rejected=True,finding='2 rows covered',verdict='ok')
+STEPS=[dict(step='read rows',status='済み',evidence='fixture v1 rows a,b'),
+       dict(step='write summary',status='済み',evidence='summary.md has both rows')]
+GOOD=dict(scope=['a','b'],checked=['a','b'],steps=STEPS,finding='2 rows covered',verdict='ok')
+SETTINGS=('# 設定\n\n## 監査する業務スキル（audit）\n\n- （例）sample: する\n- review-example: する\n'
+          '- simulate-example: する\n- custom-job: する\n- quiet-tool: しない\n')
 
 
 class AuditGate(unittest.TestCase):
@@ -27,7 +29,13 @@ class AuditGate(unittest.TestCase):
         tmp=tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         self.base=Path(tmp.name)
-        self.env=dict(os.environ,CODEX_HOME=tmp.name)
+        self.vault=self.base/'vault'
+        self.vault.mkdir()
+        (self.vault/'settings.md').write_text(SETTINGS,encoding='utf8')
+        home=self.base/'home'
+        home.mkdir()
+        self.env=dict(os.environ,CODEX_HOME=str(self.base/'codex'),HOME=str(home),USERPROFILE=str(home),
+                      WORK_AGENT_VAULT=str(self.vault),WORK_AGENT_CONFIG=str(self.base/'none.json'))
         self.session='s'
 
     def call(self,command,stdin=''):
@@ -61,7 +69,7 @@ class AuditGate(unittest.TestCase):
         return json.loads(self.call(argv,json.dumps(body)))
 
     def rows(self):
-        with closing(sqlite3.connect(self.base/'personal-work-agent/audit.sqlite3')) as db:
+        with closing(sqlite3.connect(self.base/'codex/personal-work-agent/audit.sqlite3')) as db:
             return db.execute('SELECT id,skill,status FROM runs ORDER BY rowid').fetchall()
 
     def submit(self,rid,record=GOOD):
@@ -94,12 +102,34 @@ class AuditGate(unittest.TestCase):
     def test_incomplete_or_failed_check(self):
         self.event()
         rid=self.rows()[0][0]
+        missed=[dict(STEPS[0]),dict(step='write summary',status='未済み',evidence='no summary.md')]
         for patch in [dict(checked=['a','a']),dict(checked=['a']),dict(abnormal_rejected=False),
-                      dict(normal_passed=False),dict(evidence=''),dict(scope=['対象ID'])]:
-            self.assertIn('未受理',str(self.submit(rid,dict(GOOD,**patch))))
+                      dict(normal='n',abnormal='n'),dict(normal_passed=False),dict(finding=''),dict(scope=['対象ID']),
+                      dict(steps=missed),dict(steps=[]),dict(steps=[dict(STEPS[0],status='?')]),
+                      dict(steps=[dict(STEPS[0],evidence='')]),dict(extra=1),dict(verdict='fine')]:
+            self.assertIn('未受理',str(self.submit(rid,dict(GOOD,**patch))),patch)
             self.assertEqual(self.rows()[0][2],'open')
-        self.submit(rid,dict(GOOD,verdict='issue',abnormal_rejected=False,finding='missed pipe'))
+        for key in ('steps','scope','checked','finding','verdict'):
+            bad={k:v for k,v in GOOD.items() if k!=key}
+            self.assertIn('未受理',str(self.submit(rid,bad)),key)
+        self.assertEqual(self.rows()[0][2],'open')
+        self.submit(rid,dict(GOOD,verdict='issue',steps=missed,finding='summary missing'))
         self.assertEqual(self.rows()[0][2],'issue')
+
+    def test_new_record_schema(self):
+        # no findings is a normal outcome; judgement-method keys are optional but checked when present
+        optional=dict(GOOD,evidence='v1',normal='direct accepted',abnormal='piped rejected',normal_passed=True,abnormal_rejected=True)
+        unsure=[STEPS[0],dict(step='send',status='確かめられない',evidence='no log to read')]
+        for index,(record,state) in enumerate([(GOOD,'ok'),(optional,'ok'),(dict(GOOD,steps=unsure,verdict='pending'),'pending')]):
+            self.event(call='c%d'%index,cmd=A if index==0 else B)
+            rid=self.rows()[-1][0]
+            self.assertIn('監査記録済み',str(self.submit(rid,record)))
+            self.assertEqual(self.rows()[-1][2],state)
+        # 済み・確かめられないだけなら ok でもよい。pending は未済みを含んでもよい
+        self.event(call='c9',cmd=A)
+        rid=self.rows()[-1][0]
+        missed=[dict(STEPS[0],status='未済み')]
+        self.assertIn('記録済み',str(self.submit(rid,dict(GOOD,steps=missed,verdict='pending'))))
 
     def test_concurrent_and_repeated(self):
         with concurrent.futures.ThreadPoolExecutor(3) as pool:
@@ -136,7 +166,7 @@ class AuditGate(unittest.TestCase):
     def test_real_skill_read_and_replayed_receipt(self):
         path=self.base/'skills/custom-brief/SKILL.md'
         path.parent.mkdir(parents=True)
-        path.write_text('---\nname: custom-brief\n---\ncustom-brief\n',encoding='utf8')
+        path.write_text('---\nname: custom-brief\nmetadata:\n  audit: true\n---\ncustom-brief\n',encoding='utf8')
         argv=['powershell.exe','-NoProfile','-Command',f'Get-Content -LiteralPath "{path}" -Encoding UTF8'] if os.name=='nt' else ['cat',str(path)]
         out=subprocess.run(argv,capture_output=True,check=True).stdout.decode('utf8','replace')
         self.assertIn('custom-brief',out)
@@ -173,7 +203,7 @@ class AuditGate(unittest.TestCase):
         for name in ('setup','briefing','dream','mail-check','study-input','work','self-improvement','skill-template'):
             cmd="sed -n '1,200p' ~/.codex/plugins/pwa/skills/%s/SKILL.md"%name
             self.event(cmd=cmd,call=name)
-        self.assertFalse((self.base/'personal-work-agent/audit.sqlite3').exists())
+        self.assertFalse((self.base/'codex/personal-work-agent/audit.sqlite3').exists())
         self.assertEqual(self.event('Stop',cmd=''),{})
         self.assertEqual(self.event('PreToolUse',cmd="cat ~/x/skills/setup/SKILL.md"),{})
         self.event(cmd=A,call='mine')
@@ -182,7 +212,7 @@ class AuditGate(unittest.TestCase):
     def test_system_skills_are_not_business_runs(self):
         self.event(cmd='cat ~/.codex/skills/.system/skill-creator/SKILL.md',call='sys')
         self.event(cmd='python ~/.codex/skills/.system/other/scripts/run.py',call='sys2')
-        self.assertFalse((self.base/'personal-work-agent/audit.sqlite3').exists())
+        self.assertFalse((self.base/'codex/personal-work-agent/audit.sqlite3').exists())
         self.assertEqual(self.event('Stop',cmd=''),{})
 
     def test_explicit_begin_of_shipped_skill_is_refused(self):
@@ -190,7 +220,7 @@ class AuditGate(unittest.TestCase):
                             env=self.env,capture_output=True,encoding='utf8')
         self.assertNotEqual(proc.returncode,0)
         self.event(cmd='python "'+str(GATE)+'" begin setup',call='b')
-        self.assertFalse((self.base/'personal-work-agent/audit.sqlite3').exists())
+        self.assertFalse((self.base/'codex/personal-work-agent/audit.sqlite3').exists())
 
     def test_stop_hook_active_never_blocks_again(self):
         self.event()
@@ -209,6 +239,52 @@ class AuditGate(unittest.TestCase):
         self.assertNotIn('decision',out)
         self.assertNotIn('permissionDecision',str(out))
         # a corrupt state database must not block either
-        (self.base/'personal-work-agent/audit.sqlite3').write_bytes(b'garbage'*100)
+        (self.base/'codex/personal-work-agent/audit.sqlite3').write_bytes(b'garbage'*100)
+        self.assertEqual(self.event('Stop',cmd=''),{})
+        self.assertEqual(self.event('PreToolUse',B),{})
+
+    def test_only_audit_true_skills_open_a_run(self):
+        db=self.base/'codex/personal-work-agent/audit.sqlite3'
+        # settings 「しない」・印 false は何も開かない
+        self.assertEqual(self.event(cmd='cat ~/.codex/skills/quiet-tool/SKILL.md',call='q'),{})
+        marked=self.base/'home/.codex/skills/pdf-maker/SKILL.md'
+        marked.parent.mkdir(parents=True)
+        marked.write_text('---\nname: pdf-maker\nmetadata:\n  audit: false\n---\n',encoding='utf8')
+        self.assertEqual(self.event(cmd='cat '+str(marked),call='m'),{})
+        self.assertFalse(db.exists())
+        self.assertEqual(self.event('Stop',cmd=''),{})
+        # 印は設定より先: 設定が「する」でも、印が false なら開かない
+        (self.vault/'settings.md').write_text(SETTINGS+'- pdf-maker: する\n',encoding='utf8')
+        self.assertEqual(self.event(cmd='cat '+str(marked),call='m2'),{})
+        self.assertFalse(db.exists())
+        self.event(cmd=A,call='mine')
+        self.assertEqual([x[1] for x in self.rows()],['review-example'])
+
+    def test_unknown_skill_asks_once_and_never_blocks(self):
+        cmd='cat ~/.codex/skills/new-report/SKILL.md'
+        out=self.event(cmd=cmd,call='u1')
+        text=out['hookSpecificOutput']['additionalContext']
+        self.assertIn('new-report',text)
+        self.assertIn('audit_skills.py',text)
+        self.assertIn('1回だけ',text)
+        self.assertNotIn('decision',out)
+        self.assertEqual(self.event('PreToolUse',cmd),{})
+        self.assertEqual(self.event('Stop',cmd=''),{})
+        self.assertEqual(self.event(cmd=cmd,call='u2'),{})   # 同じ会話では、もう促さない
+        self.assertFalse((self.base/'codex/personal-work-agent/audit.sqlite3').exists() and self.rows())
+        self.assertEqual(self.event('Stop',cmd=''),{})
+        # 答えが「する」で記録されると、次から開く
+        argv=[sys.executable,'-B','-X','utf8',str(ROOT/'scripts/audit_skills.py'),'set','new-report','on']
+        self.call(argv)
+        self.event(cmd=cmd,call='u3')
+        self.assertEqual([x[1:] for x in self.rows()],[('new-report','open')])
+
+    def test_unreadable_settings_or_no_vault_never_blocks(self):
+        (self.vault/'settings.md').write_bytes(b'\xff\xfe garbage')
+        out=self.event(cmd=A,call='x')
+        self.assertNotIn('decision',out)
+        self.assertEqual(self.rows() if (self.base/'codex/personal-work-agent/audit.sqlite3').exists() else [],[])
+        self.env['WORK_AGENT_VAULT']=str(self.base/'missing')
+        self.assertNotIn('decision',self.event(cmd=B,call='y'))
         self.assertEqual(self.event('Stop',cmd=''),{})
         self.assertEqual(self.event('PreToolUse',B),{})

@@ -10,7 +10,7 @@
 | `scripts/study_log.py` | `study_log/1` | 学習記録の集計（`report` のみ。`init`・`record`・`lesson` は `saved` と出すだけ） | `exam`・`version`・`as_of`・`domains`・`review_due` | 0=成功、2=新しい形式の記憶フォルダなどの案内、1=記録の書式不正 |
 | `scripts/ai_usage.py` | `ai_usage/1` | 1週間（`--month` なら暦の1か月）の AI 利用の集計と、HTML の図の書き出し（`--json`） | `start`・`end`・`total_minutes`・`by_category`・`out`（`--month` では `month` も出る。`--if-last-weekday` で最後の平日でないとき、`--if-first-weekday` で最初の平日でないとき、`--if-missing`（`--week last` と使えば先週ぶんの週次）でそのHTMLがもうあるときは、書き出さず `skipped`=true と `reason` だけを出す） | 0=成功、1=書き出せない・新しい形式の記憶フォルダ、2=引数の誤り |
 | `scripts/ai_usage_count.py` | `ai_usage_count/1` | 1週間（`--week last` なら先週。`--month` なら暦の1か月）の AI 利用の集計だけ（`--json`。ファイルは書かない。`--if-last-weekday` の挙動は `ai_usage.py` と同じ） | `start`・`end`・`total_minutes`・`by_category`・`blocks`・`notes` | 0=成功、2=引数の誤り |
-| `scripts/growth_report.py` | `growth_report/1` | 週ごとの成長の数字（`--json`） | `ok`・`today`・`weeks`・`diary_days`（失敗のときは `ok`=false と `reason`） | 0=成功、1=記憶フォルダが無い・読めない（`--json` なら `ok`=false の JSON を出す） |
+| `scripts/growth_report.py` | `growth_report/1` | 週ごとの成長の数字（`--json`） | `ok`・`today`・`weeks`・`diary_days`・`audit`（失敗のときは `ok`=false と `reason`） | 0=成功、1=記憶フォルダが無い・読めない（`--json` なら `ok`=false の JSON を出す） |
 | `scripts/memory_quality.py` | `memory_quality/1` | 現行を優先した記憶の検索（`search`） | `matches`・`total`・`limit`・`truncated`・`scope` | 0=成功、2=記憶フォルダ未設定などの案内 |
 | `scripts/recall_project.py` | `recall_project/1` | 案件の記憶の想起（`search`）と、確認事項の記録（`ask`・`resolve`） | `lessons`・`relations`・`source_cards`・`questions`・`pending`・`decisions`（`ask`・`resolve` では `ask`・`state`） | 0=成功、2=案件の指定・構成の誤りなど（標準エラーに「エラー: …」） |
 | `scripts/project_folder.py` | `project_folder/1` | 案件のフォルダ（`<業務フォルダ>/projects/<案件名>/` の `context.md`・`rules.md`）の一覧（`list --json`）と作成（`new <案件名> --json`。既にあるファイルは上書きしない） | `business`・`folder`・`projects`（`new` では `folder`・`created`・`kept`・`copied_from`。`projects` の各要素は `name`・`kind`（`folder` か、旧い1ファイルの `note`）・`path`・`context`・`rules`） | 0=成功、2=案件名・構成の誤りなど（標準エラーに「エラー: …」）。`--json` なしは平易な日本語の文章を出す |
@@ -18,6 +18,7 @@
 | `scripts/work_checkpoint.py` | `work_checkpoint/1` | 作業の区切りの保存（`--save`）と再開（状態ファイルを読む） | `next_action`・`units`・`version`・`pending` | 0=成功、2=記憶フォルダ未設定などの案内、1=証拠の不足・版の不一致などの失敗 |
 | `scripts/diary_backfill.py` | `diary_backfill/1` | 日記の拾い直しのうち、前回の記憶整理の日から今日までをまとめて調べる `--since-last-run`（日ごとに、1日ぶんの出力と同じ中身）と、整理を終えた日を記録する `--mark-done`（1日ぶんの出力（`diary_backfill.py <日付>`）には名札を付けず、形も変えない） | `ok`・`dates`・`days`・`last_run`（`--mark-done` では `ok`・`last_run`、または `ok`=false と `reason`） | 0=成功、1=会話ログを読めない日がある・記録を書けない、2=引数の誤り |
 | `scripts/business_guard.py` | `business_guard/1` | 道具（メール・予定など）の実行の直前の点検の判定（`check`。試験・確かめ用。フックの入口は `hook.py pre-tool` で、入口ごとの形式を出す） | `decision`・`reason`（`decision` は `deny`・`ask`・`none`。決まらないときの `reason` は null。宛先・本文は出さない） | 0（判定を出す。記憶フォルダが無い・ファイルが無い・読めないときも `none`）。引数の誤りは2 |
+| `scripts/audit_skills.py` | `audit_skills/1` | 業務スキル（終わったあとに監査するスキル）かどうかの判定（`classify`。印 → 設定の節 → 未定の順）と、設定の節への書き込み（`set <名前> on` か `off`） | `name`・`audit`・`source`（`audit` は true・false・null（未定）。`source` は `marker`・`settings`・`shipped`・`unknown`。`set` では `name`・`audit`・`written`・`path`・`backup`） | 0=成功（`classify` は読めない・見つからないときも `unknown` で0）、2=`set` の記憶フォルダ未設定・名前が使えないなど（標準エラーに「エラー: …」） |
 
 `recall_project.py`（案件の想起）は、one-memory にも似た写しがある（別のリポジトリ。名札 `recall_project/1` は、どちらも変えない）。
 
