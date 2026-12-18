@@ -25,6 +25,7 @@ LEAVE_RULE = '旧い形と一字一句同じでないもの（利用者が自分
 PWA = 'personal-work-agent'
 ONE = 'one-memory'
 
+# model: 定期実行ごとのおすすめのモデルの重さ（light＝軽い／standard＝標準。0.56.0 で足した。モデルの名前は書かない。入口ごとの読み替えは docs/scheduling.md）。
 # kind: name（定期実行の名前）・request（依頼文）・time（時刻）。since: 今の形に変わった版（そのプラグインの版ではなく PWA の版）。
 SCHEDULES = [
     {
@@ -33,6 +34,7 @@ SCHEDULES = [
         'name': '記憶整理',
         'time': '月〜金 17:00',
         'request': 'dreaming の手順で記憶整理をして',
+        'model': 'standard',
         'old': [
             {'kind': 'name', 'value': '夜間の整理', 'since': '0.29.0'},
             {'kind': 'request', 'value': 'dreaming の手順で夜間の整理をして', 'since': '0.29.0'},
@@ -44,6 +46,7 @@ SCHEDULES = [
         'name': '今日の予定',
         'time': '月〜金 8:45',
         'request': 'briefing の手順で今日の予定を作って届けて',
+        'model': 'light',
         'old': [
             {'kind': 'time', 'value': '月〜金 9:00', 'since': '0.35.8', 'note': '旧い既定。月〜金 8:45 へ'},
         ],
@@ -54,6 +57,7 @@ SCHEDULES = [
         'name': 'Agent自己改善',
         'time': '月〜金 16:40',
         'request': 'self-improvement の手順でAgent自己改善をして',
+        'model': 'standard',
         'old': [
             {'kind': 'name', 'value': 'エージェント自己改善', 'since': '0.35.2'},
             {'kind': 'request', 'value': 'self-improvement の手順でエージェント自己改善をして', 'since': '0.35.2'},
@@ -71,6 +75,7 @@ SCHEDULES = [
         'name': 'メールの確認',
         'time': '毎日 8:30・12:00・15:00・16:30',
         'request': 'mail-check の手順でメールを確認して',
+        'model': 'light',
         'old': [
             {'kind': 'time', 'value': '毎日 8:30・12:00・15:00・16:40', 'since': '0.36.1', 'note': '旧い既定。毎日 8:30・12:00・15:00・16:30 へ'},
             {'kind': 'time', 'value': '毎日 9:15・12:00・18:00', 'since': '0.35.5', 'note': '旧い既定。毎日 8:30・12:00・15:00・16:30 へ'},
@@ -84,6 +89,7 @@ SCHEDULES = [
         'name': '週次活動レポート',
         'time': '毎週月曜 9:00',
         'request': 'ai-usage の手順で週次活動レポートを作って（先週ぶん）',
+        'model': 'light',
         'old': [
             {'kind': 'name', 'value': 'AI利用の図', 'since': '0.29.0'},
             {'kind': 'request', 'value': 'ai-usage の手順で今週のAI利用の図を作って', 'since': '0.29.0'},
@@ -100,6 +106,7 @@ SCHEDULES = [
         'name': '月次活動レポート',
         'time': '毎月の最初の平日 9:10',
         'request': 'ai-usage の手順で月次活動レポートを作って（先月ぶん。月の最初の平日だけ）',
+        'model': 'light',
         'old': [
             {'kind': 'name', 'value': 'AI利用の図', 'since': '0.29.0'},
             {'kind': 'request', 'value': 'ai-usage の手順で今月のAI利用の図を作って（今月の最後の平日だけ）', 'since': '0.29.0'},
