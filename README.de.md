@@ -181,7 +181,7 @@ Maßgeblich für die Regeln ist `skills/agent-core/SKILL.md`.
 
 ## Inhalt des Gedächtnisordners
 
-![Beispiel für den Inhalt eines Gedächtnisordners (Demo-Nutzer)](docs/images/memory-folder.png)
+![Beispiel für den Inhalt eines Gedächtnisordners (Demo-Nutzer)](docs/images/memory-folder.en.png)
 
 Das ist die Standardaufteilung, die die Ersteinrichtung anlegt. Die Namen lassen sich in der Konfigurationsdatei des Gedächtnisordners (`settings.md`) unter „tatsächliche Namen der Ausgangsdateien“ und „Aufbau der Themenordner“ ändern (ein bereits vorhandener Gedächtnisordner folgt seinen tatsächlichen Namen).
 

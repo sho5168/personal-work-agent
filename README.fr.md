@@ -181,7 +181,7 @@ La référence des règles est `skills/agent-core/SKILL.md`.
 
 ## Contenu du dossier de mémoire
 
-![Exemple du contenu d'un dossier de mémoire (utilisateur de démonstration)](docs/images/memory-folder.png)
+![Exemple du contenu d'un dossier de mémoire (utilisateur de démonstration)](docs/images/memory-folder.en.png)
 
 C'est l'organisation par défaut créée par la configuration initiale. Les noms peuvent être modifiés dans « nom réel des fichiers de départ » et « organisation des dossiers par thème » du fichier de configuration du dossier de mémoire (`settings.md`) (un dossier de mémoire déjà existant respecte ses noms réels).
 

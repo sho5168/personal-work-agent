@@ -181,7 +181,7 @@ Nguồn gốc của các quy tắc là `skills/agent-core/SKILL.md`.
 
 ## Nội dung thư mục bộ nhớ
 
-![Ví dụ nội dung thư mục bộ nhớ (người dùng minh họa)](docs/images/memory-folder.png)
+![Ví dụ nội dung thư mục bộ nhớ (người dùng minh họa)](docs/images/memory-folder.en.png)
 
 Đây là bố cục mặc định do bước thiết lập ban đầu tạo ra. Có thể đổi tên ở mục «tên thật của các tệp khởi đầu» và «cấu trúc thư mục theo chủ đề» trong tệp cấu hình của thư mục bộ nhớ (`settings.md`) (thư mục bộ nhớ đã có sẽ theo tên thật của nó).
 

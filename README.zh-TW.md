@@ -181,7 +181,7 @@ codex plugin add personal-work-agent@personal-work-agent
 
 ## 記憶資料夾裡有什麼
 
-![記憶資料夾內容範例（演示使用者）](docs/images/memory-folder.png)
+![記憶資料夾內容範例（演示使用者）](docs/images/memory-folder.en.png)
 
 這是首次設定生成的預設布局。名稱可以透過記憶資料夾的設定檔案（`settings.md`）中的"起點檔案的實際名稱"和"主題資料夾的結構"來更改（已有的記憶資料夾會沿用其實際名稱）。
 

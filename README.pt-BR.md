@@ -181,7 +181,7 @@ A fonte de referência das regras é `skills/agent-core/SKILL.md`.
 
 ## Conteúdo da pasta de memória
 
-![Exemplo do conteúdo de uma pasta de memória (usuário de demonstração)](docs/images/memory-folder.png)
+![Exemplo do conteúdo de uma pasta de memória (usuário de demonstração)](docs/images/memory-folder.en.png)
 
 É a estrutura padrão criada pela configuração inicial. Os nomes podem ser alterados em «nome real dos arquivos de partida» e «estrutura das pastas por tema» no arquivo de configuração da pasta de memória (`settings.md`) (uma pasta de memória já existente respeita os nomes reais).
 

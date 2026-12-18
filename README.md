@@ -181,7 +181,7 @@ The canonical rules are in `skills/agent-core/SKILL.md`.
 
 ## Inside a memory folder
 
-![An example memory folder (the demo user)](docs/images/memory-folder.png)
+![An example memory folder (the demo user)](docs/images/memory-folder.en.png)
 
 The default layout created by first-time setup. Names can be changed in the memory folder's settings file (`settings.md`) under "actual names of the entry files" and "theme folder layout" (an existing memory folder's actual names win).
 

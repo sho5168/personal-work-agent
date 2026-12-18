@@ -181,7 +181,7 @@ Sumber acuan aturan adalah `skills/agent-core/SKILL.md`.
 
 ## Isi folder memori
 
-![Contoh isi folder memori (pengguna demonstrasi)](docs/images/memory-folder.png)
+![Contoh isi folder memori (pengguna demonstrasi)](docs/images/memory-folder.en.png)
 
 Ini tata letak bawaan yang dibuat oleh pengaturan awal. Namanya bisa diubah pada «nama sebenarnya dari berkas awal» dan «susunan folder per tema» di berkas pengaturan folder memori (`settings.md`) (folder memori yang sudah ada mengikuti nama sebenarnya).
 

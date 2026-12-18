@@ -181,7 +181,7 @@ La fuente de referencia de las reglas es `skills/agent-core/SKILL.md`.
 
 ## Contenido de la carpeta de memoria
 
-![Ejemplo del contenido de una carpeta de memoria (usuario de demostración)](docs/images/memory-folder.png)
+![Ejemplo del contenido de una carpeta de memoria (usuario de demostración)](docs/images/memory-folder.en.png)
 
 Es la estructura por defecto que crea la configuración inicial. Los nombres se pueden cambiar en «nombre real de los archivos de partida» y «estructura de las carpetas por tema» del archivo de configuración de la carpeta de memoria (`settings.md`) (una carpeta de memoria ya existente respeta sus nombres reales).
 

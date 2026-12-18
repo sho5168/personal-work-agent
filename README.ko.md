@@ -181,7 +181,7 @@ codex plugin add personal-work-agent@personal-work-agent
 
 ## 기억 폴더의 내용
 
-![기억 폴더 내용의 예(데모용 사용자)](docs/images/memory-folder.png)
+![기억 폴더 내용의 예(데모용 사용자)](docs/images/memory-folder.en.png)
 
 초기 설정이 만드는 기본 배치입니다. 이름은 기억 폴더의 설정 파일(`settings.md`)에 있는 "시작 파일의 실제 이름", "주제별 폴더 구성"에서 바꿀 수 있습니다(이미 있는 기억 폴더는 그 실제 이름을 따릅니다).
 

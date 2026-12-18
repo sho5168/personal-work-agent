@@ -181,7 +181,7 @@ codex plugin add personal-work-agent@personal-work-agent
 
 ## 记忆文件夹里有什么
 
-![记忆文件夹内容示例（演示用户）](docs/images/memory-folder.png)
+![记忆文件夹内容示例（演示用户）](docs/images/memory-folder.en.png)
 
 这是首次设置生成的默认布局。名称可以通过记忆文件夹的设置文件（`settings.md`）中的"起点文件的实际名称"和"主题文件夹的结构"来更改（已有的记忆文件夹会沿用其实际名称）。
 
