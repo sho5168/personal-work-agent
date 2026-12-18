@@ -66,7 +66,8 @@
 | legacy_autoload | 土台 | 0.2.0 より前の自動読み込みの登録を、見つける・外す・登録し直す |
 | memory_boot | 記憶関連 | セッション開始で、記憶フォルダの要点と書く規則を渡す |
 | memory_append | 記憶関連 | 決定ログ・日記へ1行を、安全に追記する |
-| memory_compile | 記憶関連 | 記憶の原本から、引くための索引（.agent/build/）を作る |
+| memory_compile | 記憶関連 | 記憶の原本から、引くための索引（端末ごとの SQLite。使えないときは .agent/build/index.json）と要約・地図（.agent/build/）を作る |
+| recall_index | 記憶関連 | 端末ごとの SQLite の索引（記憶フォルダの外）。memory_compile が差分で作り、memory_recall が読み取り専用で引く。無い・古いときの背景での作り直しの起動 |
 | memory_recall | 記憶関連 | 依頼ごとに、索引から関係しそうな行を最大3行だけ渡す |
 | memory_quality | 記憶関連 | 現行の記憶を先に返す検索（読み取り専用） |
 | ledger | 記憶関連 | 端末ごとの追記台帳の読み方と行の形 |

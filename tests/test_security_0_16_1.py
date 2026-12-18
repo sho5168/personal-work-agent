@@ -30,6 +30,17 @@ BANNED = ('DummySecretClient', 'SecretProjX')
 SETTINGS = '# 設定\n\n## 機密の扱い（confidentiality）\n\n- 禁止語：%s\n' % ', '.join(BANNED)
 
 
+_LEGACY_INDEX = mock.patch.dict(os.environ, {'WORK_AGENT_INDEX_DB': '0'})   # この試験は、従来の index.json・cache.json の作り方（SQLite を使わないとき）を確かめる
+
+
+def setUpModule():
+    _LEGACY_INDEX.start()
+
+
+def tearDownModule():
+    _LEGACY_INDEX.stop()
+
+
 class Base(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
