@@ -342,6 +342,12 @@ class UpgradeHookFilesTests(unittest.TestCase):
                 found = commands(self.load(relative))
                 self.assertTrue(found)
                 for event, items in found.items():
+                    if name == 'claude' and event in ('PostToolUse', 'Stop'):
+                        self.assertEqual(len(items), 1)
+                        self.assertIn('scripts/audit_gate.py', items[0]['command'])
+                        self.assertIn('--host claude-code', items[0]['command'])
+                        self.assertEqual(items[0]['timeout'], 5)
+                        continue
                     if name == 'codex' and event in ('PreToolUse', 'PostToolUse', 'Stop', 'Interrupt'):
                         self.assertEqual(len(items), 2 if event == 'PreToolUse' else 1)
                         self.assertIn('scripts/audit_gate.py', items[-1]['command'])
@@ -362,7 +368,7 @@ class UpgradeHookFilesTests(unittest.TestCase):
             with self.subTest(name):
                 before, after = commands(json.loads(self.PREVIOUS[name])), commands(self.load(relative))
                 dropped = {'Stop', 'Interrupt'} if name == 'codex' else set()   # 0.31.0 で Codex の Stop・Interrupt を外した
-                added = {'claude': {'PreToolUse'}, 'codex': {'PreToolUse', 'PostToolUse', 'Stop', 'Interrupt'}, 'cursor': {'beforeMCPExecution'}}.get(name, set())   # 0.51.0 で道具の直前の点検を足した
+                added = {'claude': {'PreToolUse', 'PostToolUse', 'Stop'}, 'codex': {'PreToolUse', 'PostToolUse', 'Stop', 'Interrupt'}, 'cursor': {'beforeMCPExecution'}}.get(name, set())   # 0.51.0 で道具の直前の点検を足した
                 self.assertEqual(set(before) - dropped, set(after) - added)
                 for event, items in before.items():
                     if event in dropped:
@@ -394,6 +400,8 @@ class UpgradeHookFilesTests(unittest.TestCase):
             for event, items in commands(self.load(relative)).items():
                 if host == 'codex' and event in ('PostToolUse', 'Stop', 'Interrupt'):
                     self.assertIn('${PLUGIN_ROOT}/scripts/audit_gate.py', items[0]['command'])
+                elif host == 'claude-code' and event in ('PostToolUse', 'Stop'):
+                    self.assertIn('${CLAUDE_PLUGIN_ROOT}/scripts/audit_gate.py', items[0]['command'])
                 else:
                     self.assertIn('--host ' + host, items[0]['command'])
 

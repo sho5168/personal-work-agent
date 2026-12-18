@@ -1,5 +1,5 @@
 {
-  "description": "セッション開始で、記憶フォルダの要点と書く規則と出力形式の規則を入れ、案件の手順をデータの境界の外で渡す。初回設定が済んでいなければ、設定を始めるか利用者に尋ねる文脈を入れる。依頼ごとに、関係しそうな記憶を最大3行だけ先回りで渡す。あわせて、同梱の memory-dreaming が Claude Code 自身のメモリを読み取り専用で点検し、気になる点があるときだけ案内する（セッション終了では時刻を記録するだけ。止めるときは ~/.claude/memory-dreaming/settings.json に {\"hooks\": false}）。あわせて、MCP の道具（メール・予定など）の実行の直前に、業務ルール（business-rules.md）の（guard）の欄を点検し、止める・確認を求める（決めなければ何もしない。手すりであって、安全の境界のすべてではない）（Claude Code 用。イベントごとに scripts/hook.py を1回呼び、部品を順に動かす。どの失敗でも会話を止めない）。",
+  "description": "セッション開始で、記憶フォルダの要点と書く規則と出力形式の規則を入れ、案件の手順をデータの境界の外で渡す。初回設定が済んでいなければ、設定を始めるか利用者に尋ねる文脈を入れる。依頼ごとに、関係しそうな記憶を最大3行だけ先回りで渡す。あわせて、同梱の memory-dreaming が Claude Code 自身のメモリを読み取り専用で点検し、気になる点があるときだけ案内する（セッション終了では時刻を記録するだけ。止めるときは ~/.claude/memory-dreaming/settings.json に {\"hooks\": false}）。あわせて、MCP の道具（メール・予定など）の実行の直前に、業務ルール（business-rules.md）の（guard）の欄を点検し、止める・確認を求める（決めなければ何もしない。手すりであって、安全の境界のすべてではない）あわせて、業務スキル（スキルの印か設定の一覧で決める）の実行後に監査が記録されないまま終わろうとしたとき、終わる前に1回だけ監査へ戻す（Claude Code 用。イベントごとに scripts/hook.py を1回呼び、部品を順に動かす。どの失敗でも会話を止めない）。",
   "hooks": {
     "SessionStart": [
       {
@@ -30,6 +30,29 @@
           {
             "type": "command",
             "command": "python3 -X utf8 \"${CLAUDE_PLUGIN_ROOT}/scripts/hook.py\" session-end --host claude-code 2>/dev/null || py -3 -X utf8 \"${CLAUDE_PLUGIN_ROOT}/scripts/hook.py\" session-end --host claude-code 2>/dev/null || python -X utf8 \"${CLAUDE_PLUGIN_ROOT}/scripts/hook.py\" session-end --host claude-code 2>/dev/null || true",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "^(Skill|Read|Bash)$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 -B -X utf8 \"${CLAUDE_PLUGIN_ROOT}/scripts/audit_gate.py\" --host claude-code 2>/dev/null || py -3 -B -X utf8 \"${CLAUDE_PLUGIN_ROOT}/scripts/audit_gate.py\" --host claude-code 2>/dev/null || python -B -X utf8 \"${CLAUDE_PLUGIN_ROOT}/scripts/audit_gate.py\" --host claude-code 2>/dev/null || true",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 -B -X utf8 \"${CLAUDE_PLUGIN_ROOT}/scripts/audit_gate.py\" --host claude-code 2>/dev/null || py -3 -B -X utf8 \"${CLAUDE_PLUGIN_ROOT}/scripts/audit_gate.py\" --host claude-code 2>/dev/null || python -B -X utf8 \"${CLAUDE_PLUGIN_ROOT}/scripts/audit_gate.py\" --host claude-code 2>/dev/null || true",
             "timeout": 5
           }
         ]
