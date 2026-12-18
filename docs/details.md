@@ -348,7 +348,7 @@ python3 -X utf8 -m unittest discover -s tests
 
 ## Status
 
-Version 0.52.1. Public repository (MIT License). An entry to the Google AI Challenge (Google Japan), Work & Learning category.
+Version 0.52.2. Public repository (MIT License). An entry to the Google AI Challenge (Google Japan), Work & Learning category.
 
 **Working** (verified by automated tests, which run on Linux with Python 3.9 and 3.13, and on Windows with Python 3.13):
 
