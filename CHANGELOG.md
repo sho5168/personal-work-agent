@@ -2,6 +2,14 @@
 
 新しい版が上。各版に「既存ユーザーへの影響」を1行書く（`なし` / `自動で移行` / `操作が必要（…）`）。書き方は `CONTRIBUTING.md`、形式を変えたときの移行は `docs/migrations.md`）。0.22.0 以前は git の履歴から短くまとめ直したもの。
 
+## 0.57.0
+
+- トークン節約の部品（0.56.0）を、手順書・指揮の文につないだ（モデルに見える文を変える専用の版）。
+  - 業務スキルの監査を、軽いモデルの監査係に任せる: Claude Code は新しい `claude-agents/pwa-auditor.md`（`model: haiku`・読み取りの道具だけ。`.claude-plugin/plugin.json` の `agents` で指す）、Antigravity は新しい `agents/pwa-auditor.md`（`model: flash`）。Codex は `scripts/audit_agent.py install --host codex` で写すカスタムエージェント `pwa_auditor`（`work-setup` が Codex のときだけ、1回尋ねる）。`audit-skill-run` と `rules/AGENTS.md`（指揮の文。`rules/personal-work-agent.mdc`・スキル `using-personal-work-agent` は作り直した）は、係があれば点検を任せ（スキルの SKILL.md のパス・依頼・成果物と記録のパス・やったことの短い事実を渡す）、`[監査]` の1行と報告は呼んだ側が行い、係が無い・失敗したときは今までどおり自分で点検する。Codex の `audit_gate.py` の手順は変えていない。
+  - 空振りの定期実行を先に終える: `dreaming`・`self-improvement` の定期実行は、最初に `run_gate.py check` を実行し、`run` が false なら何も書かず静かに終える（迷えば動かす）。`self-improvement` は終わりに `run_gate.py mark-done self-improvement` を実行する。
+  - 定期実行の登録で、おすすめのモデル（`upkeep.py schedules` の軽い／標準）を、アプリの道具が選べるときだけ付ける（`setup`）。選べないときは、まとめに1行添える。
+- 既存ユーザーへの影響: なし（登録済みの定期実行・設定は変わらない。フックは変えていないので、Codex の承認し直しは要らない。Codex の監査係は、`work-setup` を次に通したときに1回だけ尋ねる。Claude Code・Antigravity は、更新すると監査係が自動で入る）
+
 ## 0.56.0
 
 - トークンを節約するための部品を足した（部品だけ。手順書・指揮の文・フックが出す文は変えていない。つなぐのは次の版）。

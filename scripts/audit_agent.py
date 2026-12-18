@@ -9,7 +9,7 @@
 - 印が無い・印の sha256 が合わない（自分で直した）・同じ名前の別のファイルは、上書きしない（state が modified・foreign。何もしない）。
 - 出力は JSON（契約 audit_agent/1）: state（absent・current・outdated・modified・foreign）・path・action（install のとき。installed・updated・unchanged・skipped）・backup。
   終了コードは、成功・何もしない（skipped を含む）が 0、書き込みに失敗したときが 1、引数の誤りが 2。
-- Claude Code・Antigravity の監査係は、別の版で足す。--host は codex だけ。
+- Claude Code・Antigravity の監査係は、プラグインの agents/ のファイル（claude-agents/・agents/）で、写さなくてよい。--host は codex だけ。
 """
 import argparse
 import hashlib
