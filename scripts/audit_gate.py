@@ -1,4 +1,4 @@
-"""Codex lifecycle gate. Only hooks write state; no transcript or shell history is stored."""
+"""Codex / Claude Code lifecycle gate. Only hooks write state; no transcript or shell history is stored."""
 import hashlib
 import json
 import os
@@ -16,6 +16,9 @@ NAME = r'[A-Za-z0-9][A-Za-z0-9_.-]{0,119}'
 PATH = re.compile(r'(?:^|/)(?:skills|migrated-command-skills)/(\.system/)?(' + NAME +
                   r')/(SKILL\.md\b|scripts/[\w.-]+)', re.I)
 MARK = 'PWA_AUDIT_RECEIPT:'
+MAX_BLOCKS = 3  # 1会話で Stop を止める回数の上限。満たせない門で堂々巡りしない
+STOP_REASON = '業務スキルの実行後の漏れ確認がまだ記録されていないため、終わる前に確認する。\n'
+GIVE_UP = '業務スキルの実行後の漏れ確認が記録されないまま終わりました（停止は上限の%d回に達したため）。必要なら、あとで監査を行ってください。' % MAX_BLOCKS
 
 
 def internal_names():
@@ -63,7 +66,8 @@ def detect(event):
     if not isinstance(cmd,str):
         cmd=''
     if tool == 'skill':
-        names = [args.get('skill', '').split(':')[-1]]
+        skill = args.get('skill', args.get('name', ''))
+        names = [skill.split(':')[-1]] if isinstance(skill, str) else []
     else:
         src = str(args.get('file_path') or args.get('path') or cmd).replace('\\', '/')
         if re.search(r'\baudit_gate\.py["\x27]?\s+submit\b', src):
@@ -180,7 +184,7 @@ def receipt(event):
     return json.loads(bytes.fromhex(payload).decode())
 
 
-def handle(e, directory):
+def handle(e, directory, host='codex'):
     event=e['hook_event_name']
     if event=='Stop' and e.get('stop_hook_active') is True:
         return {}  # already continued by a Stop hook: never block twice in a row
@@ -202,6 +206,7 @@ def handle(e, directory):
         db.execute('CREATE TABLE IF NOT EXISTS runs(id TEXT PRIMARY KEY,session TEXT,skill TEXT,status TEXT,record TEXT,created DEFAULT CURRENT_TIMESTAMP)')
         db.execute('CREATE TABLE IF NOT EXISTS seen(session TEXT,call TEXT,PRIMARY KEY(session,call))')
         db.execute('CREATE TABLE IF NOT EXISTS asked(session TEXT,skill TEXT,PRIMARY KEY(session,skill))')
+        db.execute('CREATE TABLE IF NOT EXISTS stops(session TEXT PRIMARY KEY,n INTEGER)')
         db.execute('BEGIN IMMEDIATE')
         try:
             row=db.execute("SELECT id,skill FROM runs WHERE session=? AND status='open' ORDER BY rowid LIMIT 1",(session,)).fetchone()
@@ -209,7 +214,15 @@ def handle(e, directory):
                 db.execute("UPDATE runs SET status='interrupted' WHERE session=? AND status='open'",(session,))
                 return {}
             if event=='Stop':
-                return context(event,instructions(row)) if row else {}
+                if not row:
+                    return {}
+                done=db.execute('SELECT n FROM stops WHERE session=?',(session,)).fetchone()
+                done=done[0] if done else 0
+                if done>=MAX_BLOCKS:
+                    db.execute("UPDATE runs SET status='unrecorded' WHERE session=? AND status='open'",(session,))
+                    return {'systemMessage':GIVE_UP}
+                db.execute('INSERT OR REPLACE INTO stops VALUES(?,?)',(session,done+1))
+                return context(event,STOP_REASON+instructions(row))
             explicit='audit_gate.py' in str(e.get('tool_input')) and 'begin' in str(e.get('tool_input'))
             if event=='PreToolUse':
                 if len(names)>1:
@@ -235,6 +248,8 @@ def handle(e, directory):
             if isinstance(resp,dict) and (resp.get('exit_code',0)!=0 or resp.get('isError')):
                 return {}
             call=e.get('tool_use_id')
+            if not call and host=='claude-code':  # 古い Claude Code は tool_use_id を渡さない
+                call=hashlib.sha256(json.dumps([e.get('tool_name'),e.get('tool_input')],sort_keys=True,default=str).encode()).hexdigest()
             if not call:
                 raise ValueError('tool_use_id')
             if not db.execute('INSERT OR IGNORE INTO seen VALUES(?,?)',(session,call)).rowcount:
@@ -293,8 +308,12 @@ def run_hook():
         e = json.load(sys.stdin)
         if isinstance(e, dict):
             event = e.get('hook_event_name')
-        folder = Path(os.environ.get('CODEX_HOME') or Path.home()/'.codex')/'personal-work-agent'
-        out = handle(e, folder)
+        host = 'claude-code' if sys.argv[1:3] == ['--host', 'claude-code'] else 'codex'
+        if host == 'claude-code':
+            base = Path(os.environ.get('CLAUDE_CONFIG_DIR') or Path.home()/'.claude')
+        else:
+            base = Path(os.environ.get('CODEX_HOME') or Path.home()/'.codex')
+        out = handle(e, base/'personal-work-agent', host)
         if not isinstance(out, dict):
             out = safe_output(event)
     except BaseException:

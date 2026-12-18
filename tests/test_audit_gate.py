@@ -288,3 +288,129 @@ class AuditGate(unittest.TestCase):
         self.assertNotIn('decision',self.event(cmd=B,call='y'))
         self.assertEqual(self.event('Stop',cmd=''),{})
         self.assertEqual(self.event('PreToolUse',B),{})
+
+
+CLAUDE=json.loads((ROOT/'hooks/hooks.json').read_text(encoding='utf8'))['hooks']
+
+
+class AuditGateClaudeCode(unittest.TestCase):
+    """Claude Code の PostToolUse・Stop を、仮の HOME で本物のコマンドとして動かす。"""
+    def setUp(self):
+        tmp=tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.base=Path(tmp.name)
+        self.vault=self.base/'vault'
+        self.vault.mkdir()
+        (self.vault/'settings.md').write_text(SETTINGS,encoding='utf8')
+        home=self.base/'home'
+        home.mkdir()
+        self.env=dict(os.environ,CLAUDE_CONFIG_DIR=str(self.base/'claude'),CODEX_HOME=str(self.base/'codex'),
+                      HOME=str(home),USERPROFILE=str(home),
+                      WORK_AGENT_VAULT=str(self.vault),WORK_AGENT_CONFIG=str(self.base/'none.json'))
+        self.session='cc'
+        self.db=self.base/'claude/personal-work-agent/audit.sqlite3'
+
+    def entry(self,event):
+        entry,=[v for v in CLAUDE[event] if 'audit_gate.py' in str(v)]
+        return entry
+
+    def run_hook(self,event,stdin):
+        first=self.entry(event)['hooks'][0]['command'].split(' 2>/dev/null ||')[0]
+        argv=[v.replace('$'+'{CLAUDE_PLUGIN_ROOT}',str(ROOT)) for v in shlex.split(first)]
+        proc=subprocess.run([sys.executable]+argv[1:],env=self.env,cwd=self.base,input=stdin,
+                            capture_output=True,encoding='utf8')
+        self.assertEqual(proc.returncode,0)
+        return json.loads(proc.stdout) if proc.stdout.strip() else {}
+
+    def post(self,tool,tool_input,response=None,call=None):
+        self.assertTrue(re.match(self.entry('PostToolUse')['matcher'],tool))
+        body=dict(hook_event_name='PostToolUse',session_id=self.session,transcript_path='x',cwd=str(self.base),
+                  tool_name=tool,tool_input=tool_input,tool_response=response or {})
+        if call:
+            body['tool_use_id']=call
+        return self.run_hook('PostToolUse',json.dumps(body))
+
+    def stop(self,**extra):
+        body=dict(hook_event_name='Stop',session_id=self.session,transcript_path='x',cwd=str(self.base),stop_hook_active=False)
+        body.update(extra)
+        return self.run_hook('Stop',json.dumps(body))
+
+    def rows(self):
+        with closing(sqlite3.connect(self.db)) as db:
+            return db.execute('SELECT id,skill,status FROM runs ORDER BY rowid').fetchall()
+
+    def submit(self,rid):
+        f=self.base/'proof.json'
+        f.write_text(json.dumps(GOOD),encoding='utf8')
+        argv=[sys.executable,'-B','-X','utf8',str(GATE),'submit',rid,str(f)]
+        packet=subprocess.run(argv,env=self.env,capture_output=True,encoding='utf8',check=True).stdout
+        return self.post('Bash',{'command':subprocess.list2cmdline(argv)},
+                         {'stdout':packet,'stderr':'','interrupted':False},call='sub')
+
+    def test_skill_tool_then_stop_blocks_until_receipt(self):
+        out=self.post('Skill',{'skill':'review-example'},call='t1')
+        self.assertIn('additionalContext',out['hookSpecificOutput'])
+        self.assertEqual(self.rows()[0][1:],('review-example','open'))
+        blocked=self.stop()
+        self.assertEqual(blocked['decision'],'block')
+        self.assertIn('漏れ確認がまだ記録されていない',blocked['reason'])
+        self.assertNotIn('絶対',blocked['reason'])
+        self.assertIn('記録済み',str(self.submit(self.rows()[0][0])))
+        self.assertEqual(self.rows()[0][2],'ok')
+        self.assertEqual(self.stop(),{})
+
+    def test_plugin_qualified_skill_and_read_and_script(self):
+        self.post('Skill',{'skill':'some-plugin:review-example'},call='a')
+        self.assertEqual(self.rows()[-1][1],'review-example')
+        self.post('Read',{'file_path':str(self.base/'home/.claude/skills/custom-job/SKILL.md')},call='b')
+        self.assertEqual(self.rows()[-1][1],'custom-job')
+        self.post('Bash',{'command':'python "$HOME/.claude/skills/simulate-example/scripts/dry_run.py"'},call='c')
+        self.assertEqual(self.rows()[-1][1],'simulate-example')
+
+    def test_stop_hook_active_passes(self):
+        self.post('Skill',{'skill':'review-example'},call='t1')
+        self.assertEqual(self.stop(stop_hook_active=True),{})
+        self.assertEqual(self.rows()[0][2],'open')
+
+    def test_retry_cap_lets_it_stop_with_message(self):
+        self.post('Skill',{'skill':'review-example'},call='t1')
+        for _ in range(3):
+            self.assertEqual(self.stop()['decision'],'block')
+        out=self.stop()
+        self.assertNotIn('decision',out)
+        self.assertIn('記録されないまま',out['systemMessage'])
+        self.assertEqual(self.rows()[0][2],'unrecorded')
+        self.assertEqual(self.stop(),{})
+
+    def test_shipped_internal_skill_never_blocks(self):
+        for name in ('setup','briefing','audit-skill-run'):
+            self.assertEqual(self.post('Skill',{'skill':name},call=name),{})
+        self.assertEqual(self.post('Skill',{'skill':'personal-work-agent:dream'},call='d'),{})
+        self.assertFalse(self.db.exists())
+        self.assertEqual(self.stop(),{})
+
+    def test_not_a_business_skill_or_no_skill(self):
+        self.assertEqual(self.post('Skill',{'skill':'quiet-tool'},call='q'),{})
+        self.assertEqual(self.post('Bash',{'command':'ls'},call='l'),{})
+        self.assertFalse(self.db.exists())
+        self.assertEqual(self.stop(),{})
+
+    def test_without_tool_use_id_still_opens_once(self):
+        self.post('Skill',{'skill':'review-example'})
+        self.post('Skill',{'skill':'review-example'})
+        self.assertEqual(len(self.rows()),1)
+
+    def test_malformed_input_gives_no_block(self):
+        self.post('Skill',{'skill':'review-example'},call='t1')
+        for stdin in ('not json','','[]','{}',json.dumps({'hook_event_name':'Stop'}),
+                      json.dumps({'hook_event_name':'Stop','session_id':'zz','stop_hook_active':'x'})):
+            self.assertEqual(self.run_hook('Stop',stdin),{},stdin)
+        out=self.run_hook('PostToolUse','not json')
+        self.assertNotIn('decision',out)
+        self.db.write_bytes(b'garbage'*100)
+        self.assertEqual(self.stop(),{})
+
+    def test_claude_state_is_separate_from_codex(self):
+        self.post('Skill',{'skill':'review-example'},call='t1')
+        self.assertTrue(self.db.exists())
+        self.assertFalse((self.base/'codex').exists())

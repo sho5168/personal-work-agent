@@ -2,6 +2,12 @@
 
 新しい版が上。各版に「既存ユーザーへの影響」を1行書く（`なし` / `自動で移行` / `操作が必要（…）`）。書き方は `CONTRIBUTING.md`、形式を変えたときの移行は `docs/migrations.md`）。0.22.0 以前は git の履歴から短くまとめ直したもの。
 
+## 0.58.0
+
+- Claude Code でも、業務スキルのあとの監査を、終わる前に確かめるようにした（これまでは Codex だけだった）。`hooks/hooks.json` に PostToolUse（`Skill|Read|Bash`）と Stop を足し、`scripts/audit_gate.py` を `--host claude-code` で呼ぶ。業務スキル（`audit_skills.py` が決める）を Skill ツール・SKILL.md の読み取り・スキルのスクリプトの実行で検知し、監査が記録されないまま終わろうとしたときだけ、1回だけ監査へ戻す（`stop_hook_active` のときは止めない）。状態は `~/.claude/personal-work-agent/audit.sqlite3`（`CLAUDE_CONFIG_DIR` があればその下）に置く。Claude Code に Interrupt は無いので使わない。どの失敗でも会話を止めない。
+- 止める回数に上限（1会話で3回）を足した（Codex も同じ）。上限を超えたら止めず、監査が記録されなかったことを `systemMessage` で知らせる。
+- 既存ユーザーへの影響: 操作が必要（Claude Code: 更新すると、業務スキルのあとで監査を忘れたとき、終わる前に1回だけ監査へ戻される。フックの承認を求められたら承認する。Codex: 変わらない。止める回数の上限だけ足した）
+
 ## 0.57.0
 
 - トークン節約の部品（0.56.0）を、手順書・指揮の文につないだ（モデルに見える文を変える専用の版）。
