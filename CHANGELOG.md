@@ -2,6 +2,13 @@
 
 新しい版が上。各版に「既存ユーザーへの影響」を1行書く（`なし` / `自動で移行` / `操作が必要（…）`）。書き方は `CONTRIBUTING.md`、形式を変えたときの移行は `docs/migrations.md`）。0.22.0 以前は git の履歴から短くまとめ直したもの。
 
+## 0.59.0
+
+- モデルが読む文（`rules/AGENTS.md`・各 SKILL.md・生成物の `rules/personal-work-agent.mdc`）の強い言い方（必ず・絶対・太字など）を減らし、規則に理由を添えた。守る内容と挙動は同じ。言い方だけを穏やかにした。
+- 監査の案内を、Codex だけでなく Claude Code にも当てはまる形に直した（フックが業務スキルを自動で見つける。既に文脈にあるときや見つからなかったときだけ `audit_gate.py begin` を単独で実行する。フックが使えないときは手で監査し、自動の管理が止まっていることを伝える）。`skills/audit-skill-run/SKILL.md` も「Codex と Claude Code では」に直した。
+- `tests/test_calm_wording.py` を足した（モデルが読む文に強い言い方が戻らないことを点検する）。
+- 既存ユーザーへの影響: なし（言い方が穏やかになり、規則に理由が付いた。挙動は同じ）
+
 ## 0.58.0
 
 - Claude Code でも、業務スキルのあとの監査を、終わる前に確かめるようにした（これまでは Codex だけだった）。`hooks/hooks.json` に PostToolUse（`Skill|Read|Bash`）と Stop を足し、`scripts/audit_gate.py` を `--host claude-code` で呼ぶ。業務スキル（`audit_skills.py` が決める）を Skill ツール・SKILL.md の読み取り・スキルのスクリプトの実行で検知し、監査が記録されないまま終わろうとしたときだけ、1回だけ監査へ戻す（`stop_hook_active` のときは止めない）。状態は `~/.claude/personal-work-agent/audit.sqlite3`（`CLAUDE_CONFIG_DIR` があればその下）に置く。Claude Code に Interrupt は無いので使わない。どの失敗でも会話を止めない。

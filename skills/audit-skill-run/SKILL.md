@@ -39,7 +39,7 @@ description: 業務スキルを1回実行し終えたあと、そのスキルの
 
 ## 記録と報告
 
-- 結果は、作業記録（日記のログ）に1行だけ残す。形は `[監査] <スキル名> — ok・指摘0件`（verdict は ok／issue／pending。指摘は未済みの数）。（分類）の後ろに付ける。Codex では、フックが示す形（scope・checked・steps・finding・verdict）の記録を `audit_gate.py submit` で出す
+- 結果は、作業記録（日記のログ）に1行だけ残す。形は `[監査] <スキル名> — ok・指摘0件`（verdict は ok／issue／pending。指摘は未済みの数）。（分類）の後ろに付ける。Codex と Claude Code では、フックが示す形（scope・checked・steps・finding・verdict）の記録を `audit_gate.py submit` で出す
 - 未済みも確かめられないも無ければ、記録の1行だけで静かに終える。利用者へは何も付け足さない
 - 未済み・確かめられない点があるときだけ、短く報告する（どの手順が、どの根拠で）。直す・やり直すのは、利用者が頼んだときだけ
 
