@@ -7,6 +7,8 @@
 - 写した版には、先頭の行を `# pwa-managed: pwa-auditor v<番号> sha256=<その下の中身の sha256>` にする。あとで、この印があり、かつ印の sha256 が
   いまの中身と合っていれば「このプラグインが写したままの古い版」とみなして、新しい版へ置き換える（置き換える前に <CODEX_HOME>/personal-work-agent/backups/ へ控えを取る）。
 - 印が無い・印の sha256 が合わない（自分で直した）・同じ名前の別のファイルは、上書きしない（state が modified・foreign。何もしない）。
+- model の行は、雛形の {{model}} を scripts/model_catalog.py の対応表（codex の軽い）で埋めて書く。対応表が変わると、写したままの版は outdated になり、
+  セッション開始の upkeep（upkeep.py。codex のときだけ）が refresh() で、控えを取って置き換える（無い・自分で直したものには何もしない）。
 - 出力は JSON（契約 audit_agent/1）: state（absent・current・outdated・modified・foreign）・path・action（install のとき。installed・updated・unchanged・skipped）・backup。
   終了コードは、成功・何もしない（skipped を含む）が 0、書き込みに失敗したときが 1、引数の誤りが 2。
 - Claude Code・Antigravity の監査係は、プラグインの agents/ のファイル（claude-agents/・agents/）で、写さなくてよい。--host は codex だけ。
@@ -20,6 +22,8 @@ import shutil
 import sys
 from datetime import datetime
 from pathlib import Path
+
+import model_catalog
 
 CONTRACT = 'audit_agent/1'
 AGENT_FILE = 'pwa-auditor.toml'
@@ -50,13 +54,22 @@ def digest(body):
     return hashlib.sha256(body.encode('utf-8')).hexdigest()
 
 
+def fill(body):
+    """雛形の {{model}}・{{effort}} を、モデルの対応表（model_catalog。codex の軽い）で埋める。"""
+    model = model_catalog.get('codex', 'light')
+    level = model_catalog.effort('codex', 'light')
+    if not model or not level:
+        raise ValueError('モデルの対応表に codex の軽いモデルがありません')
+    return body.replace('{{model}}', model).replace('{{effort}}', level)
+
+
 def read_template():
-    """(版, 中身)。雛形の先頭の行が印でなければ ValueError。"""
+    """(版, 中身)。雛形の先頭の行が印でなければ ValueError。中身は対応表で埋めたもの（対応表が変われば、写したままの版は outdated になる）。"""
     head, body = split_text(template_path().read_text(encoding='utf-8-sig'))
     found = MARK.match(head)
     if not found:
         raise ValueError('雛形の先頭の行が印になっていません')
-    return int(found.group(1)), body
+    return int(found.group(1)), fill(body)
 
 
 def rendered(version, body):
@@ -118,6 +131,17 @@ def install(path=None, now=None):
     write_text(path, rendered(new_version, body))
     report.update(action='updated' if state == 'outdated' else 'installed', backup=str(backup) if backup else None, state='current')
     return report
+
+
+def refresh(now=None):
+    """セッション開始用。写したままの古い版（outdated）だけを、控えを取って新しい版へ置き換える。無い・自分で直した・別のファイルには触れない。
+    例外は出さない（失敗しても会話を止めない）。置き換えたとき True。"""
+    try:
+        if classify()[0] != 'outdated':
+            return False
+        return install(now=now).get('action') == 'updated'
+    except Exception:
+        return False
 
 
 def main(argv=None):
