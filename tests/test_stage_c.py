@@ -27,6 +27,7 @@ sys.path.insert(0, str(SCRIPTS))
 import agent_paths  # noqa: E402
 import conductor  # noqa: E402
 import hook  # noqa: E402
+import helpers  # noqa: E402,F401
 import memory_boot  # noqa: E402
 import memory_compile  # noqa: E402
 import memory_extension  # noqa: E402
@@ -232,8 +233,8 @@ class ProjectRulesComponentTests(Base):
         (self.vault / 'work' / 'demo' / 'Lessons').mkdir(parents=True)   # 案件が1つ（案件の手順文は、案件があるときだけ渡る）
 
     def test_components_are_registered_in_order(self):
-        self.assertEqual(hook.registered('session-start', 'cursor'), ['project_rules', 'memory_boot', 'upkeep'])
-        self.assertEqual(hook.registered('session-start', 'claude-code'), ['project_rules', 'conductor', 'memory_boot', 'upkeep', 'memory_hook:session-start'])
+        self.assertEqual(hook.registered('session-start', 'cursor'), ['project_rules', 'memory_boot', 'upkeep', 'recall_index'])
+        self.assertEqual(hook.registered('session-start', 'claude-code'), ['project_rules', 'conductor', 'memory_boot', 'upkeep', 'recall_index', 'memory_hook:session-start'])
         self.assertEqual(hook.registered('session-start', 'codex')[-1], 'memory_hook:session-start')   # Codex 自身のメモリの点検
         self.assertNotIn('memory_hook:session-start', hook.registered('session-start', 'antigravity'))
         self.assertEqual(hook.registered('prompt', 'claude-code'), ['memory_recall'])
