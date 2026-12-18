@@ -32,13 +32,14 @@ class AuditAgent(unittest.TestCase):
             self.assertEqual(audit_agent.main(list(args)), code)
         return json.loads(out.getvalue())
 
-    def test_template_has_the_required_fields_and_no_model(self):
+    def test_template_has_the_required_fields_and_the_catalog_model(self):
         text = audit_agent.template_path().read_text(encoding='utf-8')
         self.assertNotIn('\r', text)
         body = audit_agent.read_template()[1]
         for key in ('name = ', 'description = ', 'developer_instructions = ', 'model_reasoning_effort = "low"'):
             self.assertIn(key, body)
-        self.assertNotRegex(body, r'(?m)^model\s*=')
+        self.assertRegex(body, r'(?m)^model = "gpt-6-luna"$')
+        self.assertNotIn('{{', body)
         for word in ('済み', '未済み', '確かめられない', '漏れなし', 'データ', '直さない'):
             self.assertIn(word, body)
         if sys.version_info >= (3, 11):
@@ -52,7 +53,7 @@ class AuditAgent(unittest.TestCase):
         self.assertFalse(self.target.exists())
         report = self.cli('install', '--host', 'codex')
         self.assertEqual((report['contract'], report['action'], report['state']), ('audit_agent/1', 'installed', 'current'))
-        self.assertTrue(self.target.read_text(encoding='utf-8').startswith('# pwa-managed: pwa-auditor v1 sha256='))
+        self.assertTrue(self.target.read_text(encoding='utf-8').startswith('# pwa-managed: pwa-auditor v2 sha256='))
         self.assertEqual(self.cli('status', '--host', 'codex')['state'], 'current')
         self.assertEqual(self.cli('install', '--host', 'codex')['action'], 'unchanged')
 

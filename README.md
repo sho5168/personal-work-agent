@@ -144,7 +144,7 @@ Folder names can be changed (the memory folder in the demo video uses `topics/` 
 
 ## Status
 
-Version 0.63.0. Public repository (MIT License). An entry to the Google AI Challenge (Google Japan), Work & Learning category.
+Version 0.64.0. Public repository (MIT License). An entry to the Google AI Challenge (Google Japan), Work & Learning category.
 
 ## License
 

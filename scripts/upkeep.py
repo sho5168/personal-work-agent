@@ -25,6 +25,8 @@ import shutil
 import sys
 from pathlib import Path
 
+import audit_agent
+import model_catalog
 import plugin_identity
 import upkeep_rules
 import vault_format
@@ -34,6 +36,15 @@ STATE_NAME = 'upkeep.json'
 DESKTOP_HOSTS = ('claude-code', 'codex', 'antigravity')   # 定期実行を持つデスクトップアプリの入口。cursor には定期実行の見直しを促さない
 SOURCES = (None, 'startup', 'resume')                    # SessionStart の起動の種類。clear・compact では促さない
 MODEL_JA = {'light': '軽い', 'standard': '標準'}   # 定期実行ごとのおすすめのモデルの重さ（upkeep_rules.SCHEDULES の model）
+
+
+def _model_text(tier):
+    """「軽い（Codex: gpt-6-luna／Claude: haiku／Antigravity: flash）」。指定が無ければ「指定なし」。"""
+    if tier not in MODEL_JA:
+        return '指定なし'
+    return model_catalog.recommended_text(tier, MODEL_JA[tier])
+
+
 NAME_TABLE = '定期実行の名前（利用者の言葉で）'
 
 
@@ -108,6 +119,7 @@ def schedules_report(plugin=None, lang='ja'):
     current = []
     for item in upkeep_rules.for_plugin(upkeep_rules.SCHEDULES, plugin):
         entry = {key: item[key] for key in ('id', 'name', 'time', 'request', 'model')}
+        entry['models'] = model_catalog.models_for(item['model'])   # 入口ごとの具体的なモデル（対応表。scripts/model_catalog.py）
         entry['name_in_lang'] = names.get(item['name'], item['name'])
         entry['old'] = [dict(o) for o in item['old']]
         current.append(entry)
@@ -121,7 +133,7 @@ def render_schedules(report, out):
     out('')
     out('いまの既定（名前は利用者の言葉でよい。依頼文が同じなら同じ定期実行とみなす）:')
     for item in report['schedules']:
-        out('- %s（%s）: %s / 依頼文: %s / おすすめのモデル: %s' % (item['name_in_lang'], item['id'], item['time'], item['request'], MODEL_JA.get(item['model'], '指定なし')))
+        out('- %s（%s）: %s / 依頼文: %s / おすすめのモデル: %s' % (item['name_in_lang'], item['id'], item['time'], item['request'], _model_text(item['model'])))
         for old in item['old']:
             out('    旧い%s「%s」%s、直す案に入れる%s' % (
                 {'name': '名前', 'request': '依頼文', 'time': '時刻'}.get(old['kind'], old['kind']), old['value'],
@@ -273,7 +285,7 @@ def defaults_text(plugin=None):
               '| id | 名前 | 日・時刻 | 依頼文 | おすすめのモデル | 作るプラグイン |', '|---|---|---|---|---|---|']
     for item in schedules:
         lines.append('| %s | %s | %s | %s | %s | %s |' % (item['id'], _cell(item['name']), _cell(item['time']), _cell(item['request']),
-                                                      MODEL_JA.get(item.get('model'), '指定なし'), '・'.join(item['plugins'])))
+                                                      _model_text(item.get('model')), '・'.join(item['plugins'])))
     if not schedules:
         lines.append('| （なし） | | | | | |')
     lines += ['', '## 外した定期実行（残っていれば消す案）', '']
@@ -413,6 +425,8 @@ def _session_start_text(host, source):
     if state != 'ready':
         return None   # 初回設定の前・フォルダを開けないときは、何もしない（版も記録しない）
     lines = []
+    if host == 'codex':
+        audit_agent.refresh()   # 写したままの古い監査係だけ、控えを取って新しい版へ（静かに。無い・自分で直したものには触れない）
     fixed = fixed_summary(run(vault))
     if fixed:
         lines.append('[形の維持] 更新のあとの形に自動で合わせました: %s。' % fixed)

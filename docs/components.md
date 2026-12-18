@@ -59,6 +59,7 @@
 | vault_text | 土台 | 記憶フォルダの文章を読む・切る・囲む小さな道具 |
 | migrate | 土台 | 記憶フォルダの形式を、新しい版に合わせる移行 |
 | upkeep_rules | 土台 | 形を保つ規則（データだけ） |
+| model_catalog | 土台 | 入口ごとの「軽い／標準」に当てるモデルの対応表（1か所）。点検した日・根拠の URL つき。保守者向けに、公式の一覧との照合（`check-docs`）もある |
 | storage_roots | 土台 | PC にある同期フォルダを見つけ、会社のものか個人のものかを分ける |
 | output_format | 土台 | 出力の三つの見出しの規則を、毎回渡す |
 | boot_launcher | 土台 | 旧い登録から、プラグインの読み込み役を探して動かす起動役 |
@@ -147,6 +148,6 @@ front matter に `disable-model-invocation: true` を書いたスキルは、人
 
 | 入口 | ファイル | モデル | 見つけ方 |
 | --- | --- | --- | --- |
-| Claude Code | `claude-agents/pwa-auditor.md` | `haiku` | `.claude-plugin/plugin.json` の `agents`（既定の `agents/` の走査は、この指定で置き換わる） |
-| Antigravity | `agents/pwa-auditor.md` | `flash` | `plugins/<プラグイン名>/agents/` の既定の走査（1階層） |
-| Codex | `templates/codex/agents/pwa-auditor.toml` | 推論の深さ low | `scripts/audit_agent.py install --host codex` が `~/.codex/agents/` へ写す |
+| Claude Code | `claude-agents/pwa-auditor.md` | `haiku`（対応表と同じ。`tests/test_model_catalog.py` が点検） | `.claude-plugin/plugin.json` の `agents`（既定の `agents/` の走査は、この指定で置き換わる） |
+| Antigravity | `agents/pwa-auditor.md` | `flash`（同上） | `plugins/<プラグイン名>/agents/` の既定の走査（1階層） |
+| Codex | `templates/codex/agents/pwa-auditor.toml` | 対応表（`scripts/model_catalog.py`）の軽いモデル・推論の深さ low | `scripts/audit_agent.py install --host codex` が `~/.codex/agents/` へ写す |
