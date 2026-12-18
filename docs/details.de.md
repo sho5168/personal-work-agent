@@ -6,7 +6,7 @@ Er lernt Ihre Arbeit aus den alltäglichen Gesprächen, erstellt selbst Skills (
 
 ## Was er kann
 
-- **Beginnt mit einem Gespräch**: Es genügt, 「設定を始める」 („Einrichtung starten“) zu senden und die Fragen zu beantworten. Der Ordner für das Gedächtnis und die regelmäßigen Läufe, etwa der Tagesplan am Morgen, das Aufräumen am Abend und die Wochenrückschau, stehen dann bereit. Sie müssen weder Befehle noch Konfigurationsdateien schreiben
+- **Beginnt mit einem Gespräch**: Es genügt, „Einrichtung starten“ zu senden und die Fragen zu beantworten. Der Ordner für das Gedächtnis und die regelmäßigen Läufe, etwa der Tagesplan am Morgen, das Aufräumen am Abend und die Wochenrückschau, stehen dann bereit. Sie müssen weder Befehle noch Konfigurationsdateien schreiben
 - **Wächst mit der Nutzung**: Bei jedem Gespräch merkt er sich, was Sie entschieden haben und wie Sie arbeiten. Abends räumt er das Gedächtnis mit dem „Dreaming“ auf, und die „Selbstverbesserung des Agenten“ schlägt aus Beschwerden und Korrekturen in Ihren Gesprächen neue Fähigkeiten vor; nach Ihrer Zustimmung baut und testet er sie und nutzt sie danach nur, wenn sie bestehen
 - **Das Gedächtnis gehört Ihnen**: Gedächtnis und Skills bleiben als gewöhnliche Textdateien in dem Ordner, den Sie gewählt haben. Das Plugin ist für alle gleich; nur der Gedächtnisordner unterscheidet sich
 - **Hält an, wo er anhalten muss**: Vor nicht rückgängig zu machenden Aktionen wie Löschen, Senden oder Bezahlen zeigt er immer den Inhalt und lässt ihn bestätigen
@@ -154,7 +154,7 @@ Wenn es `agy` nicht gibt, klonen Sie in den Plugin-Ordner und öffnen Sie die Ap
 git clone https://github.com/sho5168/personal-work-agent ~/.gemini/config/plugins/personal-work-agent
 ```
 
-Öffnen Sie in der App **Customizations → Installed → Personal Work Agent** und klicken Sie auf **設定を始める** („Einrichtung starten“). Sie können auch in einem neuen Gespräch 「**設定を始める**」 sagen (in der CLI oder wenn die Schaltfläche fehlt). Das Skript der Ersteinrichtung läuft mit `--host antigravity` (die Arbeitsanleitung hängt es an). Wenn Sie es von Hand ausführen:
+Öffnen Sie in der App **Customizations → Installed → Personal Work Agent** und klicken Sie auf den vorgeschlagenen Prompt. Sie können auch in einem neuen Gespräch „**Einrichtung starten**“ sagen (in der CLI oder wenn die Schaltfläche fehlt). Das Skript der Ersteinrichtung läuft mit `--host antigravity` (die Arbeitsanleitung hängt es an). Wenn Sie es von Hand ausführen:
 
 ```
 python3 -X utf8 ~/.gemini/config/plugins/personal-work-agent/scripts/setup.py --host antigravity
@@ -206,7 +206,7 @@ python -X utf8 scripts/setup.py
   - Die Vorlagen liegen in `templates/` (die `README.md` der Ordner in `templates/folders/<Name>/`)
 - Ohne Dialog: `python -X utf8 scripts/setup.py --vault <Pfad> --host claude-code --yes`. Mit `--yes` ohne `--vault` bricht es ab, statt einen Ort zu wählen (Sie entscheiden)
 
-Wenn Sie danach dem Agenten 「設定を始める」 („Einrichtung starten“) sagen, bestätigt die Arbeitsanleitung `setup` den Gedächtnisordner; die folgende Arbeitsanleitung `work-setup` fragt nach Anrede und Tonfall, den regelmäßigen Läufen, den genutzten Werkzeugen und dem Umgang mit Kalender und E-Mail und schreibt alles in die Einstellungsdatei und `decisions.md`.
+Wenn Sie danach dem Agenten „Einrichtung starten“ sagen, bestätigt die Arbeitsanleitung `setup` den Gedächtnisordner; die folgende Arbeitsanleitung `work-setup` fragt nach Anrede und Tonfall, den regelmäßigen Läufen, den genutzten Werkzeugen und dem Umgang mit Kalender und E-Mail und schreibt alles in die Einstellungsdatei und `decisions.md`.
 
 #### Wenn der Gedächtnisordner auf einem Cloud-Laufwerk liegt
 
@@ -258,7 +258,7 @@ codex plugin marketplace add sho5168/personal-work-agent
 codex plugin add personal-work-agent@personal-work-agent
 ```
 
-In der App fügen Sie über `/plugins` denselben Marketplace hinzu und installieren Personal Work Agent. Öffnen Sie die Plugin-Seite und klicken Sie auf **設定を始める** („Einrichtung starten“). Sie können auch in einem neuen Gespräch 「**設定を始める**」 sagen (in der CLI so). Die Arbeitsanleitungen erscheinen mit Namen wie `personal-work-agent:setup`. Das Skript der Ersteinrichtung läuft mit `--host codex` (die Arbeitsanleitung hängt es an).
+In der App fügen Sie über `/plugins` denselben Marketplace hinzu und installieren Personal Work Agent. Öffnen Sie die Plugin-Seite und klicken Sie auf den vorgeschlagenen Prompt. Sie können auch in einem neuen Gespräch „**Einrichtung starten**“ sagen (in der CLI so). Die Arbeitsanleitungen erscheinen mit Namen wie `personal-work-agent:setup`. Das Skript der Ersteinrichtung läuft mit `--host codex` (die Arbeitsanleitung hängt es an).
 
 Unterschiede:
 
@@ -277,7 +277,7 @@ Es lässt sich als Cursor-Plugin nutzen. `.cursor-plugin/plugin.json` im Hauptve
 git clone https://github.com/sho5168/personal-work-agent ~/.cursor/plugins/local/personal-work-agent
 ```
 
-Öffnen Sie Cursor neu (oder führen Sie per Befehl „Developer: Reload Window“ aus) und sagen Sie in einem neuen Gespräch 「**設定を始める**」 („Einrichtung starten“).
+Öffnen Sie Cursor neu (oder führen Sie per Befehl „Developer: Reload Window“ aus) und sagen Sie in einem neuen Gespräch „**Einrichtung starten**“.
 
 Unterschiede:
 

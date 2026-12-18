@@ -6,7 +6,7 @@
 
 ## 能做什么
 
-- **从对话开始**：只需发送「設定を始める」（"开始设置"）并回答问题，存放记忆的文件夹，以及每天早上的日程、晚上的整理、自我改进的检查等定期任务就都准备好了。无需输入命令，也无需编写设置文件
+- **从对话开始**：只需发送“开始设置”并回答问题，存放记忆的文件夹，以及每天早上的日程、晚上的整理、自我改进的检查等定期任务就都准备好了。无需输入命令，也无需编写设置文件
 - **越用越好用**：每次对话，它都会记住你做出的决定和你的工作方式。傍晚通过"Dreaming"整理记忆，"Agent 自我改进"会根据对话中出现的不满和纠正提出新技能的方案；获批后自己创建并测试，没有问题就从下次开始使用
 - **记忆属于你自己**：记忆和技能保存为你所选文件夹中的普通文本文件。插件对每个人都一样，不同的只有记忆文件夹
 - **该停的地方一定会停**：在删除、发送、付款等无法撤销的操作之前，一定会先展示内容并请你确认
@@ -154,7 +154,7 @@ agy plugin install https://github.com/sho5168/personal-work-agent
 git clone https://github.com/sho5168/personal-work-agent ~/.gemini/config/plugins/personal-work-agent
 ```
 
-在应用中，打开 **Customizations → Installed → Personal Work Agent**，点击「**設定を始める**」（"开始设置"）。也可以在新对话中说「**設定を始める**」来开始（使用 CLI 或看不到按钮时）。首次设置的脚本带上 `--host antigravity` 运行（由操作手册附加）。手动执行的话：
+在应用中，打开 **Customizations → Installed → Personal Work Agent**，点击建议的提示。也可以在新对话中说“**开始设置**”来开始（使用 CLI 或看不到按钮时）。首次设置的脚本带上 `--host antigravity` 运行（由操作手册附加）。手动执行的话：
 
 ```
 python3 -X utf8 ~/.gemini/config/plugins/personal-work-agent/scripts/setup.py --host antigravity
@@ -206,7 +206,7 @@ python -X utf8 scripts/setup.py
   - 模板在 `templates/`（文件夹的 `README.md` 在 `templates/folders/<名称>/`）
 - 不使用交互方式时，运行 `python -X utf8 scripts/setup.py --vault <路径> --host claude-code --yes`。只加 `--yes` 而不加 `--vault`，则会停下而不是替你选位置（位置由你决定）
 
-之后对智能体说「設定を始める」（"开始设置"），`setup` 操作手册会确认记忆文件夹，接着 `work-setup` 操作手册会询问称呼・语气、定期任务、使用的工具、日程和邮件的处理方式，并写入设置文件和 `decisions.md`。
+之后对智能体说“开始设置”，`setup` 操作手册会确认记忆文件夹，接着 `work-setup` 操作手册会询问称呼・语气、定期任务、使用的工具、日程和邮件的处理方式，并写入设置文件和 `decisions.md`。
 
 #### 记忆文件夹在云盘上时
 
@@ -258,7 +258,7 @@ codex plugin marketplace add sho5168/personal-work-agent
 codex plugin add personal-work-agent@personal-work-agent
 ```
 
-在应用中，从 `/plugins` 添加同一个市场并安装 Personal Work Agent。打开插件详情页，点击「**設定を始める**」（"开始设置"）。也可以在新对话中说「**設定を始める**」来开始（CLI 用这种方式）。操作手册会以 `personal-work-agent:setup` 这样的名称列出。首次设置的脚本带上 `--host codex` 运行（由操作手册附加）。
+在应用中，从 `/plugins` 添加同一个市场并安装 Personal Work Agent。打开插件详情页，点击建议的提示。也可以在新对话中说“**开始设置**”来开始（CLI 用这种方式）。操作手册会以 `personal-work-agent:setup` 这样的名称列出。首次设置的脚本带上 `--host codex` 运行（由操作手册附加）。
 
 不同之处：
 

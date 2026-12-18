@@ -6,8 +6,8 @@ Ia mempelajari pekerjaan Anda dari percakapan sehari-hari, membuat skill (prosed
 
 ## Apa yang bisa dilakukan
 
-- **Dimulai dari percakapan**: cukup kirim 「設定を始める」 («mulai pengaturan») dan jawab pertanyaannya. Folder tempat menyimpan memori serta eksekusi berkala seperti agenda setiap pagi, perapian malam hari, dan pemeriksaan peningkatan diri akan siap. Tidak perlu menulis perintah maupun berkas pengaturan
-- **Makin berkembang saat dipakai**: setiap percakapan, ia mengingat apa yang Anda putuskan dan cara Anda bekerja. Pada sore hari ia merapikan memori dengan «dreaming», dan «Peningkatan diri agen» mengusulkan keterampilan baru dari keluhan dan koreksi dalam percakapan Anda; setelah Anda menyetujui, ia membuat dan mengujinya, lalu hanya memakainya sesudahnya jika lulus
+- **Dimulai dari percakapan**: cukup kirim "mulai pengaturan" dan jawab pertanyaannya. Folder tempat menyimpan memori serta eksekusi berkala seperti agenda setiap pagi, perapian malam hari, dan pemeriksaan peningkatan diri akan siap. Tidak perlu menulis perintah maupun berkas pengaturan
+- **Makin berkembang saat dipakai**: setiap percakapan, ia mengingat apa yang Anda putuskan dan cara Anda bekerja. Pada sore hari ia merapikan memori dengan "dreaming", dan "Peningkatan diri agen" mengusulkan keterampilan baru dari keluhan dan koreksi dalam percakapan Anda; setelah Anda menyetujui, ia membuat dan mengujinya, lalu hanya memakainya sesudahnya jika lulus
 - **Memori adalah milik Anda**: memori dan skill tersimpan sebagai berkas teks biasa di folder yang Anda pilih. Plugin-nya sama untuk semua orang; yang berbeda hanya folder memorinya
 - **Berhenti di tempat yang semestinya**: sebelum tindakan yang tidak bisa dibatalkan seperti menghapus, mengirim, atau membayar, ia selalu menampilkan isinya dan meminta konfirmasi
 - **Hanya empat pilar**: eksekusi berkala, dukungan belajar, pengembangan keterampilan, dan memori. Setiap bagian hanya mengerjakan satu hal dan terhubung lewat kontrak kecil (`docs/components.md`)
@@ -24,11 +24,11 @@ Folder memori adalah folder biasa yang berisi berkas Markdown. Tidak perlu aplik
 Alur percakapan menjadi memori dan terus tumbuh terdiri atas empat tahap pada diagram. Makin sering dipakai, folder memori makin sesuai dengan Anda.
 
 1. **Membaca**: saat sesi dimulai, lokasi folder memori, poin utama berkas pengaturan, daftar isi, baris terbaru log keputusan, catatan pemeriksaan yang belum selesai, dan aturan penulisan dimuat otomatis (`scripts/memory_boot.py`. Pada Claude Code, dimuat lewat `hooks/hooks.json` plugin; pada Antigravity, Codex, dan Cursor, lewat hook pintu masuk masing-masing). Jika folder memori digunakan lewat konektor, aturan membaca lewat konektor yang dimuat
-2. **Menulis**: selama percakapan, ia langsung menulis hal yang diputuskan, preferensi, dan «tolong ingat ini» di bagian atas `decisions.md`; hal terkait pekerjaan pribadi ke `profile/`; dan di akhir setiap giliran ke bagian «Log» pada buku harian di `diary/`
-3. **Merapikan memori (sore · `dreaming`)**: memindahkan hal yang dipelajari dari log buku harian ke `profile/` dan tempat lain, memeriksa duplikasi, pembengkakan, dan kontradiksi, lalu menyusun ulang daftar isi. Ketidakcocokan antarcatatan ditulis di catatan pemeriksaan dan ditanyakan kepada pengguna di «agenda hari ini» keesokan paginya. Percakapan yang lupa dicatat dicari dari log percakapan lokal dan ditambahkan ke buku harian (`scripts/diary_backfill.py`. Hanya Claude Code. Teks lengkap percakapan tidak disimpan)
-4. **Menumbuhkan (hari kerja 16:40 · `self-improvement`)**: mengusulkan perbaikan dari keluhan dan koreksi dalam percakapan; jika disetujui, membuat dan menguji skill, dan hanya mulai memakai yang lolos (lihat «Mekanisme memperbaiki diri» di bawah)
+2. **Menulis**: selama percakapan, ia langsung menulis hal yang diputuskan, preferensi, dan "tolong ingat ini" di bagian atas `decisions.md`; hal terkait pekerjaan pribadi ke `profile/`; dan di akhir setiap giliran ke bagian "Log" pada buku harian di `diary/`
+3. **Merapikan memori (sore · `dreaming`)**: memindahkan hal yang dipelajari dari log buku harian ke `profile/` dan tempat lain, memeriksa duplikasi, pembengkakan, dan kontradiksi, lalu menyusun ulang daftar isi. Ketidakcocokan antarcatatan ditulis di catatan pemeriksaan dan ditanyakan kepada pengguna di "agenda hari ini" keesokan paginya. Percakapan yang lupa dicatat dicari dari log percakapan lokal dan ditambahkan ke buku harian (`scripts/diary_backfill.py`. Hanya Claude Code. Teks lengkap percakapan tidak disimpan)
+4. **Menumbuhkan (hari kerja 16:40 · `self-improvement`)**: mengusulkan perbaikan dari keluhan dan koreksi dalam percakapan; jika disetujui, membuat dan menguji skill, dan hanya mulai memakai yang lolos (lihat "Mekanisme memperbaiki diri" di bawah)
 
-Cara memicu eksekusi malam dan pagi (eksekusi berkala aplikasi desktop Claude, Codex, dan Antigravity; cukup minta «atur eksekusi berkala» dan agen akan membuatnya) ada di `docs/scheduling.md`. Aturan membaca dan menulis memori ada di `skills/memory-conventions`. Untuk menghentikannya, gunakan variabel lingkungan `WORK_AGENT_MEMORY_BOOT=0` (hanya pemuatan otomatis saat awal sesi yang berhenti).
+Cara memicu eksekusi malam dan pagi (eksekusi berkala aplikasi desktop Claude, Codex, dan Antigravity; cukup minta "atur eksekusi berkala" dan agen akan membuatnya) ada di `docs/scheduling.md`. Aturan membaca dan menulis memori ada di `skills/memory-conventions`. Untuk menghentikannya, gunakan variabel lingkungan `WORK_AGENT_MEMORY_BOOT=0` (hanya pemuatan otomatis saat awal sesi yang berhenti).
 
 ## Mekanisme memperbaiki diri (peningkatan diri)
 
@@ -38,7 +38,7 @@ Pada hari kerja pukul 16:40, eksekusi berkala (`self-improvement`) memeriksa 7 h
 
 Setelah disetujui, proses berjalan dengan urutan berikut. **Sebelum lolos uji, tidak dimasukkan ke versi yang Anda pakai sehari-hari.**
 
-1. **Tentukan dulu syarat lolos**: dari kejadian yang melatarbelakangi usulan, ditulis 2 sampai 5 syarat berbentuk «dalam situasi ini, jika bertindak seperti ini maka lolos»
+1. **Tentukan dulu syarat lolos**: dari kejadian yang melatarbelakangi usulan, ditulis 2 sampai 5 syarat berbentuk "dalam situasi ini, jika bertindak seperti ini maka lolos"
 2. **Membuat skill**: dibuat di `skills/<nama>/SKILL.md` pada folder memori (`skill-template` · `skill-architecture`)
 3. **Menguji**: dijalankan sekali dengan data fiktif dan tujuan keluaran yang tidak dipakai, lalu setiap syarat diberi nilai lolos atau tidak lolos (`skill-harness` · `skill-test`). Jika tidak lolos, diperbaiki dan diulang paling banyak 2 kali; jika tetap gagal, dilewatkan
 4. **Mulai dipakai**: jika lolos, dimasukkan ke versi pemakaian sehari-hari dan dicatat di log keputusan
@@ -46,7 +46,7 @@ Setelah disetujui, proses berjalan dengan urutan berikut. **Sebelum lolos uji, t
 
 ### Skill khusus milik Anda
 
-Jika Anda meminta hal yang sama berkali-kali atau menyampaikan bahwa sesuatu perlu diperbaiki, pemeriksaan berkala (`self-improvement`) akan mengusulkan «maukah dibuatkan prosedur seperti ini?». Cukup jawab «tolong ya», dan agen membuatnya di dalam percakapan. Pengguna tidak perlu menyentuh berkas atau mengetik perintah.
+Jika Anda meminta hal yang sama berkali-kali atau menyampaikan bahwa sesuatu perlu diperbaiki, pemeriksaan berkala (`self-improvement`) akan mengusulkan "maukah dibuatkan prosedur seperti ini?". Cukup jawab "tolong ya", dan agen membuatnya di dalam percakapan. Pengguna tidak perlu menyentuh berkas atau mengetik perintah.
 
 - Skill khusus ditempatkan di `skills/` pada folder memori, satu folder per skill (terpisah dari skill standar plugin)
 - Setiap kali percakapan dimulai, daftarnya otomatis disampaikan ke agen dan disalin ke bentuk yang dapat langsung dipakai pintu masuk saat ini, di lokasi skill pribadinya (lokasinya ada di tabel host di bawah) (`scripts/memory_boot.py`. Untuk menghentikannya, variabel lingkungan `WORK_AGENT_SKILL_SYNC=0`). Jika di PC sudah ada skill lain dengan nama sama, tidak ditimpa; ditanyakan apakah namanya diganti. Tidak pernah menghapus
@@ -85,7 +85,7 @@ Jika hanya ingin skill (prosedur), cara pemasangan [skills.sh](https://skills.sh
 npx skills add sho5168/personal-work-agent
 ```
 
-Cara ini hanya memasang skill: `scripts/` (alat untuk memuat dan menulis memori) tidak ikut terpasang, sehingga banyak skill, termasuk pemuatan memori, tidak berfungsi penuh. Gunakan hanya untuk mencoba skill; untuk fungsi penuh, pakai salah satu pintu masuk «plugin» di tabel di atas.
+Cara ini hanya memasang skill: `scripts/` (alat untuk memuat dan menulis memori) tidak ikut terpasang, sehingga banyak skill, termasuk pemuatan memori, tidak berfungsi penuh. Gunakan hanya untuk mencoba skill; untuk fungsi penuh, pakai salah satu pintu masuk "plugin" di tabel di atas.
 
 ## Memasang dari terminal (untuk pengguna mahir)
 
@@ -127,7 +127,7 @@ Folder memori dan berkas pengaturan (`~/.work-agent/config.json`) tidak terhapus
 
 **Plugin untuk para pekerja yang belum mahir memanfaatkan AI. Membuat personalisasi menjadi mudah, lalu menyerahkannya ke tangan Anda.**
 
-- Agar siapa pun dapat membangun «agen khusus milik sendiri» tanpa operasi yang rumit. Ia tumbuh lewat percakapan, bukan lewat pengaturan atau perintah
+- Agar siapa pun dapat membangun "agen khusus milik sendiri" tanpa operasi yang rumit. Ia tumbuh lewat percakapan, bukan lewat pengaturan atau perintah
 - Plugin hanya berisi inti yang sama untuk semua orang (mekanisme memori, mekanisme menumbuhkan, dan janji dasar)
 - Yang hanya milik seseorang (memori dan skill khusus) dibuat setelah diunduh, di folder memori yang dipilih orang itu dan di dalam komputernya
 - Pada kata-kata yang ditampilkan kepada pengguna, tidak dipakai istilah teknis
@@ -135,7 +135,7 @@ Folder memori dan berkas pengaturan (`~/.work-agent/config.json`) tidak terhapus
 ## Cara pandang
 
 - Yang penting adalah mekanisme di sekitar agen: cara menyimpan memori, prosedur (skill), kriteria penilaian, koneksi ke alat, dan siklus verifikasi
-- Akumulasi personalisasi (memori, prosedur, kriteria penilaian) ditaruh di **berkas di sisi pengguna**. «Bentuk» yang telah tumbuh tetap ada di tangan pengguna
+- Akumulasi personalisasi (memori, prosedur, kriteria penilaian) ditaruh di **berkas di sisi pengguna**. "Bentuk" yang telah tumbuh tetap ada di tangan pengguna
 - Plugin itu sendiri adalah harness (kerangka eksekusi): makin sering dipakai, makin sesuai dengan orangnya
 
 ## Cara pakai tiap pintu masuk
@@ -154,7 +154,7 @@ Jika tidak ada `agy`, clone ke lokasi plugin lalu buka kembali aplikasi.
 git clone https://github.com/sho5168/personal-work-agent ~/.gemini/config/plugins/personal-work-agent
 ```
 
-Di aplikasi, buka **Customizations → Installed → Personal Work Agent**, lalu klik **設定を始める** («mulai pengaturan»). Anda juga bisa mengatakan 「**設定を始める**」 di percakapan baru (di CLI, atau jika tombolnya tidak muncul). Skrip pengaturan awal berjalan dengan `--host antigravity` (ditambahkan oleh prosedur). Jika dilakukan manual:
+Di aplikasi, buka **Customizations → Installed → Personal Work Agent**, lalu klik saran perintah yang ditampilkan. Anda juga bisa mengatakan "**mulai pengaturan**" di percakapan baru (di CLI, atau jika tombolnya tidak muncul). Skrip pengaturan awal berjalan dengan `--host antigravity` (ditambahkan oleh prosedur). Jika dilakukan manual:
 
 ```
 python3 -X utf8 ~/.gemini/config/plugins/personal-work-agent/scripts/setup.py --host antigravity
@@ -164,7 +164,7 @@ Perbedaannya:
 
 - Poin utama memori dimuat lewat hook awal sesi (`hooks.json`) (sudah dipastikan berjalan di aplikasi). Jika tidak termuat, agen mengikuti `rules/AGENTS.md` dan menjalankan sendiri `hook.py session-start --host antigravity --print` untuk membacanya
 - Tujuan salinan skill khusus adalah `~/.gemini/config/skills`
-- Jika folder memori berada di luar ruang kerja, izin ditanyakan setiap kali membaca atau menulis berkas. Jika memilih «selalu izinkan», berikutnya tidak ditanya lagi
+- Jika folder memori berada di luar ruang kerja, izin ditanyakan setiap kali membaca atau menulis berkas. Jika memilih "selalu izinkan", berikutnya tidak ditanya lagi
 - Jika skrip pengaturan awal tidak dapat menulis berkas pengaturan karena fitur keamanan, agen menulis langsung isi yang ditampilkan
 - Pemeriksaan dengan `python3 -X utf8 scripts/doctor.py --host antigravity`
 
@@ -172,9 +172,9 @@ Yang tidak bisa dilakukan: membaca ulang log percakapan (`diary_backfill.py`) ha
 
 ### Menggunakan dengan Claude Code
 
-Alurnya «memasang → melakukan pengaturan awal (memilih lokasi folder memori)».
+Alurnya "memasang → melakukan pengaturan awal (memilih lokasi folder memori)".
 
-Cara memasang adalah «Mulai sekarang» di atas (memasang sebagai plugin. Disarankan) atau metode B di bawah, **pilih salah satu saja** (jika keduanya dipasang, prosedur yang sama menjadi ganda). Di aplikasi Claude, repositori yang sama dapat ditambahkan sebagai plugin buatan sendiri.
+Cara memasang adalah "Mulai sekarang" di atas (memasang sebagai plugin. Disarankan) atau metode B di bawah, **pilih salah satu saja** (jika keduanya dipasang, prosedur yang sama menjadi ganda). Di aplikasi Claude, repositori yang sama dapat ditambahkan sebagai plugin buatan sendiri.
 
 #### Metode B: memasang dengan tautan simbolis (jika tidak memakai plugin)
 
@@ -202,11 +202,11 @@ python -X utf8 scripts/setup.py
 - Membuat `~/.work-agent/config.json` (lokasinya dapat diubah dengan variabel lingkungan `WORK_AGENT_CONFIG`) berdasarkan `examples/config.example.json`. Pengaturan yang sudah ada tidak ditulis ulang tanpa konfirmasi
 - Membuat susunan awal di folder memori. Hanya membuat yang belum ada, dan tidak menimpa berkas yang sudah ada
   - Di direktori utama: `settings.md` (jika `設定.md` sudah ada, `settings.md` tidak dibuat) · `index.md` · `decisions.md` · `review-notes.md` · `GOAL.md`
-  - Folder (masing-masing dengan `README.md`, berisi tabel «jalur | berkas apa» dan satu kalimat tentang apa yang ditaruh): `diary/` (disertai buku harian hari ini) · `profile/` (pekerjaan pribadi) · `work/` (pekerjaan) · `research/` (riset) · `archive/` (yang sudah selesai) · `skills/` (skill khusus milik Anda)
+  - Folder (masing-masing dengan `README.md`, berisi tabel "jalur | berkas apa" dan satu kalimat tentang apa yang ditaruh): `diary/` (disertai buku harian hari ini) · `profile/` (pekerjaan pribadi) · `work/` (pekerjaan) · `research/` (riset) · `archive/` (yang sudah selesai) · `skills/` (skill khusus milik Anda)
   - Templat ada di `templates/` (`README.md` tiap folder di `templates/folders/<nama>/`)
 - Jika dilakukan tanpa interaksi: `python -X utf8 scripts/setup.py --vault <jalur> --host claude-code --yes`. Jika hanya `--yes` tanpa `--vault`, berhenti, tidak memilih lokasi (Anda yang menentukan)
 
-Setelah itu, jika Anda mengatakan 「設定を始める」 («mulai pengaturan») kepada agen, prosedur `setup` memastikan folder memori; lalu prosedur `work-setup` menanyakan sebutan · nada bicara, eksekusi berkala, alat yang dipakai, dan penanganan agenda dan surel, kemudian menuliskannya ke berkas pengaturan dan `decisions.md`.
+Setelah itu, jika Anda mengatakan "mulai pengaturan" kepada agen, prosedur `setup` memastikan folder memori; lalu prosedur `work-setup` menanyakan sebutan · nada bicara, eksekusi berkala, alat yang dipakai, dan penanganan agenda dan surel, kemudian menuliskannya ke berkas pengaturan dan `decisions.md`.
 
 #### Jika folder memori ada di penyimpanan cloud
 
@@ -258,11 +258,11 @@ codex plugin marketplace add sho5168/personal-work-agent
 codex plugin add personal-work-agent@personal-work-agent
 ```
 
-Di aplikasi, tambahkan marketplace yang sama dari `/plugins` lalu pasang Personal Work Agent. Buka halaman plugin dan klik **設定を始める** («mulai pengaturan»). Anda juga bisa mengatakan 「**設定を始める**」 di percakapan baru (cara ini untuk CLI). Prosedur muncul dengan nama seperti `personal-work-agent:setup`. Skrip pengaturan awal berjalan dengan `--host codex` (ditambahkan oleh prosedur).
+Di aplikasi, tambahkan marketplace yang sama dari `/plugins` lalu pasang Personal Work Agent. Buka halaman plugin dan klik saran perintah yang ditampilkan. Anda juga bisa mengatakan "**mulai pengaturan**" di percakapan baru (cara ini untuk CLI). Prosedur muncul dengan nama seperti `personal-work-agent:setup`. Skrip pengaturan awal berjalan dengan `--host codex` (ditambahkan oleh prosedur).
 
 Perbedaannya:
 
-- Hook awal sesi (`hooks/codex.json`) hanya bekerja jika dipasang manual di aplikasi desktop Codex, dan perlu menjawab «percayai» sekali di `/hooks`. Jika tidak dipercaya atau memakai CLI, agen mengikuti prosedur `agent-core` dan menjalankan sendiri `memory_boot.py --print --host codex` untuk membacanya. Konteks yang masuk lewat hook dipotong hingga sekitar 3000 karakter
+- Hook awal sesi (`hooks/codex.json`) hanya bekerja jika dipasang manual di aplikasi desktop Codex, dan perlu menjawab "percayai" sekali di `/hooks`. Jika tidak dipercaya atau memakai CLI, agen mengikuti prosedur `agent-core` dan menjalankan sendiri `memory_boot.py --print --host codex` untuk membacanya. Konteks yang masuk lewat hook dipotong hingga sekitar 3000 karakter
 - Tujuan salinan skill khusus adalah `~/.agents/skills`
 - Pemeriksaan dengan `python3 -X utf8 scripts/doctor.py --host codex`
 - Hook awal sesi menjalankan `scripts/hook.py`, yang menyampaikan prosedur proyek dan instruksi lain yang harus berada di luar batas data folder memori, terpisah dari isi folder. Hal yang sama berlaku untuk Claude Code, Cursor, Antigravity, dan jalur manual dengan `--print`
@@ -277,7 +277,7 @@ Dapat digunakan sebagai plugin Cursor. `.cursor-plugin/plugin.json` di direktori
 git clone https://github.com/sho5168/personal-work-agent ~/.cursor/plugins/local/personal-work-agent
 ```
 
-Buka kembali Cursor (atau jalankan «Developer: Reload Window» lewat perintah), lalu di percakapan baru katakan 「**設定を始める**」 («mulai pengaturan»).
+Buka kembali Cursor (atau jalankan "Developer: Reload Window" lewat perintah), lalu di percakapan baru katakan "**mulai pengaturan**".
 
 Perbedaannya:
 
@@ -299,8 +299,8 @@ Perbedaannya:
     - `memory-index` — cara membuat dan menjaga daftar isi (index) seluruh memori
     - `dreaming` — perapian memori malam hari
     - `dream` — merapikan memori milik Claude Code dan Codex sendiri (auto memory dan sejenisnya; salinan memory-dreaming, terpisah dari `dreaming` folder memori)
-  - `briefing` — menyusun dan mengirim «agenda hari ini» pagi hari dari folder memori dan pengaturan. Pemicunya adalah eksekusi berkala pintu masuk (`docs/scheduling.md`)
-  - `mail-check` — membaca kotak masuk dan memberi tahu dalam paling banyak 5 baris hanya surel yang perlu dibalas atau ditangani (hanya dibaca. Tidak mengirim, membalas, menghapus, maupun merapikan). Juga dapat disisipkan ke «agenda hari ini» pagi hari. Pemicunya adalah eksekusi berkala pintu masuk
+  - `briefing` — menyusun dan mengirim "agenda hari ini" pagi hari dari folder memori dan pengaturan. Pemicunya adalah eksekusi berkala pintu masuk (`docs/scheduling.md`)
+  - `mail-check` — membaca kotak masuk dan memberi tahu dalam paling banyak 5 baris hanya surel yang perlu dibalas atau ditangani (hanya dibaca. Tidak mengirim, membalas, menghapus, maupun merapikan). Juga dapat disisipkan ke "agenda hari ini" pagi hari. Pemicunya adalah eksekusi berkala pintu masuk
   - `ai-usage` — menjadikan pemakaian AI untuk apa dan seberapa banyak dalam seminggu sebagai satu halaman HTML berbentuk jadwal dan diagram lingkaran per kategori (`scripts/ai_usage.py`. Isi percakapan tidak dimasukkan, dan berkas hanya ada di PC ini)
   - `setup` — pengaturan awal (wawancara awal). Memastikan folder memori baru atau sudah ada, pengguna memilih lokasi (lokasi yang ditemukan didaftar secara netral), susunan awal dibuat, dan eksekusi berkala merapikan memori dipilih
   - `work-setup` — pengaturan lanjutan setelah `setup` (sebutan, daftar bernomor eksekusi berkala, alat, penanganan agenda dan surel). Menyambung dari `setup` tanpa berhenti
@@ -335,7 +335,7 @@ Versi 0.65.1. Repositori publik (lisensi MIT). Karya peserta Google AI Challenge
 
 **Yang berjalan** (dipastikan dengan uji otomatis. Uji berjalan di Python 3.9 dan 3.13 pada Linux dan Python 3.13 pada Windows)
 
-- Pengaturan awal (`setup.py` · «mulai pengaturan»): pemilihan lokasi folder memori, pembuatan berkas pertama, mengikuti nama sebenarnya folder memori yang sudah ada, pengaturan tujuan koneksi (`--chat` · `--mail` · `--calendar`)
+- Pengaturan awal (`setup.py` · "mulai pengaturan"): pemilihan lokasi folder memori, pembuatan berkas pertama, mengikuti nama sebenarnya folder memori yang sudah ada, pengaturan tujuan koneksi (`--chat` · `--mail` · `--calendar`)
 - Pemeriksaan (`doctor.py`) dan pemasang satu baris (`install.sh`): sintaks · pilihan · keluaran dipastikan dengan uji otomatis
 - Mesin memori: pembacaan saat awal sesi (`memory_boot.py`), pengisian ulang buku harian (`diary_backfill.py`), pencarian dan pengelolaan status perapian malam
 - Catatan penelusuran pekerjaan dan belajar sertifikasi (tujuan koneksi dipilih di pengaturan. Bawaannya belum diatur)
@@ -345,7 +345,7 @@ Versi 0.65.1. Repositori publik (lisensi MIT). Karya peserta Google AI Challenge
 **Yang belum dicek di perangkat nyata**
 
 - Pemasang Windows (`install.ps1`): baru diperiksa sampai sintaks dan pilihan. Eksekusi menyeluruh di Windows sungguhan belum dipastikan
-- Antigravity: di aplikasi macOS, sudah dipastikan pemuatan plugin · «mulai pengaturan» · hook awal sesi · «agenda hari ini» · peningkatan diri · grafik pemakaian AI · diagram (pembuatan video demonstrasi). Pemasangan dengan `agy plugin install` dan Windows belum dipastikan
+- Antigravity: di aplikasi macOS, sudah dipastikan pemuatan plugin · "mulai pengaturan" · hook awal sesi · "agenda hari ini" · peningkatan diri · grafik pemakaian AI · diagram (pembuatan video demonstrasi). Pemasangan dengan `agy plugin install` dan Windows belum dipastikan
 - Percakapan di Codex: pemasangan dan pemuatan prosedur sudah dipastikan di CLI, tetapi percakapan sebenarnya · kepercayaan hook · pemasangan di aplikasi belum dipastikan
 - Cursor: pemuatan plugin · hook awal sesi · percakapan belum dipastikan (hanya dibuat mengikuti dokumentasi Cursor)
 - Eksekusi berkala (perapian malam): cara membuat eksekusi berkala aplikasi Claude · Codex · Antigravity sudah ditulis di `docs/scheduling.md`, tetapi eksekusi menyeluruh di perangkat nyata belum dipastikan

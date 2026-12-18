@@ -6,8 +6,8 @@ Nó học công việc của bạn từ những cuộc trò chuyện hằng ngà
 
 ## Làm được gì
 
-- **Bắt đầu bằng trò chuyện**: chỉ cần gửi 「設定を始める」 («bắt đầu thiết lập») rồi trả lời các câu hỏi. Thư mục để lưu bộ nhớ và các lần chạy định kỳ như lịch buổi sáng, sắp xếp buổi tối, kiểm tra tự cải tiến sẽ được chuẩn bị đầy đủ. Không cần gõ lệnh hay viết tệp cấu hình
-- **Càng dùng càng lớn**: mỗi lần trò chuyện, nó ghi nhớ những gì bạn đã quyết định và cách bạn làm việc. Cuối ngày nó sắp xếp bộ nhớ bằng «dreaming», còn «Tự cải thiện của agent» đề xuất kỹ năng mới từ những phàn nàn và chỉnh sửa trong các cuộc trò chuyện; sau khi bạn đồng ý, nó tự tạo, kiểm thử, và chỉ dùng từ đó trở đi nếu đạt
+- **Bắt đầu bằng trò chuyện**: chỉ cần gửi "bắt đầu thiết lập" rồi trả lời các câu hỏi. Thư mục để lưu bộ nhớ và các lần chạy định kỳ như lịch buổi sáng, sắp xếp buổi tối, kiểm tra tự cải tiến sẽ được chuẩn bị đầy đủ. Không cần gõ lệnh hay viết tệp cấu hình
+- **Càng dùng càng lớn**: mỗi lần trò chuyện, nó ghi nhớ những gì bạn đã quyết định và cách bạn làm việc. Cuối ngày nó sắp xếp bộ nhớ bằng "dreaming", còn "Tự cải thiện của agent" đề xuất kỹ năng mới từ những phàn nàn và chỉnh sửa trong các cuộc trò chuyện; sau khi bạn đồng ý, nó tự tạo, kiểm thử, và chỉ dùng từ đó trở đi nếu đạt
 - **Bộ nhớ là của bạn**: bộ nhớ và skill được lưu thành các tệp văn bản thông thường trong thư mục bạn chọn. Plugin giống nhau với mọi người; thứ khác nhau chỉ là thư mục bộ nhớ
 - **Dừng đúng chỗ cần dừng**: trước những thao tác không thể hoàn tác như xóa, gửi, thanh toán, nó luôn trình bày nội dung và xin xác nhận
 - **Chỉ bốn trụ cột**: chạy định kỳ, hỗ trợ học tập, phát triển kỹ năng và bộ nhớ. Mỗi bộ phận chỉ làm một việc và nối với nhau bằng những giao ước nhỏ (`docs/components.md`)
@@ -24,11 +24,11 @@ Thư mục bộ nhớ là một thư mục bình thường chứa các tệp Mar
 Quá trình trò chuyện trở thành bộ nhớ và lớn dần gồm bốn bước trong sơ đồ. Càng dùng nhiều, thư mục bộ nhớ càng khớp với bạn.
 
 1. **Đọc**: khi bắt đầu phiên, vị trí thư mục bộ nhớ, các điểm chính của tệp cấu hình, mục lục, các dòng mới nhất của nhật ký quyết định, các ghi chú kiểm tra chưa giải quyết và quy tắc ghi được nạp tự động (`scripts/memory_boot.py`. Với Claude Code, nạp qua `hooks/hooks.json` của plugin; với Antigravity, Codex và Cursor, nạp qua hook của từng điểm vào). Khi thư mục bộ nhớ dùng qua trình kết nối, quy tắc đọc qua trình kết nối sẽ được nạp
-2. **Ghi**: trong lúc trò chuyện, nó ghi ngay những điều đã quyết, sở thích và các «hãy nhớ điều này» vào đầu `decisions.md`; những điều về công việc của bản thân vào `profile/`; và cuối mỗi lượt vào mục «Nhật ký» của nhật ký ngày trong `diary/`
-3. **Sắp xếp bộ nhớ (cuối ngày · `dreaming`)**: chuyển những điều học được từ nhật ký sang `profile/` và các nơi khác, kiểm tra trùng lặp, phình to và mâu thuẫn, rồi dựng lại mục lục. Những chỗ ghi chép không khớp được ghi vào ghi chú kiểm tra và hỏi người dùng trong «lịch hôm nay» sáng hôm sau. Những cuộc trò chuyện quên ghi được tìm trong nhật ký trò chuyện cục bộ rồi bổ sung vào nhật ký ngày (`scripts/diary_backfill.py`. Chỉ Claude Code. Toàn văn cuộc trò chuyện không được lưu)
-4. **Nuôi lớn (ngày làm việc 16:40 · `self-improvement`)**: đề xuất cách sửa từ những phàn nàn và chỉnh sửa trong trò chuyện; nếu được duyệt thì tạo skill, kiểm thử, và chỉ bắt đầu dùng những skill đạt (xem «Cơ chế tự sửa» bên dưới)
+2. **Ghi**: trong lúc trò chuyện, nó ghi ngay những điều đã quyết, sở thích và các "hãy nhớ điều này" vào đầu `decisions.md`; những điều về công việc của bản thân vào `profile/`; và cuối mỗi lượt vào mục "Nhật ký" của nhật ký ngày trong `diary/`
+3. **Sắp xếp bộ nhớ (cuối ngày · `dreaming`)**: chuyển những điều học được từ nhật ký sang `profile/` và các nơi khác, kiểm tra trùng lặp, phình to và mâu thuẫn, rồi dựng lại mục lục. Những chỗ ghi chép không khớp được ghi vào ghi chú kiểm tra và hỏi người dùng trong "lịch hôm nay" sáng hôm sau. Những cuộc trò chuyện quên ghi được tìm trong nhật ký trò chuyện cục bộ rồi bổ sung vào nhật ký ngày (`scripts/diary_backfill.py`. Chỉ Claude Code. Toàn văn cuộc trò chuyện không được lưu)
+4. **Nuôi lớn (ngày làm việc 16:40 · `self-improvement`)**: đề xuất cách sửa từ những phàn nàn và chỉnh sửa trong trò chuyện; nếu được duyệt thì tạo skill, kiểm thử, và chỉ bắt đầu dùng những skill đạt (xem "Cơ chế tự sửa" bên dưới)
 
-Cách kích hoạt các lần chạy buổi tối và buổi sáng (chạy định kỳ của ứng dụng máy tính Claude, Codex và Antigravity; chỉ cần nhờ «hãy thiết lập chạy định kỳ» là tác tử tạo giúp) có trong `docs/scheduling.md`. Quy tắc đọc và ghi bộ nhớ có trong `skills/memory-conventions`. Muốn dừng, dùng biến môi trường `WORK_AGENT_MEMORY_BOOT=0` (chỉ dừng việc nạp tự động lúc bắt đầu phiên).
+Cách kích hoạt các lần chạy buổi tối và buổi sáng (chạy định kỳ của ứng dụng máy tính Claude, Codex và Antigravity; chỉ cần nhờ "hãy thiết lập chạy định kỳ" là tác tử tạo giúp) có trong `docs/scheduling.md`. Quy tắc đọc và ghi bộ nhớ có trong `skills/memory-conventions`. Muốn dừng, dùng biến môi trường `WORK_AGENT_MEMORY_BOOT=0` (chỉ dừng việc nạp tự động lúc bắt đầu phiên).
 
 ## Cơ chế tự sửa (tự cải tiến)
 
@@ -38,7 +38,7 @@ Vào các ngày làm việc lúc 16:40, một lần chạy định kỳ (`self-i
 
 Sau khi được duyệt, quy trình tiến hành theo thứ tự sau. **Cho đến khi vượt qua kiểm thử, nó không được đưa vào phiên bản bạn dùng hằng ngày.**
 
-1. **Định ra điều kiện đạt trước**: từ sự việc làm nảy sinh đề xuất, viết 2 đến 5 điều kiện dạng «trong tình huống này nếu hoạt động như thế này thì đạt»
+1. **Định ra điều kiện đạt trước**: từ sự việc làm nảy sinh đề xuất, viết 2 đến 5 điều kiện dạng "trong tình huống này nếu hoạt động như thế này thì đạt"
 2. **Tạo skill**: tạo trong `skills/<tên>/SKILL.md` của thư mục bộ nhớ (`skill-template` · `skill-architecture`)
 3. **Kiểm thử**: chạy một lần với dữ liệu giả và nơi xuất chưa dùng, rồi chấm từng điều kiện là đạt hay không đạt (`skill-harness` · `skill-test`). Nếu không đạt thì sửa và làm lại tối đa 2 lần, vẫn không được thì bỏ qua
 4. **Bắt đầu dùng**: nếu đạt thì đưa vào phiên bản dùng hằng ngày và ghi vào nhật ký quyết định
@@ -46,7 +46,7 @@ Sau khi được duyệt, quy trình tiến hành theo thứ tự sau. **Cho đ�
 
 ### Skill riêng của bạn
 
-Khi bạn nhờ cùng một việc nhiều lần hoặc nói rằng cần sửa gì đó, bước kiểm tra định kỳ (`self-improvement`) sẽ đề xuất «bạn có muốn tạo một quy trình như thế này không?». Chỉ cần trả lời «nhờ bạn» là tác tử tạo trong lúc trò chuyện. Người dùng không cần chạm vào tệp hay gõ lệnh.
+Khi bạn nhờ cùng một việc nhiều lần hoặc nói rằng cần sửa gì đó, bước kiểm tra định kỳ (`self-improvement`) sẽ đề xuất "bạn có muốn tạo một quy trình như thế này không?". Chỉ cần trả lời "nhờ bạn" là tác tử tạo trong lúc trò chuyện. Người dùng không cần chạm vào tệp hay gõ lệnh.
 
 - Skill riêng được đặt trong `skills/` của thư mục bộ nhớ, mỗi skill một thư mục (tách biệt với các skill chuẩn của plugin)
 - Mỗi lần bắt đầu trò chuyện, danh sách được tự động báo cho tác tử và được sao chép sang dạng mà điểm vào hiện tại có thể dùng trực tiếp, tại nơi đặt skill cá nhân của nó (nơi đặt xem bảng host bên dưới) (`scripts/memory_boot.py`. Muốn dừng, biến môi trường `WORK_AGENT_SKILL_SYNC=0`). Nếu trên máy đã có skill khác trùng tên, nó không ghi đè mà hỏi xem có đổi tên không. Không bao giờ xóa
@@ -85,7 +85,7 @@ Nếu chỉ cần các skill (quy trình), cách cài của [skills.sh](https://
 npx skills add sho5168/personal-work-agent
 ```
 
-Cách này chỉ cài các skill: `scripts/` (công cụ nạp và ghi bộ nhớ) không được cài, nên nhiều skill, kể cả việc nạp bộ nhớ, không chạy đầy đủ. Chỉ dùng để thử các skill; để có đầy đủ chức năng, hãy dùng một trong các điểm vào «plugin» ở bảng trên.
+Cách này chỉ cài các skill: `scripts/` (công cụ nạp và ghi bộ nhớ) không được cài, nên nhiều skill, kể cả việc nạp bộ nhớ, không chạy đầy đủ. Chỉ dùng để thử các skill; để có đầy đủ chức năng, hãy dùng một trong các điểm vào "plugin" ở bảng trên.
 
 ## Cài từ terminal (cho người dùng nâng cao)
 
@@ -127,7 +127,7 @@ Thư mục bộ nhớ và tệp cấu hình (`~/.work-agent/config.json`) không
 
 **Plugin dành cho những người đi làm chưa dùng thạo AI. Làm cho việc cá nhân hóa trở nên dễ dàng rồi trao tận tay bạn.**
 
-- Để ai cũng có thể xây dựng «tác tử của riêng mình» mà không cần thao tác khó. Nó lớn lên nhờ trò chuyện, không phải nhờ cài đặt hay lệnh
+- Để ai cũng có thể xây dựng "tác tử của riêng mình" mà không cần thao tác khó. Nó lớn lên nhờ trò chuyện, không phải nhờ cài đặt hay lệnh
 - Plugin chỉ chứa phần cốt lõi chung cho mọi người (cơ chế bộ nhớ, cơ chế nuôi lớn, các cam kết cơ bản)
 - Những thứ chỉ thuộc về riêng một người (bộ nhớ, skill riêng) được tạo dần, sau khi tải về, trong thư mục bộ nhớ mà người đó chọn và trong máy tính của họ
 - Lời lẽ hiển thị cho người dùng không dùng thuật ngữ chuyên môn
@@ -135,7 +135,7 @@ Thư mục bộ nhớ và tệp cấu hình (`~/.work-agent/config.json`) không
 ## Quan điểm
 
 - Điều quan trọng là cơ chế xung quanh tác tử: cách lưu bộ nhớ, quy trình (skill), tiêu chí phán đoán, kết nối với công cụ, vòng lặp kiểm chứng
-- Những gì tích lũy từ cá nhân hóa (bộ nhớ, quy trình, tiêu chí phán đoán) được đặt trong **các tệp phía người dùng**. «Khuôn» đã lớn lên vẫn nằm trong tay người dùng
+- Những gì tích lũy từ cá nhân hóa (bộ nhớ, quy trình, tiêu chí phán đoán) được đặt trong **các tệp phía người dùng**. "Khuôn" đã lớn lên vẫn nằm trong tay người dùng
 - Bản thân plugin là harness (bộ khung vận hành): càng dùng càng khớp với người đó
 
 ## Cách dùng theo từng điểm vào
@@ -154,7 +154,7 @@ Nếu không có `agy`, hãy clone vào nơi đặt plugin rồi mở lại ứn
 git clone https://github.com/sho5168/personal-work-agent ~/.gemini/config/plugins/personal-work-agent
 ```
 
-Trong ứng dụng, mở **Customizations → Installed → Personal Work Agent** rồi bấm **設定を始める** («bắt đầu thiết lập»). Bạn cũng có thể nói 「**設定を始める**」 trong cuộc trò chuyện mới (khi dùng CLI, hoặc khi không thấy nút). Script thiết lập ban đầu chạy kèm `--host antigravity` (quy trình sẽ thêm vào). Nếu làm thủ công:
+Trong ứng dụng, mở **Customizations → Installed → Personal Work Agent** rồi bấm vào gợi ý được đề xuất. Bạn cũng có thể nói "**bắt đầu thiết lập**" trong cuộc trò chuyện mới (khi dùng CLI, hoặc khi không thấy nút). Script thiết lập ban đầu chạy kèm `--host antigravity` (quy trình sẽ thêm vào). Nếu làm thủ công:
 
 ```
 python3 -X utf8 ~/.gemini/config/plugins/personal-work-agent/scripts/setup.py --host antigravity
@@ -164,7 +164,7 @@ python3 -X utf8 ~/.gemini/config/plugins/personal-work-agent/scripts/setup.py --
 
 - Các điểm chính của bộ nhớ được nạp qua hook lúc bắt đầu phiên (`hooks.json`) (đã xác nhận chạy được trong ứng dụng). Nếu không nạp được, tác tử theo `rules/AGENTS.md` tự chạy `hook.py session-start --host antigravity --print` để đọc
 - Nơi sao chép skill riêng là `~/.gemini/config/skills`
-- Nếu thư mục bộ nhớ nằm ngoài không gian làm việc, mỗi lần đọc hoặc ghi tệp đều bị hỏi xin phép. Chọn «luôn cho phép» thì từ sau sẽ không hỏi nữa
+- Nếu thư mục bộ nhớ nằm ngoài không gian làm việc, mỗi lần đọc hoặc ghi tệp đều bị hỏi xin phép. Chọn "luôn cho phép" thì từ sau sẽ không hỏi nữa
 - Nếu script thiết lập ban đầu không ghi được tệp cấu hình do tính năng bảo mật, tác tử sẽ trực tiếp ghi nội dung đã hiển thị
 - Kiểm tra bằng `python3 -X utf8 scripts/doctor.py --host antigravity`
 
@@ -172,9 +172,9 @@ Việc không làm được: đọc lại nhật ký trò chuyện (`diary_backf
 
 ### Dùng với Claude Code
 
-Quy trình là «cài đặt → thiết lập ban đầu (chọn vị trí thư mục bộ nhớ)».
+Quy trình là "cài đặt → thiết lập ban đầu (chọn vị trí thư mục bộ nhớ)".
 
-Cách cài là «Bắt đầu ngay» ở trên (cài như plugin. Nên dùng) hoặc phương pháp B bên dưới, **chỉ chọn một trong hai** (cài cả hai thì cùng một quy trình bị trùng lặp). Trong ứng dụng Claude, có thể thêm cùng kho mã này như plugin tự tạo.
+Cách cài là "Bắt đầu ngay" ở trên (cài như plugin. Nên dùng) hoặc phương pháp B bên dưới, **chỉ chọn một trong hai** (cài cả hai thì cùng một quy trình bị trùng lặp). Trong ứng dụng Claude, có thể thêm cùng kho mã này như plugin tự tạo.
 
 #### Phương pháp B: cài bằng liên kết tượng trưng (khi không dùng plugin)
 
@@ -202,11 +202,11 @@ python -X utf8 scripts/setup.py
 - Tạo `~/.work-agent/config.json` (có thể đổi vị trí bằng biến môi trường `WORK_AGENT_CONFIG`) dựa trên `examples/config.example.json`. Cấu hình hiện có không bị ghi đè khi chưa xác nhận
 - Tạo cấu trúc ban đầu trong thư mục bộ nhớ. Chỉ tạo những gì còn thiếu, không ghi đè các tệp đã có
   - Ở thư mục gốc: `settings.md` (nếu đã có `設定.md` thì không tạo `settings.md`) · `index.md` · `decisions.md` · `review-notes.md` · `GOAL.md`
-  - Các thư mục (mỗi thư mục có `README.md`, kèm bảng «đường dẫn | là tệp gì» và một câu nói thư mục này đặt gì): `diary/` (kèm nhật ký hôm nay) · `profile/` (công việc của bản thân) · `work/` (công việc) · `research/` (tìm hiểu) · `archive/` (những thứ đã xong) · `skills/` (skill riêng của bạn)
+  - Các thư mục (mỗi thư mục có `README.md`, kèm bảng "đường dẫn | là tệp gì" và một câu nói thư mục này đặt gì): `diary/` (kèm nhật ký hôm nay) · `profile/` (công việc của bản thân) · `work/` (công việc) · `research/` (tìm hiểu) · `archive/` (những thứ đã xong) · `skills/` (skill riêng của bạn)
   - Các mẫu nằm ở `templates/` (`README.md` của từng thư mục ở `templates/folders/<tên>/`)
 - Khi làm không qua hội thoại: `python -X utf8 scripts/setup.py --vault <đường-dẫn> --host claude-code --yes`. Nếu chỉ có `--yes` mà không có `--vault` thì dừng lại, không chọn vị trí (bạn quyết định)
 
-Sau đó, khi nói với agent 「設定を始める」 («bắt đầu thiết lập»), quy trình `setup` xác nhận thư mục bộ nhớ; tiếp theo quy trình `work-setup` hỏi cách xưng hô · giọng điệu, các lần chạy định kỳ, công cụ đang dùng và cách xử lý lịch và thư, rồi ghi vào tệp cấu hình và `decisions.md`.
+Sau đó, khi nói với agent "bắt đầu thiết lập", quy trình `setup` xác nhận thư mục bộ nhớ; tiếp theo quy trình `work-setup` hỏi cách xưng hô · giọng điệu, các lần chạy định kỳ, công cụ đang dùng và cách xử lý lịch và thư, rồi ghi vào tệp cấu hình và `decisions.md`.
 
 #### Khi thư mục bộ nhớ nằm trên ổ đám mây
 
@@ -258,11 +258,11 @@ codex plugin marketplace add sho5168/personal-work-agent
 codex plugin add personal-work-agent@personal-work-agent
 ```
 
-Trong ứng dụng, thêm cùng marketplace đó từ `/plugins` rồi cài Personal Work Agent. Mở trang chi tiết của plugin rồi bấm **設定を始める** («bắt đầu thiết lập»). Bạn cũng có thể nói 「**設定を始める**」 trong cuộc trò chuyện mới (cách dùng trong CLI). Các quy trình xuất hiện với tên như `personal-work-agent:setup`. Script thiết lập ban đầu chạy kèm `--host codex` (quy trình sẽ thêm vào).
+Trong ứng dụng, thêm cùng marketplace đó từ `/plugins` rồi cài Personal Work Agent. Mở trang chi tiết của plugin rồi bấm vào gợi ý được đề xuất. Bạn cũng có thể nói "**bắt đầu thiết lập**" trong cuộc trò chuyện mới (cách dùng trong CLI). Các quy trình xuất hiện với tên như `personal-work-agent:setup`. Script thiết lập ban đầu chạy kèm `--host codex` (quy trình sẽ thêm vào).
 
 Điểm khác biệt:
 
-- Hook lúc bắt đầu phiên (`hooks/codex.json`) chỉ hoạt động khi được cài thủ công trong ứng dụng máy tính của Codex, và cần trả lời «tin cậy» một lần trong `/hooks`. Nếu không tin cậy hoặc dùng CLI, tác tử theo quy trình `agent-core` tự chạy `memory_boot.py --print --host codex` để đọc. Ngữ cảnh nạp qua hook bị cắt ở khoảng 3000 ký tự
+- Hook lúc bắt đầu phiên (`hooks/codex.json`) chỉ hoạt động khi được cài thủ công trong ứng dụng máy tính của Codex, và cần trả lời "tin cậy" một lần trong `/hooks`. Nếu không tin cậy hoặc dùng CLI, tác tử theo quy trình `agent-core` tự chạy `memory_boot.py --print --host codex` để đọc. Ngữ cảnh nạp qua hook bị cắt ở khoảng 3000 ký tự
 - Nơi sao chép skill riêng là `~/.agents/skills`
 - Kiểm tra bằng `python3 -X utf8 scripts/doctor.py --host codex`
 - Hook lúc bắt đầu phiên chạy `scripts/hook.py`, chuyển các quy trình của dự án và những chỉ dẫn khác phải nằm ngoài ranh giới dữ liệu của thư mục bộ nhớ, tách khỏi nội dung thư mục. Điều tương tự áp dụng cho Claude Code, Cursor, Antigravity và đường thủ công với `--print`
@@ -277,7 +277,7 @@ Có thể dùng như plugin của Cursor. `.cursor-plugin/plugin.json` ở thư 
 git clone https://github.com/sho5168/personal-work-agent ~/.cursor/plugins/local/personal-work-agent
 ```
 
-Mở lại Cursor (hoặc chạy «Developer: Reload Window» bằng lệnh), rồi trong cuộc trò chuyện mới nói 「**設定を始める**」 («bắt đầu thiết lập»).
+Mở lại Cursor (hoặc chạy "Developer: Reload Window" bằng lệnh), rồi trong cuộc trò chuyện mới nói "**bắt đầu thiết lập**".
 
 Điểm khác biệt:
 
@@ -299,8 +299,8 @@ Mở lại Cursor (hoặc chạy «Developer: Reload Window» bằng lệnh), r�
     - `memory-index` — cách tạo và duy trì mục lục (index) của toàn bộ bộ nhớ
     - `dreaming` — sắp xếp bộ nhớ ban đêm
     - `dream` — sắp xếp bộ nhớ riêng của Claude Code và Codex (auto memory và tương tự; bản sao của memory-dreaming, tách biệt với `dreaming` của thư mục bộ nhớ)
-  - `briefing` — soạn và gửi «lịch hôm nay» buổi sáng từ thư mục bộ nhớ và cấu hình. Việc khởi chạy do chạy định kỳ của điểm vào đảm nhiệm (`docs/scheduling.md`)
-  - `mail-check` — đọc hộp thư đến và chỉ báo trong tối đa 5 dòng những thư cần trả lời hoặc xử lý (chỉ đọc. Không gửi, trả lời, xóa hay sắp xếp). Cũng có thể chèn vào «lịch hôm nay» buổi sáng. Việc khởi chạy do chạy định kỳ của điểm vào đảm nhiệm
+  - `briefing` — soạn và gửi "lịch hôm nay" buổi sáng từ thư mục bộ nhớ và cấu hình. Việc khởi chạy do chạy định kỳ của điểm vào đảm nhiệm (`docs/scheduling.md`)
+  - `mail-check` — đọc hộp thư đến và chỉ báo trong tối đa 5 dòng những thư cần trả lời hoặc xử lý (chỉ đọc. Không gửi, trả lời, xóa hay sắp xếp). Cũng có thể chèn vào "lịch hôm nay" buổi sáng. Việc khởi chạy do chạy định kỳ của điểm vào đảm nhiệm
   - `ai-usage` — biến việc dùng AI vào việc gì và bao nhiêu trong một tuần thành một trang HTML dạng lịch kèm biểu đồ tròn theo phân loại (`scripts/ai_usage.py`. Không chứa nội dung trò chuyện, và tệp chỉ nằm trong máy tính này)
   - `setup` — thiết lập ban đầu (phỏng vấn đầu tiên). Xác nhận thư mục bộ nhớ là mới hay đã có, người dùng chọn vị trí (các vị trí tìm thấy được liệt kê trung lập), tạo cấu trúc ban đầu và chọn lần chạy định kỳ sắp xếp bộ nhớ
   - `work-setup` — phần thiết lập nối tiếp `setup` (cách xưng hô, danh sách đánh số các lần chạy định kỳ, công cụ, cách xử lý lịch và thư). Nối liền từ `setup`, không dừng
@@ -335,7 +335,7 @@ Phiên bản 0.65.1. Kho mã công khai (giấy phép MIT). Tác phẩm dự thi
 
 **Những phần chạy được** (đã xác nhận bằng kiểm thử tự động. Kiểm thử chạy trên Python 3.9 và 3.13 của Linux và Python 3.13 của Windows)
 
-- Thiết lập ban đầu (`setup.py` · «bắt đầu thiết lập»): chọn vị trí thư mục bộ nhớ, tạo các tệp đầu tiên, theo tên thật của thư mục bộ nhớ đã có, đặt nơi kết nối (`--chat` · `--mail` · `--calendar`)
+- Thiết lập ban đầu (`setup.py` · "bắt đầu thiết lập"): chọn vị trí thư mục bộ nhớ, tạo các tệp đầu tiên, theo tên thật của thư mục bộ nhớ đã có, đặt nơi kết nối (`--chat` · `--mail` · `--calendar`)
 - Kiểm tra (`doctor.py`) và trình cài một dòng (`install.sh`): cú pháp · lựa chọn · đầu ra được xác nhận bằng kiểm thử tự động
 - Bộ máy bộ nhớ: đọc lúc bắt đầu phiên (`memory_boot.py`), bổ sung nhật ký (`diary_backfill.py`), tìm kiếm và quản lý trạng thái sắp xếp ban đêm
 - Ghi chép theo dõi công việc và học chứng chỉ (nơi kết nối chọn trong cấu hình. Mặc định chưa đặt)
@@ -345,7 +345,7 @@ Phiên bản 0.65.1. Kho mã công khai (giấy phép MIT). Tác phẩm dự thi
 **Những phần chưa kiểm tra trên máy thật**
 
 - Trình cài của Windows (`install.ps1`): mới kiểm tra đến cú pháp và các lựa chọn. Chưa xác nhận chạy trọn trên Windows thật
-- Antigravity: trên ứng dụng macOS, đã xác nhận việc nạp plugin · «bắt đầu thiết lập» · hook lúc bắt đầu phiên · «lịch hôm nay» · tự cải tiến · biểu đồ dùng AI · sơ đồ (quay video minh họa). Chưa xác nhận việc cài bằng `agy plugin install` và Windows
+- Antigravity: trên ứng dụng macOS, đã xác nhận việc nạp plugin · "bắt đầu thiết lập" · hook lúc bắt đầu phiên · "lịch hôm nay" · tự cải tiến · biểu đồ dùng AI · sơ đồ (quay video minh họa). Chưa xác nhận việc cài bằng `agy plugin install` và Windows
 - Trò chuyện trên Codex: đã xác nhận cài đặt và nạp quy trình trên CLI, nhưng chưa xác nhận trò chuyện thực tế · việc tin cậy hook · việc cài trong ứng dụng
 - Cursor: chưa xác nhận việc nạp plugin · hook lúc bắt đầu phiên · trò chuyện (chỉ làm theo tài liệu của Cursor)
 - Chạy định kỳ (sắp xếp buổi tối): `docs/scheduling.md` đã viết cách tạo các lần chạy định kỳ của ứng dụng Claude · Codex · Antigravity, nhưng chưa xác nhận chạy trọn trên máy thật

@@ -8,7 +8,7 @@
 
 **A plugin that helps business people get real work done with AI.**
 
-Install it and say "設定を始める" (start setup). It learns how you work, grows with you, and lets you hand off important work without mistakes.
+Install it and say "Start setup". It learns how you work, grows with you, and lets you hand off important work without mistakes.
 
 <a href="https://github.com/sho5168/personal-work-agent/actions/workflows/ci.yml"><img alt="tests" src="https://img.shields.io/github/actions/workflow/status/sho5168/personal-work-agent/ci.yml?branch=main&style=for-the-badge&label=tests"></a>
 <a href="https://github.com/sho5168/personal-work-agent/releases"><img alt="release" src="https://img.shields.io/github/v/release/sho5168/personal-work-agent?style=for-the-badge&color=5b4f9a"></a>
@@ -30,7 +30,7 @@ Install it and say "設定を始める" (start setup). It learns how you work, g
 > An entry to the Google AI Challenge (Google Japan), Work & Learning category.
 
 - For business people whose company provides an AI app (ChatGPT, Claude, and so on). No developer skills needed
-- Install it, then just say "設定を始める" (start setup). No commands, no settings files
+- Install it, then just say "Start setup". No commands, no settings files
 - Works with Codex (ChatGPT), Claude Code and Antigravity (Cursor: awaiting a real-device check)
 
 <a id="features"></a>
@@ -93,7 +93,7 @@ A work agent that becomes more *yours* the more you use it. No difficult operati
 
 | Entrance | Install as | Status |
 |---|---|---|
-| Antigravity (app, `agy` CLI; runs on Gemini) | plugin | Verified on a real device (macOS app): from "設定を始める" (start setup) to "today's plan" and self-improvement. The demo video uses this entrance |
+| Antigravity (app, `agy` CLI; runs on Gemini) | plugin | Verified on a real device (macOS app): from "Start setup" to "today's plan" and self-improvement. The demo video uses this entrance |
 | Claude Code (desktop app, CLI) | plugin | Covered by automated tests and an end-to-end run |
 | Codex (app, CLI) | plugin | Install and skill loading confirmed on the CLI; conversation awaiting real-device check |
 | Cursor | plugin | Awaiting real-device check (built to Cursor's plugin format) |
@@ -108,7 +108,7 @@ A work agent that becomes more *yours* the more you use it. No difficult operati
 git clone https://github.com/sho5168/personal-work-agent ~/.gemini/config/plugins/personal-work-agent
 ```
 
-Restart the app. Open **Customizations → Installed → Personal Work Agent** and click **設定を始める** (Start setup), or just say "**設定を始める**" in a new conversation. For other installation options, see [Antigravity](docs/details.md#antigravity).
+Restart the app. Open **Customizations → Installed → Personal Work Agent** and click the suggested prompt, or just say "**Start setup**" in a new conversation. For other installation options, see [Antigravity](docs/details.md#antigravity).
 
 ### Start with Claude Code (three steps)
 
@@ -120,7 +120,7 @@ Restart the app. Open **Customizations → Installed → Personal Work Agent** a
    ```
 
 2. Restart Claude Code (start a new session)
-3. Say "**設定を始める**" (start setup). Or, in Claude Code Desktop, open **+ → Slash commands**, select `/personal-work-agent:start`, and send it (in the terminal, run the same slash command).
+3. Say "**Start setup**". Or, in Claude Code Desktop, open **+ → Slash commands**, select `/personal-work-agent:start`, and send it (in the terminal, run the same slash command).
 
 <details>
 <summary><b>What the agent does in the first conversation</b> (you only need to answer)</summary>
@@ -143,7 +143,7 @@ codex plugin marketplace add sho5168/personal-work-agent
 codex plugin add personal-work-agent@personal-work-agent
 ```
 
-In the app, add the same marketplace from `/plugins` and install Personal Work Agent. Open its plugin page and click **設定を始める** (Start setup), or say "設定を始める" in a new conversation (use this in the CLI). Skills appear as `personal-work-agent:setup` and so on. The setup script runs with `--host codex` (the skill passes it).
+In the app, add the same marketplace from `/plugins` and install Personal Work Agent. Open its plugin page and click the suggested prompt, or say "Start setup" in a new conversation (use this in the CLI). Skills appear as `personal-work-agent:setup` and so on. The setup script runs with `--host codex` (the skill passes it).
 
 <a id="how-it-works"></a>
 
@@ -226,7 +226,7 @@ Folder names can be changed (the memory folder in the demo video uses `topics/` 
 
 <br>
 
-Yes. Install the plugin in an AI app your company lets you use (Claude Code, Codex, Antigravity) and say "設定を始める" (start setup). You answer its questions with numbers or a few words.
+Yes. Install the plugin in an AI app your company lets you use (Claude Code, Codex, Antigravity) and say "Start setup". You answer its questions with numbers or a few words.
 
 </details>
 

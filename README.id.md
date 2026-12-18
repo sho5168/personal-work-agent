@@ -8,7 +8,7 @@
 
 **Plugin yang membantu para pekerja menggunakan AI dengan baik dalam pekerjaan.**
 
-Pasang, lalu ucapkan «設定を始める» (mulai pengaturan). Ia mempelajari cara Anda bekerja, tumbuh bersama Anda, dan memungkinkan Anda menyerahkan pekerjaan penting tanpa kesalahan.
+Pasang, lalu ucapkan "mulai pengaturan". Ia mempelajari cara Anda bekerja, tumbuh bersama Anda, dan memungkinkan Anda menyerahkan pekerjaan penting tanpa kesalahan.
 
 <a href="https://github.com/sho5168/personal-work-agent/actions/workflows/ci.yml"><img alt="tests" src="https://img.shields.io/github/actions/workflow/status/sho5168/personal-work-agent/ci.yml?branch=main&style=for-the-badge&label=tests"></a>
 <a href="https://github.com/sho5168/personal-work-agent/releases"><img alt="release" src="https://img.shields.io/github/v/release/sho5168/personal-work-agent?style=for-the-badge&color=5b4f9a"></a>
@@ -30,7 +30,7 @@ Pasang, lalu ucapkan «設定を始める» (mulai pengaturan). Ia mempelajari c
 > Karya peserta Google AI Challenge (Google Japan), kategori Bekerja dan Belajar.
 
 - Untuk pekerja yang perusahaannya menyediakan aplikasi AI (ChatGPT, Claude, dan sebagainya). Tidak perlu menjadi pengembang
-- Pasang, lalu cukup ucapkan «設定を始める» (mulai pengaturan). Tanpa perintah dan tanpa berkas pengaturan
+- Pasang, lalu cukup ucapkan "mulai pengaturan". Tanpa perintah dan tanpa berkas pengaturan
 - Dapat dipakai dengan Codex (ChatGPT), Claude Code, dan Antigravity (Cursor: menunggu uji di perangkat nyata)
 
 <a id="features"></a>
@@ -93,7 +93,7 @@ Agen kerja yang makin menjadi milik Anda seiring pemakaian. Tidak perlu operasi 
 
 | Pintu masuk | Cara memasang | Status |
 |---|---|---|
-| Antigravity (aplikasi · agy CLI. Berjalan dengan Gemini) | plugin | Sudah dicek di perangkat nyata di aplikasi, dari «mulai pengaturan» sampai «agenda hari ini» dan peningkatan diri (macOS). Video demonstrasi memakai pintu masuk ini |
+| Antigravity (aplikasi · agy CLI. Berjalan dengan Gemini) | plugin | Sudah dicek di perangkat nyata di aplikasi, dari "mulai pengaturan" sampai "agenda hari ini" dan peningkatan diri (macOS). Video demonstrasi memakai pintu masuk ini |
 | Claude Code (aplikasi desktop · CLI) | plugin | Sudah dipastikan dengan uji otomatis dan uji menyeluruh |
 | Codex (aplikasi · CLI) | plugin | Pemasangan dan pemuatan prosedur dipastikan di CLI. Percakapan menunggu pengecekan di perangkat nyata |
 | Cursor | plugin | Menunggu pengecekan di perangkat nyata (dibuat mengikuti definisi plugin Cursor) |
@@ -108,7 +108,7 @@ Agen kerja yang makin menjadi milik Anda seiring pemakaian. Tidak perlu operasi 
 git clone https://github.com/sho5168/personal-work-agent ~/.gemini/config/plugins/personal-work-agent
 ```
 
-Buka kembali aplikasi, buka **Customizations → Installed → Personal Work Agent**, lalu klik **設定を始める** («mulai pengaturan»). Anda juga bisa mengatakan 「**設定を始める**」 di percakapan baru. Untuk cara memasang lainnya, lihat [Antigravity](docs/details.id.md#menggunakan-dengan-antigravity).
+Buka kembali aplikasi, buka **Customizations → Installed → Personal Work Agent**, lalu klik saran perintah yang ditampilkan. Anda juga bisa mengatakan "**mulai pengaturan**" di percakapan baru. Untuk cara memasang lainnya, lihat [Antigravity](docs/details.id.md#menggunakan-dengan-antigravity).
 
 ### Mulai dengan Claude Code (3 langkah)
 
@@ -120,19 +120,19 @@ Buka kembali aplikasi, buka **Customizations → Installed → Personal Work Age
    ```
 
 2. Buka kembali Claude Code (mulai sesi baru)
-3. Katakan 「**設定を始める**」 («mulai pengaturan»). Atau, di aplikasi desktop Claude Code, buka **+ → Slash commands**, pilih `/personal-work-agent:start`, lalu kirim (di terminal, jalankan perintah garis miring yang sama).
+3. Katakan "**mulai pengaturan**". Atau, di aplikasi desktop Claude Code, buka **+ → Slash commands**, pilih `/personal-work-agent:start`, lalu kirim (di terminal, jalankan perintah garis miring yang sama).
 
 <details>
 <summary><b>Apa yang dilakukan agen pada percakapan pertama</b> (Anda cukup menjawab)</summary>
 
 <br>
 
-- Menanyakan folder memori (folder tempat memori disimpan) dengan nomor: «1 buat baru / 2 sudah punya». Untuk yang baru, Anda memilih lokasi dari daftar (tanpa rekomendasi; folder baru bernama `Agent Memory`). Untuk yang sudah ada, ia memakai lokasi dan nama itu apa adanya
+- Menanyakan folder memori (folder tempat memori disimpan) dengan nomor: "1 buat baru / 2 sudah punya". Untuk yang baru, Anda memilih lokasi dari daftar (tanpa rekomendasi; folder baru bernama `Agent Memory`). Untuk yang sudah ada, ia memakai lokasi dan nama itu apa adanya
 - Agen membuat folder dan berkas pertama
-- Menanyakan cara menyapa (sebutan · nada bicara), lalu menampilkan eksekusi berkala sebagai satu daftar bernomor dengan jam bawaan: Anda cukup memilih nomor (jam dan frekuensi bisa diubah nanti; agen mendaftarkannya di dalam obrolan dan tidak pernah mengoperasikan layar). Setelah itu ia menanyakan pekerjaan Anda (alat yang sering dipakai · rapat rutin mingguan · penanganan agenda dan surel). Yang ingin dilewati boleh dijawab «nanti»
+- Menanyakan cara menyapa (sebutan · nada bicara), lalu menampilkan eksekusi berkala sebagai satu daftar bernomor dengan jam bawaan: Anda cukup memilih nomor (jam dan frekuensi bisa diubah nanti; agen mendaftarkannya di dalam obrolan dan tidak pernah mengoperasikan layar). Setelah itu ia menanyakan pekerjaan Anda (alat yang sering dipakai · rapat rutin mingguan · penanganan agenda dan surel). Yang ingin dilewati boleh dijawab "nanti"
 - Menuliskan jawaban Anda ke pengaturan dan catatan pekerjaan
 - Berjalan sekaligus sebagai satu alur (pengaturan awal `setup`, lalu `work-setup`), tanpa berhenti di tengah
-- Terakhir, dengan 「覚えて: 〜」 («ingat: …»), Anda memastikan saat itu juga bahwa memori bekerja
+- Terakhir, dengan "ingat: …", Anda memastikan saat itu juga bahwa memori bekerja
 
 </details>
 
@@ -143,7 +143,7 @@ codex plugin marketplace add sho5168/personal-work-agent
 codex plugin add personal-work-agent@personal-work-agent
 ```
 
-Di aplikasi, tambahkan marketplace yang sama dari `/plugins` lalu pasang Personal Work Agent. Buka halaman plugin dan klik **設定を始める** («mulai pengaturan»). Anda juga bisa mengatakan 「**設定を始める**」 di percakapan baru (cara ini untuk CLI). Prosedur muncul dengan nama seperti `personal-work-agent:setup`. Skrip pengaturan awal berjalan dengan `--host codex` (ditambahkan oleh prosedur).
+Di aplikasi, tambahkan marketplace yang sama dari `/plugins` lalu pasang Personal Work Agent. Buka halaman plugin dan klik saran perintah yang ditampilkan. Anda juga bisa mengatakan "**mulai pengaturan**" di percakapan baru (cara ini untuk CLI). Prosedur muncul dengan nama seperti `personal-work-agent:setup`. Skrip pengaturan awal berjalan dengan `--host codex` (ditambahkan oleh prosedur).
 
 <a id="how-it-works"></a>
 
@@ -157,7 +157,7 @@ Apa pun pintu masuknya, satu hook saat sesi dimulai membaca folder memori Anda, 
 
 ### Eksekusi berkala bawaan
 
-Di akhir pengaturan awal, daftar di bawah ditampilkan dengan nomor. Anda cukup memilih nomor; jam dan frekuensi bisa diubah nanti (katakan «ubah eksekusi berkala saya»). Agar berjalan, aplikasi harus tetap terbuka dan PC tetap menyala.
+Di akhir pengaturan awal, daftar di bawah ditampilkan dengan nomor. Anda cukup memilih nomor; jam dan frekuensi bisa diubah nanti (katakan "ubah eksekusi berkala saya"). Agar berjalan, aplikasi harus tetap terbuka dan PC tetap menyala.
 
 | Eksekusi berkala | Hari dan jam bawaan | Yang dilakukan |
 |---|---|---|
@@ -183,7 +183,7 @@ Sumber acuan aturan adalah `skills/agent-core/SKILL.md`.
 
 ![Contoh isi folder memori (pengguna demonstrasi)](docs/images/memory-folder.en.png)
 
-Ini tata letak bawaan yang dibuat oleh pengaturan awal. Namanya bisa diubah pada «nama sebenarnya dari berkas awal» dan «susunan folder per tema» di berkas pengaturan folder memori (`settings.md`) (folder memori yang sudah ada mengikuti nama sebenarnya).
+Ini tata letak bawaan yang dibuat oleh pengaturan awal. Namanya bisa diubah pada "nama sebenarnya dari berkas awal" dan "susunan folder per tema" di berkas pengaturan folder memori (`settings.md`) (folder memori yang sudah ada mengikuti nama sebenarnya).
 
 <details>
 <summary><b>Tampilkan semua berkas dan folder</b></summary>
@@ -194,12 +194,12 @@ Ini tata letak bawaan yang dibuat oleh pengaturan awal. Namanya bisa diubah pada
 |---|---|
 | `settings.md` | Perbedaan tiap orang: sebutan, nada bicara, wewenang, tujuan koneksi. Prosedur membacanya lebih dulu (nama lama `設定.md` juga dibaca) |
 | `index.md` | Daftar isi folder memori. Dibaca di awal percakapan dan hanya berkas yang diperlukan yang dibuka |
-| `decisions.md` (dan `decisions/` per bulan) | Satu baris untuk tiap keputusan, preferensi, atau «tolong ingat ini». Yang terbaru di atas. Baris lama dipindahkan ke berkas bulanan saat perapian malam |
+| `decisions.md` (dan `decisions/` per bulan) | Satu baris untuk tiap keputusan, preferensi, atau "tolong ingat ini". Yang terbaru di atas. Baris lama dipindahkan ke berkas bulanan saat perapian malam |
 | `review-notes.md` | Kontradiksi, hal yang perlu dipastikan, dan usulan yang ditemukan perapian malam. Yang belum selesai ditanyakan pada pagi hari |
 | `GOAL.md` | Daftar tujuan (sumber acuan angka dan tenggat) |
 | `tasks.md` | Tugas pengguna (agen tidak menulis ulang sembarangan) |
 | `business-rules.md` | Aturan bisnis (milik Anda: surel boleh dikirim ke siapa, apakah acara kalender boleh diubah, operasi mana yang perlu konfirmasi. Dibaca di awal setiap percakapan; agen tidak mengubahnya) |
-| `diary/` | Catatan per hari (ringkasan dan bagian «Log»). Menjadi dasar hal yang dipelajari |
+| `diary/` | Catatan per hari (ringkasan dan bagian "Log"). Menjadi dasar hal yang dipelajari |
 | `profile/` | Hal tentang pekerjaan pribadi (cara kerja, preferensi, gaya kerja, orang yang terlibat) |
 | `work/` | Pelajaran kerja, perkara, rapat (catatan belajar sertifikasi juga di sini). Setiap perkara punya `projects/<nama>/` berisi `context.md` (konteks) dan `rules.md` (aturan perkara itu) |
 | `research/` | Riset |
@@ -209,12 +209,12 @@ Ini tata letak bawaan yang dibuat oleh pengaturan awal. Namanya bisa diubah pada
 
 </details>
 
-Nama folder bisa diubah (folder memori dalam video demonstrasi memakai `topics/` sebagai ganti `profile/` dan `work/`). Setiap folder punya `README.md` yang menjelaskan isinya dengan tabel «jalur | berkas apa». Bentuknya setelah berkembang bisa dilihat di [examples/sample-vault/](examples/sample-vault/README.md) (5 hari dari tokoh fiktif).
+Nama folder bisa diubah (folder memori dalam video demonstrasi memakai `topics/` sebagai ganti `profile/` dan `work/`). Setiap folder punya `README.md` yang menjelaskan isinya dengan tabel "jalur | berkas apa". Bentuknya setelah berkembang bisa dilihat di [examples/sample-vault/](examples/sample-vault/README.md) (5 hari dari tokoh fiktif).
 
 ## Menggunakannya di ponsel dan aplikasi AI lain
 
 - Bahkan di tempat yang tidak bisa dipasangi plugin (ponsel, Claude versi browser, Muse, ChatGPT, dan sebagainya), folder memori yang sama tetap bisa dibaca dan ditulis
-- Hanya dua hal yang diperlukan: aktifkan konektor untuk tempat folder memori Anda berada, lalu tambahkan ke instruksi khusus aplikasi: «Baca dulu `.agent/boot.md` di folder memori saya dan ikuti aturannya»
+- Hanya dua hal yang diperlukan: aktifkan konektor untuk tempat folder memori Anda berada, lalu tambahkan ke instruksi khusus aplikasi: "Baca dulu `.agent/boot.md` di folder memori saya dan ikuti aturannya"
 - Pengingatan otomatis dan perapian memori hanya berjalan di pintu masuk yang sudah dipasangi plugin
 
 <a id="faq"></a>
@@ -226,7 +226,7 @@ Nama folder bisa diubah (folder memori dalam video demonstrasi memakai `topics/`
 
 <br>
 
-Bisa. Pasang plugin di aplikasi AI yang diizinkan perusahaan Anda (Claude Code, Codex, Antigravity) lalu ucapkan «設定を始める» (mulai pengaturan). Anda menjawab pertanyaannya dengan nomor atau beberapa kata.
+Bisa. Pasang plugin di aplikasi AI yang diizinkan perusahaan Anda (Claude Code, Codex, Antigravity) lalu ucapkan "mulai pengaturan". Anda menjawab pertanyaannya dengan nomor atau beberapa kata.
 
 </details>
 

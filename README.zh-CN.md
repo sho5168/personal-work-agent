@@ -8,7 +8,7 @@
 
 **帮助职场人士在工作中用好 AI 的插件。**
 
-安装后说一句“設定を始める”（开始设置）。它会学习你的工作方式，和你一起成长，让你放心地把重要的工作交给它，不出差错。
+安装后说一句“开始设置”。它会学习你的工作方式，和你一起成长，让你放心地把重要的工作交给它，不出差错。
 
 <a href="https://github.com/sho5168/personal-work-agent/actions/workflows/ci.yml"><img alt="tests" src="https://img.shields.io/github/actions/workflow/status/sho5168/personal-work-agent/ci.yml?branch=main&style=for-the-badge&label=tests"></a>
 <a href="https://github.com/sho5168/personal-work-agent/releases"><img alt="release" src="https://img.shields.io/github/v/release/sho5168/personal-work-agent?style=for-the-badge&color=5b4f9a"></a>
@@ -30,7 +30,7 @@
 > 参赛作品：Google AI Challenge（Google Japan）「工作・学习」部门。
 
 - 面向所在公司提供 AI 应用（ChatGPT、Claude 等）的职场人士，无需开发者技能
-- 安装后只需说“設定を始める”（开始设置）。无需命令，也无需设置文件
+- 安装后只需说“开始设置”。无需命令，也无需设置文件
 - 可用于 Codex（ChatGPT）、Claude Code 和 Antigravity（Cursor 等待真机确认）
 
 <a id="features"></a>
@@ -108,7 +108,7 @@
 git clone https://github.com/sho5168/personal-work-agent ~/.gemini/config/plugins/personal-work-agent
 ```
 
-重新打开应用，打开 **Customizations → Installed → Personal Work Agent**，点击「**設定を始める**」（"开始设置"）。也可以在新对话中说「**設定を始める**」来开始。其他安装方法，请看 [Antigravity](docs/details.zh-CN.md#在-antigravity-中使用)。
+重新打开应用，打开 **Customizations → Installed → Personal Work Agent**，点击建议的提示。也可以在新对话中说“**开始设置**”来开始。其他安装方法，请看 [Antigravity](docs/details.zh-CN.md#在-antigravity-中使用)。
 
 ### 用 Claude Code 开始（3 步）
 
@@ -120,7 +120,7 @@ git clone https://github.com/sho5168/personal-work-agent ~/.gemini/config/plugin
    ```
 
 2. 重新打开 Claude Code（开启新会话）
-3. 说「**設定を始める**」（"开始设置"）。或者在 Claude Code 桌面应用中，从输入框的 **+ → Slash commands** 选择 `/personal-work-agent:start` 并发送（在终端中运行同一个斜杠命令）。
+3. 说“**开始设置**”。或者在 Claude Code 桌面应用中，从输入框的 **+ → Slash commands** 选择 `/personal-work-agent:start` 并发送（在终端中运行同一个斜杠命令）。
 
 <details>
 <summary><b>智能体在第一次对话中会做什么</b>（你只需回答）</summary>
@@ -132,7 +132,7 @@ git clone https://github.com/sho5168/personal-work-agent ~/.gemini/config/plugin
 - 询问称呼方式（称呼・语气），定期任务则以带默认时间的编号清单给出，只需选编号（时间和频率之后可以改。由智能体在聊天中注册，不操作屏幕）。然后询问工作情况（常用工具・每周例会・日程和邮件的处理方式）。不想回答的可以回答"以后再说"
 - 把你的回答写入设置和工作笔记
 - 以上一气呵成，一个流程走完（首次设置 `setup` → 后续的 `work-setup`），中途不停
-- 最后用「覚えて: 〜」（"请记住：……"）当场确认记忆在起作用
+- 最后用「请记住：……」当场确认记忆在起作用
 
 </details>
 
@@ -143,7 +143,7 @@ codex plugin marketplace add sho5168/personal-work-agent
 codex plugin add personal-work-agent@personal-work-agent
 ```
 
-在应用中，从 `/plugins` 添加同一个市场并安装 Personal Work Agent。打开插件详情页，点击「**設定を始める**」（"开始设置"）。也可以在新对话中说「**設定を始める**」来开始（CLI 用这种方式）。操作手册会以 `personal-work-agent:setup` 这样的名称列出。首次设置的脚本带上 `--host codex` 运行（由操作手册附加）。
+在应用中，从 `/plugins` 添加同一个市场并安装 Personal Work Agent。打开插件详情页，点击建议的提示。也可以在新对话中说“**开始设置**”来开始（CLI 用这种方式）。操作手册会以 `personal-work-agent:setup` 这样的名称列出。首次设置的脚本带上 `--host codex` 运行（由操作手册附加）。
 
 <a id="how-it-works"></a>
 
@@ -226,7 +226,7 @@ codex plugin add personal-work-agent@personal-work-agent
 
 <br>
 
-可以。在公司允许使用的 AI 应用（Claude Code、Codex、Antigravity）中安装插件，然后说“設定を始める”（开始设置）。你只需用编号或几个词回答它的提问。
+可以。在公司允许使用的 AI 应用（Claude Code、Codex、Antigravity）中安装插件，然后说“开始设置”。你只需用编号或几个词回答它的提问。
 
 </details>
 
