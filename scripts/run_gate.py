@@ -11,7 +11,7 @@
       記憶フォルダの中の更新（日記・台帳・決定ログ・テーマ別ファイルなど。`.agent/`・`archive/` は除く）、または、定期実行ではない Claude Code の会話ログの更新。
       記憶整理は、古い定期実行の会話の片づけ・決定ログの月送り（日数で決まる）などの掃除もするので、前回から7日以上たっていれば、材料が無くても true にする。
     - Agent自己改善（self-improvement）: 前回の記録（~/.work-agent/self-improvement.json。mark-done が書く）より新しい、記憶フォルダの中の更新
-      （日記・台帳・決定ログ・確認メモなど。`.agent/`・`archive/` は除くが、試験の記録 `archive/skill-tests/` は見る）。記録が無ければ true。こちらも7日以上たっていれば true。
+      （日記・台帳・決定ログ・確認メモなど。`.agent/`・`archive/` は除くが、試験の記録 `archive/skill-tests/` は見る）。記録が無ければ true。こちらも7日以上たっていれば true。モデルが変わって見直しが済んでいない（model_watch の pending_review）ときも true。
 - 前回の直後（5分以内）の更新は、前回の実行自身の書き込みとみなして、新しい材料に数えない。
 - 判定の記録は、このPCの状態ファイル（設定ファイルと同じフォルダ。記憶フォルダの外）だけ。記憶フォルダには書かない。
 - 大きな記憶フォルダの走査は10秒で打ち切り、数えきれなければ true にする。
@@ -198,6 +198,12 @@ def check_self_improvement(vault_arg=None, today=None, state=None):
     root, reason = vault_tools.resolve_vault(vault_arg)
     if root is None:
         return answer(True, '記憶フォルダを確かめられないので動かします（%s）' % reason)
+    try:
+        import model_watch
+        if model_watch.pending():
+            return answer(True, 'モデルが変わったあとの、規則の見直しが済んでいないので動かします')
+    except Exception:
+        pass
     last = self_improvement_last(state)
     if last is None:
         return answer(True, '前回のAgent自己改善の記録が無いので動かします')

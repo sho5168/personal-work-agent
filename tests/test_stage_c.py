@@ -234,7 +234,7 @@ class ProjectRulesComponentTests(Base):
 
     def test_components_are_registered_in_order(self):
         self.assertEqual(hook.registered('session-start', 'cursor'), ['project_rules', 'memory_boot', 'upkeep', 'recall_index'])
-        self.assertEqual(hook.registered('session-start', 'claude-code'), ['project_rules', 'conductor', 'memory_boot', 'upkeep', 'recall_index', 'memory_hook:session-start'])
+        self.assertEqual(hook.registered('session-start', 'claude-code'), ['project_rules', 'conductor', 'memory_boot', 'upkeep', 'recall_index', 'model_watch', 'memory_hook:session-start'])
         self.assertEqual(hook.registered('session-start', 'codex')[-1], 'memory_hook:session-start')   # Codex 自身のメモリの点検
         self.assertNotIn('memory_hook:session-start', hook.registered('session-start', 'antigravity'))
         self.assertEqual(hook.registered('prompt', 'claude-code'), ['memory_recall'])

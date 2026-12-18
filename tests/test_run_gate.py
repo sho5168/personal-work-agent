@@ -145,6 +145,20 @@ class SelfImprovement(Base):
         touch(self.vault / 'archive' / 'skill-tests' / '2026-12-01-x' / 'result.md', when=self.now)
         self.assertTrue(self.run_cli('check', 'self-improvement')['run'])
 
+    def test_pending_model_review_runs_even_without_new_material(self):
+        import model_watch
+        run_gate.mark_self_improvement(now=datetime.fromtimestamp(self.before).astimezone())
+        self.assertFalse(self.run_cli('check', 'self-improvement')['run'])
+        model_watch.record('claude-code', 'claude-opus-5-5')
+        model_watch.record('claude-code', 'claude-fable-5-2')
+        result = self.run_cli('check', 'self-improvement')
+        self.assertTrue(result['run'])
+        self.assertIn('モデル', result['reason'])
+        model_watch.done()
+        self.assertFalse(self.run_cli('check', 'self-improvement')['run'])
+        (self.config.parent / 'models.json').write_text('{broken', encoding='utf-8')   # 壊れていても止めない
+        self.assertFalse(self.run_cli('check', 'self-improvement')['run'])
+
     def test_new_review_note_runs(self):
         run_gate.mark_self_improvement(now=datetime.fromtimestamp(self.before).astimezone())
         touch(self.vault / 'review-notes.md', when=self.now)
