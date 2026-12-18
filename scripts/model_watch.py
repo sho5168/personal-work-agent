@@ -7,6 +7,7 @@
 - モデル名は「系統」にそろえて比べる。末尾の思考量（-low・-medium・-high・-xhigh・-max・-minimal）、[1m] のような角括弧の印、
   -20261201 のような日付を外す。思考量だけが変わっても、変更とは数えない。
 - 入口ごとに前回の系統と比べる。系統が違えば pending_review を true にする。その入口で初めて見たときは true にしない。
+- セッション開始のフックは、見直しの待ちがあるとき、変更ごとに1回だけ短い1行（NOTICE）を文脈へ足す（出したら notified を記録する）。
 - どの失敗でも例外を出さず、何も出さない（record は失敗したら False。フックから呼んでも会話を止めない）。
 """
 import json
@@ -92,6 +93,30 @@ def record(host, model):
         if isinstance(error, KeyboardInterrupt):
             raise
         return False
+
+
+NOTICE = '[モデルの変更] 前回の %s から %s に変わった。次の自己改善で、古いモデル向けの規則から外して試す。'
+
+
+def notice(host):
+    """入口 host のモデルが変わって見直しが待たれているとき、セッション開始に出す1行を返す（変更ごとに1回だけ。出したことを notified に記録する）。無ければ None。例外は出さない。"""
+    try:
+        target = path()
+        with file_lock.file_lock(target.with_name(FILE + '.lock')):
+            data = _load(target)
+            entry = data['hosts'].get(host)
+            if not isinstance(entry, dict) or entry.get('pending_review') is not True or entry.get('notified') is True:
+                return None
+            old, new = entry.get('previous'), entry.get('family')
+            if not isinstance(old, str) or not isinstance(new, str) or not old or not new:
+                return None
+            entry['notified'] = True
+            _save(data, target)
+            return NOTICE % (old, new)
+    except BaseException as error:
+        if isinstance(error, KeyboardInterrupt):
+            raise
+        return None
 
 
 def status():
