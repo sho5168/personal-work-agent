@@ -1,3 +1,5 @@
+<p align="center"><img src="assets/logo.png" alt="Personal Work Agent" width="128" height="128"></p>
+
 # Personal Work Agent
 
 [![tests](https://github.com/sho5168/personal-work-agent/actions/workflows/ci.yml/badge.svg)](https://github.com/sho5168/personal-work-agent/actions/workflows/ci.yml)
@@ -146,7 +148,7 @@ Les noms de dossiers peuvent être modifiés (le dossier de mémoire de la vidé
 
 ## État (vérification du fonctionnement)
 
-Version 0.65.0. Dépôt public (licence MIT). Projet présenté au Google AI Challenge (Google Japan), catégorie Travail et Apprentissage.
+Version 0.65.1. Dépôt public (licence MIT). Projet présenté au Google AI Challenge (Google Japan), catégorie Travail et Apprentissage.
 
 ## Licence
 
