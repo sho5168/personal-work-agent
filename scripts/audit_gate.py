@@ -29,6 +29,27 @@ def internal_names():
 
 
 HELP = '"' + (sys.executable or 'python3') + '" -B -X utf8 "' + str(Path(__file__).resolve()) + '" '
+SKILLS_HELP = '"' + (sys.executable or 'python3') + '" -B -X utf8 "' + str(Path(__file__).resolve().with_name('audit_skills.py')) + '" '
+
+
+def split_by_audit(event, names):
+    # (audit=true の名前, 未定の名前)。分類できないときは、どちらにも入れない（何も止めない）。
+    try:
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        import audit_skills
+        args = event.get('tool_input')
+        src = ' '.join(str(v) for v in args.values()).replace('\\', '/') if isinstance(args, dict) else ''
+        audit, unknown = [], []
+        for name in names:
+            hint = re.search(r'([^\s"\']+/' + re.escape(name) + r'/SKILL\.md)', src)
+            got = audit_skills.classify(name, os.path.expandvars(os.path.expanduser(hint[1])) if hint else None)
+            if got.get('audit') is True:
+                audit.append(name)
+            elif got.get('audit') is None:
+                unknown.append(name)
+        return audit, unknown
+    except Exception:
+        return [], []
 
 
 def detect(event):
@@ -59,32 +80,49 @@ def detect(event):
     return list(dict.fromkeys(n for n in names if re.fullmatch(NAME,n) and n not in skip))
 
 
+REQUIRED = {'scope', 'checked', 'steps', 'finding', 'verdict'}
+OPTIONAL = {'evidence', 'normal', 'abnormal', 'normal_passed', 'abnormal_rejected'}
+STATUS = ('済み', '未済み', '確かめられない')
+
+
 def assess(record):
-    # Compare identifiers, not counts. A failed audit is recorded as a finding, never as a pass.
+    # Compare identifiers, not counts. 未済み needs concrete evidence; a failed audit is a finding, never a pass.
     def labels(key):
         items = record.get(key)
         if not isinstance(items,list) or not items or not all(isinstance(x,str) and x.strip() for x in items):
             raise ValueError(key)
         return items
-    if not isinstance(record,dict) or set(record) != {'scope','checked','evidence','normal','abnormal','normal_passed','abnormal_rejected','finding','verdict'}:
-        raise ValueError('監査記録の項目を確認')
-    if record.get('scope')==['対象ID'] or record.get('normal')=='正常例と結果' or record.get('normal')==record.get('abnormal'):
-        raise ValueError('テンプレートを実例に置換')
+    if not isinstance(record,dict) or not REQUIRED <= set(record) or set(record) - REQUIRED - OPTIONAL:
+        raise ValueError('監査記録の項目を確認（scope・checked・steps・finding・verdict が必須）')
     want, got = labels('scope'), labels('checked')
+    steps = record.get('steps')
+    if not isinstance(steps,list) or not steps or not all(
+            isinstance(s,dict) and set(s)=={'step','status','evidence'} and s['status'] in STATUS
+            and all(isinstance(s[k],str) and s[k].strip() for k in ('step','evidence')) for s in steps):
+        raise ValueError('steps は {step, status(済み/未済み/確かめられない), evidence} の一覧')
+    if '対象ID' in want or any(s['step']=='手順の名前' for s in steps) or record.get('normal')=='正常例と結果':
+        raise ValueError('テンプレートを実例に置換')
     if len(set(want)) != len(want):
         raise ValueError('scope IDs must be unique')
     reasons = []
     if set(want) != set(got) or len(set(got)) != len(got):
         reasons.append('対象の漏れ・重複・範囲外')
-    for key in ('evidence','normal','abnormal','finding'):
+    if any(s['status']=='未済み' for s in steps):
+        reasons.append('未済みの手順あり')
+    for key in ('finding',) + tuple(k for k in ('evidence','normal','abnormal') if k in record):
         if not isinstance(record.get(key),str) or not record[key].strip():
             raise ValueError(key)
-    if record.get('normal_passed') is not True or record.get('abnormal_rejected') is not True:
-        reasons.append('正常・異常の判別未確認')
+    if 'normal' in record and record.get('normal')==record.get('abnormal'):
+        raise ValueError('テンプレートを実例に置換')
+    for key in ('normal_passed','abnormal_rejected'):
+        if key in record and not isinstance(record[key],bool):
+            raise ValueError(key)
+        if record.get(key) is False:
+            reasons.append('正常・異常の判別未確認')
     if record.get('verdict') not in ('ok','issue','pending'):
         raise ValueError('verdict')
     if reasons and record['verdict']=='ok':
-        raise ValueError('、'.join(reasons))
+        raise ValueError('、'.join(dict.fromkeys(reasons)))
     return record['verdict']
 
 
@@ -105,11 +143,20 @@ def instructions(row):
             '同じIDは再監査せず途中から再開する。監査自体は対象外。\n'
             + AUDIT.read_text(encoding='utf-8-sig') +
             '\n秘密・個人情報を含めず、以下のJSONの例を実際の照合内容で置き換え、作業用ファイルに保存する。'
-            'scopeは依頼から決めた全対象ID、checkedは実際の確認ID。異常例を見逃した場合や証拠不足はissueまたはpendingで報告する。'
-            '\n{"scope":["対象ID"],"checked":["対象ID"],"evidence":"照合資料・版","normal":"正常例と結果",'
-            '"abnormal":"異常例と結果","normal_passed":true,"abnormal_rejected":true,'
+            'scopeは依頼から決めた全対象ID（件数の概念が無ければ["全体"]）、checkedは実際の確認ID。'
+            'stepsは実行したスキルの手順・完了条件を1つずつ、statusは済み／未済み／確かめられない、evidenceは見た根拠。'
+            '未済みは具体的な根拠があるときだけ。迷えば確かめられない（verdictはpending）。漏れが無ければverdictはok。'
+            'normal・abnormal・normal_passed・abnormal_rejected・evidenceは、判定方法を試したときだけ足してよい。'
+            '\n{"scope":["対象ID"],"checked":["対象ID"],"steps":[{"step":"手順の名前","status":"済み","evidence":"見た根拠"}],'
             '"finding":"確認結果","verdict":"ok"}\n次を単独実行し、監査記録を確認する。\n'
             + HELP + 'submit ' + rid + ' "<記録ファイルのパス>"')
+
+
+def ask_text(names):
+    return ('、'.join(names) + ' は業務スキルかどうか未設定（スキルの印も設定の一覧も無い）。報告より先に、利用者へ1回だけ'
+            '「このスキルを業務スキルとして、終わったあとに監査しますか」と尋ねる（スキルごと）。答えは次で記録し、二度と尋ねない（する=on、しない=off）。\n'
+            + SKILLS_HELP + 'set "<スキル名>" on|off\n'
+            '「する」なら、記録のあと ' + HELP + 'begin "<スキル名>" を単独実行して、今回の実行を監査する。')
 
 
 def receipt(event):
@@ -138,8 +185,11 @@ def handle(e, directory):
     if event=='Stop' and e.get('stop_hook_active') is True:
         return {}  # already continued by a Stop hook: never block twice in a row
     names=detect(e)
+    unknown=[]
+    if names and event in ('PreToolUse','PostToolUse'):
+        names,unknown=split_by_audit(e,names)  # 業務スキル(audit=true)だけ監査する。未定は尋ねるだけ
     data=receipt(e) if event=='PostToolUse' else None
-    if event not in ('Stop','Interrupt') and not names and not data:
+    if event not in ('Stop','Interrupt') and not names and not data and not (unknown and event=='PostToolUse'):
         return {}
     session=e.get('session_id')
     if not session:
@@ -151,6 +201,7 @@ def handle(e, directory):
     try:
         db.execute('CREATE TABLE IF NOT EXISTS runs(id TEXT PRIMARY KEY,session TEXT,skill TEXT,status TEXT,record TEXT,created DEFAULT CURRENT_TIMESTAMP)')
         db.execute('CREATE TABLE IF NOT EXISTS seen(session TEXT,call TEXT,PRIMARY KEY(session,call))')
+        db.execute('CREATE TABLE IF NOT EXISTS asked(session TEXT,skill TEXT,PRIMARY KEY(session,skill))')
         db.execute('BEGIN IMMEDIATE')
         try:
             row=db.execute("SELECT id,skill FROM runs WHERE session=? AND status='open' ORDER BY rowid LIMIT 1",(session,)).fetchone()
@@ -178,7 +229,8 @@ def handle(e, directory):
                     return context(event,'記録未受理。証拠を訂正して同じIDで再提出: '+str(exc))
                 db.execute("UPDATE runs SET status=?, record=? WHERE id=? AND status='open'",
                            (verdict,json.dumps(record,ensure_ascii=False),rid))
-                return context(event,f'監査記録済み {rid} {verdict}。指摘・未確認は必ず報告する。')
+                tail='指摘・確かめられない点だけ短く報告する。' if verdict!='ok' else '指摘が無ければ利用者へ追加の報告はしない。'
+                return context(event,f'監査記録済み {rid} {verdict}。作業記録に[監査]の1行を残す。'+tail)
             resp=e.get('tool_response')
             if isinstance(resp,dict) and (resp.get('exit_code',0)!=0 or resp.get('isError')):
                 return {}
@@ -194,9 +246,13 @@ def handle(e, directory):
                 rid=uuid.uuid4().hex
                 db.execute("INSERT INTO runs(id,session,skill,status) VALUES(?,?,?,'open')",(rid,session,name))
                 opened.append((rid,name))
+            ask=[n for n in unknown if db.execute('INSERT OR IGNORE INTO asked VALUES(?,?)',(session,n)).rowcount]
+            notes=[]
             if opened:
-                return context(event,'業務を登録。完了時に監査する。\n'+instructions(opened[0]))
-            return {}
+                notes.append('業務を登録。完了時に監査する。\n'+instructions(opened[0]))
+            if ask:
+                notes.append(ask_text(ask))
+            return context(event,'\n'.join(notes)) if notes else {}
         except Exception:
             db.rollback()
             raise

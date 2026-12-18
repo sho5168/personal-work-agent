@@ -2,6 +2,17 @@
 
 新しい版が上。各版に「既存ユーザーへの影響」を1行書く（`なし` / `自動で移行` / `操作が必要（…）`）。書き方は `CONTRIBUTING.md`、形式を変えたときの移行は `docs/migrations.md`）。0.22.0 以前は git の履歴から短くまとめ直したもの。
 
+## 0.55.0
+
+- 業務スキルの実行後の監査（`audit-skill-run`・Codex の `audit_gate.py`）を作り直した。どのスキルを監査するかを決め、点検の中身を「手順と完了条件の漏れの確認」に絞り、漏れが無いときは静かに終える。
+  - 業務スキルの決め方（新しい `scripts/audit_skills.py`。`classify <名前>` が JSON（`audit_skills/1`。`docs/contracts.md`）で `audit`（true・false・null）と `source` を返す）: 1. スキル自身の SKILL.md の先頭の枠の印（`metadata:` の下の `audit: true|false`。行頭の `audit:` も読む）、2. 無ければ、記憶フォルダの設定ファイルの新しい節「## 監査する業務スキル（audit）」の行（`- スキル名: する` か `- スキル名: しない`）、3. どちらも無ければ未定。未定のスキルは、初めて使うときに1回だけ「業務スキルとして、終わったあとに監査しますか」と尋ね、答えを `audit_skills.py set <名前> on|off` で設定の節へ書く（書く前に `archive/migrations/<日付>/` へ控えを取る。同じ内容なら書かない。ほかの文は消さない）。このプラグインに同梱のスキルと Codex のシステムスキルは、これまでどおり対象外
+  - Codex の `audit_gate.py`: 業務スキル（`audit` が true）だけ監査を開く。false は何もしない。未定は、監査も Stop の停止もせず、PostToolUse で「利用者に1回だけ尋ねて `audit_skills.py set` で記録する」文脈を返す（同じ会話では1回だけ）。分類に失敗しても、何も止めない。監査記録の項目は `scope`・`checked`・`steps`（`{step, status（済み・未済み・確かめられない）, evidence}` の一覧）・`finding`・`verdict` が必須になり、`normal`・`abnormal`・`normal_passed`・`abnormal_rejected`・`evidence` は任意（あれば確かめる）。`ok` は、未済みが無く、`scope` と `checked` が同じときだけ受理する。確かめられない点があるときは `pending`。`hooks/codex.json` の説明文を直した
+  - `skills/audit-skill-run`: 実行したスキルの手順と完了条件を1つずつ、済み・未済み・確かめられない（根拠つき）で照合する。対象が複数件のスキルは全件を照らす。判定方法を使うスキルだけ、正常な例と条件を1つ外した例を、任意で試す。「漏れなし」は正しい結果で、問題を作らない。未済みは具体的な根拠があるときだけ。迷えば確かめられない。報告だけで、やり直さない・直さない。漏れが無ければ、作業記録の1行（`[監査] 名前 — ok・指摘0件`）だけ残して静かに終える
+  - フックが無い入口（Work Cloud・スマホなど）のために、業務スキルが自分の最後の手順で `audit-skill-run` を呼ぶ形にした。`skill-template` は、先頭の枠の `metadata:` の下に `audit` を必ず書く案内と、最後の手順の行を足した。`skill-architecture`・`self-improvement` は、利用者のスキルを作る・直すときに、この印と最後の手順を書く（迷えば利用者に尋ねる）。既にある利用者のスキルは、自動では書き換えない
+  - 当たり外れの学習: 利用者があとで、指摘が本当に漏れだった・誤報だったと言ったときは、作業記録に `[監査の当たり]`・`[監査の外れ]` を足す。`growth_report.py` が `[監査]`・`[監査の当たり]`・`[監査の外れ]` をスキルごとに数え（`audit` の項目を足しただけ。名札は `growth_report/1` のまま）、Agent自己改善が、指摘3件以上で過半数が外れのスキルについて、承認のうえで `audit` を false にする・点検の手順を絞る案を出す。点検の機能そのものを外す提案はしない
+  - 指揮の文（`rules/AGENTS.md`。`rules/personal-work-agent.mdc`・スキル `using-personal-work-agent` は作り直した）の監査の2行を、新しい決め方・静かに終える・報告だけ・当たり外れの記録に直した。`templates/settings.md` に新しい節を足した（規則 `audit-settings-section`。`docs/compat.md`・`docs/defaults.md`）
+- 既存ユーザーへの影響: 操作が必要（Codex はフックの説明文が変わったので、Review hooks（CLI は /hooks）で承認し直す。既存の自作スキルは印も設定の行も無いので、初めて使うときに「監査しますか」と1回だけ尋ねられる。答えは設定ファイルの新しい節に書かれ、以後は尋ねない。スキルの先頭の枠に `metadata:` の `audit: true|false` を書いておけば、尋ねられない）
+
 ## 0.54.1
 
 - 依頼ごとの記憶の先回り（フックが出す文）を2点直した。モデルに見える文だけの変更で、動作・索引・設定は変えていない。
