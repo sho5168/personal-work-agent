@@ -146,7 +146,7 @@ Os nomes das pastas podem ser alterados (a pasta de memória do vídeo de demons
 
 ## Situação (verificação de funcionamento)
 
-Versão 0.52.1. Repositório público (licença MIT). Projeto inscrito no Google AI Challenge (Google Japan), categoria Trabalho e Aprendizado.
+Versão 0.52.2. Repositório público (licença MIT). Projeto inscrito no Google AI Challenge (Google Japan), categoria Trabalho e Aprendizado.
 
 ## Licença
 

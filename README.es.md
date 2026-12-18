@@ -146,7 +146,7 @@ Los nombres de las carpetas se pueden cambiar (la carpeta de memoria del vídeo 
 
 ## Estado (comprobación de funcionamiento)
 
-Versión 0.52.1. Repositorio público (licencia MIT). Proyecto presentado al Google AI Challenge (Google Japan), categoría Trabajo y Aprendizaje.
+Versión 0.52.2. Repositorio público (licencia MIT). Proyecto presentado al Google AI Challenge (Google Japan), categoría Trabajo y Aprendizaje.
 
 ## Licencia
 
