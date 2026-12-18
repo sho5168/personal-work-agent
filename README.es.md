@@ -2,7 +2,7 @@
 
 <div align="center">
 
-<img src="assets/icon.png" alt="Icono de Personal Work Agent" width="128">
+<img src="assets/logo.png" alt="Icono de Personal Work Agent" width="128" height="128">
 
 # Personal Work Agent
 
