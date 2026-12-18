@@ -2,6 +2,13 @@
 
 新しい版が上。各版に「既存ユーザーへの影響」を1行書く（`なし` / `自動で移行` / `操作が必要（…）`）。書き方は `CONTRIBUTING.md`、形式を変えたときの移行は `docs/migrations.md`）。0.22.0 以前は git の履歴から短くまとめ直したもの。
 
+## 0.61.0
+
+- 毎回読む指揮の1枚（`rules/AGENTS.md`・生成物の `rules/personal-work-agent.mdc`・`skills/using-personal-work-agent/SKILL.md`）から、監査の段取りを `skills/audit-skill-run/SKILL.md` へ移した。常時の文は「業務スキルのあとは監査する。手順は `audit-skill-run`」の要点だけにした。Claude Code のセッション開始のフック文（`conductor.hook_text('claude-code')`）は 1581 文字から 1005 文字になった（576 文字減）。
+- 監査の中身（手順・確かめる点）は変えていない。置き場所だけが変わった。
+- `tests/test_conductor.py` を、新しい置き場所に合わせて直した。
+- 既存ユーザーへの影響: なし（挙動は同じ。毎回の文脈に入る指示とセッション開始の文が短くなり、監査の段取りは `audit-skill-run` を開いたときに読まれる）
+
 ## 0.60.0
 
 - スキルを新しく作る・動きを変えるとき、本文を書く前に、試すケース2〜3件（依頼・入力・期待する結果）を利用者と決めるようにした（`skill-template` の「本文を書く前に、合格の条件を先に決める」）。ケースは記憶フォルダの `archive/skill-tests/<日付>-<スキル名>/cases.md` に保存し、本文を書いたあと `skill-harness`・`skill-test` で照らす。落ちたときはケースではなくスキルを直す。
