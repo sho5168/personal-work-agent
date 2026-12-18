@@ -2,6 +2,15 @@
 
 新しい版が上。各版に「既存ユーザーへの影響」を1行書く（`なし` / `自動で移行` / `操作が必要（…）`）。書き方は `CONTRIBUTING.md`、形式を変えたときの移行は `docs/migrations.md`）。0.22.0 以前は git の履歴から短くまとめ直したもの。
 
+## 0.56.0
+
+- トークンを節約するための部品を足した（部品だけ。手順書・指揮の文・フックが出す文は変えていない。つなぐのは次の版）。
+  - トークンの使用量の集計（新しい `scripts/token_usage.py`。読み取り専用）: 期間（`--week last|this`・`--month`・`--since/--until`。ローカル時刻のPCの日付）の使用量を、入口ごとに数える。Claude Code は `~/.claude/projects/*/*.jsonl` の assistant の `message.usage`（同じ `message.id` は1回）、Codex は `~/.codex/sessions/**/*.jsonl` の `token_count`（会話の累計の、期間の終わりまでの最後 − 期間の前の最後）。Antigravity は「不明」。スキル別（会話で最初に呼ばれたスキルへまとめる概算）と定期実行別（最初の依頼が `upkeep_rules.SCHEDULES` の依頼文・旧い依頼文で始まる会話）の内訳つき。JSON は `token_usage/1`（`docs/contracts.md`）。週次・月次の活動レポート（`ai_usage.py`）の HTML に「トークンの使用量」の節を足した（数えられた入口が無ければ節ごと省く。`ai_usage/1` に `tokens` を足しただけで、名札は変えない）
+  - 空振りの番人（新しい `scripts/run_gate.py`）: `check dreaming|self-improvement [--vault PATH]` が、`{"contract": "run_gate/1", "run": true|false, "reason": …}` を返す（終了コードは常に0）。新しい材料（前回より新しい記憶フォルダの更新・定期実行ではない会話）が無いと確かなときだけ false。記録が無い・読めない・7日以上たっている・走査が10秒を超える・想定外の失敗は true。Agent自己改善の前回は `mark-done self-improvement` が `~/.work-agent/self-improvement.json` に書く（記憶フォルダの外）。記憶整理の前回は、これまでの `diary_backfill.py --mark-done` の記録を読む
+  - 定期実行のおすすめのモデル（`scripts/upkeep_rules.py` の `SCHEDULES` に `model` を足した）: メールの確認・今日の予定・週次/月次の活動レポートは「軽い」、記憶整理・Agent自己改善は「標準」。`upkeep.py schedules` の出力と `docs/defaults.md` の表（列「おすすめのモデル」）に出る。入口ごとの読み替え（軽い＝小さめのモデル・低い推論の深さ）は `docs/scheduling.md`。モデルの名前は決めていない
+  - Codex の監査係の雛形（`templates/codex/agents/pwa-auditor.toml`）と、写す道具（新しい `scripts/audit_agent.py`。`install|status --host codex`。`audit_agent/1`）: `~/.codex/agents/pwa-auditor.toml` が無いとき、またはこのプラグインが写したままの古い版（先頭の印と中身の sha256 が合う）のときだけ写す（置き換えるときは控えを `~/.codex/personal-work-agent/backups/` へ取る）。自分で直したファイルは上書きしない。推論の深さは low。この版では、まだどこからも呼ばない
+- 既存ユーザーへの影響: なし（登録済みの定期実行は変わらない。新しい部品は、どの手順書・フックからも呼ばれない。週次・月次の活動レポートに、数えられたときだけ「トークンの使用量」の節が増える）
+
 ## 0.55.0
 
 - 業務スキルの実行後の監査（`audit-skill-run`・Codex の `audit_gate.py`）を作り直した。どのスキルを監査するかを決め、点検の中身を「手順と完了条件の漏れの確認」に絞り、漏れが無いときは静かに終える。

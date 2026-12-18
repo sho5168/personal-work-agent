@@ -112,6 +112,9 @@ class Base(unittest.TestCase):
         out.append(('work_checkpoint/1', self.run_tool('work_checkpoint.py', state, '--save', data)))
         out.append(('business_guard/1', self.run_tool('business_guard.py', 'check', '--tool', 'mcp__gmail__send_message', '--input', '{}')))
         out.append(('audit_skills/1', self.run_tool('audit_skills.py', 'classify', 'weekly-report')))
+        out.append(('token_usage/1', self.run_tool('token_usage.py', '--week', 'last', '--json')))
+        out.append(('run_gate/1', self.run_tool('run_gate.py', 'check', 'dreaming', '--vault', self.vault)))
+        out.append(('audit_agent/1', self.run_tool('audit_agent.py', 'status', '--host', 'codex')))
         return out
 
 

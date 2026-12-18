@@ -63,8 +63,9 @@ class RulesAgreeWithDocs(unittest.TestCase):
         ids = [s['id'] for s in upkeep_rules.SCHEDULES]
         self.assertEqual(len(ids), len(set(ids)))
         for item in upkeep_rules.SCHEDULES:
-            for key in ('id', 'plugins', 'name', 'time', 'request', 'old'):
+            for key in ('id', 'plugins', 'name', 'time', 'request', 'old', 'model'):
                 self.assertIn(key, item)
+            self.assertIn(item['model'], ('light', 'standard'), 'おすすめのモデルは light か standard（モデルの名前は書かない）')
             for old in item['old']:
                 self.assertIn(old['kind'], ('name', 'request', 'time'))
                 self.assertNotEqual(old['value'], item[old['kind']], '旧い形が今の形と同じ: %s' % item['id'])
@@ -380,6 +381,13 @@ class SchedulesCommand(unittest.TestCase):
         full = upkeep.schedules_report('personal-work-agent')
         self.assertEqual([s['id'] for s in full['schedules']], [s['id'] for s in upkeep_rules.SCHEDULES])
         self.assertEqual([r['id'] for r in full['removed']], [r['id'] for r in upkeep_rules.REMOVED_SCHEDULES])
+
+    def test_report_carries_the_recommended_model_weight(self):
+        report = upkeep.schedules_report('personal-work-agent')
+        self.assertEqual({s['id']: s['model'] for s in report['schedules']},
+                         {'memory-tidy': 'standard', 'briefing': 'light', 'self-improve': 'standard', 'mail': 'light', 'weekly-report': 'light', 'monthly-report': 'light'})
+        self.assertIn('おすすめのモデル', read('docs/defaults.md'))
+        self.assertIn('軽い／標準', read('docs/scheduling.md'))
 
     def test_language_comes_from_the_name_table(self):
         report = upkeep.schedules_report(lang='en')

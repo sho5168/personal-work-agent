@@ -16,7 +16,8 @@
 - --if-last-weekday は、今日（ローカルの日付）が今月の最後の平日（月〜金）でなければ、何も書かず {"skipped": true, …} を出して終わる（月の最後の平日を
   指せない定期実行の機能のための番人。--month を省くと this）。
 
-- 元の記録は日記だけ（会話ログは読まない。会話ログの分は、夜の拾い直し（diary_backfill.py）が日記に写す）。
+- 元の記録は日記だけ（時間の数えには会話ログを読まない。会話ログの分は、夜の拾い直し（diary_backfill.py）が日記に写す）。
+  例外として、HTML の「トークンの使用量」の節だけは、会話ログから数える（token_usage.py。数えられた入口が無ければ節ごと省く）。
   日記の「ログ」節の「- HH:MM〜HH:MM（分類）話題 — 内容」の行を、1行1本の帯にする。終わりの時刻が無い古い形「- HH:MM 内容」は15分の帯、分類はキーワード。
 - 数えるのは、仕事と学びだけ。「プライベート」（ランニング・睡眠・食事・家族など。内蔵の語に、設定の「- 除外: 語, 語」を足せる）に当たる行、
   定期実行の行（メールの確認・ブリーフィング・記憶整理・自己改善・活動レポート、または分類が「自動」）、
@@ -80,8 +81,18 @@ def run(start_day, out=None, days=7, vault=None, month=False):
     checked_storage.ensure_writable(path)   # 新しい形式の記憶フォルダには書かない（FormatTooNew は ValueError）
     path.parent.mkdir(parents=True, exist_ok=True)
     html = build_month_html(blocks, start_day, days, notes) if month else build_html(blocks, start_day, days, notes)
-    path.write_text(html, encoding='utf-8')
     summary = summarize(start_day, days, blocks, notes, sources)
+    try:   # トークンの使用量（会話ログから数える。時間の数えとは別。読み込みはここだけ＝import しただけでは会話ログの部品を読み込まない）。数えられたときだけ節と要約を足す。失敗してもレポートは作る
+        import token_usage
+        usage = token_usage.collect(start_day, start_day + timedelta(days=days - 1))
+        section = token_usage.html_section(usage)
+        if section:
+            foot = html.rfind('<p class="foot">')
+            html = html[:foot] + section + '\n' + html[foot:] if foot >= 0 else html + section
+            summary['tokens'] = {name: host['tokens']['total'] for name, host in usage['hosts'].items() if host.get('available')}
+    except Exception:
+        pass
+    path.write_text(html, encoding='utf-8')
     if month:
         summary['month'] = start_day.strftime('%Y-%m')
     summary['out'] = str(path)
