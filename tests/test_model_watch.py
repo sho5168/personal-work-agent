@@ -156,5 +156,59 @@ class HookWiring(Base):
             self.run_hook('claude-code', {'hook_event_name': 'SessionStart', 'model': 'claude-opus-5-5'})
 
 
+class Notice(HookWiring):
+    def run_hook_text(self, host, payload):
+        args = ['session-start', '--host', host, '--format', 'claude']
+        stdin = io.StringIO(json.dumps(payload))
+        stdin.isatty = lambda: False
+        out = io.StringIO()
+        with mock.patch.object(sys, 'stdin', stdin), contextlib.redirect_stdout(out):
+            hook.main(args)
+        return out.getvalue()
+
+    def test_notice_text_and_once_only(self):
+        self.assertIsNone(model_watch.notice('codex'))
+        model_watch.record('codex', 'gpt-6')
+        self.assertIsNone(model_watch.notice('codex'))        # 初めて見ただけでは出さない
+        model_watch.record('codex', 'gpt-6.1')
+        text = model_watch.notice('codex')
+        self.assertEqual(text, '[モデルの変更] 前回の gpt-6 から gpt-6.1 に変わった。次の自己改善で、古いモデル向けの規則から外して試す。')
+        self.assertIsNone(model_watch.notice('codex'))        # 同じ変更では1回だけ
+        self.assertTrue(self.cli('status')['pending_review'])   # 待ちは notice では下りない
+        model_watch.record('codex', 'gpt-7')                  # 新しい変更はもう一度出る
+        self.assertIn('gpt-6.1 から gpt-7', model_watch.notice('codex'))
+
+    def test_no_notice_after_done_or_for_other_host(self):
+        model_watch.record('codex', 'gpt-6')
+        model_watch.record('codex', 'gpt-7')
+        self.assertIsNone(model_watch.notice('claude-code'))
+        model_watch.done()
+        self.assertIsNone(model_watch.notice('codex'))
+
+    def test_session_start_shows_it_once(self):
+        payload = {'hook_event_name': 'SessionStart', 'source': 'startup'}
+        self.assertNotIn('モデルの変更', self.run_hook_text('claude-code', dict(payload, model='claude-opus-5-5')))
+        first = self.run_hook_text('claude-code', dict(payload, model='claude-opus-5-5-high'))
+        self.assertNotIn('モデルの変更', first)                  # 思考量だけの違いでは出さない
+        shown = self.run_hook_text('claude-code', dict(payload, model='claude-fable-5-2'))
+        self.assertIn('[モデルの変更] 前回の claude-opus-5-5 から claude-fable-5-2 に変わった', shown)
+        again = self.run_hook_text('claude-code', dict(payload, model='claude-fable-5-2'))
+        self.assertNotIn('モデルの変更', again)
+
+    def test_notice_failure_is_silent(self):
+        with mock.patch.object(model_watch, 'notice', side_effect=RuntimeError('boom')):
+            self.run_hook('claude-code', {'hook_event_name': 'SessionStart', 'model': 'claude-opus-5-5'})
+
+
+class SkillText(unittest.TestCase):
+    def test_self_improvement_uses_model_watch(self):
+        text = (ROOT / 'skills' / 'self-improvement' / 'SKILL.md').read_text(encoding='utf-8')
+        self.assertIn('model_watch.py status', text)
+        self.assertIn('model_watch.py done', text)
+        self.assertIn('pending_review', text)
+        for keep in ('業務ルール', 'rules.md', '安全の約束', '監査', '出力形式'):
+            self.assertIn(keep, text.split('## モデルが変わったとき')[1].split('## 読む')[0] + text.split('## 提案する')[1])
+
+
 if __name__ == '__main__':
     unittest.main()
