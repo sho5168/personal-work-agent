@@ -7,6 +7,7 @@
 - session-start: SessionStart / sessionStart。部品は memory_boot（記憶の要点＋書く規則＋出力形式の規則）→ upkeep（更新のあとも既定の形に保つ。
   安全な自動の直しを静かに行い、版が変わったときだけ定期実行の見直しを1行で頼む。docs/upkeep.md）→ memory_hook の session-start
   （Claude Code 自身のメモリの点検。入口が claude-code のときだけ。起動の種類が startup・resume のときだけ）。
+  あわせて model_watch が、入力のモデル名（claude-code・codex は model、antigravity は modelName。Cursor は見ない）を入口ごとに覚える（何も出さない）。
   あわせて recall_index が、記憶の索引（端末ごとの SQLite）が無い・古いときだけ、memory_compile.py を背景で起動する（待たない・何も出さない）
 - prompt: UserPromptSubmit。部品は memory_recall（依頼ごとの先回りの記憶）
 - session-end: SessionEnd。部品は memory_hook の session-end（時刻の記録だけ。入口が claude-code のときだけ。何も出さない）
@@ -106,6 +107,21 @@ def run_index(ctx):
     return None
 
 
+MODEL_FIELDS = {'claude-code': 'model', 'codex': 'model', 'antigravity': 'modelName'}   # フックの入力で、いまのモデル名が入っている欄（Cursor は不明なので見ない）
+
+
+def run_model_watch(ctx):
+    """入口ごとのモデル名（の系統）を覚え、変わったことを見分ける（model_watch）。何も返さない。入力に欄が無ければ何もしない。"""
+    field = MODEL_FIELDS.get(ctx.host)
+    if ctx.fmt == 'print' or not field or not isinstance(ctx.payload, dict):
+        return None
+    model = ctx.payload.get(field)
+    if isinstance(model, str) and model.strip():
+        import model_watch
+        model_watch.record(ctx.host, model)
+    return None
+
+
 def run_dream_start(ctx):
     """入口（Claude Code・Codex）自身のメモリの点検（memory_hook の session-start。claims で二重起動を防ぐ）。気になる点があるときだけ文を返す。"""
     if not isinstance(ctx.payload, dict) or ctx.source not in (None,) + DREAM_SOURCES:
@@ -139,6 +155,8 @@ def run_recall(ctx):
 def builtin_components(event, host):
     if event == 'session-start':
         found = [Component('memory_boot', run_boot), Component('upkeep', run_upkeep), Component('recall_index', run_index)]
+        if host in MODEL_FIELDS:
+            found.append(Component('model_watch', run_model_watch))
         if host in DREAM_START_HOSTS:
             found.append(Component('memory_hook:session-start', run_dream_start))
         return found

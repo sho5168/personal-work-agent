@@ -2,6 +2,13 @@
 
 新しい版が上。各版に「既存ユーザーへの影響」を1行書く（`なし` / `自動で移行` / `操作が必要（…）`）。書き方は `CONTRIBUTING.md`、形式を変えたときの移行は `docs/migrations.md`）。0.22.0 以前は git の履歴から短くまとめ直したもの。
 
+## 0.62.0
+
+- セッション開始のとき、入力にあるモデル名（Claude Code・Codex は `model`、Antigravity は `modelName`。Cursor は入力に無いので見ない）を、入口ごとに `~/.work-agent/models.json` へ覚える部品 `scripts/model_watch.py` を足した。思考量（`-high` など）・`[1m]` の印・日付を外した「系統」で比べ、系統が変わると `pending_review` を立てる（初めて見たときは立てない）。`python scripts/model_watch.py status` で見え、`done` で下ろせる。
+- `run_gate.py check self-improvement` は、`pending_review` が立っている間は、新しい材料が無くても「動かす」と答える（読めないときは今まで通り動かす側）。
+- 今回は記録だけで、モデルが読む文は変えていない。
+- 既存ユーザーへの影響: なし（セッション開始で、入口ごとのモデル名の系統を `~/.work-agent/models.json` に記録するだけ。見える変化・設定の追加は無い）
+
 ## 0.61.0
 
 - 毎回読む指揮の1枚（`rules/AGENTS.md`・生成物の `rules/personal-work-agent.mdc`・`skills/using-personal-work-agent/SKILL.md`）から、監査の段取りを `skills/audit-skill-run/SKILL.md` へ移した。常時の文は「業務スキルのあとは監査する。手順は `audit-skill-run`」の要点だけにした。Claude Code のセッション開始のフック文（`conductor.hook_text('claude-code')`）は 1581 文字から 1005 文字になった（576 文字減）。
