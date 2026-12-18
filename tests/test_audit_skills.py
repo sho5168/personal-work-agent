@@ -110,8 +110,7 @@ class AuditSkills(unittest.TestCase):
         self.assertEqual(len(list((self.vault / 'archive' / 'migrations').rglob('settings.md'))), 1)
 
     def test_set_updates_and_adds_lines_without_touching_the_rest(self):
-        self.settings.write_text('# 設定\n\n%s\n\n説明の文。\n\n- （例）sample: する\n- a: する\n- b: しない\n\n## 次の節\n\n- a: 関係ない\n' % SECTION,
-                                 encoding='utf-8', newline='\n')
+        self.settings.write_bytes(('# 設定\n\n%s\n\n説明の文。\n\n- （例）sample: する\n- a: する\n- b: しない\n\n## 次の節\n\n- a: 関係ない\n' % SECTION).encode('utf-8'))
         self.run_tool('set', 'a', 'off')
         self.run_tool('set', 'c', 'on')
         text = self.settings.read_text(encoding='utf-8')
