@@ -146,7 +146,7 @@ codex plugin add personal-work-agent@personal-work-agent
 
 ## 状态（运行验证）
 
-版本 0.56.0。公开仓库（MIT 许可证）。参赛作品：Google AI Challenge（Google Japan）「工作・学习」部门。
+版本 0.57.0。公开仓库（MIT 许可证）。参赛作品：Google AI Challenge（Google Japan）「工作・学习」部门。
 
 ## 许可证
 

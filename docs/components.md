@@ -139,3 +139,13 @@ front matter に `disable-model-invocation: true` を書いたスキルは、人
 | skill-template | スキル開発 | あなた専用のスキルを作るときの雛形 |
 | skill-test | スキル開発 | スキルの実行結果を、期待値と照合して合否を返す手順 |
 | audit-skill-run | 土台 | 実行済みの業務スキルの手順と完了条件の漏れを点検する手順（漏れなしは静かに終える。報告だけ） |
+
+## 監査係（エージェントの定義）
+
+入口ごとに別のファイルを置く（モデルの名前が入口で違うため）。どれも本文は同じ（`audit-skill-run` の要約）。
+
+| 入口 | ファイル | モデル | 見つけ方 |
+| --- | --- | --- | --- |
+| Claude Code | `claude-agents/pwa-auditor.md` | `haiku` | `.claude-plugin/plugin.json` の `agents`（既定の `agents/` の走査は、この指定で置き換わる） |
+| Antigravity | `agents/pwa-auditor.md` | `flash` | `plugins/<プラグイン名>/agents/` の既定の走査（1階層） |
+| Codex | `templates/codex/agents/pwa-auditor.toml` | 推論の深さ low | `scripts/audit_agent.py install --host codex` が `~/.codex/agents/` へ写す |
