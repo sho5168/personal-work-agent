@@ -1,53 +1,95 @@
-<p align="center"><img src="assets/logo.png" alt="Personal Work Agent" width="128" height="128"></p>
+<a id="readme-top"></a>
+
+<div align="center">
+
+<img src="assets/logo.png" alt="Personal Work Agent 아이콘" width="128" height="128">
 
 # Personal Work Agent
 
-[![tests](https://github.com/sho5168/personal-work-agent/actions/workflows/ci.yml/badge.svg)](https://github.com/sho5168/personal-work-agent/actions/workflows/ci.yml)
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+**직장인이 업무에서 AI를 제대로 활용하도록 돕는 플러그인.**
+
+설치한 뒤 「設定を始める」(설정 시작)라고 말해 보세요. 당신의 일하는 방식을 배우고 함께 성장하며, 중요한 일도 실수 없이 맡길 수 있게 해 줍니다.
+
+<a href="https://github.com/sho5168/personal-work-agent/actions/workflows/ci.yml"><img alt="tests" src="https://img.shields.io/github/actions/workflow/status/sho5168/personal-work-agent/ci.yml?branch=main&style=for-the-badge&label=tests"></a>
+<a href="https://github.com/sho5168/personal-work-agent/releases"><img alt="release" src="https://img.shields.io/github/v/release/sho5168/personal-work-agent?style=for-the-badge&color=5b4f9a"></a>
+<a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-blue?style=for-the-badge"></a>
+<br>
+<img alt="Claude Code" src="https://img.shields.io/badge/Claude_Code-D97757?style=for-the-badge&logo=claude&logoColor=white">
+<img alt="Codex" src="https://img.shields.io/badge/Codex-000000?style=for-the-badge&logo=openai&logoColor=white">
+<img alt="Antigravity" src="https://img.shields.io/badge/Antigravity-4285F4?style=for-the-badge&logo=google&logoColor=white">
+
+<a href="#quick-start"><b>바로 시작하기</b></a> · <a href="#features"><b>기능</b></a> · <a href="#how-it-works"><b>동작 원리</b></a> · <a href="#faq"><b>자주 묻는 질문</b></a> · <a href="docs/details.ko.md"><b>문서</b></a>
 
 [English](README.md) | [日本語](README.ja.md) | [简体中文](README.zh-CN.md) | [繁體中文](README.zh-TW.md) | [한국어](README.ko.md) | [Español](README.es.md) | [Português (Brasil)](README.pt-BR.md) | [Français](README.fr.md) | [Deutsch](README.de.md) | [Tiếng Việt](README.vi.md) | [Bahasa Indonesia](README.id.md) | [हिन्दी](README.hi.md)
 
-**직장인이 업무에서 AI를 제대로 활용하도록 돕는 플러그인.**
+</div>
+
+<br>
+
+> [!NOTE]
+> Google AI Challenge(Google Japan) 일하기·배우기 부문 응모작.
 
 - 회사에서 AI 앱(ChatGPT, Claude 등)을 제공하는 직장인이 대상입니다. 개발자일 필요는 없습니다
 - 설치한 뒤 「設定を始める」(설정 시작)라고 말하기만 하면 됩니다. 명령어도 설정 파일도 필요 없습니다
 - Codex(ChatGPT)·Claude Code·Antigravity에서 사용할 수 있습니다(Cursor는 실기기 확인 대기)
 
-![전체 구성: 입구, 단일 훅, 네 개의 기둥(정기 실행·학습 지원·스킬 개발·기억), 토대와 기억 폴더](docs/images/architecture.en.png)
-
-> Google AI Challenge(Google Japan) 일하기·배우기 부문 응모작.
-
-> 번역 안내: 일본어판 [README.ja.md](README.ja.md)가 원본입니다. 이 문서는 그 번역이며, 갱신이 조금 늦을 수 있습니다.
+<a id="features"></a>
 
 ## 업무에 도움이 되는 네 가지 기둥
 
-- **정기 실행**: 아침 일정, 메일 확인, 저녁 기억 정리, 주간·월간 리포트가 정해진 시각에 자동으로 도착합니다
-- **학습 지원**: 자격 시험 공부의 입력과 연습을 기록해 이어서 시작할 수 있습니다
-- **스킬 개발**: 같은 부탁을 반복하면 절차서(스킬)를 제안합니다. 승인하면 만들고 테스트해, 통과한 것만 씁니다
-- **기억**: 정한 것·취향·일하는 방식을 내 폴더에 기억해, 매번 다시 설명할 필요가 없습니다
+<table>
+<tr>
+<td width="50%" valign="top">
+
+### ⏰ 정기 실행
+
+아침 일정, 메일 확인, 저녁 기억 정리, 주간·월간 리포트가 정해진 시각에 자동으로 도착합니다
+
+</td>
+<td width="50%" valign="top">
+
+### 📚 학습 지원
+
+자격 시험 공부의 입력과 연습을 기록해 이어서 시작할 수 있습니다
+
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+
+### 🛠️ 스킬 개발
+
+같은 부탁을 반복하면 절차서(스킬)를 제안합니다. 승인하면 만들고 테스트해, 통과한 것만 씁니다
+
+</td>
+<td width="50%" valign="top">
+
+### 🧠 기억
+
+정한 것·취향·일하는 방식을 내 폴더에 기억해, 매번 다시 설명할 필요가 없습니다
+
+</td>
+</tr>
+<tr>
+<td colspan="2" valign="top">
+
+### ✅ + 업무 스킬 감사: 중요한 일을 실수 없이 맡기기
+
+감사 대상으로 고른 업무 스킬이 실행될 때마다, 가벼운 감사자가 절차서의 모든 단계를 완료/미완료/확인 불가로 판정하고 근거를 덧붙입니다. 빠뜨린 것이 없으면 조용히 있고, 있으면 보고만 합니다(스스로 고치지는 않습니다).
+
+</td>
+</tr>
+</table>
 
 ![사용 전과 후: 보통의 AI는 매번 잊지만, 이 에이전트는 기억하고 자란다](docs/images/before-after.svg)
 
-## 기본 정기 실행
-
-초기 설정의 마지막에 번호가 붙은 목록이 나옵니다. 번호만 고르면 되고, 시각과 빈도는 나중에 바꿀 수 있습니다("정기 실행을 바꿔줘"라고 말하세요). 실행하려면 앱을 열어 두고 PC를 켜 두어야 합니다.
-
-| 정기 실행 | 기본 요일·시각 | 하는 일 |
-|---|---|---|
-| 기억 정리 | 평일 17:00 | 일기에서 배운 점을 옮기고, 중복·모순을 점검해 목차를 다시 만듭니다 |
-| 오늘의 일정 | 평일 8:45 | 일정표와 기억의 할 일에서 오늘 필요한 것만 골라 전달합니다 |
-| 메일 확인 | 매일 8:30·12:00·15:00·16:30 | 답장이나 대응이 필요한 메일을 알립니다(읽기만) |
-| 에이전트 자기 개선 | 평일 16:40 | 불만과 정정에서 개선안을 제안합니다. 제안이 없는 날은 알리지 않습니다 |
-| 주간 활동 리포트 | 매주 월요일 9:00 | 지난주의 AI 사용을 HTML 한 장으로 만듭니다 |
-| 월간 활동 리포트 | 매월 첫 평일 9:10 | 같은 내용을 지난달 분으로 |
-
-![하루의 흐름: 아침 브리핑, 낮에 기억, 밤에 정리, 매주 새 스킬](docs/images/daily-rhythm.svg)
+<a id="quick-start"></a>
 
 ## 바로 시작하기(3분)
 
 쓸수록 나만의 것이 되는 업무 에이전트입니다. 어려운 조작은 필요 없습니다. 터미널(검은 화면)도 필요 없습니다. Antigravity나 Claude Code를 열고 말을 거는 것만으로 시작할 수 있습니다.
 
-사용할 수 있는 진입점(모두 같은 절차서를 사용합니다. 진입점별 차이는 `scripts/work_host.py` 등에 모아 두었습니다):
+**어떤 진입점을 쓰면 되나요?** 모두 같은 스킬을 사용하며, 진입점별 차이는 `scripts/work_host.py`와 몇 개의 매니페스트 파일에 모아 두었습니다.
 
 | 진입점 | 설치 방법 | 상태 |
 |---|---|---|
@@ -66,7 +108,7 @@
 git clone https://github.com/sho5168/personal-work-agent ~/.gemini/config/plugins/personal-work-agent
 ```
 
-앱을 다시 열고 **Customizations → Installed → Personal Work Agent**를 열어 **設定を始める**("설정을 시작해줘")를 누릅니다. 새 대화에서 「**設定を始める**」라고 말을 걸어도 시작할 수 있습니다. 다른 설치 방법은 아래 "Antigravity에서 사용하기"를 보세요.
+앱을 다시 열고 **Customizations → Installed → Personal Work Agent**를 열어 **設定を始める**("설정을 시작해줘")를 누릅니다. 새 대화에서 「**設定を始める**」라고 말을 걸어도 시작할 수 있습니다. 다른 설치 방법은 [Antigravity](docs/details.ko.md#antigravity에서-사용하기)를 보세요.
 
 ### Claude Code로 시작하기(3단계)
 
@@ -80,7 +122,10 @@ git clone https://github.com/sho5168/personal-work-agent ~/.gemini/config/plugin
 2. Claude Code를 다시 엽니다(새 세션으로 시작)
 3. 「**設定を始める**」("설정을 시작해줘")라고 말을 겁니다. 또는 Claude Code 데스크톱 앱에서 **+ → Slash commands**를 열어 `/personal-work-agent:start`를 골라 보냅니다(터미널에서는 같은 슬래시 명령을 실행합니다).
 
-첫 대화에서 에이전트가 쉬운 말로 다음과 같은 일을 합니다. 사용자는 대답만 하면 됩니다.
+<details>
+<summary><b>에이전트가 첫 대화에서 하는 일</b>(답하기만 하면 됩니다)</summary>
+
+<br>
 
 - 기억 폴더(기억을 두는 폴더)를 번호로 묻습니다: "1 새로 만들기 / 2 이미 있음". 새로 만들 때는 선택지에서 위치를 고릅니다(추천하지 않습니다. 새 폴더 이름은 `Agent Memory`). 이미 있을 때는 그 위치와 이름을 그대로 씁니다
 - 폴더와 첫 파일을 에이전트가 만듭니다
@@ -88,6 +133,8 @@ git clone https://github.com/sho5168/personal-work-agent ~/.gemini/config/plugin
 - 답변을 설정과 업무 메모에 씁니다
 - 여기까지 멈추지 않고 하나의 흐름으로 진행합니다(초기 설정 `setup` → 이어지는 `work-setup`)
 - 마지막으로 「覚えて: 〜」("기억해줘: ~")로 기억이 작동하는지 그 자리에서 확인합니다
+
+</details>
 
 ### Codex에서 사용하기
 
@@ -97,6 +144,29 @@ codex plugin add personal-work-agent@personal-work-agent
 ```
 
 앱에서는 `/plugins`에서 같은 마켓플레이스를 추가하고 Personal Work Agent를 설치합니다. 플러그인 상세 화면을 열어 **設定を始める**("설정을 시작해줘")를 누릅니다. 새 대화에서 「**設定を始める**」라고 말을 걸어도 시작할 수 있습니다(CLI에서는 이쪽). 절차서는 `personal-work-agent:setup` 같은 이름으로 나열됩니다. 초기 설정 스크립트는 `--host codex`를 붙여 실행됩니다(절차서가 붙입니다).
+
+<a id="how-it-works"></a>
+
+## 동작 원리
+
+어느 진입점이든 세션이 시작될 때 하나의 훅이 기억 폴더를 읽고, 네 가지 기둥과 업무 스킬 감사가 같은 기반 위에서 동작합니다. 당신의 기억은 당신의 폴더에만 있습니다.
+
+![구조: 진입점, 하나의 훅, 네 가지 기둥(정기 실행, 학습 지원, 스킬 개발, 기억), 업무 스킬 감사 띠, 기반과 기억 폴더, 그리고 별도 저장소인 one-memory와 memory-dreaming](docs/images/architecture.en.png)
+
+![하루의 흐름: 아침 브리핑, 낮에 기억, 밤에 정리, 매주 새 스킬](docs/images/daily-rhythm.svg)
+
+### 기본 정기 실행
+
+초기 설정의 마지막에 번호가 붙은 목록이 나옵니다. 번호만 고르면 되고, 시각과 빈도는 나중에 바꿀 수 있습니다("정기 실행을 바꿔줘"라고 말하세요). 실행하려면 앱을 열어 두고 PC를 켜 두어야 합니다.
+
+| 정기 실행 | 기본 요일·시각 | 하는 일 |
+|---|---|---|
+| 기억 정리 | 평일 17:00 | 일기에서 배운 점을 옮기고, 중복·모순을 점검해 목차를 다시 만듭니다 |
+| 오늘의 일정 | 평일 8:45 | 일정표와 기억의 할 일에서 오늘 필요한 것만 골라 전달합니다 |
+| 메일 확인 | 매일 8:30·12:00·15:00·16:30 | 답장이나 대응이 필요한 메일을 알립니다(읽기만) |
+| 에이전트 자기 개선 | 평일 16:40 | 불만과 정정에서 개선안을 제안합니다. 제안이 없는 날은 알리지 않습니다 |
+| 주간 활동 리포트 | 매주 월요일 9:00 | 지난주의 AI 사용을 HTML 한 장으로 만듭니다 |
+| 월간 활동 리포트 | 매월 첫 평일 9:10 | 같은 내용을 지난달 분으로 |
 
 ## 안전을 위한 약속
 
@@ -111,13 +181,18 @@ codex plugin add personal-work-agent@personal-work-agent
 
 ## 기억 폴더의 내용
 
-![기억 폴더 내용의 예(데모용 사용자)](docs/images/memory-folder.png)
+![기억 폴더 내용의 예(데모용 사용자)](docs/images/memory-folder.en.png)
 
 초기 설정이 만드는 기본 배치입니다. 이름은 기억 폴더의 설정 파일(`settings.md`)에 있는 "시작 파일의 실제 이름", "주제별 폴더 구성"에서 바꿀 수 있습니다(이미 있는 기억 폴더는 그 실제 이름을 따릅니다).
 
+<details>
+<summary><b>모든 파일과 폴더 보기</b></summary>
+
+<br>
+
 | 경로 | 들어 있는 것 |
 |---|---|
-| `settings.md` | 사람마다 다른 부분: 호칭·말투·권한·연결 대상. 절차서가 가장 먼저 읽음 |
+| `settings.md` | 사람마다 다른 부분: 호칭·말투·권한·연결 대상. 절차서가 가장 먼저 읽음(예전 이름 `設定.md`도 읽습니다) |
 | `index.md` | 기억 폴더의 목차. 대화 처음에 읽고 필요한 파일만 엶 |
 | `decisions.md`(및 월별 `decisions/`) | 결정한 일·취향·"기억해줘"의 한 줄. 최신 순. 오래된 줄은 밤 정리에서 월별 파일로 이동 |
 | `review-notes.md` | 밤 정리가 발견한 모순·확인·제안. 미해결 항목은 아침에 물음 |
@@ -132,6 +207,8 @@ codex plugin add personal-work-agent@personal-work-agent
 | `skills/` | 나만의 스킬(스킬 하나당 폴더 하나. 승인 후 대화 속에서 만들어짐. PC로 복사하기 전에, 이 기억 폴더의 스킬을 신뢰할지 한 번 확인) |
 | `.agent/` | 도구가 만드는 뒷단 파일(백업·정리 상태 등). 숨김 폴더이며 사용자가 만질 필요 없음. 사용할 때 만들어짐 |
 
+</details>
+
 폴더 이름은 바꿀 수 있습니다(데모 영상의 기억 폴더는 `profile/`·`work/` 대신 `topics/`를 사용합니다). 각 폴더에는 `README.md`가 있으며, "경로｜어떤 파일인가" 표로 내용을 안내합니다. 성장한 뒤의 모습은 [examples/sample-vault/](examples/sample-vault/README.md)(가상 인물의 5일치)에서 볼 수 있습니다.
 
 ## 휴대폰과 다른 AI 앱에서도 사용하기
@@ -139,6 +216,55 @@ codex plugin add personal-work-agent@personal-work-agent
 - 플러그인을 설치할 수 없는 곳(휴대폰, 브라우저판 Claude, Muse, ChatGPT 등)에서도 같은 기억 폴더를 읽고 쓸 수 있습니다
 - 필요한 것은 두 가지뿐입니다. 기억 폴더가 있는 곳의 커넥터를 켜고, 앱의 맞춤 지침에 "먼저 기억 폴더의 `.agent/boot.md`를 읽고 그 규칙을 따른다"라고 적습니다
 - 자동 떠올리기와 기억 정리는 플러그인을 설치한 입구에서만 동작합니다
+
+<a id="faq"></a>
+
+## 자주 묻는 질문
+
+<details>
+<summary><b>개발자가 아니어도 쓸 수 있나요?</b></summary>
+
+<br>
+
+네. 회사에서 쓰도록 허용한 AI 앱(Claude Code, Codex, Antigravity)에 플러그인을 설치하고 「設定を始める」(설정 시작)라고 말하세요. 질문에는 번호나 짧은 말로 답하면 됩니다.
+
+</details>
+
+<details>
+<summary><b>기억한 내용은 어디에 저장되나요?</b></summary>
+
+<br>
+
+직접 고른 기억 폴더에 일반 Markdown 파일로 저장됩니다. 플러그인은 기억을 별도 서버에 저장하지 않습니다(대화 자체는 사용하는 AI 앱의 규칙에 따라 처리됩니다). 파일은 직접 열어 읽고 고칠 수 있습니다.
+
+</details>
+
+<details>
+<summary><b>비용이 드나요?</b></summary>
+
+<br>
+
+플러그인은 MIT 라이선스로 무료입니다. AI 앱 자체의 요금(예: 회사의 요금제)은 해당 앱의 약관을 따릅니다.
+
+</details>
+
+<details>
+<summary><b>PC가 꺼져 있으면 정기 실행은 어떻게 되나요?</b></summary>
+
+<br>
+
+실행되지 않습니다. 정기 실행에는 앱이 열려 있고 PC가 깨어 있어야 합니다. 놓친 기억 정리는 다음 실행 때 따라잡습니다.
+
+</details>
+
+<details>
+<summary><b>나중에 다른 AI 앱으로 바꿀 수 있나요?</b></summary>
+
+<br>
+
+네. 기억은 당신 폴더 안의 파일이라서, 어느 진입점에서든 같은 기억 폴더를 계속 쓸 수 있습니다.
+
+</details>
 
 ## 더 자세히
 
@@ -157,3 +283,5 @@ MIT 라이선스(`LICENSE`).
 ## 유래
 
 작성자가 매일의 업무에서 사용하는 에이전트에서 누구나 쓸 수 있는 부분을 꺼내 범용화한 것입니다. 원래의 개인 데이터나 개인 절차의 세부 사항은 포함하지 않습니다.
+
+<p align="right"><a href="#readme-top">▲ 맨 위로</a></p>

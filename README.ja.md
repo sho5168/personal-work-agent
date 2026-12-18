@@ -1,55 +1,99 @@
-<p align="center"><img src="assets/logo.png" alt="Personal Work Agent" width="128" height="128"></p>
+<a id="readme-top"></a>
+
+<div align="center">
+
+<img src="assets/logo.png" alt="Personal Work Agent のアイコン" width="128" height="128">
 
 # Personal Work Agent
 
-[![tests](https://github.com/sho5168/personal-work-agent/actions/workflows/ci.yml/badge.svg)](https://github.com/sho5168/personal-work-agent/actions/workflows/ci.yml)
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+**ビジネスパーソンが、仕事でAIを使いこなすためのプラグイン。**
+
+入れて「設定を始める」と話しかけるだけ。あなたの仕事を覚えて育ち、大事な業務もミスなく任せられる。
+
+<a href="https://github.com/sho5168/personal-work-agent/actions/workflows/ci.yml"><img alt="tests" src="https://img.shields.io/github/actions/workflow/status/sho5168/personal-work-agent/ci.yml?branch=main&style=for-the-badge&label=tests"></a>
+<a href="https://github.com/sho5168/personal-work-agent/releases"><img alt="release" src="https://img.shields.io/github/v/release/sho5168/personal-work-agent?style=for-the-badge&color=5b4f9a"></a>
+<a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-blue?style=for-the-badge"></a>
+<br>
+<img alt="Claude Code" src="https://img.shields.io/badge/Claude_Code-D97757?style=for-the-badge&logo=claude&logoColor=white">
+<img alt="Codex" src="https://img.shields.io/badge/Codex-000000?style=for-the-badge&logo=openai&logoColor=white">
+<img alt="Antigravity" src="https://img.shields.io/badge/Antigravity-4285F4?style=for-the-badge&logo=google&logoColor=white">
+
+<a href="#quick-start"><b>すぐ始める</b></a> · <a href="#features"><b>できること</b></a> · <a href="#how-it-works"><b>仕組み</b></a> · <a href="#faq"><b>よくある質問</b></a> · <a href="docs/details.ja.md"><b>詳しい説明</b></a>
 
 [English](README.md) | [日本語](README.ja.md) | [简体中文](README.zh-CN.md) | [繁體中文](README.zh-TW.md) | [한국어](README.ko.md) | [Español](README.es.md) | [Português (Brasil)](README.pt-BR.md) | [Français](README.fr.md) | [Deutsch](README.de.md) | [Tiếng Việt](README.vi.md) | [Bahasa Indonesia](README.id.md) | [हिन्दी](README.hi.md)
 
-**ビジネスパーソンが、仕事でAIを使いこなすためのプラグイン。**
+</div>
+
+<br>
+
+[![デモ：「設定を始める」の会話で初期設定し、毎朝の予定・週に一度の見直しでスキルが育つまで（2倍速）](docs/images/demo.gif)](docs/images/demo.mp4)
+
+<p align="center"><sub>音声つきの全編（約90秒）は、画像をクリックすると見られる。</sub></p>
+
+> [!NOTE]
+> Google AI Challenge（Google Japan）はたらく・まなぶ部門への応募作品。
 
 - 会社でAIアプリ（ChatGPT・Claude など）を使えるビジネスパーソン向け。開発者でなくてよい
 - 入れて「設定を始める」と話しかけるだけ。コマンドも設定ファイルも要らない
 - 使える入口：Codex（ChatGPT）・Claude Code・Antigravity（Cursor は実機確認待ち）
 
-![全体構成：入口・フック1つ・4つの柱（定期実行・学習支援・スキル開発・記憶関連）・業務の監査・土台・記憶フォルダと、別のリポジトリの one-memory・memory-dreaming](docs/images/architecture.png)
-
-[![デモ：「設定を始める」の会話で初期設定し、毎朝の予定・週に一度の見直しでスキルが育つまで（2倍速）](docs/images/demo.gif)](docs/images/demo.mp4)
-
-音声つきの全編（約90秒）は、画像をクリックすると見られる。
-
-> Google AI Challenge（Google Japan）はたらく・まなぶ部門への応募作品。
+<a id="features"></a>
 
 ## 仕事で役に立つ4つの柱
 
-- **定期実行**：毎朝の「今日の予定」・メールの確認・夕方の記憶整理・週次／月次レポートが、決まった時刻に自動で届く
-- **学習支援**：資格学習の入力と演習を記録して、続きから再開できる
-- **スキル開発**：同じ頼みを繰り返すと、手順書（スキル）を提案する。承認すると作ってテストし、通ったものだけ使う
-- **記憶関連**：決めたこと・好み・仕事の進め方を自分のフォルダに覚える。毎回の説明し直しが要らない
+<table>
+<tr>
+<td width="50%" valign="top">
+
+### ⏰ 定期実行
+
+毎朝の「今日の予定」・メールの確認・夕方の記憶整理・週次／月次レポートが、決まった時刻に自動で届く。
+
+</td>
+<td width="50%" valign="top">
+
+### 📚 学習支援
+
+資格学習の入力と演習を記録して、続きから再開できる。
+
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+
+### 🛠️ スキル開発
+
+同じ頼みを繰り返すと、手順書（スキル）を提案する。承認すると作ってテストし、通ったものだけ使う。
+
+</td>
+<td width="50%" valign="top">
+
+### 🧠 記憶関連
+
+決めたこと・好み・仕事の進め方を自分のフォルダに覚える。毎回の説明し直しが要らない。
+
+</td>
+</tr>
+<tr>
+<td colspan="2" valign="top">
+
+### ✅ ＋ 業務の監査：大事な仕事をミスなく任せる
+
+監査すると決めた業務スキルを1回動かすたびに、軽い監査係が手順書の手順を1つずつ「済み／未済み／確かめられない」で根拠つきに点検する。漏れがなければ何も言わず、漏れがあれば報告だけする（勝手に直さない）。
+
+</td>
+</tr>
+</table>
 
 ![使う前と後：ふつうのAIは毎回忘れるが、このエージェントは覚えて育つ](docs/images/before-after.svg)
 
-## 定期実行の既定
-
-初回設定の最後に、次の一覧が番号つきで出る。選ぶのは番号だけ。時刻や頻度は後から変えられる（「定期実行を変えて」と頼む）。動かすには、アプリを開いたまま・PCを起こしておく。
-
-| 定期実行 | 既定の日・時刻 | 何をするか |
-|---|---|---|
-| 記憶整理 | 平日 17:00 | 日記から学びを移し、重複・矛盾を点検して目次を作り直す |
-| 今日の予定 | 平日 8:45 | 予定表と記憶のタスクから、今日要るものだけを選んで届ける |
-| メールの確認 | 毎日 8:30・12:00・15:00・16:30 | 返事や対応が要るメールを知らせる（読むだけ） |
-| Agent自己改善 | 平日 16:40 | 不満や訂正から直し方を提案する。提案が無い日は何も知らせない |
-| 週次活動レポート | 毎週月曜 9:00 | 先週ぶんのAIの使い方を1枚のHTMLにする |
-| 月次活動レポート | 月の最初の平日 9:10 | 先月ぶん（同じ形） |
-
-![1日の流れ：朝の予定、日中に覚える、記憶整理、週に一度の新しいスキル](docs/images/daily-rhythm.svg)
+<a id="quick-start"></a>
 
 ## すぐ使い始める（3分）
 
 使うほど自分専用になる仕事のエージェント。難しい操作は要らない。端末（黒い画面）も要らない。Antigravity や Claude Code を開いて、話すだけで始められる。
 
-使える入口（どれも同じ手順書を使う。入口ごとの違いは `scripts/work_host.py` などに閉じ込めてある）:
+**どの入口を使う？** どれも同じ手順書を使う。入口ごとの違いは `scripts/work_host.py` などに閉じ込めてある。
 
 | 入口 | 入れ方 | 状態 |
 |---|---|---|
@@ -82,7 +126,10 @@ git clone https://github.com/sho5168/personal-work-agent ~/.gemini/config/plugin
 2. Claude Code を開き直す（新しいセッションにする）
 3. 「**設定を始める**」と話しかける。または、デスクトップアプリでは入力欄の **+ → Slash commands** から `/personal-work-agent:start` を選んで送信する（ターミナルでは同じスラッシュコマンドを実行する）。
 
-最初の会話で、エージェントがやさしい言葉で次のことをする。あなたが答えるだけでよい。
+<details>
+<summary><b>最初の会話でエージェントがすること</b>（あなたは答えるだけでよい）</summary>
+
+<br>
 
 - 記憶フォルダ（記憶を置くフォルダ）を「1 新しく作る／2 もう持っている」と番号で聞く。新しく作るときは、場所を選択肢から選ぶ（おすすめはしない。新しいフォルダの名前は `Agent Memory`）。持っているときは、その場所と名前をそのまま使う
 - フォルダと最初のファイルを、エージェントが作る
@@ -90,6 +137,8 @@ git clone https://github.com/sho5168/personal-work-agent ~/.gemini/config/plugin
 - 聞いた答えを、設定・仕事のメモに書く
 - ここまで止まらずに、1つの流れで進む（初回設定 `setup` → 続きの `work-setup`）
 - 最後に「覚えて: 〜」で、記憶が働くのをその場で確かめる
+
+</details>
 
 ### Codex で使う
 
@@ -99,6 +148,29 @@ codex plugin add personal-work-agent@personal-work-agent
 ```
 
 アプリでは `/plugins` で同じマーケットプレイスを追加し、Personal Work Agent を入れる。プラグインの詳細画面を開いて「**設定を始める**」を押す。新しい会話で「設定を始める」と話しかけても始められる（CLI ではこちら）。手順書は `personal-work-agent:setup` のような名前で並ぶ。初回設定のスクリプトは `--host codex` を付けて動く（手順書が付ける）。
+
+<a id="how-it-works"></a>
+
+## 仕組み
+
+入口が何であっても、セッション開始のフック1つが記憶フォルダを読み、4つの柱と業務の監査が同じ土台の上で動く。記憶はあなたのフォルダにだけ置く。
+
+![全体構成：入口・フック1つ・4つの柱（定期実行・学習支援・スキル開発・記憶関連）・業務の監査・土台・記憶フォルダと、別のリポジトリの one-memory・memory-dreaming](docs/images/architecture.png)
+
+![1日の流れ：朝の予定、日中に覚える、記憶整理、週に一度の新しいスキル](docs/images/daily-rhythm.svg)
+
+### 定期実行の既定
+
+初回設定の最後に、次の一覧が番号つきで出る。選ぶのは番号だけ。時刻や頻度は後から変えられる（「定期実行を変えて」と頼む）。動かすには、アプリを開いたまま・PCを起こしておく。
+
+| 定期実行 | 既定の日・時刻 | 何をするか |
+|---|---|---|
+| 記憶整理 | 平日 17:00 | 日記から学びを移し、重複・矛盾を点検して目次を作り直す |
+| 今日の予定 | 平日 8:45 | 予定表と記憶のタスクから、今日要るものだけを選んで届ける |
+| メールの確認 | 毎日 8:30・12:00・15:00・16:30 | 返事や対応が要るメールを知らせる（読むだけ） |
+| Agent自己改善 | 平日 16:40 | 不満や訂正から直し方を提案する。提案が無い日は何も知らせない |
+| 週次活動レポート | 毎週月曜 9:00 | 先週ぶんのAIの使い方を1枚のHTMLにする |
+| 月次活動レポート | 月の最初の平日 9:10 | 先月ぶん（同じ形） |
 
 ## 安全のための約束
 
@@ -117,6 +189,11 @@ codex plugin add personal-work-agent@personal-work-agent
 
 初回設定が作る既定の配置。名前は、記憶フォルダの設定ファイル（`settings.md`）の「起点ファイルの実名」「テーマ別フォルダの構成」で変えられる（既にある記憶フォルダは、その実名に従う）。
 
+<details>
+<summary><b>ファイルとフォルダの一覧を開く</b></summary>
+
+<br>
+
 | パス | 何が入っているか |
 |---|---|
 | `settings.md` | その人の違い：呼び名・口調・権限・接続先。手順書が最初に読む（旧名の `設定.md` も読む） |
@@ -134,6 +211,8 @@ codex plugin add personal-work-agent@personal-work-agent
 | `skills/` | あなた専用のスキル（1スキル1フォルダ。承認後に会話の中で作られる。PC へ写す前に、この記憶フォルダのスキルを信頼するか1回確かめる） |
 | `.agent/` | 道具が作る裏方のファイル（バックアップ・整理の状態など）。隠しフォルダで、利用者は触らなくてよい。使うときに作られる |
 
+</details>
+
 フォルダ名は変えられる（デモ動画の記憶フォルダは、`profile/`・`work/` の代わりに `topics/` を使っている）。各フォルダには `README.md` があり、「パス｜何のファイルか」の表で中身を案内する。育った後の姿は [examples/sample-vault/](examples/sample-vault/README.md)（架空の人物の5日分）で見られる。
 
 ## スマホ・ほかのAIアプリでも使う
@@ -141,6 +220,55 @@ codex plugin add personal-work-agent@personal-work-agent
 - プラグインを入れられない場所（スマホ・ブラウザ版の Claude・Muse・ChatGPT など）でも、同じ記憶フォルダを読み書きできる
 - 必要なのは2つだけ：記憶フォルダの置き場所のコネクタをオンにする。アプリのカスタム指示に「最初に記憶フォルダの `.agent/boot.md` を読み、その規則に従う」と書く
 - 自動の思い出しと記憶整理は、プラグインを入れた入口でだけ動く
+
+<a id="faq"></a>
+
+## よくある質問
+
+<details>
+<summary><b>開発者でなくても使える？</b></summary>
+
+<br>
+
+使える。会社で使えるAIアプリ（Claude Code・Codex・Antigravity）にプラグインを入れて、「設定を始める」と話しかけるだけ。質問には番号や短い言葉で答えればよい。
+
+</details>
+
+<details>
+<summary><b>覚えた内容はどこに置かれる？</b></summary>
+
+<br>
+
+あなたが選んだ記憶フォルダの中に、ふつうの Markdown のファイルとして置かれる。このプラグインが別のサーバーに記憶を貯めることはない（会話そのものは、使っているAIアプリの決まりで扱われる）。中身は自分で開いて読める・直せる。
+
+</details>
+
+<details>
+<summary><b>お金はかかる？</b></summary>
+
+<br>
+
+このプラグインは MIT ライセンスで無料。AIアプリ自体の利用料（会社の契約など）は、そのアプリの決まりに従う。
+
+</details>
+
+<details>
+<summary><b>PCを閉じていると、定期実行はどうなる？</b></summary>
+
+<br>
+
+動かない。定期実行はアプリを開いたまま・PCを起こしているときに動く。抜けた日の記憶整理は、次に動いたときに取り戻す。
+
+</details>
+
+<details>
+<summary><b>あとで別のAIアプリに乗り換えられる？</b></summary>
+
+<br>
+
+できる。記憶は自分のフォルダのファイルなので、入口を替えても同じ記憶フォルダをそのまま使える。
+
+</details>
 
 ## もっと詳しく
 
@@ -159,3 +287,5 @@ MIT ライセンス（`LICENSE`）。
 ## 出自
 
 作者が日々の仕事で使っているエージェントから、誰でも使える部分を取り出して汎用化したもの。元の個人データや、個人の手順の詳細は含まない。
+
+<p align="right"><a href="#readme-top">▲ 先頭へ戻る</a></p>

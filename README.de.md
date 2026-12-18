@@ -1,53 +1,95 @@
-<p align="center"><img src="assets/logo.png" alt="Personal Work Agent" width="128" height="128"></p>
+<a id="readme-top"></a>
+
+<div align="center">
+
+<img src="assets/logo.png" alt="Symbol von Personal Work Agent" width="128" height="128">
 
 # Personal Work Agent
 
-[![tests](https://github.com/sho5168/personal-work-agent/actions/workflows/ci.yml/badge.svg)](https://github.com/sho5168/personal-work-agent/actions/workflows/ci.yml)
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+**Ein Plugin, mit dem Berufstätige KI in ihrer Arbeit wirklich nutzen können.**
+
+Installieren und „設定を始める“ (Einrichtung starten) sagen. Es lernt, wie Sie arbeiten, wächst mit Ihnen und lässt Sie wichtige Arbeit fehlerfrei übergeben.
+
+<a href="https://github.com/sho5168/personal-work-agent/actions/workflows/ci.yml"><img alt="tests" src="https://img.shields.io/github/actions/workflow/status/sho5168/personal-work-agent/ci.yml?branch=main&style=for-the-badge&label=tests"></a>
+<a href="https://github.com/sho5168/personal-work-agent/releases"><img alt="release" src="https://img.shields.io/github/v/release/sho5168/personal-work-agent?style=for-the-badge&color=5b4f9a"></a>
+<a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-blue?style=for-the-badge"></a>
+<br>
+<img alt="Claude Code" src="https://img.shields.io/badge/Claude_Code-D97757?style=for-the-badge&logo=claude&logoColor=white">
+<img alt="Codex" src="https://img.shields.io/badge/Codex-000000?style=for-the-badge&logo=openai&logoColor=white">
+<img alt="Antigravity" src="https://img.shields.io/badge/Antigravity-4285F4?style=for-the-badge&logo=google&logoColor=white">
+
+<a href="#quick-start"><b>Schnellstart</b></a> · <a href="#features"><b>Funktionen</b></a> · <a href="#how-it-works"><b>So funktioniert es</b></a> · <a href="#faq"><b>FAQ</b></a> · <a href="docs/details.de.md"><b>Dokumentation</b></a>
 
 [English](README.md) | [日本語](README.ja.md) | [简体中文](README.zh-CN.md) | [繁體中文](README.zh-TW.md) | [한국어](README.ko.md) | [Español](README.es.md) | [Português (Brasil)](README.pt-BR.md) | [Français](README.fr.md) | [Deutsch](README.de.md) | [Tiếng Việt](README.vi.md) | [Bahasa Indonesia](README.id.md) | [हिन्दी](README.hi.md)
 
-**Ein Plugin, mit dem Berufstätige KI in ihrer Arbeit wirklich nutzen können.**
+</div>
+
+<br>
+
+> [!NOTE]
+> Beitrag zum Google AI Challenge (Google Japan), Kategorie Arbeiten und Lernen.
 
 - Für Berufstätige, deren Unternehmen eine KI-App bereitstellt (ChatGPT, Claude usw.). Entwicklerkenntnisse sind nicht nötig
 - Installieren und einfach „設定を始める“ (Einrichtung starten) sagen. Keine Befehle, keine Konfigurationsdateien
 - Läuft mit Codex (ChatGPT), Claude Code und Antigravity (Cursor: Test auf echtem Gerät steht aus)
 
-![Architektur: Einstiegspunkte, ein einziger Hook, vier Säulen (geplante Läufe, Lernunterstützung, Skill-Entwicklung, Gedächtnis), Fundament und Gedächtnisordner](docs/images/architecture.en.png)
-
-> Beitrag zum Google AI Challenge (Google Japan), Kategorie Arbeiten und Lernen.
-
-> Hinweis zur Übersetzung: Maßgeblich ist die japanische Fassung [README.ja.md](README.ja.md). Dieses Dokument ist eine Übersetzung und kann etwas hinterherhinken.
+<a id="features"></a>
 
 ## Vier Säulen für Ihre Arbeit
 
-- **Regelmäßige Läufe**: Tagesplan am Morgen, E-Mail-Check, abendliches Aufräumen des Gedächtnisses sowie Wochen- und Monatsberichte kommen zu festen Zeiten von allein
-- **Lernunterstützung**: hält Lernstoff und Übungen für Prüfungen fest, damit Sie dort weitermachen, wo Sie aufgehört haben
-- **Skill-Entwicklung**: Wenn Sie immer wieder dasselbe verlangen, schlägt er eine Anleitung (Skill) vor; nach Ihrer Freigabe erstellt und testet er sie und nutzt nur, was besteht
-- **Gedächtnis**: merkt sich Entscheidungen, Vorlieben und Ihre Arbeitsweise in Ihrem eigenen Ordner, sodass Sie nicht jedes Mal von vorn erklären müssen
+<table>
+<tr>
+<td width="50%" valign="top">
+
+### ⏰ Regelmäßige Läufe
+
+Tagesplan am Morgen, E-Mail-Check, abendliches Aufräumen des Gedächtnisses sowie Wochen- und Monatsberichte kommen zu festen Zeiten von allein
+
+</td>
+<td width="50%" valign="top">
+
+### 📚 Lernunterstützung
+
+hält Lernstoff und Übungen für Prüfungen fest, damit Sie dort weitermachen, wo Sie aufgehört haben
+
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+
+### 🛠️ Skill-Entwicklung
+
+Wenn Sie immer wieder dasselbe verlangen, schlägt er eine Anleitung (Skill) vor; nach Ihrer Freigabe erstellt und testet er sie und nutzt nur, was besteht
+
+</td>
+<td width="50%" valign="top">
+
+### 🧠 Gedächtnis
+
+merkt sich Entscheidungen, Vorlieben und Ihre Arbeitsweise in Ihrem eigenen Ordner, sodass Sie nicht jedes Mal von vorn erklären müssen
+
+</td>
+</tr>
+<tr>
+<td colspan="2" valign="top">
+
+### ✅ + Audit der Arbeitsskills: wichtige Arbeit fehlerfrei übergeben
+
+Bei jedem Lauf eines Arbeitsskills, den Sie zur Prüfung ausgewählt haben, bewertet ein schlanker Prüfer jeden Schritt der Arbeitsanleitung als erledigt / nicht erledigt / nicht prüfbar – mit Belegen. Wurde nichts übersehen, bleibt er still; sonst meldet er es nur (er korrigiert nie selbst).
+
+</td>
+</tr>
+</table>
 
 ![Vorher und nachher: gewöhnliche KI vergisst jedes Gespräch; dieser Agent merkt sich alles und wächst](docs/images/before-after.svg)
 
-## Standardmäßige regelmäßige Läufe
-
-Am Ende der Ersteinrichtung wird die folgende Liste mit Nummern angezeigt. Sie wählen nur Nummern; Zeiten und Häufigkeit lassen sich später ändern (sagen Sie „ändere meine regelmäßigen Läufe“). Damit sie laufen, muss die App geöffnet und der PC wach bleiben.
-
-| Regelmäßiger Lauf | Standardtag und -zeit | Was er tut |
-|---|---|---|
-| Gedächtnis aufräumen | Werktage 17:00 | Überträgt Gelerntes aus dem Tagebuch, prüft Doppeltes und Widersprüche und baut das Inhaltsverzeichnis neu |
-| Plan für heute | Werktage 8:45 | Wählt aus Kalender und Aufgaben im Gedächtnis nur aus, was Sie heute brauchen, und liefert es |
-| Mail-Check | Täglich 8:30, 12:00, 15:00, 16:30 | Meldet Mails, die eine Antwort oder Handlung brauchen (nur lesend) |
-| Selbstverbesserung des Agenten | Werktage 16:40 | Schlägt aus Beschwerden und Korrekturen Verbesserungen vor; still, wenn nichts anliegt |
-| Wöchentlicher Aktivitätsbericht | Montags 9:00 | Macht aus der KI-Nutzung der letzten Woche eine HTML-Seite |
-| Monatlicher Aktivitätsbericht | Erster Werktag des Monats, 9:10 | Dasselbe für den letzten Monat |
-
-![Ein Tag mit dem Agenten: Briefing am Morgen, Merken am Tag, Aufräumen in der Nacht, jede Woche eine neue Fähigkeit](docs/images/daily-rhythm.svg)
+<a id="quick-start"></a>
 
 ## Sofort loslegen (3 Minuten)
 
 Ein Arbeitsagent, der mit der Nutzung immer mehr zu Ihrem eigenen wird. Schwierige Bedienung ist nicht nötig. Ein Terminal (der schwarze Bildschirm) ist ebenfalls nicht nötig. Antigravity oder Claude Code öffnen und einfach sprechen genügt.
 
-Verfügbare Einstiegspunkte (alle nutzen dieselben Arbeitsanleitungen; die Unterschiede zwischen den Einstiegspunkten sind in `scripts/work_host.py` und ähnlichen Dateien gekapselt):
+**Welchen Einstiegspunkt soll ich nehmen?** Alle nutzen dieselben Skills; die Unterschiede zwischen den Einstiegspunkten sind in `scripts/work_host.py` und wenigen Manifestdateien gekapselt.
 
 | Einstiegspunkt | Installation | Stand |
 |---|---|---|
@@ -66,7 +108,7 @@ Verfügbare Einstiegspunkte (alle nutzen dieselben Arbeitsanleitungen; die Unter
 git clone https://github.com/sho5168/personal-work-agent ~/.gemini/config/plugins/personal-work-agent
 ```
 
-Öffnen Sie die App neu, öffnen Sie **Customizations → Installed → Personal Work Agent** und klicken Sie auf **設定を始める** („Einrichtung starten“). Sie können auch in einem neuen Gespräch 「**設定を始める**」 sagen. Weitere Installationswege siehe weiter unten „Mit Antigravity nutzen“.
+Öffnen Sie die App neu, öffnen Sie **Customizations → Installed → Personal Work Agent** und klicken Sie auf **設定を始める** („Einrichtung starten“). Sie können auch in einem neuen Gespräch 「**設定を始める**」 sagen. Weitere Installationswege siehe [Antigravity](docs/details.de.md#mit-antigravity-nutzen).
 
 ### Mit Claude Code starten (3 Schritte)
 
@@ -80,7 +122,10 @@ git clone https://github.com/sho5168/personal-work-agent ~/.gemini/config/plugin
 2. Öffnen Sie Claude Code neu (starten Sie eine neue Sitzung)
 3. Sagen Sie 「**設定を始める**」 („Einrichtung starten“). Oder öffnen Sie in der Desktop-App von Claude Code **+ → Slash commands**, wählen Sie `/personal-work-agent:start` und senden Sie ihn (im Terminal führen Sie denselben Slash-Befehl aus).
 
-Im ersten Gespräch tut der Agent in einfachen Worten Folgendes. Sie müssen nur antworten.
+<details>
+<summary><b>Was der Agent im ersten Gespräch tut</b> (Sie müssen nur antworten)</summary>
+
+<br>
 
 - Er fragt nach dem Gedächtnisordner (dem Ordner, in dem das Gedächtnis liegt) per Nummer: „1 neu anlegen / 2 habe ich schon“. Für einen neuen wählen Sie den Ort aus einer Liste (ohne Empfehlung; der neue Ordner heißt `Agent Memory`). Bei einem vorhandenen nutzt er Ort und Namen unverändert
 - Der Agent legt den Ordner und die ersten Dateien an
@@ -88,6 +133,8 @@ Im ersten Gespräch tut der Agent in einfachen Worten Folgendes. Sie müssen nur
 - Er schreibt Ihre Antworten in die Einstellungen und die Arbeitsnotizen
 - Er läuft als ein durchgehender Ablauf (Ersteinrichtung `setup`, dann `work-setup`), ohne dazwischen anzuhalten
 - Zum Schluss prüfen Sie mit 「覚えて: 〜」 („merk dir: …“) sofort, dass das Gedächtnis arbeitet
+
+</details>
 
 ### Mit Codex nutzen
 
@@ -97,6 +144,29 @@ codex plugin add personal-work-agent@personal-work-agent
 ```
 
 In der App fügen Sie über `/plugins` denselben Marketplace hinzu und installieren Personal Work Agent. Öffnen Sie die Plugin-Seite und klicken Sie auf **設定を始める** („Einrichtung starten“). Sie können auch in einem neuen Gespräch 「**設定を始める**」 sagen (in der CLI so). Die Arbeitsanleitungen erscheinen mit Namen wie `personal-work-agent:setup`. Das Skript der Ersteinrichtung läuft mit `--host codex` (die Arbeitsanleitung hängt es an).
+
+<a id="how-it-works"></a>
+
+## So funktioniert es
+
+Egal welcher Einstiegspunkt: Ein einziger Hook beim Sitzungsstart liest Ihren Gedächtnisordner, und die vier Säulen sowie das Audit der Arbeitsskills laufen auf derselben Grundlage. Ihr Gedächtnis liegt nur in Ihrem eigenen Ordner.
+
+![Architektur: Einstiegspunkte, ein einziger Hook, vier Säulen (regelmäßige Läufe, Lernunterstützung, Skill-Entwicklung, Gedächtnis), das Audit-Band für Arbeitsskills, die Grundlage und der Gedächtnisordner sowie die getrennten Repositories one-memory und memory-dreaming](docs/images/architecture.en.png)
+
+![Ein Tag mit dem Agenten: Briefing am Morgen, Merken am Tag, Aufräumen in der Nacht, jede Woche eine neue Fähigkeit](docs/images/daily-rhythm.svg)
+
+### Standardmäßige regelmäßige Läufe
+
+Am Ende der Ersteinrichtung wird die folgende Liste mit Nummern angezeigt. Sie wählen nur Nummern; Zeiten und Häufigkeit lassen sich später ändern (sagen Sie „ändere meine regelmäßigen Läufe“). Damit sie laufen, muss die App geöffnet und der PC wach bleiben.
+
+| Regelmäßiger Lauf | Standardtag und -zeit | Was er tut |
+|---|---|---|
+| Gedächtnis aufräumen | Werktage 17:00 | Überträgt Gelerntes aus dem Tagebuch, prüft Doppeltes und Widersprüche und baut das Inhaltsverzeichnis neu |
+| Plan für heute | Werktage 8:45 | Wählt aus Kalender und Aufgaben im Gedächtnis nur aus, was Sie heute brauchen, und liefert es |
+| Mail-Check | Täglich 8:30, 12:00, 15:00, 16:30 | Meldet Mails, die eine Antwort oder Handlung brauchen (nur lesend) |
+| Selbstverbesserung des Agenten | Werktage 16:40 | Schlägt aus Beschwerden und Korrekturen Verbesserungen vor; still, wenn nichts anliegt |
+| Wöchentlicher Aktivitätsbericht | Montags 9:00 | Macht aus der KI-Nutzung der letzten Woche eine HTML-Seite |
+| Monatlicher Aktivitätsbericht | Erster Werktag des Monats, 9:10 | Dasselbe für den letzten Monat |
 
 ## Sicherheitsversprechen
 
@@ -111,13 +181,18 @@ Maßgeblich für die Regeln ist `skills/agent-core/SKILL.md`.
 
 ## Inhalt des Gedächtnisordners
 
-![Beispiel für den Inhalt eines Gedächtnisordners (Demo-Nutzer)](docs/images/memory-folder.png)
+![Beispiel für den Inhalt eines Gedächtnisordners (Demo-Nutzer)](docs/images/memory-folder.en.png)
 
 Das ist die Standardaufteilung, die die Ersteinrichtung anlegt. Die Namen lassen sich in der Konfigurationsdatei des Gedächtnisordners (`settings.md`) unter „tatsächliche Namen der Ausgangsdateien“ und „Aufbau der Themenordner“ ändern (ein bereits vorhandener Gedächtnisordner folgt seinen tatsächlichen Namen).
 
+<details>
+<summary><b>Alle Dateien und Ordner anzeigen</b></summary>
+
+<br>
+
 | Pfad | Was darin liegt |
 |---|---|
-| `settings.md` | Was jede Person unterscheidet: Anrede, Tonfall, Berechtigungen, Verbindungsziele. Die Arbeitsanleitungen lesen sie zuerst |
+| `settings.md` | Was jede Person unterscheidet: Anrede, Tonfall, Berechtigungen, Verbindungsziele. Die Arbeitsanleitungen lesen sie zuerst (der alte Name `設定.md` wird ebenfalls gelesen) |
 | `index.md` | Inhaltsverzeichnis des Gedächtnisordners. Wird zu Gesprächsbeginn gelesen, danach werden nur die nötigen Dateien geöffnet |
 | `decisions.md` (und monatliche `decisions/`) | Eine Zeile pro Entscheidung, Vorliebe oder „merk dir das“. Neueste zuerst. Alte Zeilen wandern beim abendlichen Aufräumen in die Monatsdateien |
 | `review-notes.md` | Widersprüche, Prüfpunkte und Vorschläge, die das abendliche Aufräumen gefunden hat. Ungeklärtes wird morgens erfragt |
@@ -132,6 +207,8 @@ Das ist die Standardaufteilung, die die Ersteinrichtung anlegt. Die Namen lassen
 | `skills/` | Ihre eigenen Skills (ein Ordner pro Skill. Werden nach Genehmigung im Gespräch erstellt. Vor dem Kopieren auf Ihren PC wird einmal gefragt, ob Sie den Skills dieses Gedächtnisordners vertrauen) |
 | `.agent/` | Interne Dateien, die die Werkzeuge anlegen (Sicherungen, Zustand des Aufräumens usw.). Ein versteckter Ordner, den man nicht anfassen muss. Wird bei Bedarf angelegt |
 
+</details>
+
 Die Ordnernamen lassen sich ändern (der Gedächtnisordner im Demovideo nutzt `topics/` statt `profile/` und `work/`). Jeder Ordner hat eine `README.md`, die den Inhalt mit einer Tabelle „Pfad | welche Datei“ erklärt. Wie es aussieht, nachdem er gewachsen ist, zeigt [examples/sample-vault/](examples/sample-vault/README.md) (5 Tage einer fiktiven Person).
 
 ## Auf dem Handy und in anderen KI-Apps nutzen
@@ -139,6 +216,55 @@ Die Ordnernamen lassen sich ändern (der Gedächtnisordner im Demovideo nutzt `t
 - Auch dort, wo sich das Plugin nicht installieren lässt (Handy, Browser-Version von Claude, Muse, ChatGPT usw.), lässt sich derselbe Gedächtnisordner lesen und beschreiben
 - Nötig sind nur zwei Dinge: den Connector für den Speicherort des Gedächtnisordners einschalten und in die benutzerdefinierten Anweisungen der App schreiben: „Lies zuerst `.agent/boot.md` in meinem Gedächtnisordner und befolge dessen Regeln“
 - Automatisches Erinnern und das Aufräumen des Gedächtnisses laufen nur in Einstiegspunkten mit installiertem Plugin
+
+<a id="faq"></a>
+
+## Häufige Fragen
+
+<details>
+<summary><b>Kann ich es nutzen, wenn ich kein Entwickler bin?</b></summary>
+
+<br>
+
+Ja. Installieren Sie das Plugin in einer KI-App, die Ihr Unternehmen erlaubt (Claude Code, Codex, Antigravity), und sagen Sie „設定を始める“ (Einrichtung starten). Auf die Fragen antworten Sie mit Nummern oder wenigen Worten.
+
+</details>
+
+<details>
+<summary><b>Wo wird gespeichert, was es sich merkt?</b></summary>
+
+<br>
+
+In dem Gedächtnisordner, den Sie wählen, als einfache Markdown-Dateien. Das Plugin speichert Ihr Gedächtnis nie auf einem separaten Server (das Gespräch selbst wird nach den Regeln der von Ihnen genutzten KI-App behandelt). Sie können die Dateien selbst öffnen, lesen und bearbeiten.
+
+</details>
+
+<details>
+<summary><b>Kostet es etwas?</b></summary>
+
+<br>
+
+Das Plugin ist unter der MIT-Lizenz kostenlos. Gebühren für die KI-App selbst (zum Beispiel der Tarif Ihres Unternehmens) richten sich nach den Bedingungen dieser App.
+
+</details>
+
+<details>
+<summary><b>Was passiert mit regelmäßigen Läufen, wenn mein PC aus ist?</b></summary>
+
+<br>
+
+Sie laufen nicht. Regelmäßige Läufe brauchen eine geöffnete App und einen aktiven PC. Ein verpasstes Aufräumen des Gedächtnisses wird beim nächsten Lauf nachgeholt.
+
+</details>
+
+<details>
+<summary><b>Kann ich später zu einer anderen KI-App wechseln?</b></summary>
+
+<br>
+
+Ja. Ihr Gedächtnis besteht aus Dateien in Ihrem eigenen Ordner, also können Sie denselben Gedächtnisordner von jedem Einstiegspunkt aus weiter nutzen.
+
+</details>
 
 ## Mehr Details
 
@@ -157,3 +283,5 @@ MIT-Lizenz (`LICENSE`).
 ## Herkunft
 
 Entstanden, indem aus dem Agenten, den der Autor in seiner täglichen Arbeit nutzt, die Teile herausgelöst und verallgemeinert wurden, die jeder nutzen kann. Die ursprünglichen persönlichen Daten und die Einzelheiten persönlicher Arbeitsanleitungen sind nicht enthalten.
+
+<p align="right"><a href="#readme-top">▲ Nach oben</a></p>

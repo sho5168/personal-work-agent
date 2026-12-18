@@ -1,53 +1,95 @@
-<p align="center"><img src="assets/logo.png" alt="Personal Work Agent" width="128" height="128"></p>
+<a id="readme-top"></a>
+
+<div align="center">
+
+<img src="assets/logo.png" alt="Icône de Personal Work Agent" width="128" height="128">
 
 # Personal Work Agent
 
-[![tests](https://github.com/sho5168/personal-work-agent/actions/workflows/ci.yml/badge.svg)](https://github.com/sho5168/personal-work-agent/actions/workflows/ci.yml)
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+**Un plugin pour aider les professionnels à bien utiliser l'IA dans leur travail.**
+
+Installez-le, puis dites « 設定を始める » (lancer la configuration). Il apprend votre façon de travailler, évolue avec vous et vous permet de déléguer le travail important sans erreur.
+
+<a href="https://github.com/sho5168/personal-work-agent/actions/workflows/ci.yml"><img alt="tests" src="https://img.shields.io/github/actions/workflow/status/sho5168/personal-work-agent/ci.yml?branch=main&style=for-the-badge&label=tests"></a>
+<a href="https://github.com/sho5168/personal-work-agent/releases"><img alt="release" src="https://img.shields.io/github/v/release/sho5168/personal-work-agent?style=for-the-badge&color=5b4f9a"></a>
+<a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-blue?style=for-the-badge"></a>
+<br>
+<img alt="Claude Code" src="https://img.shields.io/badge/Claude_Code-D97757?style=for-the-badge&logo=claude&logoColor=white">
+<img alt="Codex" src="https://img.shields.io/badge/Codex-000000?style=for-the-badge&logo=openai&logoColor=white">
+<img alt="Antigravity" src="https://img.shields.io/badge/Antigravity-4285F4?style=for-the-badge&logo=google&logoColor=white">
+
+<a href="#quick-start"><b>Démarrage rapide</b></a> · <a href="#features"><b>Fonctionnalités</b></a> · <a href="#how-it-works"><b>Fonctionnement</b></a> · <a href="#faq"><b>FAQ</b></a> · <a href="docs/details.fr.md"><b>Documentation</b></a>
 
 [English](README.md) | [日本語](README.ja.md) | [简体中文](README.zh-CN.md) | [繁體中文](README.zh-TW.md) | [한국어](README.ko.md) | [Español](README.es.md) | [Português (Brasil)](README.pt-BR.md) | [Français](README.fr.md) | [Deutsch](README.de.md) | [Tiếng Việt](README.vi.md) | [Bahasa Indonesia](README.id.md) | [हिन्दी](README.hi.md)
 
-**Un plugin pour aider les professionnels à bien utiliser l'IA dans leur travail.**
+</div>
+
+<br>
+
+> [!NOTE]
+> Projet présenté au Google AI Challenge (Google Japan), catégorie Travail et Apprentissage.
 
 - Pour les professionnels dont l'entreprise fournit une application d'IA (ChatGPT, Claude, etc.). Pas besoin d'être développeur
 - Installez-le, puis dites simplement « 設定を始める » (lancer la configuration). Ni commande ni fichier de configuration
 - Fonctionne avec Codex (ChatGPT), Claude Code et Antigravity (Cursor : en attente d'essai sur appareil réel)
 
-![Architecture : points d’entrée, un seul hook, quatre piliers (exécutions planifiées, aide à l’apprentissage, développement de skills, mémoire), le socle et le dossier de mémoire](docs/images/architecture.en.png)
-
-> Projet présenté au Google AI Challenge (Google Japan), catégorie Travail et Apprentissage.
-
-> Note de traduction : la version japonaise, [README.ja.md](README.ja.md), fait foi. Ce document en est une traduction et peut avoir un peu de retard.
+<a id="features"></a>
 
 ## Quatre piliers au service de votre travail
 
-- **Exécutions planifiées** : le programme du matin, la vérification des e-mails, le rangement du soir de la mémoire et les rapports hebdomadaires et mensuels arrivent seuls aux heures choisies
-- **Aide à l'apprentissage** : enregistre l'étude et les exercices pour une certification, pour reprendre là où vous vous étiez arrêté
-- **Développement de skills** : si vous demandez souvent la même chose, il propose une procédure (skill) ; une fois approuvée, il la crée et la teste, et n'utilise que ce qui réussit
-- **Mémoire** : retient décisions, préférences et façon de travailler dans votre propre dossier, pour ne plus tout réexpliquer
+<table>
+<tr>
+<td width="50%" valign="top">
+
+### ⏰ Exécutions planifiées
+
+le programme du matin, la vérification des e-mails, le rangement du soir de la mémoire et les rapports hebdomadaires et mensuels arrivent seuls aux heures choisies
+
+</td>
+<td width="50%" valign="top">
+
+### 📚 Aide à l'apprentissage
+
+enregistre l'étude et les exercices pour une certification, pour reprendre là où vous vous étiez arrêté
+
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+
+### 🛠️ Développement de skills
+
+si vous demandez souvent la même chose, il propose une procédure (skill) ; une fois approuvée, il la crée et la teste, et n'utilise que ce qui réussit
+
+</td>
+<td width="50%" valign="top">
+
+### 🧠 Mémoire
+
+retient décisions, préférences et façon de travailler dans votre propre dossier, pour ne plus tout réexpliquer
+
+</td>
+</tr>
+<tr>
+<td colspan="2" valign="top">
+
+### ✅ + Audit des compétences métier : déléguez l'important sans erreur
+
+À chaque exécution d'une compétence métier que vous avez choisi d'auditer, un auditeur léger vérifie chaque étape de sa procédure (fait / non fait / invérifiable), preuves à l'appui. Si rien n'a été oublié, il reste silencieux ; sinon, il se contente de le signaler (il ne corrige jamais de lui-même).
+
+</td>
+</tr>
+</table>
 
 ![Avant et après : une IA ordinaire oublie chaque conversation ; cet agent se souvient et grandit](docs/images/before-after.svg)
 
-## Exécutions planifiées par défaut
-
-À la fin de la configuration initiale, la liste ci-dessous est affichée avec des numéros. Vous ne choisissez que des numéros ; les horaires et la fréquence peuvent être modifiés ensuite (dites « modifie mes exécutions planifiées »). Pour qu'elles s'exécutent, l'application doit rester ouverte et le PC éveillé.
-
-| Exécution planifiée | Jour et heure par défaut | Ce qu'elle fait |
-|---|---|---|
-| Rangement de la mémoire | Jours ouvrés 17:00 | Déplace ce qui a été appris du journal, vérifie doublons et contradictions, reconstruit l'index |
-| Programme du jour | Jours ouvrés 8:45 | Choisit seulement ce dont vous avez besoin aujourd'hui dans l'agenda et les tâches en mémoire, et le livre |
-| Vérification des e-mails | Tous les jours 8:30, 12:00, 15:00, 16:30 | Signale les e-mails qui demandent une réponse ou une action (lecture seule) |
-| Auto-amélioration de l'agent | Jours ouvrés 16:40 | Propose des corrections à partir des plaintes et corrections ; silencieuse s'il n'y a rien |
-| Rapport d'activité hebdomadaire | Lundi 9:00 | Transforme l'usage de l'IA de la semaine passée en une page HTML |
-| Rapport d'activité mensuel | Premier jour ouvré du mois, 9:10 | Pareil, pour le mois passé |
-
-![Une journée avec l'agent : briefing le matin, mémorisation dans la journée, rangement la nuit, une nouvelle compétence chaque semaine](docs/images/daily-rhythm.svg)
+<a id="quick-start"></a>
 
 ## Démarrer tout de suite (3 minutes)
 
 Un agent de travail qui devient de plus en plus le vôtre à l'usage. Pas d'opérations difficiles. Pas besoin de terminal (l'écran noir). Il suffit d'ouvrir Antigravity ou Claude Code et de lui parler.
 
-Points d'entrée disponibles (tous utilisent les mêmes procédures ; les différences entre points d'entrée sont isolées dans `scripts/work_host.py` et fichiers similaires) :
+**Quel point d'entrée choisir ?** Tous utilisent les mêmes compétences ; les différences entre points d'entrée sont isolées dans `scripts/work_host.py` et quelques fichiers de manifeste.
 
 | Point d'entrée | Installation | État |
 |---|---|---|
@@ -66,7 +108,7 @@ Points d'entrée disponibles (tous utilisent les mêmes procédures ; les diffé
 git clone https://github.com/sho5168/personal-work-agent ~/.gemini/config/plugins/personal-work-agent
 ```
 
-Rouvrez l'app, ouvrez **Customizations → Installed → Personal Work Agent** et cliquez sur **設定を始める** (« commencer la configuration »). Vous pouvez aussi dire 「**設定を始める**」 dans une nouvelle conversation. Pour les autres modes d'installation, voir « Utilisation avec Antigravity » plus bas.
+Rouvrez l'app, ouvrez **Customizations → Installed → Personal Work Agent** et cliquez sur **設定を始める** (« commencer la configuration »). Vous pouvez aussi dire 「**設定を始める**」 dans une nouvelle conversation. Pour les autres modes d'installation, voir [Antigravity](docs/details.fr.md#utilisation-avec-antigravity).
 
 ### Démarrer avec Claude Code (3 étapes)
 
@@ -80,7 +122,10 @@ Rouvrez l'app, ouvrez **Customizations → Installed → Personal Work Agent** e
 2. Rouvrez Claude Code (démarrez une nouvelle session)
 3. Dites 「**設定を始める**」 (« commencer la configuration »). Ou, dans l'app de bureau de Claude Code, ouvrez **+ → Slash commands**, choisissez `/personal-work-agent:start` et envoyez-la (dans le terminal, exécutez la même commande slash).
 
-Lors de la première conversation, l'agent fait ce qui suit avec des mots simples. Vous n'avez qu'à répondre.
+<details>
+<summary><b>Ce que fait l'agent lors de la première conversation</b> (vous n'avez qu'à répondre)</summary>
+
+<br>
 
 - Il demande le dossier de mémoire (le dossier qui contient la mémoire) par un numéro : « 1 en créer un / 2 j'en ai déjà un ». Pour un nouveau, vous choisissez l'emplacement parmi les options (sans recommandation ; le nouveau dossier s'appelle `Agent Memory`). Si vous en avez déjà un, il garde cet emplacement et ce nom tels quels
 - L'agent crée le dossier et les premiers fichiers
@@ -88,6 +133,8 @@ Lors de la première conversation, l'agent fait ce qui suit avec des mots simple
 - Il écrit vos réponses dans vos réglages et vos notes de travail
 - Il va jusqu'au bout en un seul enchaînement (configuration initiale `setup`, puis `work-setup`), sans s'arrêter entre les deux
 - Enfin, avec 「覚えて: 〜」 (« souviens-toi : … »), vous vérifiez sur-le-champ que la mémoire fonctionne
+
+</details>
 
 ### Utilisation avec Codex
 
@@ -97,6 +144,29 @@ codex plugin add personal-work-agent@personal-work-agent
 ```
 
 Dans l'app, ajoutez le même marketplace depuis `/plugins` et installez Personal Work Agent. Ouvrez la page du plugin et cliquez sur **設定を始める** (« commencer la configuration »). Vous pouvez aussi dire 「**設定を始める**」 dans une nouvelle conversation (c'est la voie dans la CLI). Les procédures apparaissent avec des noms comme `personal-work-agent:setup`. Le script de configuration initiale s'exécute avec `--host codex` (la procédure l'ajoute).
+
+<a id="how-it-works"></a>
+
+## Fonctionnement
+
+Quel que soit le point d'entrée, un seul hook de démarrage de session lit votre dossier de mémoire, et les quatre piliers comme l'audit des compétences métier reposent sur la même base. Votre mémoire reste uniquement dans votre propre dossier.
+
+![Architecture : points d'entrée, un seul hook, quatre piliers (exécutions planifiées, aide à l'étude, développement de compétences, mémoire), la bande d'audit des compétences métier, la base et le dossier de mémoire, ainsi que les dépôts distincts one-memory et memory-dreaming](docs/images/architecture.en.png)
+
+![Une journée avec l'agent : briefing le matin, mémorisation dans la journée, rangement la nuit, une nouvelle compétence chaque semaine](docs/images/daily-rhythm.svg)
+
+### Exécutions planifiées par défaut
+
+À la fin de la configuration initiale, la liste ci-dessous est affichée avec des numéros. Vous ne choisissez que des numéros ; les horaires et la fréquence peuvent être modifiés ensuite (dites « modifie mes exécutions planifiées »). Pour qu'elles s'exécutent, l'application doit rester ouverte et le PC éveillé.
+
+| Exécution planifiée | Jour et heure par défaut | Ce qu'elle fait |
+|---|---|---|
+| Rangement de la mémoire | Jours ouvrés 17:00 | Déplace ce qui a été appris du journal, vérifie doublons et contradictions, reconstruit l'index |
+| Programme du jour | Jours ouvrés 8:45 | Choisit seulement ce dont vous avez besoin aujourd'hui dans l'agenda et les tâches en mémoire, et le livre |
+| Vérification des e-mails | Tous les jours 8:30, 12:00, 15:00, 16:30 | Signale les e-mails qui demandent une réponse ou une action (lecture seule) |
+| Auto-amélioration de l'agent | Jours ouvrés 16:40 | Propose des corrections à partir des plaintes et corrections ; silencieuse s'il n'y a rien |
+| Rapport d'activité hebdomadaire | Lundi 9:00 | Transforme l'usage de l'IA de la semaine passée en une page HTML |
+| Rapport d'activité mensuel | Premier jour ouvré du mois, 9:10 | Pareil, pour le mois passé |
 
 ## Engagements de sécurité
 
@@ -111,13 +181,18 @@ La référence des règles est `skills/agent-core/SKILL.md`.
 
 ## Contenu du dossier de mémoire
 
-![Exemple du contenu d'un dossier de mémoire (utilisateur de démonstration)](docs/images/memory-folder.png)
+![Exemple du contenu d'un dossier de mémoire (utilisateur de démonstration)](docs/images/memory-folder.en.png)
 
 C'est l'organisation par défaut créée par la configuration initiale. Les noms peuvent être modifiés dans « nom réel des fichiers de départ » et « organisation des dossiers par thème » du fichier de configuration du dossier de mémoire (`settings.md`) (un dossier de mémoire déjà existant respecte ses noms réels).
 
+<details>
+<summary><b>Afficher tous les fichiers et dossiers</b></summary>
+
+<br>
+
 | Chemin | Contenu |
 |---|---|
-| `settings.md` | Ce qui distingue chaque personne : comment l'appeler, ton, autorisations, destinations de connexion. Les procédures le lisent en premier |
+| `settings.md` | Ce qui distingue chaque personne : comment l'appeler, ton, autorisations, destinations de connexion. Les procédures le lisent en premier (l'ancien nom `設定.md` est lu aussi) |
 | `index.md` | Index du dossier de mémoire. Lu au début de la conversation ; seuls les fichiers nécessaires sont ouverts |
 | `decisions.md` (et `decisions/` par mois) | Une ligne par décision, préférence ou « souviens-toi de ceci ». Les plus récentes d'abord. Les anciennes lignes passent dans les fichiers mensuels lors du rangement du soir |
 | `review-notes.md` | Contradictions, points à vérifier et propositions trouvés par le rangement du soir. Ce qui reste non résolu est demandé le matin |
@@ -132,6 +207,8 @@ C'est l'organisation par défaut créée par la configuration initiale. Les noms
 | `skills/` | Vos skills personnelles (un dossier par skill. Créées au sein de la conversation après approbation. Avant de les copier sur le PC, on demande une fois si vous faites confiance aux skills de ce dossier de mémoire) |
 | `.agent/` | Fichiers internes créés par les outils (sauvegardes, état du rangement, etc.). Dossier caché que l'utilisateur n'a pas besoin de toucher. Créé quand on l'utilise |
 
+</details>
+
 Les noms de dossiers peuvent être modifiés (le dossier de mémoire de la vidéo de démonstration utilise `topics/` à la place de `profile/` et `work/`). Chaque dossier a un `README.md` qui présente son contenu avec un tableau « chemin | quel fichier ». On peut voir ce que cela donne après un certain temps dans [examples/sample-vault/](examples/sample-vault/README.md) (5 jours d'une personne fictive).
 
 ## L'utiliser sur mobile et dans d'autres applications d'IA
@@ -139,6 +216,55 @@ Les noms de dossiers peuvent être modifiés (le dossier de mémoire de la vidé
 - Même là où l'on ne peut pas installer le plugin (mobile, version web de Claude, Muse, ChatGPT, etc.), le même dossier de mémoire peut être lu et écrit
 - Deux choses suffisent : activer le connecteur de l'endroit où se trouve votre dossier de mémoire, et ajouter aux instructions personnalisées de l'application : « Lis d'abord `.agent/boot.md` dans mon dossier de mémoire et suis ses règles »
 - Le rappel automatique et le rangement de la mémoire ne fonctionnent que dans les points d'entrée où le plugin est installé
+
+<a id="faq"></a>
+
+## FAQ
+
+<details>
+<summary><b>Puis-je l'utiliser sans être développeur ?</b></summary>
+
+<br>
+
+Oui. Installez le plugin dans une application d'IA que votre entreprise vous autorise à utiliser (Claude Code, Codex, Antigravity) et dites « 設定を始める » (lancer la configuration). Vous répondez à ses questions par des numéros ou quelques mots.
+
+</details>
+
+<details>
+<summary><b>Où est stocké ce dont il se souvient ?</b></summary>
+
+<br>
+
+Dans le dossier de mémoire que vous choisissez, sous forme de simples fichiers Markdown. Le plugin ne stocke jamais votre mémoire sur un serveur distinct (la conversation elle-même est traitée selon les règles de l'application d'IA utilisée). Vous pouvez ouvrir, lire et modifier ces fichiers vous-même.
+
+</details>
+
+<details>
+<summary><b>Est-ce payant ?</b></summary>
+
+<br>
+
+Le plugin est gratuit sous licence MIT. Les frais de l'application d'IA elle-même (par exemple l'abonnement de votre entreprise) suivent les conditions de cette application.
+
+</details>
+
+<details>
+<summary><b>Que deviennent les exécutions planifiées si mon PC est éteint ?</b></summary>
+
+<br>
+
+Elles ne s'exécutent pas. Les exécutions planifiées exigent que l'application soit ouverte et le PC éveillé. Un rangement de mémoire manqué est rattrapé à la prochaine exécution.
+
+</details>
+
+<details>
+<summary><b>Puis-je changer d'application d'IA plus tard ?</b></summary>
+
+<br>
+
+Oui. Votre mémoire est faite de fichiers dans votre propre dossier : vous pouvez continuer à utiliser le même dossier de mémoire depuis n'importe quel point d'entrée.
+
+</details>
 
 ## Pour aller plus loin
 
@@ -157,3 +283,5 @@ Licence MIT (`LICENSE`).
 ## Origine
 
 C'est ce qu'on obtient en extrayant et en généralisant, à partir de l'agent que l'auteur utilise dans son travail quotidien, les parties que tout le monde peut utiliser. Il ne contient ni les données personnelles d'origine ni les détails des procédures personnelles.
+
+<p align="right"><a href="#readme-top">▲ Retour en haut</a></p>

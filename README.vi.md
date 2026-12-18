@@ -1,53 +1,95 @@
-<p align="center"><img src="assets/logo.png" alt="Personal Work Agent" width="128" height="128"></p>
+<a id="readme-top"></a>
+
+<div align="center">
+
+<img src="assets/logo.png" alt="Biểu tượng Personal Work Agent" width="128" height="128">
 
 # Personal Work Agent
 
-[![tests](https://github.com/sho5168/personal-work-agent/actions/workflows/ci.yml/badge.svg)](https://github.com/sho5168/personal-work-agent/actions/workflows/ci.yml)
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+**Plugin giúp người đi làm dùng AI hiệu quả trong công việc.**
+
+Cài đặt rồi nói «設定を始める» (bắt đầu thiết lập). Nó học cách bạn làm việc, cùng bạn trưởng thành và giúp bạn giao việc quan trọng mà không sai sót.
+
+<a href="https://github.com/sho5168/personal-work-agent/actions/workflows/ci.yml"><img alt="tests" src="https://img.shields.io/github/actions/workflow/status/sho5168/personal-work-agent/ci.yml?branch=main&style=for-the-badge&label=tests"></a>
+<a href="https://github.com/sho5168/personal-work-agent/releases"><img alt="release" src="https://img.shields.io/github/v/release/sho5168/personal-work-agent?style=for-the-badge&color=5b4f9a"></a>
+<a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-blue?style=for-the-badge"></a>
+<br>
+<img alt="Claude Code" src="https://img.shields.io/badge/Claude_Code-D97757?style=for-the-badge&logo=claude&logoColor=white">
+<img alt="Codex" src="https://img.shields.io/badge/Codex-000000?style=for-the-badge&logo=openai&logoColor=white">
+<img alt="Antigravity" src="https://img.shields.io/badge/Antigravity-4285F4?style=for-the-badge&logo=google&logoColor=white">
+
+<a href="#quick-start"><b>Bắt đầu nhanh</b></a> · <a href="#features"><b>Tính năng</b></a> · <a href="#how-it-works"><b>Cách hoạt động</b></a> · <a href="#faq"><b>Câu hỏi thường gặp</b></a> · <a href="docs/details.vi.md"><b>Tài liệu</b></a>
 
 [English](README.md) | [日本語](README.ja.md) | [简体中文](README.zh-CN.md) | [繁體中文](README.zh-TW.md) | [한국어](README.ko.md) | [Español](README.es.md) | [Português (Brasil)](README.pt-BR.md) | [Français](README.fr.md) | [Deutsch](README.de.md) | [Tiếng Việt](README.vi.md) | [Bahasa Indonesia](README.id.md) | [हिन्दी](README.hi.md)
 
-**Plugin giúp người đi làm dùng AI hiệu quả trong công việc.**
+</div>
+
+<br>
+
+> [!NOTE]
+> Tác phẩm dự thi Google AI Challenge (Google Japan), hạng mục Làm việc và Học tập.
 
 - Dành cho người đi làm có công ty cung cấp ứng dụng AI (ChatGPT, Claude, v.v.). Không cần là lập trình viên
 - Cài đặt rồi chỉ cần nói «設定を始める» (bắt đầu thiết lập). Không cần lệnh hay tệp cấu hình
 - Dùng được với Codex (ChatGPT), Claude Code và Antigravity (Cursor: chờ kiểm tra trên thiết bị thật)
 
-![Kiến trúc: các điểm vào, một hook duy nhất, bốn trụ cột (chạy định kỳ, hỗ trợ học tập, phát triển skill, bộ nhớ), nền tảng và thư mục bộ nhớ](docs/images/architecture.en.png)
-
-> Tác phẩm dự thi Google AI Challenge (Google Japan), hạng mục Làm việc và Học tập.
-
-> Ghi chú về bản dịch: bản tiếng Nhật [README.ja.md](README.ja.md) là bản gốc. Tài liệu này là bản dịch và có thể cập nhật chậm hơn một chút.
+<a id="features"></a>
 
 ## Bốn trụ cột hỗ trợ công việc của bạn
 
-- **Chạy định kỳ**: kế hoạch buổi sáng, kiểm tra email, dọn dẹp bộ nhớ buổi chiều và báo cáo tuần/tháng tự động gửi đến đúng giờ đã đặt
-- **Hỗ trợ học tập**: ghi lại việc học và luyện tập cho kỳ thi chứng chỉ để bạn tiếp tục từ chỗ đã dừng
-- **Phát triển skill**: khi bạn cứ nhờ cùng một việc, nó đề xuất một quy trình (skill); sau khi bạn duyệt, nó tự tạo và kiểm thử, chỉ dùng cái nào đạt
-- **Bộ nhớ**: ghi nhớ các quyết định, sở thích và cách làm việc của bạn trong thư mục riêng, để không phải giải thích lại mỗi lần
+<table>
+<tr>
+<td width="50%" valign="top">
+
+### ⏰ Chạy định kỳ
+
+kế hoạch buổi sáng, kiểm tra email, dọn dẹp bộ nhớ buổi chiều và báo cáo tuần/tháng tự động gửi đến đúng giờ đã đặt
+
+</td>
+<td width="50%" valign="top">
+
+### 📚 Hỗ trợ học tập
+
+ghi lại việc học và luyện tập cho kỳ thi chứng chỉ để bạn tiếp tục từ chỗ đã dừng
+
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+
+### 🛠️ Phát triển skill
+
+khi bạn cứ nhờ cùng một việc, nó đề xuất một quy trình (skill); sau khi bạn duyệt, nó tự tạo và kiểm thử, chỉ dùng cái nào đạt
+
+</td>
+<td width="50%" valign="top">
+
+### 🧠 Bộ nhớ
+
+ghi nhớ các quyết định, sở thích và cách làm việc của bạn trong thư mục riêng, để không phải giải thích lại mỗi lần
+
+</td>
+</tr>
+<tr>
+<td colspan="2" valign="top">
+
+### ✅ + Kiểm tra kỹ năng nghiệp vụ: giao việc quan trọng mà không sai sót
+
+Mỗi lần một kỹ năng nghiệp vụ mà bạn chọn kiểm tra được chạy, một người kiểm tra nhẹ sẽ đối chiếu từng bước của quy trình và đánh giá là đã làm / chưa làm / không thể xác minh, kèm bằng chứng. Nếu không sót gì thì im lặng; nếu có sót thì chỉ báo cáo (không bao giờ tự sửa).
+
+</td>
+</tr>
+</table>
 
 ![Trước và sau: AI thông thường quên sau mỗi cuộc trò chuyện; tác tử này ghi nhớ và lớn lên](docs/images/before-after.svg)
 
-## Các lần chạy định kỳ mặc định
-
-Cuối phần thiết lập ban đầu, danh sách dưới đây được hiện kèm số. Bạn chỉ chọn số; giờ và tần suất có thể đổi sau (hãy nói «đổi các lần chạy định kỳ của tôi»). Để chạy được, ứng dụng phải còn mở và máy tính phải thức.
-
-| Lần chạy định kỳ | Ngày và giờ mặc định | Việc làm |
-|---|---|---|
-| Dọn dẹp bộ nhớ | Ngày làm việc 17:00 | Chuyển những điều học được từ nhật ký, kiểm tra trùng lặp và mâu thuẫn, dựng lại mục lục |
-| Kế hoạch hôm nay | Ngày làm việc 8:45 | Chọn từ lịch và các việc trong bộ nhớ chỉ những gì cần hôm nay rồi gửi đến |
-| Kiểm tra email | Mỗi ngày 8:30, 12:00, 15:00, 16:30 | Báo những thư cần trả lời hoặc xử lý (chỉ đọc) |
-| Tự cải thiện của agent | Ngày làm việc 16:40 | Đề xuất cách sửa từ phàn nàn và chỉnh sửa; im lặng khi không có gì |
-| Báo cáo hoạt động hằng tuần | Thứ Hai 9:00 | Biến việc dùng AI của tuần trước thành một trang HTML |
-| Báo cáo hoạt động hằng tháng | Ngày làm việc đầu tiên của tháng, 9:10 | Tương tự, cho tháng trước |
-
-![Một ngày với tác tử: tóm tắt buổi sáng, ghi nhớ trong ngày, dọn dẹp ban đêm, mỗi tuần một kỹ năng mới](docs/images/daily-rhythm.svg)
+<a id="quick-start"></a>
 
 ## Bắt đầu ngay (3 phút)
 
 Một tác tử làm việc càng dùng càng trở thành của riêng bạn. Không cần thao tác khó. Cũng không cần terminal (màn hình đen). Chỉ cần mở Antigravity hoặc Claude Code và trò chuyện là bắt đầu được.
 
-Các điểm vào có thể dùng (đều dùng cùng các quy trình; sự khác biệt giữa các điểm vào được gói gọn trong `scripts/work_host.py` và các tệp tương tự):
+**Nên dùng điểm vào nào?** Tất cả đều dùng cùng các kỹ năng; sự khác biệt giữa các điểm vào được gói gọn trong `scripts/work_host.py` và một vài tệp manifest.
 
 | Điểm vào | Cách cài | Tình trạng |
 |---|---|---|
@@ -66,7 +108,7 @@ Các điểm vào có thể dùng (đều dùng cùng các quy trình; sự khá
 git clone https://github.com/sho5168/personal-work-agent ~/.gemini/config/plugins/personal-work-agent
 ```
 
-Mở lại ứng dụng, mở **Customizations → Installed → Personal Work Agent** rồi bấm **設定を始める** («bắt đầu thiết lập»). Bạn cũng có thể nói 「**設定を始める**」 trong cuộc trò chuyện mới. Các cách cài khác, xem phần «Dùng với Antigravity» bên dưới.
+Mở lại ứng dụng, mở **Customizations → Installed → Personal Work Agent** rồi bấm **設定を始める** («bắt đầu thiết lập»). Bạn cũng có thể nói 「**設定を始める**」 trong cuộc trò chuyện mới. Các cách cài khác, xem [Antigravity](docs/details.vi.md#dùng-với-antigravity).
 
 ### Bắt đầu với Claude Code (3 bước)
 
@@ -80,7 +122,10 @@ Mở lại ứng dụng, mở **Customizations → Installed → Personal Work A
 2. Mở lại Claude Code (bắt đầu một phiên mới)
 3. Nói 「**設定を始める**」 («bắt đầu thiết lập»). Hoặc, trong ứng dụng máy tính Claude Code, mở **+ → Slash commands**, chọn `/personal-work-agent:start` rồi gửi (trong terminal, chạy cùng lệnh gạch chéo đó).
 
-Trong cuộc trò chuyện đầu tiên, tác tử làm những việc sau bằng lời lẽ dễ hiểu. Bạn chỉ cần trả lời.
+<details>
+<summary><b>Tác nhân làm gì trong cuộc trò chuyện đầu tiên</b> (bạn chỉ cần trả lời)</summary>
+
+<br>
 
 - Hỏi về thư mục bộ nhớ (thư mục chứa bộ nhớ) bằng số: «1 tạo mới / 2 đã có». Với thư mục mới, bạn chọn vị trí từ danh sách (không gợi ý; thư mục mới tên là `Agent Memory`). Với thư mục đã có, nó dùng nguyên vị trí và tên đó
 - Tác tử tạo thư mục và các tệp đầu tiên
@@ -88,6 +133,8 @@ Trong cuộc trò chuyện đầu tiên, tác tử làm những việc sau bằn
 - Ghi câu trả lời của bạn vào cấu hình và ghi chú công việc
 - Chạy liền một mạch như một luồng (thiết lập ban đầu `setup`, rồi `work-setup`), không dừng giữa chừng
 - Cuối cùng, bằng 「覚えて: 〜」 («hãy nhớ: …») bạn xác nhận ngay tại chỗ rằng bộ nhớ đang hoạt động
+
+</details>
 
 ### Dùng với Codex
 
@@ -97,6 +144,29 @@ codex plugin add personal-work-agent@personal-work-agent
 ```
 
 Trong ứng dụng, thêm cùng marketplace đó từ `/plugins` rồi cài Personal Work Agent. Mở trang chi tiết của plugin rồi bấm **設定を始める** («bắt đầu thiết lập»). Bạn cũng có thể nói 「**設定を始める**」 trong cuộc trò chuyện mới (cách dùng trong CLI). Các quy trình xuất hiện với tên như `personal-work-agent:setup`. Script thiết lập ban đầu chạy kèm `--host codex` (quy trình sẽ thêm vào).
+
+<a id="how-it-works"></a>
+
+## Cách hoạt động
+
+Dù vào từ điểm vào nào, một hook duy nhất lúc bắt đầu phiên sẽ đọc thư mục bộ nhớ của bạn; bốn trụ cột và việc kiểm tra kỹ năng nghiệp vụ đều chạy trên cùng một nền tảng. Bộ nhớ của bạn chỉ nằm trong thư mục của chính bạn.
+
+![Kiến trúc: các điểm vào, một hook duy nhất, bốn trụ cột (chạy định kỳ, hỗ trợ học tập, phát triển kỹ năng, bộ nhớ), dải kiểm tra kỹ năng nghiệp vụ, nền tảng và thư mục bộ nhớ, cùng hai kho riêng one-memory và memory-dreaming](docs/images/architecture.en.png)
+
+![Một ngày với tác tử: tóm tắt buổi sáng, ghi nhớ trong ngày, dọn dẹp ban đêm, mỗi tuần một kỹ năng mới](docs/images/daily-rhythm.svg)
+
+### Các lần chạy định kỳ mặc định
+
+Cuối phần thiết lập ban đầu, danh sách dưới đây được hiện kèm số. Bạn chỉ chọn số; giờ và tần suất có thể đổi sau (hãy nói «đổi các lần chạy định kỳ của tôi»). Để chạy được, ứng dụng phải còn mở và máy tính phải thức.
+
+| Lần chạy định kỳ | Ngày và giờ mặc định | Việc làm |
+|---|---|---|
+| Dọn dẹp bộ nhớ | Ngày làm việc 17:00 | Chuyển những điều học được từ nhật ký, kiểm tra trùng lặp và mâu thuẫn, dựng lại mục lục |
+| Kế hoạch hôm nay | Ngày làm việc 8:45 | Chọn từ lịch và các việc trong bộ nhớ chỉ những gì cần hôm nay rồi gửi đến |
+| Kiểm tra email | Mỗi ngày 8:30, 12:00, 15:00, 16:30 | Báo những thư cần trả lời hoặc xử lý (chỉ đọc) |
+| Tự cải thiện của agent | Ngày làm việc 16:40 | Đề xuất cách sửa từ phàn nàn và chỉnh sửa; im lặng khi không có gì |
+| Báo cáo hoạt động hằng tuần | Thứ Hai 9:00 | Biến việc dùng AI của tuần trước thành một trang HTML |
+| Báo cáo hoạt động hằng tháng | Ngày làm việc đầu tiên của tháng, 9:10 | Tương tự, cho tháng trước |
 
 ## Cam kết về an toàn
 
@@ -111,13 +181,18 @@ Nguồn gốc của các quy tắc là `skills/agent-core/SKILL.md`.
 
 ## Nội dung thư mục bộ nhớ
 
-![Ví dụ nội dung thư mục bộ nhớ (người dùng minh họa)](docs/images/memory-folder.png)
+![Ví dụ nội dung thư mục bộ nhớ (người dùng minh họa)](docs/images/memory-folder.en.png)
 
 Đây là bố cục mặc định do bước thiết lập ban đầu tạo ra. Có thể đổi tên ở mục «tên thật của các tệp khởi đầu» và «cấu trúc thư mục theo chủ đề» trong tệp cấu hình của thư mục bộ nhớ (`settings.md`) (thư mục bộ nhớ đã có sẽ theo tên thật của nó).
 
+<details>
+<summary><b>Hiện tất cả tệp và thư mục</b></summary>
+
+<br>
+
 | Đường dẫn | Chứa gì |
 |---|---|
-| `settings.md` | Phần khác nhau giữa mỗi người: cách xưng hô, giọng điệu, quyền hạn, nơi kết nối. Các quy trình đọc nó đầu tiên |
+| `settings.md` | Phần khác nhau giữa mỗi người: cách xưng hô, giọng điệu, quyền hạn, nơi kết nối. Các quy trình đọc nó đầu tiên (tên cũ `設定.md` cũng được đọc) |
 | `index.md` | Mục lục của thư mục bộ nhớ. Đọc lúc đầu cuộc trò chuyện và chỉ mở các tệp cần thiết |
 | `decisions.md` (và `decisions/` theo tháng) | Một dòng cho mỗi điều đã quyết, sở thích hoặc «hãy nhớ điều này». Mới nhất ở trên. Các dòng cũ chuyển sang tệp theo tháng khi sắp xếp buổi tối |
 | `review-notes.md` | Mâu thuẫn, điều cần xác nhận và đề xuất mà bước sắp xếp buổi tối tìm thấy. Phần chưa giải quyết được hỏi vào buổi sáng |
@@ -132,6 +207,8 @@ Nguồn gốc của các quy tắc là `skills/agent-core/SKILL.md`.
 | `skills/` | Skill riêng của bạn (mỗi skill một thư mục. Được tạo trong lúc trò chuyện sau khi duyệt. Trước khi sao chép sang máy, bạn được hỏi một lần có tin tưởng skill của thư mục ghi nhớ này không) |
 | `.agent/` | Các tệp hậu trường do công cụ tạo ra (sao lưu, trạng thái sắp xếp, v.v.). Là thư mục ẩn, người dùng không cần chạm vào. Được tạo khi dùng đến |
 
+</details>
+
 Tên thư mục có thể đổi (thư mục bộ nhớ trong video minh họa dùng `topics/` thay cho `profile/` và `work/`). Mỗi thư mục có một `README.md` giới thiệu nội dung bằng bảng «đường dẫn | là tệp gì». Hình dạng sau khi đã lớn có thể xem trong [examples/sample-vault/](examples/sample-vault/README.md) (5 ngày của một nhân vật hư cấu).
 
 ## Dùng trên điện thoại và các ứng dụng AI khác
@@ -139,6 +216,55 @@ Tên thư mục có thể đổi (thư mục bộ nhớ trong video minh họa d
 - Ngay cả nơi không cài được plugin (điện thoại, bản web của Claude, Muse, ChatGPT, v.v.), vẫn đọc và ghi được cùng một thư mục bộ nhớ
 - Chỉ cần hai việc: bật connector của nơi chứa thư mục bộ nhớ, và thêm vào hướng dẫn tùy chỉnh của ứng dụng: «Hãy đọc trước `.agent/boot.md` trong thư mục bộ nhớ của tôi và làm theo quy tắc trong đó»
 - Tự động gợi nhớ và dọn dẹp bộ nhớ chỉ chạy ở lối vào đã cài plugin
+
+<a id="faq"></a>
+
+## Câu hỏi thường gặp
+
+<details>
+<summary><b>Tôi không phải lập trình viên thì có dùng được không?</b></summary>
+
+<br>
+
+Được. Hãy cài plugin vào một ứng dụng AI mà công ty cho phép (Claude Code, Codex, Antigravity) rồi nói «設定を始める» (bắt đầu thiết lập). Bạn chỉ trả lời câu hỏi bằng số hoặc vài từ.
+
+</details>
+
+<details>
+<summary><b>Những gì nó ghi nhớ được lưu ở đâu?</b></summary>
+
+<br>
+
+Trong thư mục bộ nhớ do bạn chọn, dưới dạng tệp Markdown thuần. Plugin không bao giờ lưu bộ nhớ của bạn trên máy chủ riêng (bản thân cuộc trò chuyện được xử lý theo quy định của ứng dụng AI bạn dùng). Bạn có thể tự mở, đọc và chỉnh sửa các tệp.
+
+</details>
+
+<details>
+<summary><b>Có mất phí không?</b></summary>
+
+<br>
+
+Plugin miễn phí theo giấy phép MIT. Phí của chính ứng dụng AI (ví dụ gói của công ty bạn) theo điều khoản của ứng dụng đó.
+
+</details>
+
+<details>
+<summary><b>Các lần chạy định kỳ sẽ ra sao khi máy tính tắt?</b></summary>
+
+<br>
+
+Chúng không chạy. Chạy định kỳ cần ứng dụng đang mở và máy tính đang thức. Lần dọn dẹp bộ nhớ bị lỡ sẽ được bù vào lần chạy tiếp theo.
+
+</details>
+
+<details>
+<summary><b>Sau này tôi có thể chuyển sang ứng dụng AI khác không?</b></summary>
+
+<br>
+
+Được. Bộ nhớ của bạn là các tệp trong thư mục của chính bạn, nên bạn có thể tiếp tục dùng cùng một thư mục bộ nhớ từ bất kỳ điểm vào nào.
+
+</details>
 
 ## Chi tiết hơn
 
@@ -157,3 +283,5 @@ Giấy phép MIT (`LICENSE`).
 ## Nguồn gốc
 
 Được tạo ra bằng cách lấy từ tác tử mà tác giả dùng trong công việc hằng ngày những phần ai cũng dùng được rồi tổng quát hóa. Không chứa dữ liệu cá nhân ban đầu hay chi tiết của các quy trình cá nhân.
+
+<p align="right"><a href="#readme-top">▲ Về đầu trang</a></p>

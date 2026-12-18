@@ -1,53 +1,95 @@
-<p align="center"><img src="assets/logo.png" alt="Personal Work Agent" width="128" height="128"></p>
+<a id="readme-top"></a>
+
+<div align="center">
+
+<img src="assets/logo.png" alt="Ikon Personal Work Agent" width="128" height="128">
 
 # Personal Work Agent
 
-[![tests](https://github.com/sho5168/personal-work-agent/actions/workflows/ci.yml/badge.svg)](https://github.com/sho5168/personal-work-agent/actions/workflows/ci.yml)
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+**Plugin yang membantu para pekerja menggunakan AI dengan baik dalam pekerjaan.**
+
+Pasang, lalu ucapkan «設定を始める» (mulai pengaturan). Ia mempelajari cara Anda bekerja, tumbuh bersama Anda, dan memungkinkan Anda menyerahkan pekerjaan penting tanpa kesalahan.
+
+<a href="https://github.com/sho5168/personal-work-agent/actions/workflows/ci.yml"><img alt="tests" src="https://img.shields.io/github/actions/workflow/status/sho5168/personal-work-agent/ci.yml?branch=main&style=for-the-badge&label=tests"></a>
+<a href="https://github.com/sho5168/personal-work-agent/releases"><img alt="release" src="https://img.shields.io/github/v/release/sho5168/personal-work-agent?style=for-the-badge&color=5b4f9a"></a>
+<a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-blue?style=for-the-badge"></a>
+<br>
+<img alt="Claude Code" src="https://img.shields.io/badge/Claude_Code-D97757?style=for-the-badge&logo=claude&logoColor=white">
+<img alt="Codex" src="https://img.shields.io/badge/Codex-000000?style=for-the-badge&logo=openai&logoColor=white">
+<img alt="Antigravity" src="https://img.shields.io/badge/Antigravity-4285F4?style=for-the-badge&logo=google&logoColor=white">
+
+<a href="#quick-start"><b>Mulai cepat</b></a> · <a href="#features"><b>Fitur</b></a> · <a href="#how-it-works"><b>Cara kerja</b></a> · <a href="#faq"><b>Tanya jawab</b></a> · <a href="docs/details.id.md"><b>Dokumentasi</b></a>
 
 [English](README.md) | [日本語](README.ja.md) | [简体中文](README.zh-CN.md) | [繁體中文](README.zh-TW.md) | [한국어](README.ko.md) | [Español](README.es.md) | [Português (Brasil)](README.pt-BR.md) | [Français](README.fr.md) | [Deutsch](README.de.md) | [Tiếng Việt](README.vi.md) | [Bahasa Indonesia](README.id.md) | [हिन्दी](README.hi.md)
 
-**Plugin yang membantu para pekerja menggunakan AI dengan baik dalam pekerjaan.**
+</div>
+
+<br>
+
+> [!NOTE]
+> Karya peserta Google AI Challenge (Google Japan), kategori Bekerja dan Belajar.
 
 - Untuk pekerja yang perusahaannya menyediakan aplikasi AI (ChatGPT, Claude, dan sebagainya). Tidak perlu menjadi pengembang
 - Pasang, lalu cukup ucapkan «設定を始める» (mulai pengaturan). Tanpa perintah dan tanpa berkas pengaturan
 - Dapat dipakai dengan Codex (ChatGPT), Claude Code, dan Antigravity (Cursor: menunggu uji di perangkat nyata)
 
-![Arsitektur: titik masuk, satu hook, empat pilar (eksekusi berkala, dukungan belajar, pengembangan skill, memori), fondasi dan folder memori](docs/images/architecture.en.png)
-
-> Karya peserta Google AI Challenge (Google Japan), kategori Bekerja dan Belajar.
-
-> Catatan terjemahan: versi bahasa Jepang, [README.ja.md](README.ja.md), adalah naskah acuan. Dokumen ini adalah terjemahannya dan bisa sedikit tertinggal.
+<a id="features"></a>
 
 ## Empat pilar yang membantu pekerjaan Anda
 
-- **Eksekusi terjadwal**: rencana pagi, pemeriksaan email, perapian memori di sore hari, serta laporan mingguan dan bulanan tiba sendiri pada waktu yang ditentukan
-- **Dukungan belajar**: mencatat belajar dan latihan untuk ujian sertifikasi agar Anda bisa melanjutkan dari terakhir
-- **Pengembangan skill**: jika Anda berulang kali meminta hal yang sama, ia mengusulkan prosedur (skill); setelah disetujui, ia membuat dan mengujinya, lalu hanya memakai yang lulus
-- **Memori**: mengingat keputusan, preferensi, dan cara kerja Anda di folder milik Anda sendiri, sehingga tidak perlu menjelaskan ulang setiap kali
+<table>
+<tr>
+<td width="50%" valign="top">
+
+### ⏰ Eksekusi terjadwal
+
+rencana pagi, pemeriksaan email, perapian memori di sore hari, serta laporan mingguan dan bulanan tiba sendiri pada waktu yang ditentukan
+
+</td>
+<td width="50%" valign="top">
+
+### 📚 Dukungan belajar
+
+mencatat belajar dan latihan untuk ujian sertifikasi agar Anda bisa melanjutkan dari terakhir
+
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+
+### 🛠️ Pengembangan skill
+
+jika Anda berulang kali meminta hal yang sama, ia mengusulkan prosedur (skill); setelah disetujui, ia membuat dan mengujinya, lalu hanya memakai yang lulus
+
+</td>
+<td width="50%" valign="top">
+
+### 🧠 Memori
+
+mengingat keputusan, preferensi, dan cara kerja Anda di folder milik Anda sendiri, sehingga tidak perlu menjelaskan ulang setiap kali
+
+</td>
+</tr>
+<tr>
+<td colspan="2" valign="top">
+
+### ✅ + Audit skill kerja: serahkan pekerjaan penting tanpa kesalahan
+
+Setiap kali skill kerja yang Anda pilih untuk diaudit dijalankan, auditor ringan memeriksa setiap langkah prosedurnya sebagai selesai / belum selesai / tidak dapat diverifikasi, lengkap dengan bukti. Jika tidak ada yang terlewat, ia diam; jika ada, ia hanya melaporkan (tidak pernah memperbaiki sendiri).
+
+</td>
+</tr>
+</table>
 
 ![Sebelum dan sesudah: AI biasa lupa setiap obrolan; agen ini mengingat dan tumbuh](docs/images/before-after.svg)
 
-## Eksekusi berkala bawaan
-
-Di akhir pengaturan awal, daftar di bawah ditampilkan dengan nomor. Anda cukup memilih nomor; jam dan frekuensi bisa diubah nanti (katakan «ubah eksekusi berkala saya»). Agar berjalan, aplikasi harus tetap terbuka dan PC tetap menyala.
-
-| Eksekusi berkala | Hari dan jam bawaan | Yang dilakukan |
-|---|---|---|
-| Rapikan memori | Hari kerja 17:00 | Memindahkan hal yang dipelajari dari buku harian, memeriksa duplikat dan kontradiksi, menyusun ulang daftar isi |
-| Rencana hari ini | Hari kerja 8:45 | Memilih dari agenda dan tugas di memori hanya yang Anda perlukan hari ini, lalu mengirimkannya |
-| Cek email | Setiap hari 8:30, 12:00, 15:00, 16:30 | Memberi tahu surel yang perlu dibalas atau ditindak (hanya membaca) |
-| Peningkatan diri agen | Hari kerja 16:40 | Mengusulkan perbaikan dari keluhan dan koreksi; diam bila tidak ada |
-| Laporan aktivitas mingguan | Senin 9:00 | Mengubah penggunaan AI minggu lalu menjadi satu halaman HTML |
-| Laporan aktivitas bulanan | Hari kerja pertama bulan itu, 9:10 | Sama, untuk bulan lalu |
-
-![Sehari bersama agen: ringkasan pagi, mengingat sepanjang hari, merapikan malam hari, satu skill baru tiap minggu](docs/images/daily-rhythm.svg)
+<a id="quick-start"></a>
 
 ## Mulai sekarang (3 menit)
 
 Agen kerja yang makin menjadi milik Anda seiring pemakaian. Tidak perlu operasi yang rumit. Terminal (layar hitam) juga tidak diperlukan. Cukup buka Antigravity atau Claude Code lalu bicara.
 
-Pintu masuk yang tersedia (semuanya memakai prosedur yang sama; perbedaan antarpintu masuk dikurung di `scripts/work_host.py` dan sejenisnya):
+**Pintu masuk mana yang sebaiknya dipakai?** Semuanya memakai skill yang sama; perbedaan antarpintu masuk dikurung di `scripts/work_host.py` dan beberapa berkas manifes.
 
 | Pintu masuk | Cara memasang | Status |
 |---|---|---|
@@ -66,7 +108,7 @@ Pintu masuk yang tersedia (semuanya memakai prosedur yang sama; perbedaan antarp
 git clone https://github.com/sho5168/personal-work-agent ~/.gemini/config/plugins/personal-work-agent
 ```
 
-Buka kembali aplikasi, buka **Customizations → Installed → Personal Work Agent**, lalu klik **設定を始める** («mulai pengaturan»). Anda juga bisa mengatakan 「**設定を始める**」 di percakapan baru. Untuk cara memasang lainnya, lihat «Menggunakan dengan Antigravity» di bawah.
+Buka kembali aplikasi, buka **Customizations → Installed → Personal Work Agent**, lalu klik **設定を始める** («mulai pengaturan»). Anda juga bisa mengatakan 「**設定を始める**」 di percakapan baru. Untuk cara memasang lainnya, lihat [Antigravity](docs/details.id.md#menggunakan-dengan-antigravity).
 
 ### Mulai dengan Claude Code (3 langkah)
 
@@ -80,7 +122,10 @@ Buka kembali aplikasi, buka **Customizations → Installed → Personal Work Age
 2. Buka kembali Claude Code (mulai sesi baru)
 3. Katakan 「**設定を始める**」 («mulai pengaturan»). Atau, di aplikasi desktop Claude Code, buka **+ → Slash commands**, pilih `/personal-work-agent:start`, lalu kirim (di terminal, jalankan perintah garis miring yang sama).
 
-Pada percakapan pertama, agen melakukan hal berikut dengan bahasa yang mudah dipahami. Anda cukup menjawab.
+<details>
+<summary><b>Apa yang dilakukan agen pada percakapan pertama</b> (Anda cukup menjawab)</summary>
+
+<br>
 
 - Menanyakan folder memori (folder tempat memori disimpan) dengan nomor: «1 buat baru / 2 sudah punya». Untuk yang baru, Anda memilih lokasi dari daftar (tanpa rekomendasi; folder baru bernama `Agent Memory`). Untuk yang sudah ada, ia memakai lokasi dan nama itu apa adanya
 - Agen membuat folder dan berkas pertama
@@ -88,6 +133,8 @@ Pada percakapan pertama, agen melakukan hal berikut dengan bahasa yang mudah dip
 - Menuliskan jawaban Anda ke pengaturan dan catatan pekerjaan
 - Berjalan sekaligus sebagai satu alur (pengaturan awal `setup`, lalu `work-setup`), tanpa berhenti di tengah
 - Terakhir, dengan 「覚えて: 〜」 («ingat: …»), Anda memastikan saat itu juga bahwa memori bekerja
+
+</details>
 
 ### Menggunakan dengan Codex
 
@@ -97,6 +144,29 @@ codex plugin add personal-work-agent@personal-work-agent
 ```
 
 Di aplikasi, tambahkan marketplace yang sama dari `/plugins` lalu pasang Personal Work Agent. Buka halaman plugin dan klik **設定を始める** («mulai pengaturan»). Anda juga bisa mengatakan 「**設定を始める**」 di percakapan baru (cara ini untuk CLI). Prosedur muncul dengan nama seperti `personal-work-agent:setup`. Skrip pengaturan awal berjalan dengan `--host codex` (ditambahkan oleh prosedur).
+
+<a id="how-it-works"></a>
+
+## Cara kerja
+
+Apa pun pintu masuknya, satu hook saat sesi dimulai membaca folder memori Anda, dan keempat pilar serta audit skill kerja berjalan di atas fondasi yang sama. Memori Anda hanya ada di folder Anda sendiri.
+
+![Arsitektur: pintu masuk, satu hook, empat pilar (eksekusi berkala, dukungan belajar, pengembangan skill, memori), pita audit skill kerja, fondasi dan folder memori, serta repositori terpisah one-memory dan memory-dreaming](docs/images/architecture.en.png)
+
+![Sehari bersama agen: ringkasan pagi, mengingat sepanjang hari, merapikan malam hari, satu skill baru tiap minggu](docs/images/daily-rhythm.svg)
+
+### Eksekusi berkala bawaan
+
+Di akhir pengaturan awal, daftar di bawah ditampilkan dengan nomor. Anda cukup memilih nomor; jam dan frekuensi bisa diubah nanti (katakan «ubah eksekusi berkala saya»). Agar berjalan, aplikasi harus tetap terbuka dan PC tetap menyala.
+
+| Eksekusi berkala | Hari dan jam bawaan | Yang dilakukan |
+|---|---|---|
+| Rapikan memori | Hari kerja 17:00 | Memindahkan hal yang dipelajari dari buku harian, memeriksa duplikat dan kontradiksi, menyusun ulang daftar isi |
+| Rencana hari ini | Hari kerja 8:45 | Memilih dari agenda dan tugas di memori hanya yang Anda perlukan hari ini, lalu mengirimkannya |
+| Cek email | Setiap hari 8:30, 12:00, 15:00, 16:30 | Memberi tahu surel yang perlu dibalas atau ditindak (hanya membaca) |
+| Peningkatan diri agen | Hari kerja 16:40 | Mengusulkan perbaikan dari keluhan dan koreksi; diam bila tidak ada |
+| Laporan aktivitas mingguan | Senin 9:00 | Mengubah penggunaan AI minggu lalu menjadi satu halaman HTML |
+| Laporan aktivitas bulanan | Hari kerja pertama bulan itu, 9:10 | Sama, untuk bulan lalu |
 
 ## Janji keamanan
 
@@ -111,13 +181,18 @@ Sumber acuan aturan adalah `skills/agent-core/SKILL.md`.
 
 ## Isi folder memori
 
-![Contoh isi folder memori (pengguna demonstrasi)](docs/images/memory-folder.png)
+![Contoh isi folder memori (pengguna demonstrasi)](docs/images/memory-folder.en.png)
 
 Ini tata letak bawaan yang dibuat oleh pengaturan awal. Namanya bisa diubah pada «nama sebenarnya dari berkas awal» dan «susunan folder per tema» di berkas pengaturan folder memori (`settings.md`) (folder memori yang sudah ada mengikuti nama sebenarnya).
 
+<details>
+<summary><b>Tampilkan semua berkas dan folder</b></summary>
+
+<br>
+
 | Jalur | Isinya |
 |---|---|
-| `settings.md` | Perbedaan tiap orang: sebutan, nada bicara, wewenang, tujuan koneksi. Prosedur membacanya lebih dulu |
+| `settings.md` | Perbedaan tiap orang: sebutan, nada bicara, wewenang, tujuan koneksi. Prosedur membacanya lebih dulu (nama lama `設定.md` juga dibaca) |
 | `index.md` | Daftar isi folder memori. Dibaca di awal percakapan dan hanya berkas yang diperlukan yang dibuka |
 | `decisions.md` (dan `decisions/` per bulan) | Satu baris untuk tiap keputusan, preferensi, atau «tolong ingat ini». Yang terbaru di atas. Baris lama dipindahkan ke berkas bulanan saat perapian malam |
 | `review-notes.md` | Kontradiksi, hal yang perlu dipastikan, dan usulan yang ditemukan perapian malam. Yang belum selesai ditanyakan pada pagi hari |
@@ -132,6 +207,8 @@ Ini tata letak bawaan yang dibuat oleh pengaturan awal. Namanya bisa diubah pada
 | `skills/` | Skill khusus milik Anda (satu folder per skill. Dibuat di dalam percakapan setelah disetujui. Sebelum disalin ke PC, Anda ditanya sekali apakah percaya pada skill folder memori ini) |
 | `.agent/` | Berkas di balik layar yang dibuat oleh alat (cadangan, status perapian, dan lain-lain). Folder tersembunyi yang tidak perlu disentuh pengguna. Dibuat saat digunakan |
 
+</details>
+
 Nama folder bisa diubah (folder memori dalam video demonstrasi memakai `topics/` sebagai ganti `profile/` dan `work/`). Setiap folder punya `README.md` yang menjelaskan isinya dengan tabel «jalur | berkas apa». Bentuknya setelah berkembang bisa dilihat di [examples/sample-vault/](examples/sample-vault/README.md) (5 hari dari tokoh fiktif).
 
 ## Menggunakannya di ponsel dan aplikasi AI lain
@@ -139,6 +216,55 @@ Nama folder bisa diubah (folder memori dalam video demonstrasi memakai `topics/`
 - Bahkan di tempat yang tidak bisa dipasangi plugin (ponsel, Claude versi browser, Muse, ChatGPT, dan sebagainya), folder memori yang sama tetap bisa dibaca dan ditulis
 - Hanya dua hal yang diperlukan: aktifkan konektor untuk tempat folder memori Anda berada, lalu tambahkan ke instruksi khusus aplikasi: «Baca dulu `.agent/boot.md` di folder memori saya dan ikuti aturannya»
 - Pengingatan otomatis dan perapian memori hanya berjalan di pintu masuk yang sudah dipasangi plugin
+
+<a id="faq"></a>
+
+## Tanya jawab
+
+<details>
+<summary><b>Bisakah saya memakainya jika bukan pengembang?</b></summary>
+
+<br>
+
+Bisa. Pasang plugin di aplikasi AI yang diizinkan perusahaan Anda (Claude Code, Codex, Antigravity) lalu ucapkan «設定を始める» (mulai pengaturan). Anda menjawab pertanyaannya dengan nomor atau beberapa kata.
+
+</details>
+
+<details>
+<summary><b>Di mana yang diingatnya disimpan?</b></summary>
+
+<br>
+
+Di folder memori yang Anda pilih, sebagai berkas Markdown biasa. Plugin tidak pernah menyimpan memori Anda di server terpisah (percakapan itu sendiri ditangani sesuai aturan aplikasi AI yang Anda pakai). Anda dapat membuka, membaca, dan menyunting berkas itu sendiri.
+
+</details>
+
+<details>
+<summary><b>Apakah berbayar?</b></summary>
+
+<br>
+
+Plugin ini gratis di bawah Lisensi MIT. Biaya aplikasi AI itu sendiri (misalnya paket perusahaan Anda) mengikuti ketentuan aplikasi tersebut.
+
+</details>
+
+<details>
+<summary><b>Bagaimana nasib eksekusi berkala jika PC saya mati?</b></summary>
+
+<br>
+
+Tidak berjalan. Eksekusi berkala memerlukan aplikasi terbuka dan PC aktif. Perapian memori yang terlewat akan dikejar pada eksekusi berikutnya.
+
+</details>
+
+<details>
+<summary><b>Bisakah saya beralih ke aplikasi AI lain nanti?</b></summary>
+
+<br>
+
+Bisa. Memori Anda berupa berkas di folder Anda sendiri, jadi Anda dapat terus memakai folder memori yang sama dari pintu masuk mana pun.
+
+</details>
 
 ## Detail lebih lanjut
 
@@ -157,3 +283,5 @@ Lisensi MIT (`LICENSE`).
 ## Asal-usul
 
 Dibuat dengan mengambil dan menggeneralisasi bagian yang dapat dipakai siapa pun dari agen yang dipakai penulis dalam pekerjaan sehari-hari. Data pribadi aslinya dan rincian prosedur pribadi tidak disertakan.
+
+<p align="right"><a href="#readme-top">▲ Kembali ke atas</a></p>
