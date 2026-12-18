@@ -8,7 +8,7 @@
 
 **직장인이 업무에서 AI를 제대로 활용하도록 돕는 플러그인.**
 
-설치한 뒤 「設定を始める」(설정 시작)라고 말해 보세요. 당신의 일하는 방식을 배우고 함께 성장하며, 중요한 일도 실수 없이 맡길 수 있게 해 줍니다.
+설치한 뒤 「설정 시작」이라고 말해 보세요. 당신의 일하는 방식을 배우고 함께 성장하며, 중요한 일도 실수 없이 맡길 수 있게 해 줍니다.
 
 <a href="https://github.com/sho5168/personal-work-agent/actions/workflows/ci.yml"><img alt="tests" src="https://img.shields.io/github/actions/workflow/status/sho5168/personal-work-agent/ci.yml?branch=main&style=for-the-badge&label=tests"></a>
 <a href="https://github.com/sho5168/personal-work-agent/releases"><img alt="release" src="https://img.shields.io/github/v/release/sho5168/personal-work-agent?style=for-the-badge&color=5b4f9a"></a>
@@ -30,7 +30,7 @@
 > Google AI Challenge(Google Japan) 일하기·배우기 부문 응모작.
 
 - 회사에서 AI 앱(ChatGPT, Claude 등)을 제공하는 직장인이 대상입니다. 개발자일 필요는 없습니다
-- 설치한 뒤 「設定を始める」(설정 시작)라고 말하기만 하면 됩니다. 명령어도 설정 파일도 필요 없습니다
+- 설치한 뒤 「설정 시작」이라고 말하기만 하면 됩니다. 명령어도 설정 파일도 필요 없습니다
 - Codex(ChatGPT)·Claude Code·Antigravity에서 사용할 수 있습니다(Cursor는 실기기 확인 대기)
 
 <a id="features"></a>
@@ -108,7 +108,7 @@
 git clone https://github.com/sho5168/personal-work-agent ~/.gemini/config/plugins/personal-work-agent
 ```
 
-앱을 다시 열고 **Customizations → Installed → Personal Work Agent**를 열어 **設定を始める**("설정을 시작해줘")를 누릅니다. 새 대화에서 「**設定を始める**」라고 말을 걸어도 시작할 수 있습니다. 다른 설치 방법은 [Antigravity](docs/details.ko.md#antigravity에서-사용하기)를 보세요.
+앱을 다시 열고 **Customizations → Installed → Personal Work Agent**를 열어 제안된 프롬프트를 누릅니다. 새 대화에서 「**설정 시작**」이라고 말을 걸어도 시작할 수 있습니다. 다른 설치 방법은 [Antigravity](docs/details.ko.md#antigravity에서-사용하기)를 보세요.
 
 ### Claude Code로 시작하기(3단계)
 
@@ -120,7 +120,7 @@ git clone https://github.com/sho5168/personal-work-agent ~/.gemini/config/plugin
    ```
 
 2. Claude Code를 다시 엽니다(새 세션으로 시작)
-3. 「**設定を始める**」("설정을 시작해줘")라고 말을 겁니다. 또는 Claude Code 데스크톱 앱에서 **+ → Slash commands**를 열어 `/personal-work-agent:start`를 골라 보냅니다(터미널에서는 같은 슬래시 명령을 실행합니다).
+3. 「**설정 시작**」이라고 말을 겁니다. 또는 Claude Code 데스크톱 앱에서 **+ → Slash commands**를 열어 `/personal-work-agent:start`를 골라 보냅니다(터미널에서는 같은 슬래시 명령을 실행합니다).
 
 <details>
 <summary><b>에이전트가 첫 대화에서 하는 일</b>(답하기만 하면 됩니다)</summary>
@@ -132,7 +132,7 @@ git clone https://github.com/sho5168/personal-work-agent ~/.gemini/config/plugin
 - 호칭(부르는 이름·말투)을 묻고, 정기 실행은 기본 시각이 붙은 번호 목록에서 번호만 고르면 됩니다(시각과 빈도는 나중에 바꿀 수 있습니다. 등록은 에이전트가 채팅 안에서 하며 화면은 조작하지 않습니다). 그다음 업무에 대해 묻습니다(자주 쓰는 도구·주간 정례 업무·일정과 메일 처리 방식). 답하고 싶지 않은 항목은 "나중에"라고 해도 됩니다
 - 답변을 설정과 업무 메모에 씁니다
 - 여기까지 멈추지 않고 하나의 흐름으로 진행합니다(초기 설정 `setup` → 이어지는 `work-setup`)
-- 마지막으로 「覚えて: 〜」("기억해줘: ~")로 기억이 작동하는지 그 자리에서 확인합니다
+- 마지막으로 「기억해줘: ~」로 기억이 작동하는지 그 자리에서 확인합니다
 
 </details>
 
@@ -143,7 +143,7 @@ codex plugin marketplace add sho5168/personal-work-agent
 codex plugin add personal-work-agent@personal-work-agent
 ```
 
-앱에서는 `/plugins`에서 같은 마켓플레이스를 추가하고 Personal Work Agent를 설치합니다. 플러그인 상세 화면을 열어 **設定を始める**("설정을 시작해줘")를 누릅니다. 새 대화에서 「**設定を始める**」라고 말을 걸어도 시작할 수 있습니다(CLI에서는 이쪽). 절차서는 `personal-work-agent:setup` 같은 이름으로 나열됩니다. 초기 설정 스크립트는 `--host codex`를 붙여 실행됩니다(절차서가 붙입니다).
+앱에서는 `/plugins`에서 같은 마켓플레이스를 추가하고 Personal Work Agent를 설치합니다. 플러그인 상세 화면을 열어 제안된 프롬프트를 누릅니다. 새 대화에서 「**설정 시작**」이라고 말을 걸어도 시작할 수 있습니다(CLI에서는 이쪽). 절차서는 `personal-work-agent:setup` 같은 이름으로 나열됩니다. 초기 설정 스크립트는 `--host codex`를 붙여 실행됩니다(절차서가 붙입니다).
 
 <a id="how-it-works"></a>
 
@@ -226,7 +226,7 @@ codex plugin add personal-work-agent@personal-work-agent
 
 <br>
 
-네. 회사에서 쓰도록 허용한 AI 앱(Claude Code, Codex, Antigravity)에 플러그인을 설치하고 「設定を始める」(설정 시작)라고 말하세요. 질문에는 번호나 짧은 말로 답하면 됩니다.
+네. 회사에서 쓰도록 허용한 AI 앱(Claude Code, Codex, Antigravity)에 플러그인을 설치하고 「설정 시작」이라고 말하세요. 질문에는 번호나 짧은 말로 답하면 됩니다.
 
 </details>
 

@@ -8,7 +8,7 @@
 
 **Plugin giúp người đi làm dùng AI hiệu quả trong công việc.**
 
-Cài đặt rồi nói «設定を始める» (bắt đầu thiết lập). Nó học cách bạn làm việc, cùng bạn trưởng thành và giúp bạn giao việc quan trọng mà không sai sót.
+Cài đặt rồi nói "bắt đầu thiết lập". Nó học cách bạn làm việc, cùng bạn trưởng thành và giúp bạn giao việc quan trọng mà không sai sót.
 
 <a href="https://github.com/sho5168/personal-work-agent/actions/workflows/ci.yml"><img alt="tests" src="https://img.shields.io/github/actions/workflow/status/sho5168/personal-work-agent/ci.yml?branch=main&style=for-the-badge&label=tests"></a>
 <a href="https://github.com/sho5168/personal-work-agent/releases"><img alt="release" src="https://img.shields.io/github/v/release/sho5168/personal-work-agent?style=for-the-badge&color=5b4f9a"></a>
@@ -30,7 +30,7 @@ Cài đặt rồi nói «設定を始める» (bắt đầu thiết lập). Nó 
 > Tác phẩm dự thi Google AI Challenge (Google Japan), hạng mục Làm việc và Học tập.
 
 - Dành cho người đi làm có công ty cung cấp ứng dụng AI (ChatGPT, Claude, v.v.). Không cần là lập trình viên
-- Cài đặt rồi chỉ cần nói «設定を始める» (bắt đầu thiết lập). Không cần lệnh hay tệp cấu hình
+- Cài đặt rồi chỉ cần nói "bắt đầu thiết lập". Không cần lệnh hay tệp cấu hình
 - Dùng được với Codex (ChatGPT), Claude Code và Antigravity (Cursor: chờ kiểm tra trên thiết bị thật)
 
 <a id="features"></a>
@@ -93,7 +93,7 @@ Một tác tử làm việc càng dùng càng trở thành của riêng bạn. K
 
 | Điểm vào | Cách cài | Tình trạng |
 |---|---|---|
-| Antigravity (ứng dụng · agy CLI. Chạy bằng Gemini) | plugin | Đã kiểm tra trên máy thật trong ứng dụng, từ «bắt đầu thiết lập» đến «lịch hôm nay» và tự cải tiến (macOS). Video minh họa dùng điểm vào này |
+| Antigravity (ứng dụng · agy CLI. Chạy bằng Gemini) | plugin | Đã kiểm tra trên máy thật trong ứng dụng, từ "bắt đầu thiết lập" đến "lịch hôm nay" và tự cải tiến (macOS). Video minh họa dùng điểm vào này |
 | Claude Code (ứng dụng máy tính · CLI) | plugin | Đã xác nhận bằng kiểm thử tự động và chạy thử trọn quy trình |
 | Codex (ứng dụng · CLI) | plugin | Đã xác nhận việc cài đặt và nạp quy trình trên CLI. Phần trò chuyện đang chờ kiểm tra trên máy thật |
 | Cursor | plugin | Đang chờ kiểm tra trên máy thật (làm theo định nghĩa plugin của Cursor) |
@@ -108,7 +108,7 @@ Một tác tử làm việc càng dùng càng trở thành của riêng bạn. K
 git clone https://github.com/sho5168/personal-work-agent ~/.gemini/config/plugins/personal-work-agent
 ```
 
-Mở lại ứng dụng, mở **Customizations → Installed → Personal Work Agent** rồi bấm **設定を始める** («bắt đầu thiết lập»). Bạn cũng có thể nói 「**設定を始める**」 trong cuộc trò chuyện mới. Các cách cài khác, xem [Antigravity](docs/details.vi.md#dùng-với-antigravity).
+Mở lại ứng dụng, mở **Customizations → Installed → Personal Work Agent** rồi bấm vào gợi ý được đề xuất. Bạn cũng có thể nói "**bắt đầu thiết lập**" trong cuộc trò chuyện mới. Các cách cài khác, xem [Antigravity](docs/details.vi.md#dùng-với-antigravity).
 
 ### Bắt đầu với Claude Code (3 bước)
 
@@ -120,19 +120,19 @@ Mở lại ứng dụng, mở **Customizations → Installed → Personal Work A
    ```
 
 2. Mở lại Claude Code (bắt đầu một phiên mới)
-3. Nói 「**設定を始める**」 («bắt đầu thiết lập»). Hoặc, trong ứng dụng máy tính Claude Code, mở **+ → Slash commands**, chọn `/personal-work-agent:start` rồi gửi (trong terminal, chạy cùng lệnh gạch chéo đó).
+3. Nói "**bắt đầu thiết lập**". Hoặc, trong ứng dụng máy tính Claude Code, mở **+ → Slash commands**, chọn `/personal-work-agent:start` rồi gửi (trong terminal, chạy cùng lệnh gạch chéo đó).
 
 <details>
 <summary><b>Tác nhân làm gì trong cuộc trò chuyện đầu tiên</b> (bạn chỉ cần trả lời)</summary>
 
 <br>
 
-- Hỏi về thư mục bộ nhớ (thư mục chứa bộ nhớ) bằng số: «1 tạo mới / 2 đã có». Với thư mục mới, bạn chọn vị trí từ danh sách (không gợi ý; thư mục mới tên là `Agent Memory`). Với thư mục đã có, nó dùng nguyên vị trí và tên đó
+- Hỏi về thư mục bộ nhớ (thư mục chứa bộ nhớ) bằng số: "1 tạo mới / 2 đã có". Với thư mục mới, bạn chọn vị trí từ danh sách (không gợi ý; thư mục mới tên là `Agent Memory`). Với thư mục đã có, nó dùng nguyên vị trí và tên đó
 - Tác tử tạo thư mục và các tệp đầu tiên
-- Hỏi cách xưng hô (tên gọi · giọng điệu), rồi hiện các lần chạy định kỳ thành một danh sách đánh số kèm giờ mặc định: bạn chỉ cần chọn số (giờ và tần suất có thể đổi sau; agent đăng ký ngay trong cuộc trò chuyện, không thao tác màn hình). Sau đó hỏi về công việc (công cụ hay dùng · họp định kỳ hằng tuần · cách xử lý lịch và thư). Mục nào không muốn trả lời thì để «để sau»
+- Hỏi cách xưng hô (tên gọi · giọng điệu), rồi hiện các lần chạy định kỳ thành một danh sách đánh số kèm giờ mặc định: bạn chỉ cần chọn số (giờ và tần suất có thể đổi sau; agent đăng ký ngay trong cuộc trò chuyện, không thao tác màn hình). Sau đó hỏi về công việc (công cụ hay dùng · họp định kỳ hằng tuần · cách xử lý lịch và thư). Mục nào không muốn trả lời thì để "để sau"
 - Ghi câu trả lời của bạn vào cấu hình và ghi chú công việc
 - Chạy liền một mạch như một luồng (thiết lập ban đầu `setup`, rồi `work-setup`), không dừng giữa chừng
-- Cuối cùng, bằng 「覚えて: 〜」 («hãy nhớ: …») bạn xác nhận ngay tại chỗ rằng bộ nhớ đang hoạt động
+- Cuối cùng, bằng "hãy nhớ: …" bạn xác nhận ngay tại chỗ rằng bộ nhớ đang hoạt động
 
 </details>
 
@@ -143,7 +143,7 @@ codex plugin marketplace add sho5168/personal-work-agent
 codex plugin add personal-work-agent@personal-work-agent
 ```
 
-Trong ứng dụng, thêm cùng marketplace đó từ `/plugins` rồi cài Personal Work Agent. Mở trang chi tiết của plugin rồi bấm **設定を始める** («bắt đầu thiết lập»). Bạn cũng có thể nói 「**設定を始める**」 trong cuộc trò chuyện mới (cách dùng trong CLI). Các quy trình xuất hiện với tên như `personal-work-agent:setup`. Script thiết lập ban đầu chạy kèm `--host codex` (quy trình sẽ thêm vào).
+Trong ứng dụng, thêm cùng marketplace đó từ `/plugins` rồi cài Personal Work Agent. Mở trang chi tiết của plugin rồi bấm vào gợi ý được đề xuất. Bạn cũng có thể nói "**bắt đầu thiết lập**" trong cuộc trò chuyện mới (cách dùng trong CLI). Các quy trình xuất hiện với tên như `personal-work-agent:setup`. Script thiết lập ban đầu chạy kèm `--host codex` (quy trình sẽ thêm vào).
 
 <a id="how-it-works"></a>
 
@@ -157,7 +157,7 @@ Dù vào từ điểm vào nào, một hook duy nhất lúc bắt đầu phiên 
 
 ### Các lần chạy định kỳ mặc định
 
-Cuối phần thiết lập ban đầu, danh sách dưới đây được hiện kèm số. Bạn chỉ chọn số; giờ và tần suất có thể đổi sau (hãy nói «đổi các lần chạy định kỳ của tôi»). Để chạy được, ứng dụng phải còn mở và máy tính phải thức.
+Cuối phần thiết lập ban đầu, danh sách dưới đây được hiện kèm số. Bạn chỉ chọn số; giờ và tần suất có thể đổi sau (hãy nói "đổi các lần chạy định kỳ của tôi"). Để chạy được, ứng dụng phải còn mở và máy tính phải thức.
 
 | Lần chạy định kỳ | Ngày và giờ mặc định | Việc làm |
 |---|---|---|
@@ -183,7 +183,7 @@ Nguồn gốc của các quy tắc là `skills/agent-core/SKILL.md`.
 
 ![Ví dụ nội dung thư mục bộ nhớ (người dùng minh họa)](docs/images/memory-folder.en.png)
 
-Đây là bố cục mặc định do bước thiết lập ban đầu tạo ra. Có thể đổi tên ở mục «tên thật của các tệp khởi đầu» và «cấu trúc thư mục theo chủ đề» trong tệp cấu hình của thư mục bộ nhớ (`settings.md`) (thư mục bộ nhớ đã có sẽ theo tên thật của nó).
+Đây là bố cục mặc định do bước thiết lập ban đầu tạo ra. Có thể đổi tên ở mục "tên thật của các tệp khởi đầu" và "cấu trúc thư mục theo chủ đề" trong tệp cấu hình của thư mục bộ nhớ (`settings.md`) (thư mục bộ nhớ đã có sẽ theo tên thật của nó).
 
 <details>
 <summary><b>Hiện tất cả tệp và thư mục</b></summary>
@@ -194,12 +194,12 @@ Nguồn gốc của các quy tắc là `skills/agent-core/SKILL.md`.
 |---|---|
 | `settings.md` | Phần khác nhau giữa mỗi người: cách xưng hô, giọng điệu, quyền hạn, nơi kết nối. Các quy trình đọc nó đầu tiên (tên cũ `設定.md` cũng được đọc) |
 | `index.md` | Mục lục của thư mục bộ nhớ. Đọc lúc đầu cuộc trò chuyện và chỉ mở các tệp cần thiết |
-| `decisions.md` (và `decisions/` theo tháng) | Một dòng cho mỗi điều đã quyết, sở thích hoặc «hãy nhớ điều này». Mới nhất ở trên. Các dòng cũ chuyển sang tệp theo tháng khi sắp xếp buổi tối |
+| `decisions.md` (và `decisions/` theo tháng) | Một dòng cho mỗi điều đã quyết, sở thích hoặc "hãy nhớ điều này". Mới nhất ở trên. Các dòng cũ chuyển sang tệp theo tháng khi sắp xếp buổi tối |
 | `review-notes.md` | Mâu thuẫn, điều cần xác nhận và đề xuất mà bước sắp xếp buổi tối tìm thấy. Phần chưa giải quyết được hỏi vào buổi sáng |
 | `GOAL.md` | Danh sách mục tiêu (nguồn gốc của số liệu và thời hạn) |
 | `tasks.md` | Công việc của người dùng (tác tử không tự ý sửa) |
 | `business-rules.md` | Quy tắc nghiệp vụ (của bạn: được gửi thư cho ai, có được sửa sự kiện lịch không, thao tác nào cần xác nhận. Được đọc ở đầu mỗi cuộc trò chuyện; tác tử không sửa) |
-| `diary/` | Ghi chép theo ngày (tóm tắt và mục «Nhật ký»). Là nguồn của những điều học được |
+| `diary/` | Ghi chép theo ngày (tóm tắt và mục "Nhật ký"). Là nguồn của những điều học được |
 | `profile/` | Những điều về công việc của bản thân (cách làm việc, sở thích, thói quen làm việc, những người liên quan) |
 | `work/` | Điều học được trong công việc, vụ việc, cuộc họp (cả ghi chép học chứng chỉ cũng ở đây). Mỗi vụ việc có `projects/<tên>/` gồm `context.md` (bối cảnh) và `rules.md` (quy tắc của vụ việc đó) |
 | `research/` | Tìm hiểu, nghiên cứu |
@@ -209,12 +209,12 @@ Nguồn gốc của các quy tắc là `skills/agent-core/SKILL.md`.
 
 </details>
 
-Tên thư mục có thể đổi (thư mục bộ nhớ trong video minh họa dùng `topics/` thay cho `profile/` và `work/`). Mỗi thư mục có một `README.md` giới thiệu nội dung bằng bảng «đường dẫn | là tệp gì». Hình dạng sau khi đã lớn có thể xem trong [examples/sample-vault/](examples/sample-vault/README.md) (5 ngày của một nhân vật hư cấu).
+Tên thư mục có thể đổi (thư mục bộ nhớ trong video minh họa dùng `topics/` thay cho `profile/` và `work/`). Mỗi thư mục có một `README.md` giới thiệu nội dung bằng bảng "đường dẫn | là tệp gì". Hình dạng sau khi đã lớn có thể xem trong [examples/sample-vault/](examples/sample-vault/README.md) (5 ngày của một nhân vật hư cấu).
 
 ## Dùng trên điện thoại và các ứng dụng AI khác
 
 - Ngay cả nơi không cài được plugin (điện thoại, bản web của Claude, Muse, ChatGPT, v.v.), vẫn đọc và ghi được cùng một thư mục bộ nhớ
-- Chỉ cần hai việc: bật connector của nơi chứa thư mục bộ nhớ, và thêm vào hướng dẫn tùy chỉnh của ứng dụng: «Hãy đọc trước `.agent/boot.md` trong thư mục bộ nhớ của tôi và làm theo quy tắc trong đó»
+- Chỉ cần hai việc: bật connector của nơi chứa thư mục bộ nhớ, và thêm vào hướng dẫn tùy chỉnh của ứng dụng: "Hãy đọc trước `.agent/boot.md` trong thư mục bộ nhớ của tôi và làm theo quy tắc trong đó"
 - Tự động gợi nhớ và dọn dẹp bộ nhớ chỉ chạy ở lối vào đã cài plugin
 
 <a id="faq"></a>
@@ -226,7 +226,7 @@ Tên thư mục có thể đổi (thư mục bộ nhớ trong video minh họa d
 
 <br>
 
-Được. Hãy cài plugin vào một ứng dụng AI mà công ty cho phép (Claude Code, Codex, Antigravity) rồi nói «設定を始める» (bắt đầu thiết lập). Bạn chỉ trả lời câu hỏi bằng số hoặc vài từ.
+Được. Hãy cài plugin vào một ứng dụng AI mà công ty cho phép (Claude Code, Codex, Antigravity) rồi nói "bắt đầu thiết lập". Bạn chỉ trả lời câu hỏi bằng số hoặc vài từ.
 
 </details>
 

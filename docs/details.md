@@ -6,7 +6,7 @@ It learns your work from everyday conversations, builds its own skills, and beco
 
 ## What it does
 
-- **Starts with a conversation**: send "設定を始める" (start setup) and answer a few questions. The memory folder and the scheduled runs — the morning plan, memory tidying, Agent self-improvement — are set up for you. No commands, no settings files to write
+- **Starts with a conversation**: send "Start setup" and answer a few questions. The memory folder and the scheduled runs — the morning plan, memory tidying, Agent self-improvement — are set up for you. No commands, no settings files to write
 - **Grows as you use it**: every conversation records decisions and how you work. In the evening, "dreaming" tidies memory, and "Agent self-improvement" proposes new skills from complaints and corrections in your conversations; once you approve, it builds and tests them, and uses them from then on only if they pass
 - **Your memory is yours**: memory and skills live as plain text files in a folder you choose. The plugin is the same for everyone; the only difference is the memory folder
 - **Stops where it should**: before anything irreversible — deleting, sending, paying — it always shows what it will do and asks first
@@ -171,7 +171,7 @@ Without `agy`, clone into the plugin folder and restart the app:
 git clone https://github.com/sho5168/personal-work-agent ~/.gemini/config/plugins/personal-work-agent
 ```
 
-In the app, open **Customizations → Installed → Personal Work Agent** and click **設定を始める** (Start setup), or say "設定を始める" in a new conversation (use this in the CLI, or if you don't see the button). The setup script runs with `--host antigravity` (the skill passes it). By hand:
+In the app, open **Customizations → Installed → Personal Work Agent** and click the suggested prompt, or say "Start setup" in a new conversation (use this in the CLI, or if you don't see the button). The setup script runs with `--host antigravity` (the skill passes it). By hand:
 
 ```
 python3 -X utf8 ~/.gemini/config/plugins/personal-work-agent/scripts/setup.py --host antigravity
@@ -223,7 +223,7 @@ python -X utf8 scripts/setup.py
   - Templates live in `templates/` (folder READMEs in `templates/folders/<name>/`)
 - Non-interactive: `python -X utf8 scripts/setup.py --vault <path> --host claude-code --yes`. With `--yes` alone and no `--vault`, it stops instead of choosing a location (you decide where)
 
-Afterwards, say "設定を始める" ("start setup") to the agent and the `setup` skill confirms the memory folder, and the `work-setup` skill that follows asks about how to address you, tone, scheduled runs, the tools you use, and how calendar and email may be handled, and writes them to the settings file and `decisions.md`.
+Afterwards, say "Start setup" to the agent and the `setup` skill confirms the memory folder, and the `work-setup` skill that follows asks about how to address you, tone, scheduled runs, the tools you use, and how calendar and email may be handled, and writes them to the settings file and `decisions.md`.
 
 #### When the memory folder is in a cloud drive
 
@@ -275,7 +275,7 @@ codex plugin marketplace add sho5168/personal-work-agent
 codex plugin add personal-work-agent@personal-work-agent
 ```
 
-In the app, add the same marketplace from `/plugins` and install Personal Work Agent. Open its plugin page and click **設定を始める** (Start setup), or say "設定を始める" in a new conversation (use this in the CLI). Skills appear as `personal-work-agent:setup` and so on. The setup script runs with `--host codex` (the skill passes it).
+In the app, add the same marketplace from `/plugins` and install Personal Work Agent. Open its plugin page and click the suggested prompt, or say "Start setup" in a new conversation (use this in the CLI). Skills appear as `personal-work-agent:setup` and so on. The setup script runs with `--host codex` (the skill passes it).
 
 Differences:
 
@@ -294,7 +294,7 @@ It works as a Cursor plugin. `.cursor-plugin/plugin.json` at the repository root
 git clone https://github.com/sho5168/personal-work-agent ~/.cursor/plugins/local/personal-work-agent
 ```
 
-Restart Cursor (or run "Developer: Reload Window"), then start a new chat and say "**Start setup**" (設定を始める).
+Restart Cursor (or run "Developer: Reload Window"), then start a new chat and say "**Start setup**".
 
 Differences:
 
@@ -352,7 +352,7 @@ Version 0.65.1. Public repository (MIT License). An entry to the Google AI Chall
 
 **Working** (verified by automated tests, which run on Linux with Python 3.9 and 3.13, and on Windows with Python 3.13):
 
-- First-time setup (`setup.py`, "設定を始める"): choosing the memory folder location, creating the initial files, following an existing memory folder's actual file names, and configuring connections (`--chat`, `--mail`, `--calendar`)
+- First-time setup (`setup.py`, "Start setup"): choosing the memory folder location, creating the initial files, following an existing memory folder's actual file names, and configuring connections (`--chat`, `--mail`, `--calendar`)
 - The health check (`doctor.py`) and the one-line installer (`install.sh`): syntax, options, and output are covered by automated tests
 - The memory engine: session-start loading (`memory_boot.py`), diary backfill (`diary_backfill.py`), search, and nightly-consolidation state management
 - Work follow-up and exam study records (connections are chosen in settings; unset by default)
@@ -362,7 +362,7 @@ Version 0.65.1. Public repository (MIT License). An entry to the Google AI Chall
 **Not yet verified on real machines:**
 
 - The Windows installer (`install.ps1`): syntax and options are checked, but a full run on real Windows is unverified
-- Antigravity: on the macOS app, plugin loading, "設定を始める", the session-start hook, "today's plan", self-improvement, the weekly AI-usage chart and diagrams are verified (while recording the demo video). Installing with `agy plugin install` and Windows are unverified
+- Antigravity: on the macOS app, plugin loading, "Start setup", the session-start hook, "today's plan", self-improvement, the weekly AI-usage chart and diagrams are verified (while recording the demo video). Installing with `agy plugin install` and Windows are unverified
 - Codex conversations: install and skill loading were confirmed on the CLI, but real conversations, hook trust, and app installation are unverified
 - Cursor: plugin loading, the session-start hook, and conversations are unverified (built only from Cursor's documentation)
 - Scheduled runs (nightly consolidation): `docs/scheduling.md` explains how to set up the Claude, Codex and Antigravity app schedules, but a full run on a real machine is unverified

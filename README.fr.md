@@ -8,7 +8,7 @@
 
 **Un plugin pour aider les professionnels à bien utiliser l'IA dans leur travail.**
 
-Installez-le, puis dites « 設定を始める » (lancer la configuration). Il apprend votre façon de travailler, évolue avec vous et vous permet de déléguer le travail important sans erreur.
+Installez-le, puis dites « commencer la configuration ». Il apprend votre façon de travailler, évolue avec vous et vous permet de déléguer le travail important sans erreur.
 
 <a href="https://github.com/sho5168/personal-work-agent/actions/workflows/ci.yml"><img alt="tests" src="https://img.shields.io/github/actions/workflow/status/sho5168/personal-work-agent/ci.yml?branch=main&style=for-the-badge&label=tests"></a>
 <a href="https://github.com/sho5168/personal-work-agent/releases"><img alt="release" src="https://img.shields.io/github/v/release/sho5168/personal-work-agent?style=for-the-badge&color=5b4f9a"></a>
@@ -30,7 +30,7 @@ Installez-le, puis dites « 設定を始める » (lancer la configuration). Il 
 > Projet présenté au Google AI Challenge (Google Japan), catégorie Travail et Apprentissage.
 
 - Pour les professionnels dont l'entreprise fournit une application d'IA (ChatGPT, Claude, etc.). Pas besoin d'être développeur
-- Installez-le, puis dites simplement « 設定を始める » (lancer la configuration). Ni commande ni fichier de configuration
+- Installez-le, puis dites simplement « commencer la configuration ». Ni commande ni fichier de configuration
 - Fonctionne avec Codex (ChatGPT), Claude Code et Antigravity (Cursor : en attente d'essai sur appareil réel)
 
 <a id="features"></a>
@@ -108,7 +108,7 @@ Un agent de travail qui devient de plus en plus le vôtre à l'usage. Pas d'opé
 git clone https://github.com/sho5168/personal-work-agent ~/.gemini/config/plugins/personal-work-agent
 ```
 
-Rouvrez l'app, ouvrez **Customizations → Installed → Personal Work Agent** et cliquez sur **設定を始める** (« commencer la configuration »). Vous pouvez aussi dire 「**設定を始める**」 dans une nouvelle conversation. Pour les autres modes d'installation, voir [Antigravity](docs/details.fr.md#utilisation-avec-antigravity).
+Rouvrez l'app, ouvrez **Customizations → Installed → Personal Work Agent** et cliquez sur la suggestion proposée. Vous pouvez aussi dire « **commencer la configuration** » dans une nouvelle conversation. Pour les autres modes d'installation, voir [Antigravity](docs/details.fr.md#utilisation-avec-antigravity).
 
 ### Démarrer avec Claude Code (3 étapes)
 
@@ -120,7 +120,7 @@ Rouvrez l'app, ouvrez **Customizations → Installed → Personal Work Agent** e
    ```
 
 2. Rouvrez Claude Code (démarrez une nouvelle session)
-3. Dites 「**設定を始める**」 (« commencer la configuration »). Ou, dans l'app de bureau de Claude Code, ouvrez **+ → Slash commands**, choisissez `/personal-work-agent:start` et envoyez-la (dans le terminal, exécutez la même commande slash).
+3. Dites « **commencer la configuration** ». Ou, dans l'app de bureau de Claude Code, ouvrez **+ → Slash commands**, choisissez `/personal-work-agent:start` et envoyez-la (dans le terminal, exécutez la même commande slash).
 
 <details>
 <summary><b>Ce que fait l'agent lors de la première conversation</b> (vous n'avez qu'à répondre)</summary>
@@ -132,7 +132,7 @@ Rouvrez l'app, ouvrez **Customizations → Installed → Personal Work Agent** e
 - Il demande comment vous appeler (nom et ton) et présente les exécutions planifiées dans une liste numérotée avec des horaires par défaut : il suffit de choisir des numéros (horaires et fréquence modifiables ensuite ; l'agent les enregistre dans la conversation et ne manipule jamais l'écran). Puis il interroge sur votre travail (outils habituels, réunions hebdomadaires, traitement de l'agenda et des e-mails). Ce que vous préférez passer peut rester pour « plus tard »
 - Il écrit vos réponses dans vos réglages et vos notes de travail
 - Il va jusqu'au bout en un seul enchaînement (configuration initiale `setup`, puis `work-setup`), sans s'arrêter entre les deux
-- Enfin, avec 「覚えて: 〜」 (« souviens-toi : … »), vous vérifiez sur-le-champ que la mémoire fonctionne
+- Enfin, avec « souviens-toi : … », vous vérifiez sur-le-champ que la mémoire fonctionne
 
 </details>
 
@@ -143,7 +143,7 @@ codex plugin marketplace add sho5168/personal-work-agent
 codex plugin add personal-work-agent@personal-work-agent
 ```
 
-Dans l'app, ajoutez le même marketplace depuis `/plugins` et installez Personal Work Agent. Ouvrez la page du plugin et cliquez sur **設定を始める** (« commencer la configuration »). Vous pouvez aussi dire 「**設定を始める**」 dans une nouvelle conversation (c'est la voie dans la CLI). Les procédures apparaissent avec des noms comme `personal-work-agent:setup`. Le script de configuration initiale s'exécute avec `--host codex` (la procédure l'ajoute).
+Dans l'app, ajoutez le même marketplace depuis `/plugins` et installez Personal Work Agent. Ouvrez la page du plugin et cliquez sur la suggestion proposée. Vous pouvez aussi dire « **commencer la configuration** » dans une nouvelle conversation (c'est la voie dans la CLI). Les procédures apparaissent avec des noms comme `personal-work-agent:setup`. Le script de configuration initiale s'exécute avec `--host codex` (la procédure l'ajoute).
 
 <a id="how-it-works"></a>
 
@@ -226,7 +226,7 @@ Les noms de dossiers peuvent être modifiés (le dossier de mémoire de la vidé
 
 <br>
 
-Oui. Installez le plugin dans une application d'IA que votre entreprise vous autorise à utiliser (Claude Code, Codex, Antigravity) et dites « 設定を始める » (lancer la configuration). Vous répondez à ses questions par des numéros ou quelques mots.
+Oui. Installez le plugin dans une application d'IA que votre entreprise vous autorise à utiliser (Claude Code, Codex, Antigravity) et dites « commencer la configuration ». Vous répondez à ses questions par des numéros ou quelques mots.
 
 </details>
 

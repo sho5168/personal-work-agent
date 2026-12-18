@@ -6,7 +6,7 @@ Il apprend votre travail au fil des conversations de tous les jours, crée lui-m
 
 ## Ce qu'il peut faire
 
-- **On commence par une conversation** : il suffit d'envoyer 「設定を始める」 (« commencer la configuration ») et de répondre aux questions. Le dossier où la mémoire est conservée et les exécutions périodiques, comme l'agenda de chaque matin, le rangement du soir et la revue d'auto-amélioration, sont mis en place. Pas de commandes ni de fichiers de configuration à écrire
+- **On commence par une conversation** : il suffit d'envoyer « commencer la configuration » et de répondre aux questions. Le dossier où la mémoire est conservée et les exécutions périodiques, comme l'agenda de chaque matin, le rangement du soir et la revue d'auto-amélioration, sont mis en place. Pas de commandes ni de fichiers de configuration à écrire
 - **Il progresse avec l'usage** : à chaque conversation, il retient ce que vous avez décidé et votre façon de travailler. En fin de journée, il range la mémoire avec le « dreaming », et l'« Auto-amélioration de l'agent » propose de nouvelles compétences à partir des plaintes et corrections de vos conversations ; une fois que vous les approuvez, il les crée, les teste et ne les utilise ensuite que si elles réussissent
 - **La mémoire vous appartient** : la mémoire et les skills restent sous forme de fichiers texte ordinaires dans le dossier que vous avez choisi. Le plugin est le même pour tout le monde ; seul le dossier de mémoire change
 - **Il s'arrête là où il le faut** : avant les actions irréversibles, comme supprimer, envoyer ou payer, il montre toujours le contenu et demande confirmation
@@ -154,7 +154,7 @@ S'il n'y a pas de `agy`, clonez à l'emplacement des plugins et rouvrez l'app.
 git clone https://github.com/sho5168/personal-work-agent ~/.gemini/config/plugins/personal-work-agent
 ```
 
-Dans l'app, ouvrez **Customizations → Installed → Personal Work Agent** et cliquez sur **設定を始める** (« commencer la configuration »). Vous pouvez aussi dire 「**設定を始める**」 dans une nouvelle conversation (dans la CLI ou si le bouton n'apparaît pas). Le script de configuration initiale s'exécute avec `--host antigravity` (la procédure l'ajoute). Si vous le faites à la main :
+Dans l'app, ouvrez **Customizations → Installed → Personal Work Agent** et cliquez sur la suggestion proposée. Vous pouvez aussi dire « **commencer la configuration** » dans une nouvelle conversation (dans la CLI ou si le bouton n'apparaît pas). Le script de configuration initiale s'exécute avec `--host antigravity` (la procédure l'ajoute). Si vous le faites à la main :
 
 ```
 python3 -X utf8 ~/.gemini/config/plugins/personal-work-agent/scripts/setup.py --host antigravity
@@ -206,7 +206,7 @@ python -X utf8 scripts/setup.py
   - Les modèles sont dans `templates/` (le `README.md` de chaque dossier, dans `templates/folders/<nom>/`)
 - Pour le faire sans interaction : `python -X utf8 scripts/setup.py --vault <chemin> --host claude-code --yes`. Avec `--yes` sans `--vault`, il s'arrête au lieu de choisir un emplacement (c'est vous qui décidez)
 
-Ensuite, quand vous dites à l'agent 「設定を始める」 (« commencer la configuration »), la procédure `setup` confirme le dossier de mémoire ; la procédure `work-setup` qui suit demande comment vous appeler, le ton, les exécutions planifiées, les outils utilisés et le traitement de l'agenda et des e-mails, et écrit le tout dans le fichier de réglages et `decisions.md`.
+Ensuite, quand vous dites à l'agent « commencer la configuration », la procédure `setup` confirme le dossier de mémoire ; la procédure `work-setup` qui suit demande comment vous appeler, le ton, les exécutions planifiées, les outils utilisés et le traitement de l'agenda et des e-mails, et écrit le tout dans le fichier de réglages et `decisions.md`.
 
 #### Quand le dossier de mémoire est sur un lecteur cloud
 
@@ -258,7 +258,7 @@ codex plugin marketplace add sho5168/personal-work-agent
 codex plugin add personal-work-agent@personal-work-agent
 ```
 
-Dans l'app, ajoutez le même marketplace depuis `/plugins` et installez Personal Work Agent. Ouvrez la page du plugin et cliquez sur **設定を始める** (« commencer la configuration »). Vous pouvez aussi dire 「**設定を始める**」 dans une nouvelle conversation (c'est la voie dans la CLI). Les procédures apparaissent avec des noms comme `personal-work-agent:setup`. Le script de configuration initiale s'exécute avec `--host codex` (la procédure l'ajoute).
+Dans l'app, ajoutez le même marketplace depuis `/plugins` et installez Personal Work Agent. Ouvrez la page du plugin et cliquez sur la suggestion proposée. Vous pouvez aussi dire « **commencer la configuration** » dans une nouvelle conversation (c'est la voie dans la CLI). Les procédures apparaissent avec des noms comme `personal-work-agent:setup`. Le script de configuration initiale s'exécute avec `--host codex` (la procédure l'ajoute).
 
 Différences :
 
@@ -277,7 +277,7 @@ Il s'utilise comme plugin de Cursor. `.cursor-plugin/plugin.json` à la racine d
 git clone https://github.com/sho5168/personal-work-agent ~/.cursor/plugins/local/personal-work-agent
 ```
 
-Rouvrez Cursor (ou exécutez « Developer: Reload Window » par la commande) et, dans une nouvelle conversation, dites 「**設定を始める**」 (« commencer la configuration »).
+Rouvrez Cursor (ou exécutez « Developer: Reload Window » par la commande) et, dans une nouvelle conversation, dites « **commencer la configuration** ».
 
 Différences :
 

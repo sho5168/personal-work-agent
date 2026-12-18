@@ -6,7 +6,7 @@
 
 ## 무엇을 할 수 있나
 
-- **대화로 시작**: 「設定を始める」("설정을 시작해줘")라고 보내고 질문에 답하기만 하면, 기억을 저장할 폴더와 매일 아침의 일정·밤의 정리·자기 개선 점검 같은 정기 실행이 갖춰집니다. 명령어도 설정 파일도 쓸 필요가 없습니다
+- **대화로 시작**: 「설정 시작」이라고 보내고 질문에 답하기만 하면, 기억을 저장할 폴더와 매일 아침의 일정·밤의 정리·자기 개선 점검 같은 정기 실행이 갖춰집니다. 명령어도 설정 파일도 쓸 필요가 없습니다
 - **쓸수록 성장**: 대화할 때마다 결정한 일과 업무 방식을 기억합니다. 저녁에는 "드리밍"으로 기억을 정리하고, "에이전트 자기 개선"은 대화에서 나온 불만이나 정정 사항을 바탕으로 새 스킬을 제안합니다. 승인하면 스스로 만들어 테스트하고, 문제가 없으면 다음부터 사용합니다
 - **기억은 내 것**: 기억과 스킬은 사용자가 고른 폴더에 일반 텍스트 파일로 남습니다. 플러그인은 누구에게나 같고, 다른 것은 기억 폴더뿐입니다
 - **멈춰야 할 곳에서 멈춤**: 삭제·전송·결제처럼 되돌릴 수 없는 작업 전에는 반드시 내용을 보여주고 확인합니다
@@ -154,7 +154,7 @@ agy plugin install https://github.com/sho5168/personal-work-agent
 git clone https://github.com/sho5168/personal-work-agent ~/.gemini/config/plugins/personal-work-agent
 ```
 
-앱에서는 **Customizations → Installed → Personal Work Agent**를 열어 **設定を始める**("설정을 시작해줘")를 누릅니다. 새 대화에서 「**設定を始める**」라고 말을 걸어도 시작할 수 있습니다(CLI이거나 버튼이 보이지 않을 때). 초기 설정 스크립트는 `--host antigravity`를 붙여 실행됩니다(절차서가 붙입니다). 직접 실행한다면:
+앱에서는 **Customizations → Installed → Personal Work Agent**를 열어 제안된 프롬프트를 누릅니다. 새 대화에서 「**설정 시작**」이라고 말을 걸어도 시작할 수 있습니다(CLI이거나 버튼이 보이지 않을 때). 초기 설정 스크립트는 `--host antigravity`를 붙여 실행됩니다(절차서가 붙입니다). 직접 실행한다면:
 
 ```
 python3 -X utf8 ~/.gemini/config/plugins/personal-work-agent/scripts/setup.py --host antigravity
@@ -206,7 +206,7 @@ python -X utf8 scripts/setup.py
   - 틀은 `templates/`(폴더의 `README.md`는 `templates/folders/<이름>/`)
 - 대화 없이 할 때는 `python -X utf8 scripts/setup.py --vault <경로> --host claude-code --yes`. `--vault` 없이 `--yes`만 쓰면 위치를 고르지 않고 멈춥니다(위치는 사용자가 정합니다)
 
-그 후 에이전트에게 「設定を始める」("설정 시작")라고 말하면 `setup` 지침서가 기억 폴더를 확인하고, 이어서 `work-setup` 지침서가 호칭·말투, 정기 실행, 쓰는 도구, 일정과 메일 처리 방식을 물어 설정 파일과 `decisions.md`에 씁니다.
+그 후 에이전트에게 「설정 시작」이라고 말하면 `setup` 지침서가 기억 폴더를 확인하고, 이어서 `work-setup` 지침서가 호칭·말투, 정기 실행, 쓰는 도구, 일정과 메일 처리 방식을 물어 설정 파일과 `decisions.md`에 씁니다.
 
 #### 기억 폴더가 클라우드 드라이브에 있을 때
 
@@ -258,7 +258,7 @@ codex plugin marketplace add sho5168/personal-work-agent
 codex plugin add personal-work-agent@personal-work-agent
 ```
 
-앱에서는 `/plugins`에서 같은 마켓플레이스를 추가하고 Personal Work Agent를 설치합니다. 플러그인 상세 화면을 열어 **設定を始める**("설정을 시작해줘")를 누릅니다. 새 대화에서 「**設定を始める**」라고 말을 걸어도 시작할 수 있습니다(CLI에서는 이쪽). 절차서는 `personal-work-agent:setup` 같은 이름으로 나열됩니다. 초기 설정 스크립트는 `--host codex`를 붙여 실행됩니다(절차서가 붙입니다).
+앱에서는 `/plugins`에서 같은 마켓플레이스를 추가하고 Personal Work Agent를 설치합니다. 플러그인 상세 화면을 열어 제안된 프롬프트를 누릅니다. 새 대화에서 「**설정 시작**」이라고 말을 걸어도 시작할 수 있습니다(CLI에서는 이쪽). 절차서는 `personal-work-agent:setup` 같은 이름으로 나열됩니다. 초기 설정 스크립트는 `--host codex`를 붙여 실행됩니다(절차서가 붙입니다).
 
 다른 점:
 
