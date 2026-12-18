@@ -91,7 +91,7 @@ class ReadmeLanguages(unittest.TestCase):
         switch = None
         for name in ALL:
             with self.subTest(name=name):
-                line = read(name).splitlines()[5]
+                line = next(l for l in read(name).splitlines() if l.startswith('[English](README.md)'))
                 for other in ALL:
                     self.assertIn('(%s)' % other, line)
                 if switch is None:
