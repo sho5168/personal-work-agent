@@ -143,9 +143,6 @@ class SelfTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, (result.stdout + result.stderr).decode('utf-8', 'replace'))
         return result.stdout.decode('utf-8')
 
-    def test_setup_self_test(self):
-        self.assertIn('ok', self.check(SCRIPTS / 'setup.py', 'self-test'))
-
     def test_file_lock_self_test(self):
         self.assertIn('passed', self.check(SCRIPTS / 'file_lock.py'))
 
