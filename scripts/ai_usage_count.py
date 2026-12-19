@@ -315,6 +315,31 @@ def add_period_arguments(parser):
     parser.add_argument('--vault', help='記憶フォルダ（省略すると設定から）')
 
 
+def resolve_period(args, contract):
+    """add_period_arguments の引数から、期間 (開始日, 日数) を決める。ai_usage.py と共有。
+    戻り値は (開始日, 日数, 終了コード)。終了コードが None でなければ、そこで終わる（2: 引数の誤り、0: 今日は対象外で何もしない）。"""
+    if args.month is None and args.if_last_weekday:
+        args.month = 'this'
+    if args.month is None and (args.if_first_weekday or (args.if_missing and not (args.week or args.start))):
+        args.month = 'last'
+    if (args.week and args.start) or (args.month and (args.week or args.start)):
+        sys.stderr.write('--week・--start・--month は同時に使えません\n')
+        return None, None, 2
+    try:
+        start, days = period_from_args(args.week, args.start, args.month)
+    except ValueError:
+        sys.stderr.write('日付は YYYY-MM-DD・today・yesterday、月は YYYY-MM・this・last で指定してください\n')
+        return None, None, 2
+    for wanted, check, reason in ((args.if_last_weekday, is_last_weekday, SKIP_REASON), (args.if_first_weekday, is_first_weekday, SKIP_REASON_FIRST)):
+        if wanted and not check(date.today()):
+            if args.json:
+                sys.stdout.write(json.dumps(skipped_summary(contract, reason), ensure_ascii=False, indent=2) + '\n')
+            else:
+                sys.stdout.write(reason + '\n')
+            return start, days, 0
+    return start, days, None
+
+
 CONTRACT = 'ai_usage_count/1'   # --json の名札（docs/contracts.md）
 
 
@@ -323,30 +348,9 @@ def main(argv=None):
     add_period_arguments(parser)
     parser.add_argument('--json', action='store_true', help='結果を JSON で出す（省略すると短い文）')
     args = parser.parse_args(argv)
-    if args.month is None and args.if_last_weekday:
-        args.month = 'this'
-    if args.month is None and (args.if_first_weekday or (args.if_missing and not (args.week or args.start))):
-        args.month = 'last'
-    if (args.week and args.start) or (args.month and (args.week or args.start)):
-        sys.stderr.write('--week・--start・--month は同時に使えません\n')
-        return 2
-    try:
-        start, days = period_from_args(args.week, args.start, args.month)
-    except ValueError:
-        sys.stderr.write('日付は YYYY-MM-DD・today・yesterday、月は YYYY-MM・this・last で指定してください\n')
-        return 2
-    if args.if_last_weekday and not is_last_weekday(date.today()):
-        if args.json:
-            sys.stdout.write(json.dumps(skipped_summary(CONTRACT), ensure_ascii=False, indent=2) + '\n')
-        else:
-            sys.stdout.write(SKIP_REASON + '\n')
-        return 0
-    if args.if_first_weekday and not is_first_weekday(date.today()):
-        if args.json:
-            sys.stdout.write(json.dumps(skipped_summary(CONTRACT, SKIP_REASON_FIRST), ensure_ascii=False, indent=2) + '\n')
-        else:
-            sys.stdout.write(SKIP_REASON_FIRST + '\n')
-        return 0
+    start, days, code = resolve_period(args, CONTRACT)
+    if code is not None:
+        return code
     blocks, notes, sources = collect(start, days, vault=args.vault)
     summary = summarize(start, days, blocks, notes, sources)
     if args.month:
