@@ -128,13 +128,7 @@ def run_dream_start(ctx):
     if not isinstance(ctx.payload, dict) or ctx.source not in (None,) + DREAM_SOURCES:
         return None
     import memory_hook
-    buffer = io.StringIO()
-    with contextlib.redirect_stdout(buffer):
-        memory_hook.session_start(ctx.payload, host=ctx.host)
-    text = buffer.getvalue().strip()
-    if not text:
-        return None
-    return json.loads(text)['hookSpecificOutput']['additionalContext']
+    return memory_hook.session_start_text(ctx.payload, host=ctx.host) or None
 
 
 def run_dream_end(ctx):
