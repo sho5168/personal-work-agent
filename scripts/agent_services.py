@@ -19,10 +19,6 @@ SERVICE_CHOICES = {
 }
 SERVICE_KINDS_JA = {'chat': 'チャット', 'mail': 'メール', 'calendar': '予定'}
 SERVICES_NOT_SET = '接続先が未設定です。初回設定（設定を始める）か設定ファイルの services で選んでください'
-DISPLAY_NAMES = {
-    'slack': 'Slack', 'teams': 'Teams', 'google-chat': 'Google Chat', 'outlook': 'Outlook', 'gmail': 'Gmail',
-    'google-calendar': 'Google カレンダー', 'zoom': 'Zoom',
-}
 
 
 class ServicesNotSet(FriendlyError):
@@ -57,9 +53,4 @@ def require_service(kind):
     if not names:
         raise ServicesNotSet(kind)
     return names
-
-
-def display_name(name):
-    name = _service_name(name)
-    return DISPLAY_NAMES.get(name) or name
 

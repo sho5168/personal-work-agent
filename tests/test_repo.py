@@ -63,31 +63,6 @@ class Python39Syntax(unittest.TestCase):
                 ast.parse(source, filename=str(path), feature_version=(3, 9))
 
 
-class Hooks(unittest.TestCase):
-    def test_output_format_emits_hook_json_on_session_start(self):
-        result = run_script([SCRIPTS / 'output_format.py'], json.dumps({'hook_event_name': 'SessionStart'}))
-        self.assertEqual(result.returncode, 0)
-        data = json.loads(result.stdout.decode('utf-8'))
-        inner = data['hookSpecificOutput']
-        self.assertEqual(inner['hookEventName'], 'SessionStart')
-        self.assertIn('結論', inner['additionalContext'])
-
-    def test_output_format_is_silent_for_other_events_and_garbage(self):
-        for stdin in (json.dumps({'hook_event_name': 'Stop'}), json.dumps({}), '', 'not json', '[1, 2]'):
-            with self.subTest(stdin=stdin):
-                result = run_script([SCRIPTS / 'output_format.py'], stdin)
-                self.assertEqual(result.returncode, 0)
-                self.assertEqual(result.stdout, b'')
-
-    def test_hooks_do_not_need_a_vault(self):
-        with tempfile.TemporaryDirectory() as folder:
-            env = {'WORK_AGENT_CONFIG': str(Path(folder) / 'none.json')}
-            result = run_script([SCRIPTS / 'output_format.py'], json.dumps({'hook_event_name': 'SessionStart'}), env,
-                                remove=('WORK_AGENT_VAULT',))
-            self.assertEqual(result.returncode, 0)
-            self.assertTrue(result.stdout)
-
-
 class VaultNotConfigured(unittest.TestCase):
     def setUp(self):
         import work_config

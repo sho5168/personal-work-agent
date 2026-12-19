@@ -1,6 +1,6 @@
 """SessionStart hook: 記憶のエンジンの「読む」を、セッション開始で自動で行う。
 
-出力形式の規則（output_format.INSTRUCTION）と、記憶フォルダから読んだ要点・書く規則を、1つの additionalContext にまとめて渡す。
+出力形式の規則（INSTRUCTION）と、記憶フォルダから読んだ要点・書く規則を、1つの additionalContext にまとめて渡す。
 
 - 記憶フォルダがローカルで読めるとき: 記憶フォルダの場所・設定ファイルの要点・目次・決定ログの新しい行・確認メモの未解決・日記の有無・書く規則。
 - 設定が "vault_access": "connector" のとき: コネクタ経由で目次と決定ログを読む規則と、書く規則（"vault_hint" に場所の説明）。
@@ -32,7 +32,6 @@ from pathlib import Path
 
 import ledger
 import memory_hooks
-import output_format
 import plugin_identity
 import vault_names
 import vault_settings
@@ -51,6 +50,22 @@ LEDGER_DAYS = 90   # 台帳のうち、決定ログ・日記へ合流前の件�
 
 # 設定ファイルから拾う節の見出しの先頭（それ以外の節は入れない）
 KEY_HEADINGS = ('起点ファイルの実名', '口調と呼び方', '取り消せない操作', '分野の一覧', 'テーマ別フォルダの構成', 'ストレージ固有')
+
+
+# 出力の三つの見出しの規則（毎回のセッション開始で渡す。モデルに見える文）
+INSTRUCTION = """[出力形式の規則（{plugin}）]
+まとまった出力（作業の報告・調査結果・提案・計画・比較のまとめ）は、次の3つの小見出しをこの順で使い、各見出しの下に文章を書くこと。
+
+## 結論
+答え・結果・決まったことを先に、1〜3文で。
+
+## 内容
+根拠・詳細・内訳。箇条書き可。不確かな点は不確かと明記する。
+
+## 次のアクション
+次にやることを、担当（本人／エージェント）と期限・条件つきで。ない場合は省略せず「なし」と書く。
+
+短い質疑応答や雑談には適用しない。見出しの前後に前置きや末尾のまとめを付けない。各見出しは要点だけにし、中身は軽く保つこと。""".replace('{plugin}', plugin_identity.name())
 
 
 def key_headings(vault=None):
@@ -398,7 +413,7 @@ def memory_context(today=None, host=None, side_effects=True, split=False):
 def combined(today=None, host=None, wrap=False):
     """SessionStart で渡す文脈の全体（出力形式の規則＋記憶）。約 TOTAL_CAP 文字まで（codex は CODEX_CAP）。"""
     cap = CODEX_CAP if host == 'codex' else TOTAL_CAP
-    base = output_format.INSTRUCTION
+    base = INSTRUCTION
     if (os.environ.get('WORK_AGENT_MEMORY_BOOT') or '').strip() == '0':
         return base
     holder = {}
@@ -462,7 +477,7 @@ def boot_file_text(vault, today=None, host=None, now=None):
     """boot.md の中身。セッション開始で渡す文脈（記憶の要点＋出力形式の規則）と同じものに、生成日時の行を付ける。"""
     outside, data = local_context(Path(vault), today, host=host, side_effects=False, split=True)
     stamp = (now or vault_tools.now_local()).strftime('%Y-%m-%d %H:%M')
-    base = output_format.INSTRUCTION
+    base = INSTRUCTION
     body = outside + '\n\n'
     if data:
         # 規則は囲みの外、記憶フォルダから読んだ内容（データ）だけを区切りで囲む。長すぎればデータの側を切る

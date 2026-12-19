@@ -24,10 +24,21 @@ import vault_names
 import vault_settings
 import vault_tools
 import work_config
-from ai_usage_categories import AUTOMATED, known_categories
-from usage_categories import (OTHER, PRIVATE, classify, clean_label, is_private, load_settings)  # noqa: F401
+from usage_categories import (DEFAULT_RULES, OTHER, PRIVATE, classify, clean_label, is_private, load_settings)  # noqa: F401
 
 DIARY_BLOCK_MINUTES = 15    # 終わりの時刻が無い日記の行を何分の帯にするか
+
+# 並べる順・定期実行の行の分類（自動）・日記の行の（分類）として認める名前（キーワードと設定の節の読み取りは usage_categories）
+DEFAULT_ORDER = [name for name, _ in DEFAULT_RULES] + [OTHER]
+AUTOMATED = '自動'          # 定期実行の行につける分類（数えない）
+
+
+def known_categories(user_rules=None, uncounted=None):
+    """日記の行の（分類）として認める名前。既定・利用者の分類・数えない分類・プライベート・自動。"""
+    names = set(DEFAULT_ORDER) | {PRIVATE, AUTOMATED}
+    names.update(name for name, _ in (user_rules or []))
+    names.update(uncounted or [])
+    return names
 
 
 # ---- 日付・時間 -------------------------------------------------------------------

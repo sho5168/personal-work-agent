@@ -258,7 +258,7 @@ python -X utf8 scripts/setup.py
 
 ##### Claude Code の hooks（`hooks/hooks.json`）
 
-- `SessionStart`: 毎回のセッション開始で、記憶フォルダの要点（設定ファイル・目次・決定ログの新しい行・確認メモの未解決・日記の有無）と記憶を書く規則、出力形式の規則（`scripts/output_format.py` が正本）を、1つにまとめて入れる（`scripts/hook.py`）。記憶フォルダが決まっていなければ、会話の始めに初回設定（setup 手順書）を始めるよう指示する1行、コネクタ経由の設定なら読む・書く規則を入れる。出力は約6000文字まで。環境変数 `WORK_AGENT_MEMORY_BOOT=0` で記憶の部分だけ止められる（出力形式の規則は入る）
+- `SessionStart`: 毎回のセッション開始で、記憶フォルダの要点（設定ファイル・目次・決定ログの新しい行・確認メモの未解決・日記の有無）と記憶を書く規則、出力形式の規則（`scripts/memory_boot.py` が正本）を、1つにまとめて入れる（`scripts/hook.py`）。記憶フォルダが決まっていなければ、会話の始めに初回設定（setup 手順書）を始めるよう指示する1行、コネクタ経由の設定なら読む・書く規則を入れる。出力は約6000文字まで。環境変数 `WORK_AGENT_MEMORY_BOOT=0` で記憶の部分だけ止められる（出力形式の規則は入る）
 - `timeout` を付け、スクリプト側で例外を握って常に正常終了するので、失敗しても会話は止まらない
 - コマンドは `python3`、無ければ `python` を使う書き方（`python3 ... || python ... || true`）。Windows では Claude Code が hooks を Git for Windows の bash で実行する前提で、`-X utf8` で日本語の入出力に合わせている。Microsoft Store の `python3` の代替（実体のない起動用の別名）が先に見つかる環境では、`python` に切り替わる。`${CLAUDE_PLUGIN_ROOT}` はプラグインの場所に置き換わる。旧方式で `~/.claude/settings.json` に登録した分が残ると記憶の要点が二重に入るので、`setup.py --claude-autoload off` で外す（`doctor.py` が知らせる）。
 

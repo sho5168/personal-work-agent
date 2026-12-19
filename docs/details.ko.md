@@ -241,7 +241,7 @@ python -X utf8 scripts/setup.py
 
 ##### Claude Code의 hooks(`hooks/hooks.json`)
 
-- `SessionStart`: 매번 세션을 시작할 때 기억 폴더의 요점(설정 파일·목차·결정 로그의 최근 줄·확인 메모의 미해결 항목·일기 유무)과 기억을 쓰는 규칙, 출력 형식 규칙(원본은 `scripts/output_format.py`)을 하나로 묶어 넣습니다(`scripts/hook.py`). 기억 폴더가 정해지지 않았다면 대화 시작에 초기 설정(setup 절차서)을 시작하라는 지시를 한 줄, 커넥터를 통하는 설정이라면 읽기·쓰기 규칙을 넣습니다. 출력은 약 6000자까지입니다. 환경 변수 `WORK_AGENT_MEMORY_BOOT=0`으로 기억 부분만 멈출 수 있습니다(출력 형식 규칙은 들어갑니다)
+- `SessionStart`: 매번 세션을 시작할 때 기억 폴더의 요점(설정 파일·목차·결정 로그의 최근 줄·확인 메모의 미해결 항목·일기 유무)과 기억을 쓰는 규칙, 출력 형식 규칙(원본은 `scripts/memory_boot.py`)을 하나로 묶어 넣습니다(`scripts/hook.py`). 기억 폴더가 정해지지 않았다면 대화 시작에 초기 설정(setup 절차서)을 시작하라는 지시를 한 줄, 커넥터를 통하는 설정이라면 읽기·쓰기 규칙을 넣습니다. 출력은 약 6000자까지입니다. 환경 변수 `WORK_AGENT_MEMORY_BOOT=0`으로 기억 부분만 멈출 수 있습니다(출력 형식 규칙은 들어갑니다)
 - `timeout`을 걸고, 스크립트 쪽에서 예외를 잡아 항상 정상 종료하므로 실패해도 대화는 멈추지 않습니다
 - 명령은 `python3`를, 없으면 `python`을 쓰는 방식입니다(`python3 ... || python ... || true`). Windows에서는 Claude Code가 hooks를 Git for Windows의 bash로 실행한다는 전제이며, `-X utf8`로 일본어 입출력에 맞춥니다. Microsoft Store의 `python3` 대용(실체가 없는 실행용 별칭)이 먼저 발견되는 환경에서는 `python`으로 전환됩니다. `${CLAUDE_PLUGIN_ROOT}`는 플러그인의 위치로 바뀝니다. 이전 방식으로 `~/.claude/settings.json`에 등록한 항목이 남아 있으면 기억의 요점이 두 번 들어가므로 `setup.py --claude-autoload off`로 제거하세요(`doctor.py`가 알려 줍니다).
 
