@@ -30,9 +30,6 @@ Pasang, lalu ucapkan "mulai pengaturan". Ia mempelajari cara Anda bekerja, tumbu
 
 <br>
 
-> [!NOTE]
-> Karya peserta Google AI Challenge (Google Japan), kategori Bekerja dan Belajar.
-
 - Untuk pekerja yang perusahaannya menyediakan aplikasi AI (ChatGPT, Claude, dan sebagainya). Tidak perlu menjadi pengembang
 - Pasang, lalu cukup ucapkan "mulai pengaturan". Tanpa perintah dan tanpa berkas pengaturan
 - Dapat dipakai dengan Codex (ChatGPT), Claude Code, dan Antigravity (Cursor: menunggu uji di perangkat nyata)
@@ -278,7 +275,7 @@ Bisa. Memori Anda berupa berkas di folder Anda sendiri, jadi Anda dapat terus me
 
 ## Status (pemeriksaan operasi)
 
-Versi 0.65.3. Repositori publik (lisensi MIT). Karya peserta Google AI Challenge (Google Japan), kategori Bekerja dan Belajar.
+Versi 0.65.3. Repositori publik (lisensi MIT).
 
 ## Lisensi
 

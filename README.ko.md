@@ -30,9 +30,6 @@
 
 <br>
 
-> [!NOTE]
-> Google AI Challenge(Google Japan) 일하기·배우기 부문 응모작.
-
 - 회사에서 AI 앱(ChatGPT, Claude 등)을 제공하는 직장인이 대상입니다. 개발자일 필요는 없습니다
 - 설치한 뒤 「설정 시작」이라고 말하기만 하면 됩니다. 명령어도 설정 파일도 필요 없습니다
 - Codex(ChatGPT)·Claude Code·Antigravity에서 사용할 수 있습니다(Cursor는 실기기 확인 대기)
@@ -278,7 +275,7 @@ codex plugin add personal-work-agent@personal-work-agent
 
 ## 상태(동작 확인)
 
-버전 0.65.3. 공개 저장소(MIT 라이선스). Google AI Challenge(Google Japan) 일하기·배우기 부문 응모작.
+버전 0.65.3. 공개 저장소(MIT 라이선스).
 
 ## 라이선스
 

@@ -30,9 +30,6 @@
 
 <br>
 
-> [!NOTE]
-> 參賽作品：Google AI Challenge（Google Japan）「工作・學習」部門。
-
 - 適用於公司提供 AI 應用程式（ChatGPT、Claude 等）的職場人士，不需要開發者技能
 - 安裝後只要說「開始設定」。不需要指令，也不需要設定檔
 - 可用於 Codex（ChatGPT）、Claude Code 與 Antigravity（Cursor 待實機確認）
@@ -278,7 +275,7 @@ codex plugin add personal-work-agent@personal-work-agent
 
 ## 狀態（執行驗證）
 
-版本 0.65.3。公開儲存庫（MIT 許可證）。參賽作品：Google AI Challenge（Google Japan）「工作・學習」部門。
+版本 0.65.3。公開儲存庫（MIT 許可證）。
 
 ## 許可證
 

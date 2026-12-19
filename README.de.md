@@ -30,9 +30,6 @@ Installieren und „Einrichtung starten“ sagen. Es lernt, wie Sie arbeiten, w�
 
 <br>
 
-> [!NOTE]
-> Beitrag zum Google AI Challenge (Google Japan), Kategorie Arbeiten und Lernen.
-
 - Für Berufstätige, deren Unternehmen eine KI-App bereitstellt (ChatGPT, Claude usw.). Entwicklerkenntnisse sind nicht nötig
 - Installieren und einfach „Einrichtung starten“ sagen. Keine Befehle, keine Konfigurationsdateien
 - Läuft mit Codex (ChatGPT), Claude Code und Antigravity (Cursor: Test auf echtem Gerät steht aus)
@@ -278,7 +275,7 @@ Ja. Ihr Gedächtnis besteht aus Dateien in Ihrem eigenen Ordner, also können Si
 
 ## Stand (Funktionsprüfung)
 
-Version 0.65.3. Öffentliches Repository (MIT-Lizenz). Beitrag zum Google AI Challenge (Google Japan), Kategorie Arbeiten und Lernen.
+Version 0.65.3. Öffentliches Repository (MIT-Lizenz).
 
 ## Lizenz
 

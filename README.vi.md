@@ -30,9 +30,6 @@ Cài đặt rồi nói "bắt đầu thiết lập". Nó học cách bạn làm 
 
 <br>
 
-> [!NOTE]
-> Tác phẩm dự thi Google AI Challenge (Google Japan), hạng mục Làm việc và Học tập.
-
 - Dành cho người đi làm có công ty cung cấp ứng dụng AI (ChatGPT, Claude, v.v.). Không cần là lập trình viên
 - Cài đặt rồi chỉ cần nói "bắt đầu thiết lập". Không cần lệnh hay tệp cấu hình
 - Dùng được với Codex (ChatGPT), Claude Code và Antigravity (Cursor: chờ kiểm tra trên thiết bị thật)
@@ -278,7 +275,7 @@ Chúng không chạy. Chạy định kỳ cần ứng dụng đang mở và máy
 
 ## Tình trạng (xác nhận hoạt động)
 
-Phiên bản 0.65.3. Kho mã công khai (giấy phép MIT). Tác phẩm dự thi Google AI Challenge (Google Japan), hạng mục Làm việc và Học tập.
+Phiên bản 0.65.3. Kho mã công khai (giấy phép MIT).
 
 ## Giấy phép
 

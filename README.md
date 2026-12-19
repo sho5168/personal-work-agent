@@ -31,9 +31,6 @@ Install it and say "Start setup". It learns how you work, grows with you, and le
 
 <br>
 
-> [!NOTE]
-> An entry to the Google AI Challenge (Google Japan), Work & Learning category.
-
 - For business people whose company provides an AI app (ChatGPT, Claude, and so on). No developer skills needed
 - Install it, then just say "Start setup". No commands, no settings files
 - Works with Codex (ChatGPT), Claude Code and Antigravity (Cursor: awaiting a real-device check)
@@ -279,7 +276,7 @@ Yes. Your memory is files in your own folder, so you can keep using the same mem
 
 ## Status
 
-Version 0.65.3. Public repository (MIT License). An entry to the Google AI Challenge (Google Japan), Work & Learning category.
+Version 0.65.3. Public repository (MIT License).
 
 ## License
 
