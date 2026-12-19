@@ -22,7 +22,10 @@ ALL = (SOURCE,) + TRANSLATIONS
 SOURCE_ONLY_LINKS = ('docs/images/demo.gif', 'docs/images/demo.mp4')
 # 翻訳版では、日本語の文字入りの図を英語の図に替える（正本のリンク先 → 翻訳版のリンク先）
 TRANSLATED_LINKS = {'docs/images/architecture.png': 'docs/images/architecture.en.png',
-                    'docs/images/memory-folder.png': 'docs/images/memory-folder.en.png'}
+                    'docs/images/memory-folder.png': 'docs/images/memory-folder.en.png',
+                    # 紹介動画は日本語版だけ日本語の音声・字幕。翻訳版は英語版の動画を使う
+                    'docs/images/pr-ja.gif': 'docs/images/pr-en.gif',
+                    'docs/images/pr-ja.mp4': 'docs/images/pr-en.mp4'}
 # 詳しい説明（README から移した節）は、言語ごとに docs/details*.md に置く（日本語版 → 各翻訳版）
 SOURCE_DETAILS = 'docs/details.ja.md'
 

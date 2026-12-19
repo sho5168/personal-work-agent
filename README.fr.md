@@ -22,6 +22,10 @@ Installez-le, puis dites « commencer la configuration ». Il apprend votre faç
 
 [English](README.md) | [日本語](README.ja.md) | [简体中文](README.zh-CN.md) | [繁體中文](README.zh-TW.md) | [한국어](README.ko.md) | [Español](README.es.md) | [Português (Brasil)](README.pt-BR.md) | [Français](README.fr.md) | [Deutsch](README.de.md) | [Tiếng Việt](README.vi.md) | [Bahasa Indonesia](README.id.md) | [हिन्दी](README.hi.md)
 
+[![Personal Work Agent : présentation en 30 secondes](docs/images/pr-en.gif)](docs/images/pr-en.mp4)
+
+[Site web / page de présentation](https://pwa-lp.pages.dev/)
+
 </div>
 
 <br>
