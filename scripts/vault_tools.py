@@ -106,6 +106,23 @@ def write_doc(path, text, newline='\n', bom=False):
         raise ValueError('書いたあとの読み戻しが一致しません: %s' % path)
 
 
+def free_name(path, before_suffix=False):
+    """path が空いていればそのまま、あれば番号を付けた、まだ無い Path。
+    既定は「名前.1」（末尾に付ける）。before_suffix なら「名前.1.拡張子」（拡張子の前に付ける）。"""
+    path = Path(path)
+    if not path.exists():
+        return path
+    number = 1
+    while True:
+        if before_suffix:
+            candidate = path.with_name('%s.%d%s' % (path.stem, number, path.suffix))
+        else:
+            candidate = path.with_name('%s.%d' % (path.name, number))
+        if not candidate.exists():
+            return candidate
+        number += 1
+
+
 def locked(vault):
     """記憶フォルダへ書く処理を1つずつにするロック。取れなければ ValueError。
     記憶フォルダの形式がこのプラグインより新しいときは、書かずに止める（vault_format.FormatTooNew。ValueError でもある）。"""

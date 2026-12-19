@@ -3,7 +3,6 @@ import hashlib
 import json
 import os
 import secrets
-import tempfile
 from datetime import date, datetime
 import re
 from pathlib import Path
@@ -251,19 +250,7 @@ def _save_task(path, backup_root, edit):
     backup.write_bytes(before)
     if backup.read_bytes() != before:
         raise ValueError('バックアップを確認できませんでした')
-    staged = None
-    try:
-        with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as handle:
-            staged = Path(handle.name)
-            handle.write(content)
-            handle.flush()
-            os.fsync(handle.fileno())
-        if path.read_bytes() != before:
-            raise ValueError('保存直前に正本が変更されました')
-        os.replace(staged, path)
-    finally:
-        if staged and staged.exists():
-            staged.unlink()
+    checked_storage.write_checked(path, content, data['version'])   # 版の確認・一時ファイル・置き換え・読み戻し
     actual, data = snapshot(path)
     if actual != content:
         raise ValueError('保存後に正本が変わりました。更新して確認してください')

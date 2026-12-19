@@ -340,18 +340,6 @@ def _backup_root(vault, day):
     return vault_names.inside(vault, archive, BACKUP_FOLDER, day)
 
 
-def _free_name(path):
-    """path が空いていればそのまま、あれば「名前.1.拡張子」のように番号を付けた、まだ無い Path。"""
-    if not path.exists():
-        return path
-    number = 1
-    while True:
-        candidate = path.with_name('%s.%d%s' % (path.stem, number, path.suffix))
-        if not candidate.exists():
-            return candidate
-        number += 1
-
-
 def backup_files(vault, paths, day):
     """既にあるファイルを archive/migrations/<日付>/<相対パス> へ写す。写した先の相対パスの一覧。元は動かさない・消さない。"""
     done = []
@@ -364,7 +352,7 @@ def backup_files(vault, paths, day):
             relative = source.resolve().relative_to(vault.resolve())
         except ValueError:
             continue
-        target = _free_name(_backup_root(vault, day).joinpath(*relative.parts))
+        target = vault_tools.free_name(_backup_root(vault, day).joinpath(*relative.parts), before_suffix=True)
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(str(source), str(target))
         done.append(target.relative_to(vault).as_posix())

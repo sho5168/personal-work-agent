@@ -105,10 +105,7 @@ def mark_self_improvement(path=None, now=None):
     data['last_run'] = moment.astimezone().date().isoformat()
     data['last_run_at'] = moment.astimezone(timezone.utc).isoformat(timespec='seconds')
     path.parent.mkdir(parents=True, exist_ok=True)
-    tmp = path.with_name(path.name + '.tmp')
-    with open(str(tmp), 'w', encoding='utf-8', newline='\n') as handle:   # Path.write_text の newline は 3.10 から
-        handle.write(json.dumps(data, ensure_ascii=False, indent=2) + '\n')
-    os.replace(str(tmp), str(path))
+    vault_tools.write_doc(path, json.dumps(data, ensure_ascii=False, indent=2) + '\n')
     return data['last_run_at']
 
 

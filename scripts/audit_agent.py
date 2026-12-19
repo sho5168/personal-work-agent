@@ -24,6 +24,7 @@ from datetime import datetime
 from pathlib import Path
 
 import model_catalog
+import vault_tools
 
 CONTRACT = 'audit_agent/1'
 AGENT_FILE = 'pwa-auditor.toml'
@@ -97,11 +98,7 @@ def classify(path=None):
 
 
 def write_text(path, text):
-    path.parent.mkdir(parents=True, exist_ok=True)
-    tmp = path.with_name(path.name + '.tmp')
-    with open(str(tmp), 'w', encoding='utf-8', newline='\n') as handle:   # Path.write_text の newline は 3.10 から
-        handle.write(text)
-    os.replace(str(tmp), str(path))
+    vault_tools.write_doc(path, text)
 
 
 def status(path=None):

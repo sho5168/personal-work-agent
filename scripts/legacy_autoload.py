@@ -11,6 +11,7 @@ import shutil
 from pathlib import Path
 
 import plugin_identity
+import vault_tools
 from starters import SetupError
 
 AUTOLOAD_DIR_NAME = plugin_identity.name()                                  # 旧方式の登録先のフォルダ名（プラグインの名前）
@@ -62,9 +63,7 @@ def _write_settings(path, data):
     backup = path.with_name(path.name + '.bak')
     if path.exists() and not backup.exists():
         shutil.copy2(str(path), str(backup))
-    tmp = path.with_name(path.name + '.tmp')
-    tmp.write_text(json.dumps(data, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
-    os.replace(str(tmp), str(path))
+    vault_tools.write_doc(path, json.dumps(data, ensure_ascii=False, indent=2) + '\n')
 
 
 def _our_hooks(groups):

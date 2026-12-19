@@ -121,8 +121,8 @@ def _stat(path):
         return None
 
 
-def _scan_md(base, rel_base, prune, skip_readme, prune_rels=(), vault=None):
-    """base の下の .md を、隠しファイル・隠しフォルダ・prune の名前のフォルダを除いて (rel, path, stat) で返す（順は不定）。
+def _scan_files(base, rel_base, prune, prune_rels, vault, wanted):
+    """base の下の、名前が wanted(name) を満たすファイルを、隠しファイル・隠しフォルダ・prune の名前のフォルダを除いて (rel, path, stat) で返す（順は不定）。
     シンボリックリンクは、行き先が記憶フォルダ（vault。省略時は base）の中のときだけ辿る。外を指すもの・輪になるもの（今いる場所の上の階層へ戻るもの）は辿らない。"""
     found = []
     root_real = Path(vault if vault is not None else base).resolve()
@@ -149,12 +149,18 @@ def _scan_md(base, rel_base, prune, skip_readme, prune_rels=(), vault=None):
                     if real not in chain and name not in prune and (rel_folder + name) not in prune_rels:
                         pending.append((child.path, rel_folder + name + '/', real, chain | {real}))
                     continue
-                if not name.endswith('.md') or (skip_readme and name.lower() == 'readme.md') or not child.is_file():
+                if not wanted(name) or not child.is_file():
                     continue
                 found.append((rel_folder + name, child.path, child.stat()))
             except OSError:
                 continue
     return found
+
+
+def _scan_md(base, rel_base, prune, skip_readme, prune_rels=(), vault=None):
+    """base の下の .md（skip_readme なら README.md を除く）を (rel, path, stat) で返す（順は不定）。"""
+    return _scan_files(base, rel_base, prune, prune_rels, vault,
+                       lambda name: name.endswith('.md') and not (skip_readme and name.lower() == 'readme.md'))
 
 
 def _by_parts(item):
@@ -187,35 +193,10 @@ def scan_originals(vault, names, extensions):
     隠しファイル・隠しフォルダ、アーカイブ・日記・台帳などテーマ別でないフォルダは、テーマ別ファイルの走査と同じに外す。トップ直下のファイルは見ない。"""
     vault = str(vault)
     tops, prune, prune_rels = theme_layout(vault, names)
-    root_real = Path(vault).resolve()
     found = []
     for top in tops:
-        top_real = Path(os.path.join(vault, top)).resolve()
-        pending = [(os.path.join(vault, top), top + '/', top_real, frozenset([root_real, top_real]))]
-        while pending:
-            folder, rel_folder, folder_real, chain = pending.pop()
-            try:
-                with os.scandir(folder) as handle:
-                    children = list(handle)
-            except OSError:
-                continue
-            for child in children:
-                name = child.name
-                if name.startswith('.'):
-                    continue
-                try:
-                    real = vault_names.child_real(root_real, folder_real, child.path, name)
-                    if real is None:
-                        continue
-                    if child.is_dir():
-                        if real not in chain and name not in prune and (rel_folder + name) not in prune_rels:
-                            pending.append((child.path, rel_folder + name + '/', real, chain | {real}))
-                        continue
-                    ext = name.rsplit('.', 1)[-1].lower() if '.' in name else ''
-                    if ext in extensions and child.is_file():
-                        found.append((rel_folder + name, child.path, child.stat()))
-                except OSError:
-                    continue
+        found.extend(_scan_files(os.path.join(vault, top), top + '/', prune, prune_rels, vault,
+                                 lambda name: (name.rsplit('.', 1)[-1].lower() if '.' in name else '') in extensions))
     found.sort(key=_by_parts)
     return found
 
@@ -523,19 +504,10 @@ def collect_atoms(vault, names, banned, today, scanned, reader):
         entry = reader.get(src)
         if entry is not None:
             last.extend(_entry_atoms(src, entry, replaced))
-    if ledger.enabled(vault, names):
-        every = ledger.read_atoms(vault, names)
-        replaced.update(ledger.superseded(every))
-        since = (today - timedelta(days=DIARY_DAYS)).isoformat()
-        for atom in ledger.unfolded(vault, names):
-            if vault_settings.is_context_excluded(atom['file'], vault_settings.load(vault)['context_exclude']):
-                continue
-            if atom['kind'] == 'log' and (atom['date'] < since or atom['date'] > today.isoformat()):
-                continue
-            body = clean('%s %s' % (atom['date'], atom['text']) if atom['kind'] == 'decision' else atom['text'])
-            if len(body) < MIN_ATOM_CHARS or (banned and vault_settings.find_words(body, banned)):
-                continue
-            last.append((_atom(atom['file'], vault_text.clip(body, ATOM_CLIP), atom['date']), atom['id']))
+    rows, ledger_replaced = _ledger_rows(vault, names, banned, today)
+    replaced.update(ledger_replaced)
+    for file, clipped, day, ident in rows:
+        last.append((_atom(file, clipped, day), ident))
     # 月別ファイルの決定の行: 新しい月から、MAX_ATOMS の半分（と残りの枠）まで。置き換えられた行は数えない
     month_atoms = []
     month_room = max(0, min(MAX_ATOMS // 2, MAX_ATOMS - len(first) - len(last)))
