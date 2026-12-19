@@ -32,12 +32,8 @@ def now_local():
     return datetime.now().astimezone()
 
 
-def vault_path(home):
-    return work_config.vault_path(home)
-
-
 try:
-    VAULT = vault_path(Path.home())
+    VAULT = work_config.vault_path(Path.home())
     SOURCE = VAULT / agent_paths.rel('task_list', VAULT)
     BACKUPS = VAULT / agent_paths.rel('task_backups', VAULT)
 except work_config.VaultNotConfigured as _error:

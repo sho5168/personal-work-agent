@@ -245,9 +245,7 @@ else
 # --- プラグインを入れる ---
 SOURCE="$REPO"
 if [ "$LOCAL" = 1 ]; then
-  SCRIPT="${BASH_SOURCE[0]:-}"
-  [ -n "$SCRIPT" ] && [ -f "$SCRIPT" ] || die "--local は、クローンした install.sh を直接実行したときだけ使える"
-  SOURCE="$(cd "$(dirname "$SCRIPT")" && pwd)"
+  SOURCE="$(local_source)"
   [ -f "$SOURCE/.claude-plugin/marketplace.json" ] || die "プラグインの定義が見つからない: $SOURCE/.claude-plugin/marketplace.json"
 fi
 

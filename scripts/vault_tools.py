@@ -22,7 +22,6 @@ from file_lock import file_lock
 DATED = re.compile(r'^- (\d{4}-\d{2}-\d{2})')
 DATED_WITH_FIELD = re.compile(r'^- \d{4}-\d{2}-\d{2}\s*\[[^\]\n]+\]')
 LOG_HEADING = re.compile(r'^##\s*ログ\s*$')
-LOG_LINE = re.compile(r'^\s*[-*]\s+(\d{1,2}):(\d{2})\b')
 OPEN_SUFFIX = re.compile(r'(?:—|-)\s*未解決\s*$')
 KINDS = ('矛盾', '確認', '提案')
 

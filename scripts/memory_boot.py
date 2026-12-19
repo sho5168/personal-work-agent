@@ -457,7 +457,6 @@ def join_context(memory, base, cap=TOTAL_CAP, wrap=False, data=''):
     return memory + '\n\n' + base
 
 
-BOOT_FILE = Path('.agent') / 'boot.md'
 SETTINGS_SIG = re.compile(r'設定の指紋: ([0-9a-f]+)')
 AUTO_MARK = '自動で作られるファイルです'   # 自動生成の印（1行目）。印の無い boot.md は手書き・他のアプリの更新とみなし、上書きしない
 SUGGESTED_FILE = 'boot.suggested.md'      # 手書き版があるとき、新しい版を置く提案ファイル（利用者が見比べて取り込む）

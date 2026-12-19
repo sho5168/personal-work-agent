@@ -86,7 +86,7 @@ def blocks_of(text):
 
 def masked_block(block, banned):
     """コピーから足すブロックの、禁止語を「■■」に置き換えた形（台帳の合流 ledger_fold と同じ。元の本文の行・コピーのファイルは直さない）。"""
-    return vault_settings.mask_all(vault_settings.mask(block, banned), banned) if banned else block
+    return vault_settings.mask(block, banned) if banned else block
 
 
 def union_merge(base_text, other_text, banned=None):

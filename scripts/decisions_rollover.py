@@ -73,12 +73,9 @@ def merge_month(existing_text, stem, month, new_blocks):
     """月別ファイルの本文（無ければ None）に、新しいまとまりを日付順（新しい順）で差し込んだ本文を返す。"""
     if existing_text is None:
         head, blocks, rest = ['# %s %s' % (stem, month), ''], [], []
-        trailing = True
     else:
-        trailing = existing_text.endswith('\n')
-        body = existing_text[:-1] if trailing else existing_text
+        body = existing_text[:-1] if existing_text.endswith('\n') else existing_text
         head, blocks, rest = split_blocks(body.split('\n'))
-        trailing = True
     present = set(tuple(b[1]) for b in blocks)
     added = 0
     for date_text, block in new_blocks:
@@ -92,7 +89,7 @@ def merge_month(existing_text, stem, month, new_blocks):
     for _, block in blocks:
         lines.extend(block)
     lines.extend(rest)
-    return '\n'.join(lines) + ('\n' if trailing else ''), added
+    return '\n'.join(lines) + '\n', added
 
 
 def unique_lines(blocks):

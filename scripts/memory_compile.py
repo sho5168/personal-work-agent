@@ -46,7 +46,6 @@ import vault_text
 import vault_tools
 
 VERSION = 4      # 4: 月別の決定ファイルの行を足した（選び方が変わった）。3: meta（テーマ別ファイルの種類・関係。冒頭の枠から）を足した。2: files（行のあるファイルの更新時刻・大きさ）。古い版の索引は memory_recall.py が使わず、作り直す
-BUILD_DIR = Path('.agent') / 'build'
 INDEX_NAME = 'index.json'
 DIGEST_NAME = 'digest.md'
 ATOM_CLIP = 160
@@ -405,10 +404,6 @@ def content_hash(path):
             return hashlib.blake2b(stream.read(), digest_size=16).hexdigest()
     except OSError:
         return None
-
-
-def banned_signature(banned):
-    return vault_settings.banned_signature(banned)
 
 
 def load_cache(vault, signature):
@@ -879,7 +874,7 @@ def compile_vault(vault, today=None):
         today = today or vault_tools.today_local()
         names = vault_names.load(vault)
         banned = vault_settings.load(vault)['banned']
-        signature = banned_signature(banned)
+        signature = vault_settings.banned_signature(banned)
         scanned = scan_sources(vault, names, today)
         folders = vault_settings.load(vault)['context_exclude']
         if folders:   # 「文脈に入れないフォルダ」の中の原本は、索引・要約・地図に入れない（ファイルは残る）

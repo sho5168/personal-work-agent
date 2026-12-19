@@ -24,7 +24,6 @@ import vault_names
 import vault_tools
 import work_config
 
-FIELDS = ('場面', 'やること', '根拠', '確からしさ', 'その後')
 NO_LESSON = '教訓なし'
 FOLDER = re.compile(r'^(\d{4}-\d{2}-\d{2})-(.+)$')
 LINE = re.compile(r'^\s*(?:[-*]\s*)?(場面|やること|根拠|確からしさ|その後)\s*[:：]\s*(.*)$')

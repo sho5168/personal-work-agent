@@ -27,7 +27,6 @@ import vault_settings
 import vault_tools
 import work_config
 
-MARKS = ('訂正', '不満')
 LOG_BODY = re.compile(r'^\s*[-*]\s+(?:\d{1,2}:\d{2}(?:\s*[〜~～]\s*\d{1,2}:\d{2})?)\s*(?:（[^）]*）)?\s*(?:\[(?:訂正|不満|監査[^\]]*)\]\s*)?(.*)$')
 JUDGMENTS = ('効いた', '変わらない', 'まだ使われていない', '混ざっていて分からない')
 EFFECT = '自己改善の効果'

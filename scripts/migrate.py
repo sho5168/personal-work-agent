@@ -21,6 +21,7 @@ import shutil
 import sys
 from pathlib import Path
 
+import plugin_identity
 import vault_format
 import upkeep_rules
 import vault_names
@@ -368,7 +369,7 @@ def _log(vault, step, now):
         old = path.read_bytes().decode('utf-8', 'replace').replace('\r\n', '\n')
         if old and not old.endswith('\n'):
             old += '\n'
-    line = '%s %s %s %s' % (now.strftime('%Y-%m-%d %H:%M'), step.id, vault_format.plugin_name(), vault_format.plugin_version())
+    line = '%s %s %s %s' % (now.strftime('%Y-%m-%d %H:%M'), step.id, plugin_identity.name(), vault_format.plugin_version())
     vault_tools.write_doc(path, old + line + '\n')
 
 
