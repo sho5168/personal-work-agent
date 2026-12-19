@@ -25,6 +25,7 @@ import ledger
 import vault_names
 import vault_settings
 import vault_tools
+import work_config
 
 MARKS = ('訂正', '不満')
 LOG_BODY = re.compile(r'^\s*[-*]\s+(?:\d{1,2}:\d{2}(?:\s*[〜~～]\s*\d{1,2}:\d{2})?)\s*(?:（[^）]*）)?\s*(?:\[(?:訂正|不満|監査[^\]]*)\]\s*)?(.*)$')
@@ -224,11 +225,7 @@ def main(argv=None):
     parser.add_argument('--today', help='今日の日付 YYYY-MM-DD（試験用。既定はローカル時刻の今日）')
     parser.add_argument('--json', action='store_true', help='JSON で出す（既定は平易な日本語）')
     args = parser.parse_args(argv)
-    for stream in (sys.stdout, sys.stderr):
-        try:
-            stream.reconfigure(encoding='utf-8')
-        except (AttributeError, ValueError):
-            pass
+    work_config.utf8_stdio()
     root, reason = vault_tools.resolve_vault(args.vault)
     if root is None:
         print(json.dumps(dict(contract=CONTRACT, **vault_tools.fail(reason)), ensure_ascii=False) if args.json else '成長の数字を出せません: ' + reason)

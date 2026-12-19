@@ -241,11 +241,7 @@ def main(argv=None):
             result = {'contract': CONTRACT, 'ok': False, 'reason': '記録できませんでした: %s' % type(error).__name__}
     else:
         result = answer(True, '引数がないので動かします')
-    for stream in (sys.stdout,):
-        try:
-            stream.reconfigure(encoding='utf-8')
-        except (AttributeError, ValueError):
-            pass
+    work_config.utf8_stdio()
     sys.stdout.write(json.dumps(result, ensure_ascii=False, indent=2) + '\n')
     return 0
 

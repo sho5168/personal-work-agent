@@ -33,7 +33,7 @@
 import argparse
 import json
 import sys
-from datetime import date, timedelta
+from datetime import date, timedelta  # noqa: F401（date は、テストが差し替える）
 from pathlib import Path
 
 import checked_storage

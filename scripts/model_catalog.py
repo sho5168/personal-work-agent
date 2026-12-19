@@ -16,6 +16,8 @@ import re
 import sys
 import urllib.request
 
+import work_config
+
 TIERS = ('light', 'standard')
 
 # host -> {tiers: {tier: {model, effort}}, checked: 点検した日, source: 根拠の URL, note}
@@ -138,11 +140,7 @@ def main(argv=None):
     check = sub.add_parser('check-docs')
     check.add_argument('--strict', action='store_true')
     args = parser.parse_args(argv)
-    for stream in (sys.stdout, sys.stderr):
-        try:
-            stream.reconfigure(encoding='utf-8')
-        except (AttributeError, ValueError):
-            pass
+    work_config.utf8_stdio()
     if args.command == 'show':
         data = TABLE if not args.host else {args.host: TABLE[args.host]}
         sys.stdout.write(json.dumps({'hosts': data}, ensure_ascii=False, indent=2) + '\n')

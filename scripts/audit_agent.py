@@ -25,6 +25,7 @@ from pathlib import Path
 
 import model_catalog
 import vault_tools
+import work_config
 
 CONTRACT = 'audit_agent/1'
 AGENT_FILE = 'pwa-auditor.toml'
@@ -146,11 +147,7 @@ def main(argv=None):
     parser.add_argument('command', choices=('status', 'install'))
     parser.add_argument('--host', required=True, choices=HOSTS)
     args = parser.parse_args(argv)
-    for stream in (sys.stdout, sys.stderr):
-        try:
-            stream.reconfigure(encoding='utf-8')
-        except (AttributeError, ValueError):
-            pass
+    work_config.utf8_stdio()
     try:
         report = status() if args.command == 'status' else install()
     except (OSError, ValueError) as error:

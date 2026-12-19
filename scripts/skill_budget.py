@@ -14,6 +14,7 @@ import sys
 from pathlib import Path
 
 import vault_tools
+import work_config
 import work_skills
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -68,11 +69,7 @@ def main(argv=None):
     parser.add_argument('--vault', help='記憶フォルダ（省略すると設定から。決まらなければプラグインのスキルだけ）')
     parser.add_argument('--json', action='store_true', help='JSON で出す')
     args = parser.parse_args(argv)
-    for stream in (sys.stdout, sys.stderr):
-        try:
-            stream.reconfigure(encoding='utf-8')
-        except (AttributeError, ValueError):
-            pass
+    work_config.utf8_stdio()
     root, _ = vault_tools.resolve_vault(args.vault)
     report = build(root)
     print(json.dumps(dict(ok=True, **report), ensure_ascii=False, indent=2) if args.json else render(report))

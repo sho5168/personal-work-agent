@@ -28,6 +28,7 @@ from pathlib import Path
 
 import ai_usage_count
 import upkeep_rules
+import work_config
 import work_host
 
 CONTRACT = 'token_usage/1'
@@ -379,11 +380,7 @@ def main(argv=None):
     except ValueError:
         sys.stderr.write('日付は YYYY-MM-DD、週は last・this、月は YYYY-MM・this・last で指定してください\n')
         return 2
-    for stream in (sys.stdout, sys.stderr):
-        try:
-            stream.reconfigure(encoding='utf-8')
-        except (AttributeError, ValueError):
-            pass
+    work_config.utf8_stdio()
     report = collect(first, last)
     sys.stdout.write((json.dumps(report, ensure_ascii=False, indent=2) if args.json else render_text(report)) + '\n')
     return 0

@@ -252,11 +252,7 @@ def main(argv=None):
     two.add_argument('value', choices=('on', 'off'))
     two.add_argument('--vault')
     args = parser.parse_args(argv)
-    for stream in (sys.stdout, sys.stderr):
-        try:
-            stream.reconfigure(encoding='utf-8')
-        except (AttributeError, ValueError):
-            pass
+    work_config.utf8_stdio()
     if args.action == 'classify':
         print(json.dumps(dict(contract=CONTRACT, **classify(args.name, args.skill_md, args.vault)), ensure_ascii=False))
         return 0

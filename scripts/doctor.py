@@ -374,11 +374,7 @@ def main(argv=None):
     parser.add_argument('--json', action='store_true', help='結果を JSON で表示する')
     parser.add_argument('--host', choices=work_config.HOSTS, help='点検する入口（既定は設定の host。無ければ claude-code）')
     args = parser.parse_args(argv)
-    for stream in (sys.stdout, sys.stderr):
-        try:
-            stream.reconfigure(encoding='utf-8')
-        except (AttributeError, ValueError):
-            pass
+    work_config.utf8_stdio()
     host = args.host
     if not host:
         try:
