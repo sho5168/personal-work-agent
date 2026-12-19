@@ -39,6 +39,7 @@ import ledger
 import usage_categories
 import vault_names
 import vault_settings
+import vault_tools
 import work_config
 import work_host
 
@@ -46,7 +47,6 @@ CONTRACT = 'diary_backfill/1'   # --since-last-run の --json の名札（1日�
 STATE_NAME = 'dreaming.json'
 DEFAULT_MAX_DAYS = 7
 
-LOG_HEADING = re.compile(r'^##\s*ログ\s*$')
 LOG_RANGE = re.compile(r'^\s*[-*]\s+(\d{1,2}):(\d{2})(?:\s*[〜~～]\s*(\d{1,2}):(\d{2}))?')
 FIRST_MESSAGE_LIMIT = 80
 BEFORE_MINUTES = 5
@@ -56,14 +56,13 @@ AFTER_MINUTES = 15
 def parse_date(text):
     text = (text or 'yesterday').strip().lower()
     if text == 'today':
-        return datetime.now().astimezone().date()
+        return today_local()
     if text == 'yesterday':
-        return datetime.now().astimezone().date() - timedelta(days=1)
+        return today_local() - timedelta(days=1)
     return date.fromisoformat(text)
 
 
-def today_local():
-    return datetime.now().astimezone().date()
+today_local = vault_tools.today_local
 
 
 def state_path():
@@ -123,16 +122,7 @@ def build_since_last_run(today=None, max_days=DEFAULT_MAX_DAYS, state=None, **op
 
 def log_section(diary_text):
     """日記の本文から「ログ」節の行を返す（見出しの次から、次の ## の手前まで）。"""
-    lines, inside = [], False
-    for line in diary_text.splitlines():
-        if LOG_HEADING.match(line.strip()):
-            inside = True
-            continue
-        if inside and line.startswith('## '):
-            break
-        if inside:
-            lines.append(line)
-    return lines
+    return vault_tools.log_lines(diary_text)
 
 
 def logged_ranges(lines):
@@ -195,7 +185,7 @@ def sessions_of_day(day, project=None, home_dir=None, host=None, user_rules=None
     result = []
     for thread_id, items in groups.items():
         cwd = next((t.get('cwd') for t in items if isinstance(t.get('cwd'), str)), '') or ''
-        folder = Path(cwd.replace('\\', '/')).name if cwd else ''
+        folder = usage_categories.folder_name(cwd)
         if project and project not in folder and project not in cwd:
             continue
         if exclude_dirs and path_matches(cwd, exclude_dirs):

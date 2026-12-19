@@ -10,8 +10,6 @@ import uuid
 
 BASE = Path(__file__).resolve().parents[1]
 AUDIT = BASE / 'skills' / 'audit-skill-run' / 'SKILL.md'
-INTERNAL = {'audit-skill-run', 'using-personal-work-agent', 'agent-core',
-            'memory-core', 'memory-conventions', 'memory-bootstrap', 'memory-index'}
 NAME = r'[A-Za-z0-9][A-Za-z0-9_.-]{0,119}'
 PATH = re.compile(r'(?:^|/)(?:skills|migrated-command-skills)/(\.system/)?(' + NAME +
                   r')/(SKILL\.md\b|scripts/[\w.-]+)', re.I)
@@ -21,14 +19,17 @@ STOP_REASON = '業務スキルの実行後の漏れ確認がまだ記録され�
 GIVE_UP = '業務スキルの実行後の漏れ確認が記録されないまま終わりました（停止は上限の%d回に達したため）。必要なら、あとで監査を行ってください。' % MAX_BLOCKS
 
 
+def audit_skills_module():
+    folder = str(Path(__file__).resolve().parent)
+    if folder not in sys.path:
+        sys.path.insert(0, folder)
+    import audit_skills
+    return audit_skills
+
+
 def internal_names():
-    # Skills shipped in this plugin are never business skills (derived at runtime from skills/).
-    names = set(INTERNAL)
-    try:
-        names.update(p.name for p in (BASE / 'skills').iterdir() if p.is_dir())
-    except OSError:
-        pass
-    return names
+    # Skills shipped in this plugin are never business skills (derived at runtime from skills/; audit_skills owns the list).
+    return audit_skills_module().shipped_dir_names()
 
 
 HELP = '"' + (sys.executable or 'python3') + '" -B -X utf8 "' + str(Path(__file__).resolve()) + '" '
@@ -38,8 +39,7 @@ SKILLS_HELP = '"' + (sys.executable or 'python3') + '" -B -X utf8 "' + str(Path(
 def split_by_audit(event, names):
     # (audit=true の名前, 未定の名前)。分類できないときは、どちらにも入れない（何も止めない）。
     try:
-        sys.path.insert(0, str(Path(__file__).resolve().parent))
-        import audit_skills
+        audit_skills = audit_skills_module()
         args = event.get('tool_input')
         src = ' '.join(str(v) for v in args.values()).replace('\\', '/') if isinstance(args, dict) else ''
         audit, unknown = [], []

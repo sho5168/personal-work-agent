@@ -48,14 +48,19 @@ def key(name):
     return unicodedata.normalize('NFKC', str(name or '')).strip().strip('"\'').strip().lower()
 
 
-def shipped_names():
-    """このプラグインに同梱のスキルの名前（実行時に skills/ から読む）。"""
+def shipped_dir_names():
+    """このプラグインに同梱のスキルの名前（実行時に skills/ から読む。そのままの綴り）。"""
     names = set(SHIPPED_EXTRA)
     try:
         names.update(p.name for p in (BASE / 'skills').iterdir() if p.is_dir())
     except OSError:
         pass
-    return {key(n) for n in names}
+    return names
+
+
+def shipped_names():
+    """同梱のスキルの名前（比べ用の形）。"""
+    return {key(n) for n in shipped_dir_names()}
 
 
 def _bool(value):

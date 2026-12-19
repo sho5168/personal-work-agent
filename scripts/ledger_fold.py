@@ -50,42 +50,33 @@ def describe(atom):
     return {'id': atom['id'], 'date': atom['date'], 'line': ledger.view_line(atom), 'from': atom['file']}
 
 
-def decisions_text(root, names, atoms):
-    """決定ログの新しい本文。(パス, 元の本文, 元の改行, BOM, 新しい本文, 足した行の位置と行の一覧, 作るか)。"""
-    path = vault_names.inside(root, names['decisions'])
+def _folded_text(path, template, atoms, insert):
+    """path の新しい本文。(パス, 元の本文, 元の改行, BOM, 新しい本文, 足した行の一覧, 作るか)。
+    ファイルが無いときは template() の雛形から作る。件は insert(行のリスト, 新しい行) で足す。"""
     created = not path.is_file()
     if created:
-        body, newline, bom = memory_append.template('decisions.md'), '\n', False
-    else:
-        body, newline, bom = vault_tools.read_doc(path, strict=True)
-    lines = body.split('\n')
-    current, added = lines, []
-    for atom in atoms:
-        new_line = ledger.view_line(atom)
-        current, position = memory_append.insert_decision(current, new_line)
-        added.append(new_line)
-    text = '\n'.join(current)
-    if not text.endswith('\n'):
-        text += '\n'
-    return path, body, newline, bom, text, added, created
-
-
-def diary_text(root, names, day, atoms):
-    path = vault_names.inside(root, names['diary'], day + '.md')
-    created = not path.is_file()
-    if created:
-        body, newline, bom = memory_append.diary_template(vault_tools.parse_date(day)), '\n', False
+        body, newline, bom = template(), '\n', False
     else:
         body, newline, bom = vault_tools.read_doc(path, strict=True)
     current, added = body.split('\n'), []
     for atom in atoms:
         new_line = ledger.view_line(atom)
-        current, _ = memory_append.insert_log(current, new_line)
+        current, _ = insert(current, new_line)
         added.append(new_line)
     text = '\n'.join(current)
     if not text.endswith('\n'):
         text += '\n'
     return path, body, newline, bom, text, added, created
+
+
+def decisions_text(root, names, atoms):
+    """決定ログの新しい本文。(パス, 元の本文, 元の改行, BOM, 新しい本文, 足した行の一覧, 作るか)。"""
+    return _folded_text(vault_names.inside(root, names['decisions']), lambda: memory_append.template('decisions.md'), atoms, memory_append.insert_decision)
+
+
+def diary_text(root, names, day, atoms):
+    return _folded_text(vault_names.inside(root, names['diary'], day + '.md'), lambda: memory_append.diary_template(vault_tools.parse_date(day)),
+                        atoms, memory_append.insert_log)
 
 
 def verify(path, original, new_text, added):
