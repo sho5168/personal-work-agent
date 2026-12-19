@@ -152,7 +152,7 @@ def inside(root, *rel):
         resolved_base, resolved = base.resolve(), target.resolve()
     except (OSError, RuntimeError, ValueError):
         raise ValueError('記憶フォルダの中のパスとして扱えません: %s' % target)
-    if resolved != resolved_base and resolved_base not in resolved.parents:
+    if not resolved.is_relative_to(resolved_base):
         raise ValueError('記憶フォルダの外を指すパスです（使いません）: %s' % target)
     return target
 
@@ -171,7 +171,7 @@ def safe_inside(root, *rel):
             real = target.parent.resolve() / target.name
     except (OSError, RuntimeError, ValueError):
         return None
-    if real == base or base in real.parents:
+    if real.is_relative_to(base):
         return real
     return None
 
@@ -204,7 +204,7 @@ def real_inside(root_real, path):
         real = Path(path).resolve()
     except (OSError, RuntimeError, ValueError):
         return None
-    if real == root_real or root_real in real.parents:
+    if real.is_relative_to(root_real):
         return real
     return None
 
@@ -319,10 +319,7 @@ def _safe_relative_folder(value):
     if not isinstance(value, str):
         return None
     text = value.strip().replace('\\', '/').rstrip('/')
-    parts = text.split('/') if text else []
-    if not parts or text.startswith('/') or _DRIVE.match(text) or any(p in ('', '.', '..') for p in parts):
-        return None
-    return '/'.join(parts)
+    return text if is_safe_name(text) else None
 
 
 def business_folder(vault=None, names=None):

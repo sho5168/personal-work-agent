@@ -29,8 +29,7 @@ def _folder(value):
     if value.startswith('/'):
         return ''
     value = value.strip('/').lower()
-    parts = value.split('/')
-    return '' if not value or any(p in ('', '.', '..') for p in parts) or re.match(r'^[a-z]:', value) else value
+    return value if vault_names.is_safe_name(value) else ''
 
 
 def is_context_excluded(rel, folders):

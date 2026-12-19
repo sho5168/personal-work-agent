@@ -127,7 +127,7 @@ def _scan_files(base, rel_base, prune, prune_rels, vault, wanted):
     found = []
     root_real = Path(vault if vault is not None else base).resolve()
     base_real = Path(base).resolve()
-    if base_real != root_real and root_real not in base_real.parents:
+    if not base_real.is_relative_to(root_real):
         return found   # 起点のフォルダ自体が、記憶フォルダの外を指すリンク
     pending = [(base, rel_base, base_real, frozenset([root_real, base_real]))]
     while pending:

@@ -83,7 +83,7 @@ def write_doc(path, text, newline='\n', bom=False):
     if os.path.islink(str(path)):   # 切れたリンク・フォルダの外を指すリンクには書かない
         try:
             real, folder = path.resolve(), path.parent.resolve()
-            inside = path.exists() and (real == folder or folder in real.parents)
+            inside = path.exists() and real.is_relative_to(folder)
         except (OSError, RuntimeError, ValueError):
             inside = False
         if not inside:
