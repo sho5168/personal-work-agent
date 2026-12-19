@@ -274,7 +274,7 @@ Chúng không chạy. Chạy định kỳ cần ứng dụng đang mở và máy
 
 ## Tình trạng (xác nhận hoạt động)
 
-Phiên bản 0.65.1. Kho mã công khai (giấy phép MIT). Tác phẩm dự thi Google AI Challenge (Google Japan), hạng mục Làm việc và Học tập.
+Phiên bản 0.65.2. Kho mã công khai (giấy phép MIT). Tác phẩm dự thi Google AI Challenge (Google Japan), hạng mục Làm việc và Học tập.
 
 ## Giấy phép
 

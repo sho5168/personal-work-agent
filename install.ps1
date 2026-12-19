@@ -44,6 +44,14 @@ function Invoke-Quiet([scriptblock]$Block) {
     $global:LASTEXITCODE = 1
     try { & $Block } catch { $global:LASTEXITCODE = 1 } finally { $ErrorActionPreference = $saved }
 }
+# 外部コマンドを、失敗しても続けたい場面で呼ぶ（出力は捨てない）。$ErrorActionPreference = 'Stop' のままだと、Windows PowerShell 5.1 は
+# コマンドが標準エラーに書いただけで例外にするので、ここでは 'Continue' にして、成否は呼び出し側が $LASTEXITCODE で見る。
+function Invoke-Native([scriptblock]$Block) {
+    $saved = $ErrorActionPreference
+    $ErrorActionPreference = 'Continue'
+    $global:LASTEXITCODE = 0
+    try { & $Block } catch { $global:LASTEXITCODE = 1 } finally { $ErrorActionPreference = $saved }
+}
 # バージョン名のフォルダを、数値で比べて一番新しいものを返す（名前の辞書順だと 0.9.0 が 0.14.2 より新しいと誤る）
 function Get-LatestVersionDir([string]$Parent) {
     Get-ChildItem -Directory $Parent -ErrorAction SilentlyContinue |
@@ -198,7 +206,7 @@ if ($Target -eq 'antigravity') {
         $Source = Get-LocalSource
         if (-not (Test-Path (Join-Path $Source '.claude-plugin/marketplace.json'))) { Die "プラグインの定義が見つからない: $Source" }
     }
-    & codex plugin marketplace add $Source
+    Invoke-Native { & codex plugin marketplace add $Source }
     if ($LASTEXITCODE -ne 0) { Say '  （追加できなかった、または既に追加済み。続ける）' }
     & codex plugin add $PluginId
     if ($LASTEXITCODE -ne 0) { Die 'プラグインを入れられなかった（codex plugin add）。GitHub への接続を確かめる' }
@@ -217,10 +225,10 @@ if ($Local) {
 }
 
 Say "▶ マーケットプレイスを追加する（$Source）"
-& claude plugin marketplace add $Source
+Invoke-Native { & claude plugin marketplace add $Source }
 if ($LASTEXITCODE -ne 0) {
     Say '  追加できなかったので、既にある定義を更新する'
-    & claude plugin marketplace update $Plugin
+    Invoke-Native { & claude plugin marketplace update $Plugin }
     if ($LASTEXITCODE -ne 0) { Die 'マーケットプレイスを追加も更新もできない。GitHub への接続を確かめる' }
 } else {
     Invoke-Quiet { & claude plugin marketplace update $Plugin *> $null } | Out-Null
@@ -281,7 +289,7 @@ if ($LASTEXITCODE -ne 0) { Die "初回設定が終わらなかった。もう一
 # --- 旧方式の自動読み込み（利用者の settings.json の登録）の移行（Claude Code のみ。失敗しても続ける） ---
 # 会話の始めの自動読み込みは、プラグインの hooks/hooks.json が行う。旧方式の登録が残っていると二重に入るので、あれば外す。
 if ($Target -eq 'claude-code') {
-    Py (Join-Path $Scripts 'setup.py') --claude-autoload off
+    Invoke-Native { Py (Join-Path $Scripts 'setup.py') --claude-autoload off }
 }
 
 # --- 点検 ---

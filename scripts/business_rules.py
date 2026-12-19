@@ -279,4 +279,11 @@ def needed(vault):
     if names['settings_file'] is None:
         return False
     target = vault_names.safe_inside(vault, names.get(KEY) or DEFAULT_NAME)
-    return target is not None and not target.exists()
+    if target is None or target.exists():
+        return False
+    path = vault_names.settings_file(vault)
+    try:
+        path.read_bytes().decode('utf-8')
+    except (AttributeError, OSError, UnicodeDecodeError):
+        return False
+    return True   # 設定ファイルが UTF-8 として読めないときは、適用でも何もしない（毎回の控えを増やさない）

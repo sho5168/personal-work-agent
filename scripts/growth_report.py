@@ -59,11 +59,7 @@ def read_lines(path):
 
 def decision_lines(root, names):
     """決定ログ（と月別ファイル）の「- YYYY-MM-DD …」の行 [(日付, 行)]。"""
-    path = root / names['decisions']
-    files = [path]
-    month_dir = path.parent / path.stem
-    if month_dir.is_dir():
-        files.extend(sorted(p for p in month_dir.glob('*.md') if p.is_file()))
+    files = ledger.decision_files(root, names)   # 記憶フォルダの外を指すリンクは読まない
     found = []
     for file in files:
         for line in read_lines(file):
