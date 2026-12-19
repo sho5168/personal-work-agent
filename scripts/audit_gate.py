@@ -181,7 +181,11 @@ def receipt(event):
     match=re.search(MARK+r'([0-9a-f]+)',out)
     if not match:return None
     payload=match[1]
-    return json.loads(bytes.fromhex(payload).decode())
+    try:
+        data = json.loads(bytes.fromhex(payload).decode())
+    except (ValueError, UnicodeDecodeError):   # 壊れた記録は無視する（フックは止めない）
+        return None
+    return data if isinstance(data, list) and len(data) == 2 else None
 
 
 def handle(e, directory, host='codex'):
@@ -283,9 +287,11 @@ def main():
             raise SystemExit('begin SKILL_NAME')
         print('監査登録リクエスト。フックからのID通知を確認する。')
     elif sys.argv[1:2]==['submit']:
-        record=json.loads(Path(sys.argv[3]).read_text(encoding='utf-8-sig'))
+        if len(sys.argv)!=4:
+            raise SystemExit('submit RUN_ID RECORD_FILE')
         if not re.fullmatch('[0-9a-f]{32}',sys.argv[2]):
             raise SystemExit('invalid run ID')
+        record=json.loads(Path(sys.argv[3]).read_text(encoding='utf-8-sig'))
         packet=json.dumps([sys.argv[2],record],ensure_ascii=False).encode().hex()
         if len(packet)>7500:
             raise SystemExit('記録が長すぎます。対象は範囲IDにまとめ、証拠は保存先と要点を記載してください。')
