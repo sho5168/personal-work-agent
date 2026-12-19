@@ -2,6 +2,7 @@
 
 架空の記憶フォルダだけを使う（会話ログは HostCwd の1件だけ）。利用者の実際の記録には触らない。
 """
+import hashlib
 import json
 import os
 import re
@@ -226,6 +227,16 @@ class Svg(unittest.TestCase):
     def setUp(self):
         self.blocks = [block(23, 9, 60, '開発', '実装'), block(24, 10, 30, '調べもの', '比較'), block(24, 10, 45, '学習', '演習'),
                        block(29, 21, 40, '予定・タスク', '予定'), block(26, 6, 20, 'その他', '雑談'), block(27, 9, 25, '投資', '株')]
+
+    def test_output_is_unchanged_by_refactors(self):
+        """図と HTML の出力が、整理の前後で1文字も変わらないこと（重複を畳んだときの回帰の確認）。"""
+        outs = [ai_usage.build_svg(self.blocks, START), ai_usage.build_svg([], START),
+                ai_usage.build_html(self.blocks, START, 7, ['注<記>']), ai_usage.build_html([], START),
+                ai_usage.build_month_svg(self.blocks, START, 30), ai_usage.build_month_svg([], START, 30),
+                ai_usage.build_month_html(self.blocks, START, 30, ['注']), ai_usage.build_month_html([], START, 30)]
+        self.assertEqual([hashlib.sha256(o.encode('utf-8')).hexdigest()[:16] for o in outs],
+                         ['83d4f41f38154687', 'b4feeeb197c830d2', '0a00e1e9eeeac74e', '205fb36915ac06aa',
+                          'aae31609961dd732', '8a87c52122f3c4d0', '428fbf57bb4ca507', 'adb2aeac25268b3d'])
 
     def test_seven_day_columns_and_one_slice_per_category(self):
         svg = ai_usage.build_svg(self.blocks, START)
