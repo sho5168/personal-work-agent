@@ -48,14 +48,19 @@ def key(name):
     return unicodedata.normalize('NFKC', str(name or '')).strip().strip('"\'').strip().lower()
 
 
-def shipped_names():
-    """このプラグインに同梱のスキルの名前（実行時に skills/ から読む）。"""
+def shipped_dir_names():
+    """このプラグインに同梱のスキルの名前（実行時に skills/ から読む。そのままの綴り）。"""
     names = set(SHIPPED_EXTRA)
     try:
         names.update(p.name for p in (BASE / 'skills').iterdir() if p.is_dir())
     except OSError:
         pass
-    return {key(n) for n in names}
+    return names
+
+
+def shipped_names():
+    """同梱のスキルの名前（比べ用の形）。"""
+    return {key(n) for n in shipped_dir_names()}
 
 
 def _bool(value):
@@ -247,11 +252,7 @@ def main(argv=None):
     two.add_argument('value', choices=('on', 'off'))
     two.add_argument('--vault')
     args = parser.parse_args(argv)
-    for stream in (sys.stdout, sys.stderr):
-        try:
-            stream.reconfigure(encoding='utf-8')
-        except (AttributeError, ValueError):
-            pass
+    work_config.utf8_stdio()
     if args.action == 'classify':
         print(json.dumps(dict(contract=CONTRACT, **classify(args.name, args.skill_md, args.vault)), ensure_ascii=False))
         return 0

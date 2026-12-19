@@ -58,34 +58,9 @@ def _heading(settings_text):
     return SETTINGS_HEADING
 
 
-def parse_rules(settings_text):
-    """設定ファイルの「## ログの分類（log-categories）」の節から、[(分類, [キーワード, …]), …] を読む。「（例」の行は無視。"""
-    rules, inside, heading = [], False, _heading(settings_text)
-    for line in (settings_text or '').splitlines():
-        if line.startswith('## '):
-            inside = line[3:].strip().startswith(heading)
-            continue
-        if not inside:
-            continue
-        match = re.match(r'^\s*[-*]\s+(.+)$', line)
-        if not match or '（例' in line or '(例' in line:
-            continue
-        body = match.group(1).strip()
-        parts = re.split(r'[:：]', body, maxsplit=1)
-        if len(parts) != 2:
-            continue
-        name = parts[0].strip()
-        words = [w.strip().lower() for w in re.split(r'[,、，]', parts[1]) if w.strip()]
-        if name in SETTING_PRIVATE or name in SETTING_UNCOUNTED:
-            continue
-        if name and words:
-            rules.append((name, words))
-    return rules
-
-
-def parse_options(settings_text):
-    """同じ節から、(足すプライベートの語, 数えない分類名) を読む。「- 除外: 語, 語」「- 数えない: 分類名, 分類名」。「（例」の行は無視。"""
-    private, uncounted, inside, heading = [], [], False, _heading(settings_text)
+def _section_items(settings_text):
+    """設定ファイルの分類の節の「- 名前: 語, 語」の行から、(名前, [語, …]) を順に返す。「（例」の行・「:」の無い行は読まない。"""
+    inside, heading = False, _heading(settings_text)
     for line in (settings_text or '').splitlines():
         if line.startswith('## '):
             inside = line[3:].strip().startswith(heading)
@@ -96,10 +71,27 @@ def parse_options(settings_text):
         parts = re.split(r'[:：]', match.group(1).strip(), maxsplit=1)
         if len(parts) != 2:
             continue
-        words = [w.strip() for w in re.split(r'[,、，]', parts[1]) if w.strip()]
-        if parts[0].strip() in SETTING_PRIVATE:
+        yield parts[0].strip(), [w.strip() for w in re.split(r'[,、，]', parts[1]) if w.strip()]
+
+
+def parse_rules(settings_text):
+    """設定ファイルの「## ログの分類（log-categories）」の節から、[(分類, [キーワード, …]), …] を読む。「（例」の行は無視。"""
+    rules = []
+    for name, words in _section_items(settings_text):
+        if name in SETTING_PRIVATE or name in SETTING_UNCOUNTED:
+            continue
+        if name and words:
+            rules.append((name, [w.lower() for w in words]))
+    return rules
+
+
+def parse_options(settings_text):
+    """同じ節から、(足すプライベートの語, 数えない分類名) を読む。「- 除外: 語, 語」「- 数えない: 分類名, 分類名」。「（例」の行は無視。"""
+    private, uncounted = [], []
+    for name, words in _section_items(settings_text):
+        if name in SETTING_PRIVATE:
             private.extend(w.lower() for w in words)
-        elif parts[0].strip() in SETTING_UNCOUNTED:
+        elif name in SETTING_UNCOUNTED:
             uncounted.extend(words)
     return private, uncounted
 
@@ -168,14 +160,6 @@ def merge_turns(items):
     for run in runs:
         run['end'] = max(run['end'], run['start'] + MIN_BLOCK_MINUTES * 60)
     return runs
-
-
-def run_clues(run):
-    """帯の、プライベートの語を照合する手がかり（題・作業フォルダ名）。"""
-    first = run['turns'][0]
-    cwd = next((t.get('cwd') for t in run['turns'] if isinstance(t.get('cwd'), str)), '') or ''
-    label = clean_label(first.get('user_text') or first.get('title') or '')
-    return [' '.join([label, folder_name(cwd)]), first.get('title') or '']
 
 
 def run_full_text(run):

@@ -274,7 +274,7 @@ Ja. Ihr Gedächtnis besteht aus Dateien in Ihrem eigenen Ordner, also können Si
 
 ## Stand (Funktionsprüfung)
 
-Version 0.65.2. Öffentliches Repository (MIT-Lizenz). Beitrag zum Google AI Challenge (Google Japan), Kategorie Arbeiten und Lernen.
+Version 0.65.3. Öffentliches Repository (MIT-Lizenz). Beitrag zum Google AI Challenge (Google Japan), Kategorie Arbeiten und Lernen.
 
 ## Lizenz
 

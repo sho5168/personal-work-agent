@@ -274,7 +274,7 @@ Sí. Tu memoria son archivos en tu propia carpeta, así que puedes seguir usando
 
 ## Estado (comprobación de funcionamiento)
 
-Versión 0.65.2. Repositorio público (licencia MIT). Proyecto presentado al Google AI Challenge (Google Japan), categoría Trabajo y Aprendizaje.
+Versión 0.65.3. Repositorio público (licencia MIT). Proyecto presentado al Google AI Challenge (Google Japan), categoría Trabajo y Aprendizaje.
 
 ## Licencia
 

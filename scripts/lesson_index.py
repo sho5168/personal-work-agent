@@ -22,8 +22,8 @@ from pathlib import Path
 
 import vault_names
 import vault_tools
+import work_config
 
-FIELDS = ('場面', 'やること', '根拠', '確からしさ', 'その後')
 NO_LESSON = '教訓なし'
 FOLDER = re.compile(r'^(\d{4}-\d{2}-\d{2})-(.+)$')
 LINE = re.compile(r'^\s*(?:[-*]\s*)?(場面|やること|根拠|確からしさ|その後)\s*[:：]\s*(.*)$')
@@ -89,11 +89,7 @@ def main(argv=None):
     parser.add_argument('--vault', help='記憶フォルダ（省略すると設定から）')
     parser.add_argument('--json', action='store_true', help='JSON で出す')
     args = parser.parse_args(argv)
-    for stream in (sys.stdout, sys.stderr):
-        try:
-            stream.reconfigure(encoding='utf-8')
-        except (AttributeError, ValueError):
-            pass
+    work_config.utf8_stdio()
     root, reason = vault_tools.resolve_vault(args.vault)
     if root is None:
         print(json.dumps(dict(**vault_tools.fail(reason)), ensure_ascii=False) if args.json else '教訓カードを読めません: ' + reason)

@@ -22,7 +22,6 @@ from file_lock import file_lock
 DATED = re.compile(r'^- (\d{4}-\d{2}-\d{2})')
 DATED_WITH_FIELD = re.compile(r'^- \d{4}-\d{2}-\d{2}\s*\[[^\]\n]+\]')
 LOG_HEADING = re.compile(r'^##\s*ログ\s*$')
-LOG_LINE = re.compile(r'^\s*[-*]\s+(\d{1,2}):(\d{2})\b')
 OPEN_SUFFIX = re.compile(r'(?:—|-)\s*未解決\s*$')
 KINDS = ('矛盾', '確認', '提案')
 
@@ -83,7 +82,7 @@ def write_doc(path, text, newline='\n', bom=False):
     if os.path.islink(str(path)):   # 切れたリンク・フォルダの外を指すリンクには書かない
         try:
             real, folder = path.resolve(), path.parent.resolve()
-            inside = path.exists() and (real == folder or folder in real.parents)
+            inside = path.exists() and real.is_relative_to(folder)
         except (OSError, RuntimeError, ValueError):
             inside = False
         if not inside:
@@ -104,6 +103,23 @@ def write_doc(path, text, newline='\n', bom=False):
             temporary.unlink()
     if path.read_bytes() != data:
         raise ValueError('書いたあとの読み戻しが一致しません: %s' % path)
+
+
+def free_name(path, before_suffix=False):
+    """path が空いていればそのまま、あれば番号を付けた、まだ無い Path。
+    既定は「名前.1」（末尾に付ける）。before_suffix なら「名前.1.拡張子」（拡張子の前に付ける）。"""
+    path = Path(path)
+    if not path.exists():
+        return path
+    number = 1
+    while True:
+        if before_suffix:
+            candidate = path.with_name('%s.%d%s' % (path.stem, number, path.suffix))
+        else:
+            candidate = path.with_name('%s.%d' % (path.name, number))
+        if not candidate.exists():
+            return candidate
+        number += 1
 
 
 def locked(vault):

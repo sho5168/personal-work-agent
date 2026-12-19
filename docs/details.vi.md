@@ -241,7 +241,7 @@ Việc đọc nhật ký trò chuyện (để bổ sung nhật ký ngày) và l�
 
 ##### Hook của Claude Code (`hooks/hooks.json`)
 
-- `SessionStart`: mỗi lần bắt đầu phiên, nạp gộp các điểm chính của thư mục bộ nhớ (tệp cấu hình, mục lục, các dòng mới nhất của nhật ký quyết định, ghi chú kiểm tra chưa giải quyết, có nhật ký ngày hay không), quy tắc ghi bộ nhớ và quy tắc định dạng đầu ra (nguồn gốc là `scripts/output_format.py`) (`scripts/hook.py`). Nếu chưa quyết định thư mục bộ nhớ thì thêm một dòng chỉ dẫn bắt đầu thiết lập ban đầu (quy trình setup) ngay từ đầu cuộc trò chuyện; nếu cấu hình qua trình kết nối thì nạp quy tắc đọc ghi. Đầu ra tối đa khoảng 6000 ký tự. Biến môi trường `WORK_AGENT_MEMORY_BOOT=0` chỉ dừng phần bộ nhớ (quy tắc định dạng đầu ra vẫn được nạp)
+- `SessionStart`: mỗi lần bắt đầu phiên, nạp gộp các điểm chính của thư mục bộ nhớ (tệp cấu hình, mục lục, các dòng mới nhất của nhật ký quyết định, ghi chú kiểm tra chưa giải quyết, có nhật ký ngày hay không), quy tắc ghi bộ nhớ và quy tắc định dạng đầu ra (nguồn gốc là `scripts/memory_boot.py`) (`scripts/hook.py`). Nếu chưa quyết định thư mục bộ nhớ thì thêm một dòng chỉ dẫn bắt đầu thiết lập ban đầu (quy trình setup) ngay từ đầu cuộc trò chuyện; nếu cấu hình qua trình kết nối thì nạp quy tắc đọc ghi. Đầu ra tối đa khoảng 6000 ký tự. Biến môi trường `WORK_AGENT_MEMORY_BOOT=0` chỉ dừng phần bộ nhớ (quy tắc định dạng đầu ra vẫn được nạp)
 - Có `timeout`, và script bắt ngoại lệ rồi luôn kết thúc bình thường, nên dù thất bại cuộc trò chuyện cũng không dừng
 - Lệnh dùng `python3`, nếu không có thì dùng `python` (`python3 ... || python ... || true`). Trên Windows, giả định Claude Code chạy hook bằng bash của Git for Windows, và dùng `-X utf8` để khớp việc nhập xuất tiếng Nhật. Ở môi trường tìm thấy trước bản thay thế `python3` của Microsoft Store (một bí danh khởi chạy không có chương trình thật), nó chuyển sang `python`. `${CLAUDE_PLUGIN_ROOT}` được thay bằng vị trí của plugin. Nếu mục đã đăng ký theo cách cũ trong `~/.claude/settings.json` vẫn còn, các điểm chính của bộ nhớ sẽ bị nạp hai lần, hãy gỡ bằng `setup.py --claude-autoload off` (`doctor.py` sẽ báo).
 
@@ -331,7 +331,7 @@ python3 -X utf8 -m unittest discover -s tests
 
 ## Tình trạng (xác nhận hoạt động)
 
-Phiên bản 0.65.2. Kho mã công khai (giấy phép MIT). Tác phẩm dự thi Google AI Challenge (Google Japan), hạng mục Làm việc và Học tập.
+Phiên bản 0.65.3. Kho mã công khai (giấy phép MIT). Tác phẩm dự thi Google AI Challenge (Google Japan), hạng mục Làm việc và Học tập.
 
 **Những phần chạy được** (đã xác nhận bằng kiểm thử tự động. Kiểm thử chạy trên Python 3.9 và 3.13 của Linux và Python 3.13 của Windows)
 

@@ -241,7 +241,7 @@ O `memory_boot.py` aceita `--host <entrada>` e `--format <claude|antigravity|cur
 
 ##### Hooks do Claude Code (`hooks/hooks.json`)
 
-- `SessionStart`: no início de cada sessão, carrega juntos o essencial da pasta de memória (arquivo de configuração, índice, linhas mais recentes do registro de decisões, notas de revisão não resolvidas, se há diário), as regras para escrever a memória e as regras do formato de saída (a fonte de referência é `scripts/output_format.py`) (`scripts/hook.py`). Se a pasta de memória não estiver decidida, acrescenta uma linha instruindo a iniciar a configuração inicial (o procedimento setup) no começo da conversa; se a configuração for por conector, carrega as regras de leitura e escrita. A saída tem no máximo cerca de 6000 caracteres. Com a variável de ambiente `WORK_AGENT_MEMORY_BOOT=0` é possível parar só a parte da memória (as regras do formato de saída continuam sendo carregadas)
+- `SessionStart`: no início de cada sessão, carrega juntos o essencial da pasta de memória (arquivo de configuração, índice, linhas mais recentes do registro de decisões, notas de revisão não resolvidas, se há diário), as regras para escrever a memória e as regras do formato de saída (a fonte de referência é `scripts/memory_boot.py`) (`scripts/hook.py`). Se a pasta de memória não estiver decidida, acrescenta uma linha instruindo a iniciar a configuração inicial (o procedimento setup) no começo da conversa; se a configuração for por conector, carrega as regras de leitura e escrita. A saída tem no máximo cerca de 6000 caracteres. Com a variável de ambiente `WORK_AGENT_MEMORY_BOOT=0` é possível parar só a parte da memória (as regras do formato de saída continuam sendo carregadas)
 - Tem `timeout` e o script captura as exceções e sempre termina normalmente, de modo que, mesmo que falhe, a conversa não para
 - O comando usa `python3` e, se não existir, `python` (`python3 ... || python ... || true`). No Windows, parte-se do princípio de que o Claude Code executa os hooks com o bash do Git for Windows, e com `-X utf8` ajusta-se à entrada e saída em japonês. Em ambientes em que primeiro se encontra o substituto do `python3` da Microsoft Store (um alias de inicialização sem programa real), muda para `python`. `${CLAUDE_PLUGIN_ROOT}` é substituído pela localização do plugin. Se restar uma entrada registrada pelo método antigo em `~/.claude/settings.json`, o essencial da memória é carregado duas vezes; remova-a com `setup.py --claude-autoload off` (o `doctor.py` avisa).
 
@@ -331,7 +331,7 @@ python3 -X utf8 -m unittest discover -s tests
 
 ## Situação (verificação de funcionamento)
 
-Versão 0.65.2. Repositório público (licença MIT). Projeto inscrito no Google AI Challenge (Google Japan), categoria Trabalho e Aprendizado.
+Versão 0.65.3. Repositório público (licença MIT). Projeto inscrito no Google AI Challenge (Google Japan), categoria Trabalho e Aprendizado.
 
 **O que funciona** (verificado por testes automáticos. Os testes são executados em Python 3.9 e 3.13 no Linux e em Python 3.13 no Windows)
 

@@ -109,18 +109,19 @@ def parse_front(text):
     return fields, clean
 
 
-def front_matter(text):
-    fields, _ = parse_front(text)
+def front_matter(text, parsed=None):
+    """name・description だけ。parsed は parse_front(text) の結果（渡すと読み直さない）。"""
+    fields, _ = parsed or parse_front(text)
     return {key: values[-1] for key, values in fields.items() if key in ('name', 'description')}
 
 
 MANUAL_KEY = 'disable-model-invocation'
 
 
-def is_manual_only(text):
+def is_manual_only(text, parsed=None):
     """front matter に `disable-model-invocation: true` があるか（人がスラッシュコマンドなどで呼ぶだけのスキル。
     モデルに毎回渡す一覧から外れる。Claude Code がこのキーを読む）。キーは写しても消えない（フォルダごと写す）。"""
-    fields, _ = parse_front(text)
+    fields, _ = parsed or parse_front(text)
     values = fields.get(MANUAL_KEY) or []
     return bool(values) and values[-1].strip().lower() in ('true', 'yes', 'on', '1')
 
@@ -132,9 +133,9 @@ def normalize_name(value):
     return value.strip().strip('"\'').strip().lower()
 
 
-def _name_values(text):
+def _name_values(text, parsed=None):
     """front matter の「名前らしい」値（キーに name を含むもの）の全部と、名前がきれいに読めたか。"""
-    fields, clean = parse_front(text)
+    fields, clean = parsed or parse_front(text)
     values = []
     for key, items in fields.items():
         if 'name' in key.lower():
@@ -172,11 +173,12 @@ def vault_skills(vault, names=None):
         text = read_text(skill_file, 20000)
         if text is None:
             continue
-        fields = front_matter(text)
-        aliases, clean = _name_values(text)
+        parsed = parse_front(text)   # 3つの読み取りで、1度だけ解析する
+        fields = front_matter(text, parsed)
+        aliases, clean = _name_values(text, parsed)
         found.append({'dir': folder.name, 'name': fields.get('name') or folder.name,
                       'description': fields.get('description', ''), 'path': folder,
-                      'aliases': aliases, 'clean': clean, 'manual': is_manual_only(text)})
+                      'aliases': aliases, 'clean': clean, 'manual': is_manual_only(text, parsed)})
     return found
 
 

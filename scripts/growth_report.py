@@ -25,8 +25,8 @@ import ledger
 import vault_names
 import vault_settings
 import vault_tools
+import work_config
 
-MARKS = ('訂正', '不満')
 LOG_BODY = re.compile(r'^\s*[-*]\s+(?:\d{1,2}:\d{2}(?:\s*[〜~～]\s*\d{1,2}:\d{2})?)\s*(?:（[^）]*）)?\s*(?:\[(?:訂正|不満|監査[^\]]*)\]\s*)?(.*)$')
 JUDGMENTS = ('効いた', '変わらない', 'まだ使われていない', '混ざっていて分からない')
 EFFECT = '自己改善の効果'
@@ -146,8 +146,9 @@ def build(root, today, weeks=4):
     decisions = decision_lines(root, names)
     if ledger.enabled(root, names):
         # 台帳モード: 決定ログ・日記へまだ合流していない件も数える（置き換えられた件は除く）
-        gone = ledger.superseded(ledger.read_atoms(root, names))
-        for atom in ledger.unfolded(root, names, since=first.isoformat()):
+        every = ledger.read_atoms(root, names)
+        gone = ledger.superseded(every)
+        for atom in ledger.unfolded(root, names, since=first.isoformat(), atoms=every):
             if atom['id'] in gone:
                 continue
             try:
@@ -224,11 +225,7 @@ def main(argv=None):
     parser.add_argument('--today', help='今日の日付 YYYY-MM-DD（試験用。既定はローカル時刻の今日）')
     parser.add_argument('--json', action='store_true', help='JSON で出す（既定は平易な日本語）')
     args = parser.parse_args(argv)
-    for stream in (sys.stdout, sys.stderr):
-        try:
-            stream.reconfigure(encoding='utf-8')
-        except (AttributeError, ValueError):
-            pass
+    work_config.utf8_stdio()
     root, reason = vault_tools.resolve_vault(args.vault)
     if root is None:
         print(json.dumps(dict(contract=CONTRACT, **vault_tools.fail(reason)), ensure_ascii=False) if args.json else '成長の数字を出せません: ' + reason)

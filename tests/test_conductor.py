@@ -13,7 +13,7 @@ SCRIPTS = ROOT / 'scripts'
 sys.path.insert(0, str(SCRIPTS))
 
 import conductor  # noqa: E402
-import output_format  # noqa: E402
+import memory_boot  # noqa: E402
 
 MARK = '[指揮（'
 
@@ -101,7 +101,7 @@ class Conductor(unittest.TestCase):
         text = conductor.hook_text()
         self.assertTrue(text.startswith(MARK))
         self.assertLessEqual(len(text), 3500)
-        self.assertNotIn(output_format.INSTRUCTION, text)
+        self.assertNotIn(memory_boot.INSTRUCTION, text)
         self.assertNotIn('会話の最初に', text)
         for word in ('守ること', '手順書', '記憶フォルダ', 'setup'):
             self.assertIn(word, text)
@@ -112,7 +112,7 @@ class Conductor(unittest.TestCase):
                 out = json.loads(self.context(['session-start', '--host', host], payload))
                 text = out['hookSpecificOutput']['additionalContext']
                 self.assertIn(MARK, text)
-                self.assertEqual(text.count(output_format.INSTRUCTION), 1)
+                self.assertEqual(text.count(memory_boot.INSTRUCTION), 1)
 
     def test_other_entrances_and_print_do_not_get_it(self):
         for host, fmt in (('antigravity', 'antigravity'), ('cursor', 'cursor')):
@@ -189,7 +189,7 @@ class Conductor(unittest.TestCase):
         text = conductor.source_text()
         self.assertIn('## 記憶フォルダ', text)
         self.assertIn('config.json', text)
-        self.assertEqual(text.count(output_format.INSTRUCTION), 1)
+        self.assertEqual(text.count(memory_boot.INSTRUCTION), 1)
         self.assertLessEqual(len(text), 7000)
 
     def test_hook_text_shows_configured_vault_or_not_set(self):
@@ -209,7 +209,7 @@ class Conductor(unittest.TestCase):
                 other = base / 'env-vault'
                 os.environ['WORK_AGENT_VAULT'] = str(other)
                 self.assertIn('記憶フォルダ: %s' % other, conductor.hook_text())
-                self.assertEqual(conductor.hook_text().count(output_format.INSTRUCTION), 0)
+                self.assertEqual(conductor.hook_text().count(memory_boot.INSTRUCTION), 0)
         finally:
             for k, v in saved.items():
                 if v is None:

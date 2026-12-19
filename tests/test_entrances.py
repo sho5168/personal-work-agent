@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parent.parent
 SCRIPTS = ROOT / 'scripts'
 sys.path.insert(0, str(SCRIPTS))
 
-import output_format  # noqa: E402
+import memory_boot  # noqa: E402
 import work_config  # noqa: E402
 import work_host  # noqa: E402
 import work_skills  # noqa: E402
@@ -172,7 +172,7 @@ class HookFiles(unittest.TestCase):
 class AntigravityRules(unittest.TestCase):
     def test_rules_contain_output_instruction_and_stay_small(self):
         text = (ROOT / 'rules' / 'AGENTS.md').read_text(encoding='utf-8')
-        self.assertIn(output_format.INSTRUCTION, text)
+        self.assertIn(memory_boot.INSTRUCTION, text)
         self.assertLessEqual(len(text), 7000)
         for phrase in ('[記憶のルール（personal-work-agent）]', 'hook.py session-start --host antigravity --print', '--host antigravity',
                        '~/.gemini/config/plugins/personal-work-agent/scripts/', '守ること'):
@@ -197,7 +197,7 @@ class MemoryBootEntrances(unittest.TestCase):
                 self.assertEqual(done.returncode, 0, done.stderr.decode('utf-8', 'replace'))
                 out = json.loads(done.stdout.decode('utf-8'))
                 text = out['injectSteps'][0]['systemMessage']['systemMessage']
-                self.assertIn(output_format.INSTRUCTION, text)
+                self.assertIn(memory_boot.INSTRUCTION, text)
                 self.assertIn('記憶フォルダの場所がまだ決まっていません', text)
 
     def test_cursor_format_returns_additional_context(self):
@@ -206,7 +206,7 @@ class MemoryBootEntrances(unittest.TestCase):
                 done = run([SCRIPTS / 'memory_boot.py', '--host', 'cursor', '--format', 'cursor'], stdin, self.env)
                 self.assertEqual(done.returncode, 0, done.stderr.decode('utf-8', 'replace'))
                 out = json.loads(done.stdout.decode('utf-8'))
-                self.assertIn(output_format.INSTRUCTION, out['additional_context'])
+                self.assertIn(memory_boot.INSTRUCTION, out['additional_context'])
                 self.assertIn('記憶フォルダの場所がまだ決まっていません', out['additional_context'])
 
     def test_codex_accepts_camel_case_event_and_caps_text(self):
@@ -221,7 +221,7 @@ class MemoryBootEntrances(unittest.TestCase):
         inner = json.loads(done.stdout.decode('utf-8'))['hookSpecificOutput']
         self.assertEqual(inner['hookEventName'], 'SessionStart')
         self.assertLessEqual(len(inner['additionalContext']), 3100)
-        self.assertIn(output_format.INSTRUCTION, inner['additionalContext'])
+        self.assertIn(memory_boot.INSTRUCTION, inner['additionalContext'])
 
     def test_codex_ignores_other_events_and_claude_stays_strict(self):
         done = run([SCRIPTS / 'memory_boot.py', '--host', 'codex'], json.dumps({'hookEventName': 'Stop'}), self.env)

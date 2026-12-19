@@ -167,10 +167,7 @@ def main(argv=None):
             result = {'ok': done()}
         else:
             result = status()
-        try:
-            sys.stdout.reconfigure(encoding='utf-8')
-        except (AttributeError, ValueError):
-            pass
+        work_config.utf8_stdio()
         sys.stdout.write(json.dumps(result, ensure_ascii=False, indent=2) + '\n')
     except Exception:
         pass

@@ -24,6 +24,8 @@ from datetime import datetime
 from pathlib import Path
 
 import model_catalog
+import vault_tools
+import work_config
 
 CONTRACT = 'audit_agent/1'
 AGENT_FILE = 'pwa-auditor.toml'
@@ -97,11 +99,7 @@ def classify(path=None):
 
 
 def write_text(path, text):
-    path.parent.mkdir(parents=True, exist_ok=True)
-    tmp = path.with_name(path.name + '.tmp')
-    with open(str(tmp), 'w', encoding='utf-8', newline='\n') as handle:   # Path.write_text の newline は 3.10 から
-        handle.write(text)
-    os.replace(str(tmp), str(path))
+    vault_tools.write_doc(path, text)
 
 
 def status(path=None):
@@ -149,11 +147,7 @@ def main(argv=None):
     parser.add_argument('command', choices=('status', 'install'))
     parser.add_argument('--host', required=True, choices=HOSTS)
     args = parser.parse_args(argv)
-    for stream in (sys.stdout, sys.stderr):
-        try:
-            stream.reconfigure(encoding='utf-8')
-        except (AttributeError, ValueError):
-            pass
+    work_config.utf8_stdio()
     try:
         report = status() if args.command == 'status' else install()
     except (OSError, ValueError) as error:

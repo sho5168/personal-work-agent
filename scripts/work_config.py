@@ -62,6 +62,15 @@ class VaultNotConfigured(FriendlyError):
         super().__init__(message)
 
 
+def utf8_stdio():
+    """標準出力・標準エラーを UTF-8 にする（Windows の既定の文字コードでも日本語が化けない）。できない環境では何もしない。"""
+    for stream in (sys.stdout, sys.stderr):
+        try:
+            stream.reconfigure(encoding='utf-8')
+        except (AttributeError, ValueError):
+            pass
+
+
 def friendly_errors():
     """コマンドの入口で呼ぶ。記憶フォルダが未設定のとき（など FriendlyError）は、トレースバックなしで案内だけを出して止まる。"""
     previous = sys.excepthook

@@ -284,14 +284,15 @@ def emit(context):
     sys.stdout.write('\n')
 
 
-def session_start(event, now=None, host='claude-code'):
+def session_start_text(event, now=None, host='claude-code'):
+    """セッション開始のメモリの点検。気になる点があるときだけ、文脈の文を返す（無ければ None）。何も出力しない。"""
     if not hooks_enabled():
-        return
+        return None
     found = locate_for(event, host)
     if found is None:
-        return
+        return None
     if not claim(event, 'session-start' if host in (None, 'claude-code') else 'session-start-' + host):
-        return
+        return None
     now = time.time() if now is None else now
     name, memory_dir = found['name'], found['memory_dir']
     host_kind = cm.host_of(found)
@@ -303,7 +304,7 @@ def session_start(event, now=None, host='claude-code'):
     pend = pending_path(name)
     pending = pend.name if pend.is_file() else None
     if recent_check and not hard and not pending:
-        return
+        return None
     items, notify, evaluated = [], False, False
     if count > MAX_TOPIC_FILES or total > MAX_TOTAL_BYTES:
         # 大きすぎるメモリは、重い点検を避けて目次の上限だけ見る
@@ -321,7 +322,14 @@ def session_start(event, now=None, host='claude-code'):
         except OSError:
             pass
     if notify or pending:
-        emit(build_context(items, cm.dream_mode(), pending, cm.host_of(found)))
+        return build_context(items, cm.dream_mode(), pending, cm.host_of(found))
+    return None
+
+
+def session_start(event, now=None, host='claude-code'):
+    text = session_start_text(event, now, host)
+    if text:
+        emit(text)
 
 
 def session_end(event, now=None):

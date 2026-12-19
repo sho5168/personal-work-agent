@@ -25,7 +25,6 @@ KINDS = ('decision', 'log')
 LEDGER_LINE = re.compile(r'^-\s+(\d{4}-\d{2}-\d{2})\s+([01]\d|2[0-3]):([0-5]\d)\s+(decision|log)\s+(\S.*?)\s*$')
 REPLACES = re.compile(r'（置換:\s*\^([0-9a-f]{6})）')
 ID_TEXT = re.compile(r'^\^?([0-9a-f]{6})$')
-MONTH_NAME = re.compile(r'^\d{4}-\d{2}$')
 
 
 def ledger_name(names=None, vault=None):
@@ -59,11 +58,6 @@ def atom_id(day, kind, text):
     body, _ = split_id(text)
     data = '\0'.join((str(day), kind, body)).encode('utf-8')
     return hashlib.sha1(data).hexdigest()[:6]
-
-
-def key_of(day, text):
-    """合流済みかを見るための、日付と本文の鍵（末尾の ^ID と空白のゆれは見ない）。"""
-    return (str(day), split_id(text)[0])
 
 
 def clean_id(value):
@@ -247,10 +241,14 @@ def in_view(atom, decision_keys, log_keys_of, mask=None):
     return any((atom['id'], text) in ids or (day, text) in keys for text in texts)
 
 
-def unfolded(vault, names=None, kind=None, since=None):
-    """台帳にあって、決定ログ・日記にまだ無い件（日付・時刻の順）。置き換えられた件も含む（除くかは呼び出し側）。"""
+def unfolded(vault, names=None, kind=None, since=None, atoms=None):
+    """台帳にあって、決定ログ・日記にまだ無い件（日付・時刻の順）。置き換えられた件も含む（除くかは呼び出し側）。
+    atoms は read_atoms(vault, names) で読み済みの全件（渡すと台帳を読み直さない。kind・since はここで絞る）。"""
     names = names or vault_names.load(vault)
-    atoms = read_atoms(vault, names, since=since, kind=kind)
+    if atoms is None:
+        atoms = read_atoms(vault, names, since=since, kind=kind)
+    else:
+        atoms = [a for a in atoms if not ((since and a['date'] < since) or (kind and a['kind'] != kind))]
     if not atoms:
         return []
     decision_keys = view_decision_keys(vault, names) if any(a['kind'] == 'decision' for a in atoms) else (set(), set())

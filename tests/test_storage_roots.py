@@ -25,8 +25,8 @@ class Roots(unittest.TestCase):
         path.mkdir(parents=True)
         return path
 
-    def labels(self, work_pc=None):
-        return [(label, p) for label, p in setup_module.vault_candidates(self.home, [], work_pc)]
+    def labels(self):
+        return [(label, p) for label, p in setup_module.vault_candidates(self.home, [])]
 
     def test_personal_clouds_are_listed_and_labeled_plainly(self):
         self.mk('OneDrive')

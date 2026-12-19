@@ -56,10 +56,8 @@ RULE_ROW = re.compile(r'^[\s:|-]+$')
 PLACEHOLDER = re.compile(r'YYYY|MM-DD')
 DATED_FILE = re.compile(r'^\d{4}-\d{2}-\d{2}\.md$')
 MONTH_DIR = re.compile(r'^\d{4}-\d{2}$')
-COPY_SUFFIX = re.compile(r'(?:\s*\(\d+\)|\s*[-_ ]?copy(?:\s*\d+)?|\s*のコピー(?:\s*\(?\d+\)?)?|\s*-\s*コピー)\s*$', re.I)
 FRONTMATTER_LIMIT = 100
 CARDS_LIMIT = 100
-COPY_PREFIX = re.compile(r'^(?:copy of |コピー\s*[~～]\s*)', re.I)
 
 
 def visible(name):
@@ -155,8 +153,8 @@ def copy_key(name, siblings=None):
     if original is not None:
         name = original
     path = Path(name)
-    stem = COPY_PREFIX.sub('', path.stem)
-    stem = COPY_SUFFIX.sub('', stem)
+    stem = conflict_merge.COPY_PREFIX.sub('', path.stem)
+    stem = conflict_merge.COPY_SUFFIX.sub('', stem)
     return (stem + path.suffix).lower()
 
 
@@ -187,27 +185,22 @@ def find_duplicates(root, folders):
     return groups
 
 
-def find_banned(root, names, words, today, limit=60):
+def find_banned(root, names, words, today, limit=60, dirs=None):
     """禁止語を含む行 [{'path', 'line', 'words'}]（行の本文は出さない）と、確認メモへ足す行（まだ未解決として挙がっていないものだけ）。
-    設定ファイル・確認メモ・隠しフォルダは見ない（禁止語そのものが書かれているため）。"""
+    設定ファイル・確認メモ・隠しフォルダは見ない（禁止語そのものが書かれているため）。dirs は見るフォルダ（記憶フォルダからの相対パス。省略すると walk_dirs で集める）。"""
     if not words:
         return [], []
     skip = set(vault_names.SETTINGS_NAMES) | {names['review']}
     hits, groups = [], {}
     root_real = Path(root).resolve()
-    pending = [(Path('.'), root_real, frozenset([root_real]))]
-    while pending:   # 確認メモへ足す行は、フォルダを最後まで見て集める（hits だけ上限で切る）
-        current, current_real, chain = pending.pop(0)
+    if dirs is None:
+        dirs = [Path('.')] + walk_dirs(root, names['archive'], names['ledger'])[0]
+    for current in dirs:   # 確認メモへ足す行は、フォルダを最後まで見て集める（hits だけ上限で切る）
         for child in entries(root / current):
             rel = current / child.name
-            real = vault_names.child_real(root_real, current_real, child, child.name)   # 記憶フォルダの外を指すリンクは見ない
-            if real is None:
+            if child.is_dir() or not child.is_file() or child.suffix.lower() != '.md' or rel.as_posix() in skip:
                 continue
-            if child.is_dir():
-                if real not in chain:
-                    pending.append((rel, real, chain | {real}))
-                continue
-            if not child.is_file() or child.suffix.lower() != '.md' or rel.as_posix() in skip:
+            if child.is_symlink() and vault_names.real_inside(root_real, child) is None:   # 記憶フォルダの外を指すリンクは見ない
                 continue
             try:
                 text, _, _ = vault_tools.read_doc(child)
@@ -326,7 +319,8 @@ def build(root, today, max_lines=300, days=31, index_limit=40):
     oversized.sort(key=lambda item: (-item['lines'], item['path']))
     report['oversized'] = oversized
     report['duplicates'] = find_duplicates(root, plain_dirs)
-    banned_names = vault_settings.load(root)['banned']
+    confidential = vault_settings.load(root)
+    banned_names = confidential['banned']
     if banned_names:
         # ファイル名・フォルダ名にある禁止語は、出力では「■■」にする（内部の処理は元の名前のまま。ここは出力用の写し）
         m = lambda text: vault_settings.mask(text, banned_names)
@@ -373,8 +367,7 @@ def build(root, today, max_lines=300, days=31, index_limit=40):
             except ValueError:
                 report['notes'].append('台帳の件の日付が正しくありません: %s' % atom['date'])
     report['ledger'] = ledger_info
-    confidential = vault_settings.load(root)
-    hits, review_lines = find_banned(root, names, confidential['banned'], today)
+    hits, review_lines = find_banned(root, names, confidential['banned'], today, dirs=[Path('.')] + all_dirs)
     report['banned_hits'] = hits
     report['banned_review_lines'] = review_lines   # 確認メモの先頭へ足す行（すでに未解決で挙がっているものは含まない）
     warning = vault_settings.storage_warning(root, confidential)

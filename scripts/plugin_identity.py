@@ -12,8 +12,6 @@ ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_NAME = 'one-memory'
 # 昔の名前で入っていても、同じプラグインとみなす（新しい名前 -> 旧名）。
 LEGACY = {'one-memory': ('agent-memory-dreaming',)}
-# 入れ子の内側のプラグイン名。外側のプラグインに写されて動くとき、中の名前で入っていても導入先の候補にする（旧名を先、新しい版が後ろ）。
-KNOWN = ('agent-memory-dreaming', 'one-memory')
 
 
 def manifest():
@@ -45,18 +43,8 @@ def accepted_ids():
     return tuple('%s@%s' % (n, n) for n in (name(),) + tuple(LEGACY.get(name(), ())))
 
 
-def install_names(own_first=False):
-    """導入先のフォルダ名の候補。own_first=True は今の名前が先頭（探す順が要らないとき）。False は旧名が先で、今の名前が後ろ。"""
-    own = name()
-    others = [n for n in KNOWN if n != own]
-    if own_first:
-        return tuple([own] + others)
-    ordered = list(KNOWN) if own in KNOWN else list(KNOWN) + [own]
-    return tuple(ordered)
-
-
 def own_names(own_first=False):
-    """今の名前と、その旧名だけ（KNOWN は含めない）。外側のプラグインの中で動くとき、内側の名前を「自分が入っている」と数えないために使う。"""
+    """今の名前と、その旧名だけ。外側のプラグインの中で動くとき、内側の名前を「自分が入っている」と数えないために使う。"""
     own = name()
     legacy = list(LEGACY.get(own, ()))
     return tuple([own] + legacy) if own_first else tuple(legacy + [own])

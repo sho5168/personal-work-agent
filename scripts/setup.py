@@ -6,7 +6,6 @@
     python -X utf8 scripts/setup.py --vault PATH --dry-run   # 何も書かず、作る予定だけを表示する
     python -X utf8 scripts/setup.py --claude-autoload on    # （0.2.0 以降は何もしない。プラグインのフック hooks/hooks.json が読み込む）旧い方式（利用者の settings.json への登録）用
     python -X utf8 scripts/setup.py --claude-autoload off   # 旧い方式で登録したものを外す（やめるとき・移るとき）
-    python -X utf8 scripts/setup.py self-test             # 一時フォルダでの自己点検
 
 - 記憶フォルダの場所は利用者が決める。見つかった同期フォルダとこのPCの中のフォルダを、それぞれ何かを書いて中立に並べ、番号か好きなパスで選んでもらう（おすすめ・自動の選択はしない。--yes だけでは場所を選ばず、--vault PATH を求めて止まる）。
   会社の OneDrive・個人の OneDrive・iCloud・Google ドライブ・Dropbox・このPCの中だけ、のどれにするかは利用者の環境しだい。同期フォルダなら、別の PC・クラウドのコネクタからも同じ記憶を使える。
@@ -25,7 +24,6 @@ import argparse
 import json
 import os
 import sys
-import tempfile
 from pathlib import Path
 
 import memory_hooks
@@ -34,11 +32,10 @@ import upkeep_rules
 import vault_format
 import vault_names
 import work_config
-# 旧い自動読み込み（0.2.0 より前の方式）は legacy_autoload.py へ移した。これまでの名前（setup.enable_autoload など）のまま使える
-from legacy_autoload import (AUTOLOAD_DIR_NAME, AUTOLOAD_FILE_NAME, LAUNCHER_SOURCE, OLD_AUTOLOAD_DIR_NAMES, _our_hooks,  # noqa: F401
-                             _read_settings, _remove_old_launcher, _write_settings, autoload_command, autoload_paths,
-                             autoload_status, claude_config_dir, disable_autoload, enable_autoload, is_autoload_command,
-                             plugin_findable_by_launcher, registered_autoload_command, shell_quote, usable_python)
+# 旧い自動読み込み（0.2.0 より前の方式）の見つける・外すは legacy_autoload.py。これまでの名前（setup.autoload_status など）のまま使える
+from legacy_autoload import (AUTOLOAD_DIR_NAME, AUTOLOAD_FILE_NAME, OLD_AUTOLOAD_DIR_NAMES, _our_hooks,  # noqa: F401
+                             _read_settings, _remove_old_launcher, _write_settings, autoload_paths,
+                             autoload_status, claude_config_dir, disable_autoload, is_autoload_command)
 # 雛形を写す部分は starters.py へ移した。これまでの名前（setup.copy_starters など）のまま使えるように、ここから読み込み直している
 from starters import (DEFAULT_THEMES, LEDGER_TEMPLATE, SETTINGS_NAMES, STARTER_FILES, STARTER_FOLDERS, TEMPLATES, SetupError,  # noqa: F401
                       _index_text, _read_template, _rename_text, copy_starters)
@@ -48,11 +45,6 @@ EXAMPLE_CONFIG = ROOT / 'examples' / 'config.example.json'
 
 VAULT_FOLDER_NAME = memory_hooks.get('VAULT_FOLDER_NAME') or upkeep_rules.VAULT_FOLDER_NAME   # 新しく作るときの既定の名前（Agent Memory）。外側のプラグインが決めてよい（memory_extension.VAULT_FOLDER_NAME）
 LEGACY_FOLDER_NAMES = upkeep_rules.LEGACY_VAULT_FOLDER_NAMES   # 旧い既定の名前。同じ場所にあれば、そのフォルダを使う（名前を変えない）
-
-
-def sync_roots(home=None, windows_drives=None):
-    """見つかった同期フォルダ [(ラベル, フォルダ)]。会社のものが先（storage_roots）。"""
-    return [(item['label'], item['path']) for item in storage_roots.find_roots(home, windows_drives)]
 
 
 def existing_or_default(parent):
@@ -67,9 +59,9 @@ def existing_or_default(parent):
     return default
 
 
-def vault_candidates(home=None, windows_drives=None, work_pc=None):
+def vault_candidates(home=None, windows_drives=None):
     """記憶フォルダの候補 [(説明, パス)]。見つかった同期フォルダを、それぞれが何かを平易に書いて並べ、最後にこのPCの中のフォルダ。
-    どれかをおすすめ・先に選んでおくことはしない（選ぶのは利用者）。work_pc は互換のため受け取るだけ。"""
+    どれかをおすすめ・先に選んでおくことはしない（選ぶのは利用者）。"""
     home = Path(home) if home else Path.home()
     roots = storage_roots.find_roots(home, windows_drives)
     documents = home / 'Documents'
@@ -85,7 +77,7 @@ def vault_candidates(home=None, windows_drives=None, work_pc=None):
     return items
 
 
-def choose_vault_text(input_fn=input, out=print, home=None, work_pc=None):
+def choose_vault_text(input_fn=input, out=print, home=None):
     """候補を中立に並べ、利用者に番号か好きなパスで選んでもらう。選ばれたパスの文字列を返す。何も選ばれないときは SetupError（おすすめも自動の選択もしない）。"""
     candidates = vault_candidates(home)
     other = len(candidates) + 1
@@ -290,7 +282,7 @@ def record_first_run(vault, config_existed, out):
 
 
 def run(vault_arg=None, host_arg=None, assume_yes=False, overwrite_config=False, input_fn=input, out=print, connector_arg=None,
-        dry_run=False, work_pc=None, ledger_arg=None, after_setup=None):
+        dry_run=False, ledger_arg=None, after_setup=None):
     """ledger_arg: 'on'（台帳フォルダを作る。既存のフォルダにも）／'off'（作らない）／None（新しい記憶フォルダには作り、既存のフォルダには作らない）。
     after_setup: 設定ファイルを書いたあとに呼ぶ関数 (設定ファイルの Path, out)。外側のプラグインの差し込み（memory_extension.prepare_setup）が渡す。"""
     config_file = work_config.config_path()
@@ -303,7 +295,7 @@ def run(vault_arg=None, host_arg=None, assume_yes=False, overwrite_config=False,
         raise SetupError('記憶フォルダの場所が決まっていません。--yes だけでは場所を選びません。--vault PATH で場所を指定してください'
                          '（候補は、--yes なしで setup.py を実行すると一覧が出ます）')
     else:
-        vault_text = choose_vault_text(input_fn, out, work_pc=work_pc)
+        vault_text = choose_vault_text(input_fn, out)
     if not vault_text:
         raise SetupError('記憶フォルダの場所が空です。決めてからもう一度実行してください')
     vault = Path(vault_text).expanduser()
@@ -399,79 +391,8 @@ def run_connector(hint, host_arg, config_file, assume_yes, overwrite_config, inp
     return None
 
 
-def self_test():
-    with tempfile.TemporaryDirectory() as folder:
-        base = Path(folder)
-        saved = {k: os.environ.get(k) for k in ('WORK_AGENT_CONFIG', 'WORK_AGENT_VAULT')}
-        os.environ['WORK_AGENT_CONFIG'] = str(base / 'cfg' / 'config.json')
-        os.environ.pop('WORK_AGENT_VAULT', None)
-        lines = []
-        try:
-            try:
-                work_config.vault_path()
-                raise AssertionError('未設定なのに記憶フォルダが決まった')
-            except work_config.VaultNotConfigured:
-                pass
-            vault = base / 'my vault'
-            run(str(vault), 'claude-code', assume_yes=True, out=lines.append)
-            assert work_config.vault_path() == vault, work_config.vault_path()
-            for name in ('index.md', 'decisions.md', 'review-notes.md', 'GOAL.md', 'settings.md'):
-                assert (vault / name).is_file(), name
-            for name in STARTER_FOLDERS:
-                readme = (vault / name / 'README.md').read_text(encoding='utf-8')
-                assert '| パス | 何のファイルか |' in readme, name
-            assert (vault / 'ledger' / 'README.md').is_file()   # 新しい記憶フォルダには台帳フォルダを作る
-            assert '## ログ' in next((vault / 'diary').glob('2*.md')).read_text(encoding='utf-8')
-            assert list((vault / 'diary').glob('*.md'))
-            # 2回目: 既存のファイルは上書きしない
-            (vault / 'decisions.md').write_text('利用者が書いた内容\n', encoding='utf-8')
-            before = (base / 'cfg' / 'config.json').read_text(encoding='utf-8')
-            run(str(vault), 'claude-code', assume_yes=True, out=lines.append)
-            assert (vault / 'decisions.md').read_text(encoding='utf-8') == '利用者が書いた内容\n'
-            assert (base / 'cfg' / 'config.json').read_text(encoding='utf-8') == before
-            # 別の記憶フォルダを --yes だけでは、既存の設定を書き換えない
-            other = base / 'other'
-            run(str(other), 'claude-code', assume_yes=True, out=lines.append)
-            assert work_config.vault_path() == vault
-            run(str(other), 'claude-code', assume_yes=True, overwrite_config=True, out=lines.append)
-            assert work_config.vault_path() == other
-            # 設定.md が既にあるときは settings.md を作らない
-            third = base / 'third'
-            third.mkdir()
-            (third / '設定.md').write_text('x', encoding='utf-8')
-            copy_starters(third)
-            assert not (third / 'settings.md').exists()
-            # 候補の検出（偽の HOME で）。おすすめは出さず、見つかったものを並べる
-            fake = base / 'home'
-            (fake / 'Documents').mkdir(parents=True)
-            assert [p for _, p in vault_candidates(fake, [])] == [fake / 'Documents' / VAULT_FOLDER_NAME]
-            (fake / 'Dropbox').mkdir()
-            (fake / 'OneDrive - 会社').mkdir()
-            found = [p for _, p in vault_candidates(fake, [])]
-            assert fake / 'OneDrive - 会社' / VAULT_FOLDER_NAME in found and fake / 'Dropbox' / VAULT_FOLDER_NAME in found
-            assert found[-1] == fake / 'Documents' / VAULT_FOLDER_NAME
-            # 対話（入力を差し込む）
-            answers = iter([str(base / 'ask'), 'y'])
-            os.environ['WORK_AGENT_CONFIG'] = str(base / 'cfg2' / 'config.json')
-            run(input_fn=lambda _q: next(answers), out=lines.append)
-            assert work_config.vault_path() == base / 'ask'
-            try:
-                run(str(base / 'x'), 'gemini', assume_yes=True, out=lines.append)
-                raise AssertionError('不正な host が通った')
-            except SetupError:
-                pass
-        finally:
-            for key, value in saved.items():
-                if value is None:
-                    os.environ.pop(key, None)
-                else:
-                    os.environ[key] = value
-    print('ok')
-
-
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument('command', nargs='?', choices=['self-test'])
     parser.add_argument('--vault', help='記憶フォルダ。省略すると対話で聞く')
     parser.add_argument('--host', choices=work_config.HOSTS, help='使う入口（claude-code / antigravity / codex / cursor。既定は claude-code）')
     parser.add_argument('--connector', metavar='説明', help='記憶フォルダがコネクタ経由のとき、その場所の説明（例: "Google Drive の Agent Memory/"）を設定に書く')
@@ -494,9 +415,6 @@ def main(argv=None):
         except (SetupError, OSError) as error:
             sys.stderr.write(str(error) + '\n')
             return 1
-        return 0
-    if args.command == 'self-test':
-        self_test()
         return 0
     try:
         prepare = memory_hooks.get('prepare_setup')

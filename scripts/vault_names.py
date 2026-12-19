@@ -67,6 +67,17 @@ def settings_file(vault):
     return None
 
 
+def read_settings(vault):
+    """記憶フォルダの設定ファイルの (場所, 本文)。無い・読めないときは (None, '')。先頭の BOM は外す。"""
+    path = settings_file(vault) if vault else None
+    if path is None:
+        return None, ''
+    try:
+        return path, path.read_bytes().decode('utf-8', 'replace').lstrip('\ufeff')
+    except OSError:
+        return None, ''
+
+
 def _cells(line):
     line = line.strip()
     if not line.startswith('|'):
@@ -141,7 +152,7 @@ def inside(root, *rel):
         resolved_base, resolved = base.resolve(), target.resolve()
     except (OSError, RuntimeError, ValueError):
         raise ValueError('記憶フォルダの中のパスとして扱えません: %s' % target)
-    if resolved != resolved_base and resolved_base not in resolved.parents:
+    if not resolved.is_relative_to(resolved_base):
         raise ValueError('記憶フォルダの外を指すパスです（使いません）: %s' % target)
     return target
 
@@ -160,7 +171,7 @@ def safe_inside(root, *rel):
             real = target.parent.resolve() / target.name
     except (OSError, RuntimeError, ValueError):
         return None
-    if real == base or base in real.parents:
+    if real.is_relative_to(base):
         return real
     return None
 
@@ -193,7 +204,7 @@ def real_inside(root_real, path):
         real = Path(path).resolve()
     except (OSError, RuntimeError, ValueError):
         return None
-    if real == root_real or root_real in real.parents:
+    if real.is_relative_to(root_real):
         return real
     return None
 
@@ -270,13 +281,7 @@ def parse(text):
 
 def load(vault):
     """記憶フォルダの設定ファイルから実名を読む。設定ファイルが無い・読めないときは既定名。settings に設定ファイルの場所を入れる。"""
-    path = settings_file(vault) if vault else None
-    text = ''
-    if path is not None:
-        try:
-            text = path.read_bytes().decode('utf-8', 'replace').lstrip('﻿')
-        except OSError:
-            path = None
+    path, text = read_settings(vault)
     names = parse(text)
     names['settings_file'] = path
     return names
@@ -314,10 +319,7 @@ def _safe_relative_folder(value):
     if not isinstance(value, str):
         return None
     text = value.strip().replace('\\', '/').rstrip('/')
-    parts = text.split('/') if text else []
-    if not parts or text.startswith('/') or _DRIVE.match(text) or any(p in ('', '.', '..') for p in parts):
-        return None
-    return '/'.join(parts)
+    return text if is_safe_name(text) else None
 
 
 def business_folder(vault=None, names=None):

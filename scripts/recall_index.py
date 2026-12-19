@@ -214,9 +214,6 @@ class Builder(object):
     def clear_hash(self, rel):
         self.conn.execute('UPDATE files SET hash=NULL WHERE rel=?', (rel,))
 
-    def atom_count(self):
-        return self.conn.execute('SELECT COUNT(*) FROM atoms').fetchone()[0]
-
     def _next_rowid(self):
         if self._next is None:
             self._next = (self.conn.execute('SELECT COALESCE(MAX(rowid), 0) FROM atoms').fetchone()[0] or 0) + 1

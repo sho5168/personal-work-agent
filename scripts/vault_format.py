@@ -30,10 +30,6 @@ def plugin_version():
     return value if isinstance(value, str) and value.strip() else 'unknown'
 
 
-def plugin_name():
-    return plugin_identity.name()
-
-
 def marker_path(vault):
     """印のファイルの場所。.agent/ がリンクなど、使ってよくないときは None。"""
     return vault_names.agent_path(vault, MARKER)

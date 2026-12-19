@@ -241,7 +241,7 @@ La lecture des journaux de conversation (pour compléter le journal quotidien) e
 
 ##### Hooks de Claude Code (`hooks/hooks.json`)
 
-- `SessionStart` : au début de chaque session, il charge ensemble l'essentiel du dossier de mémoire (fichier de configuration, index, dernières lignes du journal des décisions, notes de vérification non résolues, présence d'un journal quotidien), les règles d'écriture de la mémoire et les règles du format de sortie (la référence est `scripts/output_format.py`) (`scripts/hook.py`). Si le dossier de mémoire n'est pas décidé, il ajoute une ligne demandant de lancer la configuration initiale (la procédure setup) dès le début de la conversation ; si la configuration passe par un connecteur, il charge les règles de lecture et d'écriture. La sortie fait environ 6000 caractères au maximum. Avec la variable d'environnement `WORK_AGENT_MEMORY_BOOT=0`, on peut arrêter seulement la partie mémoire (les règles du format de sortie sont chargées quand même)
+- `SessionStart` : au début de chaque session, il charge ensemble l'essentiel du dossier de mémoire (fichier de configuration, index, dernières lignes du journal des décisions, notes de vérification non résolues, présence d'un journal quotidien), les règles d'écriture de la mémoire et les règles du format de sortie (la référence est `scripts/memory_boot.py`) (`scripts/hook.py`). Si le dossier de mémoire n'est pas décidé, il ajoute une ligne demandant de lancer la configuration initiale (la procédure setup) dès le début de la conversation ; si la configuration passe par un connecteur, il charge les règles de lecture et d'écriture. La sortie fait environ 6000 caractères au maximum. Avec la variable d'environnement `WORK_AGENT_MEMORY_BOOT=0`, on peut arrêter seulement la partie mémoire (les règles du format de sortie sont chargées quand même)
 - Il a un `timeout` et le script intercepte les exceptions et se termine toujours normalement, de sorte que, même en cas d'échec, la conversation ne s'arrête pas
 - La commande utilise `python3` et, à défaut, `python` (`python3 ... || python ... || true`). Sous Windows, on part du principe que Claude Code exécute les hooks avec le bash de Git for Windows, et `-X utf8` adapte l'entrée et la sortie au japonais. Dans les environnements où l'on trouve d'abord le substitut de `python3` du Microsoft Store (un alias de lancement sans programme réel), il bascule sur `python`. `${CLAUDE_PLUGIN_ROOT}` est remplacé par l'emplacement du plugin. S'il reste une entrée enregistrée par l'ancienne méthode dans `~/.claude/settings.json`, l'essentiel de la mémoire est chargé deux fois ; retirez-la avec `setup.py --claude-autoload off` (`doctor.py` le signale).
 
@@ -331,7 +331,7 @@ python3 -X utf8 -m unittest discover -s tests
 
 ## État (vérification du fonctionnement)
 
-Version 0.65.2. Dépôt public (licence MIT). Projet présenté au Google AI Challenge (Google Japan), catégorie Travail et Apprentissage.
+Version 0.65.3. Dépôt public (licence MIT). Projet présenté au Google AI Challenge (Google Japan), catégorie Travail et Apprentissage.
 
 **Ce qui fonctionne** (vérifié par des tests automatiques. Les tests s'exécutent avec Python 3.9 et 3.13 sous Linux et Python 3.13 sous Windows)
 

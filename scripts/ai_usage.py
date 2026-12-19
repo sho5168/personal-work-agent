@@ -33,7 +33,7 @@
 import argparse
 import json
 import sys
-from datetime import date, timedelta
+from datetime import date, timedelta  # noqa: F401（date は、テストが差し替える）
 from pathlib import Path
 
 import checked_storage
@@ -41,13 +41,12 @@ import vault_format
 import work_config
 
 # 数える側（ai_usage_count.py）と描く側（ai_usage_chart.py）の名前を、これまでどおり ai_usage.* で使えるように出し直す
-from ai_usage_count import (AUTOMATED_PHRASES, DIARY_BLOCK_MINUTES, DIARY_LINE, SKIP_REASON, SKIP_REASON_FIRST, SKIP_REASON_HAVE, SKIP_REASON_HAVE_WEEK, TAG, add_period_arguments,  # noqa: F401
+from ai_usage_count import (AUTOMATED, AUTOMATED_PHRASES, DEFAULT_ORDER, known_categories, DIARY_BLOCK_MINUTES, DIARY_LINE, SKIP_REASON, SKIP_REASON_FIRST, SKIP_REASON_HAVE, SKIP_REASON_HAVE_WEEK, TAG, add_period_arguments,  # noqa: F401
                             build_diary_blocks, clock, collect, counts, day_start, diary_lines, duration_text, is_automated,
-                            first_weekday_of_month, is_first_weekday, is_last_weekday, last_weekday_of_month, month_days, parse_day, parse_month, period_from_args,
+                            first_weekday_of_month, is_first_weekday, is_last_weekday, last_weekday_of_month, month_days, parse_day, parse_month, period_from_args, resolve_period,
                             skipped_summary, start_from_args, summarize, totals, week_start)
 from ai_usage_chart import (CSS, EXTRA_COLORS, FIXED_COLORS, MIN_END_HOUR, MIN_START_HOUR, WEEKDAYS, _arc_path, _lanes,  # noqa: F401
                             build_html, build_month_html, build_month_svg, build_svg, color_map, day_segments, esc, fit, hour_range, md, summary_text, text_width)
-from ai_usage_categories import AUTOMATED, DEFAULT_ORDER, known_categories  # noqa: F401
 from usage_categories import (DEFAULT_RULES, GAP_MINUTES, LABEL_LIMIT, MIN_BLOCK_MINUTES, OPEN_TURN_MINUTES,  # noqa: F401
                               OTHER, PRIVATE, PRIVATE_WORDS, SETTING_PRIVATE, SETTING_UNCOUNTED, SETTINGS_HEADING, _hit, classify,
                               clean_label, folder_name, is_private, load_settings, parse_options, parse_rules)
@@ -115,30 +114,9 @@ def main(argv=None):
     parser.add_argument('--out', help='書き出すHTMLのパス（省略時は記憶フォルダの reports/、無ければ ~/.work-agent/reports/）')
     parser.add_argument('--json', action='store_true', help='結果を JSON で出す（省略すると短い文）')
     args = parser.parse_args(argv)
-    if args.month is None and args.if_last_weekday:
-        args.month = 'this'
-    if args.month is None and (args.if_first_weekday or (args.if_missing and not (args.week or args.start))):
-        args.month = 'last'
-    if (args.week and args.start) or (args.month and (args.week or args.start)):
-        sys.stderr.write('--week・--start・--month は同時に使えません\n')
-        return 2
-    try:
-        start, days = period_from_args(args.week, args.start, args.month)
-    except ValueError:
-        sys.stderr.write('日付は YYYY-MM-DD・today・yesterday、月は YYYY-MM・this・last で指定してください\n')
-        return 2
-    if args.if_last_weekday and not is_last_weekday(date.today()):
-        if args.json:
-            sys.stdout.write(json.dumps(skipped_summary(CONTRACT), ensure_ascii=False, indent=2) + '\n')
-        else:
-            sys.stdout.write(SKIP_REASON + '\n')
-        return 0
-    if args.if_first_weekday and not is_first_weekday(date.today()):
-        if args.json:
-            sys.stdout.write(json.dumps(skipped_summary(CONTRACT, SKIP_REASON_FIRST), ensure_ascii=False, indent=2) + '\n')
-        else:
-            sys.stdout.write(SKIP_REASON_FIRST + '\n')
-        return 0
+    start, days, code = resolve_period(args, CONTRACT)
+    if code is not None:
+        return code
     if args.if_missing:
         try:
             have = Path(args.out) if args.out else default_out(start, args.vault, bool(args.month))

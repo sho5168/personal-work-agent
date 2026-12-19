@@ -219,8 +219,7 @@ if ($Target -eq 'antigravity') {
 } else {
 $Source = $Repo
 if ($Local) {
-    if (-not $PSScriptRoot) { Die '-Local は、クローンした install.ps1 を直接実行したときだけ使える' }
-    $Source = $PSScriptRoot
+    $Source = Get-LocalSource
     if (-not (Test-Path (Join-Path $Source '.claude-plugin/marketplace.json'))) { Die "プラグインの定義が見つからない: $Source" }
 }
 

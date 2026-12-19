@@ -20,7 +20,6 @@
 """
 import argparse
 import json
-import os
 import shutil
 import sys
 from pathlib import Path
@@ -30,6 +29,7 @@ import model_catalog
 import plugin_identity
 import upkeep_rules
 import vault_format
+import vault_tools
 import work_config
 
 STATE_NAME = 'upkeep.json'
@@ -62,11 +62,6 @@ def read_state():
     return data if isinstance(data, dict) else {}
 
 
-def _write_text(path, text):
-    with open(str(path), 'w', encoding='utf-8', newline='\n') as handle:   # Path.write_text の newline は 3.10 から
-        handle.write(text)
-
-
 def seen_version(plugin=None):
     seen = read_state().get('seen')
     value = seen.get(plugin or plugin_identity.name()) if isinstance(seen, dict) else None
@@ -81,9 +76,7 @@ def write_seen(version=None, plugin=None):
     state['seen'] = seen
     path = state_path()
     path.parent.mkdir(parents=True, exist_ok=True)
-    tmp = path.with_name(path.name + '.tmp')
-    _write_text(tmp, json.dumps(state, ensure_ascii=False, indent=2) + '\n')
-    os.replace(str(tmp), str(path))
+    vault_tools.write_doc(path, json.dumps(state, ensure_ascii=False, indent=2) + '\n')
 
 
 def enabled():
@@ -312,22 +305,11 @@ def defaults_text(plugin=None):
 def write_defaults(path=None, plugin=None):
     """既定の形（手本）を書く。書いた Path を返す。"""
     path = Path(path) if path else DEFAULTS_PATH
-    _write_text(path, defaults_text(plugin))
+    vault_tools.write_doc(path, defaults_text(plugin))
     return path
 
 
 # ---- 安全な自動の直し ------------------------------------------------------------------
-
-def _free_name(path):
-    if not path.exists():
-        return path
-    number = 1
-    while True:
-        candidate = path.with_name('%s.%d' % (path.name, number))
-        if not candidate.exists():
-            return candidate
-        number += 1
-
 
 def fix_config(dry_run=False, now=None):
     """~/.work-agent の設定ファイルから、外した機能の項目を外す（先に控えを取る）。{'removed': [キー], 'backup': 控えの Path か None}。"""
@@ -348,14 +330,12 @@ def fix_config(dry_run=False, now=None):
         return result
     from datetime import datetime
     stamp = (now or datetime.now()).strftime('%Y%m%d-%H%M%S')
-    backup = _free_name(path.with_name('%s.bak-%s' % (path.name, stamp)))
+    backup = vault_tools.free_name(path.with_name('%s.bak-%s' % (path.name, stamp)))
     shutil.copyfile(str(path), str(backup))
     result['backup'] = backup
     for key in found:
         del data[key]
-    tmp = path.with_name(path.name + '.tmp')
-    _write_text(tmp, json.dumps(data, ensure_ascii=False, indent=2) + '\n')
-    os.replace(str(tmp), str(path))
+    vault_tools.write_doc(path, json.dumps(data, ensure_ascii=False, indent=2) + '\n')
     return result
 
 

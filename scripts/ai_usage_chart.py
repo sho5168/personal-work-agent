@@ -193,31 +193,8 @@ def build_svg(blocks, start_day, days=7):
     x_end = grid_x + grid_w
     out.append('<line class="grid" x1="%d" y1="%d" x2="%d" y2="%.1f"/>' % (x_end, top - 40, x_end, top + grid_h))
 
-    # 円グラフ
-    if rows:
-        angle = 0.0
-        for name, minutes in rows:
-            sweep = 2 * math.pi * minutes / float(total)
-            out.append('<path class="slice" data-cat="%s" fill="%s" fill-rule="evenodd" d="%s"><title>%s %s</title></path>'
-                       % (esc(name), colors[name], _arc_path(cx, cy, outer, inner, angle, angle + sweep), esc(name),
-                          duration_text(minutes)))
-            angle += sweep
-    else:
-        out.append('<path class="slice empty" fill-rule="evenodd" d="%s"/>' % _arc_path(cx, cy, outer, inner, 0, 2 * math.pi))
-    out.append('<text class="center-label" x="%d" y="%d" text-anchor="middle">合計</text>' % (cx, cy - 8))
-    out.append('<text class="center-total" x="%d" y="%d" text-anchor="middle">%s</text>' % (cx, cy + 20, esc(duration_text(total))))
-    # 凡例
-    out.append('<g class="legend">')
-    for index, (name, minutes) in enumerate(rows):
-        y = legend_y + index * 28
-        percent = 100.0 * minutes / total
-        out.append('<rect x="%d" y="%d" width="14" height="14" rx="3" fill="%s"/>' % (panel_x, y - 12, colors[name]))
-        out.append('<text class="legend-name" x="%d" y="%d">%s</text>' % (panel_x + 22, y, esc(name)))
-        out.append('<text class="legend-value" x="%d" y="%d" text-anchor="end">%s　%d%%</text>'
-                   % (width - 10, y, esc(duration_text(minutes)), int(round(percent))))
-    if not rows:
-        out.append('<text class="legend-name" x="%d" y="%d">この期間の記録はありません</text>' % (panel_x, legend_y))
-    out.append('</g>')
+    # 円グラフと凡例
+    _pie_and_legend(out, rows, total, colors, panel_x, cx, cy, outer, inner, legend_y, width)
     out.append('</svg>')
     return '\n'.join(out)
 
@@ -358,36 +335,32 @@ def summary_text(rows, total):
                                                     int(round(100.0 * minutes / total)))
 
 
-def build_html(blocks, start_day, days=7, notes=None):
-    """1つで完結したHTML（外部ファイルなし）。"""
-    last = start_day + timedelta(days=days - 1)
-    rows, total = totals(blocks)
-    title = '週次活動レポート %s〜%s' % (md(start_day), md(last))
+FOOT = ('<p class="foot">このファイルはこのパソコンの中だけにあります。会話の中身は入れず、題は短く切ってあります。'
+        '重なった時間は、先に始まったほうに数えています。仕事と学びだけを数え、プライベートな活動は数えていません。</p>')
+
+
+def _wrap_html(title, rows, total, svg, notes):
+    """1つで完結したHTML（外部ファイルなし）。週・月の図で共通の枠。"""
     parts = ['<!DOCTYPE html>', '<html lang="ja">', '<head>', '<meta charset="utf-8">',
              '<meta name="viewport" content="width=device-width, initial-scale=1">',
              '<title>%s</title>' % esc(title), '<style>%s</style>' % CSS, '</head>', '<body>', '<main>',
              '<h1>%s</h1>' % esc(title), '<p class="summary">%s</p>' % esc(summary_text(rows, total))]
     for note in notes or []:
         parts.append('<p class="note">注記：%s</p>' % esc(note))
-    parts.append(build_svg(blocks, start_day, days))
-    parts.append('<p class="foot">このファイルはこのパソコンの中だけにあります。会話の中身は入れず、題は短く切ってあります。'
-                 '重なった時間は、先に始まったほうに数えています。仕事と学びだけを数え、プライベートな活動は数えていません。</p>')
+    parts.append(svg)
+    parts.append(FOOT)
     parts.extend(['</main>', '</body>', '</html>', ''])
     return '\n'.join(parts)
+
+
+def build_html(blocks, start_day, days=7, notes=None):
+    """1つで完結したHTML（外部ファイルなし）。"""
+    last = start_day + timedelta(days=days - 1)
+    rows, total = totals(blocks)
+    return _wrap_html('週次活動レポート %s〜%s' % (md(start_day), md(last)), rows, total, build_svg(blocks, start_day, days), notes)
 
 
 def build_month_html(blocks, first_day, days, notes=None):
     """月の図の、1つで完結したHTML（外部ファイルなし）。"""
     rows, total = totals(blocks)
-    title = '月次活動レポート %d年%d月' % (first_day.year, first_day.month)
-    parts = ['<!DOCTYPE html>', '<html lang="ja">', '<head>', '<meta charset="utf-8">',
-             '<meta name="viewport" content="width=device-width, initial-scale=1">',
-             '<title>%s</title>' % esc(title), '<style>%s</style>' % CSS, '</head>', '<body>', '<main>',
-             '<h1>%s</h1>' % esc(title), '<p class="summary">%s</p>' % esc(summary_text(rows, total))]
-    for note in notes or []:
-        parts.append('<p class="note">注記：%s</p>' % esc(note))
-    parts.append(build_month_svg(blocks, first_day, days))
-    parts.append('<p class="foot">このファイルはこのパソコンの中だけにあります。会話の中身は入れず、題は短く切ってあります。'
-                 '重なった時間は、先に始まったほうに数えています。仕事と学びだけを数え、プライベートな活動は数えていません。</p>')
-    parts.extend(['</main>', '</body>', '</html>', ''])
-    return '\n'.join(parts)
+    return _wrap_html('月次活動レポート %d年%d月' % (first_day.year, first_day.month), rows, total, build_month_svg(blocks, first_day, days), notes)
