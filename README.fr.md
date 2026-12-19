@@ -30,9 +30,6 @@ Installez-le, puis dites « commencer la configuration ». Il apprend votre faç
 
 <br>
 
-> [!NOTE]
-> Projet présenté au Google AI Challenge (Google Japan), catégorie Travail et Apprentissage.
-
 - Pour les professionnels dont l'entreprise fournit une application d'IA (ChatGPT, Claude, etc.). Pas besoin d'être développeur
 - Installez-le, puis dites simplement « commencer la configuration ». Ni commande ni fichier de configuration
 - Fonctionne avec Codex (ChatGPT), Claude Code et Antigravity (Cursor : en attente d'essai sur appareil réel)
@@ -278,7 +275,7 @@ Oui. Votre mémoire est faite de fichiers dans votre propre dossier : vous pouve
 
 ## État (vérification du fonctionnement)
 
-Version 0.65.3. Dépôt public (licence MIT). Projet présenté au Google AI Challenge (Google Japan), catégorie Travail et Apprentissage.
+Version 0.65.3. Dépôt public (licence MIT).
 
 ## Licence
 

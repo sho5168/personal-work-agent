@@ -34,9 +34,6 @@
 
 <p align="center"><sub>音声つきの全編（約90秒）は、画像をクリックすると見られる。</sub></p>
 
-> [!NOTE]
-> Google AI Challenge（Google Japan）はたらく・まなぶ部門への応募作品。
-
 - 会社でAIアプリ（ChatGPT・Claude など）を使えるビジネスパーソン向け。開発者でなくてよい
 - 入れて「設定を始める」と話しかけるだけ。コマンドも設定ファイルも要らない
 - 使える入口：Codex（ChatGPT）・Claude Code・Antigravity（Cursor は実機確認待ち）
@@ -282,7 +279,7 @@ codex plugin add personal-work-agent@personal-work-agent
 
 ## 状態（動作確認）
 
-バージョン 0.65.3。公開リポジトリ（MIT ライセンス）。Google AI Challenge（Google Japan）はたらく・まなぶ部門への応募作品。
+バージョン 0.65.3。公開リポジトリ（MIT ライセンス）。
 
 ## ライセンス
 
