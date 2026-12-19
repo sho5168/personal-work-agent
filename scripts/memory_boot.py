@@ -136,18 +136,18 @@ def setup_state():
     return 'ready', vault
 
 
-def _banned(vault):
-    """設定の禁止語（読めなければ空）。要点の行を切る前に伏せるために使う。"""
+def _banned(vault, settings=None):
+    """設定の禁止語（読めなければ空）。要点の行を切る前に伏せるために使う。settings は読み済みの設定（省略すると読む）。"""
     try:
-        return list(vault_settings.load(vault)['banned'])
+        return list((settings or vault_settings.load(vault))['banned'])
     except Exception:
         return []
 
 
-def _context_excluded(vault, rel):
-    """設定の「文脈に入れないフォルダ」の中のファイルか（読めなければ偽）。"""
+def _context_excluded(vault, rel, settings=None):
+    """設定の「文脈に入れないフォルダ」の中のファイルか（読めなければ偽）。settings は読み済みの設定（省略すると読む）。"""
     try:
-        return vault_settings.is_context_excluded(rel, vault_settings.load(vault)['context_exclude'])
+        return vault_settings.is_context_excluded(rel, (settings or vault_settings.load(vault))['context_exclude'])
     except Exception:
         return False
 
@@ -160,7 +160,7 @@ def _inside(vault, rel):
         return Path(os.devnull) / 'outside-vault'
 
 
-def settings_summary(vault, cap=1200):
+def settings_summary(vault, cap=1200, settings=None):
     text = None
     for name in SETTINGS_NAMES:
         text = read_text(_inside(vault, name))
@@ -191,7 +191,7 @@ def settings_summary(vault, cap=1200):
             continue
         current[1].append(stripped)
     parts = []
-    banned = _banned(vault)
+    banned = _banned(vault, settings)
     for heading, lines in sections:
         if lines:
             parts.append('%s: %s' % (heading, ' / '.join(masked_clip(table_pair(l) if l.startswith('|') else l.lstrip('-* ').strip(), 120, banned)
@@ -202,16 +202,16 @@ def settings_summary(vault, cap=1200):
     return '設定ファイルの要点:\n' + clip(body, cap)
 
 
-def index_summary(vault, cap=600, names=None):
+def index_summary(vault, cap=600, names=None, settings=None):
     """目次は、表の1列目（パス）を節ごとに並べるだけにする（説明の列や本文は入れない）。表が無ければ見出しと先頭の行。"""
     names = names or vault_names.load(vault)
-    if _context_excluded(vault, names['index']):
+    if _context_excluded(vault, names['index'], settings):
         return ''
     text = read_text(_inside(vault, names['index']))
     if text is None:
         return ''
     text = COMMENT.sub('', text)
-    banned = _banned(vault)
+    banned = _banned(vault, settings)
     if banned:
         text = vault_settings.mask(text, banned)
     groups, current = [], None
@@ -245,12 +245,12 @@ def ledger_view(vault, names, today):
     return gone, [a for a in todo if a['kind'] == 'decision'], [a for a in todo if a['kind'] == 'log']
 
 
-def decisions_summary(vault, cap=1300, names=None, today=None):
+def decisions_summary(vault, cap=1300, names=None, today=None, settings=None, ledger_state=None):
     """決定ログの新しい行。台帳モードでは、合流前の件も入れ（日付の新しい順）、置き換えられた行は除く。"""
     names = names or vault_names.load(vault)
-    if _context_excluded(vault, names['decisions']):
+    if _context_excluded(vault, names['decisions'], settings):
         return ''
-    gone, new, _ = ledger_view(vault, names, today or vault_tools.today_local())
+    gone, new, _ = ledger_state or ledger_view(vault, names, today or vault_tools.today_local())
     text = read_text(_inside(vault, names['decisions']))
     if text is None and not new:
         return ''
@@ -260,16 +260,16 @@ def decisions_summary(vault, cap=1300, names=None, today=None):
     if new:
         # 同じ日付なら、合流前の件（新しく書かれたもの）を先に
         rows = sorted([ledger.view_line(a) for a in reversed(new)] + rows, key=lambda l: l[2:12], reverse=True)
-    banned = _banned(vault)
+    banned = _banned(vault, settings)
     lines = [masked_clip(l, 130, banned) for l in rows][:DECISION_LINES]
     if not lines:
         return '決定ログ（%s）: まだ行がありません' % names['decisions']
     return '決定ログの新しい行（%s）:\n' % names['decisions'] + clip('\n'.join(lines), cap)
 
 
-def review_summary(vault, names=None):
+def review_summary(vault, names=None, settings=None):
     names = names or vault_names.load(vault)
-    if _context_excluded(vault, names['review']):
+    if _context_excluded(vault, names['review'], settings):
         return ''
     text = read_text(_inside(vault, names['review']))
     if text is None:
@@ -278,17 +278,17 @@ def review_summary(vault, names=None):
                   if l.lstrip().startswith('- ') and vault_tools.OPEN_SUFFIX.search(l)]
     if not open_lines:
         return '確認メモ（%s）: 未解決なし' % names['review']
-    banned = _banned(vault)
+    banned = _banned(vault, settings)
     shown = '\n'.join('  ' + masked_clip(l, 130, banned) for l in open_lines[:UNRESOLVED_SHOWN])
     return '確認メモ（%s）: 未解決 %d 件。会話の中で、最大2件まで利用者に聞く:\n%s' % (names['review'], len(open_lines), shown)
 
 
-def diary_summary(vault, today, names=None):
+def diary_summary(vault, today, names=None, settings=None, ledger_state=None):
     names = names or vault_names.load(vault)
-    if _context_excluded(vault, names['diary']):
+    if _context_excluded(vault, names['diary'], settings):
         return ''
     labels = []
-    waiting = set(a['date'] for a in ledger_view(vault, names, today)[2])
+    waiting = set(a['date'] for a in (ledger_state or ledger_view(vault, names, today))[2])
     for label, day in (('今日', today), ('昨日', today - timedelta(days=1))):
         found = vault_names.safe_inside(vault, names['diary'], day.isoformat() + '.md')   # 記憶フォルダの外を指すリンクは「ある」と数えない
         exists = found is not None and found.is_file()
@@ -297,23 +297,23 @@ def diary_summary(vault, today, names=None):
     return '日記（%s/）: ' % names['diary'] + '、'.join(labels)
 
 
-def digest_summary(vault, cap=DIGEST_CAP):
+def digest_summary(vault, cap=DIGEST_CAP, settings=None):
     """.agent/build/digest.md（memory_compile.py が作る、ファイルごとの中身の要約）。無ければ空。"""
     path = vault_names.agent_path(vault, 'build', 'digest.md')   # .agent/ や build/ や digest.md がリンクなら読まない
     if path is None:
         return ''
     text = read_text(path, 8000)
     # 今の禁止語で作られたものだけ使う（禁止語を足したあと、作り直されるまでは使わない）
-    if not text or not text.strip() or not vault_settings.derived_is_current(text, vault_settings.load(vault)['banned']):
+    if not text or not text.strip() or not vault_settings.derived_is_current(text, (settings or vault_settings.load(vault))['banned']):
         return ''
     return clip(vault_settings.split_signature(text)[1], cap)
 
 
-def map_pointer(vault):
+def map_pointer(vault, settings=None):
     """.agent/build/map.md（memory_compile.py が作る、種類ごとの一覧と関係）が有るときだけ、そこへの案内を1行。無ければ空。"""
     path = vault_names.agent_path(vault, 'build', 'map.md')
     try:
-        if path is not None and path.is_file() and vault_settings.derived_is_current(read_text(path, 400) or '', vault_settings.load(vault)['banned']):
+        if path is not None and path.is_file() and vault_settings.derived_is_current(read_text(path, 400) or '', (settings or vault_settings.load(vault))['banned']):
             return '記憶の全体（種類ごとの一覧と関係）は .agent/build/map.md。必要なときだけ開く'
     except OSError:
         pass
@@ -375,9 +375,12 @@ def local_context(vault, today=None, host=None, side_effects=True, split=False):
         parts.append(notice)
     parts.extend(rules_sections(vault, names, host))   # 利用者本人の規則（業務ルール）。データの区切りの外
     outside, parts = parts, []
-    for section in (settings_summary(vault), index_summary(vault, names=names), digest_summary(vault), map_pointer(vault), decisions_summary(vault, names=names, today=today),
-                    review_summary(vault, names=names), '\n'.join(extension_sections(vault, names, host, side_effects)),
-                    diary_summary(vault, today, names)):
+    state = ledger_view(vault, names, today)   # 台帳は1度だけ読む（決定ログと日記の両方が使う）
+    for section in (settings_summary(vault, settings=confidential), index_summary(vault, names=names, settings=confidential),
+                    digest_summary(vault, settings=confidential), map_pointer(vault, confidential),
+                    decisions_summary(vault, names=names, today=today, settings=confidential, ledger_state=state),
+                    review_summary(vault, names=names, settings=confidential), '\n'.join(extension_sections(vault, names, host, side_effects)),
+                    diary_summary(vault, today, names, settings=confidential, ledger_state=state)):
         if section:
             # すでにあるファイルに禁止語が書かれていても、会話の文脈へは出さない（規則の節に載せる語の一覧は、そのまま）
             parts.append(vault_settings.mask(section, confidential['banned']) if confidential['banned'] else section)
@@ -477,13 +480,8 @@ def boot_file_text(vault, today=None, host=None, now=None):
     """boot.md の中身。セッション開始で渡す文脈（記憶の要点＋出力形式の規則）と同じものに、生成日時の行を付ける。"""
     outside, data = local_context(Path(vault), today, host=host, side_effects=False, split=True)
     stamp = (now or vault_tools.now_local()).strftime('%Y-%m-%d %H:%M')
-    base = INSTRUCTION
-    body = outside + '\n\n'
-    if data:
-        # 規則は囲みの外、記憶フォルダから読んだ内容（データ）だけを区切りで囲む。長すぎればデータの側を切る
-        room = TOTAL_CAP - len(body) - len(base) - 2 - len(wrap_data(''))
-        body += wrap_data(clip(data, max(room, 0))) + '\n\n'
-    return BOOT_HEADER % (stamp, settings_signature(vault)) + body + base + '\n'
+    body = join_context(outside, INSTRUCTION, data=data)
+    return BOOT_HEADER % (stamp, settings_signature(vault)) + body + '\n'
 
 
 def _write_suggestion(vault, text):
