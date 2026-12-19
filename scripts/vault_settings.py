@@ -76,14 +76,7 @@ def parse(text):
 
 def load(vault):
     """記憶フォルダの設定ファイルから読む。無い・読めないときは未設定の値。"""
-    path = vault_names.settings_file(vault) if vault else None
-    text = ''
-    if path is not None:
-        try:
-            text = path.read_bytes().decode('utf-8', 'replace').lstrip('﻿')
-        except OSError:
-            pass
-    return parse(text)
+    return parse(vault_names.read_settings(vault)[1])
 
 
 def _norm(text):
@@ -223,11 +216,7 @@ CARD_LIMIT_DEFAULT_MB = 20
 
 def card_limit_mb(vault):
     """設定ファイルの「- 要約カードを作る原本の上限（MB）：20」から上限（MB）。どの節にあってもよい。無い・数でない・「（例」の行は既定の 20。"""
-    path = vault_names.settings_file(vault) if vault else None
-    try:
-        text = path.read_bytes().decode('utf-8', 'replace').lstrip('\ufeff') if path is not None else ''
-    except OSError:
-        text = ''
+    text = vault_names.read_settings(vault)[1]
     for line in text.splitlines():
         match = re.match(r'^\s*[-*]\s+' + re.escape(CARD_LIMIT_KEY) + r'\s*[:：]\s*(.*)$', line)
         if not match:

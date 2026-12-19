@@ -67,6 +67,17 @@ def settings_file(vault):
     return None
 
 
+def read_settings(vault):
+    """記憶フォルダの設定ファイルの (場所, 本文)。無い・読めないときは (None, '')。先頭の BOM は外す。"""
+    path = settings_file(vault) if vault else None
+    if path is None:
+        return None, ''
+    try:
+        return path, path.read_bytes().decode('utf-8', 'replace').lstrip('\ufeff')
+    except OSError:
+        return None, ''
+
+
 def _cells(line):
     line = line.strip()
     if not line.startswith('|'):
@@ -270,13 +281,7 @@ def parse(text):
 
 def load(vault):
     """記憶フォルダの設定ファイルから実名を読む。設定ファイルが無い・読めないときは既定名。settings に設定ファイルの場所を入れる。"""
-    path = settings_file(vault) if vault else None
-    text = ''
-    if path is not None:
-        try:
-            text = path.read_bytes().decode('utf-8', 'replace').lstrip('﻿')
-        except OSError:
-            path = None
+    path, text = read_settings(vault)
     names = parse(text)
     names['settings_file'] = path
     return names
