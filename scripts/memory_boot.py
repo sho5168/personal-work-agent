@@ -239,9 +239,10 @@ def ledger_view(vault, names, today):
     """(置き換えられた件の ID の集まり, 合流前の決定, 合流前のログ)。合流前 = 台帳にあって決定ログ・日記にまだ無い件。台帳モードでなければ空。"""
     if not ledger.enabled(vault, names):
         return set(), [], []
-    gone = ledger.superseded(ledger.read_atoms(vault, names))
+    every = ledger.read_atoms(vault, names)
+    gone = ledger.superseded(every)
     since = (today - timedelta(days=LEDGER_DAYS)).isoformat()
-    todo = [a for a in ledger.unfolded(vault, names, since=since) if a['id'] not in gone]
+    todo = [a for a in ledger.unfolded(vault, names, since=since, atoms=every) if a['id'] not in gone]
     return gone, [a for a in todo if a['kind'] == 'decision'], [a for a in todo if a['kind'] == 'log']
 
 

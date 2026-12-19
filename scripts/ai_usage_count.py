@@ -170,8 +170,9 @@ def collect(start_day, days=7, vault=None, user_rules=None, private_words=None, 
         diary_dir = root / names['diary']
         waiting = {}   # 台帳モード: 日記へまだ合流していないログの行（日付ごと）
         if ledger.enabled(root, names):
-            gone = ledger.superseded(ledger.read_atoms(root, names))
-            for atom in ledger.unfolded(root, names, kind='log', since=start_day.isoformat()):
+            every = ledger.read_atoms(root, names)
+            gone = ledger.superseded(every)
+            for atom in ledger.unfolded(root, names, kind='log', since=start_day.isoformat(), atoms=every):
                 if atom['id'] not in gone:
                     waiting.setdefault(atom['date'], []).append(ledger.view_line(atom))
         for offset in range(days):

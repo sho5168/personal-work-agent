@@ -717,7 +717,7 @@ def _ledger_rows(vault, names, banned, today):
     replaced.update(ledger.superseded(every))
     since = (today - timedelta(days=DIARY_DAYS)).isoformat()
     folders = vault_settings.load(vault)['context_exclude']
-    for atom in ledger.unfolded(vault, names):
+    for atom in ledger.unfolded(vault, names, atoms=every):
         if vault_settings.is_context_excluded(atom['file'], folders):
             continue
         if atom['kind'] == 'log' and (atom['date'] < since or atom['date'] > today.isoformat()):

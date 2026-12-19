@@ -146,8 +146,9 @@ def build(root, today, weeks=4):
     decisions = decision_lines(root, names)
     if ledger.enabled(root, names):
         # 台帳モード: 決定ログ・日記へまだ合流していない件も数える（置き換えられた件は除く）
-        gone = ledger.superseded(ledger.read_atoms(root, names))
-        for atom in ledger.unfolded(root, names, since=first.isoformat()):
+        every = ledger.read_atoms(root, names)
+        gone = ledger.superseded(every)
+        for atom in ledger.unfolded(root, names, since=first.isoformat(), atoms=every):
             if atom['id'] in gone:
                 continue
             try:
