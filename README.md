@@ -165,7 +165,7 @@ At the end of first-time setup, the list below is shown with numbers. You only p
 |---|---|---|
 | Memory tidy | Weekdays 17:00 | Moves learnings from the diary, checks for duplicates and contradictions, rebuilds the index |
 | Today's plan | Weekdays 8:45 | Picks only what you need today from your calendar and the tasks in memory, and delivers it |
-| Mail check | Daily 8:30, 12:00, 15:00, 16:30 | Reports mail that needs a reply or action (read-only) |
+| Mail check | Weekdays 8:30, 12:00, 15:00, 16:30 | Reports mail that needs a reply or action (read-only) |
 | Agent self-improvement | Weekdays 16:40 | Proposes fixes from complaints and corrections; says nothing on days with no proposals |
 | Weekly activity report | Mondays 9:00 | Turns last week's AI use into one HTML page |
 | Monthly activity report | First weekday of the month, 9:10 | The same, for last month |
@@ -276,7 +276,7 @@ Yes. Your memory is files in your own folder, so you can keep using the same mem
 
 ## Status
 
-Version 0.65.3. Public repository (MIT License).
+Version 0.66.0. Public repository (MIT License).
 
 ## License
 

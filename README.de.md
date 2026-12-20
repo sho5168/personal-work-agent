@@ -164,7 +164,7 @@ Am Ende der Ersteinrichtung wird die folgende Liste mit Nummern angezeigt. Sie w
 |---|---|---|
 | Gedächtnis aufräumen | Werktage 17:00 | Überträgt Gelerntes aus dem Tagebuch, prüft Doppeltes und Widersprüche und baut das Inhaltsverzeichnis neu |
 | Plan für heute | Werktage 8:45 | Wählt aus Kalender und Aufgaben im Gedächtnis nur aus, was Sie heute brauchen, und liefert es |
-| Mail-Check | Täglich 8:30, 12:00, 15:00, 16:30 | Meldet Mails, die eine Antwort oder Handlung brauchen (nur lesend) |
+| Mail-Check | Mo–Fr 8:30, 12:00, 15:00, 16:30 | Meldet Mails, die eine Antwort oder Handlung brauchen (nur lesend) |
 | Selbstverbesserung des Agenten | Werktage 16:40 | Schlägt aus Beschwerden und Korrekturen Verbesserungen vor; still, wenn nichts anliegt |
 | Wöchentlicher Aktivitätsbericht | Montags 9:00 | Macht aus der KI-Nutzung der letzten Woche eine HTML-Seite |
 | Monatlicher Aktivitätsbericht | Erster Werktag des Monats, 9:10 | Dasselbe für den letzten Monat |
@@ -275,7 +275,7 @@ Ja. Ihr Gedächtnis besteht aus Dateien in Ihrem eigenen Ordner, also können Si
 
 ## Stand (Funktionsprüfung)
 
-Version 0.65.3. Öffentliches Repository (MIT-Lizenz).
+Version 0.66.0. Öffentliches Repository (MIT-Lizenz).
 
 ## Lizenz
 

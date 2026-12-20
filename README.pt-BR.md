@@ -164,7 +164,7 @@ No fim da configuração inicial, a lista abaixo é mostrada com números. Você
 |---|---|---|
 | Organização da memória | Dias úteis 17:00 | Move o aprendido do diário, verifica duplicados e contradições e refaz o índice |
 | Plano de hoje | Dias úteis 8:45 | Escolhe só o que você precisa hoje da agenda e das tarefas na memória e entrega |
-| Verificação de e-mails | Todos os dias 8:30, 12:00, 15:00, 16:30 | Avisa dos e-mails que pedem resposta ou ação (somente leitura) |
+| Verificação de e-mails | Segunda a sexta 8:30, 12:00, 15:00, 16:30 | Avisa dos e-mails que pedem resposta ou ação (somente leitura) |
 | Autoaperfeiçoamento do agente | Dias úteis 16:40 | Propõe correções a partir de reclamações e correções; em silêncio se não houver nada |
 | Relatório semanal de atividades | Segundas 9:00 | Transforma o uso de IA da semana passada em uma página HTML |
 | Relatório mensal de atividades | Primeiro dia útil do mês, 9:10 | O mesmo, do mês passado |
@@ -275,7 +275,7 @@ Sim. Sua memória são arquivos na sua própria pasta, então você pode continu
 
 ## Situação (verificação de funcionamento)
 
-Versão 0.65.3. Repositório público (licença MIT).
+Versão 0.66.0. Repositório público (licença MIT).
 
 ## Licença
 

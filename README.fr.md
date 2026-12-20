@@ -164,7 +164,7 @@ Quel que soit le point d'entrée, un seul hook de démarrage de session lit votr
 |---|---|---|
 | Rangement de la mémoire | Jours ouvrés 17:00 | Déplace ce qui a été appris du journal, vérifie doublons et contradictions, reconstruit l'index |
 | Programme du jour | Jours ouvrés 8:45 | Choisit seulement ce dont vous avez besoin aujourd'hui dans l'agenda et les tâches en mémoire, et le livre |
-| Vérification des e-mails | Tous les jours 8:30, 12:00, 15:00, 16:30 | Signale les e-mails qui demandent une réponse ou une action (lecture seule) |
+| Vérification des e-mails | Du lundi au vendredi 8:30, 12:00, 15:00, 16:30 | Signale les e-mails qui demandent une réponse ou une action (lecture seule) |
 | Auto-amélioration de l'agent | Jours ouvrés 16:40 | Propose des corrections à partir des plaintes et corrections ; silencieuse s'il n'y a rien |
 | Rapport d'activité hebdomadaire | Lundi 9:00 | Transforme l'usage de l'IA de la semaine passée en une page HTML |
 | Rapport d'activité mensuel | Premier jour ouvré du mois, 9:10 | Pareil, pour le mois passé |
@@ -275,7 +275,7 @@ Oui. Votre mémoire est faite de fichiers dans votre propre dossier : vous pouve
 
 ## État (vérification du fonctionnement)
 
-Version 0.65.3. Dépôt public (licence MIT).
+Version 0.66.0. Dépôt public (licence MIT).
 
 ## Licence
 
