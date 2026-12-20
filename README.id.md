@@ -164,7 +164,7 @@ Di akhir pengaturan awal, daftar di bawah ditampilkan dengan nomor. Anda cukup m
 |---|---|---|
 | Rapikan memori | Hari kerja 17:00 | Memindahkan hal yang dipelajari dari buku harian, memeriksa duplikat dan kontradiksi, menyusun ulang daftar isi |
 | Rencana hari ini | Hari kerja 8:45 | Memilih dari agenda dan tugas di memori hanya yang Anda perlukan hari ini, lalu mengirimkannya |
-| Cek email | Setiap hari 8:30, 12:00, 15:00, 16:30 | Memberi tahu surel yang perlu dibalas atau ditindak (hanya membaca) |
+| Cek email | Senin–Jumat 8:30, 12:00, 15:00, 16:30 | Memberi tahu surel yang perlu dibalas atau ditindak (hanya membaca) |
 | Peningkatan diri agen | Hari kerja 16:40 | Mengusulkan perbaikan dari keluhan dan koreksi; diam bila tidak ada |
 | Laporan aktivitas mingguan | Senin 9:00 | Mengubah penggunaan AI minggu lalu menjadi satu halaman HTML |
 | Laporan aktivitas bulanan | Hari kerja pertama bulan itu, 9:10 | Sama, untuk bulan lalu |
@@ -275,7 +275,7 @@ Bisa. Memori Anda berupa berkas di folder Anda sendiri, jadi Anda dapat terus me
 
 ## Status (pemeriksaan operasi)
 
-Versi 0.65.3. Repositori publik (lisensi MIT).
+Versi 0.66.0. Repositori publik (lisensi MIT).
 
 ## Lisensi
 

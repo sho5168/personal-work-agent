@@ -164,7 +164,7 @@ Al final de la configuración inicial se muestra esta lista con números. Solo e
 |---|---|---|
 | Orden de la memoria | Días laborables 17:00 | Traslada lo aprendido del diario, revisa duplicados y contradicciones y reconstruye el índice |
 | Plan de hoy | Días laborables 8:45 | Elige solo lo que necesitas hoy del calendario y de las tareas en memoria, y lo entrega |
-| Revisión del correo | Todos los días 8:30, 12:00, 15:00, 16:30 | Avisa de los correos que piden respuesta o acción (solo lectura) |
+| Revisión del correo | De lunes a viernes 8:30, 12:00, 15:00, 16:30 | Avisa de los correos que piden respuesta o acción (solo lectura) |
 | Automejora del agente | Días laborables 16:40 | Propone arreglos a partir de quejas y correcciones; en silencio si no hay nada |
 | Informe semanal de actividad | Lunes 9:00 | Convierte el uso de IA de la semana pasada en una página HTML |
 | Informe mensual de actividad | Primer día laborable del mes, 9:10 | Lo mismo, del mes pasado |
@@ -275,7 +275,7 @@ Sí. Tu memoria son archivos en tu propia carpeta, así que puedes seguir usando
 
 ## Estado (comprobación de funcionamiento)
 
-Versión 0.65.3. Repositorio público (licencia MIT).
+Versión 0.66.0. Repositorio público (licencia MIT).
 
 ## Licencia
 

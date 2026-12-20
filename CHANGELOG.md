@@ -2,6 +2,11 @@
 
 新しい版が上。各版に「既存ユーザーへの影響」を1行書く（`なし` / `自動で移行` / `操作が必要（…）`）。書き方は `CONTRIBUTING.md`、形式を変えたときの移行は `docs/migrations.md`）。0.22.0 以前は git の履歴から短くまとめ直したもの。
 
+## 0.66.0
+
+- メールの確認の既定を、毎日から平日だけに変えた（Sho の決定 2026-12-20）。**毎日 8:30・12:00・15:00・16:30 → 月〜金 8:30・12:00・15:00・16:30**。土日は動かさない（祝日は対象外。ほかの定期実行と同じ）。`scripts/upkeep_rules.py` に旧い既定「毎日 8:30・12:00・15:00・16:30」を足し、README（12言語）・`docs/scheduling.md`・`docs/defaults.md`・設定の例・`skills/mail-check`・`skills/work-setup` を揃えた。
+- 既存ユーザーへの影響: 操作が必要（旧い既定のまま登録している人は、次のセッション開始の案内で見直しに出る。「はい」で月〜金へ直る。自分で時刻を変えた登録には触れない）
+
 ## 0.65.3
 
 - 外部レビュー（ponytail-review）の指摘のうち、重複・未使用の整理だけを行った（動きは変えない）。旧い自動読み込みの登録側（`legacy_autoload.py` の登録・`doctor.py` の旧コマンドの解析と bash 実行）を外し、見つける・外す（`--claude-autoload off`）だけにした（`doctor.py` は、旧い登録が残っていれば外し方を知らせる任意の項目）。`setup.py self-test` を `tests/test_setup_self_test.py` へ移し、使われていない `sync_roots`・`work_pc` 引数を外した。小さなモジュール（`output_format.py`・`ai_usage_categories.py`・`quiz_page.py`）を、唯一の呼び出し元へ畳んだ（`output_format.INSTRUCTION` は `memory_boot.INSTRUCTION` へ。文は1バイトも変えない）。`doctor.py` の共通の点検・フォルダ型プラグインの点検、`ai_usage_chart.py` の円グラフ・HTML の枠、`memory_compile.py` の原本の走査・台帳の行、設定ファイルの読み取り（`vault_names.read_settings`）、AI 利用の期間の引数、`ledger_fold.py`・`diary_backfill.py`・`audit_gate.py`・`usage_categories.py` の繰り返し、UTF-8 の標準入出力の設定（`work_config.utf8_stdio`）、親フォルダの判定（`Path.is_relative_to`）を1つにした。`memory_boot.py` は、セッション開始で設定・台帳を1度だけ読む。`hook.py` は `memory_hook.session_start_text` の返り値を使う。状態ファイル・設定ファイルの書き込み（`run_gate.py`・`audit_agent.py`・`upkeep.py`・`legacy_autoload.py`・`task_memory.py`）を、固定名の `.tmp` ではなく一時ファイル・fsync・置き換えにそろえた。`memory_quality.py` は、CRLF のノートの行末も正しく読む。索引（`memory_compile.py`）にも、禁止語を含むファイル名の台帳の行は入れない（要約と同じ扱い）。使われていない定数・関数を外した
