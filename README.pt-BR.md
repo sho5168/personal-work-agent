@@ -74,9 +74,9 @@ guarda decisões, preferências e seu jeito de trabalhar na sua própria pasta, 
 <tr>
 <td colspan="2" valign="top">
 
-### ✅ + Auditoria de habilidades de trabalho: delegue o que é importante sem erros
+### ✅ + Criar e conferir separadamente: menos erros no trabalho importante
 
-Cada vez que uma habilidade de trabalho que você escolheu auditar é executada, um auditor leve confere cada etapa do procedimento como feito / não feito / não verificável, com evidências. Se nada foi esquecido, fica em silêncio; se algo foi, apenas relata (nunca corrige por conta própria).
+Para trabalhos em que um erro causa problema, como valores ou destinatários, desenvolva duas skills: uma que cria e outra que confere. A skill de conferência registra onde é fácil errar nesse trabalho e compara o resultado com o material de origem. Trabalhos especialmente importantes são conferidos por um agente diferente da IA que os criou, ou em uma nova conversa.
 
 </td>
 </tr>
@@ -150,9 +150,9 @@ No app, adicione o mesmo marketplace em `/plugins` e instale o Personal Work Age
 
 ## Como funciona
 
-Seja qual for a entrada, um único hook de início de sessão lê a sua pasta de memória, e os quatro pilares e a auditoria de habilidades de trabalho rodam sobre a mesma base. Sua memória fica apenas na sua própria pasta.
+Seja qual for a entrada, um único hook de início de sessão lê a sua pasta de memória, e os quatro pilares rodam sobre a mesma base. Sua memória fica apenas na sua própria pasta.
 
-![Arquitetura: entradas, um único hook, quatro pilares (execuções periódicas, apoio ao estudo, desenvolvimento de habilidades, memória), a faixa de auditoria de habilidades de trabalho, a base e a pasta de memória, além do repositório separado one-memory](docs/images/architecture.en.png)
+![Arquitetura: entradas, um único hook, quatro pilares (execuções periódicas, apoio ao estudo, desenvolvimento de habilidades, memória), a base e a pasta de memória, além do repositório separado one-memory](docs/images/architecture.en.png)
 
 ![Um dia com o agente: resumo de manhã, lembra durante o dia, organiza à noite, uma habilidade nova por semana](docs/images/daily-rhythm.svg)
 
@@ -275,7 +275,7 @@ Sim. Sua memória são arquivos na sua própria pasta, então você pode continu
 
 ## Situação (verificação de funcionamento)
 
-Versão 0.71.0. Repositório público (licença MIT).
+Versão 0.72.0. Repositório público (licença MIT).
 
 ## Licença
 

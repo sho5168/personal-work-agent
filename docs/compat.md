@@ -26,7 +26,6 @@
 | 設定の旧い欄 `夜間の整理：` を、新しい欄 `記憶整理：` と同じ意味で読む（雛形の差し込みも、どちらの欄にも効く）。欄の名前だけを、移行の段 `0003-schedule-labels` が `記憶整理：` に直す（控えを取ってから。欄の値は変えない。新しい欄がすでにあるときは直さない。規則は `scripts/upkeep_rules.py`）。読む処理は、直す前の形も読み続ける （upkeep: settings-label-memory-tidy） | `scripts/memory_extension.py`（`starter_text`）・`skills/setup/SKILL.md` | 0.29.0 | 未定（旧い欄の設定ファイルが残らなくなってから） |
 | 設定の旧い欄「残す日数」（古い定期実行の会話のアーカイブ）の既定を 2日から1日にした。雛形が書いた旧い既定の行 `- 残す日数：2（既定。これより新しい定期実行の会話は残す）` と一字一句同じときだけ、移行の段 `0003-schedule-labels` が1の行に直す（控えを取ってから。自分で変えた値・書き方を変えた行は直さない）（upkeep: settings-keep-days-default-1） | `scripts/run_chat_cleanup.py`（`DEFAULT_KEEP_DAYS`）・`skills/dreaming/SKILL.md`・`templates/settings.md` | 0.41.1 | 未定（旧い既定の行を持つ利用者が残らなくなったら） |
 | 業務ルール（`business-rules.md`）が無い記憶フォルダでは、設定ファイルの旧い4つの節（予定（カレンダー）の権限・メールの権限と宛先・取り消せない操作の扱い・タスク管理ファイルの例外ルール）を、これまでどおり読む（セッション開始の要点・手順書）。移行の段 `0005-business-rules` が、`business-rules.md` を無いときだけ作り、4つの節の例でない行を「引き継ぎ」の行として移し、設定ファイルのその節を「移しました」の1行にする（控えは `archive/migrations/`。点検の欄は未設定のまま）。すでに `business-rules.md` があるときは触らない（upkeep: business-rules-created） | `scripts/memory_extension.py`（`rules_sections`・`replaced_headings`・`KEY_HEADINGS`）・`memory_boot.py`・`business_rules.py`・`migrate.py`、`skills/agent-core`・`briefing`・`mail-check`・`work-organize`・`work-setup` | 0.51.0 | 未定（旧い4つの節だけの設定ファイルが残らなくなってから） |
-| 設定ファイルに節「監査する業務スキル（audit）」が無いとき、スキルを「未定」として読む（業務スキルかを、スキルの印 `metadata` の `audit`、次に節、の順で決める。どちらも無ければ初めて使うときに1回だけ尋ねて、節に書く）。0.54.1 までは、同梱でないスキルは全部、業務スキルとして点検した （upkeep: audit-settings-section） | `scripts/audit_skills.py`・`audit_gate.py` | 0.55.0 | 未定（既存のスキルに印か節の行がそろってから） |
 
 ## 外した機能
 
@@ -42,6 +41,7 @@
 | 案件の原本カード（`scripts/source_cards.py` と、案件の検索の `source_cards`）。登録する手順がどのスキルにも無かった。原本の横の要約カード（記憶整理が作る）は残る （upkeep: removed-source-cards） | 案件の `Source-Cards/` に自分で置いたファイルは残る。案件の検索の結果には出なくなる | 0.69.0 |
 | タスク一覧（`tasks.md`）が記憶フォルダに無い状態を、読むときは「タスク0件」として扱う（`task_board.py --list`・`--query`・`--due today`。何も作らない）。0.40.0 より前の版は初回設定で作らなかったため、既存の記憶フォルダには無いことがある。無いときだけ、更新のあとの自動の直し（移行の段 `0004-starter-files`）が空の一覧を作る（既にあるファイルは読みも書きもしない。エージェントが利用者の一覧を書き換えない約束は、この作成には当たらない。空の新規作成だけ） （upkeep: task-list-created） | `scripts/task_memory.py`（`snapshot` の `missing_ok`・`EMPTY_TEXT`）・`scripts/memory_extension.py`（`starter_files`）・`scripts/migrate.py` | 0.40.0 | 未定（既存の記憶フォルダに空の一覧が行き渡ってから。読む側の「無いときは0件」は残してよい） |
 | 設定の `vault_skills_trust`（記憶フォルダのスキルを写してよいかの答え）が無くても、写したスキル（印 `.from-vault`）が PC に既にある人は、更新前から使っていたとみなして信頼済みにする（尋ねない。次の会話の開始時に `trusted` を記録する）（upkeep: vault-skills-trust） | `scripts/work_skills.py`（`trust_state`・`has_legacy_copies`） | 0.47.0 | 未定（更新前から使っている人が、みな答えを記録してから） |
+| 業務スキルの監査（`audit-skill-run`・監査係 `pwa-auditor`・監査のフックと `audit_gate.py`・`audit_skills.py`・`audit_agent.py`）。代わりに、間違えると困る業務は、作るスキルと確かめるスキルに分ける（`skill-template`） （upkeep: removed-audit） | 設定の節「監査する業務スキル（audit）」とスキルの `audit` の印は、読まないだけで残ってよい。Codex に写した監査係は、写したままなら控え（`<Codex の場所>/personal-work-agent/backups/`）へ移し、自分で直したものは残す。専用スキルに `audit-skill-run` を呼ぶ行が残っていれば、版が変わった最初の会話で知らせる（自動では書き換えない） | 0.72.0 |
 
 ## 外した入口
 

@@ -307,7 +307,7 @@ Cursor を開き直す（またはコマンドで「Developer: Reload Window」�
   - 業務フォロー（チャット・メール・予定の接続先は設定で選ぶ。Slack・Outlook は例の1つで、Google Chat・Gmail・Google カレンダーなども選べる）：`work-organize`
   - 資格学習：`study-input`・`study-practice`
   - Agent自己改善：`self-improvement`（平日 16:40 に日記から直し所を提案する。提案が無い日は静か）
-  - スキル開発：`skill-architecture`・`skill-harness`・`skill-test`、雛形 `skill-template`。業務スキルの実行後の監査：`audit-skill-run`
+  - スキル開発：`skill-architecture`・`skill-harness`・`skill-test`、雛形 `skill-template`
   - その他：`visualize`
 - `scripts/` — 初回設定（`setup.py`）・セッション開始の読み込み（`memory_boot.py`）・日記の拾い直し（`diary_backfill.py`）・週次活動レポート（`ai_usage.py`）・案件の記憶検索と矛盾確認（`recall_project.py`）・案件のフォルダ（`context.md`・`rules.md`）の作成と一覧（`project_folder.py`）・検索などの Python。記憶フォルダの場所・フォルダ名は `scripts/work_config.py` が設定から読む
 - `skills/*/references/` — 手順書から参照する細則（記憶の整理・学習など）
@@ -328,7 +328,7 @@ python3 -X utf8 -m unittest discover -s tests
 
 ## 状態（動作確認）
 
-バージョン 0.71.0。公開リポジトリ（MIT ライセンス）。
+バージョン 0.72.0。公開リポジトリ（MIT ライセンス）。
 
 **動くもの**（自動テストで確かめている。テストは Linux の Python 3.9・3.13 と Windows の Python 3.13 で動く）
 

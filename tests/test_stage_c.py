@@ -334,19 +334,6 @@ class UpgradeHookFilesTests(unittest.TestCase):
                 found = commands(self.load(relative))
                 self.assertTrue(found)
                 for event, items in found.items():
-                    if name == 'claude' and event in ('PostToolUse', 'Stop'):
-                        self.assertEqual(len(items), 1)
-                        self.assertIn('scripts/audit_gate.py', items[0]['command'])
-                        self.assertIn('--host claude-code', items[0]['command'])
-                        self.assertEqual(items[0]['timeout'], 5)
-                        continue
-                    if name == 'codex' and event in ('PreToolUse', 'PostToolUse', 'Stop', 'Interrupt'):
-                        self.assertEqual(len(items), 2 if event == 'PreToolUse' else 1)
-                        self.assertIn('scripts/audit_gate.py', items[-1]['command'])
-                        self.assertEqual(items[-1]['timeout'], 3 if event == 'Interrupt' else 5)
-                        if event != 'PreToolUse':
-                            continue
-                        items = items[:-1]
                     self.assertEqual(len(items), 1, (name, event))
                     command = items[0]['command']
                     self.assertEqual(len(re.findall(r'scripts/hook\.py', command)), 3, command)   # python3・py -3・python の3つの言い方
@@ -360,7 +347,7 @@ class UpgradeHookFilesTests(unittest.TestCase):
             with self.subTest(name):
                 before, after = commands(json.loads(self.PREVIOUS[name])), commands(self.load(relative))
                 dropped = {'codex': {'Stop', 'Interrupt'}, 'claude': {'SessionEnd'}}.get(name, set())   # 0.31.0 で Codex の Stop・Interrupt、0.71.0 で Claude の SessionEnd を外した
-                added = {'claude': {'PreToolUse', 'PostToolUse', 'Stop'}, 'codex': {'PreToolUse', 'PostToolUse', 'Stop', 'Interrupt'}, 'cursor': {'beforeMCPExecution'}}.get(name, set())   # 0.51.0 で道具の直前の点検を足した
+                added = {'claude': {'PreToolUse'}, 'codex': {'PreToolUse'}, 'cursor': {'beforeMCPExecution'}}.get(name, set())   # 0.51.0 で道具の直前の点検を足した
                 self.assertEqual(set(before) - dropped, set(after) - added)
                 for event, items in before.items():
                     if event in dropped:
@@ -368,10 +355,10 @@ class UpgradeHookFilesTests(unittest.TestCase):
                     self.assertLessEqual(after[event][0]['timeout'], max(i['timeout'] for i in items))
                     self.assertGreaterEqual(after[event][0]['timeout'], min(i['timeout'] for i in items))
 
-    def test_codex_registers_audit_events_and_keeps_start_and_prompt(self):
+    def test_codex_keeps_start_and_prompt(self):
         before, after = commands(json.loads(PREVIOUS_CODEX)), commands(self.load('hooks/codex.json'))
         self.assertEqual(sorted(before), ['Interrupt', 'SessionStart', 'Stop', 'UserPromptSubmit'])
-        self.assertEqual(sorted(after), ['Interrupt', 'PostToolUse', 'PreToolUse', 'SessionStart', 'Stop', 'UserPromptSubmit'])   # 0.51.0 で PreToolUse（道具の直前の点検）を足した
+        self.assertEqual(sorted(after), ['PreToolUse', 'SessionStart', 'UserPromptSubmit'])   # 0.51.0 で PreToolUse（道具の直前の点検）を足した
         for event, arg in (('SessionStart', 'session-start'), ('UserPromptSubmit', 'prompt')):
             self.assertIn('hook.py" %s --host codex' % arg, after[event][0]['command'])
 
@@ -387,12 +374,7 @@ class UpgradeHookFilesTests(unittest.TestCase):
     def test_hosts_in_commands(self):
         for relative, host in (('hooks/hooks.json', 'claude-code'), ('hooks/codex.json', 'codex'), ('hooks/cursor.json', 'cursor'), ('hooks.json', 'antigravity')):
             for event, items in commands(self.load(relative)).items():
-                if host == 'codex' and event in ('PostToolUse', 'Stop', 'Interrupt'):
-                    self.assertIn('${PLUGIN_ROOT}/scripts/audit_gate.py', items[0]['command'])
-                elif host == 'claude-code' and event in ('PostToolUse', 'Stop'):
-                    self.assertIn('${CLAUDE_PLUGIN_ROOT}/scripts/audit_gate.py', items[0]['command'])
-                else:
-                    self.assertIn('--host ' + host, items[0]['command'])
+                self.assertIn('--host ' + host, items[0]['command'])
 
     def test_antigravity_key_is_kept(self):
         self.assertEqual(list(self.load('hooks.json')), ['personal-work-agent-memory'])

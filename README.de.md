@@ -74,9 +74,9 @@ merkt sich Entscheidungen, Vorlieben und Ihre Arbeitsweise in Ihrem eigenen Ordn
 <tr>
 <td colspan="2" valign="top">
 
-### ✅ + Audit der Arbeitsskills: wichtige Arbeit fehlerfrei übergeben
+### ✅ + Erstellen und Prüfen getrennt: weniger Fehler bei wichtiger Arbeit
 
-Bei jedem Lauf eines Arbeitsskills, den Sie zur Prüfung ausgewählt haben, bewertet ein schlanker Prüfer jeden Schritt der Arbeitsanleitung als erledigt / nicht erledigt / nicht prüfbar – mit Belegen. Wurde nichts übersehen, bleibt er still; sonst meldet er es nur (er korrigiert nie selbst).
+Für Arbeit, bei der Fehler wehtun, etwa bei Beträgen oder Empfängern, bauen Sie zwei Skills auf: einen zum Erstellen und einen zum Prüfen. Der Prüf-Skill hält fest, wo bei dieser Arbeit leicht Fehler passieren, und gleicht das Ergebnis mit den Ausgangsunterlagen ab. Besonders wichtige Arbeit wird von einem anderen Agenten als der KI, die sie erstellt hat, oder in einem neuen Gespräch geprüft.
 
 </td>
 </tr>
@@ -150,9 +150,9 @@ In der App fügen Sie über `/plugins` denselben Marketplace hinzu und installie
 
 ## So funktioniert es
 
-Egal welcher Einstiegspunkt: Ein einziger Hook beim Sitzungsstart liest Ihren Gedächtnisordner, und die vier Säulen sowie das Audit der Arbeitsskills laufen auf derselben Grundlage. Ihr Gedächtnis liegt nur in Ihrem eigenen Ordner.
+Egal welcher Einstiegspunkt: Ein einziger Hook beim Sitzungsstart liest Ihren Gedächtnisordner, und die vier Säulen laufen auf derselben Grundlage. Ihr Gedächtnis liegt nur in Ihrem eigenen Ordner.
 
-![Architektur: Einstiegspunkte, ein einziger Hook, vier Säulen (regelmäßige Läufe, Lernunterstützung, Skill-Entwicklung, Gedächtnis), das Audit-Band für Arbeitsskills, die Grundlage und der Gedächtnisordner sowie die getrennte Repository one-memory](docs/images/architecture.en.png)
+![Architektur: Einstiegspunkte, ein einziger Hook, vier Säulen (regelmäßige Läufe, Lernunterstützung, Skill-Entwicklung, Gedächtnis), die Grundlage und der Gedächtnisordner sowie die getrennte Repository one-memory](docs/images/architecture.en.png)
 
 ![Ein Tag mit dem Agenten: Briefing am Morgen, Merken am Tag, Aufräumen in der Nacht, jede Woche eine neue Fähigkeit](docs/images/daily-rhythm.svg)
 
@@ -275,7 +275,7 @@ Ja. Ihr Gedächtnis besteht aus Dateien in Ihrem eigenen Ordner, also können Si
 
 ## Stand (Funktionsprüfung)
 
-Version 0.71.0. Öffentliches Repository (MIT-Lizenz).
+Version 0.72.0. Öffentliches Repository (MIT-Lizenz).
 
 ## Lizenz
 

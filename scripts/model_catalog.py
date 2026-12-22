@@ -5,8 +5,6 @@
 
 - どのモデルを使うかはプラグインが決める（利用者には尋ねない）。新しいモデルが出たら、この表の値と KNOWN を直す。
 - Claude Code・Antigravity は、新しい版へ自動でついていく別名（haiku・sonnet・flash・pro）を書く。Codex は名前を書く。
-- 値を直したら、claude-agents/pwa-auditor.md・agents/pwa-auditor.md の model も揃える（tests/test_model_catalog.py が点検する）。
-  Codex の監査係の雛形は、写すとき audit_agent.py がこの表から埋める（更新のとき、写したままの古い版は控えを取って置き換わる）。
 - check-docs は、公式の一覧に出ているが KNOWN に無い名前（新しいモデル）と、表の値なのに一覧から消えた名前（外されたモデル）を報告する。
   終了コードは、既定ではどの場合も 0。--strict のときだけ、新しい・外されたものがあれば 1。通信できないときは、--strict でも 0（報告だけ）。
 """
@@ -44,7 +42,7 @@ TABLE = {
         'tiers': {},
         'checked': '2026-12-18',
         'source': '',
-        'note': '定期実行・監査係のモデルは指定しない',
+        'note': '定期実行のモデルは指定しない',
     },
 }
 
@@ -69,11 +67,6 @@ SLUG = re.compile(r'\bgpt-\d+(?:\.\d+)*(?:-[a-z][a-z0-9]*)*')
 def get(host, tier):
     """host の tier（light・standard）に当てるモデルの値。決めていなければ None。"""
     return (TABLE.get(host, {}).get('tiers', {}).get(tier) or {}).get('model')
-
-
-def effort(host, tier):
-    """推論の深さ（決めていなければ None）。"""
-    return (TABLE.get(host, {}).get('tiers', {}).get(tier) or {}).get('effort')
 
 
 def models_for(tier):
