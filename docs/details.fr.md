@@ -226,6 +226,7 @@ La lecture des journaux de conversation (pour compléter le journal quotidien) e
 
 - `SessionStart` : au début de chaque session, il charge ensemble l'essentiel du dossier de mémoire (fichier de configuration, index, dernières lignes du journal des décisions, notes de vérification non résolues, présence d'un journal quotidien), les règles d'écriture de la mémoire et les règles du format de sortie (la référence est `scripts/memory_boot.py`) (`scripts/hook.py`). Si le dossier de mémoire n'est pas décidé, il ajoute une ligne demandant de lancer la configuration initiale (la procédure setup) dès le début de la conversation ; si la configuration passe par un connecteur, il charge les règles de lecture et d'écriture. La sortie fait environ 6000 caractères au maximum. Avec la variable d'environnement `WORK_AGENT_MEMORY_BOOT=0`, on peut arrêter seulement la partie mémoire (les règles du format de sortie sont chargées quand même)
 - Il a un `timeout` et le script intercepte les exceptions et se termine toujours normalement, de sorte que, même en cas d'échec, la conversation ne s'arrête pas
+- `Stop` : à la fin d’une réponse, si le web a été consulté pendant ce tour mais que la réponse ne contient ni source (lien) ni « 未確認 »/"unverified", elle est renvoyée une seule fois (`scripts/source_check.py` ; n’enregistre rien ; ne peut pas savoir si la source est juste ; les recherches dans les fichiers ou le courrier et celles des sous-agents ne sont pas vérifiées)
 
 Le nom de l'indicateur de temps écoulé et le nom de la note quotidienne diffèrent selon le host (les enregistrements ne sont pas mélangés). L'implémentation est dans `scripts/work_host.py`. Le format des journaux de conversation de Claude Code n'est pas une spécification publique ; s'il rencontre une forme illisible, il s'arrête en indiquant la raison.
 
@@ -312,7 +313,7 @@ python3 -X utf8 -m unittest discover -s tests
 
 ## État (vérification du fonctionnement)
 
-Version 0.73.0. Dépôt public (licence MIT).
+Version 0.74.0. Dépôt public (licence MIT).
 
 **Ce qui fonctionne** (vérifié par des tests automatiques. Les tests s'exécutent avec Python 3.9 et 3.13 sous Linux et Python 3.13 sous Windows)
 

@@ -243,6 +243,7 @@ Reading conversation logs (for diary backfill) and fetching calendar events are 
 
 - `SessionStart`: at the start of every session, loads in one bundle the memory essentials (settings file, index, newest decision-log lines, unresolved review notes, whether today's diary exists), the rules for writing memory, and the output-format rules (canonical source: `scripts/memory_boot.py`), via `scripts/hook.py`. If no memory folder has been chosen, it loads a one-line instruction to start the initial setup (the setup guide) at the beginning of the conversation; if the folder is connector-based, it loads the connector read/write rules instead. Output is capped at about 6,000 characters. `WORK_AGENT_MEMORY_BOOT=0` stops only the memory part (the output-format rules still load)
 - A `timeout` is set, and the scripts swallow exceptions and always exit normally, so a failure never stops a conversation
+- `Stop`: at the end of a response, if the web was searched in this turn but the answer has neither a source (link) nor 「未確認」/"unverified", it is sent back once (`scripts/source_check.py`; stores nothing; it cannot tell whether a source is right; research in files or mail and searches inside subagents are not checked)
 
 Elapsed-time metric names and daily note names differ per host (records are not mixed). Implementation: `scripts/work_host.py`. The Claude Code conversation log format is not a public specification, so if an unreadable shape is encountered, the code stops with a reason.
 
@@ -329,7 +330,7 @@ python3 -X utf8 -m unittest discover -s tests
 
 ## Status
 
-Version 0.73.0. Public repository (MIT License).
+Version 0.74.0. Public repository (MIT License).
 
 **Working** (verified by automated tests, which run on Linux with Python 3.9 and 3.13, and on Windows with Python 3.13):
 
