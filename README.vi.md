@@ -22,7 +22,7 @@ Cài đặt rồi nói "bắt đầu thiết lập". Nó học cách bạn làm 
 
 [English](README.md) | [日本語](README.ja.md) | [简体中文](README.zh-CN.md) | [繁體中文](README.zh-TW.md) | [한국어](README.ko.md) | [Español](README.es.md) | [Português (Brasil)](README.pt-BR.md) | [Français](README.fr.md) | [Deutsch](README.de.md) | [Tiếng Việt](README.vi.md) | [Bahasa Indonesia](README.id.md) | [हिन्दी](README.hi.md)
 
-[![Personal Work Agent — giới thiệu 30 giây](docs/images/pr-en.gif)](docs/images/pr-en.mp4)
+[![Personal Work Agent — giới thiệu 30 giây](https://pwa-lp.pages.dev/readme/pr-en.gif)](https://pwa-lp.pages.dev/readme/pr-en.mp4)
 
 [Trang web / trang giới thiệu](https://pwa-lp.pages.dev/)
 
