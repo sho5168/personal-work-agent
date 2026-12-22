@@ -141,6 +141,17 @@ REMOVED_SCHEDULES = [
         'action': 'delete',
         'reason': '定期のタスク完了確認は外した（手順が無い）。タスク管理は残り、朝の今日の予定に今日のタスクを渡す',
     },
+    {
+        'id': 'agent-memory-tidy',
+        'plugins': (PWA,),
+        'names': (),
+        'time': '',
+        'request_equals': ('dream の手順でメモリを整理して',),
+        'request_contains': (),
+        'removed': '0.68.0',
+        'action': 'delete',
+        'reason': 'AI 本体のメモリの整理（dream）は、このプラグインから外した。使い続けるときは単体の memory-dreaming を入れて、この定期実行は残す',
+    },
 ]
 
 # 記憶フォルダの設定ファイルの旧い欄。kind: line-prefix（行の頭が old の行の頭を new にする。値は利用者のものなので変えない）

@@ -80,7 +80,7 @@ class AuditSkills(unittest.TestCase):
         self.assertEqual(self.run_tool('classify', 'in-vault')['source'], 'marker')
 
     def test_shipped_skills_are_never_business_skills(self):
-        for name in ('setup', 'work', 'skill-template', 'audit-skill-run', 'dream'):
+        for name in ('setup', 'work', 'skill-template', 'audit-skill-run'):
             got = self.run_tool('classify', name)
             self.assertEqual((got['audit'], got['source']), (False, 'shipped'), name)
         self.settings.write_text('%s\n\n- setup: する\n' % SECTION, encoding='utf-8')

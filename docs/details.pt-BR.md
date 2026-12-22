@@ -59,23 +59,7 @@ Se você faz repetidamente o mesmo pedido ou diz que algo precisa ser corrigido,
 A parte de memória (leitura e escrita da memória, configuração inicial, hooks, a arrumação noturna) é uma cópia fiel do [one-memory](https://github.com/sho5168/one-memory). O que só este plugin tem são as funções de trabalho: agenda, e-mail, tarefas, skills próprias, o gráfico de uso de IA e a automelhoria.
 
 - **Instale somente um dos dois.** Se sobrepostos, ficam dois `dreaming` com o mesmo nome. Com este plugin instalado, você não precisa do one-memory
-- one-memory e memory-dreaming são repositórios independentes e separados. O personal-work-agent inclui cópias próprias dos scripts de memória e da organização da memória do Claude, mantidas separadamente
-
-## Organizar a memória do próprio agente (inclui o memory-dreaming)
-
-Este plugin inclui o [memory-dreaming](https://github.com/sho5168/memory-dreaming), que organiza a memória própria do Claude Code (auto memory: `MEMORY.md` e os arquivos de tópico em `~/.claude/projects/`) e a do Codex (`~/.codex/memories/`). É separado da organização da pasta de memória (`dreaming`).
-
-- A skill `dream`: verificar, planejar, aprovar, aplicar. Por padrão, ela propõe e espera a sua aprovação
-- No início da sessão faz uma verificação somente leitura e avisa apenas se algo merecer atenção. No fim da sessão só registra o horário
-- Sempre faz um backup antes de mudar algo. Nunca apaga arquivos: move para `archive/`
-- Para desligar os hooks, escreva `{"hooks": false}` em `~/.claude/memory-dreaming/settings.json`
-- A memória do Codex é gerada pelo Codex, então uma edição manual pode ser sobrescrita na próxima passada: por padrão só se lê. Aplicar exige aprovação sempre, mesmo em `auto`, e `rollout_summaries/` e `skills/` não são tocados. Para deixar o Codex de fora, escreva `{"codex": false}` no mesmo `settings.json`. O aviso ao iniciar a sessão funciona no Claude Code e no Codex (o Cursor não tem memória embutida; o Knowledge do Antigravity vem numa versão posterior)
-
-Se você tinha o memory-dreaming avulso instalado, desinstale (mesmo com os dois instalados, os hooks não avisam duas vezes na mesma sessão, mas uma cópia basta).
-
-```
-claude plugin uninstall memory-dreaming@memory-dreaming
-```
+- one-memory e memory-dreaming são repositórios independentes e separados. O personal-work-agent inclui cópias próprias dos scripts de memória, mantidas separadamente
 
 ## Outros agentes (GitHub Copilot e outros)
 
@@ -298,7 +282,6 @@ Diferenças:
     - `memory-conventions` — normas para ler e escrever a memória (arquivo de configuração, como definir a fonte de referência, ordem de leitura, onde e em que formato escrever, origem e grau de certeza). É a referência em qualquer ambiente
     - `memory-index` — como criar e manter o índice (index) de toda a memória
     - `dreaming` — organização noturna da memória
-    - `dream` — organização da memória própria do Claude Code e do Codex (auto memory e similares; cópia do memory-dreaming, separada do `dreaming` da pasta de memória)
   - `briefing` — monta e entrega a «agenda de hoje» da manhã a partir da pasta de memória e da configuração. Quem aciona é a execução periódica da entrada (`docs/scheduling.md`)
   - `mail-check` — lê a caixa de entrada e avisa, em no máximo 5 linhas, apenas os e-mails que exigem resposta ou providência (só leitura. Não envia, não responde, não apaga nem organiza). Também pode ser inserido na «agenda de hoje» da manhã. Quem aciona é a execução periódica da entrada
   - `ai-usage` — transforma em uma única página HTML, com formato de agenda e gráficos de pizza por categoria, em que e quanto a IA foi usada durante uma semana (`scripts/ai_usage.py`. Não inclui o conteúdo das conversas e os arquivos ficam apenas neste PC)
@@ -331,7 +314,7 @@ python3 -X utf8 -m unittest discover -s tests
 
 ## Situação (verificação de funcionamento)
 
-Versão 0.66.2. Repositório público (licença MIT).
+Versão 0.68.0. Repositório público (licença MIT).
 
 **O que funciona** (verificado por testes automáticos. Os testes são executados em Python 3.9 e 3.13 no Linux e em Python 3.13 no Windows)
 

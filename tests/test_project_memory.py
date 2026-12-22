@@ -81,7 +81,6 @@ class WorkMemoryBootTests(unittest.TestCase):
     def run_main(self, **patches):
         out = io.StringIO()
         with mock.patch.object(hook, 'read_payload', return_value={'hook_event_name': 'SessionStart'}), \
-                mock.patch.object(hook, 'run_dream_start', return_value=None), \
                 mock.patch.object(hook, 'run_upkeep', return_value=None), \
                 mock.patch.object(recall_project, 'has_projects', return_value=True), \
                 mock.patch.object(conductor, 'hook_text', return_value=''), \
@@ -118,7 +117,6 @@ class WorkMemoryBootTests(unittest.TestCase):
             def context():
                 out = io.StringIO()
                 with mock.patch.object(hook, 'read_payload', return_value={'hook_event_name': 'SessionStart'}), \
-                        mock.patch.object(hook, 'run_dream_start', return_value=None), \
                         mock.patch.object(hook, 'run_upkeep', return_value=None), \
                         mock.patch.dict(os.environ, env), redirect_stdout(out):
                     hook.main(['session-start', '--host', 'claude-code'])
@@ -174,7 +172,6 @@ class WorkMemoryBootEntranceTests(unittest.TestCase):
         state = mock.Mock(return_value=('ready', Path('/v')) if ready else ('not_configured', None))
         env = dict({'WORK_AGENT_MEMORY_BOOT': '1'}, **env)
         with mock.patch.object(hook, 'read_payload', return_value=payload), \
-                mock.patch.object(hook, 'run_dream_start', return_value=None), \
                 mock.patch.object(hook, 'run_upkeep', return_value=None), \
                 mock.patch.object(recall_project, 'has_projects', return_value=True), \
                 mock.patch.object(memory_boot, 'setup_state', state), \

@@ -42,14 +42,3 @@ class HomeCase(unittest.TestCase):
             os.utime(str(p), (OLD, OLD))
         return p
 
-
-def topic(name='n', desc='d', kind='user', body='body'):
-    return '---\nname: %s\ndescription: %s\ntype: %s\n---\n%s\n' % (name, desc, kind, body)
-
-
-def approved_run(plan, **kw):
-    """dry-run で承認の印を取ってから、その印つきで適用する（propose モードの正しい手順）。"""
-    import memory_apply as ma
-    dry = {k: v for k, v in kw.items() if k in ('memory_dir', 'now')}
-    token = ma.run(plan, **dry)['approval']
-    return ma.run(plan, apply=True, approval=token, **kw)

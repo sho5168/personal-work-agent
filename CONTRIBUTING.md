@@ -46,7 +46,7 @@ python -X utf8 -m unittest discover -s tests -v
 
 ## one-memory・memory-dreaming は別のリポジトリ
 
-[one-memory](https://github.com/sho5168/one-memory) と [memory-dreaming](https://github.com/sho5168/memory-dreaming) は、このリポジトリとは独立した別のリポジトリです。このリポジトリから書き出す仕組みはありません。personal-work-agent は、記憶のスクリプトと Claude のメモリ整理（`skills/dream`・`scripts/claude_memory.py` と `memory_*.py`）を、自分の写しとして同梱しています。写しは別々に保守します（どちらかを直したとき、もう一方にも必要かは、そのつど確かめます）。
+[one-memory](https://github.com/sho5168/one-memory) と [memory-dreaming](https://github.com/sho5168/memory-dreaming) は、このリポジトリとは独立した別のリポジトリです。このリポジトリから書き出す仕組みはありません。personal-work-agent は、記憶のスクリプトを、自分の写しとして同梱しています。写しは別々に保守します（どちらかを直したとき、もう一方にも必要かは、そのつど確かめます）。
 
 ## 守ってほしい安全の約束
 
