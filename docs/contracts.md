@@ -35,5 +35,5 @@
 
 - `scripts/task_memory.py`: 読み書きの部品（ライブラリ）で、コマンドは持たない。JSON の入口は `task_board.py`
 - `scripts/quiz.py`: 画面の URL を出すだけで、JSON は出さない
-- `scripts/hook.py`: 入口（Claude Code・Antigravity・Cursor・Codex）が決めた形のフックの出力で、こちらでは変えない。`--print` は文章。`hook.py stop|interrupt` は何も出さず、終了コード 0（会話を止めないための決まり）。`hook.py pre-tool`（道具の実行の直前の点検。Claude Code・Codex は `permissionDecision`、Cursor は `permission`）も入口が決めた形で、判定の中身は `business_guard.py check` の `business_guard/1` で確かめる
+- `scripts/hook.py`: 入口（Claude Code・Antigravity・Cursor・Codex）が決めた形のフックの出力で、こちらでは変えない。`--print` は文章。`hook.py interrupt` は何も出さず、終了コード 0（会話を止めないための決まり）。`hook.py stop`（出典の点検。Claude Code・Codex）は、差し戻すときだけ入口が決めた `{"decision":"block","reason":...}` を出し、ほかは何も出さない（終了コード 0）。`hook.py pre-tool`（道具の実行の直前の点検。Claude Code・Codex は `permissionDecision`、Cursor は `permission`）も入口が決めた形で、判定の中身は `business_guard.py check` の `business_guard/1` で確かめる
 - 先頭が配列の JSON を出す道具は、今は無い。出すことになったら、配列を包まず例外としてここに書く

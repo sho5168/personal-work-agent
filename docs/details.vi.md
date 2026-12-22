@@ -226,6 +226,7 @@ Việc đọc nhật ký trò chuyện (để bổ sung nhật ký ngày) và l�
 
 - `SessionStart`: mỗi lần bắt đầu phiên, nạp gộp các điểm chính của thư mục bộ nhớ (tệp cấu hình, mục lục, các dòng mới nhất của nhật ký quyết định, ghi chú kiểm tra chưa giải quyết, có nhật ký ngày hay không), quy tắc ghi bộ nhớ và quy tắc định dạng đầu ra (nguồn gốc là `scripts/memory_boot.py`) (`scripts/hook.py`). Nếu chưa quyết định thư mục bộ nhớ thì thêm một dòng chỉ dẫn bắt đầu thiết lập ban đầu (quy trình setup) ngay từ đầu cuộc trò chuyện; nếu cấu hình qua trình kết nối thì nạp quy tắc đọc ghi. Đầu ra tối đa khoảng 6000 ký tự. Biến môi trường `WORK_AGENT_MEMORY_BOOT=0` chỉ dừng phần bộ nhớ (quy tắc định dạng đầu ra vẫn được nạp)
 - Có `timeout`, và script bắt ngoại lệ rồi luôn kết thúc bình thường, nên dù thất bại cuộc trò chuyện cũng không dừng
+- `Stop`: khi kết thúc câu trả lời, nếu trong lượt đó đã tra cứu web nhưng câu trả lời không có nguồn (liên kết) cũng không có "未確認"/"unverified", câu trả lời được trả lại một lần (`scripts/source_check.py`; không lưu gì; không biết được nguồn có đúng không; không kiểm tra việc tra cứu trong tệp hay email và tìm kiếm bên trong subagent)
 
 Tên chỉ số thời gian trôi qua và tên ghi chú ngày khác nhau theo từng host (ghi chép không bị trộn lẫn). Phần triển khai nằm ở `scripts/work_host.py`. Định dạng nhật ký trò chuyện của Claude Code không phải là đặc tả công khai, nên khi gặp dạng không đọc được, nó dừng kèm lý do.
 

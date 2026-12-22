@@ -226,6 +226,7 @@ Pembacaan log percakapan (untuk melengkapi buku harian) dan pengambilan agenda d
 
 - `SessionStart`: setiap sesi dimulai, memuat sekaligus poin utama folder memori (berkas pengaturan, daftar isi, baris terbaru log keputusan, catatan pemeriksaan yang belum selesai, ada tidaknya buku harian), aturan menulis memori, dan aturan format keluaran (sumber acuannya `scripts/memory_boot.py`) (`scripts/hook.py`). Jika folder memori belum ditentukan, ditambahkan satu baris instruksi untuk memulai pengaturan awal (panduan setup) di awal percakapan; jika pengaturan lewat konektor, aturan membaca dan menulis dimuat. Keluaran maksimal sekitar 6000 karakter. Dengan variabel lingkungan `WORK_AGENT_MEMORY_BOOT=0`, hanya bagian memori yang dapat dihentikan (aturan format keluaran tetap dimuat)
 - Diberi `timeout`, dan skrip menangkap pengecualian lalu selalu berakhir normal, sehingga meskipun gagal percakapan tidak berhenti
+- `Stop`: di akhir jawaban, jika pada giliran itu web ditelusuri tetapi jawabannya tidak memuat sumber (tautan) maupun "未確認"/"unverified", jawaban dikembalikan satu kali (`scripts/source_check.py`; tidak menyimpan apa pun; tidak bisa menilai benar tidaknya sumber; pencarian di berkas atau email dan pencarian di dalam subagen tidak diperiksa)
 
 Nama indikator waktu berlalu dan nama catatan harian berbeda untuk tiap host (catatan tidak dicampur). Implementasinya ada di `scripts/work_host.py`. Format log percakapan Claude Code bukan spesifikasi publik, sehingga jika menemui bentuk yang tidak terbaca, ia berhenti disertai alasan.
 
