@@ -58,6 +58,10 @@ class Catalog(unittest.TestCase):
         self.assertEqual(list(data['hosts']), ['codex'])
         self.assertEqual(data['hosts']['codex']['tiers']['light']['model'], 'gpt-6-luna')
 
+    def test_extract_slugs_skips_asset_names(self):
+        page = 'gpt-6-luna gpt-6-luna-block gpt-6.2-sol-texture'
+        self.assertEqual(model_catalog.extract_slugs(page), ['gpt-6-luna'])
+
     def test_extract_slugs(self):
         self.assertEqual(model_catalog.extract_slugs(FIXTURE),
                          ['gpt-6.3-astra', 'gpt-6.2-astra', 'gpt-6-astra', 'gpt-6.2-sol', 'gpt-6.1-sol', 'gpt-6.1-terra', 'gpt-6-luna', 'gpt-4'])
