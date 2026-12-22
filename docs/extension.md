@@ -61,5 +61,5 @@ personal-work-agent の `scripts/` には、記憶まわりの共有スクリプ
 
 ## 守ること
 
-- 差し込み口を増やすときは、ここ（`docs/extension.md`）と `tests/test_extension_hooks.py` に足す。足す前に、外側のプラグインの自前のスクリプト（共有のモジュールを import して使う）で済まないかを考える
+- 差し込み口を増やすときは、ここ（`docs/extension.md`）に足し、テストも足す（one-memory では `tests/test_extension_hooks.py`）。足す前に、外側のプラグインの自前のスクリプト（共有のモジュールを import して使う）で済まないかを考える
 - 共有スクリプト・手順書・雛形は、one-memory のリポジトリとは別々に直す。このリポジトリの写しを直したら、one-memory 側にも必要か、別に確かめる
