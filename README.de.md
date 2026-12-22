@@ -22,7 +22,7 @@ Installieren und „Einrichtung starten“ sagen. Es lernt, wie Sie arbeiten, w�
 
 [English](README.md) | [日本語](README.ja.md) | [简体中文](README.zh-CN.md) | [繁體中文](README.zh-TW.md) | [한국어](README.ko.md) | [Español](README.es.md) | [Português (Brasil)](README.pt-BR.md) | [Français](README.fr.md) | [Deutsch](README.de.md) | [Tiếng Việt](README.vi.md) | [Bahasa Indonesia](README.id.md) | [हिन्दी](README.hi.md)
 
-[![Personal Work Agent – 30-Sekunden-Vorstellung](docs/images/pr-en.gif)](docs/images/pr-en.mp4)
+[![Personal Work Agent – 30-Sekunden-Vorstellung](https://pwa-lp.pages.dev/readme/pr-en.gif)](https://pwa-lp.pages.dev/readme/pr-en.mp4)
 
 [Website / Landingpage](https://pwa-lp.pages.dev/)
 
@@ -275,7 +275,7 @@ Ja. Ihr Gedächtnis besteht aus Dateien in Ihrem eigenen Ordner, also können Si
 
 ## Stand (Funktionsprüfung)
 
-Version 0.69.0. Öffentliches Repository (MIT-Lizenz).
+Version 0.70.0. Öffentliches Repository (MIT-Lizenz).
 
 ## Lizenz
 

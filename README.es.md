@@ -22,7 +22,7 @@ Instálalo y di «iniciar la configuración». Aprende cómo trabajas, crece con
 
 [English](README.md) | [日本語](README.ja.md) | [简体中文](README.zh-CN.md) | [繁體中文](README.zh-TW.md) | [한국어](README.ko.md) | [Español](README.es.md) | [Português (Brasil)](README.pt-BR.md) | [Français](README.fr.md) | [Deutsch](README.de.md) | [Tiếng Việt](README.vi.md) | [Bahasa Indonesia](README.id.md) | [हिन्दी](README.hi.md)
 
-[![Personal Work Agent: presentación en 30 segundos](docs/images/pr-en.gif)](docs/images/pr-en.mp4)
+[![Personal Work Agent: presentación en 30 segundos](https://pwa-lp.pages.dev/readme/pr-en.gif)](https://pwa-lp.pages.dev/readme/pr-en.mp4)
 
 [Sitio web / página de presentación](https://pwa-lp.pages.dev/)
 
@@ -275,7 +275,7 @@ Sí. Tu memoria son archivos en tu propia carpeta, así que puedes seguir usando
 
 ## Estado (comprobación de funcionamiento)
 
-Versión 0.69.0. Repositorio público (licencia MIT).
+Versión 0.70.0. Repositorio público (licencia MIT).
 
 ## Licencia
 

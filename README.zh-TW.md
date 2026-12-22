@@ -22,7 +22,7 @@
 
 [English](README.md) | [日本語](README.ja.md) | [简体中文](README.zh-CN.md) | [繁體中文](README.zh-TW.md) | [한국어](README.ko.md) | [Español](README.es.md) | [Português (Brasil)](README.pt-BR.md) | [Français](README.fr.md) | [Deutsch](README.de.md) | [Tiếng Việt](README.vi.md) | [Bahasa Indonesia](README.id.md) | [हिन्दी](README.hi.md)
 
-[![Personal Work Agent — 30 秒介紹影片](docs/images/pr-en.gif)](docs/images/pr-en.mp4)
+[![Personal Work Agent — 30 秒介紹影片](https://pwa-lp.pages.dev/readme/pr-en.gif)](https://pwa-lp.pages.dev/readme/pr-en.mp4)
 
 [官網 / 介紹頁](https://pwa-lp.pages.dev/)
 
@@ -275,7 +275,7 @@ codex plugin add personal-work-agent@personal-work-agent
 
 ## 狀態（執行驗證）
 
-版本 0.69.0。公開儲存庫（MIT 許可證）。
+版本 0.70.0。公開儲存庫（MIT 許可證）。
 
 ## 許可證
 

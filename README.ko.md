@@ -22,7 +22,7 @@
 
 [English](README.md) | [日本語](README.ja.md) | [简体中文](README.zh-CN.md) | [繁體中文](README.zh-TW.md) | [한국어](README.ko.md) | [Español](README.es.md) | [Português (Brasil)](README.pt-BR.md) | [Français](README.fr.md) | [Deutsch](README.de.md) | [Tiếng Việt](README.vi.md) | [Bahasa Indonesia](README.id.md) | [हिन्दी](README.hi.md)
 
-[![Personal Work Agent — 30초 소개 영상](docs/images/pr-en.gif)](docs/images/pr-en.mp4)
+[![Personal Work Agent — 30초 소개 영상](https://pwa-lp.pages.dev/readme/pr-en.gif)](https://pwa-lp.pages.dev/readme/pr-en.mp4)
 
 [웹사이트 / 소개 페이지](https://pwa-lp.pages.dev/)
 
@@ -275,7 +275,7 @@ codex plugin add personal-work-agent@personal-work-agent
 
 ## 상태(동작 확인)
 
-버전 0.69.0. 공개 저장소(MIT 라이선스).
+버전 0.70.0. 공개 저장소(MIT 라이선스).
 
 ## 라이선스
 

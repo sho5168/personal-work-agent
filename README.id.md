@@ -22,7 +22,7 @@ Pasang, lalu ucapkan "mulai pengaturan". Ia mempelajari cara Anda bekerja, tumbu
 
 [English](README.md) | [日本語](README.ja.md) | [简体中文](README.zh-CN.md) | [繁體中文](README.zh-TW.md) | [한국어](README.ko.md) | [Español](README.es.md) | [Português (Brasil)](README.pt-BR.md) | [Français](README.fr.md) | [Deutsch](README.de.md) | [Tiếng Việt](README.vi.md) | [Bahasa Indonesia](README.id.md) | [हिन्दी](README.hi.md)
 
-[![Personal Work Agent — perkenalan 30 detik](docs/images/pr-en.gif)](docs/images/pr-en.mp4)
+[![Personal Work Agent — perkenalan 30 detik](https://pwa-lp.pages.dev/readme/pr-en.gif)](https://pwa-lp.pages.dev/readme/pr-en.mp4)
 
 [Situs web / halaman landing](https://pwa-lp.pages.dev/)
 
@@ -275,7 +275,7 @@ Bisa. Memori Anda berupa berkas di folder Anda sendiri, jadi Anda dapat terus me
 
 ## Status (pemeriksaan operasi)
 
-Versi 0.69.0. Repositori publik (lisensi MIT).
+Versi 0.70.0. Repositori publik (lisensi MIT).
 
 ## Lisensi
 

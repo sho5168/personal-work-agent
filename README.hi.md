@@ -22,7 +22,7 @@
 
 [English](README.md) | [日本語](README.ja.md) | [简体中文](README.zh-CN.md) | [繁體中文](README.zh-TW.md) | [한국어](README.ko.md) | [Español](README.es.md) | [Português (Brasil)](README.pt-BR.md) | [Français](README.fr.md) | [Deutsch](README.de.md) | [Tiếng Việt](README.vi.md) | [Bahasa Indonesia](README.id.md) | [हिन्दी](README.hi.md)
 
-[![Personal Work Agent — 30 सेकंड का परिचय](docs/images/pr-en.gif)](docs/images/pr-en.mp4)
+[![Personal Work Agent — 30 सेकंड का परिचय](https://pwa-lp.pages.dev/readme/pr-en.gif)](https://pwa-lp.pages.dev/readme/pr-en.mp4)
 
 [वेबसाइट / लैंडिंग पेज](https://pwa-lp.pages.dev/)
 
@@ -275,7 +275,7 @@ codex plugin add personal-work-agent@personal-work-agent
 
 ## स्थिति (कार्य की जाँच)
 
-संस्करण 0.69.0। सार्वजनिक रिपॉज़िटरी (MIT लाइसेंस)।
+संस्करण 0.70.0। सार्वजनिक रिपॉज़िटरी (MIT लाइसेंस)।
 
 ## लाइसेंस
 

@@ -22,7 +22,7 @@
 
 [English](README.md) | [日本語](README.ja.md) | [简体中文](README.zh-CN.md) | [繁體中文](README.zh-TW.md) | [한국어](README.ko.md) | [Español](README.es.md) | [Português (Brasil)](README.pt-BR.md) | [Français](README.fr.md) | [Deutsch](README.de.md) | [Tiếng Việt](README.vi.md) | [Bahasa Indonesia](README.id.md) | [हिन्दी](README.hi.md)
 
-[![Personal Work Agent の紹介動画（30秒）](docs/images/pr-ja.gif)](docs/images/pr-ja.mp4)
+[![Personal Work Agent の紹介動画（30秒）](https://pwa-lp.pages.dev/readme/pr-ja.gif)](https://pwa-lp.pages.dev/readme/pr-ja.mp4)
 
 [紹介ページ](https://pwa-lp.pages.dev/)
 
@@ -30,7 +30,7 @@
 
 <br>
 
-[![デモ：「設定を始める」の会話で初期設定し、毎朝の予定・週に一度の見直しでスキルが育つまで（2倍速）](docs/images/demo.gif)](docs/images/demo.mp4)
+[![デモ：「設定を始める」の会話で初期設定し、毎朝の予定・週に一度の見直しでスキルが育つまで（2倍速）](https://pwa-lp.pages.dev/readme/demo.gif)](https://pwa-lp.pages.dev/readme/demo.mp4)
 
 <p align="center"><sub>音声つきの全編（約90秒）は、画像をクリックすると見られる。</sub></p>
 
@@ -279,7 +279,7 @@ codex plugin add personal-work-agent@personal-work-agent
 
 ## 状態（動作確認）
 
-バージョン 0.69.0。公開リポジトリ（MIT ライセンス）。
+バージョン 0.70.0。公開リポジトリ（MIT ライセンス）。
 
 ## ライセンス
 
