@@ -64,8 +64,8 @@ class Base(unittest.TestCase):
 class HookWiringTests(unittest.TestCase):
     def test_codex_hooks_keep_original_commands(self):
         data = json.loads((ROOT / 'hooks' / 'codex.json').read_text(encoding='utf-8'))
-        self.assertEqual(sorted(data['hooks']), ['PreToolUse', 'SessionStart', 'UserPromptSubmit'])
-        for event, arg in (('SessionStart', 'session-start'), ('UserPromptSubmit', 'prompt'), ('PreToolUse', 'pre-tool')):
+        self.assertEqual(sorted(data['hooks']), ['PreToolUse', 'SessionStart', 'Stop', 'UserPromptSubmit'])
+        for event, arg in (('SessionStart', 'session-start'), ('UserPromptSubmit', 'prompt'), ('PreToolUse', 'pre-tool'), ('Stop', 'stop')):
             with self.subTest(event):
                 command = data['hooks'][event][0]['hooks'][0]['command']
                 parts = [x.strip() for x in command.split('||')]

@@ -226,6 +226,7 @@ La lectura de los registros de conversación (para completar el diario) y la obt
 
 - `SessionStart`: al iniciar cada sesión, carga juntos lo esencial de la carpeta de memoria (archivo de configuración, índice, últimas líneas del registro de decisiones, notas de revisión sin resolver, si hay diario), las reglas para escribir la memoria y las reglas del formato de salida (la fuente de referencia es `scripts/memory_boot.py`) (`scripts/hook.py`). Si la carpeta de memoria no está decidida, añade una línea que indica iniciar la configuración inicial (el procedimiento setup) al comienzo de la conversación; si la configuración es mediante conector, carga las reglas de lectura y escritura. La salida es de unos 6000 caracteres como máximo. Con la variable de entorno `WORK_AGENT_MEMORY_BOOT=0` se puede detener solo la parte de memoria (las reglas del formato de salida se cargan igualmente)
 - Lleva `timeout` y el script captura las excepciones y termina siempre con normalidad, de modo que, aunque falle, la conversación no se detiene
+- `Stop`: al final de una respuesta, si en ese turno se buscó en la web pero la respuesta no tiene ni fuente (enlace) ni «未確認»/"unverified", se devuelve una sola vez (`scripts/source_check.py`; no guarda nada; no puede saber si la fuente es correcta; no revisa las consultas en archivos o correo ni las búsquedas dentro de subagentes)
 
 El nombre del indicador de tiempo transcurrido y el nombre de la nota diaria son distintos según el host (los registros no se mezclan). La implementación está en `scripts/work_host.py`. El formato de los registros de conversación de Claude Code no es una especificación pública, así que, si se encuentra con una forma ilegible, se detiene indicando el motivo.
 
@@ -312,7 +313,7 @@ python3 -X utf8 -m unittest discover -s tests
 
 ## Estado (comprobación de funcionamiento)
 
-Versión 0.73.0. Repositorio público (licencia MIT).
+Versión 0.74.0. Repositorio público (licencia MIT).
 
 **Lo que funciona** (verificado con pruebas automáticas. Las pruebas se ejecutan en Python 3.9 y 3.13 en Linux y en Python 3.13 en Windows)
 

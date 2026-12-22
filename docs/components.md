@@ -42,6 +42,7 @@
 | conductor | 入口 | 指揮の1枚（rules/AGENTS.md）を、Cursor の常時ルール・スキル using-personal-work-agent・フックの短い文にする |
 | memory_extension | 入口 | このプラグインだけの機能を、記憶の部分へ足す差し込み先 |
 | business_guard | 入口 | 道具（メール・予定など）の実行の直前の点検。業務ルールの（guard）の欄を読み、止める・確認を求める |
+| source_check | 入口 | 応答の終わりの点検。Web を調べた答えに出典も「未確認」も無ければ、1回だけ差し戻す |
 | work_config | 土台 | 利用者ごとの設定（記憶フォルダの場所・入口）を読む |
 | agent_paths | 土台 | 記憶フォルダの中の置き場（paths）を決める |
 | agent_services | 土台 | 接続先（チャット・メール・予定）を読む |

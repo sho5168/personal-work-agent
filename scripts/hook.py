@@ -12,7 +12,9 @@
 - session-end: SessionEnd。内蔵の部品は無い
 - pre-tool: PreToolUse（Cursor は beforeMCPExecution）。MCP の道具の実行の直前の点検（business_guard。業務ルールの（guard）の欄だけ読む。部品の仕組みは使わない。
   入口: claude-code・codex・cursor。Antigravity には無い）。決めないときは何も出さない（cursor は {}）。どの失敗でも通す
-- それ以外の名前（stop・interrupt など）: 部品は外側のプラグインのものだけ。何も出さない（副作用だけ）
+- stop: Stop。部品は外側のプラグインのものだけ（副作用だけ）。そのあと、Web を調べた答えに出典が無いときの点検（source_check。入口: claude-code・codex）が、
+  差し戻すときだけ {"decision": "block", "reason": 理由} を出す。どの失敗でも通す
+- それ以外の名前（interrupt など）: 部品は外側のプラグインのものだけ。何も出さない（副作用だけ）
 
 部品は上の順に1回ずつ動く。1つ失敗しても、ほかの部品は動く（例外は飲み込む）。外側のプラグインは、memory_extension.hook_components(event, host)
 で部品を足せる（契約は docs/extension.md）。部品が返した文は、空行1つ（\\n\\n）で区切って1つの文脈にまとめ、入口が期待する形で1回だけ出す:
@@ -255,6 +257,9 @@ def main(argv=None):
                 sys.stdout.flush()
             return 0
         output = render(event, fmt, collect(event, host, fmt, payload))
+        if event == 'stop':   # 部品（副作用だけ）のあと、出典の点検
+            import source_check
+            output = source_check.hook_output(host, payload)
         if output:
             sys.stdout.write(output + '\n')
             sys.stdout.flush()

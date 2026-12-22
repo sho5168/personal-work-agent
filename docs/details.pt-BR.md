@@ -226,6 +226,7 @@ O `memory_boot.py` aceita `--host <entrada>` e `--format <claude|antigravity|cur
 
 - `SessionStart`: no início de cada sessão, carrega juntos o essencial da pasta de memória (arquivo de configuração, índice, linhas mais recentes do registro de decisões, notas de revisão não resolvidas, se há diário), as regras para escrever a memória e as regras do formato de saída (a fonte de referência é `scripts/memory_boot.py`) (`scripts/hook.py`). Se a pasta de memória não estiver decidida, acrescenta uma linha instruindo a iniciar a configuração inicial (o procedimento setup) no começo da conversa; se a configuração for por conector, carrega as regras de leitura e escrita. A saída tem no máximo cerca de 6000 caracteres. Com a variável de ambiente `WORK_AGENT_MEMORY_BOOT=0` é possível parar só a parte da memória (as regras do formato de saída continuam sendo carregadas)
 - Tem `timeout` e o script captura as exceções e sempre termina normalmente, de modo que, mesmo que falhe, a conversa não para
+- `Stop`: ao fim de uma resposta, se a web foi pesquisada nesse turno mas a resposta não tem fonte (link) nem "未確認"/"unverified", ela é devolvida uma única vez (`scripts/source_check.py`; não grava nada; não sabe dizer se a fonte está certa; pesquisas em arquivos ou e-mail e buscas dentro de subagentes não são verificadas)
 
 O nome do indicador de tempo decorrido e o nome da nota diária são diferentes em cada host (os registros não se misturam). A implementação está em `scripts/work_host.py`. O formato dos registros de conversa do Claude Code não é uma especificação pública, então, se encontrar uma forma ilegível, ele para informando o motivo.
 
@@ -312,7 +313,7 @@ python3 -X utf8 -m unittest discover -s tests
 
 ## Situação (verificação de funcionamento)
 
-Versão 0.73.0. Repositório público (licença MIT).
+Versão 0.74.0. Repositório público (licença MIT).
 
 **O que funciona** (verificado por testes automáticos. Os testes são executados em Python 3.9 e 3.13 no Linux e em Python 3.13 no Windows)
 
