@@ -84,7 +84,6 @@ irm https://raw.githubusercontent.com/sho5168/personal-work-agent/main/install.p
 ```
 
 - Pré-requisitos: Python 3.9 ou superior e o comando da entrada em que se instala (por padrão, `claude` do Claude Code; com `--host`, `codex` para o Codex, `agy` ou git para o Antigravity, git para o Cursor). Se faltar algo, mostra uma orientação e para. Não usa permissões de administrador (sudo)
-- O carregamento automático do Claude Code no início da conversa é feito pelo `hooks/hooks.json` do plugin. Se uma versão anterior o registrou nas suas próprias configurações (`~/.claude/settings.json`), `install.sh` / `install.ps1` o removem para que não seja carregado duas vezes (para remover por conta própria: `setup.py --claude-autoload off`)
 - Se você já clonou, `bash install.sh --local` (no Windows, `.\install.ps1 -Local`) instala a partir desse clone
 - Para instalar sem interação, use `--vault <caminho>` (`--yes` sozinho nunca escolhe um local) (no Windows, `-Yes` · `-Vault`). Para instalar no Antigravity, no Codex ou no Cursor, `--host antigravity` · `--host codex` · `--host cursor` (no Windows, `-Entrance`; o Cursor fica em `~/.cursor/plugins/local/personal-work-agent`). Para uma pasta de memória por conector, `--connector "<descrição da localização>"`
 - Para ambientes descartáveis na nuvem ou instalação automática em equipes, veja [docs/cloud.md](cloud.md)
@@ -227,7 +226,6 @@ O `memory_boot.py` aceita `--host <entrada>` e `--format <claude|antigravity|cur
 
 - `SessionStart`: no início de cada sessão, carrega juntos o essencial da pasta de memória (arquivo de configuração, índice, linhas mais recentes do registro de decisões, notas de revisão não resolvidas, se há diário), as regras para escrever a memória e as regras do formato de saída (a fonte de referência é `scripts/memory_boot.py`) (`scripts/hook.py`). Se a pasta de memória não estiver decidida, acrescenta uma linha instruindo a iniciar a configuração inicial (o procedimento setup) no começo da conversa; se a configuração for por conector, carrega as regras de leitura e escrita. A saída tem no máximo cerca de 6000 caracteres. Com a variável de ambiente `WORK_AGENT_MEMORY_BOOT=0` é possível parar só a parte da memória (as regras do formato de saída continuam sendo carregadas)
 - Tem `timeout` e o script captura as exceções e sempre termina normalmente, de modo que, mesmo que falhe, a conversa não para
-- O comando usa `python3` e, se não existir, `python` (`python3 ... || python ... || true`). No Windows, parte-se do princípio de que o Claude Code executa os hooks com o bash do Git for Windows, e com `-X utf8` ajusta-se à entrada e saída em japonês. Em ambientes em que primeiro se encontra o substituto do `python3` da Microsoft Store (um alias de inicialização sem programa real), muda para `python`. `${CLAUDE_PLUGIN_ROOT}` é substituído pela localização do plugin. Se restar uma entrada registrada pelo método antigo em `~/.claude/settings.json`, o essencial da memória é carregado duas vezes; remova-a com `setup.py --claude-autoload off` (o `doctor.py` avisa).
 
 O nome do indicador de tempo decorrido e o nome da nota diária são diferentes em cada host (os registros não se misturam). A implementação está em `scripts/work_host.py`. O formato dos registros de conversa do Claude Code não é uma especificação pública, então, se encontrar uma forma ilegível, ele para informando o motivo.
 
@@ -314,7 +312,7 @@ python3 -X utf8 -m unittest discover -s tests
 
 ## Situação (verificação de funcionamento)
 
-Versão 0.70.0. Repositório público (licença MIT).
+Versão 0.71.0. Repositório público (licença MIT).
 
 **O que funciona** (verificado por testes automáticos. Os testes são executados em Python 3.9 e 3.13 no Linux e em Python 3.13 no Windows)
 

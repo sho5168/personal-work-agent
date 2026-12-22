@@ -305,12 +305,6 @@ run_setup() {
 }
 run_setup || die "初回設定が終わらなかった。もう一度: $PY -X utf8 \"$PLUGIN_DIR/scripts/setup.py\""
 
-# --- 旧方式の自動読み込み（利用者の settings.json の登録）の移行（Claude Code のみ。失敗しても続ける） ---
-# 会話の始めの自動読み込みは、プラグインの hooks/hooks.json が行う。旧方式の登録が残っていると二重に入るので、あれば外す。
-if [ "$HOST" = "claude-code" ]; then
-  "$PY" -X utf8 "$PLUGIN_DIR/scripts/setup.py" --claude-autoload off || true
-fi
-
 # --- 点検 ---
 if [ "$DOCTOR" = 1 ]; then
   say ""

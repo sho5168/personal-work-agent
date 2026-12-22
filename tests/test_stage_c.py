@@ -359,7 +359,7 @@ class UpgradeHookFilesTests(unittest.TestCase):
         for name, relative in self.CURRENT.items():
             with self.subTest(name):
                 before, after = commands(json.loads(self.PREVIOUS[name])), commands(self.load(relative))
-                dropped = {'codex': {'Stop', 'Interrupt'}, 'claude': {'SessionEnd'}}.get(name, set())   # 0.31.0 で Codex の Stop・Interrupt、0.70.0 で Claude の SessionEnd を外した
+                dropped = {'codex': {'Stop', 'Interrupt'}, 'claude': {'SessionEnd'}}.get(name, set())   # 0.31.0 で Codex の Stop・Interrupt、0.71.0 で Claude の SessionEnd を外した
                 added = {'claude': {'PreToolUse', 'PostToolUse', 'Stop'}, 'codex': {'PreToolUse', 'PostToolUse', 'Stop', 'Interrupt'}, 'cursor': {'beforeMCPExecution'}}.get(name, set())   # 0.51.0 で道具の直前の点検を足した
                 self.assertEqual(set(before) - dropped, set(after) - added)
                 for event, items in before.items():

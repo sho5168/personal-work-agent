@@ -86,7 +86,6 @@ irm https://raw.githubusercontent.com/sho5168/personal-work-agent/main/install.p
 ```
 
 - 前提は Python 3.9 以上と、入れる入口のコマンド（既定は Claude Code の `claude`。`--host` で選ぶと、Codex は `codex`、Antigravity は `agy` か git、Cursor は git）。無ければ、案内を出して止まる。管理者権限（sudo）は使わない
-- Claude Code の会話の始めの自動読み込みは、プラグインの `hooks/hooks.json` が行う。以前の版で利用者の設定（`~/.claude/settings.json`）に登録していたときは、二重にならないよう `install.sh` / `install.ps1` が外す（自分で外すなら `setup.py --claude-autoload off`）
 - クローン済みなら `bash install.sh --local`（Windows は `.\install.ps1 -Local`）で、そのクローンから入れる
 - git で入れる入口（Cursor、git 経由の Antigravity）は、既定で公開された最新の版（タグ `v*`）を入れ、更新のときも最新のタグに合わせる（タグが見つからなければ main にして知らせる）。開発中の main を入れたいときは `--channel main`（Windows は `-Channel main`）。Claude Code・Codex は、それぞれの plugin marketplace の取り方のまま
 - 対話なしで入れるときは `--vault <パス>`（`--yes` だけでは場所を選ばない）（Windows は `-Yes`・`-Vault`）。Antigravity・Codex・Cursor に入れるときは `--host antigravity`・`--host codex`・`--host cursor`（Windows は `-Entrance`。Cursor は `~/.cursor/plugins/local/personal-work-agent` に置く）。コネクタ経由の記憶フォルダは `--connector "<場所の説明>"`
@@ -244,7 +243,6 @@ python -X utf8 scripts/setup.py
 
 - `SessionStart`: 毎回のセッション開始で、記憶フォルダの要点（設定ファイル・目次・決定ログの新しい行・確認メモの未解決・日記の有無）と記憶を書く規則、出力形式の規則（`scripts/memory_boot.py` が正本）を、1つにまとめて入れる（`scripts/hook.py`）。記憶フォルダが決まっていなければ、会話の始めに初回設定（setup 手順書）を始めるよう指示する1行、コネクタ経由の設定なら読む・書く規則を入れる。出力は約6000文字まで。環境変数 `WORK_AGENT_MEMORY_BOOT=0` で記憶の部分だけ止められる（出力形式の規則は入る）
 - `timeout` を付け、スクリプト側で例外を握って常に正常終了するので、失敗しても会話は止まらない
-- コマンドは `python3`、無ければ `python` を使う書き方（`python3 ... || python ... || true`）。Windows では Claude Code が hooks を Git for Windows の bash で実行する前提で、`-X utf8` で日本語の入出力に合わせている。Microsoft Store の `python3` の代替（実体のない起動用の別名）が先に見つかる環境では、`python` に切り替わる。`${CLAUDE_PLUGIN_ROOT}` はプラグインの場所に置き換わる。旧方式で `~/.claude/settings.json` に登録した分が残ると記憶の要点が二重に入るので、`setup.py --claude-autoload off` で外す（`doctor.py` が知らせる）。
 
 経過時間の指標名と日次ノートの名前は host ごとに別（記録は混ぜない）。実装は `scripts/work_host.py`。Claude Code の会話ログの形式は公開仕様ではないため、読めない形に当たったときは理由つきで止まる。
 
@@ -330,7 +328,7 @@ python3 -X utf8 -m unittest discover -s tests
 
 ## 状態（動作確認）
 
-バージョン 0.70.0。公開リポジトリ（MIT ライセンス）。
+バージョン 0.71.0。公開リポジトリ（MIT ライセンス）。
 
 **動くもの**（自動テストで確かめている。テストは Linux の Python 3.9・3.13 と Windows の Python 3.13 で動く）
 

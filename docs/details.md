@@ -86,7 +86,6 @@ irm https://raw.githubusercontent.com/sho5168/personal-work-agent/main/install.p
 ```
 
 - Requires Python 3.9+ and the command of the entrance you install into (by default the `claude` command of Claude Code; with `--host`, `codex` for Codex, `agy` or git for Antigravity, git for Cursor). If one is missing, it explains and stops. It never uses administrator rights (sudo)
-- Claude Code's automatic loading at the start of a conversation is done by the plugin's `hooks/hooks.json`. If an earlier version registered it in your own settings (`~/.claude/settings.json`), `install.sh` / `install.ps1` remove it so it is not loaded twice (to remove it yourself: `setup.py --claude-autoload off`)
 - If you already have a clone, use `bash install.sh --local` (Windows: `.\install.ps1 -Local`) to install from that clone
 - Entrances installed through git (Cursor, and Antigravity without `agy`) get the latest published release tag (`v*`) by default, and updates move to the newest tag (falling back to main with a notice if no tag is found). Use `--channel main` (Windows: `-Channel main`) for the development head. Claude Code and Codex keep using their own plugin marketplace.
 - Non-interactive options: `--vault <path>` (`--yes` alone never picks a location) (Windows: `-Yes`, `-Vault`). For a connector-based memory folder, use `--connector "<description of the location>"`. To install into Antigravity, Codex, or Cursor, use `--host antigravity`, `--host codex`, or `--host cursor` (Windows: `-Entrance`; Cursor is placed in `~/.cursor/plugins/local/personal-work-agent`)
@@ -244,7 +243,6 @@ Reading conversation logs (for diary backfill) and fetching calendar events are 
 
 - `SessionStart`: at the start of every session, loads in one bundle the memory essentials (settings file, index, newest decision-log lines, unresolved review notes, whether today's diary exists), the rules for writing memory, and the output-format rules (canonical source: `scripts/memory_boot.py`), via `scripts/hook.py`. If no memory folder has been chosen, it loads a one-line instruction to start the initial setup (the setup guide) at the beginning of the conversation; if the folder is connector-based, it loads the connector read/write rules instead. Output is capped at about 6,000 characters. `WORK_AGENT_MEMORY_BOOT=0` stops only the memory part (the output-format rules still load)
 - A `timeout` is set, and the scripts swallow exceptions and always exit normally, so a failure never stops a conversation
-- Commands are written as `python3`, falling back to `python` (`python3 ... || python ... || true`). On Windows, Claude Code runs hooks through Git for Windows bash, with `-X utf8` for Japanese input/output. Where the Microsoft Store `python3` stub (a launcher with no real interpreter) is found first, it falls back to `python`. `${CLAUDE_PLUGIN_ROOT}` is replaced with the plugin's location. If an entry registered in `~/.claude/settings.json` by the old method remains, the memory essentials are loaded twice, so remove it with `setup.py --claude-autoload off` (`doctor.py` tells you).
 
 Elapsed-time metric names and daily note names differ per host (records are not mixed). Implementation: `scripts/work_host.py`. The Claude Code conversation log format is not a public specification, so if an unreadable shape is encountered, the code stops with a reason.
 
@@ -331,7 +329,7 @@ python3 -X utf8 -m unittest discover -s tests
 
 ## Status
 
-Version 0.70.0. Public repository (MIT License).
+Version 0.71.0. Public repository (MIT License).
 
 **Working** (verified by automated tests, which run on Linux with Python 3.9 and 3.13, and on Windows with Python 3.13):
 

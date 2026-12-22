@@ -16,7 +16,6 @@ import subprocess
 import sys
 from pathlib import Path
 
-import legacy_autoload
 import memory_hooks
 import plugin_identity
 import vault_format
@@ -245,23 +244,6 @@ def check_hooks():
     return item('hooks', label, True, 'additionalContext %d 文字' % len(special['additionalContext']))
 
 
-AUTOLOAD_FIX = ('以前の登録が残っている。外すなら（外しても、プラグインのフックが読み込む）: ' + 'python3 -X utf8 "%s" --claude-autoload off' % (ROOT / 'scripts' / 'setup.py')
-                + '（python3 が無い PC では python か py -3 で実行する）')
-
-
-def check_autoload(config_dir=None):
-    """旧い方式（0.2.0 より前。利用者の settings.json への登録）が残っていないか（Claude Code のとき）。残っていても二重には出ないので、任意の点検。外し方を案内する。"""
-    label = '会話の始めの自動読み込み（Claude Code）'
-    status = legacy_autoload.autoload_status(config_dir)
-    if status is None:
-        return item('autoload', label, True, 'Claude の設定ファイルを読めないので確認できない', required=False)
-    if status:
-        return item('autoload', label, False, '以前の登録（settings.json）が残っている。残っていても二重には出ない', AUTOLOAD_FIX, required=False)
-    if (ROOT / 'hooks' / 'hooks.json').is_file():
-        return item('autoload', label, True, 'プラグインのフック（hooks/hooks.json）が会話の始めに読み込む。個別の登録は要らない（初回設定の前は、設定の案内が入る）', required=False)
-    return item('autoload', label, True, '未登録（登録しなくても、会話の始めにエージェントが記憶フォルダを読む）', required=False)
-
-
 ANTIGRAVITY_PLUGIN_DIR = '~/.gemini/config/plugins/' + NAME
 ANTIGRAVITY_FIX = ('agy plugin install https://github.com/%s'
                    '（agy が無ければ git clone https://github.com/%s %s）。入れたあとアプリを開き直す'
@@ -347,7 +329,7 @@ def _run_checks(host='claude-code'):
         return [check_python(), check_cursor_plugin()] + common
     if host == 'codex':
         return [check_python(), check_codex_cli(), check_codex_plugin(shutil.which('codex'))] + common
-    return [check_python(), check_claude(), check_plugin(shutil.which('claude'))] + common + [check_hooks(), check_autoload()]
+    return [check_python(), check_claude(), check_plugin(shutil.which('claude'))] + common + [check_hooks()]
 
 
 def summarize(items):

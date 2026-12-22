@@ -15,7 +15,7 @@ sys.path.insert(0, str(ROOT / 'scripts'))
 
 import doctor  # noqa: E402
 
-KEYS = ['python', 'claude', 'plugin', 'config', 'vault', 'starters', 'boot', 'format', 'skill_xml', 'storage', 'hooks', 'autoload', 'skills']
+KEYS = ['python', 'claude', 'plugin', 'config', 'vault', 'starters', 'boot', 'format', 'skill_xml', 'storage', 'hooks', 'skills']
 
 
 def run_doctor(env_extra, *args):
@@ -49,7 +49,7 @@ class InstallScripts(unittest.TestCase):
         for command in ('plugin marketplace add', 'plugin marketplace update', 'plugin install', 'plugin update', 'plugin list --json'):
             self.assertIn('claude ' + command, self.sh)
         for option in ('--local', '--vault', '--yes', '--connector', '/dev/tty', '--host', 'agy plugin install', 'codex plugin marketplace add',
-                       'codex plugin add', '.gemini/config/plugins', '--claude-autoload off', '.cursor/plugins/local', '.cursor-plugin/plugin.json', 'git -C "$PLUGIN_DIR" pull --ff-only'):
+                       'codex plugin add', '.gemini/config/plugins', '.cursor/plugins/local', '.cursor-plugin/plugin.json', 'git -C "$PLUGIN_DIR" pull --ff-only'):
             self.assertIn(option, self.sh)
 
     def test_install_sh_help_and_missing_claude(self):
@@ -151,7 +151,7 @@ class InstallScripts(unittest.TestCase):
         text = (ROOT / 'install.ps1').read_text(encoding='utf-8-sig')
         for token in ('param(', '$Local', '$Vault', '$Connector', '$Yes', 'claude plugin marketplace add', 'claude plugin install',
                       'claude plugin update', 'doctor.py', 'setup.py', '設定を始める', '$Entrance', 'agy plugin install',
-                      'codex plugin marketplace add', 'codex plugin add', 'pull --ff-only', '--claude-autoload off', '.cursor/plugins/local', 'cursor'):
+                      'codex plugin marketplace add', 'codex plugin add', 'pull --ff-only', '.cursor/plugins/local', 'cursor'):
             self.assertIn(token, text)
         self.assertNotIn('RunAs', text)
 

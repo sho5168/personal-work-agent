@@ -84,7 +84,6 @@ irm https://raw.githubusercontent.com/sho5168/personal-work-agent/main/install.p
 ```
 
 - Prasyaratnya adalah Python 3.9 atau lebih baru dan perintah pintu masuk tempat memasang (bawaan: `claude` dari Claude Code; dengan `--host`, `codex` untuk Codex, `agy` atau git untuk Antigravity, git untuk Cursor). Jika tidak ada, ia menampilkan petunjuk lalu berhenti. Tidak memakai hak administrator (sudo)
-- Pemuatan otomatis Claude Code di awal percakapan dilakukan oleh `hooks/hooks.json` milik plugin. Jika versi sebelumnya mendaftarkannya di pengaturan Anda sendiri (`~/.claude/settings.json`), `install.sh` / `install.ps1` akan menghapusnya agar tidak dimuat dua kali (untuk menghapus sendiri: `setup.py --claude-autoload off`)
 - Jika sudah di-clone, `bash install.sh --local` (di Windows `.\install.ps1 -Local`) memasang dari clone tersebut
 - Untuk memasang tanpa interaksi, gunakan `--vault <jalur>` (`--yes` saja tidak pernah memilih lokasi) (di Windows `-Yes` · `-Vault`). Untuk memasang ke Antigravity, Codex, atau Cursor, `--host antigravity` · `--host codex` · `--host cursor` (di Windows `-Entrance`; Cursor ditempatkan di `~/.cursor/plugins/local/personal-work-agent`). Untuk folder memori lewat konektor, `--connector "<deskripsi lokasi>"`
 - Untuk lingkungan sekali pakai di cloud atau pemasangan otomatis di tim, lihat [docs/cloud.md](cloud.md)
@@ -227,7 +226,6 @@ Pembacaan log percakapan (untuk melengkapi buku harian) dan pengambilan agenda d
 
 - `SessionStart`: setiap sesi dimulai, memuat sekaligus poin utama folder memori (berkas pengaturan, daftar isi, baris terbaru log keputusan, catatan pemeriksaan yang belum selesai, ada tidaknya buku harian), aturan menulis memori, dan aturan format keluaran (sumber acuannya `scripts/memory_boot.py`) (`scripts/hook.py`). Jika folder memori belum ditentukan, ditambahkan satu baris instruksi untuk memulai pengaturan awal (panduan setup) di awal percakapan; jika pengaturan lewat konektor, aturan membaca dan menulis dimuat. Keluaran maksimal sekitar 6000 karakter. Dengan variabel lingkungan `WORK_AGENT_MEMORY_BOOT=0`, hanya bagian memori yang dapat dihentikan (aturan format keluaran tetap dimuat)
 - Diberi `timeout`, dan skrip menangkap pengecualian lalu selalu berakhir normal, sehingga meskipun gagal percakapan tidak berhenti
-- Perintahnya memakai `python3`, dan jika tidak ada memakai `python` (`python3 ... || python ... || true`). Di Windows, diasumsikan Claude Code menjalankan hook dengan bash Git for Windows, dan `-X utf8` menyesuaikan masukan dan keluaran bahasa Jepang. Di lingkungan yang lebih dulu menemukan pengganti `python3` dari Microsoft Store (alias peluncur tanpa program sesungguhnya), ia beralih ke `python`. `${CLAUDE_PLUGIN_ROOT}` diganti dengan lokasi plugin. Jika entri yang didaftarkan dengan cara lama di `~/.claude/settings.json` masih ada, poin utama memori dimuat dua kali; hapus dengan `setup.py --claude-autoload off` (`doctor.py` akan memberi tahu).
 
 Nama indikator waktu berlalu dan nama catatan harian berbeda untuk tiap host (catatan tidak dicampur). Implementasinya ada di `scripts/work_host.py`. Format log percakapan Claude Code bukan spesifikasi publik, sehingga jika menemui bentuk yang tidak terbaca, ia berhenti disertai alasan.
 
@@ -314,7 +312,7 @@ python3 -X utf8 -m unittest discover -s tests
 
 ## Status (pemeriksaan operasi)
 
-Versi 0.70.0. Repositori publik (lisensi MIT).
+Versi 0.71.0. Repositori publik (lisensi MIT).
 
 **Yang berjalan** (dipastikan dengan uji otomatis. Uji berjalan di Python 3.9 dan 3.13 pada Linux dan Python 3.13 pada Windows)
 

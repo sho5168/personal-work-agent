@@ -84,7 +84,6 @@ irm https://raw.githubusercontent.com/sho5168/personal-work-agent/main/install.p
 ```
 
 - 전제 조건은 Python 3.9 이상과, 설치할 진입점의 명령입니다(기본은 Claude Code의 `claude`. `--host`로 고르면 Codex는 `codex`, Antigravity는 `agy` 또는 git, Cursor는 git). 없으면 안내를 표시하고 멈춥니다. 관리자 권한(sudo)은 사용하지 않습니다
-- Claude Code의 대화 시작 때 자동 읽기는 플러그인의 `hooks/hooks.json`이 합니다. 이전 버전에서 본인의 설정(`~/.claude/settings.json`)에 등록해 두었다면, 중복해서 불러오지 않도록 `install.sh` / `install.ps1`이 제거합니다(직접 제거하려면 `setup.py --claude-autoload off`)
 - 이미 클론했다면 `bash install.sh --local`(Windows는 `.\install.ps1 -Local`)로 그 클론에서 설치합니다
 - 대화 없이 설치할 때는 `--vault <경로>`(`--yes`만으로는 위치를 고르지 않음)(Windows는 `-Yes`·`-Vault`)를 씁니다. Antigravity·Codex·Cursor에 설치할 때는 `--host antigravity`·`--host codex`·`--host cursor`(Windows는 `-Entrance`. Cursor는 `~/.cursor/plugins/local/personal-work-agent`에 둡니다). 커넥터를 통하는 기억 폴더는 `--connector "<위치 설명>"`
 - 클라우드의 일회용 환경이나 팀에서의 자동 도입은 [docs/cloud.md](cloud.md)
@@ -227,7 +226,6 @@ python -X utf8 scripts/setup.py
 
 - `SessionStart`: 매번 세션을 시작할 때 기억 폴더의 요점(설정 파일·목차·결정 로그의 최근 줄·확인 메모의 미해결 항목·일기 유무)과 기억을 쓰는 규칙, 출력 형식 규칙(원본은 `scripts/memory_boot.py`)을 하나로 묶어 넣습니다(`scripts/hook.py`). 기억 폴더가 정해지지 않았다면 대화 시작에 초기 설정(setup 절차서)을 시작하라는 지시를 한 줄, 커넥터를 통하는 설정이라면 읽기·쓰기 규칙을 넣습니다. 출력은 약 6000자까지입니다. 환경 변수 `WORK_AGENT_MEMORY_BOOT=0`으로 기억 부분만 멈출 수 있습니다(출력 형식 규칙은 들어갑니다)
 - `timeout`을 걸고, 스크립트 쪽에서 예외를 잡아 항상 정상 종료하므로 실패해도 대화는 멈추지 않습니다
-- 명령은 `python3`를, 없으면 `python`을 쓰는 방식입니다(`python3 ... || python ... || true`). Windows에서는 Claude Code가 hooks를 Git for Windows의 bash로 실행한다는 전제이며, `-X utf8`로 일본어 입출력에 맞춥니다. Microsoft Store의 `python3` 대용(실체가 없는 실행용 별칭)이 먼저 발견되는 환경에서는 `python`으로 전환됩니다. `${CLAUDE_PLUGIN_ROOT}`는 플러그인의 위치로 바뀝니다. 이전 방식으로 `~/.claude/settings.json`에 등록한 항목이 남아 있으면 기억의 요점이 두 번 들어가므로 `setup.py --claude-autoload off`로 제거하세요(`doctor.py`가 알려 줍니다).
 
 경과 시간의 지표 이름과 일일 노트의 이름은 host별로 다릅니다(기록은 섞지 않음). 구현은 `scripts/work_host.py`. Claude Code의 대화 로그 형식은 공개 사양이 아니므로, 읽을 수 없는 형식을 만나면 이유를 붙여 멈춥니다.
 
@@ -314,7 +312,7 @@ python3 -X utf8 -m unittest discover -s tests
 
 ## 상태(동작 확인)
 
-버전 0.70.0. 공개 저장소(MIT 라이선스).
+버전 0.71.0. 공개 저장소(MIT 라이선스).
 
 **동작하는 것**(자동 테스트로 확인. 테스트는 Linux의 Python 3.9·3.13과 Windows의 Python 3.13에서 실행됨)
 
