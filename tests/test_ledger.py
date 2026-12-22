@@ -260,6 +260,14 @@ class Union(LedgerCase):
         off = growth_report.build(self.root, TODAY, weeks=1)
         self.assertEqual(off['weeks'][0]['decisions'], 0)
 
+    def test_growth_report_finds_old_unfolded_logs_for_repeats(self):
+        for day in (date(2026, 9, 10), date(2026, 10, 10)):
+            self.log('%d月の請求書づくり — a' % day.month, day=day, now=at(9, 0, day))
+        report = growth_report.build(self.root, TODAY, weeks=4)
+        rows = {r['topic']: r for r in report['repeated_requests']}
+        self.assertEqual((rows['10月の請求書づくり']['times'], rows['10月の請求書づくり']['first']), (2, '2026-09-10'))
+        self.assertEqual(report['diary_days'], 1)
+
     def test_ai_usage_reads_unfolded_ledger_logs(self):
         blocks, _, sources = ai_usage.collect(DAY, days=1, vault=str(self.root), user_rules=[], private_words=[], uncounted=[])
         self.assertEqual(sources['diary'], 1)

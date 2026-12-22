@@ -114,15 +114,6 @@ def mark_self_improvement(path=None, now=None):
     return data['last_run_at']
 
 
-def _is_run_record(entry):
-    """定期実行が日記へ残す行か。話の中で手順の名前に触れただけの行は、材料に残す（時刻の範囲・分類のある行は会話の記録）。"""
-    if entry['tag']:
-        return False
-    if entry['category'] == ai_usage_count.AUTOMATED:
-        return True
-    return entry['end'] is None and not entry['category'] and entry['body'].startswith(tuple(ai_usage_count.AUTOMATED_PHRASES))
-
-
 def only_run_records(path, parts, names, since):
     """この日記・台帳の更新が、定期実行の記録の行だけだと言えるか。言えないとき（形が違う・読めない）は False（材料とみなす）。"""
     diary = names['diary'].replace('\\', '/').strip('/').split('/')
@@ -137,7 +128,7 @@ def only_run_records(path, parts, names, since):
             for entry in ai_usage_count.diary_lines(text):
                 minute = entry['end'] if entry['end'] is not None else entry['start']
                 stamp = datetime(day.year, day.month, day.day, minute // 60, minute % 60).timestamp()
-                rows.append((stamp, _is_run_record(entry)))
+                rows.append((stamp, ai_usage_count.is_run_record(entry)))
         elif parts[:len(books)] == books:
             for line in text.split('\n'):
                 atom = ledger.parse_line(line)
@@ -145,7 +136,7 @@ def only_run_records(path, parts, names, since):
                     continue
                 stamp = datetime.fromisoformat('%s %s' % (atom['date'], atom['time'])).timestamp()
                 found = ai_usage_count.diary_lines('## ログ\n- ' + atom['text']) if atom['kind'] == 'log' else []
-                rows.append((stamp, bool(found) and _is_run_record(found[0])))
+                rows.append((stamp, bool(found) and ai_usage_count.is_run_record(found[0])))
     except (OSError, ValueError, OverflowError):
         return False
     fresh = [record for stamp, record in rows if stamp > since + SLACK_SECONDS]

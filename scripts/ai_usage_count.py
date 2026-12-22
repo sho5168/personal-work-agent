@@ -24,13 +24,13 @@ import vault_names
 import vault_settings
 import vault_tools
 import work_config
-from usage_categories import (DEFAULT_RULES, OTHER, PRIVATE, classify, clean_label, is_private, load_settings)  # noqa: F401
+from usage_categories import (AUTOMATED, AUTOMATED_PHRASES, DEFAULT_RULES, DIARY_LINE, OTHER, PRIVATE, TAG, classify, clean_label,  # noqa: F401
+                              diary_lines, is_private, is_run_record, load_settings)
 
 DIARY_BLOCK_MINUTES = 15    # 終わりの時刻が無い日記の行を何分の帯にするか
 
 # 並べる順・定期実行の行の分類（自動）・日記の行の（分類）として認める名前（キーワードと設定の節の読み取りは usage_categories）
 DEFAULT_ORDER = [name for name, _ in DEFAULT_RULES] + [OTHER]
-AUTOMATED = '自動'          # 定期実行の行につける分類（数えない）
 
 
 def known_categories(user_rules=None, uncounted=None):
@@ -76,44 +76,6 @@ def duration_text(minutes):
 
 
 # ---- 帯を作る ---------------------------------------------------------------------
-
-# 定期実行の行の目印（この語を含む日記の行は、AIを使った時間に数えない）
-# 新しい名前（0.29.0 以降）と旧い名前を両方残す: 旧い名前で書かれた日記の行も、これからも数えない行として読む
-AUTOMATED_PHRASES = ['週次活動レポート', '月次活動レポート', 'Agent自己改善', 'エージェント自己改善', '記憶整理',
-                     'AI利用の図', '自己改善の点検', 'メールの確認', '夜間の整理', 'ブリーフィングの配信']
-DIARY_LINE = re.compile(
-    r'^\s*[-*]\s+(\d{1,2}):(\d{2})(?:\s*[〜~～]\s*(\d{1,2}):(\d{2})\s*（([^）\n]*)）)?\s*(.*)$')
-TAG = re.compile(r'^\[(不満|訂正)\]\s*')
-
-
-def diary_lines(text, extra=()):
-    """日記の本文から「ログ」節の行を読み、[{'start': 分, 'end': 分 or None, 'category': 分類 or '', 'tag': 印, 'body': 内容}, …]。
-    形は「- HH:MM〜HH:MM（分類）[不満|訂正] 話題 — 内容」。古い形「- HH:MM 内容」は end・category が空。時刻のおかしい行は読み飛ばす。
-    extra は、日記へまだ合流していない台帳のログの行（台帳モード）。"""
-    found = []
-    for line in list(vault_tools.log_lines(text or '')) + list(extra):
-        match = DIARY_LINE.match(line)
-        if not match:
-            continue
-        start = int(match.group(1)) * 60 + int(match.group(2))
-        if int(match.group(1)) >= 24 or int(match.group(2)) >= 60:
-            continue
-        end = None
-        if match.group(3) is not None:
-            hour, minute = int(match.group(3)), int(match.group(4))
-            if hour < 24 and minute < 60:
-                end = hour * 60 + minute
-        body = re.sub(r'（拾い直し:[^）]*）', '', match.group(6)).strip()
-        tag = TAG.match(body)
-        if tag:
-            body = body[tag.end():].strip()
-        if not body:
-            continue
-        found.append({'start': start, 'end': end if end is not None and end > start else None,
-                      'category': (match.group(5) or '').strip() if match.group(3) is not None else '', 'tag': tag.group(1) if tag else '',
-                      'body': body})
-    return found
-
 
 def is_automated(entry):
     """定期実行の行か（分類が「自動」、または手順書の記録の言い回しを含む）。"""

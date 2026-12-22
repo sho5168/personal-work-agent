@@ -83,7 +83,7 @@
 | recall_project | 記憶関連 | 案件内の学びと確認事項を探す |
 | source_cards | 記憶関連 | 頻用する原本の要約カードを登録する |
 | project_note_format | 記憶関連 | 案件ノートの書式 |
-| usage_categories | 記憶関連 | 日記のログの分類（日記を読む部品が共有する） |
+| usage_categories | 記憶関連 | 日記のログの分類と、行の読み取り・定期実行の行の見分け（日記を読む部品が共有する） |
 | task_memory | 記憶関連 | タスクの一覧（Markdown の正本）を読み、版つきで書く |
 | work_records | 記憶関連 | ノート・タスクの保存（準備→承認→適用） |
 | work_checkpoint | 記憶関連 | 作業の区切りの保存と再開 |
