@@ -152,7 +152,7 @@ En la app, añade el mismo marketplace desde `/plugins` e instala Personal Work 
 
 Sea cual sea la entrada, un único hook de inicio de sesión lee tu carpeta de memoria, y los cuatro pilares y la auditoría de habilidades de trabajo funcionan sobre la misma base. Tu memoria vive solo en tu propia carpeta.
 
-![Arquitectura: entradas, un único hook, cuatro pilares (ejecuciones programadas, apoyo al estudio, desarrollo de habilidades, memoria), la banda de auditoría de habilidades de trabajo, la base y la carpeta de memoria, además de los repositorios independientes one-memory y memory-dreaming](docs/images/architecture.en.png)
+![Arquitectura: entradas, un único hook, cuatro pilares (ejecuciones programadas, apoyo al estudio, desarrollo de habilidades, memoria), la banda de auditoría de habilidades de trabajo, la base y la carpeta de memoria, además de los repositorio independiente one-memory](docs/images/architecture.en.png)
 
 ![Un día con el agente: resumen por la mañana, recuerda durante el día, ordena por la noche, una habilidad nueva cada semana](docs/images/daily-rhythm.svg)
 
@@ -275,7 +275,7 @@ Sí. Tu memoria son archivos en tu propia carpeta, así que puedes seguir usando
 
 ## Estado (comprobación de funcionamiento)
 
-Versión 0.67.0. Repositorio público (licencia MIT).
+Versión 0.68.0. Repositorio público (licencia MIT).
 
 ## Licencia
 

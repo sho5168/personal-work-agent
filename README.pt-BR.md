@@ -152,7 +152,7 @@ No app, adicione o mesmo marketplace em `/plugins` e instale o Personal Work Age
 
 Seja qual for a entrada, um único hook de início de sessão lê a sua pasta de memória, e os quatro pilares e a auditoria de habilidades de trabalho rodam sobre a mesma base. Sua memória fica apenas na sua própria pasta.
 
-![Arquitetura: entradas, um único hook, quatro pilares (execuções periódicas, apoio ao estudo, desenvolvimento de habilidades, memória), a faixa de auditoria de habilidades de trabalho, a base e a pasta de memória, além dos repositórios separados one-memory e memory-dreaming](docs/images/architecture.en.png)
+![Arquitetura: entradas, um único hook, quatro pilares (execuções periódicas, apoio ao estudo, desenvolvimento de habilidades, memória), a faixa de auditoria de habilidades de trabalho, a base e a pasta de memória, além do repositório separado one-memory](docs/images/architecture.en.png)
 
 ![Um dia com o agente: resumo de manhã, lembra durante o dia, organiza à noite, uma habilidade nova por semana](docs/images/daily-rhythm.svg)
 
@@ -275,7 +275,7 @@ Sim. Sua memória são arquivos na sua própria pasta, então você pode continu
 
 ## Situação (verificação de funcionamento)
 
-Versão 0.67.0. Repositório público (licença MIT).
+Versão 0.68.0. Repositório público (licença MIT).
 
 ## Licença
 

@@ -200,7 +200,7 @@ class AuditGate(unittest.TestCase):
             self.assertRegex(command,r'^python3 -B -X utf8 .* 2>/dev/null \|\| py -3 -B -X utf8 .* 2>/dev/null \|\| python -B -X utf8 .* 2>/dev/null \|\| true$')
 
     def test_shipped_skills_are_not_business_runs(self):
-        for name in ('setup','briefing','dream','mail-check','study-input','work','self-improvement','skill-template'):
+        for name in ('setup','briefing','mail-check','study-input','work','self-improvement','skill-template'):
             cmd="sed -n '1,200p' ~/.codex/plugins/pwa/skills/%s/SKILL.md"%name
             self.event(cmd=cmd,call=name)
         self.assertFalse((self.base/'codex/personal-work-agent/audit.sqlite3').exists())
@@ -385,7 +385,7 @@ class AuditGateClaudeCode(unittest.TestCase):
     def test_shipped_internal_skill_never_blocks(self):
         for name in ('setup','briefing','audit-skill-run'):
             self.assertEqual(self.post('Skill',{'skill':name},call=name),{})
-        self.assertEqual(self.post('Skill',{'skill':'personal-work-agent:dream'},call='d'),{})
+        self.assertEqual(self.post('Skill',{'skill':'personal-work-agent:visualize'},call='d'),{})
         self.assertFalse(self.db.exists())
         self.assertEqual(self.stop(),{})
 

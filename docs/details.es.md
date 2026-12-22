@@ -59,23 +59,7 @@ Si haces repetidamente la misma petición o pides que algo se corrija, la revisi
 La parte de memoria (lectura y escritura de la memoria, configuración inicial, hooks, la puesta en orden nocturna) es una copia tal cual de [one-memory](https://github.com/sho5168/one-memory). Lo que solo tiene este plugin son las funciones de trabajo: calendario, correo, tareas, habilidades propias, el gráfico de uso de IA y la automejora.
 
 - **Instala solo uno de los dos.** Si se superponen, quedan dos `dreaming` con el mismo nombre. Con este plugin instalado no necesitas one-memory
-- one-memory y memory-dreaming son repositorios independientes y separados. personal-work-agent incluye sus propias copias de los scripts de memoria y del ordenado de memoria de Claude, que se mantienen por separado
-
-## Ordenar la memoria propia del agente (incluye memory-dreaming)
-
-Este plugin incluye [memory-dreaming](https://github.com/sho5168/memory-dreaming), que ordena la memoria propia de Claude Code (auto memory: `MEMORY.md` y los archivos de tema en `~/.claude/projects/`) y la de Codex (`~/.codex/memories/`). Es distinto de ordenar la carpeta de memoria (`dreaming`).
-
-- La skill `dream`: revisar, planificar, aprobar, aplicar. Por defecto propone y espera tu aprobación
-- Al iniciar la sesión hace una revisión de solo lectura y avisa únicamente si hay algo que atender. Al terminar la sesión solo registra la hora
-- Siempre hace una copia de seguridad antes de cambiar algo. Nunca borra archivos: los mueve a `archive/`
-- Para desactivar los hooks, escribe `{"hooks": false}` en `~/.claude/memory-dreaming/settings.json`
-- La memoria de Codex la genera Codex, así que una edición manual puede sobrescribirse en la siguiente pasada: por defecto solo se lee. Aplicar requiere aprobación cada vez, incluso en `auto`, y `rollout_summaries/` y `skills/` no se tocan. Para dejar fuera Codex, escribe `{"codex": false}` en el mismo `settings.json`. El aviso al iniciar la sesión funciona en Claude Code y Codex (Cursor no tiene memoria integrada; el Knowledge de Antigravity llegará en una versión posterior)
-
-Si tenías instalado memory-dreaming por separado, desinstálalo (aunque estén ambos, los hooks no avisan dos veces en la misma sesión, pero con una copia basta).
-
-```
-claude plugin uninstall memory-dreaming@memory-dreaming
-```
+- one-memory es un repositorio independiente y separado. personal-work-agent incluye sus propias copias de los scripts de memoria, que se mantienen por separado
 
 ## Otros agentes (GitHub Copilot y más)
 
@@ -298,7 +282,6 @@ Diferencias:
     - `memory-conventions` — normas para leer y escribir la memoria (archivo de configuración, cómo fijar la fuente de referencia, orden de lectura, dónde y en qué formato escribir, origen y grado de certeza). Es la referencia en cualquier entorno
     - `memory-index` — cómo crear y mantener el índice (index) de toda la memoria
     - `dreaming` — orden nocturno de la memoria
-    - `dream` — ordenar la memoria propia de Claude Code y de Codex (auto memory y similares; copia de memory-dreaming, distinta del `dreaming` de la carpeta de memoria)
   - `briefing` — arma y entrega la «agenda de hoy» de la mañana a partir de la carpeta de memoria y la configuración. Lo activa la tarea periódica de la entrada (`docs/scheduling.md`)
   - `mail-check` — lee la bandeja de entrada y avisa, en 5 líneas como máximo, solo de los correos que requieren respuesta o atención (solo lectura. No envía, responde, borra ni clasifica). También se puede incluir en la «agenda de hoy» de la mañana. Lo activa la tarea periódica de la entrada
   - `ai-usage` — convierte en una sola página HTML, con forma de calendario y gráficos circulares por categoría, en qué y cuánto se ha usado la IA durante una semana (`scripts/ai_usage.py`. No incluye el contenido de las conversaciones y los archivos se quedan solo en este PC)
@@ -331,7 +314,7 @@ python3 -X utf8 -m unittest discover -s tests
 
 ## Estado (comprobación de funcionamiento)
 
-Versión 0.67.0. Repositorio público (licencia MIT).
+Versión 0.68.0. Repositorio público (licencia MIT).
 
 **Lo que funciona** (verificado con pruebas automáticas. Las pruebas se ejecutan en Python 3.9 y 3.13 en Linux y en Python 3.13 en Windows)
 

@@ -152,7 +152,7 @@ Di aplikasi, tambahkan marketplace yang sama dari `/plugins` lalu pasang Persona
 
 Apa pun pintu masuknya, satu hook saat sesi dimulai membaca folder memori Anda, dan keempat pilar serta audit skill kerja berjalan di atas fondasi yang sama. Memori Anda hanya ada di folder Anda sendiri.
 
-![Arsitektur: pintu masuk, satu hook, empat pilar (eksekusi berkala, dukungan belajar, pengembangan skill, memori), pita audit skill kerja, fondasi dan folder memori, serta repositori terpisah one-memory dan memory-dreaming](docs/images/architecture.en.png)
+![Arsitektur: pintu masuk, satu hook, empat pilar (eksekusi berkala, dukungan belajar, pengembangan skill, memori), pita audit skill kerja, fondasi dan folder memori, serta repositori terpisah one-memory](docs/images/architecture.en.png)
 
 ![Sehari bersama agen: ringkasan pagi, mengingat sepanjang hari, merapikan malam hari, satu skill baru tiap minggu](docs/images/daily-rhythm.svg)
 
@@ -275,7 +275,7 @@ Bisa. Memori Anda berupa berkas di folder Anda sendiri, jadi Anda dapat terus me
 
 ## Status (pemeriksaan operasi)
 
-Versi 0.67.0. Repositori publik (lisensi MIT).
+Versi 0.68.0. Repositori publik (lisensi MIT).
 
 ## Lisensi
 

@@ -21,7 +21,6 @@ import business_rules  # noqa: E402
 import growth_report  # noqa: E402
 import memory_append  # noqa: E402
 import memory_compile  # noqa: E402
-import memory_hook  # noqa: E402
 import memory_recall  # noqa: E402
 import recall_index  # noqa: E402
 import source_cards  # noqa: E402
@@ -137,31 +136,6 @@ class SharedLocation(Tmp):
             self.assertEqual(storage_roots.classify_path(target), (storage_roots.PERSONAL, 'inner'))
             self.assertFalse(storage_roots.is_shared_location(target))
             self.assertTrue(storage_roots.is_shared_location(self.root / 'a' / 'x'))
-
-
-class CodexHookScan(helpers.HomeCase):
-    def test_quick_scan_skips_codex_protected_entries(self):
-        self.write('MEMORY.md', 'x\n')
-        self.write('a.md', 'a')
-        self.write('rollout_summaries/r.md', 'r')
-        self.write('skills/s/SKILL.md', 's')
-        self.write('raw_memories.md', 'raw')
-        self.assertEqual(memory_hook.quick_scan(self.memory, 'claude')[2], 4)
-        self.assertEqual(memory_hook.quick_scan(self.memory, 'codex')[2], 1)
-
-    def test_codex_long_index_is_not_hard(self):
-        codex = self.home / '.codex' / 'memories'
-        codex.mkdir(parents=True)
-        (codex / 'MEMORY.md').write_text('line\n' * 400, encoding='utf-8')
-        os.utime(str(codex / 'MEMORY.md'), (helpers.OLD, helpers.OLD))
-        state = {'projects': {'codex': {'last_check': 1000.0}}}
-        with mock.patch.object(memory_hook, 'read_state', return_value=state), \
-                mock.patch.object(memory_hook, 'claim', return_value=True), \
-                mock.patch.object(memory_hook, 'emit') as emit, \
-                mock.patch.object(memory_hook.mc, 'analyze') as analyze:
-            memory_hook.session_start({'session_id': 'x'}, now=1000.0 + 60, host='codex')
-        analyze.assert_not_called()   # 直近に点検済みなら、行数だけでは間引きを外さない
-        emit.assert_not_called()
 
 
 class PostingsFallback(unittest.TestCase):

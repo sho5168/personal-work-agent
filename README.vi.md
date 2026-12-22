@@ -152,7 +152,7 @@ Trong ứng dụng, thêm cùng marketplace đó từ `/plugins` rồi cài Pers
 
 Dù vào từ điểm vào nào, một hook duy nhất lúc bắt đầu phiên sẽ đọc thư mục bộ nhớ của bạn; bốn trụ cột và việc kiểm tra kỹ năng nghiệp vụ đều chạy trên cùng một nền tảng. Bộ nhớ của bạn chỉ nằm trong thư mục của chính bạn.
 
-![Kiến trúc: các điểm vào, một hook duy nhất, bốn trụ cột (chạy định kỳ, hỗ trợ học tập, phát triển kỹ năng, bộ nhớ), dải kiểm tra kỹ năng nghiệp vụ, nền tảng và thư mục bộ nhớ, cùng hai kho riêng one-memory và memory-dreaming](docs/images/architecture.en.png)
+![Kiến trúc: các điểm vào, một hook duy nhất, bốn trụ cột (chạy định kỳ, hỗ trợ học tập, phát triển kỹ năng, bộ nhớ), dải kiểm tra kỹ năng nghiệp vụ, nền tảng và thư mục bộ nhớ, cùng kho riêng one-memory](docs/images/architecture.en.png)
 
 ![Một ngày với tác tử: tóm tắt buổi sáng, ghi nhớ trong ngày, dọn dẹp ban đêm, mỗi tuần một kỹ năng mới](docs/images/daily-rhythm.svg)
 
@@ -275,7 +275,7 @@ Chúng không chạy. Chạy định kỳ cần ứng dụng đang mở và máy
 
 ## Tình trạng (xác nhận hoạt động)
 
-Phiên bản 0.67.0. Kho mã công khai (giấy phép MIT).
+Phiên bản 0.68.0. Kho mã công khai (giấy phép MIT).
 
 ## Giấy phép
 

@@ -153,7 +153,7 @@ In the app, add the same marketplace from `/plugins` and install Personal Work A
 
 Whatever the entrance, a single session-start hook reads your memory folder, and the four pillars and the business-skill audit run on the same foundation. Your memory lives only in your own folder.
 
-![Architecture: entry points, a single hook, four pillars (scheduled runs, learning support, skill development, memory), the business-skill audit band, the foundation and the memory folder, plus the separate one-memory and memory-dreaming repositories](docs/images/architecture.en.png)
+![Architecture: entry points, a single hook, four pillars (scheduled runs, learning support, skill development, memory), the business-skill audit band, the foundation and the memory folder, plus the separate one-memory repository](docs/images/architecture.en.png)
 
 ![A day with the agent: morning briefing, remembering during the day, tidying at night, a new skill every week](docs/images/daily-rhythm.svg)
 
@@ -276,7 +276,7 @@ Yes. Your memory is files in your own folder, so you can keep using the same mem
 
 ## Status
 
-Version 0.67.0. Public repository (MIT License).
+Version 0.68.0. Public repository (MIT License).
 
 ## License
 

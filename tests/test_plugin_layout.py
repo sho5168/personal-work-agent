@@ -36,11 +36,6 @@ class Layout(unittest.TestCase):
         self.assertNotIn('${PLUGIN_ROOT}', command)
         self.assertTrue(command.endswith('|| true'))
         self.assertTrue(command.index('python3 -X utf8') < command.index('py -3 -X utf8') < command.index('python -X utf8'))
-        ends = data['hooks']['SessionEnd'][0]['hooks'][0]
-        self.assertIn('hook.py', ends['command'])
-        self.assertIn('session-end --host claude-code', ends['command'])
-        self.assertIn('session-end', ends['command'])
-        self.assertTrue(ends['command'].endswith('|| true'))
         # 既定の場所（hooks/hooks.json）は自動で読まれる。plugin.json に二重に書かない
         manifest = json.loads((ROOT / '.claude-plugin' / 'plugin.json').read_text(encoding='utf-8'))
         self.assertNotIn('hooks', manifest)

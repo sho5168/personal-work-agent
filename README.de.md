@@ -152,7 +152,7 @@ In der App fügen Sie über `/plugins` denselben Marketplace hinzu und installie
 
 Egal welcher Einstiegspunkt: Ein einziger Hook beim Sitzungsstart liest Ihren Gedächtnisordner, und die vier Säulen sowie das Audit der Arbeitsskills laufen auf derselben Grundlage. Ihr Gedächtnis liegt nur in Ihrem eigenen Ordner.
 
-![Architektur: Einstiegspunkte, ein einziger Hook, vier Säulen (regelmäßige Läufe, Lernunterstützung, Skill-Entwicklung, Gedächtnis), das Audit-Band für Arbeitsskills, die Grundlage und der Gedächtnisordner sowie die getrennten Repositories one-memory und memory-dreaming](docs/images/architecture.en.png)
+![Architektur: Einstiegspunkte, ein einziger Hook, vier Säulen (regelmäßige Läufe, Lernunterstützung, Skill-Entwicklung, Gedächtnis), das Audit-Band für Arbeitsskills, die Grundlage und der Gedächtnisordner sowie die getrennte Repository one-memory](docs/images/architecture.en.png)
 
 ![Ein Tag mit dem Agenten: Briefing am Morgen, Merken am Tag, Aufräumen in der Nacht, jede Woche eine neue Fähigkeit](docs/images/daily-rhythm.svg)
 
@@ -275,7 +275,7 @@ Ja. Ihr Gedächtnis besteht aus Dateien in Ihrem eigenen Ordner, also können Si
 
 ## Stand (Funktionsprüfung)
 
-Version 0.67.0. Öffentliches Repository (MIT-Lizenz).
+Version 0.68.0. Öffentliches Repository (MIT-Lizenz).
 
 ## Lizenz
 

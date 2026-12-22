@@ -28,9 +28,9 @@
 - 入口は「起こす役」でしかない。手順書は入口の名前や仕様に依存しない
 - 利用者ごとの違いは、記憶フォルダの設定ファイルだけで表す。プラグイン本体は誰にとっても同じ
 
-## 入れ子（one-memory・memory-dreaming とは別のリポジトリ）
+## 入れ子（one-memory とは別のリポジトリ）
 
-入れ子は2段: personal-work-agent（このプラグイン。外側）⊃ [one-memory](https://github.com/sho5168/one-memory) ⊃ [memory-dreaming](https://github.com/sho5168/memory-dreaming)。one-memory と memory-dreaming は、それぞれ独立したリポジトリで、利用者は別々にダウンロードして使える。このプラグインは、記憶の部分（`scripts/` のうち one-memory と同系統のもの・`skills/` の `memory-core`・`memory-conventions`・`memory-index`・`setup`・`dreaming`・雛形 `templates/`）も、Claude のメモリ整理（`skills/dream` と `scripts/claude_memory.py`・`memory_*.py`）も、自分の写しとして同梱する。写しは別々に保守する（書き出しの仕組みは無い）。2つのうち1つだけ入れる（重ねると `dreaming` が2つ並ぶ）。
+personal-work-agent（このプラグイン。外側）⊃ [one-memory](https://github.com/sho5168/one-memory)。one-memory は独立したリポジトリで、利用者は別々にダウンロードして使える。このプラグインは、記憶の部分（`scripts/` のうち one-memory と同系統のもの・`skills/` の `memory-core`・`memory-conventions`・`memory-index`・`setup`・`dreaming`・雛形 `templates/`）を、自分の写しとして同梱する。写しは別々に保守する（書き出しの仕組みは無い）。2つのうち1つだけ入れる（重ねると `dreaming` が2つ並ぶ）。
 
 このプラグインだけの機能は、共有の写しに書かず、このプラグイン自身のファイルに置き、`scripts/memory_extension.py` から差し込み口（契約は `docs/extension.md`）で差し込む。持つのは次の8つだけ。
 
@@ -54,7 +54,6 @@
 | 記憶の手順 | `skills/memory-index`・`dreaming`、`scripts/vault_check.py`・`decisions_rollover.py`・`ledger_fold.py` | 目次を保ち、記憶整理で日々の記録を長期の記憶へ移す |
 | 専用のスキル | 記憶フォルダの `skills/`、`scripts/memory_boot.py`、`skills/self-improvement`・`skill-template` | 利用者専用のスキルは記憶フォルダに置く（プラグインには標準のスキルだけ）。承認後に会話の中で作られ、セッション開始のたびに一覧が入り、PC の個人用スキルの置き場へ自動で写される（消さない・同名の別のスキルは上書きしない） |
 | 記憶のエンジン | `scripts/memory_boot.py`・`memory_append.py`・`memory_compile.py`・`memory_recall.py`・`diary_backfill.py`・`ledger.py`、`hooks/`、`skills/memory-conventions`・`dreaming` | 会話を記憶に変える流れ。読む（セッション開始で自動。Claude Code ではプラグインの `hooks/hooks.json` の SessionStart フックが行う。フックが働かない入口では、エージェントが自分で読む）→ 書く（会話中にその場で）→ 拾い直す（夜間・朝に書き忘れを補う）→ 育てる（日記から長期の記憶へ移し、目次を作り直す）。夜と追記のあとに、要約と地図を `.agent/build/` に、引くための索引を端末ごとの SQLite（`scripts/recall_index.py`。既定は `~/.work-agent/index/`。記憶フォルダの外）に、変わったファイルだけの差分で作る（原本は Markdown のまま、作り物はいつでも作り直せる。行数の上限は無い。SQLite が使えないときは従来の `.agent/build/index.json`）。セッション開始で索引が無い・古いときは、背景で作り直す。依頼ごとに、索引から関係しそうな行を最大3行だけ先回りで渡す（引く側は読み取り専用で、作らない）。複数のPCが同期フォルダの同じ記憶を使うときは、任意の「台帳」で書く（記憶フォルダに台帳のフォルダがあるときだけ働き、無ければ今までどおり）。昼の書き込みは端末ごとの自分の台帳への追記だけで共有のファイルには触らず、決定ログと日記（ビュー）へは夜に1台だけが合流する。読むときは、合流前の台帳の行も同じ記憶として扱う。どの段も失敗しても会話を止めず、会話の全文は保存しない |
-| Claude のメモリ整理（同梱） | `skills/dream`・`scripts/claude_memory.py`・`memory_check.py`・`memory_backup.py`・`memory_apply.py`・`memory_hook.py`、`hooks/hooks.json` の SessionStart / SessionEnd | エージェント自身の組み込みメモリ（Claude Code の auto memory と Codex のメモリ）を、点検 → 計画 → 承認 → 適用で整える。記憶フォルダの `dreaming` とは別。memory-dreaming は別のリポジトリでも公開していて、ここの写しとは別々に保守する。フックは読み取り専用の点検と時刻の記録だけ |
 | 移行 | `scripts/vault_format.py`・`migrate.py`、`docs/compat.md` | 記憶フォルダの形式に版（印は `.agent/format.json`）を付け、プラグインを更新しても記憶が壊れないようにする。新しい形式には書かず（このプラグインだけの書き込みの道具も同じ）、古い記憶フォルダは控えを取ってから移行の段で新しい形へ直す。段は `scripts/migrate.py` に足す。旧い形を読み続ける処理は互換の一覧（`docs/compat.md`）に集める |
 | 初回設定 | `skills/setup`・`scripts/setup.py` | 使い始めに、記憶フォルダの場所を利用者が選び（おすすめを示すが、決めるのは利用者）、設定ファイルと最初の構成を作り、好み・権限・目標を聞いて書く。既存のファイルは上書きしない |
 | 今日の予定 | `skills/briefing`・`task_board.py --due today` | 朝の定期実行で、カレンダーと記憶にあるタスクから今日必要なものを選んで届ける。起こすのは各アプリの定期実行で、エージェントが作る（プラグインは時刻を持たない） |

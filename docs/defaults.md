@@ -2,13 +2,13 @@
 
 <!-- このファイルは scripts/upkeep.py が作る。手で直さない（直すのは scripts/upkeep_rules.py と雛形。そのあと `python -X utf8 scripts/upkeep.py defaults --write`）。 -->
 
-いまの版（personal-work-agent 0.67.0）の既定の形。すでに使っている人の設定・登録・記憶フォルダを、この手本と見比べて、旧い形だけを直す案にする（`docs/upkeep.md`）。機械で読む形は `python -X utf8 scripts/upkeep.py schedules --json`。
+いまの版（personal-work-agent 0.68.0）の既定の形。すでに使っている人の設定・登録・記憶フォルダを、この手本と見比べて、旧い形だけを直す案にする（`docs/upkeep.md`）。機械で読む形は `python -X utf8 scripts/upkeep.py schedules --json`。
 
 **利用者が自分で変えたもの（手本にも旧い形にも一致しないもの）は直さない。**
 
 ## 版
 
-- プラグイン: personal-work-agent 0.67.0
+- プラグイン: personal-work-agent 0.68.0
 - 記憶フォルダの形式: 1（`.agent/format.json` に記録。変えるときは `scripts/migrate.py` の移行の段）
 
 ## 記憶フォルダの既定の形
@@ -83,6 +83,7 @@
 |---|---|---|---|---|
 | daily-check | 日次点検・Daily record check | 一字一句 定期実行ガイドの日次点検に従い、チャットの記録漏れを確認して | 0.31.0 | 日次点検は記憶整理に統合され（0.30.0）、チャットの記録漏れの確認は外した（0.31.0）。動くのは日記の拾い直しだけで、記憶整理が同じことをする |
 | task-completion-check | 定期完了確認 | 「定期完了確認」を含む | 0.31.0 | 定期のタスク完了確認は外した（手順が無い）。タスク管理は残り、朝の今日の予定に今日のタスクを渡す |
+| agent-memory-tidy |  | 一字一句 dream の手順でメモリを整理して | 0.68.0 | AI 本体のメモリの整理（dream）は、このプラグインから外した。手順が無いので、この定期実行は消す |
 
 ## 旧い形（一字一句同じときだけ、いまの形に直す案）
 

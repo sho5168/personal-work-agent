@@ -59,23 +59,7 @@
 记忆部分（记忆的读写、首次设置、钩子、夜间整理）原样复制并内置了 [one-memory](https://github.com/sho5168/one-memory)。只有本插件才有的是工作功能：日程、邮件、任务、专用技能、AI 使用图表、自我改进。
 
 - **两者只安装一个**。叠加安装会出现两个同名的 `dreaming`。安装本插件后不需要 one-memory
-- one-memory 和 memory-dreaming 是独立的、单独的仓库。personal-work-agent 自带记忆脚本和 Claude 记忆整理的副本，分别维护
-
-## 整理智能体自己的记忆（内置 memory-dreaming）
-
-本插件内置了 [memory-dreaming](https://github.com/sho5168/memory-dreaming)，用来整理 Claude Code 自身的记忆（auto memory：`~/.claude/projects/` 下的 `MEMORY.md` 和主题文件）以及 Codex 的记忆（`~/.codex/memories/`）。它与整理记忆文件夹的 `dreaming` 是两回事。
-
-- 技能 `dream`：检查 → 计划 → 批准 → 应用。默认先提出方案，等你批准
-- 会话开始时做只读检查，只在有值得注意的地方时才提示。会话结束时只记录时间
-- 修改前一定先备份。不删除文件，而是移动到 `archive/`
-- 要关闭钩子，请在 `~/.claude/memory-dreaming/settings.json` 中写入 `{"hooks": false}`
-- Codex 的记忆由 Codex 自己生成，手动修改可能在下次整理时被覆盖，所以以只读为主。应用时即使在 `auto` 模式也每次都要批准，`rollout_summaries/` 和 `skills/` 不会被动。要排除 Codex，请在同一个 `settings.json` 中写入 `{"codex": false}`。会话开始时的提示在 Claude Code 和 Codex 中生效（Cursor 没有内置记忆；Antigravity 的 Knowledge 留待以后的版本）
-
-如果你之前装过单独的 memory-dreaming，请卸载它（即使两者都装了，钩子在同一会话里也不会重复提示，但一份就够了）。
-
-```
-claude plugin uninstall memory-dreaming@memory-dreaming
-```
+- one-memory 是独立的、单独的仓库。personal-work-agent 自带记忆脚本的副本，分别维护
 
 ## 其他智能体（GitHub Copilot 等）
 
@@ -298,7 +282,6 @@ git clone https://github.com/sho5168/personal-work-agent ~/.cursor/plugins/local
     - `memory-conventions` — 记忆读写的规范（设置文件、正本的确定方式、阅读顺序、写入位置和格式、出处和可信度）。在任何环境中都以它为准
     - `memory-index` — 记忆整体目录（index）的制作和维护方法
     - `dreaming` — 夜间记忆整理
-    - `dream` — 整理 Claude Code・Codex 自身的记忆（auto memory 等；memory-dreaming 的副本，与记忆文件夹的 `dreaming` 不同）
   - `briefing` — 根据记忆文件夹和设置，生成并送达早上的"今日日程"。唤醒由入口的定期任务负责（`docs/scheduling.md`）
   - `mail-check` — 读取收件箱，只用最多 5 行告知需要回复或处理的邮件（只读。不发送・回复・删除・整理）。也可以插入早上的"今日日程"。唤醒由入口的定期任务负责
   - `ai-usage` — 把一周内在什么事上花了多少 AI 的情况，做成日程表形式加按类别的饼图的一页 HTML（`scripts/ai_usage.py`。不包含对话内容，文件只留在这台电脑内）
@@ -331,7 +314,7 @@ python3 -X utf8 -m unittest discover -s tests
 
 ## 状态（运行验证）
 
-版本 0.67.0。公开仓库（MIT 许可证）。
+版本 0.68.0。公开仓库（MIT 许可证）。
 
 **可以运行的部分**（由自动测试验证。测试在 Linux 的 Python 3.9・3.13 和 Windows 的 Python 3.13 上运行）
 

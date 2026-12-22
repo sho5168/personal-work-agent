@@ -59,23 +59,7 @@
 기억 부분(기억 읽기·쓰기, 첫 설정, 훅, 밤 정리)은 [one-memory](https://github.com/sho5168/one-memory)를 그대로 복사해 포함합니다. 이 플러그인만 가진 것은 일정·메일·작업·전용 스킬·AI 사용 도표·자기 개선 같은 업무 기능입니다.
 
 - **둘 중 하나만 설치합니다**. 겹치면 같은 이름의 `dreaming`이 둘 나란히 놓입니다. 이 플러그인을 설치했다면 one-memory는 필요 없습니다
-- one-memory와 memory-dreaming은 독립된 별도 저장소입니다. personal-work-agent는 기억 스크립트와 Claude 메모리 정리의 자체 사본을 함께 넣고, 따로 관리합니다
-
-## 에이전트 자신의 메모리 정리(memory-dreaming 포함)
-
-이 플러그인에는 [memory-dreaming](https://github.com/sho5168/memory-dreaming)이 들어 있어, Claude Code 자체의 메모리(auto memory: `~/.claude/projects/` 아래의 `MEMORY.md`와 주제 파일)와 Codex의 메모리(`~/.codex/memories/`)를 정리합니다. 기억 폴더를 정리하는 `dreaming`과는 별개입니다.
-
-- 스킬 `dream`: 점검 → 계획 → 승인 → 적용. 기본값은 제안하고 승인을 기다리는 것입니다
-- 세션 시작 때 읽기 전용 점검을 하고, 신경 쓸 점이 있을 때만 알립니다. 세션 종료 때는 시각만 기록합니다
-- 변경 전에 반드시 백업합니다. 파일은 지우지 않고 `archive/`로 옮깁니다
-- 훅을 끄려면 `~/.claude/memory-dreaming/settings.json`에 `{"hooks": false}`를 쓰세요
-- Codex의 메모리는 Codex가 만드는 생성물이라 손으로 고쳐도 다음 정리에서 덮어써질 수 있으므로, 읽기만 하는 것이 기본입니다. 적용은 `auto`에서도 매번 승인이 필요하고, `rollout_summaries/`와 `skills/`는 건드리지 않습니다. 제외하려면 같은 `settings.json`에 `{"codex": false}`를 씁니다. 세션 시작 안내는 Claude Code와 Codex에서 동작합니다(Cursor는 내장 메모리가 없고, Antigravity의 Knowledge는 이후 버전)
-
-예전에 단독 memory-dreaming을 설치했다면 제거하세요(둘 다 설치돼 있어도 훅이 같은 세션에서 두 번 안내하지는 않지만, 하나면 충분합니다).
-
-```
-claude plugin uninstall memory-dreaming@memory-dreaming
-```
+- one-memory는 독립된 별도 저장소입니다. personal-work-agent는 기억 스크립트의 자체 사본을 함께 넣고, 따로 관리합니다
 
 ## 다른 에이전트(GitHub Copilot 등)
 
@@ -298,7 +282,6 @@ Cursor를 다시 열고(또는 "Developer: Reload Window" 실행), 새 대화에
     - `memory-conventions` — 기억을 읽고 쓰는 규범(설정 파일, 원본을 정하는 방법, 읽는 순서, 쓰는 위치와 형식, 출처와 확실성). 어떤 환경에서도 원본
     - `memory-index` — 기억 전체의 목차(index)를 만들고 유지하는 방법
     - `dreaming` — 밤 기억 정리
-    - `dream` — Claude Code·Codex 자체 메모리(auto memory 등)의 정리(memory-dreaming의 사본. 기억 폴더의 `dreaming`과는 별개)
   - `briefing` — 아침의 "오늘의 일정"을 기억 폴더와 설정으로 구성하여 전달합니다. 실행시키는 것은 진입점의 정기 실행(`docs/scheduling.md`)
   - `mail-check` — 받은편지함을 읽고 답장이나 대응이 필요한 메일만 최대 5줄로 알려 줍니다(읽기만. 전송·답장·삭제·정리는 하지 않음). 아침의 "오늘의 일정"에도 끼워 넣을 수 있습니다. 실행시키는 것은 진입점의 정기 실행
   - `ai-usage` — 1주일 동안 AI를 무엇에 얼마나 썼는지를 일정표 형태와 분류별 원그래프의 HTML 한 장으로 만듭니다(`scripts/ai_usage.py`. 대화 내용은 넣지 않으며, 파일은 이 PC 안에만 있음)
@@ -331,7 +314,7 @@ python3 -X utf8 -m unittest discover -s tests
 
 ## 상태(동작 확인)
 
-버전 0.67.0. 공개 저장소(MIT 라이선스).
+버전 0.68.0. 공개 저장소(MIT 라이선스).
 
 **동작하는 것**(자동 테스트로 확인. 테스트는 Linux의 Python 3.9·3.13과 Windows의 Python 3.13에서 실행됨)
 

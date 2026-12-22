@@ -59,23 +59,7 @@ Jika Anda meminta hal yang sama berkali-kali atau menyampaikan bahwa sesuatu per
 Bagian memori (membaca dan menulis memori, pengaturan awal, hook, perapian malam hari) adalah salinan apa adanya dari [one-memory](https://github.com/sho5168/one-memory). Yang hanya dimiliki plugin ini adalah fitur kerja: kalender, surel, tugas, skill khusus, grafik penggunaan AI, perbaikan diri.
 
 - **Pasang hanya salah satu dari keduanya.** Jika ditumpuk, ada dua `dreaming` bernama sama berdampingan. Dengan plugin ini terpasang, one-memory tidak diperlukan
-- one-memory dan memory-dreaming adalah repositori terpisah yang mandiri. personal-work-agent menyertakan salinannya sendiri dari skrip memori dan perapian memori Claude, dan dikelola terpisah
-
-## Merapikan memori milik agen sendiri (sudah termasuk memory-dreaming)
-
-Plugin ini menyertakan [memory-dreaming](https://github.com/sho5168/memory-dreaming), yang merapikan memori milik Claude Code sendiri (auto memory: `MEMORY.md` dan berkas topik di bawah `~/.claude/projects/`) serta memori Codex (`~/.codex/memories/`). Ini berbeda dari merapikan folder memori (`dreaming`).
-
-- Skill `dream`: periksa, rencanakan, setujui, terapkan. Secara bawaan ia mengusulkan lalu menunggu persetujuan Anda
-- Saat sesi dimulai ia melakukan pemeriksaan baca-saja dan hanya memberi tahu bila ada yang perlu diperhatikan. Saat sesi berakhir ia hanya mencatat waktu
-- Selalu membuat cadangan sebelum mengubah apa pun. Tidak pernah menghapus berkas, melainkan memindahkannya ke `archive/`
-- Untuk mematikan hook, tulis `{"hooks": false}` di `~/.claude/memory-dreaming/settings.json`
-- Memori Codex dibuat oleh Codex, jadi suntingan manual bisa tertimpa pada perapian berikutnya: bawaannya hanya membaca. Penerapan selalu butuh persetujuan, bahkan dalam `auto`, dan `rollout_summaries/` serta `skills/` tidak pernah disentuh. Untuk mengecualikan Codex, tulis `{"codex": false}` di `settings.json` yang sama. Pengingat saat sesi dimulai berjalan di Claude Code dan Codex (Cursor tidak punya memori bawaan; Knowledge Antigravity menyusul di versi berikutnya)
-
-Jika sebelumnya Anda memasang memory-dreaming tersendiri, hapus pemasangannya (meski keduanya terpasang, hook tidak memberi tahu dua kali dalam sesi yang sama, tetapi satu salinan sudah cukup).
-
-```
-claude plugin uninstall memory-dreaming@memory-dreaming
-```
+- one-memory adalah repositori terpisah yang mandiri. personal-work-agent menyertakan salinannya sendiri dari skrip memori, dan dikelola terpisah
 
 ## Agen lain (GitHub Copilot, dan lainnya)
 
@@ -298,7 +282,6 @@ Perbedaannya:
     - `memory-conventions` — aturan membaca dan menulis memori (berkas pengaturan, cara menentukan sumber acuan, urutan membaca, tujuan dan format penulisan, asal dan tingkat kepastian). Menjadi acuan di lingkungan mana pun
     - `memory-index` — cara membuat dan menjaga daftar isi (index) seluruh memori
     - `dreaming` — perapian memori malam hari
-    - `dream` — merapikan memori milik Claude Code dan Codex sendiri (auto memory dan sejenisnya; salinan memory-dreaming, terpisah dari `dreaming` folder memori)
   - `briefing` — menyusun dan mengirim "agenda hari ini" pagi hari dari folder memori dan pengaturan. Pemicunya adalah eksekusi berkala pintu masuk (`docs/scheduling.md`)
   - `mail-check` — membaca kotak masuk dan memberi tahu dalam paling banyak 5 baris hanya surel yang perlu dibalas atau ditangani (hanya dibaca. Tidak mengirim, membalas, menghapus, maupun merapikan). Juga dapat disisipkan ke "agenda hari ini" pagi hari. Pemicunya adalah eksekusi berkala pintu masuk
   - `ai-usage` — menjadikan pemakaian AI untuk apa dan seberapa banyak dalam seminggu sebagai satu halaman HTML berbentuk jadwal dan diagram lingkaran per kategori (`scripts/ai_usage.py`. Isi percakapan tidak dimasukkan, dan berkas hanya ada di PC ini)
@@ -331,7 +314,7 @@ python3 -X utf8 -m unittest discover -s tests
 
 ## Status (pemeriksaan operasi)
 
-Versi 0.67.0. Repositori publik (lisensi MIT).
+Versi 0.68.0. Repositori publik (lisensi MIT).
 
 **Yang berjalan** (dipastikan dengan uji otomatis. Uji berjalan di Python 3.9 dan 3.13 pada Linux dan Python 3.13 pada Windows)
 

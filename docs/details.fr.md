@@ -59,23 +59,7 @@ Si vous faites plusieurs fois la même demande ou dites qu'il faut corriger quel
 La partie mémoire (lecture et écriture de la mémoire, configuration initiale, hooks, le rangement nocturne) est une copie fidèle de [one-memory](https://github.com/sho5168/one-memory). Ce que seul ce plugin possède, ce sont les fonctions de travail : agenda, courriel, tâches, compétences propres, le graphique d'usage de l'IA, l'auto-amélioration.
 
 - **N'installez qu'un des deux.** En les superposant, deux `dreaming` de même nom se retrouvent côte à côte. Avec ce plugin installé, one-memory est inutile
-- one-memory et memory-dreaming sont des dépôts indépendants et distincts. personal-work-agent embarque ses propres copies des scripts de mémoire et du rangement de la mémoire de Claude, maintenues séparément
-
-## Ranger la mémoire propre de l'agent (memory-dreaming inclus)
-
-Ce plugin intègre [memory-dreaming](https://github.com/sho5168/memory-dreaming), qui range la mémoire propre de Claude Code (auto memory : `MEMORY.md` et les fichiers de sujet sous `~/.claude/projects/`) et celle de Codex (`~/.codex/memories/`). C'est distinct du rangement du dossier de mémoire (`dreaming`).
-
-- La skill `dream` : vérifier, planifier, approuver, appliquer. Par défaut, elle propose et attend votre approbation
-- Au début de la session, elle fait une vérification en lecture seule et ne prévient que s'il y a quelque chose à voir. À la fin de la session, elle enregistre seulement l'heure
-- Elle fait toujours une sauvegarde avant de modifier quoi que ce soit. Elle ne supprime jamais de fichier : elle les déplace dans `archive/`
-- Pour désactiver les hooks, écrivez `{"hooks": false}` dans `~/.claude/memory-dreaming/settings.json`
-- La mémoire de Codex est générée par Codex : une modification manuelle peut être écrasée au passage suivant, donc la lecture seule est la règle. L'application demande toujours une approbation, même en `auto`, et `rollout_summaries/` et `skills/` ne sont jamais touchés. Pour écarter Codex, écrivez `{"codex": false}` dans le même `settings.json`. L'alerte au démarrage de session fonctionne dans Claude Code et Codex (Cursor n'a pas de mémoire intégrée ; le Knowledge d'Antigravity viendra dans une version ultérieure)
-
-Si vous aviez installé memory-dreaming seul, désinstallez-le (même avec les deux installés, les hooks ne signalent pas deux fois dans la même session, mais une seule copie suffit).
-
-```
-claude plugin uninstall memory-dreaming@memory-dreaming
-```
+- one-memory est un dépôt indépendant et distinct. personal-work-agent embarque ses propres copies des scripts de mémoire, maintenues séparément
 
 ## Autres agents (GitHub Copilot, etc.)
 
@@ -298,7 +282,6 @@ Différences :
     - `memory-conventions` — règles de lecture et d'écriture de la mémoire (fichier de configuration, façon de fixer la référence, ordre de lecture, où et sous quelle forme écrire, origine et degré de certitude). Fait foi dans tout environnement
     - `memory-index` — comment créer et entretenir l'index (index) de toute la mémoire
     - `dreaming` — rangement nocturne de la mémoire
-    - `dream` — rangement de la mémoire propre de Claude Code et de Codex (auto memory et similaires ; copie de memory-dreaming, distincte du `dreaming` du dossier de mémoire)
   - `briefing` — compose et remet l'« agenda du jour » du matin à partir du dossier de mémoire et de la configuration. Le déclenchement est assuré par l'exécution périodique du point d'entrée (`docs/scheduling.md`)
   - `mail-check` — lit la boîte de réception et signale, en 5 lignes au plus, seulement les e-mails qui demandent une réponse ou une action (lecture seule. N'envoie, ne répond, ne supprime ni ne classe). Peut aussi être inséré dans l'« agenda du jour » du matin. Le déclenchement est assuré par l'exécution périodique du point d'entrée
   - `ai-usage` — transforme en une seule page HTML, sous forme d'agenda et de diagrammes circulaires par catégorie, à quoi et combien l'IA a été utilisée pendant une semaine (`scripts/ai_usage.py`. Ne contient pas le contenu des conversations, et les fichiers restent uniquement sur ce PC)
@@ -331,7 +314,7 @@ python3 -X utf8 -m unittest discover -s tests
 
 ## État (vérification du fonctionnement)
 
-Version 0.67.0. Dépôt public (licence MIT).
+Version 0.68.0. Dépôt public (licence MIT).
 
 **Ce qui fonctionne** (vérifié par des tests automatiques. Les tests s'exécutent avec Python 3.9 et 3.13 sous Linux et Python 3.13 sous Windows)
 

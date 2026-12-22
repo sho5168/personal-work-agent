@@ -234,11 +234,9 @@ class ProjectRulesComponentTests(Base):
 
     def test_components_are_registered_in_order(self):
         self.assertEqual(hook.registered('session-start', 'cursor'), ['project_rules', 'memory_boot', 'upkeep', 'recall_index'])
-        self.assertEqual(hook.registered('session-start', 'claude-code'), ['project_rules', 'conductor', 'memory_boot', 'upkeep', 'recall_index', 'model_watch', 'memory_hook:session-start'])
-        self.assertEqual(hook.registered('session-start', 'codex')[-1], 'memory_hook:session-start')   # Codex 自身のメモリの点検
-        self.assertNotIn('memory_hook:session-start', hook.registered('session-start', 'antigravity'))
+        self.assertEqual(hook.registered('session-start', 'claude-code'), ['project_rules', 'conductor', 'memory_boot', 'upkeep', 'recall_index', 'model_watch'])
         self.assertEqual(hook.registered('prompt', 'claude-code'), ['memory_recall'])
-        self.assertEqual(hook.registered('session-end', 'claude-code'), ['memory_hook:session-end'])
+        self.assertEqual(hook.registered('session-end', 'claude-code'), [])
         self.assertEqual(hook.registered('stop', 'codex'), [])    # 0.31.0 でチャットの記録漏れの確認を外した
         self.assertEqual(hook.registered('interrupt', 'codex'), [])
         self.assertEqual(hook.registered('stop', 'claude-code'), [])
@@ -274,13 +272,7 @@ class ProjectRulesComponentTests(Base):
         old = recall_project.project_rules() + '\n\n' + conductor.hook_text() + '\n\n' + memory_boot.combined(host='claude-code')
         new = self.context(self.run_script('hook.py', ['session-start', '--host', 'claude-code'], payload))
         self.assertTrue(new.startswith(old))
-        self.assertEqual(new[len(old):], '')    # Claude のメモリの点検は、案内が要るときだけ足される（ここでは無い）
-
-    def test_dream_notice_is_appended_after_the_boot_text(self):
-        old = recall_project.project_rules() + '\n\n' + conductor.hook_text() + '\n\n' + memory_boot.combined(host='claude-code')
-        with mock.patch.object(hook, 'run_dream_start', return_value='DREAM'):
-            texts = hook.collect('session-start', 'claude-code', 'claude', {'hook_event_name': 'SessionStart', 'source': 'startup'})
-        self.assertEqual('\n\n'.join(texts), old + '\n\nDREAM')
+        self.assertEqual(new[len(old):], '')
 
     def test_print_has_rules_then_memory(self):
         out = io.StringIO()
@@ -367,7 +359,7 @@ class UpgradeHookFilesTests(unittest.TestCase):
         for name, relative in self.CURRENT.items():
             with self.subTest(name):
                 before, after = commands(json.loads(self.PREVIOUS[name])), commands(self.load(relative))
-                dropped = {'Stop', 'Interrupt'} if name == 'codex' else set()   # 0.31.0 で Codex の Stop・Interrupt を外した
+                dropped = {'codex': {'Stop', 'Interrupt'}, 'claude': {'SessionEnd'}}.get(name, set())   # 0.31.0 で Codex の Stop・Interrupt、0.68.0 で Claude の SessionEnd を外した
                 added = {'claude': {'PreToolUse', 'PostToolUse', 'Stop'}, 'codex': {'PreToolUse', 'PostToolUse', 'Stop', 'Interrupt'}, 'cursor': {'beforeMCPExecution'}}.get(name, set())   # 0.51.0 で道具の直前の点検を足した
                 self.assertEqual(set(before) - dropped, set(after) - added)
                 for event, items in before.items():
@@ -387,11 +379,8 @@ class UpgradeHookFilesTests(unittest.TestCase):
         before, after = json.loads(PREVIOUS_CLAUDE)['hooks'], self.load('hooks/hooks.json')['hooks']
         self.assertEqual(before['SessionStart'][0]['matcher'], after['SessionStart'][0]['matcher'])
         self.assertEqual(len(after['SessionStart']), 1)
-        # 前の版の2つ目（startup|resume の memory_hook）は、hook.py の部品 memory_hook:session-start が、起動の種類で絞って担う
-        self.assertEqual(before['SessionStart'][1]['matcher'], 'startup|resume')
-        self.assertEqual(hook.DREAM_SOURCES, ('startup', 'resume'))
         names = hook.registered('session-start', 'claude-code') + hook.registered('prompt', 'claude-code') + hook.registered('session-end', 'claude-code')
-        for needed in ('memory_boot', 'memory_hook:session-start', 'memory_recall', 'memory_hook:session-end', 'project_rules'):
+        for needed in ('memory_boot', 'memory_recall', 'project_rules'):
             self.assertIn(needed, names)
         self.assertEqual(hook.registered('stop', 'codex') + hook.registered('interrupt', 'codex'), [])
 

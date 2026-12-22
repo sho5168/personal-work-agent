@@ -59,23 +59,7 @@ Wenn Sie dieselbe Bitte mehrfach äußern oder sagen, dass etwas verbessert werd
 Der Gedächtnisteil (Gedächtnis lesen und schreiben, Ersteinrichtung, Hooks, die nächtliche Aufräumarbeit) ist eine unveränderte Kopie von [one-memory](https://github.com/sho5168/one-memory). Nur dieses Plugin hat die Arbeitsfunktionen: Kalender, Mail, Aufgaben, eigene Skills, das KI-Nutzungsdiagramm, Selbstverbesserung.
 
 - **Installieren Sie nur eines der beiden.** Übereinander installiert, stünden zwei gleichnamige `dreaming` nebeneinander. Mit diesem Plugin brauchen Sie one-memory nicht
-- one-memory und memory-dreaming sind eigenständige, getrennte Repositories. personal-work-agent bündelt eigene Kopien der Gedächtnis-Skripte und der Claude-Gedächtnispflege, die getrennt gepflegt werden
-
-## Das eigene Gedächtnis des Agenten aufräumen (memory-dreaming enthalten)
-
-Dieses Plugin enthält [memory-dreaming](https://github.com/sho5168/memory-dreaming), das das eigene Gedächtnis von Claude Code (Auto Memory: `MEMORY.md` und Themendateien unter `~/.claude/projects/`) und das von Codex (`~/.codex/memories/`) aufräumt. Es ist etwas anderes als das Aufräumen des Gedächtnisordners (`dreaming`).
-
-- Der Skill `dream`: prüfen, planen, genehmigen, anwenden. Standardmäßig schlägt er vor und wartet auf Ihre Genehmigung
-- Beim Sitzungsstart macht er eine schreibgeschützte Prüfung und meldet sich nur, wenn etwas auffällt. Beim Sitzungsende speichert er nur die Uhrzeit
-- Vor jeder Änderung legt er immer eine Sicherung an. Er löscht keine Dateien, sondern verschiebt sie nach `archive/`
-- Zum Abschalten der Hooks schreiben Sie `{"hooks": false}` in `~/.claude/memory-dreaming/settings.json`
-- Das Gedächtnis von Codex wird von Codex erzeugt, eine manuelle Änderung kann beim nächsten Durchlauf überschrieben werden: Standard ist daher nur Lesen. Das Anwenden braucht immer eine Freigabe, auch in `auto`, und `rollout_summaries/` und `skills/` werden nie angefasst. Um Codex auszunehmen, schreiben Sie `{"codex": false}` in dieselbe `settings.json`. Der Hinweis beim Sitzungsstart läuft in Claude Code und Codex (Cursor hat kein eingebautes Gedächtnis; das Knowledge von Antigravity folgt in einer späteren Version)
-
-Falls Sie das eigenständige memory-dreaming installiert hatten, deinstallieren Sie es (auch mit beiden installiert weisen die Hooks in derselben Sitzung nicht doppelt hin, aber eine Kopie genügt).
-
-```
-claude plugin uninstall memory-dreaming@memory-dreaming
-```
+- one-memory ist ein eigenständiges, getrenntes Repository. personal-work-agent bündelt eigene Kopien der Gedächtnis-Skripte, die getrennt gepflegt werden
 
 ## Andere Agenten (GitHub Copilot und mehr)
 
@@ -298,7 +282,6 @@ Unterschiede:
     - `memory-conventions` — Regeln zum Lesen und Schreiben des Gedächtnisses (Konfigurationsdatei, wie die maßgebliche Quelle bestimmt wird, Lesereihenfolge, Schreibziel und Format, Herkunft und Gewissheit). In jeder Umgebung maßgeblich
     - `memory-index` — wie das Inhaltsverzeichnis (index) des gesamten Gedächtnisses erstellt und gepflegt wird
     - `dreaming` — nächtliches Aufräumen des Gedächtnisses
-    - `dream` — Aufräumen des eigenen Gedächtnisses von Claude Code und Codex (Auto Memory und Ähnliches; eine Kopie von memory-dreaming, getrennt vom `dreaming` des Gedächtnisordners)
   - `briefing` — stellt den „Tagesplan“ am Morgen aus Gedächtnisordner und Konfiguration zusammen und liefert ihn. Angestoßen wird er vom regelmäßigen Lauf des Einstiegspunkts (`docs/scheduling.md`)
   - `mail-check` — liest den Posteingang und meldet in höchstens 5 Zeilen nur die E-Mails, die eine Antwort oder Maßnahme erfordern (nur lesen. Es wird nicht gesendet, geantwortet, gelöscht oder sortiert). Lässt sich auch in den „Tagesplan“ am Morgen einfügen. Angestoßen wird er vom regelmäßigen Lauf des Einstiegspunkts
   - `ai-usage` — macht daraus, wofür und wie viel die KI innerhalb einer Woche genutzt wurde, eine einzige HTML-Seite in Form eines Terminplans mit Kreisdiagrammen je Kategorie (`scripts/ai_usage.py`. Der Inhalt der Gespräche ist nicht enthalten, und die Dateien bleiben nur auf diesem PC)
@@ -331,7 +314,7 @@ python3 -X utf8 -m unittest discover -s tests
 
 ## Stand (Funktionsprüfung)
 
-Version 0.67.0. Öffentliches Repository (MIT-Lizenz).
+Version 0.68.0. Öffentliches Repository (MIT-Lizenz).
 
 **Was funktioniert** (durch automatische Tests bestätigt. Die Tests laufen unter Linux mit Python 3.9 und 3.13 und unter Windows mit Python 3.13)
 

@@ -59,23 +59,7 @@ Khi bạn nhờ cùng một việc nhiều lần hoặc nói rằng cần sửa 
 Phần bộ nhớ (đọc và ghi bộ nhớ, thiết lập lần đầu, hook, dọn dẹp ban đêm) là bản sao nguyên vẹn của [one-memory](https://github.com/sho5168/one-memory). Chỉ plugin này mới có các chức năng công việc: lịch, thư, tác vụ, kỹ năng riêng, biểu đồ mức dùng AI, tự cải thiện.
 
 - **Chỉ cài một trong hai.** Cài chồng sẽ có hai `dreaming` trùng tên nằm cạnh nhau. Đã cài plugin này thì không cần one-memory
-- one-memory và memory-dreaming là các kho riêng, độc lập. personal-work-agent kèm bản sao riêng của các script bộ nhớ và phần dọn bộ nhớ của Claude, được bảo trì tách biệt
-
-## Sắp xếp bộ nhớ riêng của agent (đã kèm memory-dreaming)
-
-Plugin này kèm sẵn [memory-dreaming](https://github.com/sho5168/memory-dreaming), dùng để sắp xếp bộ nhớ riêng của Claude Code (auto memory: `MEMORY.md` và các tệp chủ đề dưới `~/.claude/projects/`) và của Codex (`~/.codex/memories/`). Việc này khác với việc sắp xếp thư mục bộ nhớ (`dreaming`).
-
-- Skill `dream`: kiểm tra, lập kế hoạch, phê duyệt, áp dụng. Mặc định là đề xuất rồi chờ bạn phê duyệt
-- Khi bắt đầu phiên, nó kiểm tra ở chế độ chỉ đọc và chỉ báo khi có điều đáng chú ý. Khi kết thúc phiên, nó chỉ ghi lại thời gian
-- Luôn sao lưu trước khi thay đổi. Không bao giờ xóa tệp, mà chuyển vào `archive/`
-- Để tắt hook, ghi `{"hooks": false}` vào `~/.claude/memory-dreaming/settings.json`
-- Bộ nhớ của Codex do Codex tạo ra, nên sửa tay có thể bị ghi đè ở lần sắp xếp sau: mặc định chỉ đọc. Việc áp dụng luôn cần phê duyệt, kể cả ở chế độ `auto`, và `rollout_summaries/` cùng `skills/` không bao giờ bị đụng đến. Để loại Codex ra, ghi `{"codex": false}` vào cùng tệp `settings.json`. Lời nhắc khi bắt đầu phiên chạy trong Claude Code và Codex (Cursor không có bộ nhớ tích hợp; Knowledge của Antigravity để phiên bản sau)
-
-Nếu trước đây bạn đã cài memory-dreaming riêng, hãy gỡ nó (dù cài cả hai, hook cũng không nhắc hai lần trong cùng một phiên, nhưng một bản là đủ).
-
-```
-claude plugin uninstall memory-dreaming@memory-dreaming
-```
+- one-memory là kho riêng, độc lập. personal-work-agent kèm bản sao riêng của các script bộ nhớ, được bảo trì tách biệt
 
 ## Các tác tử khác (GitHub Copilot, v.v.)
 
@@ -298,7 +282,6 @@ Mở lại Cursor (hoặc chạy "Developer: Reload Window" bằng lệnh), rồ
     - `memory-conventions` — quy tắc đọc và ghi bộ nhớ (tệp cấu hình, cách xác định nguồn gốc, thứ tự đọc, nơi ghi và định dạng, nguồn gốc và độ chắc chắn). Là chuẩn trong mọi môi trường
     - `memory-index` — cách tạo và duy trì mục lục (index) của toàn bộ bộ nhớ
     - `dreaming` — sắp xếp bộ nhớ ban đêm
-    - `dream` — sắp xếp bộ nhớ riêng của Claude Code và Codex (auto memory và tương tự; bản sao của memory-dreaming, tách biệt với `dreaming` của thư mục bộ nhớ)
   - `briefing` — soạn và gửi "lịch hôm nay" buổi sáng từ thư mục bộ nhớ và cấu hình. Việc khởi chạy do chạy định kỳ của điểm vào đảm nhiệm (`docs/scheduling.md`)
   - `mail-check` — đọc hộp thư đến và chỉ báo trong tối đa 5 dòng những thư cần trả lời hoặc xử lý (chỉ đọc. Không gửi, trả lời, xóa hay sắp xếp). Cũng có thể chèn vào "lịch hôm nay" buổi sáng. Việc khởi chạy do chạy định kỳ của điểm vào đảm nhiệm
   - `ai-usage` — biến việc dùng AI vào việc gì và bao nhiêu trong một tuần thành một trang HTML dạng lịch kèm biểu đồ tròn theo phân loại (`scripts/ai_usage.py`. Không chứa nội dung trò chuyện, và tệp chỉ nằm trong máy tính này)
@@ -331,7 +314,7 @@ python3 -X utf8 -m unittest discover -s tests
 
 ## Tình trạng (xác nhận hoạt động)
 
-Phiên bản 0.67.0. Kho mã công khai (giấy phép MIT).
+Phiên bản 0.68.0. Kho mã công khai (giấy phép MIT).
 
 **Những phần chạy được** (đã xác nhận bằng kiểm thử tự động. Kiểm thử chạy trên Python 3.9 và 3.13 của Linux và Python 3.13 của Windows)
 

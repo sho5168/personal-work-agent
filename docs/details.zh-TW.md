@@ -59,23 +59,7 @@
 記憶部分（記憶的讀寫、首次設定、掛鉤、夜間整理）原樣複製並內建了 [one-memory](https://github.com/sho5168/one-memory)。只有本外掛才有的是工作功能：行程、郵件、任務、專用技能、AI 使用圖表、自我改進。
 
 - **兩者只安裝一個**。疊加安裝會出現兩個同名的 `dreaming`。安裝本外掛後不需要 one-memory
-- one-memory 與 memory-dreaming 是獨立、分開的儲存庫。personal-work-agent 自帶記憶腳本與 Claude 記憶整理的副本，分開維護
-
-## 整理智慧代理自己的記憶（內建 memory-dreaming）
-
-本外掛內建了 [memory-dreaming](https://github.com/sho5168/memory-dreaming)，用來整理 Claude Code 自身的記憶（auto memory：`~/.claude/projects/` 下的 `MEMORY.md` 和主題檔案）以及 Codex 的記憶（`~/.codex/memories/`）。它與整理記憶資料夾的 `dreaming` 是兩回事。
-
-- 技能 `dream`：檢查 → 計畫 → 核准 → 套用。預設先提出方案，等你核准
-- 工作階段開始時做唯讀檢查，只在有值得注意的地方時才提示。工作階段結束時只記錄時間
-- 修改前一定先備份。不刪除檔案，而是移到 `archive/`
-- 要關閉 hook，請在 `~/.claude/memory-dreaming/settings.json` 寫入 `{"hooks": false}`
-- Codex 的記憶由 Codex 自己生成，手動修改可能在下次整理時被覆蓋，所以以唯讀為主。套用時即使在 `auto` 模式也每次都要核准，`rollout_summaries/` 和 `skills/` 不會被動。要排除 Codex，請在同一個 `settings.json` 中寫入 `{"codex": false}`。工作階段開始時的提示在 Claude Code 和 Codex 中生效（Cursor 沒有內建記憶；Antigravity 的 Knowledge 留待之後的版本）
-
-如果你之前裝過單獨的 memory-dreaming，請解除安裝（即使兩者都裝了，hook 在同一個工作階段也不會重複提示，但一份就夠了）。
-
-```
-claude plugin uninstall memory-dreaming@memory-dreaming
-```
+- one-memory 是獨立、分開的儲存庫。personal-work-agent 自帶記憶腳本的副本，分開維護
 
 ## 其他智慧代理（GitHub Copilot 等）
 
@@ -298,7 +282,6 @@ git clone https://github.com/sho5168/personal-work-agent ~/.cursor/plugins/local
     - `memory-conventions` — 記憶讀寫的規範（設定檔案、正本的確定方式、閱讀順序、寫入位置和格式、出處和可信度）。在任何環境中都以它為準
     - `memory-index` — 記憶整體目錄（index）的制作和維護方法
     - `dreaming` — 夜間記憶整理
-    - `dream` — 整理 Claude Code・Codex 自身的記憶（auto memory 等；memory-dreaming 的副本，與記憶資料夾的 `dreaming` 不同）
   - `briefing` — 根據記憶資料夾和設定，生成並送達早上的"今日行程"。喚醒由入口的定期任務負責（`docs/scheduling.md`）
   - `mail-check` — 讀取收件箱，只用最多 5 行告知需要回復或處理的郵件（只讀。不發送・回復・刪除・整理）。也可以插入早上的"今日行程"。喚醒由入口的定期任務負責
   - `ai-usage` — 把一週內在什麼事上花了多少 AI 的情況，做成行程表形式加按類別的餅圖的一頁 HTML（`scripts/ai_usage.py`。不包含對話內容，檔案只留在這台電腦內）
@@ -331,7 +314,7 @@ python3 -X utf8 -m unittest discover -s tests
 
 ## 狀態（執行驗證）
 
-版本 0.67.0。公開儲存庫（MIT 許可證）。
+版本 0.68.0。公開儲存庫（MIT 許可證）。
 
 **可以執行的部分**（由自動測試驗證。測試在 Linux 的 Python 3.9・3.13 和 Windows 的 Python 3.13 上執行）
 
