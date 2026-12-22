@@ -9,7 +9,7 @@ TEXT = (ROOT / 'skills' / 'skill-template' / 'SKILL.md').read_text(encoding='utf
 class SkillTemplateAcceptance(unittest.TestCase):
     def test_acceptance_step_exists_before_make_and_check_section(self):
         self.assertIn('合格の条件', TEXT)
-        self.assertLess(TEXT.index('合格の条件を先に決める'), TEXT.index('## 間違えると困る業務は、確かめるスキルを分ける'))
+        self.assertLess(TEXT.index('合格の条件を先に決める'), TEXT.index('## 複雑なタスクは、役割ごとにスキルを分ける'))
 
     def test_refers_to_existing_test_skills_and_location(self):
         for word in ('skill-harness', 'skill-test', 'archive/skill-tests/'):

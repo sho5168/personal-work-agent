@@ -41,7 +41,7 @@
 | 案件の原本カード（`scripts/source_cards.py` と、案件の検索の `source_cards`）。登録する手順がどのスキルにも無かった。原本の横の要約カード（記憶整理が作る）は残る （upkeep: removed-source-cards） | 案件の `Source-Cards/` に自分で置いたファイルは残る。案件の検索の結果には出なくなる | 0.69.0 |
 | タスク一覧（`tasks.md`）が記憶フォルダに無い状態を、読むときは「タスク0件」として扱う（`task_board.py --list`・`--query`・`--due today`。何も作らない）。0.40.0 より前の版は初回設定で作らなかったため、既存の記憶フォルダには無いことがある。無いときだけ、更新のあとの自動の直し（移行の段 `0004-starter-files`）が空の一覧を作る（既にあるファイルは読みも書きもしない。エージェントが利用者の一覧を書き換えない約束は、この作成には当たらない。空の新規作成だけ） （upkeep: task-list-created） | `scripts/task_memory.py`（`snapshot` の `missing_ok`・`EMPTY_TEXT`）・`scripts/memory_extension.py`（`starter_files`）・`scripts/migrate.py` | 0.40.0 | 未定（既存の記憶フォルダに空の一覧が行き渡ってから。読む側の「無いときは0件」は残してよい） |
 | 設定の `vault_skills_trust`（記憶フォルダのスキルを写してよいかの答え）が無くても、写したスキル（印 `.from-vault`）が PC に既にある人は、更新前から使っていたとみなして信頼済みにする（尋ねない。次の会話の開始時に `trusted` を記録する）（upkeep: vault-skills-trust） | `scripts/work_skills.py`（`trust_state`・`has_legacy_copies`） | 0.47.0 | 未定（更新前から使っている人が、みな答えを記録してから） |
-| 業務スキルの監査（`audit-skill-run`・監査係 `pwa-auditor`・監査のフックと `audit_gate.py`・`audit_skills.py`・`audit_agent.py`）。代わりに、間違えると困る業務は、作るスキルと確かめるスキルに分ける（`skill-template`） （upkeep: removed-audit） | 設定の節「監査する業務スキル（audit）」とスキルの `audit` の印は、読まないだけで残ってよい。Codex に写した監査係は、写したままなら控え（`<Codex の場所>/personal-work-agent/backups/`）へ移し、自分で直したものは残す。専用スキルに `audit-skill-run` を呼ぶ行が残っていれば、版が変わった最初の会話で知らせる（自動では書き換えない） | 0.72.0 |
+| 業務スキルの監査（`audit-skill-run`・監査係 `pwa-auditor`・監査のフックと `audit_gate.py`・`audit_skills.py`・`audit_agent.py`）。代わりに、複雑なタスクは役割ごとのスキルに分ける（`skill-template`） （upkeep: removed-audit） | 設定の節「監査する業務スキル（audit）」とスキルの `audit` の印は、読まないだけで残ってよい。Codex に写した監査係は、写したままなら控え（`<Codex の場所>/personal-work-agent/backups/`）へ移し、自分で直したものは残す。専用スキルに `audit-skill-run` を呼ぶ行が残っていれば、版が変わった最初の会話で知らせる（自動では書き換えない） | 0.72.0 |
 
 ## 外した入口
 

@@ -206,7 +206,7 @@ class SkillText(unittest.TestCase):
         self.assertIn('model_watch.py status', text)
         self.assertIn('model_watch.py done', text)
         self.assertIn('pending_review', text)
-        for keep in ('業務ルール', 'rules.md', '安全の約束', '確かめるスキル', '出力形式'):
+        for keep in ('業務ルール', 'rules.md', '安全の約束', '出力形式'):
             self.assertIn(keep, text.split('## モデルが変わったとき')[1].split('## 読む')[0] + text.split('## 提案する')[1])
 
 

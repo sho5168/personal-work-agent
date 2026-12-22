@@ -74,9 +74,9 @@ guarda decisões, preferências e seu jeito de trabalhar na sua própria pasta, 
 <tr>
 <td colspan="2" valign="top">
 
-### ✅ + Criar e conferir separadamente: menos erros no trabalho importante
+### ✅ + Trabalho complexo, dividido em habilidades por função: manter a qualidade
 
-Para trabalhos em que um erro causa problema, como valores ou destinatários, desenvolva duas skills: uma que cria e outra que confere. A skill de conferência registra onde é fácil errar nesse trabalho e compara o resultado com o material de origem. Trabalhos especialmente importantes são conferidos por um agente diferente da IA que os criou, ou em uma nova conversa.
+O que uma única habilidade resolve continua em uma só. O trabalho complexo é dividido em habilidades por função, como reunir, calcular, escrever e conferir, usadas em ordem até concluir. Isso evita a queda de qualidade de colocar tudo em uma única habilidade. Você só precisa pedir a uma habilidade de entrada.
 
 </td>
 </tr>

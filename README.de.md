@@ -74,9 +74,9 @@ merkt sich Entscheidungen, Vorlieben und Ihre Arbeitsweise in Ihrem eigenen Ordn
 <tr>
 <td colspan="2" valign="top">
 
-### ✅ + Erstellen und Prüfen getrennt: weniger Fehler bei wichtiger Arbeit
+### ✅ + Komplexe Arbeit nach Rollen in Skills aufteilen: die Qualität halten
 
-Für Arbeit, bei der Fehler wehtun, etwa bei Beträgen oder Empfängern, bauen Sie zwei Skills auf: einen zum Erstellen und einen zum Prüfen. Der Prüf-Skill hält fest, wo bei dieser Arbeit leicht Fehler passieren, und gleicht das Ergebnis mit den Ausgangsunterlagen ab. Besonders wichtige Arbeit wird von einem anderen Agenten als der KI, die sie erstellt hat, oder in einem neuen Gespräch geprüft.
+Was ein Skill allein schafft, bleibt ein Skill. Komplexe Arbeit wird nach Rollen aufgeteilt, etwa sammeln, berechnen, schreiben und prüfen; die Skills laufen der Reihe nach, bis die Arbeit fertig ist. So sinkt die Qualität nicht, weil alles in einen Skill gepackt wurde. Sie sprechen immer nur einen Einstiegs-Skill an.
 
 </td>
 </tr>

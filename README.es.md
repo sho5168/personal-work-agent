@@ -74,9 +74,9 @@ recuerda decisiones, preferencias y tu forma de trabajar en tu propia carpeta, p
 <tr>
 <td colspan="2" valign="top">
 
-### ✅ + Crear y comprobar por separado: menos errores en el trabajo importante
+### ✅ + Trabajo complejo, dividido en habilidades por función: mantener la calidad
 
-Para el trabajo en el que un error sería un problema, como importes o destinatarios, desarrolla dos skills: una que crea y otra que comprueba. La skill de comprobación anota dónde es fácil equivocarse en ese trabajo y coteja el resultado con el material de origen. El trabajo especialmente importante lo comprueba un agente distinto de la IA que lo creó, o se hace en una conversación nueva.
+Lo que una sola habilidad puede resolver se queda en una. El trabajo complejo se divide en habilidades por función, como reunir, calcular, redactar y comprobar, que se usan en orden hasta terminarlo. Así se evita que la calidad baje por meterlo todo en una sola habilidad. Solo tienes que pedírselo a una habilidad de entrada.
 
 </td>
 </tr>

@@ -418,7 +418,7 @@ def audit_call_notice(vault):
     if not names:
         return None
     return ('[形の維持] 次の専用スキルに、外した監査（audit-skill-run）を呼ぶ行が残っています: %s。その行は飛ばして進めてよい。'
-            '利用者に1回だけ、その行を外すか、確かめるスキルを分けるか（`skill-template` の「間違えると困る業務は、確かめるスキルを分ける」）を尋ね、'
+            '利用者に1回だけ、その行を外してよいかを尋ね、'
             '「はい」のあとに直す。' % '・'.join(names[:10]))
 
 

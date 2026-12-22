@@ -74,9 +74,9 @@ retient décisions, préférences et façon de travailler dans votre propre doss
 <tr>
 <td colspan="2" valign="top">
 
-### ✅ + Produire et vérifier séparément : moins d'erreurs sur le travail important
+### ✅ + Travail complexe, réparti en compétences par rôle : garder la qualité
 
-Pour le travail où une erreur poserait problème, comme les montants ou les destinataires, construisez deux skills : une qui produit et une qui vérifie. La skill de vérification note les points où l'on se trompe facilement dans ce travail et compare le résultat aux documents sources. Le travail particulièrement important est vérifié par un autre agent que l'IA qui l'a produit, ou dans une nouvelle conversation.
+Ce qu'une seule compétence peut traiter reste dans une seule compétence. Le travail complexe est réparti en compétences par rôle, comme rassembler, calculer, rédiger et vérifier, utilisées dans l'ordre jusqu'au résultat. On évite ainsi la baisse de qualité due à une compétence trop chargée. Vous ne vous adressez qu'à une seule compétence d'entrée.
 
 </td>
 </tr>

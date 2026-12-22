@@ -75,9 +75,9 @@ Remembers decisions, preferences and how you work in your own folder, so you sto
 <tr>
 <td colspan="2" valign="top">
 
-### ✅ + Make and check, separately: fewer mistakes in important work
+### ✅ + Complex work, split into skills by role: keep the quality up
 
-For work where a mistake would hurt, such as amounts or recipients, grow two skills: one that makes and one that checks. The checking skill lists where that work tends to go wrong and compares the result against the source material. Especially important work is checked by a different agent from the AI that made it, or in a new conversation.
+Work that one skill can handle stays as one skill. Complex work is split into skills by role, such as gather, calculate, write and check, which run in order to finish the job. This avoids the drop in quality that comes from packing everything into one skill. You only ever ask one entry skill.
 
 </td>
 </tr>

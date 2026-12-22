@@ -74,9 +74,9 @@ mengingat keputusan, preferensi, dan cara kerja Anda di folder milik Anda sendir
 <tr>
 <td colspan="2" valign="top">
 
-### ✅ + Membuat dan memeriksa secara terpisah: lebih sedikit kesalahan pada pekerjaan penting
+### ✅ + Pekerjaan rumit dibagi menjadi skill menurut peran: menjaga mutu
 
-Untuk pekerjaan yang fatal jika salah, seperti nominal atau penerima, kembangkan dua skill: satu untuk membuat dan satu untuk memeriksa. Skill pemeriksa mencatat bagian yang mudah keliru pada pekerjaan itu dan mencocokkan hasilnya dengan bahan sumber. Pekerjaan yang sangat penting diperiksa oleh agen lain, bukan AI yang membuatnya, atau dalam percakapan baru.
+Pekerjaan yang cukup ditangani satu skill tetap satu skill. Pekerjaan rumit dibagi menjadi skill menurut peran, seperti mengumpulkan, menghitung, menulis, dan memeriksa, yang dipakai berurutan sampai selesai. Ini mencegah mutu turun karena semuanya dijejalkan ke satu skill. Anda cukup meminta kepada satu skill pintu masuk.
 
 </td>
 </tr>

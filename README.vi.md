@@ -74,9 +74,9 @@ ghi nhớ các quyết định, sở thích và cách làm việc của bạn tr
 <tr>
 <td colspan="2" valign="top">
 
-### ✅ + Tách việc làm và việc kiểm tra: bớt sai sót trong công việc quan trọng
+### ✅ + Việc phức tạp được chia thành các kỹ năng theo vai trò: giữ chất lượng
 
-Với công việc mà sai là rắc rối, như số tiền hay người nhận, hãy phát triển hai skill: một skill để làm và một skill để kiểm tra. Skill kiểm tra ghi sẵn những chỗ dễ sai của công việc đó và đối chiếu kết quả với tài liệu gốc. Công việc đặc biệt quan trọng được kiểm tra bởi một agent khác với AI đã làm ra nó, hoặc trong một cuộc trò chuyện mới.
+Việc mà một kỹ năng làm được thì vẫn để một kỹ năng. Việc phức tạp được chia thành các kỹ năng theo vai trò, như thu thập, tính toán, viết và kiểm tra, rồi dùng lần lượt cho đến khi xong. Nhờ vậy chất lượng không giảm vì dồn mọi thứ vào một kỹ năng. Bạn chỉ cần yêu cầu một kỹ năng đầu vào.
 
 </td>
 </tr>
