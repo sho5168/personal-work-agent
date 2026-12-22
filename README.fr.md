@@ -152,7 +152,7 @@ Dans l'app, ajoutez le même marketplace depuis `/plugins` et installez Personal
 
 Quel que soit le point d'entrée, un seul hook de démarrage de session lit votre dossier de mémoire, et les quatre piliers comme l'audit des compétences métier reposent sur la même base. Votre mémoire reste uniquement dans votre propre dossier.
 
-![Architecture : points d'entrée, un seul hook, quatre piliers (exécutions planifiées, aide à l'étude, développement de compétences, mémoire), la bande d'audit des compétences métier, la base et le dossier de mémoire, ainsi que les dépôts distincts one-memory et memory-dreaming](docs/images/architecture.en.png)
+![Architecture : points d'entrée, un seul hook, quatre piliers (exécutions planifiées, aide à l'étude, développement de compétences, mémoire), la bande d'audit des compétences métier, la base et le dossier de mémoire, ainsi que le dépôt distinct one-memory](docs/images/architecture.en.png)
 
 ![Une journée avec l'agent : briefing le matin, mémorisation dans la journée, rangement la nuit, une nouvelle compétence chaque semaine](docs/images/daily-rhythm.svg)
 

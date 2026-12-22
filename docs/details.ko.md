@@ -59,7 +59,7 @@
 기억 부분(기억 읽기·쓰기, 첫 설정, 훅, 밤 정리)은 [one-memory](https://github.com/sho5168/one-memory)를 그대로 복사해 포함합니다. 이 플러그인만 가진 것은 일정·메일·작업·전용 스킬·AI 사용 도표·자기 개선 같은 업무 기능입니다.
 
 - **둘 중 하나만 설치합니다**. 겹치면 같은 이름의 `dreaming`이 둘 나란히 놓입니다. 이 플러그인을 설치했다면 one-memory는 필요 없습니다
-- one-memory와 memory-dreaming은 독립된 별도 저장소입니다. personal-work-agent는 기억 스크립트의 자체 사본을 함께 넣고, 따로 관리합니다
+- one-memory는 독립된 별도 저장소입니다. personal-work-agent는 기억 스크립트의 자체 사본을 함께 넣고, 따로 관리합니다
 
 ## 다른 에이전트(GitHub Copilot 등)
 

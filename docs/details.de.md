@@ -59,7 +59,7 @@ Wenn Sie dieselbe Bitte mehrfach äußern oder sagen, dass etwas verbessert werd
 Der Gedächtnisteil (Gedächtnis lesen und schreiben, Ersteinrichtung, Hooks, die nächtliche Aufräumarbeit) ist eine unveränderte Kopie von [one-memory](https://github.com/sho5168/one-memory). Nur dieses Plugin hat die Arbeitsfunktionen: Kalender, Mail, Aufgaben, eigene Skills, das KI-Nutzungsdiagramm, Selbstverbesserung.
 
 - **Installieren Sie nur eines der beiden.** Übereinander installiert, stünden zwei gleichnamige `dreaming` nebeneinander. Mit diesem Plugin brauchen Sie one-memory nicht
-- one-memory und memory-dreaming sind eigenständige, getrennte Repositories. personal-work-agent bündelt eigene Kopien der Gedächtnis-Skripte, die getrennt gepflegt werden
+- one-memory ist ein eigenständiges, getrenntes Repository. personal-work-agent bündelt eigene Kopien der Gedächtnis-Skripte, die getrennt gepflegt werden
 
 ## Andere Agenten (GitHub Copilot und mehr)
 

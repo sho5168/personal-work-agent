@@ -61,7 +61,7 @@ If you find yourself asking for the same thing repeatedly, or correcting the age
 The memory part (reading and writing memory, first-time setup, hooks, memory tidying) is a verbatim copy of [one-memory](https://github.com/sho5168/one-memory). What only this plugin has is the work features: calendar, mail, tasks, personal skills, the AI-usage chart, self-improvement.
 
 - **Install only one of the two.** Stacking them puts two `dreaming` skills with the same name side by side. With this plugin installed you do not need one-memory
-- one-memory and memory-dreaming are separate, independent repositories. personal-work-agent bundles its own copies of the memory scripts, and they are maintained separately
+- one-memory is a separate, independent repository. personal-work-agent bundles its own copies of the memory scripts, and they are maintained separately
 
 ## Other agents (GitHub Copilot, and more)
 

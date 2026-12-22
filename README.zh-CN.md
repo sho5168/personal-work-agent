@@ -152,7 +152,7 @@ codex plugin add personal-work-agent@personal-work-agent
 
 无论从哪个入口进入，会话开始时都由同一个钩子读取你的记忆文件夹，四大支柱和业务技能审计都运行在同一个基础之上。你的记忆只保存在你自己的文件夹里。
 
-![整体结构：入口、单一钩子、四大支柱（定期运行、学习支持、技能开发、记忆）、业务技能审计带、基础层与记忆文件夹，以及独立的 one-memory 和 memory-dreaming 仓库](docs/images/architecture.en.png)
+![整体结构：入口、单一钩子、四大支柱（定期运行、学习支持、技能开发、记忆）、业务技能审计带、基础层与记忆文件夹，以及独立的 one-memory 仓库](docs/images/architecture.en.png)
 
 ![一天的流程：早上的简报、白天记住、夜里整理、每周一个新技能](docs/images/daily-rhythm.svg)
 

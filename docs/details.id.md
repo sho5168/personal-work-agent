@@ -59,7 +59,7 @@ Jika Anda meminta hal yang sama berkali-kali atau menyampaikan bahwa sesuatu per
 Bagian memori (membaca dan menulis memori, pengaturan awal, hook, perapian malam hari) adalah salinan apa adanya dari [one-memory](https://github.com/sho5168/one-memory). Yang hanya dimiliki plugin ini adalah fitur kerja: kalender, surel, tugas, skill khusus, grafik penggunaan AI, perbaikan diri.
 
 - **Pasang hanya salah satu dari keduanya.** Jika ditumpuk, ada dua `dreaming` bernama sama berdampingan. Dengan plugin ini terpasang, one-memory tidak diperlukan
-- one-memory dan memory-dreaming adalah repositori terpisah yang mandiri. personal-work-agent menyertakan salinannya sendiri dari skrip memori, dan dikelola terpisah
+- one-memory adalah repositori terpisah yang mandiri. personal-work-agent menyertakan salinannya sendiri dari skrip memori, dan dikelola terpisah
 
 ## Agen lain (GitHub Copilot, dan lainnya)
 

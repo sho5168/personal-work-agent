@@ -59,7 +59,7 @@
 記憶部分（記憶的讀寫、首次設定、掛鉤、夜間整理）原樣複製並內建了 [one-memory](https://github.com/sho5168/one-memory)。只有本外掛才有的是工作功能：行程、郵件、任務、專用技能、AI 使用圖表、自我改進。
 
 - **兩者只安裝一個**。疊加安裝會出現兩個同名的 `dreaming`。安裝本外掛後不需要 one-memory
-- one-memory 與 memory-dreaming 是獨立、分開的儲存庫。personal-work-agent 自帶記憶腳本的副本，分開維護
+- one-memory 是獨立、分開的儲存庫。personal-work-agent 自帶記憶腳本的副本，分開維護
 
 ## 其他智慧代理（GitHub Copilot 等）
 

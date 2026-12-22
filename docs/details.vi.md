@@ -59,7 +59,7 @@ Khi bạn nhờ cùng một việc nhiều lần hoặc nói rằng cần sửa 
 Phần bộ nhớ (đọc và ghi bộ nhớ, thiết lập lần đầu, hook, dọn dẹp ban đêm) là bản sao nguyên vẹn của [one-memory](https://github.com/sho5168/one-memory). Chỉ plugin này mới có các chức năng công việc: lịch, thư, tác vụ, kỹ năng riêng, biểu đồ mức dùng AI, tự cải thiện.
 
 - **Chỉ cài một trong hai.** Cài chồng sẽ có hai `dreaming` trùng tên nằm cạnh nhau. Đã cài plugin này thì không cần one-memory
-- one-memory và memory-dreaming là các kho riêng, độc lập. personal-work-agent kèm bản sao riêng của các script bộ nhớ, được bảo trì tách biệt
+- one-memory là kho riêng, độc lập. personal-work-agent kèm bản sao riêng của các script bộ nhớ, được bảo trì tách biệt
 
 ## Các tác tử khác (GitHub Copilot, v.v.)
 

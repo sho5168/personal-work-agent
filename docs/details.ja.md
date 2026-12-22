@@ -61,7 +61,7 @@
 記憶の部分（記憶の読み書き・初回設定・フック・記憶整理）は、[one-memory](https://github.com/sho5168/one-memory) をそのまま写して同梱している。このプラグインだけが持つのは、予定・メール・タスク・専用スキル・活動レポート・自己改善などの仕事の機能。
 
 - **2つのうち、どちらか1つだけ入れる**。重ねると同じ名前の `dreaming` が2つ並ぶ。このプラグインを入れたら、one-memory は要らない
-- one-memory と memory-dreaming は、独立した別のリポジトリ。personal-work-agent は、記憶のスクリプトを自分の写しとして同梱し、別々に保守する
+- one-memory は、独立した別のリポジトリ。personal-work-agent は、記憶のスクリプトを自分の写しとして同梱し、別々に保守する
 
 ## その他のエージェント（GitHub Copilot など）
 

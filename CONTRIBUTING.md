@@ -44,9 +44,9 @@ python -X utf8 -m unittest discover -s tests -v
 - 版は `.claude-plugin/plugin.json` が正本で、ほかの定義ファイルの版と揃えます
 - 新しいスクリプト・スキルを足したら、`docs/components.md` の表に柱つきで足す。import は柱の依存の決まりに従う（`tests/test_components.py` が点検します）
 
-## one-memory・memory-dreaming は別のリポジトリ
+## one-memory は別のリポジトリ
 
-[one-memory](https://github.com/sho5168/one-memory) と [memory-dreaming](https://github.com/sho5168/memory-dreaming) は、このリポジトリとは独立した別のリポジトリです。このリポジトリから書き出す仕組みはありません。personal-work-agent は、記憶のスクリプトを、自分の写しとして同梱しています。写しは別々に保守します（どちらかを直したとき、もう一方にも必要かは、そのつど確かめます）。
+[one-memory](https://github.com/sho5168/one-memory)は、このリポジトリとは独立した別のリポジトリです。このリポジトリから書き出す仕組みはありません。personal-work-agent は、記憶のスクリプトを、自分の写しとして同梱しています。写しは別々に保守します（どちらかを直したとき、もう一方にも必要かは、そのつど確かめます）。
 
 ## 守ってほしい安全の約束
 
@@ -76,4 +76,4 @@ Bug reports, questions, and skill ideas are welcome. No special knowledge needed
 
 Contributions are released under the MIT license.
 
-- **Separate repositories**: [one-memory](https://github.com/sho5168/one-memory) and [memory-dreaming](https://github.com/sho5168/memory-dreaming) are independent repositories, not generated from this one. This plugin bundles its own copies of the memory scripts; they are maintained separately.
+- **Separate repositories**: [one-memory](https://github.com/sho5168/one-memory) is an independent repository, not generated from this one. This plugin bundles its own copies of the memory scripts; they are maintained separately.

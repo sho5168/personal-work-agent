@@ -59,7 +59,7 @@
 记忆部分（记忆的读写、首次设置、钩子、夜间整理）原样复制并内置了 [one-memory](https://github.com/sho5168/one-memory)。只有本插件才有的是工作功能：日程、邮件、任务、专用技能、AI 使用图表、自我改进。
 
 - **两者只安装一个**。叠加安装会出现两个同名的 `dreaming`。安装本插件后不需要 one-memory
-- one-memory 和 memory-dreaming 是独立的、单独的仓库。personal-work-agent 自带记忆脚本的副本，分别维护
+- one-memory 是独立的、单独的仓库。personal-work-agent 自带记忆脚本的副本，分别维护
 
 ## 其他智能体（GitHub Copilot 等）
 

@@ -59,7 +59,7 @@ Si vous faites plusieurs fois la même demande ou dites qu'il faut corriger quel
 La partie mémoire (lecture et écriture de la mémoire, configuration initiale, hooks, le rangement nocturne) est une copie fidèle de [one-memory](https://github.com/sho5168/one-memory). Ce que seul ce plugin possède, ce sont les fonctions de travail : agenda, courriel, tâches, compétences propres, le graphique d'usage de l'IA, l'auto-amélioration.
 
 - **N'installez qu'un des deux.** En les superposant, deux `dreaming` de même nom se retrouvent côte à côte. Avec ce plugin installé, one-memory est inutile
-- one-memory et memory-dreaming sont des dépôts indépendants et distincts. personal-work-agent embarque ses propres copies des scripts de mémoire, maintenues séparément
+- one-memory est un dépôt indépendant et distinct. personal-work-agent embarque ses propres copies des scripts de mémoire, maintenues séparément
 
 ## Autres agents (GitHub Copilot, etc.)
 

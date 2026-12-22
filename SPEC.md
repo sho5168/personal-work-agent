@@ -28,9 +28,9 @@
 - 入口は「起こす役」でしかない。手順書は入口の名前や仕様に依存しない
 - 利用者ごとの違いは、記憶フォルダの設定ファイルだけで表す。プラグイン本体は誰にとっても同じ
 
-## 入れ子（one-memory・memory-dreaming とは別のリポジトリ）
+## 入れ子（one-memory とは別のリポジトリ）
 
-入れ子は2段: personal-work-agent（このプラグイン。外側）⊃ [one-memory](https://github.com/sho5168/one-memory) ⊃ [memory-dreaming](https://github.com/sho5168/memory-dreaming)。one-memory と memory-dreaming は、それぞれ独立したリポジトリで、利用者は別々にダウンロードして使える。このプラグインは、記憶の部分（`scripts/` のうち one-memory と同系統のもの・`skills/` の `memory-core`・`memory-conventions`・`memory-index`・`setup`・`dreaming`・雛形 `templates/`）を、自分の写しとして同梱する。写しは別々に保守する（書き出しの仕組みは無い）。2つのうち1つだけ入れる（重ねると `dreaming` が2つ並ぶ）。
+personal-work-agent（このプラグイン。外側）⊃ [one-memory](https://github.com/sho5168/one-memory)。one-memory は独立したリポジトリで、利用者は別々にダウンロードして使える。このプラグインは、記憶の部分（`scripts/` のうち one-memory と同系統のもの・`skills/` の `memory-core`・`memory-conventions`・`memory-index`・`setup`・`dreaming`・雛形 `templates/`）を、自分の写しとして同梱する。写しは別々に保守する（書き出しの仕組みは無い）。2つのうち1つだけ入れる（重ねると `dreaming` が2つ並ぶ）。
 
 このプラグインだけの機能は、共有の写しに書かず、このプラグイン自身のファイルに置き、`scripts/memory_extension.py` から差し込み口（契約は `docs/extension.md`）で差し込む。持つのは次の8つだけ。
 

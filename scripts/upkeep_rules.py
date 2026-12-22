@@ -150,7 +150,7 @@ REMOVED_SCHEDULES = [
         'request_contains': (),
         'removed': '0.68.0',
         'action': 'delete',
-        'reason': 'AI 本体のメモリの整理（dream）は、このプラグインから外した。使い続けるときは単体の memory-dreaming を入れて、この定期実行は残す',
+        'reason': 'AI 本体のメモリの整理（dream）は、このプラグインから外した。手順が無いので、この定期実行は消す',
     },
 ]
 

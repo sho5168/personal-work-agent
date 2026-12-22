@@ -152,7 +152,7 @@ codex plugin add personal-work-agent@personal-work-agent
 
 어느 진입점이든 세션이 시작될 때 하나의 훅이 기억 폴더를 읽고, 네 가지 기둥과 업무 스킬 감사가 같은 기반 위에서 동작합니다. 당신의 기억은 당신의 폴더에만 있습니다.
 
-![구조: 진입점, 하나의 훅, 네 가지 기둥(정기 실행, 학습 지원, 스킬 개발, 기억), 업무 스킬 감사 띠, 기반과 기억 폴더, 그리고 별도 저장소인 one-memory와 memory-dreaming](docs/images/architecture.en.png)
+![구조: 진입점, 하나의 훅, 네 가지 기둥(정기 실행, 학습 지원, 스킬 개발, 기억), 업무 스킬 감사 띠, 기반과 기억 폴더, 그리고 별도 저장소인 one-memory](docs/images/architecture.en.png)
 
 ![하루의 흐름: 아침 브리핑, 낮에 기억, 밤에 정리, 매주 새 스킬](docs/images/daily-rhythm.svg)
 

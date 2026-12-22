@@ -156,7 +156,7 @@ codex plugin add personal-work-agent@personal-work-agent
 
 入口が何であっても、セッション開始のフック1つが記憶フォルダを読み、4つの柱と業務の監査が同じ土台の上で動く。記憶はあなたのフォルダにだけ置く。
 
-![全体構成：入口・フック1つ・4つの柱（定期実行・学習支援・スキル開発・記憶関連）・業務の監査・土台・記憶フォルダと、別のリポジトリの one-memory・memory-dreaming](docs/images/architecture.png)
+![全体構成：入口・フック1つ・4つの柱（定期実行・学習支援・スキル開発・記憶関連）・業務の監査・土台・記憶フォルダと、別のリポジトリの one-memory](docs/images/architecture.png)
 
 ![1日の流れ：朝の予定、日中に覚える、記憶整理、週に一度の新しいスキル](docs/images/daily-rhythm.svg)
 
