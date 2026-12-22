@@ -57,6 +57,10 @@ KNOWN_CODEX = (
     'gpt-6.2-sol', 'gpt-6.1-sol',
     'gpt-6.1-terra',
     'gpt-6-luna',
+    # 一覧に残っている以前の名前（新しいモデルとして知らせない）
+    'gpt-6-sol',
+    'gpt-5.6-luna', 'gpt-5.5', 'gpt-5.4', 'gpt-5.4-mini',
+    'gpt-5.3-codex', 'gpt-5.3-codex-spark', 'gpt-5.2',
 )
 
 SLUG = re.compile(r'\bgpt-\d+(?:\.\d+)*(?:-[a-z][a-z0-9]*)*')
@@ -89,11 +93,15 @@ def recommended_text(tier, tier_ja):
 NOT_PROSE = re.compile(r'\]\([^)\s]*\)|\b(?:src|href|id)="[^"]*"|https?://\S+|\{#[^}]*\}')
 
 
+# 公式の一覧に混じる素材の名前（画像など）の末尾
+ASSET_ENDINGS = ('-block', '-texture')
+
+
 def extract_slugs(text):
     """文章の中の gpt-… の名前（重複なし・出てきた順）。"""
     seen = []
     for found in SLUG.findall(NOT_PROSE.sub(' ', text or '')):
-        if found not in seen:
+        if found not in seen and not found.endswith(ASSET_ENDINGS):
             seen.append(found)
     return seen
 
