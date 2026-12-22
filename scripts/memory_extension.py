@@ -27,6 +27,7 @@ ROOT_FILE_KEYS = ('tasks', 'business_rules')      # 直下に置いてよい（�
 KEY_HEADINGS = ('タスク管理ファイルの例外', '予定', 'メールの権限')   # 業務ルールのファイルが無いときの代わり（replaced_headings）
 BUSINESS_CAP = 2500          # セッション開始へ入れる業務ルールの文字数の上限
 BUSINESS_CAP_CODEX = 1500    # Codex は文脈全体を短く切るので、業務ルールも短く
+BUSINESS_MIN_CODEX = 700     # 約束や確認を足しても、業務ルールはこれより短くしない
 VAULT_FOLDER_NAME = 'Agent Memory'   # 新しく作るときの既定。旧い PersonalAgent が同じ場所にあれば、setup が使う（名前は変えない）
 
 CONNECTOR_SKILLS_NOTE = ('あなた専用のスキルは、記憶フォルダの skills/ フォルダの一覧をコネクタで読み、話題に合うものの SKILL.md を開いて使う'
@@ -50,24 +51,32 @@ def plugin_name():
 
 
 def context_sections(vault, names, host, side_effects):
-    """文脈に足す文章。追加の約束と、専用スキルの一覧（と、写したもの）。コネクタ経由（vault が None）は、読み方だけ。"""
+    """データの区切りの中に足す文章: 専用スキルの一覧（と、写したもの）。約束と確認の依頼は rules_sections（区切りの外）。
+    コネクタ経由（vault が None）は区切りが無いので、追加の約束と読み方を返す。"""
     if vault is None:
         return [additional_rules(), CONNECTOR_SKILLS_NOTE]
     import work_skills
     text = work_skills.skills_summary(vault, names, sync=side_effects, host=host)
-    return [text, additional_rules(names)] if text else [additional_rules(names)]
+    return [text] if text else []
 
 
 def rules_sections(vault, names, host):
-    """規則の側（データの区切りの外）へ足す文章。業務ルール（business-rules.md）。ファイルが無い・読めないときは空。利用者本人のファイルで、エージェントは書き換えない。"""
+    """規則の側（データの区切りの外）へ足す文章。追加の約束、専用スキルを写してよいかの確認（まだ答えていないときだけ。スキルの名前は
+    データなので、ここには載せない）、業務ルール（business-rules.md。利用者本人のファイルで、エージェントは書き換えない）。"""
     import business_rules
     import vault_settings
-    cap = BUSINESS_CAP_CODEX if host == 'codex' else BUSINESS_CAP
+    import work_skills
+    found = [additional_rules(names)]
+    question = work_skills.trust_question(vault, names, host)
+    if question:
+        found.append(question)
+    # Codex は文脈全体が短いので、区切りの外に足した約束と確認の分だけ、業務ルールを短くする（記憶のデータの枠を減らさない）
+    cap = max(BUSINESS_CAP_CODEX - sum(len(s) for s in found), BUSINESS_MIN_CODEX) if host == 'codex' else BUSINESS_CAP
     text = business_rules.injection(vault, names, cap=cap, plugin=plugin_name())
-    if not text:
-        return []
-    banned = vault_settings.load(vault)['banned']   # 禁止語は、ここでも伏せる
-    return [vault_settings.mask(text, banned) if banned else text]
+    if text:
+        banned = vault_settings.load(vault)['banned']   # 禁止語は、ここでも伏せる
+        found.append(vault_settings.mask(text, banned) if banned else text)
+    return found
 
 
 def replaced_headings(vault):
