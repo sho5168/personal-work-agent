@@ -4,8 +4,6 @@
     python -X utf8 scripts/setup.py --vault PATH --host claude-code --yes   # 対話なし
     python -X utf8 scripts/setup.py --connector "Google Drive の Agent Memory/" --yes   # コネクタ経由の記憶フォルダを設定に書く
     python -X utf8 scripts/setup.py --vault PATH --dry-run   # 何も書かず、作る予定だけを表示する
-    python -X utf8 scripts/setup.py --claude-autoload on    # （0.2.0 以降は何もしない。プラグインのフック hooks/hooks.json が読み込む）旧い方式（利用者の settings.json への登録）用
-    python -X utf8 scripts/setup.py --claude-autoload off   # 旧い方式で登録したものを外す（やめるとき・移るとき）
 
 - 記憶フォルダの場所は利用者が決める。見つかった同期フォルダとこのPCの中のフォルダを、それぞれ何かを書いて中立に並べ、番号か好きなパスで選んでもらう（おすすめ・自動の選択はしない。--yes だけでは場所を選ばず、--vault PATH を求めて止まる）。
   会社の OneDrive・個人の OneDrive・iCloud・Google ドライブ・Dropbox・このPCの中だけ、のどれにするかは利用者の環境しだい。同期フォルダなら、別の PC・クラウドのコネクタからも同じ記憶を使える。
@@ -14,7 +12,6 @@
 - 台帳（ledger/。端末ごとの追記だけのファイル。複数のPCで同期フォルダを使うときの、同期の競合よけ）: 新しい記憶フォルダには作る。
   既存の記憶フォルダには作らない（今までどおり動く）。`--ledger on` で作れる（既存のフォルダにも）。`--ledger off` で、新しいフォルダにも作らない。
 - templates/ の雛形（直下のファイルと diary/・profile/・work/・research/・archive/ の README）は、記憶フォルダに無いものだけ作る。既存のファイルは上書きしない。
-- --claude-autoload は、旧い方式（0.2.0 より前。利用者の settings.json への登録）のためのもの。いまの自動読み込みはプラグインのフック（hooks/hooks.json）が行うので、on は何もせず、off は旧い登録を外すだけ（記憶フォルダの設定は触らない）。旧い方式の中身は、起動役 scripts/boot_launcher.py を ~/.claude/one-memory/boot.py
   （CLAUDE_CONFIG_DIR があればその下）に写し、利用者の Claude 設定 settings.json の hooks.SessionStart に1件足す。何度実行しても1件のまま、
   他の設定は変えない。最初の1回だけ元を settings.json.bak に残す。off で外す。
   プラグインをキャッシュの外（クローン・シンボリックリンク）に入れているときは、起動役が探せないので、フックに WORK_AGENT_ROOT=<プラグインの場所> を付けて登録していた。
@@ -32,10 +29,6 @@ import upkeep_rules
 import vault_format
 import vault_names
 import work_config
-# 旧い自動読み込み（0.2.0 より前の方式）の見つける・外すは legacy_autoload.py。これまでの名前（setup.autoload_status など）のまま使える
-from legacy_autoload import (AUTOLOAD_DIR_NAME, AUTOLOAD_FILE_NAME, OLD_AUTOLOAD_DIR_NAMES, _our_hooks,  # noqa: F401
-                             _read_settings, _remove_old_launcher, _write_settings, autoload_paths,
-                             autoload_status, claude_config_dir, disable_autoload, is_autoload_command)
 # 雛形を写す部分は starters.py へ移した。これまでの名前（setup.copy_starters など）のまま使えるように、ここから読み込み直している
 from starters import (DEFAULT_THEMES, LEDGER_TEMPLATE, SETTINGS_NAMES, STARTER_FILES, STARTER_FOLDERS, TEMPLATES, SetupError,  # noqa: F401
                       _index_text, _read_template, _rename_text, copy_starters)
@@ -402,20 +395,7 @@ def main(argv=None):
                         help='台帳フォルダ（ledger/。端末ごとの追記だけのファイル。複数のPCでの同期の競合よけ）。on は既存の記憶フォルダにも作る。off は新しい記憶フォルダにも作らない。省略は、新しい記憶フォルダだけに作る')
     parser.add_argument('--overwrite-config', action='store_true', help='既存の設定ファイルの記憶フォルダを書き換える')
     memory_hooks.call('add_arguments', parser)   # 外側のプラグインが足す引数
-    parser.add_argument('--claude-autoload', choices=['on', 'off'],
-                        help='Claude Code: on は何もしない（0.2.0 以降はプラグインのフックが読み込む）。off は、以前に利用者の settings.json へ登録した読み込みを外す')
     args = parser.parse_args(argv)
-    if args.claude_autoload:
-        try:
-            if args.claude_autoload == 'on':
-                print('0.2.0 から、会話の始めの読み込みはプラグイン自身のフック（hooks/hooks.json）が行うので、登録は要りません（何も変えていません）。'
-                      '以前の登録が残っているときは、--claude-autoload off で外せます（残っていても二重には出ません）。')
-            else:
-                disable_autoload()
-        except (SetupError, OSError) as error:
-            sys.stderr.write(str(error) + '\n')
-            return 1
-        return 0
     try:
         prepare = memory_hooks.get('prepare_setup')
         after_setup = prepare(args) if callable(prepare) else None   # 引数の検査（SetupError で止める）。設定を書いたあとに呼ぶ関数を返す

@@ -84,7 +84,6 @@ irm https://raw.githubusercontent.com/sho5168/personal-work-agent/main/install.p
 ```
 
 - Điều kiện là có Python 3.9 trở lên và lệnh của điểm vào cần cài (mặc định là `claude` của Claude Code; chọn bằng `--host` thì Codex là `codex`, Antigravity là `agy` hoặc git, Cursor là git). Nếu thiếu, nó đưa ra hướng dẫn và dừng. Không dùng quyền quản trị (sudo)
-- Việc nạp tự động lúc bắt đầu trò chuyện của Claude Code do `hooks/hooks.json` của plugin đảm nhiệm. Nếu phiên bản trước đã đăng ký nó trong cài đặt của chính bạn (`~/.claude/settings.json`), `install.sh` / `install.ps1` sẽ gỡ ra để không bị nạp hai lần (muốn tự gỡ thì dùng `setup.py --claude-autoload off`)
 - Nếu đã clone, `bash install.sh --local` (Windows là `.\install.ps1 -Local`) sẽ cài từ bản clone đó
 - Khi cài không qua hội thoại, dùng `--vault <đường-dẫn>` (`--yes` một mình không bao giờ chọn vị trí) (Windows là `-Yes` · `-Vault`). Khi cài vào Antigravity, Codex hoặc Cursor, dùng `--host antigravity` · `--host codex` · `--host cursor` (Windows là `-Entrance`; Cursor được đặt ở `~/.cursor/plugins/local/personal-work-agent`). Với thư mục bộ nhớ qua trình kết nối, dùng `--connector "<mô tả vị trí>"`
 - Về môi trường dùng một lần trên đám mây hoặc triển khai tự động cho nhóm, xem [docs/cloud.md](cloud.md)
@@ -227,7 +226,6 @@ Việc đọc nhật ký trò chuyện (để bổ sung nhật ký ngày) và l�
 
 - `SessionStart`: mỗi lần bắt đầu phiên, nạp gộp các điểm chính của thư mục bộ nhớ (tệp cấu hình, mục lục, các dòng mới nhất của nhật ký quyết định, ghi chú kiểm tra chưa giải quyết, có nhật ký ngày hay không), quy tắc ghi bộ nhớ và quy tắc định dạng đầu ra (nguồn gốc là `scripts/memory_boot.py`) (`scripts/hook.py`). Nếu chưa quyết định thư mục bộ nhớ thì thêm một dòng chỉ dẫn bắt đầu thiết lập ban đầu (quy trình setup) ngay từ đầu cuộc trò chuyện; nếu cấu hình qua trình kết nối thì nạp quy tắc đọc ghi. Đầu ra tối đa khoảng 6000 ký tự. Biến môi trường `WORK_AGENT_MEMORY_BOOT=0` chỉ dừng phần bộ nhớ (quy tắc định dạng đầu ra vẫn được nạp)
 - Có `timeout`, và script bắt ngoại lệ rồi luôn kết thúc bình thường, nên dù thất bại cuộc trò chuyện cũng không dừng
-- Lệnh dùng `python3`, nếu không có thì dùng `python` (`python3 ... || python ... || true`). Trên Windows, giả định Claude Code chạy hook bằng bash của Git for Windows, và dùng `-X utf8` để khớp việc nhập xuất tiếng Nhật. Ở môi trường tìm thấy trước bản thay thế `python3` của Microsoft Store (một bí danh khởi chạy không có chương trình thật), nó chuyển sang `python`. `${CLAUDE_PLUGIN_ROOT}` được thay bằng vị trí của plugin. Nếu mục đã đăng ký theo cách cũ trong `~/.claude/settings.json` vẫn còn, các điểm chính của bộ nhớ sẽ bị nạp hai lần, hãy gỡ bằng `setup.py --claude-autoload off` (`doctor.py` sẽ báo).
 
 Tên chỉ số thời gian trôi qua và tên ghi chú ngày khác nhau theo từng host (ghi chép không bị trộn lẫn). Phần triển khai nằm ở `scripts/work_host.py`. Định dạng nhật ký trò chuyện của Claude Code không phải là đặc tả công khai, nên khi gặp dạng không đọc được, nó dừng kèm lý do.
 

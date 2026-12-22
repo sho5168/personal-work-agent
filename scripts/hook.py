@@ -20,7 +20,7 @@
 - antigravity（session-start）: {"injectSteps": [{"systemMessage": {"systemMessage": 文脈}}]}（記憶フォルダの内容はデータの区切りで囲む。失敗は {}）
 - cursor（session-start）: {"additional_context": 文脈}（失敗は {}）
 
-memory_boot.py・memory_recall.py は、これまでどおり単独でも動く（古い登録・boot_launcher.py・手での実行のため）。
+memory_boot.py・memory_recall.py は、これまでどおり単独でも動く（古い登録・手での実行のため）。
 """
 import argparse
 import contextlib

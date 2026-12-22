@@ -1,7 +1,6 @@
 """公式一覧の検証に合わせた配置の点検（標準ライブラリだけ）。
 
 - Claude Code のフックは、プラグインの hooks/hooks.json に置く（SessionStart・matcher startup|resume|clear|compact・${CLAUDE_PLUGIN_ROOT}）。追加プラグイン（plugins/）は作らない
-- 旧方式（利用者の settings.json への登録）の移行: setup.py --claude-autoload off で外せる（他の設定は残す・何度でも同じ）
 - HTML ファイルと、scripts/ の日本語のファイル名を置かない
 """
 import json
@@ -69,81 +68,6 @@ class Layout(unittest.TestCase):
             self.assertTrue((ROOT / 'scripts' / name).is_file(), name)
 
 
-OLD_COMMAND = 'WORK_AGENT_ROOT="/x/personal-work-agent" python3 -X utf8 "%s/personal-work-agent/boot.py" 2>/dev/null || true'
-
-
-class OldAutoloadMigration(unittest.TestCase):
-    """旧方式（利用者の settings.json の登録）が残っていると二重に入るので、外せること。"""
-
-    def setUp(self):
-        sys.path.insert(0, SCRIPTS)
-        import setup  # noqa: E402
-        self.setup = setup
-        self.tmp = tempfile.TemporaryDirectory()
-        self.addCleanup(self.tmp.cleanup)
-        self.config = Path(self.tmp.name) / 'claude config'
-        self.config.mkdir()
-        self.settings = self.config / 'settings.json'
-        self.lines = []
-
-    def load(self):
-        return json.loads(self.settings.read_text(encoding='utf-8'))
-
-    def write_old(self, extra=None):
-        data = json.loads(json.dumps(extra or {}))
-        hooks = data.setdefault('hooks', {})
-        hooks.setdefault('SessionStart', []).append({'hooks': [{'type': 'command', 'command': OLD_COMMAND % self.config.as_posix(), 'timeout': 5}]})
-        self.settings.write_text(json.dumps(data), encoding='utf-8')
-        boot = self.config / 'personal-work-agent' / 'boot.py'
-        boot.parent.mkdir()
-        boot.write_text('print(1)\n', encoding='utf-8')
-        return data
-
-    def test_status_detects_old_entry(self):
-        self.assertFalse(self.setup.autoload_status(self.config))
-        self.write_old()
-        self.assertTrue(self.setup.autoload_status(self.config))
-
-    def test_remove_restores_other_settings_and_deletes_copy(self):
-        original = {'model': 'opus', '日本語': 'そのまま',
-                    'hooks': {'PreToolUse': [{'matcher': 'Bash', 'hooks': [{'type': 'command', 'command': 'echo hi'}]}],
-                              'SessionStart': [{'hooks': [{'type': 'command', 'command': 'echo mine'}]}]}}
-        self.settings.write_text(json.dumps(original), encoding='utf-8')
-        self.write_old(original)
-        self.assertTrue(self.setup.disable_autoload(self.config, out=self.lines.append))
-        self.assertEqual(self.load(), original)
-        self.assertFalse((self.config / 'personal-work-agent').exists())
-        self.assertFalse(self.setup.autoload_status(self.config))
-        self.assertFalse(self.setup.disable_autoload(self.config, out=self.lines.append))
-
-    def test_remove_drops_empty_hooks_when_nothing_else_there(self):
-        self.write_old()
-        self.setup.disable_autoload(self.config, out=self.lines.append)
-        self.assertEqual(self.load(), {})
-
-    def test_broken_settings_file_is_left_alone(self):
-        self.settings.write_text('{ not json', encoding='utf-8')
-        with self.assertRaises(self.setup.SetupError):
-            self.setup.disable_autoload(self.config, out=self.lines.append)
-        self.assertEqual(self.settings.read_text(encoding='utf-8'), '{ not json')
-
-    def test_on_does_nothing(self):
-        # 記憶の部分（one-memory から写したもの）に、旧方式の登録の部品は残っているが、--claude-autoload on は何もしない
-        env = dict(os.environ, CLAUDE_CONFIG_DIR=str(self.config))
-        done = subprocess.run([sys.executable, '-X', 'utf8', str(ROOT / 'scripts' / 'setup.py'), '--claude-autoload', 'on'],
-                              stdout=subprocess.PIPE, stderr=subprocess.PIPE, env=env, timeout=60)
-        self.assertEqual(done.returncode, 0, done.stderr)
-        self.assertFalse(self.settings.exists())
-        self.assertFalse((self.config / 'personal-work-agent').exists())
-
-    def test_cli_off_uses_claude_config_dir(self):
-        self.write_old()
-        env = dict(os.environ, CLAUDE_CONFIG_DIR=str(self.config))
-        for _ in range(2):  # 2回目は何も無くても成功する
-            done = subprocess.run([sys.executable, '-X', 'utf8', str(ROOT / 'scripts' / 'setup.py'), '--claude-autoload', 'off'],
-                                  stdout=subprocess.PIPE, stderr=subprocess.PIPE, env=env, timeout=60)
-            self.assertEqual(done.returncode, 0, done.stderr)
-            self.assertFalse(self.setup.autoload_status(self.config))
 
 
 if __name__ == '__main__':

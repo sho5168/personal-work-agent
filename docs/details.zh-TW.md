@@ -84,7 +84,6 @@ irm https://raw.githubusercontent.com/sho5168/personal-work-agent/main/install.p
 ```
 
 - 前提是 Python 3.9 以上，以及要安裝的入口的指令（預設是 Claude Code 的 `claude`；用 `--host` 選擇時，Codex 是 `codex`，Antigravity 是 `agy` 或 git，Cursor 是 git）。缺少時會給出提示並停止。不使用管理員權限（sudo）
-- Claude Code 在對話開始時的自動讀取，由外掛的 `hooks/hooks.json` 完成。如果舊版本曾把它登錄在你自己的設定（`~/.claude/settings.json`）中，`install.sh` / `install.ps1` 會把它移除，以免重複載入（想自己移除時用 `setup.py --claude-autoload off`）
 - 已複製的話，用 `bash install.sh --local`（Windows 為 `.\install.ps1 -Local`），從該複製安裝
 - 不使用交互方式安裝時，用 `--vault <路徑>`（只加 `--yes` 不會選擇位置）（Windows 為 `-Yes`・`-Vault`）。安裝到 Antigravity・Codex・Cursor 時用 `--host antigravity`・`--host codex`・`--host cursor`（Windows 為 `-Entrance`。Cursor 放在 `~/.cursor/plugins/local/personal-work-agent`）。透過連接器訪問的記憶資料夾用 `--connector "<位置說明>"`
 - 雲端一次性環境或團隊的自動部署，請看 [docs/cloud.md](cloud.md)
@@ -227,7 +226,6 @@ python -X utf8 scripts/setup.py
 
 - `SessionStart`：每次會話開始時，把記憶資料夾的要點（設定檔案・目錄・決定日誌的最新幾行・確認備忘中未解決的事項・有無日記）、寫入記憶的規則、輸出格式的規則（正本是 `scripts/memory_boot.py`），匯總成一份載入（`scripts/hook.py`）。如果記憶資料夾尚未確定，會載入一行指示，要求在對話開頭開始首次設定（setup 手冊）；如果是透過連接器的設定，則載入讀寫規則。輸出最多約 6000 個字符。用環境變量 `WORK_AGENT_MEMORY_BOOT=0` 可以只停止記憶部分（輸出格式的規則仍會載入）
 - 設定了 `timeout`，腳本一側會捕獲異常並始終正常退出，所以即使失敗也不會中斷對話
-- 指令的寫法是使用 `python3`，沒有的話用 `python`（`python3 ... || python ... || true`）。在 Windows 上，以 Claude Code 透過 Git for Windows 的 bash 執行 hooks 為前提，並用 `-X utf8` 適配日語的輸入輸出。在先找到 Microsoft Store 的 `python3` 替身（沒有實體的啟動用別名）的環境中，會切換為 `python`。`${CLAUDE_PLUGIN_ROOT}` 會被取代為外掛所在位置。如果舊方式登錄在 `~/.claude/settings.json` 中的內容還留著，記憶要點會被載入兩次，請用 `setup.py --claude-autoload off` 移除（`doctor.py` 會提示）。
 
 經過時間的指標名和每日筆記的名稱因 host 而異（記錄不混用）。實現在 `scripts/work_host.py`。Claude Code 的對話日誌格式不是公開規範，所以遇到無法讀取的格式時，會附上理由停止。
 
