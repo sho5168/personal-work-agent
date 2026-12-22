@@ -34,7 +34,7 @@ La forma de activar las tareas de noche y de mañana (tareas periódicas de las 
 
 ![Cómo se corrige: las quejas se vuelven propuestas, y una habilidad aprobada no se usa hasta que pasa una prueba](images/self-improvement.svg)
 
-En los días laborables a las 16:40, una ejecución programada (`self-improvement`) revisa los últimos 7 días del diario, el registro de decisiones y las notas de revisión en busca de quejas, correcciones, rehacer y peticiones repetidas, y propone hasta tres arreglos. Nunca propone solo por una suposición: únicamente por algo que ocurrió al menos dos veces o de lo que la persona se quejó con claridad. Si no hay nada que proponer, termina en silencio y no avisa de nada.
+En los días laborables a las 16:40, una ejecución programada (`self-improvement`) revisa los últimos 7 días del diario, el registro de decisiones y las notas de revisión en busca de quejas, correcciones, rehacer y peticiones repetidas, y propone hasta tres arreglos. Solo las peticiones repetidas se cuentan en los últimos tres meses, para detectar también el trabajo mensual, y una skill nueva se propone únicamente si es probable que se vuelva a pedir el mismo procedimiento. Nunca propone solo por una suposición: únicamente por algo que ocurrió al menos dos veces o de lo que la persona se quejó con claridad. Si no hay nada que proponer, termina en silencio y no avisa de nada.
 
 Una vez aprobada, se avanza en este orden. **Hasta que no supere la prueba, no se incorpora a la versión que usas a diario.**
 
@@ -331,7 +331,7 @@ python3 -X utf8 -m unittest discover -s tests
 
 ## Estado (comprobación de funcionamiento)
 
-Versión 0.66.2. Repositorio público (licencia MIT).
+Versión 0.67.0. Repositorio público (licencia MIT).
 
 **Lo que funciona** (verificado con pruebas automáticas. Las pruebas se ejecutan en Python 3.9 y 3.13 en Linux y en Python 3.13 en Windows)
 

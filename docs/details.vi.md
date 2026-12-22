@@ -34,7 +34,7 @@ Cách kích hoạt các lần chạy buổi tối và buổi sáng (chạy đị
 
 ![Cơ chế tự sửa: phàn nàn thành đề xuất, kỹ năng được duyệt chỉ dùng khi đã qua kiểm thử](images/self-improvement.svg)
 
-Vào các ngày làm việc lúc 16:40, một lần chạy định kỳ (`self-improvement`) xem lại 7 ngày gần nhất của nhật ký, nhật ký quyết định và ghi chú xác nhận để tìm phàn nàn, chỉnh sửa, việc phải làm lại và yêu cầu lặp lại, rồi đề xuất tối đa ba cách sửa. Nó không bao giờ đề xuất chỉ dựa trên phỏng đoán: chỉ khi việc đó xảy ra ít nhất hai lần, hoặc người dùng phàn nàn rõ ràng. Ngày không có gì để đề xuất thì nó kết thúc lặng lẽ, không báo gì.
+Vào các ngày làm việc lúc 16:40, một lần chạy định kỳ (`self-improvement`) xem lại 7 ngày gần nhất của nhật ký, nhật ký quyết định và ghi chú xác nhận để tìm phàn nàn, chỉnh sửa, việc phải làm lại và yêu cầu lặp lại, rồi đề xuất tối đa ba cách sửa. Riêng yêu cầu lặp lại được đếm trong ba tháng gần nhất để bắt được cả công việc hằng tháng, và skill mới chỉ được đề xuất khi có khả năng cùng quy trình đó sẽ được yêu cầu lại. Nó không bao giờ đề xuất chỉ dựa trên phỏng đoán: chỉ khi việc đó xảy ra ít nhất hai lần, hoặc người dùng phàn nàn rõ ràng. Ngày không có gì để đề xuất thì nó kết thúc lặng lẽ, không báo gì.
 
 Sau khi được duyệt, quy trình tiến hành theo thứ tự sau. **Cho đến khi vượt qua kiểm thử, nó không được đưa vào phiên bản bạn dùng hằng ngày.**
 
@@ -331,7 +331,7 @@ python3 -X utf8 -m unittest discover -s tests
 
 ## Tình trạng (xác nhận hoạt động)
 
-Phiên bản 0.66.2. Kho mã công khai (giấy phép MIT).
+Phiên bản 0.67.0. Kho mã công khai (giấy phép MIT).
 
 **Những phần chạy được** (đã xác nhận bằng kiểm thử tự động. Kiểm thử chạy trên Python 3.9 và 3.13 của Linux và Python 3.13 của Windows)
 

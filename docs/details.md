@@ -36,7 +36,7 @@ When one memory folder in a synced drive is used from several computers, create 
 
 ![How it fixes itself: complaints become proposals, and an approved skill is not used until it passes a test](images/self-improvement.svg)
 
-On weekdays at 16:40, a scheduled run (`self-improvement`) looks through the last 7 days of diary, decision log and review notes for complaints, corrections, redos and repeated requests, and proposes up to three fixes. It never proposes on a guess alone: only for something that happened at least twice, or that the user clearly complained about. On a day with nothing to propose, it ends quietly and tells you nothing.
+On weekdays at 16:40, a scheduled run (`self-improvement`) looks through the last 7 days of diary, decision log and review notes for complaints, corrections, redos and repeated requests, and proposes up to three fixes. Repeated requests alone are counted over the last three months, so monthly work is caught too, and a new skill is proposed only when the same procedure is likely to be asked for again. It never proposes on a guess alone: only for something that happened at least twice, or that the user clearly complained about. On a day with nothing to propose, it ends quietly and tells you nothing.
 
 Once approved, it proceeds in this order. **Nothing enters the version you use every day until it passes its tests.**
 
@@ -348,7 +348,7 @@ python3 -X utf8 -m unittest discover -s tests
 
 ## Status
 
-Version 0.66.2. Public repository (MIT License).
+Version 0.67.0. Public repository (MIT License).
 
 **Working** (verified by automated tests, which run on Linux with Python 3.9 and 3.13, and on Windows with Python 3.13):
 

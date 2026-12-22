@@ -34,7 +34,7 @@ La façon de déclencher les exécutions du soir et du matin (exécutions pério
 
 ![Comment il se corrige : les insatisfactions deviennent des propositions, et une compétence approuvée n'est utilisée qu'après avoir réussi un test](images/self-improvement.svg)
 
-Les jours ouvrés à 16:40, une exécution planifiée (`self-improvement`) parcourt les 7 derniers jours du journal, du registre des décisions et des notes de vérification, à la recherche de plaintes, de corrections, de reprises et de demandes répétées, et propose jusqu'à trois corrections. Elle ne propose jamais sur une simple supposition : seulement pour ce qui s'est produit au moins deux fois ou dont l'utilisateur s'est clairement plaint. Un jour sans rien à proposer, elle se termine en silence et ne signale rien.
+Les jours ouvrés à 16:40, une exécution planifiée (`self-improvement`) parcourt les 7 derniers jours du journal, du registre des décisions et des notes de vérification, à la recherche de plaintes, de corrections, de reprises et de demandes répétées, et propose jusqu'à trois corrections. Seules les demandes répétées sont comptées sur les trois derniers mois, afin de repérer aussi le travail mensuel, et une nouvelle skill n'est proposée que si la même procédure risque d'être redemandée. Elle ne propose jamais sur une simple supposition : seulement pour ce qui s'est produit au moins deux fois ou dont l'utilisateur s'est clairement plaint. Un jour sans rien à proposer, elle se termine en silence et ne signale rien.
 
 Une fois approuvée, la démarche suit cet ordre. **Tant qu'elle n'a pas réussi le test, elle n'entre pas dans la version que vous utilisez au quotidien.**
 
@@ -331,7 +331,7 @@ python3 -X utf8 -m unittest discover -s tests
 
 ## État (vérification du fonctionnement)
 
-Version 0.66.2. Dépôt public (licence MIT).
+Version 0.67.0. Dépôt public (licence MIT).
 
 **Ce qui fonctionne** (vérifié par des tests automatiques. Les tests s'exécutent avec Python 3.9 et 3.13 sous Linux et Python 3.13 sous Windows)
 

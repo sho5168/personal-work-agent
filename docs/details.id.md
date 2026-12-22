@@ -34,7 +34,7 @@ Cara memicu eksekusi malam dan pagi (eksekusi berkala aplikasi desktop Claude, C
 
 ![Cara memperbaiki diri: keluhan menjadi usulan, dan skill yang disetujui baru dipakai setelah lulus tes](images/self-improvement.svg)
 
-Pada hari kerja pukul 16:40, eksekusi berkala (`self-improvement`) memeriksa 7 hari terakhir buku harian, log keputusan, dan catatan konfirmasi untuk mencari keluhan, koreksi, pengulangan kerja, dan permintaan berulang, lalu mengusulkan hingga tiga perbaikan. Ia tidak pernah mengusulkan hanya berdasarkan dugaan: hanya untuk hal yang terjadi sedikitnya dua kali atau yang jelas dikeluhkan pengguna. Pada hari tanpa usulan, ia berakhir diam-diam dan tidak memberi tahu apa pun.
+Pada hari kerja pukul 16:40, eksekusi berkala (`self-improvement`) memeriksa 7 hari terakhir buku harian, log keputusan, dan catatan konfirmasi untuk mencari keluhan, koreksi, pengulangan kerja, dan permintaan berulang, lalu mengusulkan hingga tiga perbaikan. Khusus permintaan berulang dihitung selama tiga bulan terakhir agar pekerjaan bulanan juga tertangkap, dan skill baru hanya diusulkan bila prosedur yang sama kemungkinan akan diminta lagi. Ia tidak pernah mengusulkan hanya berdasarkan dugaan: hanya untuk hal yang terjadi sedikitnya dua kali atau yang jelas dikeluhkan pengguna. Pada hari tanpa usulan, ia berakhir diam-diam dan tidak memberi tahu apa pun.
 
 Setelah disetujui, proses berjalan dengan urutan berikut. **Sebelum lolos uji, tidak dimasukkan ke versi yang Anda pakai sehari-hari.**
 
@@ -331,7 +331,7 @@ python3 -X utf8 -m unittest discover -s tests
 
 ## Status (pemeriksaan operasi)
 
-Versi 0.66.2. Repositori publik (lisensi MIT).
+Versi 0.67.0. Repositori publik (lisensi MIT).
 
 **Yang berjalan** (dipastikan dengan uji otomatis. Uji berjalan di Python 3.9 dan 3.13 pada Linux dan Python 3.13 pada Windows)
 
