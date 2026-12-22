@@ -39,7 +39,7 @@ personal-work-agent（このプラグイン。外側）⊃ [one-memory](https://
 3. 接続先（チャット・メール・予定。`services`）: `scripts/agent_services.py`、`setup.py --chat/--mail/--calendar`。記憶フォルダの中の置き場（`paths`）は `scripts/agent_paths.py`
 4. AI利用の分類: `scripts/ai_usage_count.py`（並べる順・自動・認める名前）
 5. 日記の不満・訂正の印（行の頭の `[不満] `・`[訂正] `）と、平日のAgent自己改善（`skills/self-improvement`）
-6. 業務フォルダの上書き（設定の `paths.business_root`。差し込み口 `business_root`）。案件の想起（`scripts/recall_project.py`・`source_cards.py`・`project_note_format.py`・`checked_storage.py`）は、0.26.0 から one-memory の写し（ここでは直さない）
+6. 業務フォルダの上書き（設定の `paths.business_root`。差し込み口 `business_root`）。案件の想起（`scripts/recall_project.py`・`project_note_format.py`・`checked_storage.py`）は、0.26.0 から one-memory の写し（ここでは直さない）
 7. フックの部品（差し込み口 `hook_components`）: セッション開始の案件の手順文（データの区切りの外）。フックの定義ファイル（`hooks/hooks.json`・`codex.json`・`cursor.json`・ルートの `hooks.json`）は、イベントごとに one-memory の `scripts/hook.py` を1つだけ呼ぶ。手で読むときは `hook.py session-start --host <入口> --print`（素の文。案件の手順文を先頭に付ける）
 8. 業務ルール（記憶フォルダ直下の `business-rules.md`。利用者本人のもの。エージェントも Agent自己改善も書き換えない）: メールの送信・予定の登録／変更／削除・取り消せない操作・タスク管理ファイルの例外を書く。セッション開始で必ず読み込み（差し込み口 `rules_sections`。読む部品は `scripts/business_rules.py`）、見出しに（guard）が付いた節は、道具を使う直前の点検（`scripts/business_guard.py`。`hook.py pre-tool`。Claude Code・Codex の `PreToolUse`、Cursor の `beforeMCPExecution`。Antigravity には無い）も読む。点検は手すりで、安全の境界のすべてではない（どの失敗でも通す）。旧い設定ファイルの4つの節からの引き継ぎは移行の段 `0005-business-rules`
 

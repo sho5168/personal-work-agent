@@ -295,7 +295,7 @@ Cursor को दोबारा खोलें (या कमांड से 
   - स्किल विकास: `skill-architecture` · `skill-harness` · `skill-test`, टेम्पलेट `skill-template`। व्यावसायिक स्किल चलाने के बाद का ऑडिट: `audit-skill-run`
   - अन्य: `visualize`
 - `scripts/` — शुरुआती सेटअप (`setup.py`), सत्र-आरंभ का लोड (`memory_boot.py`), डायरी की भरपाई (`diary_backfill.py`), साप्ताहिक AI-उपयोग का चित्र (`ai_usage.py`), खोज आदि के Python। मेमोरी फ़ोल्डर की जगह और फ़ोल्डर के नाम `scripts/work_config.py` सेटिंग से पढ़ता है
-- `scripts/` में ये भी: परियोजना की मेमोरी की खोज और विरोधाभास की जाँच (`recall_project.py`), `context.md` और `rules.md` वाले प्रकरण-फ़ोल्डर बनाना व सूची (`project_folder.py`) और Excel/PDF के मूल-कार्ड (`source_cards.py`)
+- `scripts/` में ये भी: परियोजना की मेमोरी की खोज और विरोधाभास की जाँच (`recall_project.py`), `context.md` और `rules.md` वाले प्रकरण-फ़ोल्डर बनाना व सूची (`project_folder.py`)
 - `skills/*/references/` — कार्य-विधियों से संदर्भित विस्तृत नियम (मेमोरी की व्यवस्था · सीखना आदि)
 - `commands/start.md` — स्लैश कमांड `/personal-work-agent:start` (शुरुआती सेटअप शुरू करना)
 - `install.sh` · `install.ps1` — टर्मिनल से इंस्टॉल करने वाला एक-पंक्ति इंस्टॉलर (प्लगइन जोड़ना · शुरुआती सेटअप · जाँच)। `scripts/doctor.py` जाँच है
@@ -314,7 +314,7 @@ python3 -X utf8 -m unittest discover -s tests
 
 ## स्थिति (कार्य की जाँच)
 
-संस्करण 0.68.0। सार्वजनिक रिपॉज़िटरी (MIT लाइसेंस)।
+संस्करण 0.69.0। सार्वजनिक रिपॉज़िटरी (MIT लाइसेंस)।
 
 **जो चलता है** (स्वचालित परीक्षणों से पुष्ट। परीक्षण Linux के Python 3.9 · 3.13 और Windows के Python 3.13 पर चलते हैं)
 

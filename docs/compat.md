@@ -15,17 +15,12 @@
 | 設定ファイルの「テーマ別フォルダの構成」の表が2列（キーの列が無い）のとき、ラベルの言葉（好み・本人 など）から置き場所を推す | `scripts/vault_names.py`（`theme_hint`） | 0.18.0 | 3列目のキーが入る移行（`0002-theme-keys`）のあとも、2列の表は読めるまま残す（キーがある表はキーが先） |
 | 設定ファイルの表のキー列が無い（2列の）とき、案件・業務のフォルダをラベルの言葉（案件・業務・仕事。進め方・好み・人の行は後回し）から推す | `scripts/vault_names.py`（`business_folder`） | 0.19.0（personal-work-agent の `agent_paths` から移した） | 0.18.0 の移行（`0002-theme-keys`）のあとも、2列の表は読めるまま残す（キーがある表はキーが先） |
 | 旧い単独のフックの呼び方（`memory_boot.py`・`memory_recall.py` を、定義ファイルや古い登録が直接呼ぶ） | `scripts/memory_boot.py`・`memory_recall.py`・`boot_launcher.py` | 0.19.0（定義ファイルが `hook.py` に変わった版） | 未定（古い登録が残っていないと分かってから。当面は単独でも同じ出力で動く） |
-| | 原本の横の要約カード | 案件の原本カード（`Source-Cards/`） |
-| 置き場 | 原本の横の `<原本名>.<拡張子>.md`（例: `見積書.pdf.md`） | 案件フォルダの `Source-Cards/<資料ID>.md` |
-| 作り手 | 記憶整理（dreaming）が作る。枠（`type: source`・`file:`・`kind:`）つきの Markdown | `source_cards.py` が登録する。行は `- 用途:`・`- 原本:`（記憶フォルダからの相対パス）・`- 版:`・`- シート:` か `- ページ:`・`- SHA256:` |
-| 仕事 | 目次・検索が、md でない原本の中身を知るための要約（`vault_check` の `cards_*` が点検） | 頻用する設計 Excel・手順書 PDF の、指定シート・ページを開く前の確かめ（原本の SHA-256 が一致すれば `verified=true`。`recall_project.py search` が返す） |
-| 実装 | `scripts/memory_compile.py`・`vault_check.py`・`vault_frontmatter.py` | `scripts/source_cards.py`・`recall_project.py`・`checked_storage.py` |
 | 試験の記録の旧い置き場 `<業務フォルダ>/資格/学習データ`（新しい `exams/records` が無く、旧い方があるときだけ使う） | `scripts/agent_paths.py`（`LEGACY_UNDER_BUSINESS`・`rel()`） | 0.13.0 | 未定（移行の段で `exams/records` へ動かせるようにしてから。利用者の記録の置き場を動かすので、確認が要る段になる） |
 | 設定ファイルの `paths` に旧い雛形が書いた既定値そのままの値があるとき、「未指定」とみなす | `scripts/agent_paths.py`（`rel()`） | 0.14.3 | 未定（旧い雛形で作った設定ファイルが残らなくなってから） |
 | 新しく作る記憶フォルダの既定の名前を `Agent Memory` にした（旧い既定は one-memory の `AgentMemory`・PWA の `PersonalAgent`）。同じ場所に旧い名前のフォルダが既にあれば、候補の一覧でもそのフォルダを出す。既にある記憶フォルダは、名前を変えない・動かさない（フォルダの名前は設定の `vault` のパスが決めるので、更新で何も変わらない） （upkeep: vault-folder-name） | `scripts/setup.py`（`existing_or_default`・`LEGACY_FOLDER_NAMES`）・`scripts/upkeep_rules.py`（`LEGACY_VAULT_FOLDER_NAMES`） | 0.35.0 | 未定（旧い名前の記憶フォルダが残らなくなってから。利用者のフォルダなので、こちらからは動かさない） |
 | 設定ファイルの旧い見出し「AI利用の分類」を、AI 利用の報告・分類の読み取りでも読む（「ログの分類」が無いときだけ）。移行の段 `0003-schedule-labels` が、見出しの行が `## AI利用の分類（ai-usage）` と一字一句同じときだけ、新しい見出しに直す （upkeep: settings-heading-log-categories） | `scripts/ai_usage_count.py`・`ai_usage.py`・`memory_extension.py`（読む処理の本体は写し側の `usage_categories.py`） | 0.9.0 より前（推測） | 未定（旧い見出しの設定ファイルが残らなくなってから） |
 | タスク一覧の状態「中断」を「待ち」として読む（書き戻すときは「中断」のまま保つ） | `scripts/task_memory.py`（`STATES`） | 0.9.0 より前（推測） | 未定（利用者の tasks.md に「中断」が残らなくなってから） |
-| 設定の `paths.business_root` を、案件の想起（one-memory の `recall_project`・`source_cards`）にも効かせる（差し込み口 `business_root`）。`agent_paths.rel('business_root')` は、設定の値が先、無ければ one-memory の `vault_names.business_folder` に任せる（旧い2列の表のラベル推定もそちら） | `scripts/memory_extension.py`（`business_root`）・`agent_paths.py` | 0.26.0 | 未定（`paths.business_root` を書く利用者がいなくなってから） |
+| 設定の `paths.business_root` を、案件の想起（one-memory の `recall_project`）にも効かせる（差し込み口 `business_root`）。`agent_paths.rel('business_root')` は、設定の値が先、無ければ one-memory の `vault_names.business_folder` に任せる（旧い2列の表のラベル推定もそちら） | `scripts/memory_extension.py`（`business_root`）・`agent_paths.py` | 0.26.0 | 未定（`paths.business_root` を書く利用者がいなくなってから） |
 | 旧い表示名の依頼文を、新しい依頼文と同じに扱う: `dreaming の手順で夜間の整理をして`・`self-improvement の手順で自己改善の点検をして`・`ai-usage の手順で今週のAI利用の図を作って`・`ai-usage の手順で今月のAI利用の図を作って（今月の最後の平日だけ）`。旧い依頼文で登録した定期実行はそのまま動く（`setup` の「古い登録の見直し」が新しい依頼文へ直す案を出す） （upkeep: memory-tidy, self-improve, weekly-report, monthly-report） | `skills/dreaming/SKILL.md`・`skills/self-improvement/SKILL.md`・`skills/ai-usage/SKILL.md`・`skills/setup/SKILL.md`・`docs/scheduling.md`。旧い名前の説明は各スキルの description にも呼び出しの言葉として残す | 0.29.0 | 未定（旧い依頼文の登録が残らなくなってから。0.30.0 より前には外さない） |
 | 旧い既定の時刻（メールの確認 毎日 9:15・12:00・18:00 と 毎日 9:00・12:00・15:00・18:00 と 毎日 8:45・12:00・15:00・16:45 と 毎日 8:30・12:00・15:00・16:40 と 毎日 8:30・12:00・15:00・16:30、今日の予定 月〜金 9:00、Agent自己改善 月・水・金 10:00 と 月〜金 16:45、週次活動レポート 毎週金曜 16:15・16:30・16:50、月次活動レポート 毎月の最後の平日 16:30）で登録した定期実行を、新しい既定（メールの確認 月〜金 8:30・12:00・15:00・16:30、週次活動レポート 毎週月曜 9:00（先週ぶん）、月次活動レポート 毎月の最初の平日 9:10（先月ぶん）、Agent自己改善 月〜金 16:40、今日の予定 月〜金 8:45）へ直す案として見直しに出す。旧い時刻のままのものだけで、利用者が自分で変えた時刻には触れない（upkeep: mail, weekly-report, briefing, self-improve, monthly-report） | `scripts/upkeep_rules.py`（`SCHEDULES` の旧い形） | 0.35.5 | 未定（旧い時刻の登録が残らなくなってから） |
 | 日次点検（月〜金16:45）を記憶整理（17:00）に統合した。旧い依頼文 `定期実行ガイドの日次点検に従い、チャットの記録漏れを確認して` で登録した定期実行は、害なく動く（日記の拾い直しだけを行う。記憶整理と同じ手順）。`setup` の「古い登録の見直し」が、消す案を出す （upkeep: daily-check） | `docs/scheduling.md`（「旧い依頼文も動く」）・`skills/setup/SKILL.md` | 0.30.0 | 未定（日次点検で登録した定期実行が残らなくなってから）。0.31.0 でチャットの記録漏れの確認を外したので、動くのは拾い直しだけ |
@@ -34,19 +29,6 @@
 | 設定の旧い欄「残す日数」（古い定期実行の会話のアーカイブ）の既定を 2日から1日にした。雛形が書いた旧い既定の行 `- 残す日数：2（既定。これより新しい定期実行の会話は残す）` と一字一句同じときだけ、移行の段 `0003-schedule-labels` が1の行に直す（控えを取ってから。自分で変えた値・書き方を変えた行は直さない）（upkeep: settings-keep-days-default-1） | `scripts/run_chat_cleanup.py`（`DEFAULT_KEEP_DAYS`）・`skills/dreaming/SKILL.md`・`templates/settings.md` | 0.41.1 | 未定（旧い既定の行を持つ利用者が残らなくなったら） |
 | 業務ルール（`business-rules.md`）が無い記憶フォルダでは、設定ファイルの旧い4つの節（予定（カレンダー）の権限・メールの権限と宛先・取り消せない操作の扱い・タスク管理ファイルの例外ルール）を、これまでどおり読む（セッション開始の要点・手順書）。移行の段 `0005-business-rules` が、`business-rules.md` を無いときだけ作り、4つの節の例でない行を「引き継ぎ」の行として移し、設定ファイルのその節を「移しました」の1行にする（控えは `archive/migrations/`。点検の欄は未設定のまま）。すでに `business-rules.md` があるときは触らない（upkeep: business-rules-created） | `scripts/memory_extension.py`（`rules_sections`・`replaced_headings`・`KEY_HEADINGS`）・`memory_boot.py`・`business_rules.py`・`migrate.py`、`skills/agent-core`・`briefing`・`mail-check`・`work-organize`・`work-setup` | 0.51.0 | 未定（旧い4つの節だけの設定ファイルが残らなくなってから） |
 | 設定ファイルに節「監査する業務スキル（audit）」が無いとき、スキルを「未定」として読む（業務スキルかを、スキルの印 `metadata` の `audit`、次に節、の順で決める。どちらも無ければ初めて使うときに1回だけ尋ねて、節に書く）。0.54.1 までは、同梱でないスキルは全部、業務スキルとして点検した （upkeep: audit-settings-section） | `scripts/audit_skills.py`・`audit_gate.py` | 0.55.0 | 未定（既存のスキルに印か節の行がそろってから） |
-
-## 要約カードは2種類ある（互換ではなく、別の仕事）
-
-名前が似ているが、同じ概念ではない。どちらも読み書きを変えず、別々のまま残す（統合しない）。
-
-| | 原本の横の要約カード | 案件の原本カード（`Source-Cards/`） |
-|---|---|---|
-| 置き場 | 原本の横の `<原本名>.<拡張子>.md`（例: `見積書.pdf.md`） | 案件フォルダの `Source-Cards/<資料ID>.md` |
-| 作り手 | 記憶整理（dreaming）が作る。枠（`type: source`・`file:`・`kind:`）つきの Markdown | `source_cards.py` が登録する。行は `- 用途:`・`- 原本:`（記憶フォルダからの相対パス）・`- 版:`・`- シート:` か `- ページ:`・`- SHA256:` |
-| 仕事 | 目次・検索が、md でない原本の中身を知るための要約（`vault_check` の `cards_*` が点検） | 頻用する設計 Excel・手順書 PDF の、指定シート・ページを開く前の確かめ（原本の SHA-256 が一致すれば `verified=true`。`recall_project.py search` が返す） |
-| 実装 | `scripts/memory_compile.py`・`vault_check.py`・`vault_frontmatter.py` | `scripts/source_cards.py`・`recall_project.py`・`checked_storage.py` |
-
-案件の原本カードの形式（行の名前・`Source-Cards/` の置き場）は、personal-work-agent が作った既存のカードをそのまま読み書きする。変えない。
 
 ## 外した機能
 
@@ -58,6 +40,7 @@
 | タスクの画面（`scripts/task_board.py` を引数なしで動かす／`--port`・`--open`・`--calendar-file` で開くブラウザの画面。`scripts/task_board_server.py`・`task_board_page.py`、設定の `calendar_url` と `paths.calendar_events`、予定ファイルの形式の節）。タスクの読み書き（`--list`・`--query`・`--project`・`--status`・`--due`・`--save`）・`task_memory.py`・`work_records.py` は残り、朝の今日の予定に今日のタスクを渡す役は変わらない。旧い呼び方は、案内を1行出して終了コード 2 で止まる（上の4つの指定は、案内を出すために受け付けるだけ） （upkeep: removed-task-screen） | 記憶フォルダの予定ファイル（`.agent/calendar.json` など、設定 `paths.calendar_events` の置き場）は、読まれなくなるだけで消されない（消してよい。利用者のファイルなので、こちらでは消さない）。設定ファイル（`~/.work-agent/config.json`）の最上位の `calendar_url` は、更新のあとの自動の直し（`upkeep`）が、控えを取ってから外す。`paths` の中の `calendar_events` は読まれないだけで、残ってよい（害はない）。タスク一覧（`tasks.md`）は何も変わらない | 0.34.0 |
 | 分野モジュール（設定の「分野モジュールの一覧」の表、`agent-core` の呼び出し、`briefing` の分野ごとの別便）と、初期インタビューの職種・担当業務の質問 （upkeep: removed-domain-modules） | 表も職種の行も読まないだけで、消さなくてよい（害はない。スクリプトはどちらも読んでいなかった）。`briefing` は「今日の予定」だけを届ける | 0.31.0 |
 | AI 本体のメモリの整理（`dream` スキルと点検のフック）。記憶フォルダの記憶整理（`dreaming`）は残る （upkeep: agent-memory-tidy） | 自分で作った「dream の手順でメモリを整理して」の定期実行は、手順が無いので消す。`~/.claude/memory-dreaming/` の設定と控えはそのまま残る | 0.68.0 |
+| 案件の原本カード（`scripts/source_cards.py` と、案件の検索の `source_cards`）。登録する手順がどのスキルにも無かった。原本の横の要約カード（記憶整理が作る）は残る （upkeep: removed-source-cards） | 案件の `Source-Cards/` に自分で置いたファイルは残る。案件の検索の結果には出なくなる | 0.69.0 |
 | タスク一覧（`tasks.md`）が記憶フォルダに無い状態を、読むときは「タスク0件」として扱う（`task_board.py --list`・`--query`・`--due today`。何も作らない）。0.40.0 より前の版は初回設定で作らなかったため、既存の記憶フォルダには無いことがある。無いときだけ、更新のあとの自動の直し（移行の段 `0004-starter-files`）が空の一覧を作る（既にあるファイルは読みも書きもしない。エージェントが利用者の一覧を書き換えない約束は、この作成には当たらない。空の新規作成だけ） （upkeep: task-list-created） | `scripts/task_memory.py`（`snapshot` の `missing_ok`・`EMPTY_TEXT`）・`scripts/memory_extension.py`（`starter_files`）・`scripts/migrate.py` | 0.40.0 | 未定（既存の記憶フォルダに空の一覧が行き渡ってから。読む側の「無いときは0件」は残してよい） |
 | 設定の `vault_skills_trust`（記憶フォルダのスキルを写してよいかの答え）が無くても、写したスキル（印 `.from-vault`）が PC に既にある人は、更新前から使っていたとみなして信頼済みにする（尋ねない。次の会話の開始時に `trusted` を記録する）（upkeep: vault-skills-trust） | `scripts/work_skills.py`（`trust_state`・`has_legacy_copies`） | 0.47.0 | 未定（更新前から使っている人が、みな答えを記録してから） |
 

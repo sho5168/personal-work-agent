@@ -17,7 +17,7 @@ description: 仕事に関すること（仕事上の学び・キャリア・案�
 ## 答える前に読む
 
 案件が特定できたら、まず `work/projects/<案件名>/` の `rules.md`（その案件のルール。業務ルール `business-rules.md` の次に従う）と `context.md`（案件の文脈）を読む。旧い形の `projects/<案件名>.md`（1ファイル）なら、それを読む。案件の一覧は同梱の [project_folder.py](../../scripts/project_folder.py) の `list`。
-続けて、同梱の [recall_project.py](../../scripts/recall_project.py) で `search --project <記憶フォルダから見た案件パス> --query <作業名・対象>` を実行する。学びの根拠・後継を1段たどり、今回の条件に合う内容を回答に使う。原本カードは版とハッシュの一致を確認し、指定シートやページを開いて値を確かめる。
+続けて、同梱の [recall_project.py](../../scripts/recall_project.py) で `search --project <記憶フォルダから見た案件パス> --query <作業名・対象>` を実行する。学びの根拠・後継を1段たどり、今回の条件に合う内容を回答に使う。
 
 判断に必要な矛盾は `ask --project ... --note ... --id ...` で項目を指定し、初回だけ本人に尋ねる。明示回答は同じ項目を `resolve` で更新し、`--answer` と `--condition` に回答と適用条件を残す。別の会話では保存した条件が合えば、その回答を使う。
 
