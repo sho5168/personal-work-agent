@@ -81,7 +81,6 @@
 | vault_graph | 記憶関連 | 関係の地図（graph.json・map.md）を作る |
 | project_folder | 記憶関連 | 案件のフォルダ（context.md・rules.md）を作る・一覧する |
 | recall_project | 記憶関連 | 案件内の学びと確認事項を探す |
-| source_cards | 記憶関連 | 頻用する原本の要約カードを登録する |
 | project_note_format | 記憶関連 | 案件ノートの書式 |
 | usage_categories | 記憶関連 | 日記のログの分類と、行の読み取り・定期実行の行の見分け（日記を読む部品が共有する） |
 | task_memory | 記憶関連 | タスクの一覧（Markdown の正本）を読み、版つきで書く |

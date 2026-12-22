@@ -1,6 +1,6 @@
 """起動の手順文（hook.py session-start と memory_extension の部品 project_rules）の確認（標準ライブラリだけ）。
 
-- 案件の想起（recall_project・source_cards・project_note_format）の試験は、one-memory が持つ（0.19.0 で部品ごと移った）。ここには、このプラグインだけの
+- 案件の想起（recall_project・project_note_format）の試験は、one-memory が持つ（0.19.0 で部品ごと移った）。ここには、このプラグインだけの
   確認（設定の paths.business_root・案件の手順文の差し込み）を tests/test_stage_c.py に置く
 - フックの失敗の吸収（どの失敗でも会話を止めない）
 """
@@ -132,10 +132,10 @@ class WorkMemoryBootTests(unittest.TestCase):
             self.assertIn('案件が特定できたら', context())
             self.assertTrue(context().startswith(recall_project.project_rules()))
 
-    def test_has_projects_swallows_errors_and_accepts_source_cards(self):
+    def test_has_projects_swallows_errors_and_accepts_lessons(self):
         with tempfile.TemporaryDirectory() as folder:
             vault = Path(folder)
-            (vault / 'work' / 'demo' / 'Source-Cards').mkdir(parents=True)
+            (vault / 'work' / 'demo' / 'Lessons').mkdir(parents=True)
             self.assertTrue(recall_project.has_projects(vault))
             with mock.patch.object(recall_project.vault_names, 'business_folder', side_effect=OSError('x')):
                 self.assertFalse(recall_project.has_projects(vault))

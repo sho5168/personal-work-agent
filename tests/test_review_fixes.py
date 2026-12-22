@@ -23,7 +23,6 @@ import memory_append  # noqa: E402
 import memory_compile  # noqa: E402
 import memory_recall  # noqa: E402
 import recall_index  # noqa: E402
-import source_cards  # noqa: E402
 import storage_roots  # noqa: E402
 import vault_check  # noqa: E402
 
@@ -68,24 +67,6 @@ class LedgerRecall(Tmp):
             memory_append.append_decision(self.root, '仕事', '別の件で打ち合わせを入れた', DAY, now=at(9, 5), device='pc-a')
             found = memory_recall.recall(self.root, '提出期限は金曜の十七時はいつ？')
             self.assertTrue(any('金曜の十七時' in a['text'] for a in found), found)
-
-
-class SourceCardsRelativeRoot(Tmp):
-    def test_relative_project_root_is_resolved(self):
-        vault = self.root / 'vault'
-        project = vault / 'proj'
-        project.mkdir(parents=True)
-        (project / 'Source-Cards').mkdir()
-        (vault / 'spec.pdf').write_bytes(b'%PDF-1.4 test')
-        old = os.getcwd()
-        os.chdir(str(vault))
-        try:
-            card = source_cards.register(Path('proj'), 'spec1', vault / 'spec.pdf', 'v1', '1', '仕様', vault)
-            self.assertTrue(Path(card).is_file())
-            found = source_cards.search_cards(Path('proj'), ['spec1'], vault)
-        finally:
-            os.chdir(old)
-        self.assertTrue(found)
 
 
 class VaultCheckSafeInside(Tmp):
