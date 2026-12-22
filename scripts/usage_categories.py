@@ -1,5 +1,6 @@
-"""日記のログの分類の共有部品（diary_backfill.py が使う）。標準ライブラリだけ。
+"""日記のログの分類の共有部品（diary_backfill.py などが使う）。標準ライブラリだけ。
 
+- 日記の「ログ」節の行の読み取り（diary_lines）と、定期実行の行の見分け（is_run_record）もここに置く（数える部品どうしで共有する）。
 - 分類は、キーワードで決める（Python。毎回同じ答え）。設定ファイルの「## ログの分類（log-categories）」の行（「- 経理: 請求書, 仕訳」）が先、次に既定。
   上から順に最初に合った分類になる。「プライベート」（ランニング・睡眠・食事・家族など）は、内蔵の語に当たる帯の分類名にすぎない（記録からは除かない。
   除くのは、利用者が設定の「除外」「プライベート」の行に足した語に当たる帯だけ）。
@@ -10,6 +11,7 @@ from pathlib import Path
 
 import vault_names
 import vault_settings
+import vault_tools
 
 GAP_MINUTES = 15            # 同じ会話で、これ未満のすき間なら同じ帯にする
 MIN_BLOCK_MINUTES = 5       # 帯の最短
@@ -40,6 +42,57 @@ PRIVATE_WORDS = ['ランニング', 'ジョギング', '散歩', '睡眠', '就�
                  'running', 'jogging', 'sleep', 'gym']
 SETTING_PRIVATE = ('除外', 'プライベート')
 SETTING_UNCOUNTED = ('数えない',)
+
+
+# ---- 日記のログの行 -----------------------------------------------------------
+
+AUTOMATED = '自動'          # 定期実行の行につける分類（数えない）
+
+# 定期実行の行の目印（この語を含む日記の行は、AIを使った時間に数えない）
+# 新しい名前（0.29.0 以降）と旧い名前を両方残す: 旧い名前で書かれた日記の行も、これからも数えない行として読む
+AUTOMATED_PHRASES = ['週次活動レポート', '月次活動レポート', 'Agent自己改善', 'エージェント自己改善', '記憶整理',
+                     'AI利用の図', '自己改善の点検', 'メールの確認', '夜間の整理', 'ブリーフィングの配信']
+DIARY_LINE = re.compile(
+    r'^\s*[-*]\s+(\d{1,2}):(\d{2})(?:\s*[〜~～]\s*(\d{1,2}):(\d{2})\s*（([^）\n]*)）)?\s*(.*)$')
+TAG = re.compile(r'^\[(不満|訂正)\]\s*')
+
+
+def diary_lines(text, extra=()):
+    """日記の本文から「ログ」節の行を読み、[{'start': 分, 'end': 分 or None, 'category': 分類 or '', 'tag': 印, 'body': 内容}, …]。
+    形は「- HH:MM〜HH:MM（分類）[不満|訂正] 話題 — 内容」。古い形「- HH:MM 内容」は end・category が空。時刻のおかしい行は読み飛ばす。
+    extra は、日記へまだ合流していない台帳のログの行（台帳モード）。"""
+    found = []
+    for line in list(vault_tools.log_lines(text or '')) + list(extra):
+        match = DIARY_LINE.match(line)
+        if not match:
+            continue
+        start = int(match.group(1)) * 60 + int(match.group(2))
+        if int(match.group(1)) >= 24 or int(match.group(2)) >= 60:
+            continue
+        end = None
+        if match.group(3) is not None:
+            hour, minute = int(match.group(3)), int(match.group(4))
+            if hour < 24 and minute < 60:
+                end = hour * 60 + minute
+        body = re.sub(r'（拾い直し:[^）]*）', '', match.group(6)).strip()
+        tag = TAG.match(body)
+        if tag:
+            body = body[tag.end():].strip()
+        if not body:
+            continue
+        found.append({'start': start, 'end': end if end is not None and end > start else None,
+                      'category': (match.group(5) or '').strip() if match.group(3) is not None else '', 'tag': tag.group(1) if tag else '',
+                      'body': body})
+    return found
+
+
+def is_run_record(entry):
+    """定期実行が日記へ残す行か（entry は diary_lines の1件）。話の中で手順の名前に触れただけの行は False（時刻の範囲・分類のある行は会話の記録）。"""
+    if entry['tag']:
+        return False
+    if entry['category'] == AUTOMATED:
+        return True
+    return entry['end'] is None and not entry['category'] and entry['body'].startswith(tuple(AUTOMATED_PHRASES))
 
 
 def clean_label(text, limit=LABEL_LIMIT):
