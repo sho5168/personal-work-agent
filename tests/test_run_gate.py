@@ -84,6 +84,28 @@ class Dreaming(Base):
         touch(self.vault / 'ledger' / '2026-12' / 'pc.md', when=self.now - 600)
         self.assertTrue(self.run_cli('check', 'dreaming')['run'])
 
+    def diary(self, *rows):
+        day = datetime.fromtimestamp(self.now - 60)
+        line = ['- %s %s' % (day.strftime('%H:%M'), row) if not row.startswith('- ') else row for row in rows]
+        touch(self.vault / 'diary' / (day.strftime('%Y-%m-%d') + '.md'), '## ログ\n' + '\n'.join(line) + '\n', when=self.now)
+
+    def test_scheduled_run_records_are_not_new_material(self):
+        self.mark()
+        self.diary('メールの確認 — 要対応0件', 'ブリーフィングの配信 — 予定2件')
+        self.assertFalse(self.run_cli('check', 'dreaming')['run'])
+        for row in ('記憶整理の仕組みを相談した話', '[不満] メールの確認が遅い'):
+            self.diary('メールの確認 — 要対応0件', row if row.startswith('[') else '週報 — ' + row)
+            self.assertTrue(self.run_cli('check', 'dreaming')['run'], row)
+
+    def test_ledger_run_records_are_not_new_material(self):
+        self.mark()
+        stamp = datetime.fromtimestamp(self.now - 60).strftime('%Y-%m-%d %H:%M')
+        row = '- %s log %s メールの確認 — 要対応0件 ^abc123\n' % (stamp, stamp[11:])
+        touch(self.vault / 'ledger' / '2026-12' / 'pc.md', row, when=self.now)
+        self.assertFalse(self.run_cli('check', 'dreaming')['run'])
+        touch(self.vault / 'ledger' / '2026-12' / 'pc.md', row + '- %s decision [仕事] 火曜に変更 ^def456\n' % stamp, when=self.now)
+        self.assertTrue(self.run_cli('check', 'dreaming')['run'])
+
     def test_own_writes_just_after_the_last_run_do_not_count(self):
         self.mark()
         touch(self.vault / 'diary' / '2026-12-02.md', when=self.before + 60)

@@ -13,6 +13,8 @@
     - Agent自己改善（self-improvement）: 前回の記録（~/.work-agent/self-improvement.json。mark-done が書く）より新しい、記憶フォルダの中の更新
       （日記・台帳・決定ログ・確認メモなど。`.agent/`・`archive/` は除くが、試験の記録 `archive/skill-tests/` は見る）。記録が無ければ true。こちらも7日以上たっていれば true。モデルが変わって見直しが済んでいない（model_watch の pending_review）ときも true。
 - 前回の直後（5分以内）の更新は、前回の実行自身の書き込みとみなして、新しい材料に数えない。
+- 定期実行の記録の行（メールの確認・今日の予定の配信など）が足されただけの日記・台帳は、新しい材料に数えない（要対応0件でも1行書くため）。
+  定期実行の行が前回より新しく、ほかの行に前回より新しいものが無いと分かるときだけ除く（[不満]・[訂正] の行と決定は、いつでも材料）。
 - 判定の記録は、このPCの状態ファイル（設定ファイルと同じフォルダ。記憶フォルダの外）だけ。記憶フォルダには書かない。
 - 大きな記憶フォルダの走査は10秒で打ち切り、数えきれなければ true にする。
 """
@@ -23,11 +25,14 @@ import json
 import os
 import sys
 import time
-from datetime import date, datetime, timedelta, timezone
+from datetime import date, datetime, timezone
 from pathlib import Path
 
+import ai_usage_count
 import diary_backfill
+import ledger
 import token_usage
+import vault_names
 import vault_tools
 import work_config
 import work_host
@@ -109,10 +114,49 @@ def mark_self_improvement(path=None, now=None):
     return data['last_run_at']
 
 
+def _is_run_record(entry):
+    """定期実行が日記へ残す行か。話の中で手順の名前に触れただけの行は、材料に残す（時刻の範囲・分類のある行は会話の記録）。"""
+    if entry['tag']:
+        return False
+    if entry['category'] == ai_usage_count.AUTOMATED:
+        return True
+    return entry['end'] is None and not entry['category'] and entry['body'].startswith(tuple(ai_usage_count.AUTOMATED_PHRASES))
+
+
+def only_run_records(path, parts, names, since):
+    """この日記・台帳の更新が、定期実行の記録の行だけだと言えるか。言えないとき（形が違う・読めない）は False（材料とみなす）。"""
+    diary = names['diary'].replace('\\', '/').strip('/').split('/')
+    books = names['ledger'].replace('\\', '/').strip('/').split('/')
+    if not parts[-1].endswith('.md') or parts[-1].lower() == 'readme.md':
+        return False
+    try:
+        text = vault_tools.read_doc(path)[0]
+        rows = []   # (行の時刻の epoch 秒, 定期実行の記録か)
+        if parts[:-1] == diary:
+            day = date.fromisoformat(parts[-1][:-3])
+            for entry in ai_usage_count.diary_lines(text):
+                minute = entry['end'] if entry['end'] is not None else entry['start']
+                stamp = datetime(day.year, day.month, day.day, minute // 60, minute % 60).timestamp()
+                rows.append((stamp, _is_run_record(entry)))
+        elif parts[:len(books)] == books:
+            for line in text.split('\n'):
+                atom = ledger.parse_line(line)
+                if atom is None:
+                    continue
+                stamp = datetime.fromisoformat('%s %s' % (atom['date'], atom['time'])).timestamp()
+                found = ai_usage_count.diary_lines('## ログ\n- ' + atom['text']) if atom['kind'] == 'log' else []
+                rows.append((stamp, bool(found) and _is_run_record(found[0])))
+    except (OSError, ValueError, OverflowError):
+        return False
+    fresh = [record for stamp, record in rows if stamp > since + SLACK_SECONDS]
+    return bool(fresh) and all(fresh)
+
+
 def newer_in_vault(root, since, skip=(), also=(), deadline=None):
     """記憶フォルダの中に、since（+ 前回の直後の猶予）より新しい更新があれば、その相対パス。無ければ None。
     skip: 先頭の名前がこれのものは見ない。also: skip の中でも見る、先頭からのパス（例 ('archive', 'skill-tests')）。
     フォルダの名前は設定で変えられるので、見る範囲は名前で決めない（除くものだけを決める）。"""
+    names = vault_names.load(root)
     root = str(root)
     also = list(also)
     for folder, dirs, files in os.walk(root):
@@ -130,7 +174,8 @@ def newer_in_vault(root, since, skip=(), also=(), deadline=None):
             if name.startswith('.') or name.endswith('.tmp'):
                 continue
             try:
-                if os.stat(os.path.join(folder, name)).st_mtime > since + SLACK_SECONDS:
+                path = os.path.join(folder, name)
+                if os.stat(path).st_mtime > since + SLACK_SECONDS and not only_run_records(Path(path), parts + [name], names, since):
                     return '/'.join(parts + [name])
             except OSError:
                 continue

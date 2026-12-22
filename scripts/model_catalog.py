@@ -85,10 +85,14 @@ def recommended_text(tier, tier_ja):
     return '%s（%s）' % (tier_ja, '／'.join('%s: %s' % pair for pair in found.items()))
 
 
+# モデルの名前ではないもの: リンク先・画像の場所・URL・タグの属性（見出しの印や画像の名前にも gpt- が入る）
+NOT_PROSE = re.compile(r'\]\([^)\s]*\)|\b(?:src|href|id)="[^"]*"|https?://\S+|\{#[^}]*\}')
+
+
 def extract_slugs(text):
     """文章の中の gpt-… の名前（重複なし・出てきた順）。"""
     seen = []
-    for found in SLUG.findall(text or ''):
+    for found in SLUG.findall(NOT_PROSE.sub(' ', text or '')):
         if found not in seen:
             seen.append(found)
     return seen
