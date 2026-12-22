@@ -4,3 +4,5 @@ __pycache__/
 .env
 *secret*
 *credential*
+examples/sample-vault/.agent/build/
+examples/sample-vault/.agent/build.lock
