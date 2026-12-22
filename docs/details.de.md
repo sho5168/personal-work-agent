@@ -34,7 +34,7 @@ Wie die Läufe am Abend und am Morgen angestoßen werden (regelmäßige Ausführ
 
 ![Wie er sich selbst korrigiert: aus Unzufriedenheit werden Vorschläge, und eine genehmigte Fähigkeit wird erst nach bestandenem Test genutzt](images/self-improvement.svg)
 
-An Werktagen um 16:40 durchsucht ein regelmäßiger Lauf (`self-improvement`) die letzten 7 Tage von Tagebuch, Entscheidungsprotokoll und Prüfnotizen nach Beschwerden, Korrekturen, Wiederholungen und wiederholten Bitten und schlägt bis zu drei Verbesserungen vor. Er schlägt nie nur auf Verdacht etwas vor: nur bei etwas, das mindestens zweimal vorkam oder worüber sich der Nutzer deutlich beschwert hat. An Tagen ohne Vorschlag endet er still und meldet nichts.
+An Werktagen um 16:40 durchsucht ein regelmäßiger Lauf (`self-improvement`) die letzten 7 Tage von Tagebuch, Entscheidungsprotokoll und Prüfnotizen nach Beschwerden, Korrekturen, Wiederholungen und wiederholten Bitten und schlägt bis zu drei Verbesserungen vor. Nur wiederholte Bitten werden über die letzten drei Monate gezählt, damit auch monatliche Arbeiten erfasst werden; ein neuer Skill wird nur vorgeschlagen, wenn derselbe Ablauf voraussichtlich wieder gebraucht wird. Er schlägt nie nur auf Verdacht etwas vor: nur bei etwas, das mindestens zweimal vorkam oder worüber sich der Nutzer deutlich beschwert hat. An Tagen ohne Vorschlag endet er still und meldet nichts.
 
 Nach der Genehmigung geht es in dieser Reihenfolge weiter. **Bis der Test bestanden ist, kommt nichts in die Version, die Sie täglich nutzen.**
 

@@ -34,7 +34,7 @@ A forma de acionar as execuções da noite e da manhã (execuções periódicas 
 
 ![Como ele se corrige: reclamações viram propostas, e uma habilidade aprovada só é usada depois de passar no teste](images/self-improvement.svg)
 
-Nos dias úteis às 16:40, uma execução periódica (`self-improvement`) examina os últimos 7 dias do diário, do registro de decisões e das notas de revisão em busca de reclamações, correções, retrabalho e pedidos repetidos, e propõe até três correções. Nunca propõe apenas por palpite: só por algo que aconteceu pelo menos duas vezes ou de que o usuário reclamou claramente. Num dia sem nada a propor, termina em silêncio e não avisa nada.
+Nos dias úteis às 16:40, uma execução periódica (`self-improvement`) examina os últimos 7 dias do diário, do registro de decisões e das notas de revisão em busca de reclamações, correções, retrabalho e pedidos repetidos, e propõe até três correções. Só os pedidos repetidos são contados nos últimos três meses, para captar também o trabalho mensal, e uma nova skill só é proposta quando é provável que o mesmo procedimento seja pedido de novo. Nunca propõe apenas por palpite: só por algo que aconteceu pelo menos duas vezes ou de que o usuário reclamou claramente. Num dia sem nada a propor, termina em silêncio e não avisa nada.
 
 Depois de aprovada, o processo segue nesta ordem. **Até passar no teste, não entra na versão que você usa no dia a dia.**
 
