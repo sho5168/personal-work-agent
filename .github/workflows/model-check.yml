@@ -40,7 +40,7 @@ jobs:
             cat model-check.txt
             echo '```'
             echo
-            echo "見直すもの: \`TABLE\`・\`KNOWN_CODEX\`、\`claude-agents/pwa-auditor.md\`・\`agents/pwa-auditor.md\` の model、\`docs/defaults.md\`（\`python -X utf8 scripts/upkeep.py defaults --write\`）。"
+            echo "見直すもの: \`TABLE\`・\`KNOWN_CODEX\`、\`docs/defaults.md\`（\`python -X utf8 scripts/upkeep.py defaults --write\`）。"
           } > body.md
           number=$(gh issue list --state open --search "in:title $title" --json number,title --jq "map(select(.title == \"$title\"))[0].number // empty")
           if [ -n "$number" ]; then

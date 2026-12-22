@@ -74,9 +74,9 @@ retient décisions, préférences et façon de travailler dans votre propre doss
 <tr>
 <td colspan="2" valign="top">
 
-### ✅ + Audit des compétences métier : déléguez l'important sans erreur
+### ✅ + Travail complexe, réparti en compétences par rôle : garder la qualité
 
-À chaque exécution d'une compétence métier que vous avez choisi d'auditer, un auditeur léger vérifie chaque étape de sa procédure (fait / non fait / invérifiable), preuves à l'appui. Si rien n'a été oublié, il reste silencieux ; sinon, il se contente de le signaler (il ne corrige jamais de lui-même).
+Ce qu'une seule compétence peut traiter reste dans une seule compétence. Le travail complexe est réparti en compétences par rôle, comme rassembler, calculer, rédiger et vérifier, utilisées dans l'ordre jusqu'au résultat. On évite ainsi la baisse de qualité due à une compétence trop chargée. Vous ne vous adressez qu'à une seule compétence d'entrée.
 
 </td>
 </tr>
@@ -150,9 +150,9 @@ Dans l'app, ajoutez le même marketplace depuis `/plugins` et installez Personal
 
 ## Fonctionnement
 
-Quel que soit le point d'entrée, un seul hook de démarrage de session lit votre dossier de mémoire, et les quatre piliers comme l'audit des compétences métier reposent sur la même base. Votre mémoire reste uniquement dans votre propre dossier.
+Quel que soit le point d'entrée, un seul hook de démarrage de session lit votre dossier de mémoire, et les quatre piliers reposent sur la même base. Votre mémoire reste uniquement dans votre propre dossier.
 
-![Architecture : points d'entrée, un seul hook, quatre piliers (exécutions planifiées, aide à l'étude, développement de compétences, mémoire), la bande d'audit des compétences métier, la base et le dossier de mémoire, ainsi que le dépôt distinct one-memory](docs/images/architecture.en.png)
+![Architecture : points d'entrée, un seul hook, quatre piliers (exécutions planifiées, aide à l'étude, développement de compétences, mémoire), la base et le dossier de mémoire, ainsi que le dépôt distinct one-memory](docs/images/architecture.en.png)
 
 ![Une journée avec l'agent : briefing le matin, mémorisation dans la journée, rangement la nuit, une nouvelle compétence chaque semaine](docs/images/daily-rhythm.svg)
 
@@ -275,7 +275,7 @@ Oui. Votre mémoire est faite de fichiers dans votre propre dossier : vous pouve
 
 ## État (vérification du fonctionnement)
 
-Version 0.71.0. Dépôt public (licence MIT).
+Version 0.72.0. Dépôt public (licence MIT).
 
 ## Licence
 

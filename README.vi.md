@@ -74,9 +74,9 @@ ghi nhớ các quyết định, sở thích và cách làm việc của bạn tr
 <tr>
 <td colspan="2" valign="top">
 
-### ✅ + Kiểm tra kỹ năng nghiệp vụ: giao việc quan trọng mà không sai sót
+### ✅ + Việc phức tạp được chia thành các kỹ năng theo vai trò: giữ chất lượng
 
-Mỗi lần một kỹ năng nghiệp vụ mà bạn chọn kiểm tra được chạy, một người kiểm tra nhẹ sẽ đối chiếu từng bước của quy trình và đánh giá là đã làm / chưa làm / không thể xác minh, kèm bằng chứng. Nếu không sót gì thì im lặng; nếu có sót thì chỉ báo cáo (không bao giờ tự sửa).
+Việc mà một kỹ năng làm được thì vẫn để một kỹ năng. Việc phức tạp được chia thành các kỹ năng theo vai trò, như thu thập, tính toán, viết và kiểm tra, rồi dùng lần lượt cho đến khi xong. Nhờ vậy chất lượng không giảm vì dồn mọi thứ vào một kỹ năng. Bạn chỉ cần yêu cầu một kỹ năng đầu vào.
 
 </td>
 </tr>
@@ -150,9 +150,9 @@ Trong ứng dụng, thêm cùng marketplace đó từ `/plugins` rồi cài Pers
 
 ## Cách hoạt động
 
-Dù vào từ điểm vào nào, một hook duy nhất lúc bắt đầu phiên sẽ đọc thư mục bộ nhớ của bạn; bốn trụ cột và việc kiểm tra kỹ năng nghiệp vụ đều chạy trên cùng một nền tảng. Bộ nhớ của bạn chỉ nằm trong thư mục của chính bạn.
+Dù vào từ điểm vào nào, một hook duy nhất lúc bắt đầu phiên sẽ đọc thư mục bộ nhớ của bạn; bốn trụ cột đều chạy trên cùng một nền tảng. Bộ nhớ của bạn chỉ nằm trong thư mục của chính bạn.
 
-![Kiến trúc: các điểm vào, một hook duy nhất, bốn trụ cột (chạy định kỳ, hỗ trợ học tập, phát triển kỹ năng, bộ nhớ), dải kiểm tra kỹ năng nghiệp vụ, nền tảng và thư mục bộ nhớ, cùng kho riêng one-memory](docs/images/architecture.en.png)
+![Kiến trúc: các điểm vào, một hook duy nhất, bốn trụ cột (chạy định kỳ, hỗ trợ học tập, phát triển kỹ năng, bộ nhớ), nền tảng và thư mục bộ nhớ, cùng kho riêng one-memory](docs/images/architecture.en.png)
 
 ![Một ngày với tác tử: tóm tắt buổi sáng, ghi nhớ trong ngày, dọn dẹp ban đêm, mỗi tuần một kỹ năng mới](docs/images/daily-rhythm.svg)
 
@@ -275,7 +275,7 @@ Chúng không chạy. Chạy định kỳ cần ứng dụng đang mở và máy
 
 ## Tình trạng (xác nhận hoạt động)
 
-Phiên bản 0.71.0. Kho mã công khai (giấy phép MIT).
+Phiên bản 0.72.0. Kho mã công khai (giấy phép MIT).
 
 ## Giấy phép
 

@@ -36,7 +36,6 @@
 | 部品 | 柱 | 役目 |
 |---|---|---|
 | hook | 入口 | 記憶と業務ルールを扱うフック。失敗しても会話を止めない |
-| audit_gate | 入口 | Codex・Claude Codeの業務スキル（audit_skills が決める）の開始と監査記録を照合し、未監査のまま次の業務や完了報告に進むのを防ぐ。未定のスキルは尋ねるよう促すだけ |
 | setup | 入口 | 初回設定。記憶フォルダの場所を決め、設定ファイルを書く |
 | doctor | 入口 | 使い始めの点検。入れた状態と設定を ✓/✗ と直し方で見せる |
 | upkeep | 入口 | 更新のあと、既存の利用者の設定・登録を、いまの既定の形に保つ |
@@ -96,8 +95,6 @@
 | work_skills | スキル開発 | あなた専用のスキルを、入口ごとの置き場へ写す |
 | growth_report | スキル開発 | 日記と決定ログから、週ごとの成長の数字を出す |
 | lesson_index | スキル開発 | 試験の記録にある教訓カード（lesson.md）を一覧にする（読み取り専用） |
-| audit_skills | スキル開発 | どのスキルが業務スキル（終わったあとに監査する）かを、スキルの印・設定の一覧の順で決め、設定の一覧へ答えを書く |
-| audit_agent | スキル開発 | Codex の業務スキルの監査係（カスタムエージェント）の雛形を、無いときと自分が写した古い版のときだけ `~/.codex/agents/` へ写す |
 | skill_budget | スキル開発 | スキルの説明文の長さと合計を数え、多すぎれば警告する（読み取り専用） |
 
 ## スキル（skills/）
@@ -128,14 +125,3 @@ front matter に `disable-model-invocation: true` を書いたスキルは、人
 | skill-harness | スキル開発 | スキルの試験ケースを用意し、1回実行して証拠を残す手順 |
 | skill-template | スキル開発 | あなた専用のスキルを作るときの雛形 |
 | skill-test | スキル開発 | スキルの実行結果を、期待値と照合して合否を返す手順 |
-| audit-skill-run | 土台 | 実行済みの業務スキルの手順と完了条件の漏れを点検する手順（漏れなしは静かに終える。報告だけ） |
-
-## 監査係（エージェントの定義）
-
-入口ごとに別のファイルを置く（モデルの名前が入口で違うため）。どれも本文は同じ（`audit-skill-run` の要約）。
-
-| 入口 | ファイル | モデル | 見つけ方 |
-| --- | --- | --- | --- |
-| Claude Code | `claude-agents/pwa-auditor.md` | `haiku`（対応表と同じ。`tests/test_model_catalog.py` が点検） | `.claude-plugin/plugin.json` の `agents`（既定の `agents/` の走査は、この指定で置き換わる） |
-| Antigravity | `agents/pwa-auditor.md` | `flash`（同上） | `plugins/<プラグイン名>/agents/` の既定の走査（1階層） |
-| Codex | `templates/codex/agents/pwa-auditor.toml` | 対応表（`scripts/model_catalog.py`）の軽いモデル・推論の深さ low | `scripts/audit_agent.py install --host codex` が `~/.codex/agents/` へ写す |

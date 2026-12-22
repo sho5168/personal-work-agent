@@ -290,7 +290,7 @@ git clone https://github.com/sho5168/personal-work-agent ~/.cursor/plugins/local
   - 工作跟进（聊天・邮件・日程的连接目标在设置中选择。Slack・Outlook 只是例子之一，也可以选 Google Chat・Gmail・Google 日历等）：`work-organize`
   - 资格学习：`study-input`・`study-practice`
   - 自我改进：`self-improvement`（每个工作日 16:40 根据日记提出需要改进之处；没有方案的日子保持安静）
-  - 技能开发：`skill-architecture`・`skill-harness`・`skill-test`，模板 `skill-template`。业务技能运行后的审计：`audit-skill-run`
+  - 技能开发：`skill-architecture`・`skill-harness`・`skill-test`，模板 `skill-template`
   - 其他：`visualize`
 - `scripts/` — 首次设置（`setup.py`）・会话开始的载入（`memory_boot.py`）・日记补读（`diary_backfill.py`）・每周 AI 使用图（`ai_usage.py`）・搜索等 Python。记忆文件夹的位置和文件夹名称由 `scripts/work_config.py` 从设置中读取
 - `scripts/` 里还有：项目记忆的检索与矛盾确认（`recall_project.py`）、项目文件夹（`context.md`・`rules.md`）的创建与列表（`project_folder.py`）
@@ -312,7 +312,7 @@ python3 -X utf8 -m unittest discover -s tests
 
 ## 状态（运行验证）
 
-版本 0.71.0。公开仓库（MIT 许可证）。
+版本 0.72.0。公开仓库（MIT 许可证）。
 
 **可以运行的部分**（由自动测试验证。测试在 Linux 的 Python 3.9・3.13 和 Windows 的 Python 3.13 上运行）
 

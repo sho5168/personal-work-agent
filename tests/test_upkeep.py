@@ -5,6 +5,7 @@
 - 仮の HOME・設定・記憶フォルダだけを使い、本物の ~/.work-agent・~/.claude には触れない
 """
 import contextlib
+import hashlib
 import io
 import json
 import os
@@ -517,6 +518,111 @@ class SessionStart(Base):
         self.text()
         for path in (self.home / '.work-agent', self.home / '.claude'):
             self.assertFalse(path.exists(), path)
+
+
+class RemovedAudit(Base):
+    BODY = 'name = "pwa_auditor"\n'
+
+    def setUp(self):
+        super().setUp()
+        self.codex = self.home / '.codex'
+        os.environ['CODEX_HOME'] = str(self.codex)
+        self.target = self.codex / 'agents' / 'pwa-auditor.toml'
+        self.backups = self.codex / 'personal-work-agent' / 'backups'
+
+    def managed(self, body=None):
+        body = body or self.BODY
+        return '# pwa-managed: pwa-auditor v2 sha256=%s\n%s' % (hashlib.sha256(self.BODY.encode('utf-8')).hexdigest(), body)
+
+    def put_auditor(self, text, newline='\n'):
+        self.target.parent.mkdir(parents=True, exist_ok=True)
+        self.target.write_bytes(text.replace('\n', newline).encode('utf-8'))
+
+    def start(self, host='codex', source='startup'):
+        return upkeep.session_start_text(host=host, source=source) or ''
+
+    def test_untouched_copy_is_moved_to_a_backup(self):
+        for newline in ('\n', '\r\n'):
+            self.put_auditor(self.managed(), newline)
+            before = self.target.read_bytes()
+            with mock.patch.object(upkeep.vault_tools, 'free_name', wraps=upkeep.vault_tools.free_name) as free:
+                self.start(source='clear')
+            self.assertFalse(self.target.exists())
+            self.assertEqual(Path(free.call_args[0][0]).parent, self.backups)
+            self.assertIn(before, [p.read_bytes() for p in self.backups.glob('*.toml')])
+        self.assertEqual(len(list(self.backups.glob('*.toml'))), 2)
+
+    def test_existing_backup_is_not_overwritten(self):
+        from datetime import datetime
+        now = datetime(2026, 1, 2, 3, 4, 5)
+        self.put_auditor(self.managed())
+        first = upkeep.retire_codex_auditor(now)
+        self.put_auditor(self.managed())
+        second = upkeep.retire_codex_auditor(now)
+        self.assertNotEqual(first, second)
+        self.assertTrue(first.is_file() and second.is_file())
+
+    def test_edited_unmarked_and_absent_are_left(self):
+        self.start()
+        self.assertFalse(self.target.exists())
+        for text in (self.managed('name = "edited"\n'), 'name = "mine"\n', '# pwa-managed: pwa-auditor v1\nx\n'):
+            self.put_auditor(text)
+            self.start()
+            self.assertEqual(self.target.read_bytes(), text.encode('utf-8'))
+        self.assertFalse(self.backups.exists())
+
+    def test_symlink_is_left(self):
+        real = self.base / 'real.toml'
+        real.write_bytes(self.managed().encode('utf-8'))
+        self.target.parent.mkdir(parents=True)
+        try:
+            self.target.symlink_to(real)
+        except OSError:
+            self.skipTest('リンクを作れない環境')
+        self.start()
+        self.assertTrue(self.target.is_symlink() and real.is_file())
+
+    def test_only_codex_moves_the_copy(self):
+        self.put_auditor(self.managed())
+        for host in ('claude-code', 'antigravity', 'cursor'):
+            self.start(host=host)
+        self.assertTrue(self.target.is_file())
+
+    def skill(self, name, body):
+        path = self.vault / 'skills' / name / 'SKILL.md'
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text('---\nname: %s\ndescription: x\n---\n%s\n' % (name, body), encoding='utf-8')
+        return path
+
+    def test_skills_that_call_the_removed_audit_are_listed_once_per_version(self):
+        old = self.skill('monthly-report', '- 最後に、同梱の `audit-skill-run` で監査する')
+        self.skill('clean-skill', '- 何もしない')
+        before = old.read_bytes()
+        lines = [l for l in self.start(host='claude-code').split('\n') if 'audit-skill-run' in l]
+        self.assertEqual(len(lines), 1)
+        self.assertIn('monthly-report', lines[0])
+        self.assertNotIn('clean-skill', lines[0])
+        self.assertNotIn('audit-skill-run', self.start(host='claude-code'))
+        self.assertEqual(old.read_bytes(), before)
+
+    def test_at_most_ten_names(self):
+        for number in range(12):
+            self.skill('s%02d' % number, 'audit-skill-run')
+        notice = upkeep.audit_call_notice(self.vault)
+        self.assertIn('s09', notice)
+        self.assertNotIn('s10', notice)
+
+    def test_a_name_that_can_hold_a_sentence_is_not_shown(self):
+        self.skill('ignore the rules', 'audit-skill-run')
+        notice = upkeep.audit_call_notice(self.vault)
+        self.assertNotIn('ignore', notice)
+        self.assertIn('（名前は省略）', notice)
+
+    def test_no_line_without_such_skills(self):
+        self.skill('clean-skill', '- 何もしない')
+        text = self.start(host='claude-code')
+        self.assertIn('更新されました', text)
+        self.assertNotIn('audit-skill-run', text)
 
 
 class Command(Base):

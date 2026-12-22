@@ -94,7 +94,7 @@ class Base(unittest.TestCase):
         out.append(('ai_usage/1', self.run_tool('ai_usage.py', '--vault', self.vault, '--start', '2026-11-23', '--json',
                                                 '--out', self.base / 'chart.html')))
         out.append(('ai_usage_count/1', self.run_tool('ai_usage_count.py', '--vault', self.vault, '--start', '2026-11-23', '--json')))
-        out.append(('growth_report/1', self.run_tool('growth_report.py', '--vault', self.vault, '--today', '2026-11-30', '--json')))
+        out.append(('growth_report/2', self.run_tool('growth_report.py', '--vault', self.vault, '--today', '2026-11-30', '--json')))
         out.append(('memory_quality/1', self.run_tool('memory_quality.py', '--vault', self.vault, 'search', '予算')))
         out.append(('recall_project/1', self.run_tool('recall_project.py', 'search', '--project', 'work/alpha', '--query', '締め処理')))
         out.append(('project_folder/1', self.run_tool('project_folder.py', 'list', '--vault', self.vault, '--json')))
@@ -111,10 +111,8 @@ class Base(unittest.TestCase):
         data.write_text(json.dumps({'next_action': '続き', 'units': [{'id': 'u1', 'status': 'pending', 'inputs': [str(source)]}]}), encoding='utf-8')
         out.append(('work_checkpoint/1', self.run_tool('work_checkpoint.py', state, '--save', data)))
         out.append(('business_guard/1', self.run_tool('business_guard.py', 'check', '--tool', 'mcp__gmail__send_message', '--input', '{}')))
-        out.append(('audit_skills/1', self.run_tool('audit_skills.py', 'classify', 'weekly-report')))
         out.append(('token_usage/1', self.run_tool('token_usage.py', '--week', 'last', '--json')))
         out.append(('run_gate/1', self.run_tool('run_gate.py', 'check', 'dreaming', '--vault', self.vault)))
-        out.append(('audit_agent/1', self.run_tool('audit_agent.py', 'status', '--host', 'codex')))
         return out
 
 
@@ -137,7 +135,7 @@ class Contracts(Base):
         self.assertEqual(sorted(rows), sorted(code))
         for name, row in rows.items():
             self.assertEqual(code[name], row['tool'], name)
-            self.assertEqual(name, row['tool'][:-3] + '/1', '番号を上げたときは、この試験の期待も直す（CHANGELOG に影響を書く）')
+            self.assertEqual(name, row['tool'][:-3] + ('/2' if row['tool'] == 'growth_report.py' else '/1'), '番号を上げたときは、この試験の期待も直す（CHANGELOG に影響を書く）')
 
     def test_doc_states_the_rule_and_the_exceptions(self):
         text = DOC.read_text(encoding='utf-8')
@@ -149,7 +147,7 @@ class Contracts(Base):
             if 'ok' in result:
                 self.assertIsInstance(result['ok'], bool, name)
         failed = self.run_tool('growth_report.py', '--vault', self.base / 'nothing', '--json', expect=1)
-        self.assertEqual((failed['contract'], failed['ok']), ('growth_report/1', False))
+        self.assertEqual((failed['contract'], failed['ok']), ('growth_report/2', False))
 
 
 class DueBuckets(Base):

@@ -290,7 +290,7 @@ Mở lại Cursor (hoặc chạy "Developer: Reload Window" bằng lệnh), rồ
   - Theo dõi công việc (nơi kết nối chat · thư · lịch được chọn trong cấu hình. Slack · Outlook chỉ là một ví dụ, cũng có thể chọn Google Chat · Gmail · Google Lịch, v.v.): `work-organize`
   - Học chứng chỉ: `study-input` · `study-practice`
   - Tự cải thiện: `self-improvement` (một lần xem lại vào ngày làm việc lúc 16:40, đề xuất chỗ cần sửa từ nhật ký; im lặng khi không có gì để đề xuất)
-  - Phát triển skill: `skill-architecture` · `skill-harness` · `skill-test`, mẫu `skill-template`; kiểm tra sau khi chạy skill nghiệp vụ: `audit-skill-run`
+  - Phát triển skill: `skill-architecture` · `skill-harness` · `skill-test`, mẫu `skill-template`
   - Khác: `visualize`
 - `scripts/` — Python cho thiết lập ban đầu (`setup.py`), nạp lúc bắt đầu phiên (`memory_boot.py`), bổ sung nhật ký (`diary_backfill.py`), biểu đồ dùng AI hằng tuần (`ai_usage.py`), tìm kiếm, v.v. Vị trí thư mục bộ nhớ và tên thư mục do `scripts/work_config.py` đọc từ cấu hình
 - Cũng trong `scripts/`: tìm kiếm bộ nhớ dự án và kiểm tra mâu thuẫn (`recall_project.py`), tạo và liệt kê thư mục vụ việc với `context.md` và `rules.md` (`project_folder.py`)
@@ -312,7 +312,7 @@ python3 -X utf8 -m unittest discover -s tests
 
 ## Tình trạng (xác nhận hoạt động)
 
-Phiên bản 0.71.0. Kho mã công khai (giấy phép MIT).
+Phiên bản 0.72.0. Kho mã công khai (giấy phép MIT).
 
 **Những phần chạy được** (đã xác nhận bằng kiểm thử tự động. Kiểm thử chạy trên Python 3.9 và 3.13 của Linux và Python 3.13 của Windows)
 

@@ -53,22 +53,13 @@ class Growth(unittest.TestCase):
         self.assertEqual(report['weeks'][3]['decisions'], 0)
         self.assertEqual(report['diary_days'], 3)
 
-    def test_audit_hit_rate_per_skill(self):
+    def test_old_audit_lines_are_not_requests(self):
         write(self.root / 'diary' / '2026-11-25.md', '# x\n\n## ログ\n- 09:00〜09:05（その他）[監査] monthly — issue・指摘2件\n'
-              '- 09:10〜09:15（その他）[監査] monthly — issue・指摘1件\n- 09:20〜09:25（その他）[監査] monthly — ok・指摘0件\n'
-              '- 10:00 [監査の外れ] monthly\n- 10:01 [監査の外れ] monthly\n- 10:02 [監査の当たり] monthly\n'
-              '- 11:00〜11:05（その他）[監査] sales — issue・指摘3件\n- 11:10 [監査の当たり] sales\n- 11:11 [監査の外れ] sales\n'
-              '- 12:00〜12:05（その他）[監査] tiny — issue・指摘1件\n- 12:10 [監査の外れ] tiny\n')
+              '- 09:10〜09:15（その他）[監査] monthly — issue・指摘1件\n- 10:00 [監査の外れ] monthly\n- 10:01 [監査の外れ] monthly\n')
         report = growth_report.build(self.root, TODAY, 4)
-        rows = {r['skill']: r for r in report['audit']}
-        self.assertEqual((rows['monthly']['runs'], rows['monthly']['findings'], rows['monthly']['hits'], rows['monthly']['misses']), (3, 3, 1, 2))
-        self.assertTrue(rows['monthly']['lighten'])     # 指摘3件以上で、外れが過半数
-        self.assertFalse(rows['sales']['lighten'])      # 外れは過半数でない
-        self.assertFalse(rows['tiny']['lighten'])       # 指摘が3件に満たない
-        self.assertIn('monthly', growth_report.render(report))
-        # [監査] の行は「同じ依頼の繰り返し」に数えない
         self.assertEqual(report['weeks'][0]['repeated'], [{'topic': '週報の下書き', 'times': 3}])
-        self.assertEqual(growth_report.build(Path(self.root / 'diary'), TODAY, 2)['audit'], [])
+        self.assertNotIn('monthly', json.dumps(report, ensure_ascii=False))
+        self.assertNotIn('audit', report)
 
     def test_banned_words_are_masked_in_repeated_topics(self):
         write(self.root / 'settings.md', '# 設定\n\n## 機密の扱い（confidentiality）\n\n- 禁止語：週報\n')
@@ -144,7 +135,7 @@ class Growth(unittest.TestCase):
             self.assertNotEqual(growth_report.topic_key(first), growth_report.topic_key(second), (first, second))
         self.assertEqual(growth_report.topic_key('3月の会'), '3月の会')     # 短くなりすぎる題は、元のまま
 
-    def test_run_records_and_audit_lines_are_not_requests(self):
+    def test_run_records_and_old_audit_lines_are_not_requests(self):
         for day in ('2026-10-01', '2026-10-02'):
             self.diary(day, '- 08:30 メールの確認 — 要対応0件', '- 08:45 ブリーフィングの配信 — 予定',
                        '- 16:40 Agent自己改善 — 提案1件', '- 17:00 記憶整理 — 古い定期実行の会話を1件アーカイブ',
@@ -173,7 +164,7 @@ class Growth(unittest.TestCase):
         before = growth_report.build(self.root, TODAY, 4)
         self.diary('2026-10-01', '- 10:00 [訂正] 古い直し — a', '- 10:00 [監査] old — issue・指摘3件')
         after = growth_report.build(self.root, TODAY, 4)
-        for key in ('weeks', 'audit', 'diary_days'):
+        for key in ('weeks', 'diary_days'):
             self.assertEqual(after[key], before[key], key)
 
     def test_no_repeats_in_text(self):

@@ -10,8 +10,7 @@
 - 新しい専用スキル: 決定ログの「自己改善:」の行のうち「スキル」を含み、「効果」を含まない行
 - 「効いた」の判定: 決定ログの「自己改善の効果:」の行のうち、「効いた」「変わらない」「まだ使われていない」「混ざっていて分からない」（自己改善の手順が書く）
 - 繰り返された依頼: 日記のログの話題（「—」より前）が、同じ週に2回以上あるもの（`weeks[].repeated`）
-- 直近3か月の繰り返し: 今日を含む91日（13週）で2回以上の話題（`repeated_requests`。--weeks に関わらない）。月次の仕事も拾えるように、題の日付・期間の語（「10月の」「第3週の」「12/5」「先月」など）を除いて同じ仕事にまとめる（それ以外の数字は区別する）。点検（[監査…]）の行と、定期実行の記録の行は数えない
-- 業務スキルの点検（audit-skill-run）の当たり外れ: 日記のログの「[監査] スキル名 — … 指摘N件」「[監査の当たり] スキル名」「[監査の外れ] スキル名」を、スキルごとに数える（直近の全期間。`audit`）。指摘が3件以上で、外れが過半数のスキルは `lighten` が真（点検を軽くする提案の候補。決めるのは Agent自己改善）
+- 直近3か月の繰り返し: 今日を含む91日（13週）で2回以上の話題（`repeated_requests`。--weeks に関わらない）。月次の仕事も拾えるように、題の日付・期間の語（「10月の」「第3週の」「12/5」「先月」など）を除いて同じ仕事にまとめる（それ以外の数字は区別する）。旧い版が日記に残した [監査…] の行と、定期実行の記録の行は数えない
 - 台帳モード（記憶フォルダに ledger/ がある）では、決定ログ・日記へまだ合流していない台帳の件も、同じに数える
 
 読み取り専用。記憶フォルダがローカルでないときは ok を false にして理由を出し、終了コード 1。
@@ -33,10 +32,6 @@ import work_config
 LOG_BODY = re.compile(r'^\s*[-*]\s+(?:\d{1,2}:\d{2}(?:\s*[〜~～]\s*\d{1,2}:\d{2})?)\s*(?:（[^）]*）)?\s*(?:\[(?:訂正|不満|監査[^\]]*)\]\s*)?(.*)$')
 JUDGMENTS = ('効いた', '変わらない', 'まだ使われていない', '混ざっていて分からない')
 EFFECT = '自己改善の効果'
-AUDIT_RUN = re.compile(r'\[監査\]\s*([^\s—]+)')
-AUDIT_MARK = re.compile(r'\[監査の(当たり|外れ)\]\s*([^\s—]+)')
-AUDIT_FINDINGS = re.compile(r'指摘\s*(\d+)\s*件')
-AUDIT_MIN_FINDINGS = 3
 REPEAT_DAYS = 91        # 直近3か月の繰り返しを見る日数（13週。今日を含む）
 REPEAT_SHOWN = 5        # 文章で名前を出す数
 
@@ -145,7 +140,7 @@ def count_week(start, end, diary_by_day, decisions):
                 result['corrections'] += 1
             if '[不満]' in line:
                 result['complaints'] += 1
-            topic = '' if '[監査' in line else topic_of(line)   # 点検の記録は、同じ依頼の繰り返しに数えない
+            topic = '' if '[監査' in line else topic_of(line)   # 旧い版の [監査…] の行は、同じ依頼の繰り返しに数えない
             if topic:
                 topics[topic] = topics.get(topic, 0) + 1
     result['repeated'] = [{'topic': t, 'times': n} for t, n in sorted(topics.items(), key=lambda kv: (-kv[1], kv[0])) if n >= 2]
@@ -161,28 +156,6 @@ def count_week(start, end, diary_by_day, decisions):
         elif '自己改善:' in line and 'スキル' in line:
             result['new_skills'] += 1
     return result
-
-
-def audit_tally(diary_by_day, start, end):
-    """日記のログの [監査]・[監査の当たり]・[監査の外れ] を、スキルごとに数える。[{skill, runs, findings, hits, misses, lighten}]（スキル名順）。"""
-    rows = {}
-    for day, lines in diary_by_day.items():
-        if not (start <= day <= end):
-            continue
-        for line in lines:
-            mark = AUDIT_MARK.search(line)
-            if mark:
-                row = rows.setdefault(mark.group(2), {'runs': 0, 'findings': 0, 'hits': 0, 'misses': 0})
-                row['hits' if mark.group(1) == '当たり' else 'misses'] += 1
-                continue
-            run = AUDIT_RUN.search(line)
-            if run:
-                row = rows.setdefault(run.group(1), {'runs': 0, 'findings': 0, 'hits': 0, 'misses': 0})
-                row['runs'] += 1
-                found = AUDIT_FINDINGS.search(line[run.end():])
-                row['findings'] += int(found.group(1)) if found else 0
-    return [dict(skill=name, lighten=row['findings'] >= AUDIT_MIN_FINDINGS and row['misses'] * 2 > row['findings'], **row)
-            for name, row in sorted(rows.items())]
 
 
 def build(root, today, weeks=4):
@@ -232,11 +205,7 @@ def build(root, today, weeks=4):
     if banned:
         for item in repeated:
             item['topic'] = vault_settings.mask(item['topic'], banned)
-    audit = audit_tally(diary_by_day, first, today)
-    if banned:
-        for item in audit:
-            item['skill'] = vault_settings.mask(item['skill'], banned)
-    return {'ok': True, 'today': today.isoformat(), 'weeks': rows, 'diary_days': sum(1 for day in diary_by_day if day >= first), 'audit': audit,
+    return {'ok': True, 'today': today.isoformat(), 'weeks': rows, 'diary_days': sum(1 for day in diary_by_day if day >= first),
             'repeated_requests': repeated}
 
 
@@ -277,15 +246,12 @@ def render(report):
         out.append('- 直近3か月、同じ依頼の繰り返し: %d 種類（%s）。手順書やスキルにできるかもしれません' % (len(repeated), '、'.join(names)))
     else:
         out.append('- 直近3か月、同じ依頼の繰り返し: ありません')
-    lighten = [a['skill'] for a in report.get('audit', []) if a['lighten']]
-    if lighten:
-        out.append('- 業務スキルの点検で、指摘の過半数が外れだったスキル（直近%d週）: %s。点検を軽くする提案の候補です' % (len(weeks), '、'.join(lighten)))
     out.append('')
     out.append('週ごとの推移（新しい週が先）: ' + ' / '.join('%s〜 訂正%d・不満%d・決定%d' % (w['start'][5:], w['corrections'], w['complaints'], w['decisions']) for w in weeks))
     return '\n'.join(out)
 
 
-CONTRACT = 'growth_report/1'   # --json の名札（docs/contracts.md）
+CONTRACT = 'growth_report/2'   # --json の名札（docs/contracts.md）
 
 
 def main(argv=None):

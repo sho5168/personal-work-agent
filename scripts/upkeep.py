@@ -19,12 +19,14 @@
 - 前に見た版は ~/.work-agent/upkeep.json（設定ファイルと同じ場所。環境変数 WORK_AGENT_CONFIG があればその隣）に、プラグインごとに記録する。
 """
 import argparse
+import hashlib
 import json
+import os
+import re
 import shutil
 import sys
 from pathlib import Path
 
-import audit_agent
 import model_catalog
 import plugin_identity
 import upkeep_rules
@@ -376,6 +378,50 @@ def fixed_summary(report):
     return '・'.join(parts)
 
 
+# ---- 外した監査の後始末 ---------------------------------------------------------------
+
+AUDITOR_MARK = re.compile(r'^# pwa-managed: pwa-auditor v\d+ sha256=([0-9a-f]{64})\s*$')
+
+
+def retire_codex_auditor(now=None):
+    """前の版が Codex へ写した監査係（pwa-auditor.toml）が、写したままなら控えへ移す。自分で直した・印の無い・別のファイル・リンクは残す。
+    例外は出さない。移したら控えの Path、ほかは None。"""
+    try:
+        home = Path(os.environ.get('CODEX_HOME') or Path.home() / '.codex')
+        path = home / 'agents' / 'pwa-auditor.toml'
+        if path.is_symlink() or not path.is_file():
+            return None
+        head, _, body = path.read_text(encoding='utf-8-sig').replace('\r\n', '\n').partition('\n')
+        found = AUDITOR_MARK.match(head)
+        if not found or found.group(1) != hashlib.sha256(body.encode('utf-8')).hexdigest():
+            return None
+        from datetime import datetime
+        stamp = (now or datetime.now()).strftime('%Y%m%d-%H%M%S')
+        folder = home / 'personal-work-agent' / 'backups'
+        folder.mkdir(parents=True, exist_ok=True)
+        backup = vault_tools.free_name(folder / ('pwa-auditor-%s.toml' % stamp), before_suffix=True)
+        shutil.move(str(path), str(backup))
+        return backup
+    except Exception:
+        return None
+
+
+def audit_call_notice(vault):
+    """外した audit-skill-run を呼ぶ行が残る専用スキルを知らせる1行。無い・読めないときは None。専用スキルは書き換えない。
+    フォルダの名前はデータの区切りの外に出るので、文章を書ける形（空白や記号入り）のものは出さない。"""
+    try:
+        import work_skills
+        names = [item['dir'] if re.match(r'[\w-]{1,64}\Z', item['dir']) else '（名前は省略）' for item in work_skills.vault_skills(vault)
+                 if 'audit-skill-run' in (work_skills.read_text(item['path'] / 'SKILL.md', 100000) or '')]
+    except Exception:
+        return None
+    if not names:
+        return None
+    return ('[形の維持] 次の専用スキルに、外した監査（audit-skill-run）を呼ぶ行が残っています: %s。その行は飛ばして進めてよい。'
+            '利用者に1回だけ、その行を外してよいかを尋ね、'
+            '「はい」のあとに直す。' % '・'.join(names[:10]))
+
+
 # ---- セッション開始（hook.py の部品 upkeep） ---------------------------------------------
 
 def update_notice(old, new, plugin):
@@ -406,7 +452,7 @@ def _session_start_text(host, source):
         return None   # 初回設定の前・フォルダを開けないときは、何もしない（版も記録しない）
     lines = []
     if host == 'codex':
-        audit_agent.refresh()   # 写したままの古い監査係だけ、控えを取って新しい版へ（静かに。無い・自分で直したものには触れない）
+        retire_codex_auditor()   # 写したままの監査係だけ、控えへ移す（静かに。無い・自分で直したものには触れない）
     fixed = fixed_summary(run(vault))
     if fixed:
         lines.append('[形の維持] 更新のあとの形に自動で合わせました: %s。' % fixed)
@@ -420,6 +466,9 @@ def _session_start_text(host, source):
                 except OSError:
                     return '\n'.join(lines) or None   # 記録できないときは促さない（毎回促さない）
                 lines.append(update_notice(seen, current, plugin_identity.name()))
+                notice = audit_call_notice(vault)
+                if notice:
+                    lines.append(notice)
     return '\n'.join(lines) or None
 
 

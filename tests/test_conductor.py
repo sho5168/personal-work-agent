@@ -78,21 +78,6 @@ class Conductor(unittest.TestCase):
             self.assertIn('`%s`' % name, conductor.source_text())
             self.assertIn(name, hook)
 
-    def test_audit_rule_survives_each_entrance_once(self):
-        entrypoints = [conductor.hook_text(host) for host in ('claude-code', 'codex')]
-        entrypoints.extend([conductor.mdc_text(), conductor.source_text(), conductor.skill_text()])
-        for text in entrypoints:
-            self.assertEqual(text.count('同梱の `audit-skill-run` で、その実行の漏れを1回だけ点検する。'), 1)
-            self.assertIn('次の業務スキルに進む前、または利用者へ完了を報告する前に', text)
-
-    def test_audit_procedure_lives_in_audit_skill_run(self):
-        text = (ROOT / 'skills' / 'audit-skill-run' / 'SKILL.md').read_text(encoding='utf-8')
-        for needle in ('点検そのものは点検しない（再点検しない）', 'audit_skills.py classify', 'audit_skills.py set',
-                       '1回だけ「このスキルを業務スキルとして', 'pwa-auditor', 'pwa_auditor', '[監査] <スキル名> — ok・指摘0件',
-                       '[監査の当たり]', '[監査の外れ]', 'audit_gate.py begin', 'audit_gate.py submit',
-                       '複数の業務をまとめて始めない', '自動の管理が止まっている', '次の業務スキルに進む前、または利用者へ完了を報告する前に'):
-            self.assertIn(needle, text)
-
     def test_cursor_manifest_loads_rules(self):
         data = json.loads((ROOT / '.cursor-plugin' / 'plugin.json').read_text(encoding='utf-8'))
         self.assertEqual(data.get('rules'), './rules/')

@@ -1,5 +1,5 @@
 {
-  "description": "セッション開始で、記憶フォルダの要点と書く規則と出力形式の規則を入れる。依頼ごとに、関係しそうな記憶を最大3行だけ先回りで渡す。あわせて、MCP の道具の実行の直前に、業務ルール（business-rules.md）の（guard）の欄を点検し、止める（Codex は確認を求められないので、確認が要るときは文脈で促すだけ）。 Codexで業務スキル（スキルの印か設定の一覧で決める）の開始を検知し、未監査なら次の業務と完了報告を止める。",
+  "description": "セッション開始で、記憶フォルダの要点と書く規則と出力形式の規則を入れる。依頼ごとに、関係しそうな記憶を最大3行だけ先回りで渡す。あわせて、MCP の道具の実行の直前に、業務ルール（business-rules.md）の（guard）の欄を点検し、止める（Codex は確認を求められないので、確認が要るときは文脈で促すだけ）。",
   "hooks": {
     "SessionStart": [
       {
@@ -31,50 +31,6 @@
             "type": "command",
             "command": "python3 -X utf8 \"${PLUGIN_ROOT}/scripts/hook.py\" pre-tool --host codex 2>/dev/null || py -3 -X utf8 \"${PLUGIN_ROOT}/scripts/hook.py\" pre-tool --host codex 2>/dev/null || python -X utf8 \"${PLUGIN_ROOT}/scripts/hook.py\" pre-tool --host codex 2>/dev/null || true",
             "timeout": 5
-          }
-        ]
-      },
-      {
-        "matcher": "^(Bash|Skill|Read|read_file|exec_command)$",
-        "hooks": [
-          {
-            "type": "command",
-            "timeout": 5,
-            "command": "python3 -B -X utf8 \"${PLUGIN_ROOT}/scripts/audit_gate.py\" 2>/dev/null || py -3 -B -X utf8 \"${PLUGIN_ROOT}/scripts/audit_gate.py\" 2>/dev/null || python -B -X utf8 \"${PLUGIN_ROOT}/scripts/audit_gate.py\" 2>/dev/null || true"
-          }
-        ]
-      }
-    ],
-    "PostToolUse": [
-      {
-        "matcher": "^(Bash|Skill|Read|read_file|exec_command)$",
-        "hooks": [
-          {
-            "type": "command",
-            "timeout": 5,
-            "command": "python3 -B -X utf8 \"${PLUGIN_ROOT}/scripts/audit_gate.py\" 2>/dev/null || py -3 -B -X utf8 \"${PLUGIN_ROOT}/scripts/audit_gate.py\" 2>/dev/null || python -B -X utf8 \"${PLUGIN_ROOT}/scripts/audit_gate.py\" 2>/dev/null || true"
-          }
-        ]
-      }
-    ],
-    "Stop": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "timeout": 5,
-            "command": "python3 -B -X utf8 \"${PLUGIN_ROOT}/scripts/audit_gate.py\" 2>/dev/null || py -3 -B -X utf8 \"${PLUGIN_ROOT}/scripts/audit_gate.py\" 2>/dev/null || python -B -X utf8 \"${PLUGIN_ROOT}/scripts/audit_gate.py\" 2>/dev/null || true"
-          }
-        ]
-      }
-    ],
-    "Interrupt": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "timeout": 3,
-            "command": "python3 -B -X utf8 \"${PLUGIN_ROOT}/scripts/audit_gate.py\" 2>/dev/null || py -3 -B -X utf8 \"${PLUGIN_ROOT}/scripts/audit_gate.py\" 2>/dev/null || python -B -X utf8 \"${PLUGIN_ROOT}/scripts/audit_gate.py\" 2>/dev/null || true"
           }
         ]
       }

@@ -16,7 +16,6 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / 'scripts'))
 
 import helpers  # noqa: E402
-import audit_gate  # noqa: E402
 import business_rules  # noqa: E402
 import growth_report  # noqa: E402
 import memory_append  # noqa: E402
@@ -150,27 +149,6 @@ class DoctorHooks(unittest.TestCase):
         self.assertTrue(result['ok'] if isinstance(result, dict) else result)
         self.assertTrue(calls[0][3].endswith('hook.py'), calls[0])
         self.assertEqual(calls[0][4:], ['session-start', '--host', 'claude-code'])
-
-
-class AuditGateRobust(unittest.TestCase):
-    def event(self, payload):
-        return {'tool_input': {'command': 'python audit_gate.py submit abc file.json'},
-                'tool_response': {'output': audit_gate.MARK + payload}}
-
-    def test_malformed_receipts_are_ignored(self):
-        for payload in ('zz'[:0] + 'abc', 'ff', '5b5d', '7b7d', '5b315d'):   # 奇数桁・UTF-8 でない・[]・{}・1要素
-            self.assertIsNone(audit_gate.receipt(self.event(payload)), payload)
-
-    def test_valid_receipt_is_read(self):
-        import json
-        packet = json.dumps(['0' * 32, {'a': 1}]).encode().hex()
-        self.assertEqual(audit_gate.receipt(self.event(packet)), ['0' * 32, {'a': 1}])
-
-    def test_submit_without_file_argument_exits_cleanly(self):
-        done = subprocess.run([sys.executable, '-X', 'utf8', str(ROOT / 'scripts' / 'audit_gate.py'), 'submit', '0' * 32],
-                              capture_output=True, encoding='utf-8')
-        self.assertNotIn('Traceback', done.stderr)
-        self.assertNotEqual(done.returncode, 0)
 
 
 if __name__ == '__main__':

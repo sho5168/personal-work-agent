@@ -75,9 +75,9 @@ Remembers decisions, preferences and how you work in your own folder, so you sto
 <tr>
 <td colspan="2" valign="top">
 
-### ✅ + Business-skill audit: hand off important work without mistakes
+### ✅ + Complex work, split into skills by role: keep the quality up
 
-Each time a business skill you chose to audit runs, a lightweight auditor checks every step of its procedure as done / not done / can't verify, with evidence. If nothing was missed it stays silent; if something was, it only reports (it never fixes things on its own).
+Work that one skill can handle stays as one skill. Complex work is split into skills by role, such as gather, calculate, write and check, which run in order to finish the job. This avoids the drop in quality that comes from packing everything into one skill. You only ever ask one entry skill.
 
 </td>
 </tr>
@@ -151,9 +151,9 @@ In the app, add the same marketplace from `/plugins` and install Personal Work A
 
 ## How it works
 
-Whatever the entrance, a single session-start hook reads your memory folder, and the four pillars and the business-skill audit run on the same foundation. Your memory lives only in your own folder.
+Whatever the entrance, a single session-start hook reads your memory folder, and the four pillars run on the same foundation. Your memory lives only in your own folder.
 
-![Architecture: entry points, a single hook, four pillars (scheduled runs, learning support, skill development, memory), the business-skill audit band, the foundation and the memory folder, plus the separate one-memory repository](docs/images/architecture.en.png)
+![Architecture: entry points, a single hook, four pillars (scheduled runs, learning support, skill development, memory), the foundation and the memory folder, plus the separate one-memory repository](docs/images/architecture.en.png)
 
 ![A day with the agent: morning briefing, remembering during the day, tidying at night, a new skill every week](docs/images/daily-rhythm.svg)
 
@@ -276,7 +276,7 @@ Yes. Your memory is files in your own folder, so you can keep using the same mem
 
 ## Status
 
-Version 0.71.0. Public repository (MIT License).
+Version 0.72.0. Public repository (MIT License).
 
 ## License
 
