@@ -27,6 +27,7 @@ ROOT_FILE_KEYS = ('tasks', 'business_rules')      # 直下に置いてよい（�
 KEY_HEADINGS = ('タスク管理ファイルの例外', '予定', 'メールの権限')   # 業務ルールのファイルが無いときの代わり（replaced_headings）
 BUSINESS_CAP = 2500          # セッション開始へ入れる業務ルールの文字数の上限
 BUSINESS_CAP_CODEX = 1500    # Codex は文脈全体を短く切るので、業務ルールも短く
+BUSINESS_MIN_CODEX = 700     # 約束や確認を足しても、業務ルールはこれより短くしない
 VAULT_FOLDER_NAME = 'Agent Memory'   # 新しく作るときの既定。旧い PersonalAgent が同じ場所にあれば、setup が使う（名前は変えない）
 
 CONNECTOR_SKILLS_NOTE = ('あなた専用のスキルは、記憶フォルダの skills/ フォルダの一覧をコネクタで読み、話題に合うものの SKILL.md を開いて使う'
@@ -69,7 +70,8 @@ def rules_sections(vault, names, host):
     question = work_skills.trust_question(vault, names, host)
     if question:
         found.append(question)
-    cap = BUSINESS_CAP_CODEX if host == 'codex' else BUSINESS_CAP
+    # Codex は文脈全体が短いので、区切りの外に足した約束と確認の分だけ、業務ルールを短くする（記憶のデータの枠を減らさない）
+    cap = max(BUSINESS_CAP_CODEX - sum(len(s) for s in found), BUSINESS_MIN_CODEX) if host == 'codex' else BUSINESS_CAP
     text = business_rules.injection(vault, names, cap=cap, plugin=plugin_name())
     if text:
         banned = vault_settings.load(vault)['banned']   # 禁止語は、ここでも伏せる
