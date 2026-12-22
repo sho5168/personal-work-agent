@@ -62,6 +62,11 @@ class Catalog(unittest.TestCase):
         self.assertEqual(model_catalog.extract_slugs(FIXTURE),
                          ['gpt-6.3-astra', 'gpt-6.2-astra', 'gpt-6-astra', 'gpt-6.2-sol', 'gpt-6.1-sol', 'gpt-6.1-terra', 'gpt-6-luna', 'gpt-4'])
 
+    def test_links_and_images_are_not_model_names(self):
+        page = ('![a](/images/gpt-6.3-astra-block.png) [b](#gpt-55-retirement) <img src="/x/gpt-61-sol.webp"> '
+                '## Retirement {#gpt-6-astra-texture} https://example.com/gpt-61-terra and gpt-6-luna')
+        self.assertEqual(model_catalog.extract_slugs(page), ['gpt-6-luna'])
+
     def test_diff_reports_new_and_removed(self):
         listed = [s for s in model_catalog.extract_slugs(FIXTURE) if s != 'gpt-4']
         self.assertEqual(model_catalog.diff(listed), ([], []))
