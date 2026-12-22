@@ -1,6 +1,6 @@
 {
   "name": "personal-work-agent",
-  "version": "0.66.2",
+  "version": "0.67.0",
   "description": "Personal Work Agent keeps your preferences, decisions, and work routines in a folder you control so you can pick up where you left off. It also helps you study for certification exams. The included dream skill also tidies the built-in memory of Claude Code and Codex.",
   "license": "MIT",
   "author": {
