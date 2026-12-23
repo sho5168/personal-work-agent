@@ -126,3 +126,4 @@ front matter に `disable-model-invocation: true` を書いたスキルは、人
 | skill-harness | スキル開発 | スキルの試験ケースを用意し、1回実行して証拠を残す手順 |
 | skill-template | スキル開発 | あなた専用のスキルを作るときの雛形 |
 | skill-test | スキル開発 | スキルの実行結果を、期待値と照合して合否を返す手順 |
+| tidy-refactor | スキル開発 | コードを「1部品1仕事・小さく明示した約束でつなぐ」形へ整理・リファクタリングする手順 |
