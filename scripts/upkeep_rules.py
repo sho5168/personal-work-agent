@@ -256,6 +256,7 @@ NO_RULE = {
     'removed-task-screen': 'タスクの画面は、規則の対象になる定期実行を持たなかった。設定の calendar_url は CONFIG_REMOVED_KEYS で外す。記憶フォルダの予定ファイルは、利用者のファイルなので消さない（読まないだけ）',
     'vault-folder-name': '新しく作る記憶フォルダの既定の名前を Agent Memory にした（旧い既定は AgentMemory・PersonalAgent）。既にある記憶フォルダの名前は変えない・動かさない。候補の一覧では、同じ場所に旧い名前のフォルダがあればそれを出す。直す規則は無い',
     'removed-audit': '業務スキルの監査は外した（0.72.0）。設定ファイルの節「監査する業務スキル（audit）」とスキルの metadata の audit の印は、読まないだけ。利用者の文章なので消さない',
+    'merged-skills': '手順書を統合した（0.78.0。study-input・study-practice は study、memory-index は memory-conventions、work-organize は work）。定期実行も設定もこの名前を持たないので、直す規則は無い。専用スキルに旧い名前が残っていても、利用者の文章なので書き換えない',
     'removed-domain-modules': '設定に残った表・職種の行は、読まないだけ。利用者の文章なので消さない',
 }
 

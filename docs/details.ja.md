@@ -296,7 +296,7 @@ Cursor を開き直す（またはコマンドで「Developer: Reload Window」�
 - `skills/` — 手順書（1つのプラグインに統合済み）
   - 記憶（作法が正は `memory-conventions`）
     - `memory-conventions` — 記憶の読み書きの作法（設定ファイル、正本の決め方、読む順、書く先と形式、出どころと確かさ）。どの環境でも正
-    - `memory-index` — 記憶全体の目次（index）の作り方と保ち方
+    - `memory-conventions/references/index.md` — 記憶全体の目次（index）の作り方と保ち方
     - `dreaming` — 記憶整理（旧名は夜間の整理）
   - `briefing` — 朝の「今日の予定」を記憶フォルダと設定から組み立てて届ける。起こすのは入口の定期実行（`docs/scheduling.md`）
   - `mail-check` — 受信トレイを読み、返事や対応が要るメールだけを最大5行で知らせる（読むだけ。送信・返信・削除・整理はしない）。朝の「今日の予定」にも差し込める。起こすのは入口の定期実行
@@ -305,8 +305,8 @@ Cursor を開き直す（またはコマンドで「Developer: Reload Window」�
   - `work-setup` — `setup` に続く設定（呼び方・定期実行の一覧・使うツール・予定とメールの扱い）。`setup` から止まらずにつながる
   - `agent-core` — エージェントの役割と約束の土台（口調・予定・メール・取り消せない操作・外部の本文の扱い・入口の交換可能性）
   - `work` — 分野別の手順（仕事の記録）。固有の名前や場所は設定ファイルで決める。案件の記憶も検索し、矛盾があれば確かめる
-  - 業務フォロー（チャット・メール・予定の接続先は設定で選ぶ。Slack・Outlook は例の1つで、Google Chat・Gmail・Google カレンダーなども選べる）：`work-organize`
-  - 資格学習：`study-input`・`study-practice`
+  - 業務フォロー（チャット・メール・予定の接続先は設定で選ぶ。Slack・Outlook は例の1つで、Google Chat・Gmail・Google カレンダーなども選べる）：`work`
+  - 資格学習：`study`
   - Agent自己改善：`self-improvement`（平日 16:40 に日記から直し所を提案する。提案が無い日は静か）
   - スキル開発：`skill-architecture`・`skill-harness`・`skill-test`、雛形 `skill-template`、整理・リファクタリング `tidy-refactor`
   - その他：`visualize`
@@ -329,7 +329,7 @@ python3 -X utf8 -m unittest discover -s tests
 
 ## 状態（動作確認）
 
-バージョン 0.77.0。公開リポジトリ（MIT ライセンス）。
+バージョン 0.78.0。公開リポジトリ（MIT ライセンス）。
 
 **動くもの**（自動テストで確かめている。テストは Linux の Python 3.9・3.13 と Windows の Python 3.13 で動く）
 

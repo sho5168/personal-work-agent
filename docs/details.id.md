@@ -279,7 +279,7 @@ Perbedaannya:
 - `skills/` — prosedur (sudah digabung menjadi satu plugin)
   - Memori (aturan acuannya `memory-conventions`)
     - `memory-conventions` — aturan membaca dan menulis memori (berkas pengaturan, cara menentukan sumber acuan, urutan membaca, tujuan dan format penulisan, asal dan tingkat kepastian). Menjadi acuan di lingkungan mana pun
-    - `memory-index` — cara membuat dan menjaga daftar isi (index) seluruh memori
+    - `memory-conventions/references/index.md` — cara membuat dan menjaga daftar isi (index) seluruh memori
     - `dreaming` — perapian memori malam hari
   - `briefing` — menyusun dan mengirim "agenda hari ini" pagi hari dari folder memori dan pengaturan. Pemicunya adalah eksekusi berkala pintu masuk (`docs/scheduling.md`)
   - `mail-check` — membaca kotak masuk dan memberi tahu dalam paling banyak 5 baris hanya surel yang perlu dibalas atau ditangani (hanya dibaca. Tidak mengirim, membalas, menghapus, maupun merapikan). Juga dapat disisipkan ke "agenda hari ini" pagi hari. Pemicunya adalah eksekusi berkala pintu masuk
@@ -288,8 +288,8 @@ Perbedaannya:
   - `work-setup` — pengaturan lanjutan setelah `setup` (sebutan, daftar bernomor eksekusi berkala, alat, penanganan agenda dan surel). Menyambung dari `setup` tanpa berhenti
   - `agent-core` — landasan peran dan janji agen (nada bicara · agenda · surel · tindakan yang tidak bisa dibatalkan · penanganan teks eksternal · kemampuan menukar pintu masuk)
   - `work` — prosedur per bidang (catatan pekerjaan). Nama dan tempat khusus ditentukan di berkas pengaturan. Ia juga mencari di memori proyek dan memeriksa pertentangan.
-  - Penelusuran pekerjaan (tujuan koneksi obrolan · surel · agenda dipilih di pengaturan. Slack · Outlook hanyalah salah satu contoh, Google Chat · Gmail · Google Kalender dan lainnya juga dapat dipilih): `work-organize`
-  - Belajar sertifikasi: `study-input` · `study-practice`
+  - Penelusuran pekerjaan (tujuan koneksi obrolan · surel · agenda dipilih di pengaturan. Slack · Outlook hanyalah salah satu contoh, Google Chat · Gmail · Google Kalender dan lainnya juga dapat dipilih): `work`
+  - Belajar sertifikasi: `study`
   - Peningkatan diri: `self-improvement` (tinjauan pada hari kerja pukul 16:40 yang mengusulkan perbaikan dari buku harian Anda; diam bila tidak ada usulan)
   - Pengembangan skill: `skill-architecture` · `skill-harness` · `skill-test`, templat `skill-template`
   - Lainnya: `visualize`
@@ -313,7 +313,7 @@ python3 -X utf8 -m unittest discover -s tests
 
 ## Status (pemeriksaan operasi)
 
-Versi 0.77.0. Repositori publik (lisensi MIT).
+Versi 0.78.0. Repositori publik (lisensi MIT).
 
 **Yang berjalan** (dipastikan dengan uji otomatis. Uji berjalan di Python 3.9 dan 3.13 pada Linux dan Python 3.13 pada Windows)
 

@@ -279,7 +279,7 @@ Cursor를 다시 열고(또는 "Developer: Reload Window" 실행), 새 대화에
 - `skills/` — 절차서(하나의 플러그인으로 통합됨)
   - 기억(규범은 `memory-conventions`가 원본)
     - `memory-conventions` — 기억을 읽고 쓰는 규범(설정 파일, 원본을 정하는 방법, 읽는 순서, 쓰는 위치와 형식, 출처와 확실성). 어떤 환경에서도 원본
-    - `memory-index` — 기억 전체의 목차(index)를 만들고 유지하는 방법
+    - `memory-conventions/references/index.md` — 기억 전체의 목차(index)를 만들고 유지하는 방법
     - `dreaming` — 밤 기억 정리
   - `briefing` — 아침의 "오늘의 일정"을 기억 폴더와 설정으로 구성하여 전달합니다. 실행시키는 것은 진입점의 정기 실행(`docs/scheduling.md`)
   - `mail-check` — 받은편지함을 읽고 답장이나 대응이 필요한 메일만 최대 5줄로 알려 줍니다(읽기만. 전송·답장·삭제·정리는 하지 않음). 아침의 "오늘의 일정"에도 끼워 넣을 수 있습니다. 실행시키는 것은 진입점의 정기 실행
@@ -288,8 +288,8 @@ Cursor를 다시 열고(또는 "Developer: Reload Window" 실행), 새 대화에
   - `work-setup` — `setup`에 이어지는 설정(호칭·정기 실행 목록·도구·일정과 메일 처리). `setup`에서 멈추지 않고 이어집니다
   - `agent-core` — 에이전트의 역할과 약속의 토대(말투·일정·메일·되돌릴 수 없는 작업·외부 본문의 취급·진입점의 교체 가능성)
   - `work` — 분야별 절차(업무 기록). 고유한 이름이나 위치는 설정 파일에서 정합니다. 프로젝트의 기억도 검색하고 모순이 없는지 확인합니다.
-  - 업무 후속 관리(채팅·메일·일정의 연결 대상은 설정에서 고릅니다. Slack·Outlook은 예시 중 하나이며 Google Chat·Gmail·Google 캘린더 등도 고를 수 있음): `work-organize`
-  - 자격증 학습: `study-input`·`study-practice`
+  - 업무 후속 관리(채팅·메일·일정의 연결 대상은 설정에서 고릅니다. Slack·Outlook은 예시 중 하나이며 Google Chat·Gmail·Google 캘린더 등도 고를 수 있음): `work`
+  - 자격증 학습: `study`
   - 에이전트 자기 개선: `self-improvement`(평일 16:40에 일기에서 고칠 점을 제안. 제안이 없는 날은 조용함)
   - 스킬 개발: `skill-architecture`·`skill-harness`·`skill-test`, 틀 `skill-template`
   - 기타: `visualize`
@@ -313,7 +313,7 @@ python3 -X utf8 -m unittest discover -s tests
 
 ## 상태(동작 확인)
 
-버전 0.77.0. 공개 저장소(MIT 라이선스).
+버전 0.78.0. 공개 저장소(MIT 라이선스).
 
 **동작하는 것**(자동 테스트로 확인. 테스트는 Linux의 Python 3.9·3.13과 Windows의 Python 3.13에서 실행됨)
 

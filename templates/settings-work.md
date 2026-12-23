@@ -24,7 +24,7 @@
 
 ---
 
-# 業務フォロー・資格学習・スクリプトの設定（work-organize・study-*、scripts/ が読む）
+# 業務フォロー・資格学習・スクリプトの設定（work・study、scripts/ が読む）
 
 空欄の項目は未設定。
 

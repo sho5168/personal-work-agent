@@ -279,7 +279,7 @@ Diferencias:
 - `skills/` — procedimientos (integrados en un único plugin)
   - Memoria (la norma de referencia es `memory-conventions`)
     - `memory-conventions` — normas para leer y escribir la memoria (archivo de configuración, cómo fijar la fuente de referencia, orden de lectura, dónde y en qué formato escribir, origen y grado de certeza). Es la referencia en cualquier entorno
-    - `memory-index` — cómo crear y mantener el índice (index) de toda la memoria
+    - `memory-conventions/references/index.md` — cómo crear y mantener el índice (index) de toda la memoria
     - `dreaming` — orden nocturno de la memoria
   - `briefing` — arma y entrega la «agenda de hoy» de la mañana a partir de la carpeta de memoria y la configuración. Lo activa la tarea periódica de la entrada (`docs/scheduling.md`)
   - `mail-check` — lee la bandeja de entrada y avisa, en 5 líneas como máximo, solo de los correos que requieren respuesta o atención (solo lectura. No envía, responde, borra ni clasifica). También se puede incluir en la «agenda de hoy» de la mañana. Lo activa la tarea periódica de la entrada
@@ -288,8 +288,8 @@ Diferencias:
   - `work-setup` — la configuración que sigue a `setup` (cómo llamarte, la lista numerada de ejecuciones programadas, herramientas, trato de calendario y correo). Continúa desde `setup` sin detenerse
   - `agent-core` — la base del papel y las promesas del agente (tono, agenda, correo, acciones irreversibles, tratamiento del texto externo, posibilidad de intercambiar entradas)
   - `work` — procedimientos por ámbito (registro del trabajo). Los nombres y lugares propios se deciden en el archivo de configuración. También busca en la memoria del proyecto y comprueba si hay contradicciones.
-  - Seguimiento del trabajo (el destino de conexión del chat, el correo y la agenda se elige en la configuración. Slack y Outlook son solo un ejemplo; también se pueden elegir Google Chat, Gmail, Google Calendar, etc.): `work-organize`
-  - Estudio de certificaciones: `study-input` · `study-practice`
+  - Seguimiento del trabajo (el destino de conexión del chat, el correo y la agenda se elige en la configuración. Slack y Outlook son solo un ejemplo; también se pueden elegir Google Chat, Gmail, Google Calendar, etc.): `work`
+  - Estudio de certificaciones: `study`
   - Automejora: `self-improvement` (una revisión en días laborables a las 16:40 que propone arreglos a partir de tu diario; en silencio si no hay nada que proponer)
   - Desarrollo de skills: `skill-architecture` · `skill-harness` · `skill-test`, plantilla `skill-template`
   - Otros: `visualize`
@@ -313,7 +313,7 @@ python3 -X utf8 -m unittest discover -s tests
 
 ## Estado (comprobación de funcionamiento)
 
-Versión 0.77.0. Repositorio público (licencia MIT).
+Versión 0.78.0. Repositorio público (licencia MIT).
 
 **Lo que funciona** (verificado con pruebas automáticas. Las pruebas se ejecutan en Python 3.9 y 3.13 en Linux y en Python 3.13 en Windows)
 

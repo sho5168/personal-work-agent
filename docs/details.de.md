@@ -279,7 +279,7 @@ Unterschiede:
 - `skills/` — Arbeitsanleitungen (in einem einzigen Plugin zusammengeführt)
   - Gedächtnis (maßgebliche Regel ist `memory-conventions`)
     - `memory-conventions` — Regeln zum Lesen und Schreiben des Gedächtnisses (Konfigurationsdatei, wie die maßgebliche Quelle bestimmt wird, Lesereihenfolge, Schreibziel und Format, Herkunft und Gewissheit). In jeder Umgebung maßgeblich
-    - `memory-index` — wie das Inhaltsverzeichnis (index) des gesamten Gedächtnisses erstellt und gepflegt wird
+    - `memory-conventions/references/index.md` — wie das Inhaltsverzeichnis (index) des gesamten Gedächtnisses erstellt und gepflegt wird
     - `dreaming` — nächtliches Aufräumen des Gedächtnisses
   - `briefing` — stellt den „Tagesplan“ am Morgen aus Gedächtnisordner und Konfiguration zusammen und liefert ihn. Angestoßen wird er vom regelmäßigen Lauf des Einstiegspunkts (`docs/scheduling.md`)
   - `mail-check` — liest den Posteingang und meldet in höchstens 5 Zeilen nur die E-Mails, die eine Antwort oder Maßnahme erfordern (nur lesen. Es wird nicht gesendet, geantwortet, gelöscht oder sortiert). Lässt sich auch in den „Tagesplan“ am Morgen einfügen. Angestoßen wird er vom regelmäßigen Lauf des Einstiegspunkts
@@ -288,8 +288,8 @@ Unterschiede:
   - `work-setup` — die Einrichtung im Anschluss an `setup` (Anrede, nummerierte Liste der regelmäßigen Läufe, Werkzeuge, Umgang mit Kalender und E-Mail). Sie schließt ohne Halt an `setup` an
   - `agent-core` — die Grundlage für Rolle und Versprechen des Agenten (Tonfall, Termine, E-Mails, nicht rückgängig zu machende Aktionen, Umgang mit externem Text, Austauschbarkeit der Einstiegspunkte)
   - `work` — Arbeitsanleitungen je Bereich (Arbeitsaufzeichnung). Eigennamen und Orte werden in der Konfigurationsdatei bestimmt. Es durchsucht auch das Projektgedächtnis und prüft auf Widersprüche.
-  - Arbeitsnachverfolgung (das Verbindungsziel für Chat, E-Mail und Termine wird in der Konfiguration gewählt. Slack und Outlook sind nur ein Beispiel; auch Google Chat, Gmail, Google Kalender usw. sind wählbar): `work-organize`
-  - Zertifizierungslernen: `study-input` · `study-practice`
+  - Arbeitsnachverfolgung (das Verbindungsziel für Chat, E-Mail und Termine wird in der Konfiguration gewählt. Slack und Outlook sind nur ein Beispiel; auch Google Chat, Gmail, Google Kalender usw. sind wählbar): `work`
+  - Zertifizierungslernen: `study`
   - Selbstverbesserung: `self-improvement` (eine Durchsicht an Werktagen um 16:40, die aus Ihrem Tagebuch Verbesserungen vorschlägt; still, wenn nichts vorzuschlagen ist)
   - Skill-Entwicklung: `skill-architecture` · `skill-harness` · `skill-test`, Vorlage `skill-template`
   - Sonstiges: `visualize`
@@ -313,7 +313,7 @@ python3 -X utf8 -m unittest discover -s tests
 
 ## Stand (Funktionsprüfung)
 
-Version 0.77.0. Öffentliches Repository (MIT-Lizenz).
+Version 0.78.0. Öffentliches Repository (MIT-Lizenz).
 
 **Was funktioniert** (durch automatische Tests bestätigt. Die Tests laufen unter Linux mit Python 3.9 und 3.13 und unter Windows mit Python 3.13)
 

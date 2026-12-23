@@ -296,7 +296,7 @@ Differences:
 - `skills/` — the procedures, integrated into a single plugin
   - Memory (the canonical rules are `memory-conventions`)
     - `memory-conventions` — how memory is read and written (the settings file, deciding the source of truth, reading order, where and in what form to write, provenance and certainty). Canonical in every environment
-    - `memory-index` — how to build and maintain the memory folder's index
+    - `memory-conventions/references/index.md` — how to build and maintain the memory folder's index
     - `dreaming` — memory tidying (formerly the nightly tidy)
   - `briefing` — builds the morning "today's plan" from the memory folder and settings and delivers it. The scheduled run that wakes it is set up by the entry point (`docs/scheduling.md`)
   - `mail-check` — reads the inbox and reports only the mails that need your action, in at most 5 lines (read-only: never sends, replies, deletes, or files). It can also be inserted into the morning plan. Woken by the entrance's scheduled run
@@ -305,8 +305,8 @@ Differences:
   - `work-setup` — the setup that follows `setup` (how to address you, the numbered list of scheduled runs, tools, how calendar and email are handled). It continues from `setup` without stopping
   - `agent-core` — the foundation of the agent's role and promises (tone, calendar, email, irreversible actions, how to treat external text, interchangeable entry points)
   - `work` — domain procedures (keeping work records). Names and places specific to you come from the settings file. It also searches project memory and checks for conflicts.
-  - Work follow-up (chat, email, and calendar connections are chosen in settings — Slack and Outlook are just examples; Google Chat, Gmail, and Google Calendar work too): `work-organize`
-  - Exam study: `study-input`, `study-practice`
+  - Work follow-up (chat, email, and calendar connections are chosen in settings — Slack and Outlook are just examples; Google Chat, Gmail, and Google Calendar work too): `work`
+  - Exam study: `study`
   - Self-improvement: `self-improvement` (a review on weekdays at 16:40 that proposes fixes from your diary; quiet when there is nothing to propose)
   - Skill development: `skill-architecture`, `skill-harness`, `skill-test`, and the `skill-template` template
   - Other: `visualize`
@@ -330,7 +330,7 @@ python3 -X utf8 -m unittest discover -s tests
 
 ## Status
 
-Version 0.77.0. Public repository (MIT License).
+Version 0.78.0. Public repository (MIT License).
 
 **Working** (verified by automated tests, which run on Linux with Python 3.9 and 3.13, and on Windows with Python 3.13):
 

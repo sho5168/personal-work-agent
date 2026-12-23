@@ -2,6 +2,11 @@
 
 新しい版が上。各版に「既存ユーザーへの影響」を1行書く（`なし` / `自動で移行` / `操作が必要（…）`）。書き方は `CONTRIBUTING.md`、形式を変えたときの移行は `docs/migrations.md`）。0.22.0 以前は git の履歴から短くまとめ直したもの。
 
+## 0.78.0
+
+- 手順書を統合した。`study-input`・`study-practice` は `study`、`memory-index` は `memory-conventions`（参照資料 `references/index.md`）、`work-organize` は `work`（参照資料 `references/organize.md`・`save.md`）。手順の中身は変えていない。
+- 既存ユーザーへの影響: 自動で移行（更新すると新しい手順書に替わる。専用スキルに旧い名前を書いている場合は、その文章は書き換わらない。専用スキルに `study` という名前を使っている場合は、標準の手順書と重なるので写されなくなる）
+
 ## 0.77.0
 
 - 整理・リファクタリング用のスキル `tidy-refactor` を足した（`skill-template`・`skill-architecture`・`self-improvement` から、スクリプトを書く・直すときに呼ばれる）。「1部品1仕事・小さく明示した約束でつなぐ」原則と、監査→段取り→リファクタ→検証の4段階。コーディングで整理・リファクタを頼まれたときにも使う。
