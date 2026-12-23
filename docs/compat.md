@@ -43,6 +43,7 @@
 | 設定の `vault_skills_trust`（記憶フォルダのスキルを写してよいかの答え）が無くても、写したスキル（印 `.from-vault`）が PC に既にある人は、更新前から使っていたとみなして信頼済みにする（尋ねない。次の会話の開始時に `trusted` を記録する）（upkeep: vault-skills-trust） | `scripts/work_skills.py`（`trust_state`・`has_legacy_copies`） | 0.47.0 | 未定（更新前から使っている人が、みな答えを記録してから） |
 | 業務スキルの監査（`audit-skill-run`・監査係 `pwa-auditor`・監査のフックと `audit_gate.py`・`audit_skills.py`・`audit_agent.py`）。代わりに、複雑なタスクは役割ごとのスキルに分ける（`skill-template`） （upkeep: removed-audit） | 設定の節「監査する業務スキル（audit）」とスキルの `audit` の印は、読まないだけで残ってよい。Codex に写した監査係は、写したままなら控え（`<Codex の場所>/personal-work-agent/backups/`）へ移し、自分で直したものは残す。専用スキルに `audit-skill-run` を呼ぶ行が残っていれば、版が変わった最初の会話で知らせる（自動では書き換えない） | 0.72.0 |
 | 手順書 `study-input`・`study-practice`・`memory-index`・`work-organize`。代わりに `study`・`memory-conventions`・`work` （upkeep: merged-skills） | 旧い名前で頼んでも、同じ中身の手順書を使えばよい。専用スキルの文章は書き換えない | 0.78.0 |
+| 手順書 `skill-architecture`。代わりに `skill-structure` （upkeep: renamed-skill-structure） | 旧い名前で頼んでも、同じ中身の手順書を使えばよい。専用スキルの文章は書き換えない | 0.79.0 |
 
 ## 外した入口
 
