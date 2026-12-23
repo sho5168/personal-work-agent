@@ -2,13 +2,13 @@
 
 <!-- このファイルは scripts/upkeep.py が作る。手で直さない（直すのは scripts/upkeep_rules.py と雛形。そのあと `python -X utf8 scripts/upkeep.py defaults --write`）。 -->
 
-いまの版（personal-work-agent 0.79.1）の既定の形。すでに使っている人の設定・登録・記憶フォルダを、この手本と見比べて、旧い形だけを直す案にする（`docs/upkeep.md`）。機械で読む形は `python -X utf8 scripts/upkeep.py schedules --json`。
+いまの版（personal-work-agent 0.80.0）の既定の形。すでに使っている人の設定・登録・記憶フォルダを、この手本と見比べて、旧い形だけを直す案にする（`docs/upkeep.md`）。機械で読む形は `python -X utf8 scripts/upkeep.py schedules --json`。
 
 **利用者が自分で変えたもの（手本にも旧い形にも一致しないもの）は直さない。**
 
 ## 版
 
-- プラグイン: personal-work-agent 0.79.1
+- プラグイン: personal-work-agent 0.80.0
 - 記憶フォルダの形式: 1（`.agent/format.json` に記録。変えるときは `scripts/migrate.py` の移行の段）
 
 ## 記憶フォルダの既定の形
@@ -71,10 +71,7 @@
 |---|---|---|---|---|---|
 | memory-tidy | 記憶整理 | 月〜金 17:00 | dreaming の手順で記憶整理をして | 標準（Codex: gpt-6.2-sol／Claude: sonnet／Antigravity: pro） | personal-work-agent・one-memory |
 | briefing | 今日の予定 | 月〜金 8:45 | briefing の手順で今日の予定を作って届けて | 軽い（Codex: gpt-6-luna／Claude: haiku／Antigravity: flash） | personal-work-agent |
-| self-improve | Agent自己改善 | 月〜金 16:40 | self-improvement の手順でAgent自己改善をして | 標準（Codex: gpt-6.2-sol／Claude: sonnet／Antigravity: pro） | personal-work-agent |
-| mail | メールの確認 | 月〜金 8:30・12:00・15:00・16:30 | mail-check の手順でメールを確認して | 軽い（Codex: gpt-6-luna／Claude: haiku／Antigravity: flash） | personal-work-agent |
 | weekly-report | 週次活動レポート | 毎週月曜 9:00 | ai-usage の手順で週次活動レポートを作って（先週ぶん） | 軽い（Codex: gpt-6-luna／Claude: haiku／Antigravity: flash） | personal-work-agent |
-| monthly-report | 月次活動レポート | 毎月の最初の平日 9:10 | ai-usage の手順で月次活動レポートを作って（先月ぶん。月の最初の平日だけ） | 軽い（Codex: gpt-6-luna／Claude: haiku／Antigravity: flash） | personal-work-agent |
 
 ## 外した定期実行（残っていれば消す案）
 
@@ -83,6 +80,9 @@
 | daily-check | 日次点検・Daily record check | 一字一句 定期実行ガイドの日次点検に従い、チャットの記録漏れを確認して | 0.31.0 | 日次点検は記憶整理に統合され（0.30.0）、チャットの記録漏れの確認は外した（0.31.0）。動くのは日記の拾い直しだけで、記憶整理が同じことをする |
 | task-completion-check | 定期完了確認 | 「定期完了確認」を含む | 0.31.0 | 定期のタスク完了確認は外した（手順が無い）。タスク管理は残り、朝の今日の予定に今日のタスクを渡す |
 | agent-memory-tidy |  | 一字一句 dream の手順でメモリを整理して | 0.68.0 | AI 本体のメモリの整理（dream）は、このプラグインから外した。手順が無いので、この定期実行は消す |
+| self-improve | Agent自己改善・エージェント自己改善・自己改善の点検 | 一字一句 self-improvement の手順でAgent自己改善をして / 一字一句 self-improvement の手順でエージェント自己改善をして / 一字一句 self-improvement の手順で自己改善の点検をして / 一字一句 self-improvement の手順で週次の自己改善の点検をして / 「self-improvement の手順で」を含む | 0.80.0 | Agent自己改善は「スキル提案」になり、記憶整理の中で週に1回動く。単独の定期実行は要らない。記憶整理を登録していなければ、あわせて登録を案内する |
+| mail | メールの確認 | 一字一句 mail-check の手順でメールを確認して / 「mail-check の手順でメールを確認して」を含む | 0.80.0 | 定期のメール確認は、朝の「今日の予定」にまとめた。「今日の予定」を登録していなければ、あわせて登録を案内する。日中も自動で確認したい場合は、残してよい（手順は残っている） |
+| monthly-report | 月次活動レポート・AI利用の図 | 一字一句 ai-usage の手順で月次活動レポートを作って（先月ぶん。月の最初の平日だけ） / 一字一句 ai-usage の手順で月次活動レポートを作って（今月の最後の平日だけ） / 一字一句 ai-usage の手順で今月のAI利用の図を作って（今月の最後の平日だけ） / 「月次活動レポートを作って」を含む / 「今月のAI利用の図を作って」を含む | 0.80.0 | 月次活動レポートは外した。週次活動レポートは残る |
 
 ## 旧い形（一字一句同じときだけ、いまの形に直す案）
 
@@ -91,19 +91,6 @@
 | memory-tidy | 名前 | 夜間の整理 | 記憶整理 | 0.29.0 |
 | memory-tidy | 依頼文 | dreaming の手順で夜間の整理をして | dreaming の手順で記憶整理をして | 0.29.0 |
 | briefing | 時刻 | 月〜金 9:00 | 月〜金 8:45 | 0.35.8 |
-| self-improve | 名前 | エージェント自己改善 | Agent自己改善 | 0.35.2 |
-| self-improve | 依頼文 | self-improvement の手順でエージェント自己改善をして | self-improvement の手順でAgent自己改善をして | 0.35.2 |
-| self-improve | 名前 | 自己改善の点検 | Agent自己改善 | 0.29.0 |
-| self-improve | 依頼文 | self-improvement の手順で自己改善の点検をして | self-improvement の手順でAgent自己改善をして | 0.29.0 |
-| self-improve | 依頼文 | self-improvement の手順で週次の自己改善の点検をして | self-improvement の手順でAgent自己改善をして | 0.29.0 |
-| self-improve | 時刻 | 毎週土曜 8:00 | 月〜金 16:40 | 0.29.0 |
-| self-improve | 時刻 | 月〜金 16:45 | 月〜金 16:40 | 0.36.1 |
-| self-improve | 時刻 | 月・水・金 10:00 | 月〜金 16:40 | 0.35.9 |
-| mail | 時刻 | 毎日 8:30・12:00・15:00・16:30 | 月〜金 8:30・12:00・15:00・16:30 | 0.65.3 |
-| mail | 時刻 | 毎日 8:30・12:00・15:00・16:40 | 月〜金 8:30・12:00・15:00・16:30 | 0.36.1 |
-| mail | 時刻 | 毎日 9:15・12:00・18:00 | 月〜金 8:30・12:00・15:00・16:30 | 0.35.5 |
-| mail | 時刻 | 毎日 9:00・12:00・15:00・18:00 | 月〜金 8:30・12:00・15:00・16:30 | 0.35.6 |
-| mail | 時刻 | 毎日 8:45・12:00・15:00・16:45 | 月〜金 8:30・12:00・15:00・16:30 | 0.35.8 |
 | weekly-report | 名前 | AI利用の図 | 週次活動レポート | 0.29.0 |
 | weekly-report | 依頼文 | ai-usage の手順で今週のAI利用の図を作って | ai-usage の手順で週次活動レポートを作って（先週ぶん） | 0.29.0 |
 | weekly-report | 時刻 | 毎週日曜 20:00 | 毎週月曜 9:00 | 0.29.0 |
@@ -111,10 +98,6 @@
 | weekly-report | 時刻 | 毎週金曜 16:30 | 毎週月曜 9:00 | 0.35.7 |
 | weekly-report | 時刻 | 毎週金曜 16:50 | 毎週月曜 9:00 | 0.36.0 |
 | weekly-report | 依頼文 | ai-usage の手順で週次活動レポートを作って | ai-usage の手順で週次活動レポートを作って（先週ぶん） | 0.36.0 |
-| monthly-report | 名前 | AI利用の図 | 月次活動レポート | 0.29.0 |
-| monthly-report | 依頼文 | ai-usage の手順で今月のAI利用の図を作って（今月の最後の平日だけ） | ai-usage の手順で月次活動レポートを作って（先月ぶん。月の最初の平日だけ） | 0.29.0 |
-| monthly-report | 依頼文 | ai-usage の手順で月次活動レポートを作って（今月の最後の平日だけ） | ai-usage の手順で月次活動レポートを作って（先月ぶん。月の最初の平日だけ） | 0.36.0 |
-| monthly-report | 時刻 | 毎月の最後の平日 16:30 | 毎月の最初の平日 9:10 | 0.36.0 |
 
 - 重複: 同じ依頼文の定期実行が2つ以上ある（このプラグインが重ねて作ったもの）→ 1つにする案（消すほうは、利用者に選んでもらう）
 - 旧い形と一字一句同じでないもの（利用者が自分で変えた名前・時刻・依頼文）は、直さない・一覧にも入れない

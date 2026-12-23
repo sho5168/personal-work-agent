@@ -6,8 +6,8 @@ Ia mempelajari pekerjaan Anda dari percakapan sehari-hari, membuat skill (prosed
 
 ## Apa yang bisa dilakukan
 
-- **Dimulai dari percakapan**: cukup kirim "mulai pengaturan" dan jawab pertanyaannya. Folder tempat menyimpan memori serta eksekusi berkala seperti agenda setiap pagi, perapian malam hari, dan pemeriksaan peningkatan diri akan siap. Tidak perlu menulis perintah maupun berkas pengaturan
-- **Makin berkembang saat dipakai**: setiap percakapan, ia mengingat apa yang Anda putuskan dan cara Anda bekerja. Pada sore hari ia merapikan memori dengan "dreaming", dan "Peningkatan diri agen" mengusulkan keterampilan baru dari keluhan dan koreksi dalam percakapan Anda; setelah Anda menyetujui, ia membuat dan mengujinya, lalu hanya memakainya sesudahnya jika lulus
+- **Dimulai dari percakapan**: cukup kirim "mulai pengaturan" dan jawab pertanyaannya. Folder tempat menyimpan memori serta eksekusi berkala seperti agenda setiap pagi, perapian malam hari, dan laporan mingguan akan siap. Tidak perlu menulis perintah maupun berkas pengaturan
+- **Tumbuh seiring dipakai**: di setiap percakapan ia mengingat keputusan dan cara kerja Anda. Sore hari «dreaming» merapikan memori, dan seminggu sekali ia mengusulkan satu skill baru, atau perbaikan sebuah skill, dari permintaan yang berulang dan keluhan (usulan skill); setelah Anda setuju, ia membuat dan mengujinya, dan hanya memakainya bila lulus
 - **Memori adalah milik Anda**: memori dan skill tersimpan sebagai berkas teks biasa di folder yang Anda pilih. Plugin-nya sama untuk semua orang; yang berbeda hanya folder memorinya
 - **Berhenti di tempat yang semestinya**: sebelum tindakan yang tidak bisa dibatalkan seperti menghapus, mengirim, atau membayar, ia selalu menampilkan isinya dan meminta konfirmasi
 - **Hanya empat pilar**: eksekusi berkala, dukungan belajar, pengembangan keterampilan, dan memori. Setiap bagian hanya mengerjakan satu hal dan terhubung lewat kontrak kecil (`docs/components.md`)
@@ -26,15 +26,15 @@ Alur percakapan menjadi memori dan terus tumbuh terdiri atas empat tahap pada di
 1. **Membaca**: saat sesi dimulai, lokasi folder memori, poin utama berkas pengaturan, daftar isi, baris terbaru log keputusan, catatan pemeriksaan yang belum selesai, dan aturan penulisan dimuat otomatis (`scripts/memory_boot.py`. Pada Claude Code, dimuat lewat `hooks/hooks.json` plugin; pada Antigravity, Codex, dan Cursor, lewat hook pintu masuk masing-masing). Jika folder memori digunakan lewat konektor, aturan membaca lewat konektor yang dimuat
 2. **Menulis**: selama percakapan, ia langsung menulis hal yang diputuskan, preferensi, dan "tolong ingat ini" di bagian atas `decisions.md`; hal terkait pekerjaan pribadi ke `profile/`; dan di akhir setiap giliran ke bagian "Log" pada buku harian di `diary/`
 3. **Merapikan memori (sore · `dreaming`)**: memindahkan hal yang dipelajari dari log buku harian ke `profile/` dan tempat lain, memeriksa duplikasi, pembengkakan, dan kontradiksi, lalu menyusun ulang daftar isi. Ketidakcocokan antarcatatan ditulis di catatan pemeriksaan dan ditanyakan kepada pengguna di "agenda hari ini" keesokan paginya. Percakapan yang lupa dicatat dicari dari log percakapan lokal dan ditambahkan ke buku harian (`scripts/diary_backfill.py`. Hanya Claude Code. Teks lengkap percakapan tidak disimpan)
-4. **Menumbuhkan (hari kerja 16:40 · `self-improvement`)**: mengusulkan perbaikan dari keluhan dan koreksi dalam percakapan; jika disetujui, membuat dan menguji skill, dan hanya mulai memakai yang lolos (lihat "Mekanisme memperbaiki diri" di bawah)
+4. **Menumbuhkan (usulan skill, mingguan, `skill-proposal`)**: seminggu sekali saat merapikan memori, ia mengusulkan satu skill baru atau satu perbaikan; bila disetujui, ia membuat, menguji, dan hanya memakainya bila lulus (lihat «Usulan skill» di bawah)
 
 Cara memicu eksekusi malam dan pagi (eksekusi berkala aplikasi desktop Claude, Codex, dan Antigravity; cukup minta "atur eksekusi berkala" dan agen akan membuatnya) ada di `docs/scheduling.md`. Aturan membaca dan menulis memori ada di `skills/memory-conventions`. Untuk menghentikannya, gunakan variabel lingkungan `WORK_AGENT_MEMORY_BOOT=0` (hanya pemuatan otomatis saat awal sesi yang berhenti).
 
-## Mekanisme memperbaiki diri (peningkatan diri)
+## Usulan skill (membuat dan memperbaiki skill Anda)
 
 ![Cara memperbaiki diri: keluhan menjadi usulan, dan skill yang disetujui baru dipakai setelah lulus tes](images/self-improvement.svg)
 
-Pada hari kerja pukul 16:40, eksekusi berkala (`self-improvement`) memeriksa 7 hari terakhir buku harian, log keputusan, dan catatan konfirmasi untuk mencari keluhan, koreksi, pengulangan kerja, dan permintaan berulang, lalu mengusulkan hingga tiga perbaikan. Khusus permintaan berulang dihitung selama tiga bulan terakhir agar pekerjaan bulanan juga tertangkap, dan skill baru hanya diusulkan bila prosedur yang sama kemungkinan akan diminta lagi. Ia tidak pernah mengusulkan hanya berdasarkan dugaan: hanya untuk hal yang terjadi sedikitnya dua kali atau yang jelas dikeluhkan pengguna. Pada hari tanpa usulan, ia berakhir diam-diam dan tidak memberi tahu apa pun.
+Seminggu sekali, saat merapikan memori di sore hari, `skill-proposal` memeriksa buku harian, log keputusan, dan catatan tinjauan 7 hari terakhir untuk mencari permintaan berulang, koreksi, dan keluhan, lalu mengusulkan satu hal saja: skill baru milik Anda atau perbaikan sebuah skill. Permintaan berulang dihitung dalam tiga bulan terakhir, dan pekerjaan yang sama dengan kata berbeda dihitung bersama. Ia tidak mengusulkan hanya dari dugaan: hanya untuk hal yang terjadi minimal dua kali, atau yang jelas Anda keluhkan. Usulan sampai di awal percakapan berikutnya. Pada minggu tanpa usulan ia diam dan menulis satu baris di buku harian bahwa ia sudah berjalan. Di Claude Code dan Codex ia juga membaca log percakapan di PC ini.
 
 Setelah disetujui, proses berjalan dengan urutan berikut. **Sebelum lolos uji, tidak dimasukkan ke versi yang Anda pakai sehari-hari.**
 
@@ -46,7 +46,7 @@ Setelah disetujui, proses berjalan dengan urutan berikut. **Sebelum lolos uji, t
 
 ### Skill khusus milik Anda
 
-Jika Anda meminta hal yang sama berkali-kali atau menyampaikan bahwa sesuatu perlu diperbaiki, pemeriksaan berkala (`self-improvement`) akan mengusulkan "maukah dibuatkan prosedur seperti ini?". Cukup jawab "tolong ya", dan agen membuatnya di dalam percakapan. Pengguna tidak perlu menyentuh berkas atau mengetik perintah.
+Kalau Anda meminta hal yang sama berulang kali atau mengoreksi agen, usulan skill akan bertanya: «Mau saya jadikan skill?» Cukup jawab ya, dan agen membuatnya di dalam percakapan. Anda tidak perlu menyentuh berkas atau mengetik perintah.
 
 - Skill khusus ditempatkan di `skills/` pada folder memori, satu folder per skill (terpisah dari skill standar plugin)
 - Setiap kali percakapan dimulai, daftarnya otomatis disampaikan ke agen dan disalin ke bentuk yang dapat langsung dipakai pintu masuk saat ini, di lokasi skill pribadinya (lokasinya ada di tabel host di bawah) (`scripts/memory_boot.py`. Untuk menghentikannya, variabel lingkungan `WORK_AGENT_SKILL_SYNC=0`). Jika di PC sudah ada skill lain dengan nama sama, tidak ditimpa; ditanyakan apakah namanya diganti. Tidak pernah menghapus
@@ -56,7 +56,7 @@ Jika Anda meminta hal yang sama berkali-kali atau menyampaikan bahwa sesuatu per
 
 ![Hubungan bersarang: personal-work-agent berisi one-memory (termasuk skill dreaming dan skrip bersama). one-memory juga dirilis sebagai repositori sendiri. Pasang hanya salah satu dari keduanya](images/nested.svg)
 
-Bagian memori (membaca dan menulis memori, pengaturan awal, hook, perapian malam hari) adalah salinan apa adanya dari [one-memory](https://github.com/sho5168/one-memory). Yang hanya dimiliki plugin ini adalah fitur kerja: kalender, surel, tugas, skill khusus, grafik penggunaan AI, perbaikan diri.
+Bagian memori (membaca dan menulis memori, pengaturan awal, hook, perapian malam hari) adalah salinan apa adanya dari [one-memory](https://github.com/sho5168/one-memory). Yang hanya dimiliki plugin ini adalah fitur kerja: kalender, surel, tugas, skill khusus, grafik penggunaan AI, usulan skill.
 
 - **Pasang hanya salah satu dari keduanya.** Jika ditumpuk, ada dua `dreaming` bernama sama berdampingan. Dengan plugin ini terpasang, one-memory tidak diperlukan
 - one-memory adalah repositori terpisah yang mandiri. personal-work-agent menyertakan salinannya sendiri dari skrip memori, dan dikelola terpisah
@@ -282,7 +282,7 @@ Perbedaannya:
     - `memory-conventions/references/index.md` — cara membuat dan menjaga daftar isi (index) seluruh memori
     - `dreaming` — perapian memori malam hari
   - `briefing` — menyusun dan mengirim "agenda hari ini" pagi hari dari folder memori dan pengaturan. Pemicunya adalah eksekusi berkala pintu masuk (`docs/scheduling.md`)
-  - `mail-check` — membaca kotak masuk dan memberi tahu dalam paling banyak 5 baris hanya surel yang perlu dibalas atau ditangani (hanya dibaca. Tidak mengirim, membalas, menghapus, maupun merapikan). Juga dapat disisipkan ke "agenda hari ini" pagi hari. Pemicunya adalah eksekusi berkala pintu masuk
+  - `mail-check` — membaca kotak masuk dan memberi tahu dalam paling banyak 5 baris hanya surel yang perlu dibalas atau ditangani (hanya dibaca. Tidak mengirim, membalas, menghapus, maupun merapikan). Dijalankan dari "agenda hari ini" pagi hari atau atas permintaan, tanpa jadwal sendiri
   - `ai-usage` — menjadikan pemakaian AI untuk apa dan seberapa banyak dalam seminggu sebagai satu halaman HTML berbentuk jadwal dan diagram lingkaran per kategori (`scripts/ai_usage.py`. Isi percakapan tidak dimasukkan, dan berkas hanya ada di PC ini)
   - `setup` — pengaturan awal (wawancara awal). Memastikan folder memori baru atau sudah ada, pengguna memilih lokasi (lokasi yang ditemukan didaftar secara netral), susunan awal dibuat, dan eksekusi berkala merapikan memori dipilih
   - `work-setup` — pengaturan lanjutan setelah `setup` (sebutan, daftar bernomor eksekusi berkala, alat, penanganan agenda dan surel). Menyambung dari `setup` tanpa berhenti
@@ -290,7 +290,7 @@ Perbedaannya:
   - `work` — prosedur per bidang (catatan pekerjaan). Nama dan tempat khusus ditentukan di berkas pengaturan. Ia juga mencari di memori proyek dan memeriksa pertentangan.
   - Penelusuran pekerjaan (tujuan koneksi obrolan · surel · agenda dipilih di pengaturan. Slack · Outlook hanyalah salah satu contoh, Google Chat · Gmail · Google Kalender dan lainnya juga dapat dipilih): `work`
   - Belajar sertifikasi: `study`
-  - Peningkatan diri: `self-improvement` (tinjauan pada hari kerja pukul 16:40 yang mengusulkan perbaikan dari buku harian Anda; diam bila tidak ada usulan)
+  - Usulan skill: `skill-proposal` (seminggu sekali saat merapikan memori: satu skill baru atau satu perbaikan)
   - Pengembangan skill: `skill-structure` · `skill-harness` · `skill-test`, templat `skill-template`
   - Lainnya: `visualize`
 - `scripts/` — Python untuk pengaturan awal (`setup.py`), pemuatan saat awal sesi (`memory_boot.py`), pengisian ulang buku harian (`diary_backfill.py`), grafik pemakaian AI mingguan (`ai_usage.py`), pencarian, dan lainnya. Lokasi folder memori dan nama folder dibaca dari pengaturan oleh `scripts/work_config.py`
@@ -313,7 +313,7 @@ python3 -X utf8 -m unittest discover -s tests
 
 ## Status (pemeriksaan operasi)
 
-Versi 0.79.1. Repositori publik (lisensi MIT).
+Versi 0.80.0. Repositori publik (lisensi MIT).
 
 **Yang berjalan** (dipastikan dengan uji otomatis. Uji berjalan di Python 3.9 dan 3.13 pada Linux dan Python 3.13 pada Windows)
 
@@ -327,7 +327,7 @@ Versi 0.79.1. Repositori publik (lisensi MIT).
 **Yang belum dicek di perangkat nyata**
 
 - Pemasang Windows (`install.ps1`): baru diperiksa sampai sintaks dan pilihan. Eksekusi menyeluruh di Windows sungguhan belum dipastikan
-- Antigravity: di aplikasi macOS, sudah dipastikan pemuatan plugin · "mulai pengaturan" · hook awal sesi · "agenda hari ini" · peningkatan diri · grafik pemakaian AI · diagram (pembuatan video demonstrasi). Pemasangan dengan `agy plugin install` dan Windows belum dipastikan
+- Antigravity: di aplikasi macOS, sudah dipastikan pemuatan plugin · "mulai pengaturan" · hook awal sesi · "agenda hari ini" · grafik pemakaian AI · diagram (pembuatan video demonstrasi). Pemasangan dengan `agy plugin install` dan Windows belum dipastikan
 - Percakapan di Codex: pemasangan dan pemuatan prosedur sudah dipastikan di CLI, tetapi percakapan sebenarnya · kepercayaan hook · pemasangan di aplikasi belum dipastikan
 - Cursor: pemuatan plugin · hook awal sesi · percakapan belum dipastikan (hanya dibuat mengikuti dokumentasi Cursor)
 - Eksekusi berkala (perapian malam): cara membuat eksekusi berkala aplikasi Claude · Codex · Antigravity sudah ditulis di `docs/scheduling.md`, tetapi eksekusi menyeluruh di perangkat nyata belum dipastikan

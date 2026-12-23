@@ -282,7 +282,11 @@ def review_summary(vault, names=None, settings=None):
     if not open_lines:
         return '確認メモ（%s）: 未解決なし' % names['review']
     banned = _banned(vault, settings)
-    shown = '\n'.join('  ' + masked_clip(l, 130, banned) for l in open_lines[:UNRESOLVED_SHOWN])
+    picked = open_lines[:UNRESOLVED_SHOWN]
+    proposal = next((l for l in open_lines if '[提案] スキル提案' in l), None)
+    if proposal and proposal not in picked:   # 週1件のスキル提案が、ほかの確認に押し出されて届かないことがないように
+        picked = picked[:-1] + [proposal]
+    shown = '\n'.join('  ' + masked_clip(l, 130, banned) for l in picked)
     return '確認メモ（%s）: 未解決 %d 件。会話の中で、最大2件まで利用者に聞く:\n%s' % (names['review'], len(open_lines), shown)
 
 

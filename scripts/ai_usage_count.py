@@ -4,7 +4,6 @@
     python scripts/ai_usage_count.py --week 2026-11-25 --json      # その日を含む週（月曜〜日曜）
     python scripts/ai_usage_count.py --week last --json            # 先週（今日を含む週の、ひとつ前の月曜〜日曜）
     python scripts/ai_usage_count.py --start 2026-11-23            # その日からの7日間。短い文で出す
-    python scripts/ai_usage_count.py --month last --json           # 先月（this・last・YYYY-MM）の1か月ぶん
 
 - 元の記録は日記だけ（会話ログは読まない）。「ログ」節の「- HH:MM〜HH:MM（分類）話題 — 内容」の行を、1行1本の帯にする。
 - 数えるのは、仕事と学びだけ。プライベート・定期実行・設定の「数えない」分類の行は数えない。分類は決まった規則（AIの推測にしない）。
@@ -220,87 +219,35 @@ def month_days(first):
     return calendar.monthrange(first.year, first.month)[1]
 
 
-def last_weekday_of_month(day):
-    """その日の月の、最後の平日（月〜金）。"""
-    last = day.replace(day=month_days(day))
-    while last.weekday() >= 5:
-        last -= timedelta(days=1)
-    return last
-
-
-def is_last_weekday(day):
-    """その日が、その月の最後の平日（月〜金）か。"""
-    return day == last_weekday_of_month(day)
-
-
-def first_weekday_of_month(day):
-    """その日の月の、最初の平日（月〜金）。"""
-    first = day.replace(day=1)
-    while first.weekday() >= 5:
-        first += timedelta(days=1)
-    return first
-
-
-def is_first_weekday(day):
-    """その日が、その月の最初の平日（月〜金）か。"""
-    return day == first_weekday_of_month(day)
-
-
-SKIP_REASON = '今月の最後の平日ではありません'
-SKIP_REASON_FIRST = '今月の最初の平日ではありません'
-SKIP_REASON_HAVE = '先月ぶんの月次レポートはもう作ってあります'
 SKIP_REASON_HAVE_WEEK = '先週ぶんの週次レポートはもう作ってあります'
 
 
 def skipped_summary(contract, reason=None):
-    return {'contract': contract, 'skipped': True, 'reason': reason or SKIP_REASON}
-
-
-def period_from_args(week, start, month, today=None):
-    """期間の指定から (始まりの日, 日数) を決める。--month は暦の1か月、無ければ7日間。日付がおかしければ ValueError。"""
-    if month:
-        first = parse_month(month, today)
-        return first, month_days(first)
-    return start_from_args(week, start), 7
+    return {'contract': contract, 'skipped': True, 'reason': reason or SKIP_REASON_HAVE_WEEK}
 
 
 def add_period_arguments(parser):
-    """期間の引数（--week・--start・--month・--if-last-weekday・--if-first-weekday・--if-missing・--vault）を足す。ai_usage.py と共有。"""
+    """期間の引数（--week・--start・--if-missing・--vault）を足す。ai_usage.py と共有。"""
     parser.add_argument('--week', help='この日を含む週（月曜〜日曜）。YYYY-MM-DD・today・yesterday。last は先週（今日を含む週のひとつ前）')
     parser.add_argument('--start', help='この日からの7日間。YYYY-MM-DD・today・yesterday（--week と同時には使えない）')
-    parser.add_argument('--month', help='暦の1か月ぶん。YYYY-MM・this・last（--week・--start と同時には使えない）')
-    parser.add_argument('--if-last-weekday', action='store_true', dest='if_last_weekday',
-                        help='今日が今月の最後の平日（月〜金）でなければ、何もせず終わる（--month を省くと this）')
-    parser.add_argument('--if-first-weekday', action='store_true', dest='if_first_weekday',
-                        help='今日が今月の最初の平日（月〜金）でなければ、何もせず終わる（--month を省くと last。先月ぶんを月初に作る定期実行のため）')
     parser.add_argument('--if-missing', action='store_true', dest='if_missing',
-                        help='書き出し先のレポート（HTML）がもうあれば、何もせず終わる（--week・--start が無ければ月次で、--month を省くと last。月初の最初の平日が祝日・不在でも、次の平日に作れる。--week last と使えば週次。ai_usage.py だけの番人で、ai_usage_count.py は月を last にするだけ）')
+                        help='書き出し先のレポート（HTML）がもうあれば、何もせず終わる（--week・--start が無ければ先週ぶん。ai_usage.py だけの番人で、ai_usage_count.py は先週にするだけ）')
     parser.add_argument('--vault', help='記憶フォルダ（省略すると設定から）')
 
 
-def resolve_period(args, contract):
+def resolve_period(args):
     """add_period_arguments の引数から、期間 (開始日, 日数) を決める。ai_usage.py と共有。
-    戻り値は (開始日, 日数, 終了コード)。終了コードが None でなければ、そこで終わる（2: 引数の誤り、0: 今日は対象外で何もしない）。"""
-    if args.month is None and args.if_last_weekday:
-        args.month = 'this'
-    if args.month is None and (args.if_first_weekday or (args.if_missing and not (args.week or args.start))):
-        args.month = 'last'
-    if (args.week and args.start) or (args.month and (args.week or args.start)):
-        sys.stderr.write('--week・--start・--month は同時に使えません\n')
+    戻り値は (開始日, 日数, 終了コード)。終了コードが None でなければ、そこで終わる（2: 引数の誤り）。"""
+    if args.week and args.start:
+        sys.stderr.write('--week・--start は同時に使えません\n')
         return None, None, 2
+    week = 'last' if args.if_missing and not (args.week or args.start) else args.week
     try:
-        start, days = period_from_args(args.week, args.start, args.month)
+        start = start_from_args(week, args.start)
     except ValueError:
-        sys.stderr.write('日付は YYYY-MM-DD・today・yesterday、月は YYYY-MM・this・last で指定してください\n')
+        sys.stderr.write('日付は YYYY-MM-DD・today・yesterday で指定してください\n')
         return None, None, 2
-    for wanted, check, reason in ((args.if_last_weekday, is_last_weekday, SKIP_REASON), (args.if_first_weekday, is_first_weekday, SKIP_REASON_FIRST)):
-        if wanted and not check(date.today()):
-            if args.json:
-                sys.stdout.write(json.dumps(skipped_summary(contract, reason), ensure_ascii=False, indent=2) + '\n')
-            else:
-                sys.stdout.write(reason + '\n')
-            return start, days, 0
-    return start, days, None
+    return start, 7, None
 
 
 CONTRACT = 'ai_usage_count/1'   # --json の名札（docs/contracts.md）
@@ -311,13 +258,11 @@ def main(argv=None):
     add_period_arguments(parser)
     parser.add_argument('--json', action='store_true', help='結果を JSON で出す（省略すると短い文）')
     args = parser.parse_args(argv)
-    start, days, code = resolve_period(args, CONTRACT)
+    start, days, code = resolve_period(args)
     if code is not None:
         return code
     blocks, notes, sources = collect(start, days, vault=args.vault)
     summary = summarize(start, days, blocks, notes, sources)
-    if args.month:
-        summary['month'] = start.strftime('%Y-%m')
     if args.json:
         sys.stdout.write(json.dumps(dict(contract=CONTRACT, **summary), ensure_ascii=False, indent=2) + '\n')
     else:

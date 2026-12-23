@@ -199,8 +199,7 @@ class Diary(unittest.TestCase):
             text = base.replace('- 記憶整理：', '- ' + label)
             out = memory_extension.starter_text('settings.md', text, vault_names.parse(''))
             with self.subTest(label=label):
-                self.assertIn('- 受け取るもの：（例）記憶整理・今日の予定・Agent自己改善', out)
-                self.assertIn('週次活動レポート・月次活動レポート', out)
+                self.assertIn('- 受け取るもの：（例）記憶整理・今日の予定（ほかに、週次活動レポート。', out)
 
     def test_private_lines_are_excluded_even_in_the_new_format(self):
         text = '## ログ\n- 07:00〜07:40（その他）ランニングの記録 — 5km\n- 10:00〜10:30（開発）実装 — a\n'
@@ -231,12 +230,9 @@ class Svg(unittest.TestCase):
     def test_output_is_unchanged_by_refactors(self):
         """図と HTML の出力が、整理の前後で1文字も変わらないこと（重複を畳んだときの回帰の確認）。"""
         outs = [ai_usage.build_svg(self.blocks, START), ai_usage.build_svg([], START),
-                ai_usage.build_html(self.blocks, START, 7, ['注<記>']), ai_usage.build_html([], START),
-                ai_usage.build_month_svg(self.blocks, START, 30), ai_usage.build_month_svg([], START, 30),
-                ai_usage.build_month_html(self.blocks, START, 30, ['注']), ai_usage.build_month_html([], START, 30)]
+                ai_usage.build_html(self.blocks, START, 7, ['注<記>']), ai_usage.build_html([], START)]
         self.assertEqual([hashlib.sha256(o.encode('utf-8')).hexdigest()[:16] for o in outs],
-                         ['83d4f41f38154687', 'b4feeeb197c830d2', '0a00e1e9eeeac74e', '205fb36915ac06aa',
-                          'aae31609961dd732', '8a87c52122f3c4d0', '428fbf57bb4ca507', 'adb2aeac25268b3d'])
+                         ['83d4f41f38154687', 'b4feeeb197c830d2', '0a00e1e9eeeac74e', '205fb36915ac06aa'])
 
     def test_seven_day_columns_and_one_slice_per_category(self):
         svg = ai_usage.build_svg(self.blocks, START)
@@ -394,7 +390,7 @@ class Cli(unittest.TestCase):
         self.assertIn('previous_total_minutes', json.loads(done.stdout.decode('utf-8')))
 
 
-class MonthAndLastWeekday(unittest.TestCase):
+class LastWeek(unittest.TestCase):
     def setUp(self):
         self.folder = tempfile.TemporaryDirectory()
         self.base = Path(self.folder.name)
@@ -425,109 +421,6 @@ class MonthAndLastWeekday(unittest.TestCase):
         finally:
             ai_usage.date, ai_usage_count.date = old_a, old_c
         return code, out.getvalue(), err.getvalue()
-
-    def test_month_range(self):
-        self.assertEqual(ai_usage.parse_month('2026-11'), date(2026, 11, 1))
-        self.assertEqual(ai_usage.parse_month('this', date(2026, 12, 9)), date(2026, 12, 1))
-        self.assertEqual(ai_usage.parse_month('last', date(2026, 1, 15)), date(2025, 12, 1))
-        self.assertEqual(ai_usage.period_from_args(None, None, '2026-02'), (date(2026, 2, 1), 28))
-        self.assertEqual(ai_usage.period_from_args(None, None, '2028-02'), (date(2028, 2, 1), 29))
-        self.assertEqual(ai_usage.period_from_args(None, '2026-11-23', None), (date(2026, 11, 23), 7))
-        for bad in ('2026-13', '2026-1', 'next', ''):
-            with self.assertRaises(ValueError):
-                ai_usage.parse_month(bad or 'x')
-
-    def test_last_weekday_of_month(self):
-        self.assertEqual(ai_usage.last_weekday_of_month(date(2026, 11, 3)), date(2026, 11, 30))   # 月末が月曜
-        self.assertEqual(ai_usage.last_weekday_of_month(date(2026, 10, 3)), date(2026, 10, 30))   # 月末が土曜 -> 金曜
-        self.assertEqual(ai_usage.last_weekday_of_month(date(2026, 5, 3)), date(2026, 5, 29))     # 月末が日曜 -> 金曜
-        self.assertEqual(ai_usage.last_weekday_of_month(date(2026, 7, 1)), date(2026, 7, 31))     # 月末が金曜
-        self.assertTrue(ai_usage.is_last_weekday(date(2026, 10, 30)))
-        self.assertFalse(ai_usage.is_last_weekday(date(2026, 10, 29)))
-        self.assertFalse(ai_usage.is_last_weekday(date(2026, 10, 31)))
-        self.assertTrue(ai_usage.is_last_weekday(date(2026, 12, 31)))   # 木曜
-
-    def test_month_summary_counts_the_whole_calendar_month(self):
-        code, out, _ = self.run_main(date(2026, 12, 9), '--month', '2026-11', '--json', '--out', self.base / 'm.html')
-        self.assertEqual(code, 0)
-        summary = json.loads(out)
-        self.assertEqual(summary['contract'], 'ai_usage/1')
-        self.assertEqual((summary['start'], summary['end'], summary['month']), ('2026-11-01', '2026-11-30', '2026-11'))
-        self.assertEqual(summary['total_minutes'], 30 + 20)
-        html = (self.base / 'm.html').read_text(encoding='utf-8')
-        self.assertIn('AIを使った時間 2026年11月', html)
-        self.assertIn('<h1>月次活動レポート 2026年11月</h1>', html)
-        self.assertEqual(html.count('class="day"'), 30)
-        self.assertIn('class="slice"', html)
-
-    def test_month_default_file_name(self):
-        code, out, _ = self.run_main(date(2026, 12, 9), '--month', 'last', '--json')
-        self.assertEqual(code, 0)
-        self.assertEqual(Path(json.loads(out)['out']), self.vault / 'reports' / 'ai-usage-month-2026-11.html')
-
-    def test_month_conflicts_and_bad_values(self):
-        self.assertEqual(self.run_main(date(2026, 12, 9), '--month', 'this', '--week', '2026-11-23')[0], 2)
-        self.assertEqual(self.run_main(date(2026, 12, 9), '--month', 'this', '--start', '2026-11-23')[0], 2)
-        self.assertEqual(self.run_main(date(2026, 12, 9), '--month', '2026-13')[0], 2)
-
-    def test_if_last_weekday_skips_on_other_days_and_writes_nothing(self):
-        code, out, _ = self.run_main(date(2026, 11, 27), '--if-last-weekday', '--json')   # 金曜。最後の平日は30日（月）
-        self.assertEqual(code, 0)
-        self.assertEqual(json.loads(out), {'contract': 'ai_usage/1', 'skipped': True, 'reason': '今月の最後の平日ではありません'})
-        self.assertEqual(list((self.vault / 'reports').iterdir()), [])
-        code, out, _ = self.run_main(date(2026, 11, 28), '--month', '2026-11', '--if-last-weekday')
-        self.assertEqual((code, out), (0, '今月の最後の平日ではありません\n'))
-        self.assertEqual(list((self.vault / 'reports').iterdir()), [])
-
-    def test_if_last_weekday_runs_on_the_last_weekday_with_month_this(self):
-        code, out, _ = self.run_main(date(2026, 11, 30), '--if-last-weekday', '--json')
-        self.assertEqual(code, 0)
-        summary = json.loads(out)
-        self.assertNotIn('skipped', summary)
-        self.assertEqual(summary['month'], '2026-11')
-        self.assertEqual(summary['total_minutes'], 50)
-        self.assertTrue((self.vault / 'reports' / 'ai-usage-month-2026-11.html').is_file())
-
-    def test_first_weekday_of_month(self):
-        self.assertEqual(ai_usage.first_weekday_of_month(date(2026, 12, 20)), date(2026, 12, 1))   # 火曜
-        self.assertEqual(ai_usage.first_weekday_of_month(date(2026, 8, 20)), date(2026, 8, 3))     # 1日が土曜 -> 月曜
-        self.assertEqual(ai_usage.first_weekday_of_month(date(2026, 11, 20)), date(2026, 11, 2))   # 1日が日曜 -> 月曜
-        self.assertTrue(ai_usage.is_first_weekday(date(2026, 8, 3)))
-        self.assertFalse(ai_usage.is_first_weekday(date(2026, 8, 4)))
-
-    def test_if_first_weekday_skips_on_other_days_and_writes_nothing(self):
-        code, out, _ = self.run_main(date(2026, 12, 2), '--if-first-weekday', '--json')   # 水曜。最初の平日は1日（火）
-        self.assertEqual(code, 0)
-        self.assertEqual(json.loads(out), {'contract': 'ai_usage/1', 'skipped': True, 'reason': '今月の最初の平日ではありません'})
-        self.assertEqual(list((self.vault / 'reports').iterdir()), [])
-
-    def test_if_first_weekday_makes_last_months_report(self):
-        code, out, _ = self.run_main(date(2026, 12, 1), '--if-first-weekday', '--json')
-        self.assertEqual(code, 0)
-        summary = json.loads(out)
-        self.assertNotIn('skipped', summary)
-        self.assertEqual(summary['month'], '2026-11')
-        self.assertEqual(summary['total_minutes'], 50)
-        self.assertTrue((self.vault / 'reports' / 'ai-usage-month-2026-11.html').is_file())
-
-    def test_if_missing_makes_last_months_report_on_a_later_weekday(self):
-        code, out, _ = self.run_main(date(2026, 12, 2), '--if-missing', '--json')   # 最初の平日（1日）が抜けた次の日
-        self.assertEqual(code, 0)
-        summary = json.loads(out)
-        self.assertNotIn('skipped', summary)
-        self.assertEqual(summary['month'], '2026-11')
-        self.assertTrue((self.vault / 'reports' / 'ai-usage-month-2026-11.html').is_file())
-
-    def test_if_missing_skips_and_writes_nothing_when_the_file_exists(self):
-        target = self.vault / 'reports' / 'ai-usage-month-2026-11.html'
-        target.write_text('done', encoding='utf-8')
-        code, out, _ = self.run_main(date(2026, 12, 3), '--if-missing', '--json')
-        self.assertEqual(code, 0)
-        self.assertEqual(json.loads(out), {'contract': 'ai_usage/1', 'skipped': True, 'reason': '先月ぶんの月次レポートはもう作ってあります'})
-        self.assertEqual(target.read_text(encoding='utf-8'), 'done')
-        self.assertEqual([p.name for p in (self.vault / 'reports').iterdir()], ['ai-usage-month-2026-11.html'])
-        code, out, _ = self.run_main(date(2026, 12, 3), '--if-missing')
-        self.assertEqual(out.strip(), '先月ぶんの月次レポートはもう作ってあります')
 
     def test_week_yesterday_on_monday_is_last_week(self):
         code, out, _ = self.run_main(date(2026, 11, 30), '--week', 'yesterday', '--json')   # 月曜の朝。きのう（日曜）を含む週
@@ -562,20 +455,8 @@ class MonthAndLastWeekday(unittest.TestCase):
         self.assertEqual([p.name for p in (self.vault / 'reports').iterdir()], ['ai-usage-2026-11-23.html'])
         code, out, _ = self.run_main(date(2026, 12, 2), '--week', 'last', '--if-missing')
         self.assertEqual(out.strip(), '先週ぶんの週次レポートはもう作ってあります')
-        # 月次の番人は、週次のファイルがあっても動く（月を指すため）
-        code, out, _ = self.run_main(date(2026, 12, 2), '--if-missing', '--json')
-        self.assertNotIn('skipped', json.loads(out))
-
-    def test_count_script_supports_month_and_guard(self):
-        import ai_usage_count
-        import contextlib
-        import io
-        out = io.StringIO()
-        with contextlib.redirect_stdout(out):
-            code = ai_usage_count.main(['--vault', str(self.vault), '--month', '2026-11', '--json'])
-        self.assertEqual(code, 0)
-        summary = json.loads(out.getvalue())
-        self.assertEqual((summary['contract'], summary['end'], summary['total_minutes']), ('ai_usage_count/1', '2026-11-30', 50))
+        code, out, _ = self.run_main(date(2026, 12, 2), '--if-missing', '--json')   # --week を省いても先週ぶん
+        self.assertTrue(json.loads(out)['skipped'])
 
     def test_weekly_output_is_unchanged(self):
         blocks = [block(24, 10, 30, '開発', 'a'), block(26, 13, 20, '文章・資料', 'b')]

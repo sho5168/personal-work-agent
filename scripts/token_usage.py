@@ -110,6 +110,9 @@ def schedule_requests():
         for old in item.get('old', []):
             if old.get('kind') == 'request':
                 found.append((_norm(old['value']), item['id'], item['name']))
+    for item in upkeep_rules.REMOVED_SCHEDULES:   # 外した定期実行の会話も、定期実行として見分ける（まだ登録が残る人がいる）
+        for request in item['request_equals']:
+            found.append((_norm(request), item['id'], (item['names'] or (item['id'],))[0]))
     return sorted(found, key=lambda row: -len(row[0]))
 
 
@@ -342,7 +345,7 @@ def render_text(report):
 
 
 def html_section(report):
-    """週次・月次の活動レポートに足す節（HTML）。数えられた入口が1つも無ければ空の文字列（何も足さない）。"""
+    """週次活動レポートに足す節（HTML）。数えられた入口が1つも無ければ空の文字列（何も足さない）。"""
     import html
     if not has_data(report):
         return ''

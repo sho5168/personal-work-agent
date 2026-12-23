@@ -44,7 +44,7 @@ Installieren und „Einrichtung starten“ sagen. Es lernt, wie Sie arbeiten, w�
 
 ### ⏰ Regelmäßige Läufe
 
-Tagesplan am Morgen, E-Mail-Check, abendliches Aufräumen des Gedächtnisses sowie Wochen- und Monatsberichte kommen zu festen Zeiten von allein
+Tagesplan am Morgen, abendliches Aufräumen des Gedächtnisses und Wochenbericht kommen zu festen Zeiten von allein.
 
 </td>
 <td width="50%" valign="top">
@@ -94,7 +94,7 @@ Ein Arbeitsagent, der mit der Nutzung immer mehr zu Ihrem eigenen wird. Schwieri
 
 | Einstiegspunkt | Installation | Stand |
 |---|---|---|
-| Antigravity (App · agy CLI. Läuft mit Gemini) | Plugin | In der App auf echter Hardware bestätigt, von „Einrichtung starten“ bis zum „Tagesplan“ und zur Selbstverbesserung (macOS). Das Demovideo nutzt diesen Einstiegspunkt |
+| Antigravity (App · agy CLI. Läuft mit Gemini) | Plugin | In der App auf echter Hardware bestätigt, von „Einrichtung starten“ bis zum „Tagesplan“ (macOS). Das Demovideo nutzt diesen Einstiegspunkt |
 | Claude Code (Desktop-App · CLI) | Plugin | Mit automatischen Tests und einem vollständigen Durchlauf bestätigt |
 | Codex (App · CLI) | Plugin | Installation und Laden der Arbeitsanleitungen in der CLI bestätigt. Das Gespräch wartet auf die Prüfung auf echter Hardware |
 | Cursor | Plugin | Wartet auf die Prüfung auf echter Hardware (nach der Plugin-Definition von Cursor gebaut) |
@@ -162,12 +162,9 @@ Am Ende der Ersteinrichtung wird die folgende Liste mit Nummern angezeigt. Sie w
 
 | Regelmäßiger Lauf | Standardtag und -zeit | Was er tut |
 |---|---|---|
-| Gedächtnis aufräumen | Werktage 17:00 | Überträgt Gelerntes aus dem Tagebuch, prüft Doppeltes und Widersprüche und baut das Inhaltsverzeichnis neu |
-| Plan für heute | Werktage 8:45 | Wählt aus Kalender und Aufgaben im Gedächtnis nur aus, was Sie heute brauchen, und liefert es |
-| Mail-Check | Mo–Fr 8:30, 12:00, 15:00, 16:30 | Meldet Mails, die eine Antwort oder Handlung brauchen (nur lesend) |
-| Selbstverbesserung des Agenten | Werktage 16:40 | Schlägt aus Beschwerden und Korrekturen Verbesserungen vor; still, wenn nichts anliegt |
+| Gedächtnis aufräumen | Werktage 17:00 | Überträgt Gelerntes aus dem Tagebuch, prüft Doppeltes und Widersprüche und baut das Inhaltsverzeichnis neu. Schlägt außerdem einmal pro Woche aus wiederholten Bitten einen eigenen Skill vor (Skill-Vorschläge) |
+| Plan für heute | Werktage 8:45 | Wählt aus Kalender und Aufgaben im Gedächtnis nur aus, was Sie heute brauchen, und liefert es. Nennt auch Mails, die eine Handlung brauchen (nur lesend) |
 | Wöchentlicher Aktivitätsbericht | Montags 9:00 | Macht aus der KI-Nutzung der letzten Woche eine HTML-Seite |
-| Monatlicher Aktivitätsbericht | Erster Werktag des Monats, 9:10 | Dasselbe für den letzten Monat |
 
 ## Sicherheitsversprechen
 
@@ -176,7 +173,7 @@ Am Ende der Ersteinrichtung wird die folgende Liste mit Nummern angezeigt. Sie w
 - **E-Mails nur lesen**: Die E-Mail-Prüfung (`mail-check`) weist nur auf das hin, was eine Antwort oder Maßnahme erfordert; sie sendet, antwortet, löscht oder sortiert nichts
 - **Das Gespräch wird nicht angehalten**: Die Hooks beim Sitzungsstart und die Skripte sind so gebaut, dass sie das Gespräch bei keinem Fehler anhalten
 - **Jedes Thema wird gemerkt**: Arbeit, Lernen und Privatleben gleichermaßen. Sensibles kommt in einen eigenen Ordner wie `private/`; „das nicht merken“ / „vergiss es“ und die Einstellungen für nicht aufzuzeichnende Ordner und Wörter werden respektiert
-- **Die Geschäftsregeln legen Sie fest, und was prüfbar ist, wird direkt vor dem Start eines Werkzeugs geprüft**: Regeln zu Mail-Empfängern, Kalenderänderungen und bestätigungspflichtigen Vorgängen schreiben Sie selbst in `business-rules.md`; weder der Agent noch die Selbstverbesserung ändert sie. Bevor ein MCP-Werkzeug (Mail, Kalender usw.) läuft, liest ein Pre-Tool-Hook dieselbe Datei und blockiert es oder fragt nach (Claude Code, Codex, Cursor; eine Leitplanke, keine vollständige Sicherheitsgrenze)
+- **Die Geschäftsregeln legen Sie fest, und was prüfbar ist, wird direkt vor dem Start eines Werkzeugs geprüft**: Regeln zu Mail-Empfängern, Kalenderänderungen und bestätigungspflichtigen Vorgängen schreiben Sie selbst in `business-rules.md`; weder der Agent noch die Skill-Vorschläge ändert sie. Bevor ein MCP-Werkzeug (Mail, Kalender usw.) läuft, liest ein Pre-Tool-Hook dieselbe Datei und blockiert es oder fragt nach (Claude Code, Codex, Cursor; eine Leitplanke, keine vollständige Sicherheitsgrenze)
 
 Maßgeblich für die Regeln ist `skills/agent-core/SKILL.md`.
 
@@ -269,13 +266,13 @@ Ja. Ihr Gedächtnis besteht aus Dateien in Ihrem eigenen Ordner, also können Si
 
 ## Mehr Details
 
-- [So funktioniert es, Selbstverbesserung, Anleitungen je Einstiegspunkt, für Entwickler und Stand](docs/details.de.md)
+- [So funktioniert es, Skill-Vorschläge, Anleitungen je Einstiegspunkt, für Entwickler und Stand](docs/details.de.md)
 - [Regelmäßige Läufe einrichten](docs/scheduling.md)
 - [Übersicht der Bausteine](docs/components.md)
 
 ## Stand (Funktionsprüfung)
 
-Version 0.79.1. Öffentliches Repository (MIT-Lizenz).
+Version 0.80.0. Öffentliches Repository (MIT-Lizenz).
 
 ## Lizenz
 

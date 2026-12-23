@@ -88,7 +88,7 @@ class Schedules(unittest.TestCase):
     def test_schedules_show_concrete_models(self):
         report = upkeep.schedules_report('personal-work-agent')
         by_id = {s['id']: s for s in report['schedules']}
-        self.assertEqual(by_id['mail']['models'], {'Codex': 'gpt-6-luna', 'Claude': 'haiku', 'Antigravity': 'flash'})
+        self.assertEqual(by_id['briefing']['models'], {'Codex': 'gpt-6-luna', 'Claude': 'haiku', 'Antigravity': 'flash'})
         self.assertEqual(by_id['memory-tidy']['models']['Codex'], 'gpt-6.2-sol')
         lines = []
         upkeep.render_schedules(report, lines.append)

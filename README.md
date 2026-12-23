@@ -45,7 +45,7 @@ Install it and say "Start setup". It learns how you work, grows with you, and le
 
 ### ⏰ Scheduled runs
 
-The morning plan, an email check, an evening memory tidy-up, and weekly/monthly reports arrive on their own at set times.
+The morning plan, an evening memory tidy-up and a weekly report arrive on their own at set times.
 
 </td>
 <td width="50%" valign="top">
@@ -95,7 +95,7 @@ A work agent that becomes more *yours* the more you use it. No difficult operati
 
 | Entrance | Install as | Status |
 |---|---|---|
-| Antigravity (app, `agy` CLI; runs on Gemini) | plugin | Verified on a real device (macOS app): from "Start setup" to "today's plan" and self-improvement. The demo video uses this entrance |
+| Antigravity (app, `agy` CLI; runs on Gemini) | plugin | Verified on a real device (macOS app): from "Start setup" to "today's plan". The demo video uses this entrance |
 | Claude Code (desktop app, CLI) | plugin | Covered by automated tests and an end-to-end run |
 | Codex (app, CLI) | plugin | Install and skill loading confirmed on the CLI; conversation awaiting real-device check |
 | Cursor | plugin | Awaiting real-device check (built to Cursor's plugin format) |
@@ -163,12 +163,9 @@ At the end of first-time setup, the list below is shown with numbers. You only p
 
 | Scheduled run | Default day and time | What it does |
 |---|---|---|
-| Memory tidy | Weekdays 17:00 | Moves learnings from the diary, checks for duplicates and contradictions, rebuilds the index |
-| Today's plan | Weekdays 8:45 | Picks only what you need today from your calendar and the tasks in memory, and delivers it |
-| Mail check | Weekdays 8:30, 12:00, 15:00, 16:30 | Reports mail that needs a reply or action (read-only) |
-| Agent self-improvement | Weekdays 16:40 | Proposes fixes from complaints and corrections; says nothing on days with no proposals |
+| Memory tidy | Weekdays 17:00 | Moves learnings from the diary, checks for duplicates and contradictions, rebuilds the index. Once a week it also proposes one skill of your own from things you asked for repeatedly (skill proposals) |
+| Today's plan | Weekdays 8:45 | Picks only what you need today from your calendar and the tasks in memory, and delivers it. Mail that needs action is listed too (read-only) |
 | Weekly activity report | Mondays 9:00 | Turns last week's AI use into one HTML page |
-| Monthly activity report | First weekday of the month, 9:10 | The same, for last month |
 
 ## Safety promises
 
@@ -177,7 +174,7 @@ At the end of first-time setup, the list below is shown with numbers. You only p
 - **Mail is read-only**: the mail check (`mail-check`) only flags messages that need a reply or action; it never sends, replies, deletes or files
 - **Never blocks the conversation**: the session-start hook and the scripts are built so that no failure stops the conversation
 - **Every topic is remembered**: work, learning and private life alike. Sensitive content goes into a dedicated folder such as `private/`; "don't remember this" / "forget it" and the settings' not-to-record folders and words are respected
-- **Business rules are yours, and what can be checked is checked right before a tool runs**: rules such as mail recipients, calendar changes and operations that need confirmation are written by you in `business-rules.md`; neither the agent nor self-improvement edits it. Before an MCP tool (mail, calendar, etc.) runs, a pre-tool hook reads the same file and blocks it or asks for confirmation (Claude Code, Codex, Cursor; a guardrail, not a full security boundary)
+- **Business rules are yours, and what can be checked is checked right before a tool runs**: rules such as mail recipients, calendar changes and operations that need confirmation are written by you in `business-rules.md`; neither the agent nor skill proposals edits it. Before an MCP tool (mail, calendar, etc.) runs, a pre-tool hook reads the same file and blocks it or asks for confirmation (Claude Code, Codex, Cursor; a guardrail, not a full security boundary)
 
 The canonical rules are in `skills/agent-core/SKILL.md`.
 
@@ -270,13 +267,13 @@ Yes. Your memory is files in your own folder, so you can keep using the same mem
 
 ## More details
 
-- [How it works, self-improvement, per-entry guides, for developers, status](docs/details.md)
+- [How it works, skill proposals, per-entry guides, for developers, status](docs/details.md)
 - [How to set up scheduled runs](docs/scheduling.md)
 - [Map of the parts](docs/components.md)
 
 ## Status
 
-Version 0.79.1. Public repository (MIT License).
+Version 0.80.0. Public repository (MIT License).
 
 ## License
 

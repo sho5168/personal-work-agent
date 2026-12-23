@@ -44,7 +44,7 @@ Pasang, lalu ucapkan "mulai pengaturan". Ia mempelajari cara Anda bekerja, tumbu
 
 ### ⏰ Eksekusi terjadwal
 
-rencana pagi, pemeriksaan email, perapian memori di sore hari, serta laporan mingguan dan bulanan tiba sendiri pada waktu yang ditentukan
+Rencana pagi, perapian memori di sore hari, dan laporan mingguan tiba sendiri pada waktu yang ditentukan.
 
 </td>
 <td width="50%" valign="top">
@@ -94,7 +94,7 @@ Agen kerja yang makin menjadi milik Anda seiring pemakaian. Tidak perlu operasi 
 
 | Pintu masuk | Cara memasang | Status |
 |---|---|---|
-| Antigravity (aplikasi · agy CLI. Berjalan dengan Gemini) | plugin | Sudah dicek di perangkat nyata di aplikasi, dari "mulai pengaturan" sampai "agenda hari ini" dan peningkatan diri (macOS). Video demonstrasi memakai pintu masuk ini |
+| Antigravity (aplikasi · agy CLI. Berjalan dengan Gemini) | plugin | Sudah dicek di perangkat nyata di aplikasi, dari "mulai pengaturan" sampai "agenda hari ini" (macOS). Video demonstrasi memakai pintu masuk ini |
 | Claude Code (aplikasi desktop · CLI) | plugin | Sudah dipastikan dengan uji otomatis dan uji menyeluruh |
 | Codex (aplikasi · CLI) | plugin | Pemasangan dan pemuatan prosedur dipastikan di CLI. Percakapan menunggu pengecekan di perangkat nyata |
 | Cursor | plugin | Menunggu pengecekan di perangkat nyata (dibuat mengikuti definisi plugin Cursor) |
@@ -162,12 +162,9 @@ Di akhir pengaturan awal, daftar di bawah ditampilkan dengan nomor. Anda cukup m
 
 | Eksekusi berkala | Hari dan jam bawaan | Yang dilakukan |
 |---|---|---|
-| Rapikan memori | Hari kerja 17:00 | Memindahkan hal yang dipelajari dari buku harian, memeriksa duplikat dan kontradiksi, menyusun ulang daftar isi |
-| Rencana hari ini | Hari kerja 8:45 | Memilih dari agenda dan tugas di memori hanya yang Anda perlukan hari ini, lalu mengirimkannya |
-| Cek email | Senin–Jumat 8:30, 12:00, 15:00, 16:30 | Memberi tahu surel yang perlu dibalas atau ditindak (hanya membaca) |
-| Peningkatan diri agen | Hari kerja 16:40 | Mengusulkan perbaikan dari keluhan dan koreksi; diam bila tidak ada |
+| Rapikan memori | Hari kerja 17:00 | Memindahkan hal yang dipelajari dari buku harian, memeriksa duplikat dan kontradiksi, menyusun ulang daftar isi. Seminggu sekali juga mengusulkan satu skill milik Anda dari hal yang berulang kali diminta (usulan skill) |
+| Rencana hari ini | Hari kerja 8:45 | Memilih dari agenda dan tugas di memori hanya yang Anda perlukan hari ini, lalu mengirimkannya. Juga menyebut surel yang perlu ditindak (hanya membaca) |
 | Laporan aktivitas mingguan | Senin 9:00 | Mengubah penggunaan AI minggu lalu menjadi satu halaman HTML |
-| Laporan aktivitas bulanan | Hari kerja pertama bulan itu, 9:10 | Sama, untuk bulan lalu |
 
 ## Janji keamanan
 
@@ -176,7 +173,7 @@ Di akhir pengaturan awal, daftar di bawah ditampilkan dengan nomor. Anda cukup m
 - **Surel hanya dibaca**: pemeriksaan surel (`mail-check`) hanya memberi tahu surel yang perlu dibalas atau ditangani; tidak mengirim, membalas, menghapus, maupun merapikan
 - **Tidak menghentikan percakapan**: hook awal sesi dan skrip dibuat agar tidak menghentikan percakapan pada kegagalan apa pun
 - **Semua topik diingat**: pekerjaan, pembelajaran, dan kehidupan pribadi. Yang sensitif masuk ke folder khusus seperti `private/`; "jangan ingat ini" / "lupakan" dan pengaturan folder serta kata yang tidak dicatat dihormati
-- **Aturan bisnis Anda yang menentukan, dan yang bisa dicek dicek tepat sebelum alat dijalankan**: aturan seperti penerima surel, perubahan kalender, dan operasi yang perlu konfirmasi Anda tulis sendiri di `business-rules.md`; agen maupun peningkatan diri tidak mengubahnya. Sebelum alat MCP (surel, kalender, dll.) berjalan, hook pemeriksa membaca berkas yang sama lalu memblokir atau meminta konfirmasi (Claude Code, Codex, Cursor; pagar pengaman, bukan batas keamanan penuh)
+- **Aturan bisnis Anda yang menentukan, dan yang bisa dicek dicek tepat sebelum alat dijalankan**: aturan seperti penerima surel, perubahan kalender, dan operasi yang perlu konfirmasi Anda tulis sendiri di `business-rules.md`; agen maupun usulan skill tidak mengubahnya. Sebelum alat MCP (surel, kalender, dll.) berjalan, hook pemeriksa membaca berkas yang sama lalu memblokir atau meminta konfirmasi (Claude Code, Codex, Cursor; pagar pengaman, bukan batas keamanan penuh)
 
 Sumber acuan aturan adalah `skills/agent-core/SKILL.md`.
 
@@ -269,13 +266,13 @@ Bisa. Memori Anda berupa berkas di folder Anda sendiri, jadi Anda dapat terus me
 
 ## Detail lebih lanjut
 
-- [Cara kerja, perbaikan diri, panduan per pintu masuk, untuk pengembang, dan status](docs/details.id.md)
+- [Cara kerja, usulan skill, panduan per pintu masuk, untuk pengembang, dan status](docs/details.id.md)
 - [Cara mengatur eksekusi terjadwal](docs/scheduling.md)
 - [Peta komponen](docs/components.md)
 
 ## Status (pemeriksaan operasi)
 
-Versi 0.79.1. Repositori publik (lisensi MIT).
+Versi 0.80.0. Repositori publik (lisensi MIT).
 
 ## Lisensi
 

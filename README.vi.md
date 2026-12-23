@@ -44,7 +44,7 @@ Cài đặt rồi nói "bắt đầu thiết lập". Nó học cách bạn làm 
 
 ### ⏰ Chạy định kỳ
 
-kế hoạch buổi sáng, kiểm tra email, dọn dẹp bộ nhớ buổi chiều và báo cáo tuần/tháng tự động gửi đến đúng giờ đã đặt
+Kế hoạch buổi sáng, dọn dẹp bộ nhớ buổi chiều và báo cáo tuần tự động gửi đến đúng giờ đã đặt.
 
 </td>
 <td width="50%" valign="top">
@@ -94,7 +94,7 @@ Một tác tử làm việc càng dùng càng trở thành của riêng bạn. K
 
 | Điểm vào | Cách cài | Tình trạng |
 |---|---|---|
-| Antigravity (ứng dụng · agy CLI. Chạy bằng Gemini) | plugin | Đã kiểm tra trên máy thật trong ứng dụng, từ "bắt đầu thiết lập" đến "lịch hôm nay" và tự cải tiến (macOS). Video minh họa dùng điểm vào này |
+| Antigravity (ứng dụng · agy CLI. Chạy bằng Gemini) | plugin | Đã kiểm tra trên máy thật trong ứng dụng, từ "bắt đầu thiết lập" đến "lịch hôm nay" (macOS). Video minh họa dùng điểm vào này |
 | Claude Code (ứng dụng máy tính · CLI) | plugin | Đã xác nhận bằng kiểm thử tự động và chạy thử trọn quy trình |
 | Codex (ứng dụng · CLI) | plugin | Đã xác nhận việc cài đặt và nạp quy trình trên CLI. Phần trò chuyện đang chờ kiểm tra trên máy thật |
 | Cursor | plugin | Đang chờ kiểm tra trên máy thật (làm theo định nghĩa plugin của Cursor) |
@@ -162,12 +162,9 @@ Cuối phần thiết lập ban đầu, danh sách dưới đây được hiện
 
 | Lần chạy định kỳ | Ngày và giờ mặc định | Việc làm |
 |---|---|---|
-| Dọn dẹp bộ nhớ | Ngày làm việc 17:00 | Chuyển những điều học được từ nhật ký, kiểm tra trùng lặp và mâu thuẫn, dựng lại mục lục |
-| Kế hoạch hôm nay | Ngày làm việc 8:45 | Chọn từ lịch và các việc trong bộ nhớ chỉ những gì cần hôm nay rồi gửi đến |
-| Kiểm tra email | Thứ 2–thứ 6 8:30, 12:00, 15:00, 16:30 | Báo những thư cần trả lời hoặc xử lý (chỉ đọc) |
-| Tự cải thiện của agent | Ngày làm việc 16:40 | Đề xuất cách sửa từ phàn nàn và chỉnh sửa; im lặng khi không có gì |
+| Dọn dẹp bộ nhớ | Ngày làm việc 17:00 | Chuyển những điều học được từ nhật ký, kiểm tra trùng lặp và mâu thuẫn, dựng lại mục lục. Mỗi tuần một lần còn đề xuất một skill riêng từ những việc bạn nhờ lặp lại (đề xuất skill) |
+| Kế hoạch hôm nay | Ngày làm việc 8:45 | Chọn từ lịch và các việc trong bộ nhớ chỉ những gì cần hôm nay rồi gửi đến. Cũng nêu các thư cần xử lý (chỉ đọc) |
 | Báo cáo hoạt động hằng tuần | Thứ Hai 9:00 | Biến việc dùng AI của tuần trước thành một trang HTML |
-| Báo cáo hoạt động hằng tháng | Ngày làm việc đầu tiên của tháng, 9:10 | Tương tự, cho tháng trước |
 
 ## Cam kết về an toàn
 
@@ -176,7 +173,7 @@ Cuối phần thiết lập ban đầu, danh sách dưới đây được hiện
 - **Thư chỉ đọc**: việc kiểm tra thư (`mail-check`) chỉ báo những thư cần trả lời hoặc xử lý; không gửi, trả lời, xóa hay sắp xếp
 - **Không làm gián đoạn trò chuyện**: các hook lúc bắt đầu phiên và các script được làm sao cho dù lỗi ở đâu cũng không làm dừng cuộc trò chuyện
 - **Mọi chủ đề đều được ghi nhớ**: công việc, học tập và đời tư. Nội dung nhạy cảm vào thư mục riêng như `private/`; lệnh "đừng nhớ chuyện này" / "quên đi" và các thiết lập thư mục, từ không ghi lại được tôn trọng
-- **Quy tắc nghiệp vụ do bạn quyết định, phần kiểm tra được sẽ được kiểm tra ngay trước khi công cụ chạy**: các quy tắc như người nhận thư, thay đổi lịch và thao tác cần xác nhận do bạn viết trong `business-rules.md`; tác tử và tự cải tiến đều không sửa. Trước khi một công cụ MCP (thư, lịch, v.v.) chạy, hook kiểm tra đọc cùng tệp đó rồi chặn hoặc yêu cầu xác nhận (Claude Code, Codex, Cursor; chỉ là lan can, không phải ranh giới bảo mật đầy đủ)
+- **Quy tắc nghiệp vụ do bạn quyết định, phần kiểm tra được sẽ được kiểm tra ngay trước khi công cụ chạy**: các quy tắc như người nhận thư, thay đổi lịch và thao tác cần xác nhận do bạn viết trong `business-rules.md`; tác tử và đề xuất skill đều không sửa. Trước khi một công cụ MCP (thư, lịch, v.v.) chạy, hook kiểm tra đọc cùng tệp đó rồi chặn hoặc yêu cầu xác nhận (Claude Code, Codex, Cursor; chỉ là lan can, không phải ranh giới bảo mật đầy đủ)
 
 Nguồn gốc của các quy tắc là `skills/agent-core/SKILL.md`.
 
@@ -269,13 +266,13 @@ Chúng không chạy. Chạy định kỳ cần ứng dụng đang mở và máy
 
 ## Chi tiết hơn
 
-- [Cách hoạt động, tự cải tiến, hướng dẫn theo từng lối vào, dành cho nhà phát triển và tình trạng](docs/details.vi.md)
+- [Cách hoạt động, đề xuất skill, hướng dẫn theo từng lối vào, dành cho nhà phát triển và tình trạng](docs/details.vi.md)
 - [Cách thiết lập chạy định kỳ](docs/scheduling.md)
 - [Bản đồ các thành phần](docs/components.md)
 
 ## Tình trạng (xác nhận hoạt động)
 
-Phiên bản 0.79.1. Kho mã công khai (giấy phép MIT).
+Phiên bản 0.80.0. Kho mã công khai (giấy phép MIT).
 
 ## Giấy phép
 

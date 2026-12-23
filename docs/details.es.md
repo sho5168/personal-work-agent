@@ -6,8 +6,8 @@ Aprende tu trabajo a partir de las conversaciones de cada día, crea sus propias
 
 ## Qué puede hacer
 
-- **Empieza con una conversación**: basta con enviar «iniciar la configuración» y responder a las preguntas. Se preparan la carpeta donde se guarda la memoria y las tareas periódicas, como la agenda de cada mañana, el orden de la noche y la revisión de automejora. No hay que escribir comandos ni archivos de configuración
-- **Mejora con el uso**: en cada conversación recuerda lo que has decidido y cómo trabajas. Por la tarde ordena la memoria con el «dreaming», y la «Automejora del agente» propone habilidades nuevas a partir de las quejas y correcciones de tus conversaciones; una vez que las apruebas, las crea, las prueba y solo las usa a partir de entonces si pasan
+- **Empieza con una conversación**: basta con enviar «iniciar la configuración» y responder a las preguntas. Se preparan la carpeta donde se guarda la memoria y las tareas periódicas, como la agenda de cada mañana, el orden de la noche y el informe semanal. No hay que escribir comandos ni archivos de configuración
+- **Crece con el uso**: en cada conversación memoriza lo que decides y cómo trabajas. Por la tarde ordena la memoria con «dreaming», y una vez por semana propone una habilidad nueva, o el arreglo de una, a partir de peticiones repetidas y quejas (propuestas de habilidades); cuando la apruebas, la crea y la prueba, y solo la usa si supera la prueba
 - **La memoria es tuya**: la memoria y las skills se guardan como archivos de texto normales en la carpeta que elijas. El plugin es igual para todos; lo único que cambia es la carpeta de memoria
 - **Se detiene donde debe**: antes de acciones irreversibles, como borrar, enviar o pagar, siempre muestra el contenido y pide confirmación
 - **Solo cuatro pilares**: ejecuciones programadas, apoyo al estudio, creación de habilidades y memoria. Cada pieza hace un solo trabajo y se conectan con pequeños contratos (`docs/components.md`)
@@ -26,15 +26,15 @@ El camino por el que la conversación se convierte en memoria y va creciendo con
 1. **Leer**: al empezar la sesión se carga automáticamente la ubicación de la carpeta de memoria, lo esencial del archivo de configuración, el índice, las últimas líneas del registro de decisiones, las notas de revisión sin resolver y las reglas de escritura (`scripts/memory_boot.py`. En Claude Code entra mediante el `hooks/hooks.json` del plugin; en Antigravity, Codex y Cursor, mediante el hook de cada entrada). Si la carpeta de memoria se usa a través de un conector, se carga la regla para leerla mediante el conector
 2. **Escribir**: durante la conversación escribe en el momento lo decidido, las preferencias y los «recuerda esto» al principio de `decisions.md`; lo relativo al trabajo de la persona en `profile/`; y, al final de cada turno, en la sección «Registro» del diario en `diary/`
 3. **Ordenar la memoria (tarde · `dreaming`)**: traslada lo aprendido del registro del diario a `profile/` y otros sitios, revisa duplicados, exceso de tamaño y contradicciones, y reconstruye el índice. Las incoherencias entre registros se anotan en las notas de revisión y se le preguntan al usuario en la «agenda de hoy» de la mañana siguiente. Las conversaciones que no se registraron se buscan en el registro local de conversaciones y se añaden al diario (`scripts/diary_backfill.py`. Solo Claude Code. No se guarda el texto completo de las conversaciones)
-4. **Hacer crecer (días laborables 16:40 · `self-improvement`)**: propone mejoras a partir de las quejas y correcciones de las conversaciones; si se aprueban, crea y prueba la skill, y solo empieza a usar la que supera la prueba (véase «Cómo se corrige a sí mismo» más abajo)
+4. **Hacerlo crecer (propuestas de habilidades, semanal, `skill-proposal`)**: una vez por semana, al ordenar la memoria, propone una habilidad nueva o el arreglo de una; si la apruebas, la crea, la prueba y solo la usa si la supera (ver «Propuestas de habilidades» más abajo)
 
 La forma de activar las tareas de noche y de mañana (tareas periódicas de las aplicaciones de escritorio de Claude, Codex y Antigravity; basta pedir «configura las tareas periódicas» y el agente las crea) está en `docs/scheduling.md`. Las normas para leer y escribir la memoria están en `skills/memory-conventions`. Para desactivarlo, usa la variable de entorno `WORK_AGENT_MEMORY_BOOT=0` (solo se detiene la carga automática al inicio de la sesión).
 
-## Cómo se corrige a sí mismo (autoMejora)
+## Propuestas de habilidades (crear y arreglar tus habilidades)
 
 ![Cómo se corrige: las quejas se vuelven propuestas, y una habilidad aprobada no se usa hasta que pasa una prueba](images/self-improvement.svg)
 
-En los días laborables a las 16:40, una ejecución programada (`self-improvement`) revisa los últimos 7 días del diario, el registro de decisiones y las notas de revisión en busca de quejas, correcciones, rehacer y peticiones repetidas, y propone hasta tres arreglos. Solo las peticiones repetidas se cuentan en los últimos tres meses, para detectar también el trabajo mensual, y una skill nueva se propone únicamente si es probable que se vuelva a pedir el mismo procedimiento. Nunca propone solo por una suposición: únicamente por algo que ocurrió al menos dos veces o de lo que la persona se quejó con claridad. Si no hay nada que proponer, termina en silencio y no avisa de nada.
+Una vez por semana, al ordenar la memoria por la tarde, `skill-proposal` revisa los últimos 7 días del diario, el registro de decisiones y las notas de revisión en busca de peticiones repetidas, correcciones y quejas, y propone una sola cosa: una habilidad propia nueva o el arreglo de una. Las peticiones repetidas se cuentan en los últimos tres meses, y el mismo trabajo pedido con otras palabras cuenta junto. Nunca propone por simple suposición: solo por algo que ocurrió al menos dos veces o de lo que te quejaste claramente. La propuesta te llega al empezar la siguiente conversación. En una semana sin nada que proponer, no avisa y deja en el diario una línea indicando que se ejecutó. En Claude Code y Codex lee además los registros de conversación de este PC.
 
 Una vez aprobada, se avanza en este orden. **Hasta que no supere la prueba, no se incorpora a la versión que usas a diario.**
 
@@ -46,7 +46,7 @@ Una vez aprobada, se avanza en este orden. **Hasta que no supere la prueba, no s
 
 ### Skills propias
 
-Si haces repetidamente la misma petición o pides que algo se corrija, la revisión periódica (`self-improvement`) te propone: «¿creamos un procedimiento para esto?». Basta responder «sí, por favor» y el agente lo crea dentro de la conversación. El usuario no necesita tocar archivos ni escribir comandos.
+Si pides lo mismo varias veces o corriges al agente, las propuestas de habilidades preguntarán: «¿Creo una habilidad para esto?». Basta con responder que sí y el agente la crea dentro de la conversación. No tocas ningún archivo ni escribes comandos.
 
 - Las skills propias se guardan en `skills/` de la carpeta de memoria, una carpeta por skill (aparte de las skills estándar del plugin)
 - Cada vez que empieza una conversación, la lista se comunica automáticamente al agente y se copia, con un formato que la entrada actual puede usar directamente, en su ubicación de skills personales (la ubicación está en la tabla de host de más abajo) (`scripts/memory_boot.py`. Para desactivarlo, la variable de entorno `WORK_AGENT_SKILL_SYNC=0`). Si en el PC ya existe otra skill con el mismo nombre, no se sobrescribe: se pregunta si se cambia el nombre. Nunca se borra nada
@@ -56,7 +56,7 @@ Si haces repetidamente la misma petición o pides que algo se corrija, la revisi
 
 ![Relación anidada: personal-work-agent contiene one-memory (con la habilidad dreaming y los scripts compartidos). one-memory también se publica como repositorio propio. Instala solo uno de los dos](images/nested.svg)
 
-La parte de memoria (lectura y escritura de la memoria, configuración inicial, hooks, la puesta en orden nocturna) es una copia tal cual de [one-memory](https://github.com/sho5168/one-memory). Lo que solo tiene este plugin son las funciones de trabajo: calendario, correo, tareas, habilidades propias, el gráfico de uso de IA y la automejora.
+La parte de memoria (lectura y escritura de la memoria, configuración inicial, hooks, la puesta en orden nocturna) es una copia tal cual de [one-memory](https://github.com/sho5168/one-memory). Lo que solo tiene este plugin son las funciones de trabajo: calendario, correo, tareas, habilidades propias, el gráfico de uso de IA y las propuestas de habilidades.
 
 - **Instala solo uno de los dos.** Si se superponen, quedan dos `dreaming` con el mismo nombre. Con este plugin instalado no necesitas one-memory
 - one-memory es un repositorio independiente y separado. personal-work-agent incluye sus propias copias de los scripts de memoria, que se mantienen por separado
@@ -282,7 +282,7 @@ Diferencias:
     - `memory-conventions/references/index.md` — cómo crear y mantener el índice (index) de toda la memoria
     - `dreaming` — orden nocturno de la memoria
   - `briefing` — arma y entrega la «agenda de hoy» de la mañana a partir de la carpeta de memoria y la configuración. Lo activa la tarea periódica de la entrada (`docs/scheduling.md`)
-  - `mail-check` — lee la bandeja de entrada y avisa, en 5 líneas como máximo, solo de los correos que requieren respuesta o atención (solo lectura. No envía, responde, borra ni clasifica). También se puede incluir en la «agenda de hoy» de la mañana. Lo activa la tarea periódica de la entrada
+  - `mail-check` — lee la bandeja de entrada y avisa, en 5 líneas como máximo, solo de los correos que requieren respuesta o atención (solo lectura. No envía, responde, borra ni clasifica). Se ejecuta desde la «agenda de hoy» de la mañana o cuando lo pides, y no tiene programación propia
   - `ai-usage` — convierte en una sola página HTML, con forma de calendario y gráficos circulares por categoría, en qué y cuánto se ha usado la IA durante una semana (`scripts/ai_usage.py`. No incluye el contenido de las conversaciones y los archivos se quedan solo en este PC)
   - `setup` — configuración inicial (la primera entrevista). Confirma si la carpeta de memoria es nueva o ya existe, la persona elige el lugar (se listan neutralmente los lugares encontrados), se crea la estructura inicial y se elige la ejecución programada de ordenar la memoria
   - `work-setup` — la configuración que sigue a `setup` (cómo llamarte, la lista numerada de ejecuciones programadas, herramientas, trato de calendario y correo). Continúa desde `setup` sin detenerse
@@ -290,7 +290,7 @@ Diferencias:
   - `work` — procedimientos por ámbito (registro del trabajo). Los nombres y lugares propios se deciden en el archivo de configuración. También busca en la memoria del proyecto y comprueba si hay contradicciones.
   - Seguimiento del trabajo (el destino de conexión del chat, el correo y la agenda se elige en la configuración. Slack y Outlook son solo un ejemplo; también se pueden elegir Google Chat, Gmail, Google Calendar, etc.): `work`
   - Estudio de certificaciones: `study`
-  - Automejora: `self-improvement` (una revisión en días laborables a las 16:40 que propone arreglos a partir de tu diario; en silencio si no hay nada que proponer)
+  - Propuestas de habilidades: `skill-proposal` (una vez por semana al ordenar la memoria: una habilidad nueva o el arreglo de una)
   - Desarrollo de skills: `skill-structure` · `skill-harness` · `skill-test`, plantilla `skill-template`
   - Otros: `visualize`
 - `scripts/` — Python para la configuración inicial (`setup.py`), la carga al inicio de la sesión (`memory_boot.py`), la recuperación del diario (`diary_backfill.py`), el gráfico semanal de uso de IA (`ai_usage.py`), la búsqueda, etc. La ubicación de la carpeta de memoria y los nombres de carpetas los lee de la configuración `scripts/work_config.py`
@@ -313,7 +313,7 @@ python3 -X utf8 -m unittest discover -s tests
 
 ## Estado (comprobación de funcionamiento)
 
-Versión 0.79.1. Repositorio público (licencia MIT).
+Versión 0.80.0. Repositorio público (licencia MIT).
 
 **Lo que funciona** (verificado con pruebas automáticas. Las pruebas se ejecutan en Python 3.9 y 3.13 en Linux y en Python 3.13 en Windows)
 
@@ -327,7 +327,7 @@ Versión 0.79.1. Repositorio público (licencia MIT).
 **Lo que aún no se ha comprobado en equipo real**
 
 - Instalador de Windows (`install.ps1`): comprobado solo hasta la sintaxis y las opciones. No se ha verificado una ejecución completa en un Windows real
-- Antigravity: en la app de macOS se ha comprobado la carga del plugin, «empezar la configuración», el hook de inicio de sesión, la «agenda de hoy», la autoMejora, el gráfico de uso de IA y los diagramas (grabación del vídeo de demostración). No se ha comprobado la instalación con `agy plugin install` ni Windows
+- Antigravity: en la app de macOS se ha comprobado la carga del plugin, «empezar la configuración», el hook de inicio de sesión, la «agenda de hoy», el gráfico de uso de IA y los diagramas (grabación del vídeo de demostración). No se ha comprobado la instalación con `agy plugin install` ni Windows
 - Conversación en Codex: se ha comprobado en la CLI la instalación y la carga de los procedimientos, pero no la conversación real, la confianza en el hook ni la instalación en la app
 - Cursor: no se han comprobado la carga del plugin, el hook de inicio de sesión ni la conversación (hecho solo según la documentación de Cursor)
 - Tareas periódicas (orden nocturno): en `docs/scheduling.md` se explica cómo crear las tareas periódicas de las apps de Claude, Codex y Antigravity, pero no se ha comprobado una ejecución completa en equipo real

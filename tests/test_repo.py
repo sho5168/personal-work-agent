@@ -174,18 +174,19 @@ class Skills(unittest.TestCase):
 LINK = re.compile(r'(?<!!)\[[^\]]*\]\(([^)\s]+)\)')
 
 
-class SelfImprovementSkill(unittest.TestCase):
-    def test_weekly_skill_exists_and_names_the_review_notes_format(self):
-        path = ROOT / 'skills' / 'self-improvement' / 'SKILL.md'
+class SkillProposalSkill(unittest.TestCase):
+    def test_skill_exists_and_names_the_review_notes_format(self):
+        path = ROOT / 'skills' / 'skill-proposal' / 'SKILL.md'
         self.assertTrue(path.is_file())
         text = path.read_text(encoding='utf-8')
         head = text.split('\n---', 1)[0]
-        self.assertIn('name: self-improvement', head)
-        self.assertIn('週次', head)
-        self.assertIn('[提案] 自己改善:', head)
+        self.assertIn('name: skill-proposal', head)
+        self.assertIn('[提案] スキル提案:', text)
         self.assertIn('— 未解決', text)
-        self.assertFalse((ROOT / 'skills' / 'work-improvement').exists())
-
+        self.assertIn('1件だけ', text)
+        self.assertFalse((ROOT / 'skills' / 'self-improvement').exists())
+        # 週1回は記憶整理の中で動く
+        self.assertIn('skill-proposal/SKILL.md', (ROOT / 'skills' / 'dreaming' / 'SKILL.md').read_text(encoding='utf-8'))
 
 class BriefingSkill(unittest.TestCase):
     def read(self, relative):
@@ -201,18 +202,15 @@ class BriefingSkill(unittest.TestCase):
             with self.subTest(word=word):
                 self.assertIn(word, text)
 
-    def test_weekly_self_improvement_runs_to_the_end(self):
+    def test_scripts_are_found_and_approval_is_handled(self):
         guide = '見つからなければ `${CLAUDE_PLUGIN_ROOT}/scripts/`'
-        for name in ('self-improvement', 'dreaming'):
+        for name in ('skill-proposal', 'dreaming'):
             with self.subTest(name=name):
                 self.assertIn(guide, self.read('skills/%s/SKILL.md' % name))
-        text = self.read('skills/self-improvement/SKILL.md')
-        self.assertIn('## 入れた改善の効果（先に）', text)
-        self.assertLess(text.index('## 数字で見る'), text.index('## 入れた改善の効果（先に）'))
-        self.assertLess(text.index('## 入れた改善の効果（先に）'), text.index('## 見つける'))
         self.assertIn('手順5（入れたあと）か手順4（見送り）', self.read('skills/briefing/SKILL.md'))
         self.assertIn('`[不満]` か `[訂正]`', self.read('skills/agent-core/SKILL.md'))
         self.assertIn('[不満]', self.read('scripts/memory_extension.py'))
+        self.assertIn('briefing の手順で今日の予定を作って届けて', self.read('docs/scheduling.md'))
 
     def test_no_temporary_repeats_and_no_recommended_vault(self):
         for path in ('skills/setup/SKILL.md', 'docs/scheduling.md'):
@@ -256,7 +254,7 @@ class MailCheckSkill(unittest.TestCase):
                 self.assertIn(field, section)
         self.assertIn('mail-check の手順でメールを確認して', self.read('docs/scheduling.md'))
         self.assertIn('mail-check', self.read('skills/agent-core/SKILL.md'))
-        self.assertIn('定期実行のメールの確認', self.read('skills/agent-core/SKILL.md'))
+        self.assertIn('朝の「今日の予定」', self.read('skills/agent-core/SKILL.md'))
         self.assertIn('mail-check', self.read('skills/briefing/SKILL.md'))
         self.assertIn('メール（要対応）', self.read('skills/briefing/SKILL.md'))
 
@@ -300,23 +298,21 @@ class SetupTriggerAndOrder(unittest.TestCase):
         self.assertIn('選ぶ質問の出し方', self.read('skills/work-setup/SKILL.md'))
         self.assertIn('選ぶ質問の出し方', self.read('commands/start.md'))
 
-    def test_mail_check_default_times_are_four_a_day(self):
-        for path in ('docs/scheduling.md', 'skills/mail-check/SKILL.md', 'skills/work-setup/SKILL.md'):
-            with self.subTest(path=path):
-                self.assertIn('月〜金 8:30・12:00・15:00・16:30', self.read(path))
-        self.assertIn('8:30・12:00・15:00・16:30', self.read('docs/scheduling.md'))
-        self.assertIn('8:30・12:00・15:00・16:30', work_settings())
-        self.assertNotIn('9:15・12:00・18:00', work_settings())
+    def test_mail_check_is_part_of_the_morning_plan(self):
+        import upkeep_rules
+        self.assertNotIn('mail', [s['id'] for s in upkeep_rules.SCHEDULES])
+        self.assertIn('mail', [r['id'] for r in upkeep_rules.REMOVED_SCHEDULES])
+        self.assertIn('既定の節は、予定・やること・メール（要対応）', self.read('skills/briefing/SKILL.md'))
+        self.assertNotIn('12:00・15:00', self.read('skills/work-setup/SKILL.md'))
 
-    def test_task_names_table_has_twelve_languages_and_six_tasks(self):
+    def test_task_names_table_has_twelve_languages_and_three_tasks(self):
         text = self.read('docs/scheduling.md')
         part = text.split('## 定期実行の名前（利用者の言葉で）', 1)[1].split('\n## ', 1)[0]
         table = [line for line in part.splitlines() if line.startswith('|')]
         header = [c.strip() for c in table[0].strip('|').split('|')]
         self.assertEqual(header[1:], ['ja', 'en', 'zh-CN', 'zh-TW', 'ko', 'es', 'fr', 'de', 'pt-BR', 'id', 'vi', 'hi'])
         body = [[c.strip() for c in line.strip('|').split('|')] for line in table[2:]]
-        self.assertEqual([r[0] for r in body], ['記憶整理', '今日の予定', 'メールの確認',
-                                                'Agent自己改善', '週次活動レポート', '月次活動レポート'])
+        self.assertEqual([r[0] for r in body], ['記憶整理', '今日の予定', '週次活動レポート'])
         for row in body:
             with self.subTest(task=row[0]):
                 self.assertEqual(len(row), 13)
@@ -329,44 +325,32 @@ class SetupTriggerAndOrder(unittest.TestCase):
 
     def test_default_times_do_not_overlap(self):
         text = self.read('docs/scheduling.md')
-        for word in ('月〜金 8:45', '毎週月曜 9:00', '毎月の最初の平日 9:10', '同じ時刻に2つの定期実行を置かない',
-                     '17:00 までに始まるよう前へずらし、記憶整理を最後にしている',
-                     '日記に残った1日分をまとめて整理するため'):
+        for word in ('月〜金 8:45', '毎週月曜 9:00', '月〜金 17:00', '同じ時刻に2つの定期実行を置かない', '記憶整理（17:00）を最後にする'):
             with self.subTest(word=word):
                 self.assertIn(word, text)
-        self.assertNotIn('17:20', text)
-        self.assertNotIn('17:40', text)
-        # 夕方の順: メール < Agent自己改善 < 記憶整理（17:00 が最後）
         note = text.split('### 時刻は重ねない', 1)[1].split('\n## ', 1)[0]
-        order = [note.index(w) for w in ('メールの確認（16:30）', 'Agent自己改善（16:40）', '記憶整理（17:00）')]
-        self.assertEqual(order, sorted(order))
+        self.assertLess(note.index('今日の予定（8:45）'), note.index('週次活動レポート（月曜 9:00）'))
         self.assertIn('平日 8:45', work_settings())
-        self.assertNotIn('日次点検（16:45）', note)
         self.assertNotIn('毎週日曜', text)
 
-    def test_monthly_chart_is_documented_with_the_if_missing_guard(self):
+    def test_weekly_chart_is_documented_with_the_if_missing_guard(self):
         text = self.read('docs/scheduling.md')
-        for word in ('ai-usage の手順で月次活動レポートを作って（先月ぶん。月の最初の平日だけ）', '--if-missing', '10 9 * * 1-5', 'skipped'):
-            with self.subTest(word=word):
-                self.assertIn(word, text)
         skill = self.read('skills/ai-usage/SKILL.md')
-        self.assertIn('scripts/ai_usage.py --if-missing --json', skill)
         self.assertIn('静かに終える', skill)
         self.assertIn('scripts/ai_usage.py --week last --if-missing --json', skill)
         self.assertNotIn('--week yesterday --json', skill)
         self.assertIn('--week last --if-missing --json', text)
         self.assertNotIn('--week yesterday --json', text)
         self.assertIn('週次活動レポート: 先週ぶんがもうあるとき', text)
-        self.assertIn('月次活動レポート', self.read('skills/work-setup/SKILL.md'))
+        self.assertIn('月次活動レポートは終了しました', skill)   # 古い登録が残っていても、何も作らない
 
     def test_renamed_features_use_new_names_and_old_request_texts_are_still_recognised(self):
         text = self.read('docs/scheduling.md')
-        for word in ('dreaming の手順で記憶整理をして', 'self-improvement の手順でAgent自己改善をして',
-                     'ai-usage の手順で週次活動レポートを作って（先週ぶん）', 'ai-usage の手順で月次活動レポートを作って（先月ぶん。月の最初の平日だけ）'):
+        for word in ('dreaming の手順で記憶整理をして',
+                     'ai-usage の手順で週次活動レポートを作って（先週ぶん）'):
             with self.subTest(new=word):
                 self.assertIn(word, text)
-        old = ('dreaming の手順で夜間の整理をして', 'self-improvement の手順で自己改善の点検をして',
-               'ai-usage の手順で今週のAI利用の図を作って', 'ai-usage の手順で今月のAI利用の図を作って（今月の最後の平日だけ）')
+        old = ('dreaming の手順で夜間の整理をして', 'ai-usage の手順で今週のAI利用の図を作って')
         for word in old:
             with self.subTest(old=word):
                 self.assertIn(word, text.split('### 旧い依頼文も動く', 1)[1].split('### 時刻は重ねない', 1)[0])
@@ -375,7 +359,7 @@ class SetupTriggerAndOrder(unittest.TestCase):
         self.assertIn('dreaming の手順で夜間の整理をして', dreaming)
         self.assertIn('dreaming の手順で記憶整理をして', dreaming)
         self.assertIn('dreaming の手順で夜間の整理をして', text.split('## 書き忘れの拾い直し（記憶整理の中で）', 1)[1])
-        for name, descr in (('dreaming', ('記憶整理', '夜間の整理')), ('self-improvement', ('Agent自己改善', '自己改善の点検')),
+        for name, descr in (('dreaming', ('記憶整理', '夜間の整理')), ('skill-proposal', ('Agent自己改善', '自己改善の点検')),
                             ('ai-usage', ('週次活動レポート', 'AI利用の図'))):
             head = self.read('skills/%s/SKILL.md' % name).split('\n---', 1)[0]
             for word in descr:
@@ -464,7 +448,7 @@ class AiUsageSkill(unittest.TestCase):
         viz = (ROOT / 'skills' / 'visualize' / 'SKILL.md').read_text(encoding='utf-8').split('\n---', 1)[0]
         self.assertIn('今週のAI利用の図を作って', ai)   # 旧い呼び方も入口に残す
         self.assertIn('週次活動レポート', ai)
-        self.assertIn('月次活動レポート', ai)
+        self.assertNotIn('月次活動レポート', ai)
         self.assertIn('ai-usage を使い', viz)
 
     def test_chart_skills_render_inline_on_antigravity(self):
@@ -616,20 +600,19 @@ if __name__ == '__main__':
 
 class SelfImprovementLoop(unittest.TestCase):
     def test_propose_create_evaluate_and_follow_up(self):
-        text = (ROOT / 'skills' / 'self-improvement' / 'SKILL.md').read_text(encoding='utf-8')
-        section = text.split('## 直す（利用者の承認のあと）', 1)[1]
-        order = [section.index(w) for w in ('評価の条件を先に作る', '**作る**', '**評価する**', '**落ちたとき**', '**入れる**', '**効いたかを確かめる')]
+        text = (ROOT / 'skills' / 'skill-proposal' / 'SKILL.md').read_text(encoding='utf-8')
+        section = text.split('## 作る・直す（利用者の承認のあと）', 1)[1]
+        order = [section.index(w) for w in ('合格の条件を先に作る', '作る', '評価する', '落ちたとき', '入れる', '## 効いたかを確かめる')]
         self.assertEqual(order, sorted(order))
         self.assertIn('2回まで', section)
-        self.assertIn('skill-harness', section)
         self.assertIn('skill-test', section)
 
     def test_skill_tests_run_in_a_separate_runner_and_are_cleaned_up_weekly(self):
         skill_test = (ROOT / 'skills' / 'skill-test' / 'SKILL.md').read_text(encoding='utf-8')
         for word in ('Codex', 'サブエージェント', '同じ会話の中で', '評価不能にしない', 'archive/skill-tests/'):
             self.assertIn(word, skill_test)
-        text = (ROOT / 'skills' / 'self-improvement' / 'SKILL.md').read_text(encoding='utf-8')
-        self.assertIn('## 試験の片付け（先に）', text)
+        text = (ROOT / 'skills' / 'skill-proposal' / 'SKILL.md').read_text(encoding='utf-8')
+        self.assertIn('## 試験の片付け', text)
         self.assertIn('片付け済み', text)
         self.assertIn('片付けてよいテストチャット', text)
         sched = (ROOT / 'docs' / 'scheduling.md').read_text(encoding='utf-8')

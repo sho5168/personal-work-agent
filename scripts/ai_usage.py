@@ -3,18 +3,11 @@
     python scripts/ai_usage.py --out ai-usage.html                 # 今日までの7日間
     python scripts/ai_usage.py --week 2026-11-25 --out x.html      # その日を含む週（月曜〜日曜）
     python scripts/ai_usage.py --start 2026-11-23 --json           # その日からの7日間。要約を JSON で出す
-    python scripts/ai_usage.py --month this --if-last-weekday --json   # 今月ぶん。今日が最後の平日でなければ何もしない（旧い定期実行向け）
-    python scripts/ai_usage.py --if-first-weekday --json               # 先月ぶん。今日が今月の最初の平日でなければ何もしない（月初に出す定期実行）
-    python scripts/ai_usage.py --if-missing --json                     # 先月ぶん。そのHTMLがもうあれば何もしない（月次の定期実行。祝日・不在でも次の平日に作る）
     python scripts/ai_usage.py --week last --if-missing --json         # 先週ぶん。そのHTMLがもうあれば何もしない（週次の定期実行。月曜が抜けても、追いつき実行が先週を作る）
     python scripts/ai_usage.py --week yesterday --out x.html           # 月曜の朝に、きのう＝日曜を含む週（先週）を出す
 
-- --month（YYYY-MM・this・last）は暦の1か月ぶん。左は日ごとの棒、右は同じ分類の円グラフ。書き出し先は ai-usage-month-YYYY-MM.html。
 - --if-missing は、書き出し先（--out・--vault を含め、ふだんの実行と同じ場所）にそのHTMLがもうあれば、何も書かず {"skipped": true, …} を出して終わる
-  （--week・--start・--month が無ければ月次の last。--week last と使えば、先週ぶんの週次）。--week last は、今日を含む週のひとつ前の月曜〜日曜。
-  最初の平日が祝日・PCの停止で抜けても、次の平日の実行が作る。--if-first-weekday は旧い登録のために残してある。
-- --if-last-weekday は、今日（ローカルの日付）が今月の最後の平日（月〜金）でなければ、何も書かず {"skipped": true, …} を出して終わる（月の最後の平日を
-  指せない定期実行の機能のための番人。--month を省くと this）。
+  （--week・--start が無ければ先週ぶん）。--week last は、今日を含む週のひとつ前の月曜〜日曜。月曜が祝日・PCの停止で抜けても、次の実行が作る。
 
 - 元の記録は日記だけ（時間の数えには会話ログを読まない。会話ログの分は、夜の拾い直し（diary_backfill.py）が日記に写す）。
   例外として、HTML の「トークンの使用量」の節だけは、会話ログから数える（token_usage.py。数えられた入口が無ければ節ごと省く）。
@@ -41,19 +34,18 @@ import vault_format
 import work_config
 
 # 数える側（ai_usage_count.py）と描く側（ai_usage_chart.py）の名前を、これまでどおり ai_usage.* で使えるように出し直す
-from ai_usage_count import (AUTOMATED, AUTOMATED_PHRASES, DEFAULT_ORDER, known_categories, DIARY_BLOCK_MINUTES, DIARY_LINE, SKIP_REASON, SKIP_REASON_FIRST, SKIP_REASON_HAVE, SKIP_REASON_HAVE_WEEK, TAG, add_period_arguments,  # noqa: F401
+from ai_usage_count import (AUTOMATED, AUTOMATED_PHRASES, DEFAULT_ORDER, known_categories, DIARY_BLOCK_MINUTES, DIARY_LINE, SKIP_REASON_HAVE_WEEK, TAG, add_period_arguments,  # noqa: F401
                             build_diary_blocks, clock, collect, counts, day_start, diary_lines, duration_text, is_automated,
-                            first_weekday_of_month, is_first_weekday, is_last_weekday, last_weekday_of_month, month_days, parse_day, parse_month, period_from_args, resolve_period,
-                            skipped_summary, start_from_args, summarize, totals, week_start)
+                            parse_day, resolve_period, skipped_summary, start_from_args, summarize, totals, week_start)
 from ai_usage_chart import (CSS, EXTRA_COLORS, FIXED_COLORS, MIN_END_HOUR, MIN_START_HOUR, WEEKDAYS, _arc_path, _lanes,  # noqa: F401
-                            build_html, build_month_html, build_month_svg, build_svg, color_map, day_segments, esc, fit, hour_range, md, summary_text, text_width)
+                            build_html, build_svg, color_map, day_segments, esc, fit, hour_range, md, summary_text, text_width)
 from usage_categories import (DEFAULT_RULES, GAP_MINUTES, LABEL_LIMIT, MIN_BLOCK_MINUTES, OPEN_TURN_MINUTES,  # noqa: F401
                               OTHER, PRIVATE, PRIVATE_WORDS, SETTING_PRIVATE, SETTING_UNCOUNTED, SETTINGS_HEADING, _hit, classify,
                               clean_label, folder_name, is_private, load_settings, parse_options, parse_rules)
 
 
-def default_out(start_day, vault=None, month=False):
-    name = ('ai-usage-month-%s.html' % start_day.strftime('%Y-%m')) if month else 'ai-usage-%s.html' % start_day.isoformat()
+def default_out(start_day, vault=None):
+    name = 'ai-usage-%s.html' % start_day.isoformat()
     try:
         root = Path(vault) if vault else work_config.vault_path()
     except work_config.VaultNotConfigured:
@@ -66,20 +58,17 @@ def default_out(start_day, vault=None, month=False):
     return Path.home() / '.work-agent' / 'reports' / name
 
 
-def previous_summary_path(path, start_day, days, month=False):
-    """前の期間の要約（JSON）の場所。週は7日前、月は前の月。"""
-    if month:
-        before = (start_day - timedelta(days=1)).replace(day=1)
-        return path.parent / ('ai-usage-month-%s.json' % before.strftime('%Y-%m'))
+def previous_summary_path(path, start_day, days):
+    """前の期間の要約（JSON）の場所（7日前）。"""
     return path.parent / ('ai-usage-%s.json' % (start_day - timedelta(days=days)).isoformat())
 
 
-def run(start_day, out=None, days=7, vault=None, month=False):
+def run(start_day, out=None, days=7, vault=None):
     blocks, notes, sources = collect(start_day, days, vault=vault)
-    path = Path(out) if out else default_out(start_day, vault, month)
+    path = Path(out) if out else default_out(start_day, vault)
     checked_storage.ensure_writable(path)   # 新しい形式の記憶フォルダには書かない（FormatTooNew は ValueError）
     path.parent.mkdir(parents=True, exist_ok=True)
-    html = build_month_html(blocks, start_day, days, notes) if month else build_html(blocks, start_day, days, notes)
+    html = build_html(blocks, start_day, days, notes)
     summary = summarize(start_day, days, blocks, notes, sources)
     try:   # トークンの使用量（会話ログから数える。時間の数えとは別。読み込みはここだけ＝import しただけでは会話ログの部品を読み込まない）。数えられたときだけ節と要約を足す。失敗してもレポートは作る
         import token_usage
@@ -92,10 +81,8 @@ def run(start_day, out=None, days=7, vault=None, month=False):
     except Exception:
         pass
     path.write_text(html, encoding='utf-8')
-    if month:
-        summary['month'] = start_day.strftime('%Y-%m')
     summary['out'] = str(path)
-    previous = previous_summary_path(path, start_day, days, month)
+    previous = previous_summary_path(path, start_day, days)
     try:
         if previous.is_file():
             summary['previous_total_minutes'] = int(json.loads(previous.read_text(encoding='utf-8'))['total_minutes'])
@@ -114,24 +101,24 @@ def main(argv=None):
     parser.add_argument('--out', help='書き出すHTMLのパス（省略時は記憶フォルダの reports/、無ければ ~/.work-agent/reports/）')
     parser.add_argument('--json', action='store_true', help='結果を JSON で出す（省略すると短い文）')
     args = parser.parse_args(argv)
-    start, days, code = resolve_period(args, CONTRACT)
+    start, days, code = resolve_period(args)
     if code is not None:
         return code
     if args.if_missing:
         try:
-            have = Path(args.out) if args.out else default_out(start, args.vault, bool(args.month))
+            have = Path(args.out) if args.out else default_out(start, args.vault)
             have = have.is_file()
         except OSError:
             have = False
         if have:
-            reason = SKIP_REASON_HAVE if args.month else SKIP_REASON_HAVE_WEEK
+            reason = SKIP_REASON_HAVE_WEEK
             if args.json:
                 sys.stdout.write(json.dumps(skipped_summary(CONTRACT, reason), ensure_ascii=False, indent=2) + '\n')
             else:
                 sys.stdout.write(reason + '\n')
             return 0
     try:
-        summary = run(start, args.out, days=days, vault=args.vault, month=bool(args.month))
+        summary = run(start, args.out, days=days, vault=args.vault)
     except vault_format.FormatTooNew as error:
         sys.stderr.write(str(error) + '\n')
         return 1

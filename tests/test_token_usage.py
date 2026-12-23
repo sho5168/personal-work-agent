@@ -108,7 +108,7 @@ class CodexCounting(Base):
             'total_token_usage': {'input_tokens': inp, 'cached_input_tokens': cached, 'output_tokens': out, 'reasoning_output_tokens': 0, 'total_tokens': inp + out}}}}
 
     def test_takes_the_last_total_and_subtracts_the_part_before_the_period(self):
-        user = {'timestamp': BEFORE, 'type': 'event_msg', 'payload': {'type': 'user_message', 'message': upkeep_rules.SCHEDULES[2]['request']}}
+        user = {'timestamp': BEFORE, 'type': 'event_msg', 'payload': {'type': 'user_message', 'message': upkeep_rules.SCHEDULES[0]['request']}}
         jl(self.codex / 'sessions' / '2026' / '11' / '25' / 'rollout-a.jsonl', [
             user, self.usage(BEFORE, 100, 40, 10), self.usage(IN_RANGE, 300, 100, 50), self.usage(IN_RANGE, 500, 200, 80),
             {'timestamp': IN_RANGE, 'type': 'event_msg', 'payload': {'type': 'token_count', 'info': None}}])
@@ -118,7 +118,7 @@ class CodexCounting(Base):
         host = token_usage.collect(FIRST, LAST)['hosts']['codex']
         # a: 最後の累計（キャッシュを除く入力 300・キャッシュ 200・出力 80）から、期間の前（同 60・40・10）を引く。b は全部が期間の中
         self.assertEqual(host['tokens'], {'input': 300 - 60 + 50, 'output': 80 - 10 + 5, 'cache_creation': 0, 'cache_read': 200 - 40, 'total': 290 + 75 + 160})
-        self.assertEqual(host['scheduled'][0]['id'], 'self-improve')
+        self.assertEqual(host['scheduled'][0]['id'], 'memory-tidy')
         self.assertEqual(host['skills'][0]['name'], 'pdf-fill')
 
 
