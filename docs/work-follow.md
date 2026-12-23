@@ -26,7 +26,7 @@
 
 アプリやデータを扱うときは、対象の専用連携、API、CLI、ファイル操作を優先します。専用手段で完結せず、必要な操作が画面でしか行えない場合に限り Computer Use を使います。
 
-資格演習の回答画面と記憶の定期整理にはローカルのPythonを使います。スキルの新規作成・修正や指示文の評価は、このプラグインの skill-architecture・skill-harness・skill-test で行います（利用環境に skill-creator や writing-for-agents などを別に入れている場合は、それらも併用できます）。図解やPDFの読み取りも、それぞれの操作を依頼したときに利用環境の対応機能を使います。
+資格演習の回答画面と記憶の定期整理にはローカルのPythonを使います。スキルの新規作成・修正や指示文の評価は、このプラグインの skill-structure・skill-test で行います（縛りの強さの見直しは skill-harness。利用環境に skill-creator や writing-for-agents などを別に入れている場合は、それらも併用できます）。図解やPDFの読み取りも、それぞれの操作を依頼したときに利用環境の対応機能を使います。
 
 Windowsで同梱スクリプトを起動するときは、日本語の入出力に合わせて `python -X utf8` を使います。実行環境は設定の `host`（`claude-code`・`antigravity`・`codex`・`cursor`。既定は `claude-code`）です。Claude Code では、プラグインの `hooks/hooks.json` が、会話の始めに記憶の要点を自動で入れます。詳しくは `docs/details.ja.md` の「実行環境（host）」を見てください。記憶整理の前後でエージェントの回答を比較する場合は、プロジェクトの評価ツールも指定します。
 

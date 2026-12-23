@@ -39,8 +39,8 @@
 승인되면 다음 순서로 진행됩니다. **테스트에 통과하기 전에는 평소 쓰는 버전에 넣지 않습니다.**
 
 1. **합격 조건을 먼저 정하기**: 제안의 계기가 된 사건에서 "이런 상황에서 이렇게 동작하면 합격"이라는 조건을 2~5개 작성합니다
-2. **스킬 만들기**: 기억 폴더의 `skills/<이름>/SKILL.md`에 만듭니다(`skill-template`·`skill-architecture`)
-3. **테스트하기**: 가상의 데이터와 사용하지 않는 출력 위치에서 1회 실행하여 조건별로 합격·불합격을 매깁니다(`skill-harness`·`skill-test`). 통과하지 못하면 고쳐서 최대 2회까지 다시 하고, 그래도 안 되면 보류합니다
+2. **스킬 만들기**: 기억 폴더의 `skills/<이름>/SKILL.md`에 만듭니다(`skill-template`·`skill-structure`)
+3. **테스트하기**: 가상의 데이터와 사용하지 않는 출력 위치에서 1회 실행하여 조건별로 합격·불합격을 매깁니다(`skill-test`). 통과하지 못하면 고쳐서 최대 2회까지 다시 하고, 그래도 안 되면 보류합니다
 4. **사용 시작**: 합격하면 평소 쓰는 버전에 넣고 결정 로그에 기록합니다
 5. **효과 확인하기**: 다음 주부터 같은 종류의 불만이 줄었는지 일기로 확인합니다. 2주 연속 변화가 없으면 되돌릴지 고칠지 제안합니다
 
@@ -291,7 +291,7 @@ Cursor를 다시 열고(또는 "Developer: Reload Window" 실행), 새 대화에
   - 업무 후속 관리(채팅·메일·일정의 연결 대상은 설정에서 고릅니다. Slack·Outlook은 예시 중 하나이며 Google Chat·Gmail·Google 캘린더 등도 고를 수 있음): `work`
   - 자격증 학습: `study`
   - 에이전트 자기 개선: `self-improvement`(평일 16:40에 일기에서 고칠 점을 제안. 제안이 없는 날은 조용함)
-  - 스킬 개발: `skill-architecture`·`skill-harness`·`skill-test`, 틀 `skill-template`
+  - 스킬 개발: `skill-structure`·`skill-harness`·`skill-test`, 틀 `skill-template`
   - 기타: `visualize`
 - `scripts/` — 초기 설정(`setup.py`)·세션 시작 시 읽기(`memory_boot.py`)·일기 보충(`diary_backfill.py`)·주간 AI 사용 그림(`ai_usage.py`)·검색 등의 Python. 기억 폴더의 위치와 폴더 이름은 `scripts/work_config.py`가 설정에서 읽습니다
 - `scripts/`에는 프로젝트 기억 검색·모순 확인(`recall_project.py`), 안건 폴더(`context.md`·`rules.md`)의 생성·목록(`project_folder.py`)도 있습니다
@@ -313,7 +313,7 @@ python3 -X utf8 -m unittest discover -s tests
 
 ## 상태(동작 확인)
 
-버전 0.78.0. 공개 저장소(MIT 라이선스).
+버전 0.79.0. 공개 저장소(MIT 라이선스).
 
 **동작하는 것**(자동 테스트로 확인. 테스트는 Linux의 Python 3.9·3.13과 Windows의 Python 3.13에서 실행됨)
 

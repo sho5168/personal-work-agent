@@ -2,6 +2,14 @@
 
 新しい版が上。各版に「既存ユーザーへの影響」を1行書く（`なし` / `自動で移行` / `操作が必要（…）`）。書き方は `CONTRIBUTING.md`、形式を変えたときの移行は `docs/migrations.md`）。0.22.0 以前は git の履歴から短くまとめ直したもの。
 
+## 0.79.0
+
+- `skill-harness` の役目を作り替えた。今までは「試験ケースを用意し1回実行して証拠を残す」役だったが、名前の意味（harness＝縛り）に合わせ、「対象スキルの縛り（手順・禁止・確認）が、今のモデルと仕事の重さに対して強すぎる・弱すぎないかを根拠つきで調べ、緩める・厳しくする案を出す」役にした。業務ルールの強さは対象外（モデルが強くなっても緩めない）。
+- 旧い `skill-harness` の「試験ケースの準備・別の実行役での1回実行・証拠の記録」は `skill-test` に合流した（`skill-test` は準備→実行→判定を1つで扱う）。
+- `self-improvement` の「モデルが変わったとき」「規則を外して試す」は、強すぎる規則の候補と根拠を自分で探さず `skill-harness` に聞くようにした（判定ロジックの重複を解消）。
+- `skill-architecture` は `skill-structure` に改名した（中身は変えていない。「architecture」が紛らわしかったため）。`skill-template` と重複していた「複雑なタスクのスキルの分け方」の説明は `skill-template` を参照する形に絞った。
+- 既存ユーザーへの影響: なし（プラグイン標準のスキルの名前・役目の変更のみ。専用スキル・記憶フォルダの中身には触れない）
+
 ## 0.78.0
 
 - 手順書を統合した。`study-input`・`study-practice` は `study`、`memory-index` は `memory-conventions`（参照資料 `references/index.md`）、`work-organize` は `work`（参照資料 `references/organize.md`・`save.md`）。手順の中身は変えていない。

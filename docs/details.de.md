@@ -39,8 +39,8 @@ An Werktagen um 16:40 durchsucht ein regelmäßiger Lauf (`self-improvement`) di
 Nach der Genehmigung geht es in dieser Reihenfolge weiter. **Bis der Test bestanden ist, kommt nichts in die Version, die Sie täglich nutzen.**
 
 1. **Zuerst die Bestehensbedingungen festlegen**: Aus dem Vorfall, der den Vorschlag ausgelöst hat, werden 2 bis 5 Bedingungen der Art „wenn er in dieser Lage so handelt, ist es bestanden“ geschrieben
-2. **Skill erstellen**: Er wird in `skills/<Name>/SKILL.md` des Gedächtnisordners erstellt (`skill-template` · `skill-architecture`)
-3. **Testen**: Er wird einmal mit fiktiven Daten und einem unbenutzten Ausgabeziel ausgeführt, und jede Bedingung wird als bestanden oder nicht bestanden bewertet (`skill-harness` · `skill-test`). Besteht er nicht, wird nachgebessert und bis zu 2-mal wiederholt; klappt es dann immer noch nicht, wird er verworfen
+2. **Skill erstellen**: Er wird in `skills/<Name>/SKILL.md` des Gedächtnisordners erstellt (`skill-template` · `skill-structure`)
+3. **Testen**: Er wird einmal mit fiktiven Daten und einem unbenutzten Ausgabeziel ausgeführt, und jede Bedingung wird als bestanden oder nicht bestanden bewertet (`skill-test`). Besteht er nicht, wird nachgebessert und bis zu 2-mal wiederholt; klappt es dann immer noch nicht, wird er verworfen
 4. **In Gebrauch nehmen**: Bei Bestehen kommt er in die tägliche Version und wird im Entscheidungsprotokoll festgehalten
 5. **Wirkung prüfen**: Ab der folgenden Woche wird im Tagebuch geprüft, ob Beschwerden derselben Art weniger geworden sind. Ändert sich 2 Wochen in Folge nichts, wird vorgeschlagen, ihn zurückzunehmen oder nachzubessern
 
@@ -291,7 +291,7 @@ Unterschiede:
   - Arbeitsnachverfolgung (das Verbindungsziel für Chat, E-Mail und Termine wird in der Konfiguration gewählt. Slack und Outlook sind nur ein Beispiel; auch Google Chat, Gmail, Google Kalender usw. sind wählbar): `work`
   - Zertifizierungslernen: `study`
   - Selbstverbesserung: `self-improvement` (eine Durchsicht an Werktagen um 16:40, die aus Ihrem Tagebuch Verbesserungen vorschlägt; still, wenn nichts vorzuschlagen ist)
-  - Skill-Entwicklung: `skill-architecture` · `skill-harness` · `skill-test`, Vorlage `skill-template`
+  - Skill-Entwicklung: `skill-structure` · `skill-harness` · `skill-test`, Vorlage `skill-template`
   - Sonstiges: `visualize`
 - `scripts/` — Python für die Ersteinrichtung (`setup.py`), das Laden beim Sitzungsstart (`memory_boot.py`), das Nachtragen des Tagebuchs (`diary_backfill.py`), die wöchentliche KI-Nutzungsgrafik (`ai_usage.py`), Suche usw. Ort und Ordnernamen des Gedächtnisordners liest `scripts/work_config.py` aus der Konfiguration
 - Ebenfalls in `scripts/`: Suche im Projektgedächtnis und Widerspruchsprüfung (`recall_project.py`), Anlegen und Auflisten von Vorgangsordnern mit `context.md` und `rules.md` (`project_folder.py`)
@@ -313,7 +313,7 @@ python3 -X utf8 -m unittest discover -s tests
 
 ## Stand (Funktionsprüfung)
 
-Version 0.78.0. Öffentliches Repository (MIT-Lizenz).
+Version 0.79.0. Öffentliches Repository (MIT-Lizenz).
 
 **Was funktioniert** (durch automatische Tests bestätigt. Die Tests laufen unter Linux mit Python 3.9 und 3.13 und unter Windows mit Python 3.13)
 

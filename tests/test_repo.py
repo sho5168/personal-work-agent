@@ -625,9 +625,9 @@ class SelfImprovementLoop(unittest.TestCase):
         self.assertIn('skill-test', section)
 
     def test_skill_tests_run_in_a_separate_runner_and_are_cleaned_up_weekly(self):
-        harness = (ROOT / 'skills' / 'skill-harness' / 'SKILL.md').read_text(encoding='utf-8')
+        skill_test = (ROOT / 'skills' / 'skill-test' / 'SKILL.md').read_text(encoding='utf-8')
         for word in ('Codex', 'サブエージェント', '同じ会話の中で', '評価不能にしない', 'archive/skill-tests/'):
-            self.assertIn(word, harness)
+            self.assertIn(word, skill_test)
         text = (ROOT / 'skills' / 'self-improvement' / 'SKILL.md').read_text(encoding='utf-8')
         self.assertIn('## 試験の片付け（先に）', text)
         self.assertIn('片付け済み', text)
@@ -635,6 +635,11 @@ class SelfImprovementLoop(unittest.TestCase):
         sched = (ROOT / 'docs' / 'scheduling.md').read_text(encoding='utf-8')
         codex = sched.split('## Codex', 1)[1].split('## Antigravity', 1)[0]
         self.assertIn('そのスレッドを立てた会話（親）がアーカイブする', codex)
+
+    def test_skill_harness_judges_strength_not_business_rules(self):
+        harness = (ROOT / 'skills' / 'skill-harness' / 'SKILL.md').read_text(encoding='utf-8')
+        for word in ('業務ルール', 'モデル', '強すぎる', '弱すぎる'):
+            self.assertIn(word, harness)
 
 
 class EveryTopicMemory(unittest.TestCase):

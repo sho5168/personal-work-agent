@@ -9,7 +9,7 @@ ROOT = Path(__file__).resolve().parent.parent
 
 
 def load_analyzer():
-    spec = importlib.util.spec_from_file_location('analyze_skill_under_test', ROOT / 'skills' / 'skill-architecture' / 'scripts' / 'analyze_skill.py')
+    spec = importlib.util.spec_from_file_location('analyze_skill_under_test', ROOT / 'skills' / 'skill-structure' / 'scripts' / 'analyze_skill.py')
     module = importlib.util.module_from_spec(spec)
     sys.modules[spec.name] = module
     spec.loader.exec_module(module)

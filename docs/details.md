@@ -41,8 +41,8 @@ On weekdays at 16:40, a scheduled run (`self-improvement`) looks through the las
 Once approved, it proceeds in this order. **Nothing enters the version you use every day until it passes its tests.**
 
 1. **Define passing criteria first**: from the events behind the proposal, write 2–5 conditions of the form "in this situation, behaving like this passes"
-2. **Build the skill**: in the memory folder, at `skills/<name>/SKILL.md` (`skill-template`, `skill-architecture`)
-3. **Test it**: run it once with fictional data and an unused output location, and mark each condition pass/fail (`skill-harness`, `skill-test`). If it fails, fix and retry up to twice; if it still fails, it is set aside
+2. **Build the skill**: in the memory folder, at `skills/<name>/SKILL.md` (`skill-template`, `skill-structure`)
+3. **Test it**: run it once with fictional data and an unused output location, and mark each condition pass/fail (`skill-test`). If it fails, fix and retry up to twice; if it still fails, it is set aside
 4. **Start using it**: once it passes, it goes into everyday use and is recorded in the decision log
 5. **Check that it worked**: in the following weeks, check the diary for whether the same kind of complaint went down. If nothing changes for two weeks in a row, it proposes reverting or fixing it
 
@@ -308,7 +308,7 @@ Differences:
   - Work follow-up (chat, email, and calendar connections are chosen in settings — Slack and Outlook are just examples; Google Chat, Gmail, and Google Calendar work too): `work`
   - Exam study: `study`
   - Self-improvement: `self-improvement` (a review on weekdays at 16:40 that proposes fixes from your diary; quiet when there is nothing to propose)
-  - Skill development: `skill-architecture`, `skill-harness`, `skill-test`, and the `skill-template` template
+  - Skill development: `skill-structure`, `skill-harness`, `skill-test`, and the `skill-template` template
   - Other: `visualize`
 - `scripts/` — Python for first-time setup (`setup.py`), session-start loading (`memory_boot.py`), diary backfill (`diary_backfill.py`), the weekly AI-use figure (`ai_usage.py`), search, and more. The memory folder location and folder names are read from settings by `scripts/work_config.py`
 - Also in `scripts/`: project memory search and conflict check (`recall_project.py`), creating and listing project folders with `context.md` and `rules.md` (`project_folder.py`)
@@ -330,7 +330,7 @@ python3 -X utf8 -m unittest discover -s tests
 
 ## Status
 
-Version 0.78.0. Public repository (MIT License).
+Version 0.79.0. Public repository (MIT License).
 
 **Working** (verified by automated tests, which run on Linux with Python 3.9 and 3.13, and on Windows with Python 3.13):
 
