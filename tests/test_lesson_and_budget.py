@@ -95,6 +95,30 @@ class Budget(unittest.TestCase):
             self.assertTrue(report['over_total'])
             self.assertEqual(report['too_long'], [])
 
+    def test_warns_on_too_many_lines(self):
+        """行数は front matter 込みのファイル全体。200行は内、201行から警告。人が呼ぶだけのスキルも数える。"""
+        def skill(name, lines, extra='', body='本文'):
+            head = ['---', 'name: ' + name, 'description: 短い説明'] + ([extra] if extra else []) + ['---']
+            return '\n'.join(head + [body] * (lines - len(head))) + '\n'
+
+        self.assertEqual(skill_budget.build()['too_many_lines'], [])
+        with tempfile.TemporaryDirectory() as tmp:
+            vault = Path(tmp)
+            limit = skill_budget.MAX_LINES
+            write(vault / 'skills' / 'ok' / 'SKILL.md', skill('ok', limit))
+            self.assertIn('すべて目安の内。', skill_budget.render(skill_budget.build(vault)))
+            write(vault / 'skills' / 'big' / 'SKILL.md', skill('big', limit + 1, body='あ' * 200))     # 20000文字を超える
+            write(vault / 'skills' / 'manual' / 'SKILL.md', skill('manual', limit + 1, 'disable-model-invocation: true'))
+            report = skill_budget.build(vault)
+            lines = {i['name']: i['lines'] for i in report['skills'] if i['where'] == 'vault'}
+            self.assertEqual(lines, {'big': limit + 1, 'manual': limit + 1, 'ok': limit})
+            self.assertEqual(report['line_limit'], limit)
+            self.assertEqual([i['name'] for i in report['too_many_lines']], ['big', 'manual'])
+            text = skill_budget.render(report)
+            self.assertIn('警告: big（記憶フォルダ）の SKILL.md が %d行で長い。' % (limit + 1), text)
+            self.assertIn('警告: manual（記憶フォルダ）の SKILL.md', text)
+            self.assertNotIn('目安の内。', text)
+
 
 if __name__ == '__main__':
     unittest.main()
