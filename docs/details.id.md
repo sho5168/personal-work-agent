@@ -39,8 +39,8 @@ Pada hari kerja pukul 16:40, eksekusi berkala (`self-improvement`) memeriksa 7 h
 Setelah disetujui, proses berjalan dengan urutan berikut. **Sebelum lolos uji, tidak dimasukkan ke versi yang Anda pakai sehari-hari.**
 
 1. **Tentukan dulu syarat lolos**: dari kejadian yang melatarbelakangi usulan, ditulis 2 sampai 5 syarat berbentuk "dalam situasi ini, jika bertindak seperti ini maka lolos"
-2. **Membuat skill**: dibuat di `skills/<nama>/SKILL.md` pada folder memori (`skill-template` · `skill-architecture`)
-3. **Menguji**: dijalankan sekali dengan data fiktif dan tujuan keluaran yang tidak dipakai, lalu setiap syarat diberi nilai lolos atau tidak lolos (`skill-harness` · `skill-test`). Jika tidak lolos, diperbaiki dan diulang paling banyak 2 kali; jika tetap gagal, dilewatkan
+2. **Membuat skill**: dibuat di `skills/<nama>/SKILL.md` pada folder memori (`skill-template` · `skill-structure`)
+3. **Menguji**: dijalankan sekali dengan data fiktif dan tujuan keluaran yang tidak dipakai, lalu setiap syarat diberi nilai lolos atau tidak lolos (`skill-test`). Jika tidak lolos, diperbaiki dan diulang paling banyak 2 kali; jika tetap gagal, dilewatkan
 4. **Mulai dipakai**: jika lolos, dimasukkan ke versi pemakaian sehari-hari dan dicatat di log keputusan
 5. **Memastikan efeknya**: mulai minggu berikutnya, dicek di buku harian apakah keluhan sejenis berkurang. Jika 2 minggu berturut-turut tidak berubah, diusulkan untuk mengembalikan atau memperbaikinya
 
@@ -291,7 +291,7 @@ Perbedaannya:
   - Penelusuran pekerjaan (tujuan koneksi obrolan · surel · agenda dipilih di pengaturan. Slack · Outlook hanyalah salah satu contoh, Google Chat · Gmail · Google Kalender dan lainnya juga dapat dipilih): `work`
   - Belajar sertifikasi: `study`
   - Peningkatan diri: `self-improvement` (tinjauan pada hari kerja pukul 16:40 yang mengusulkan perbaikan dari buku harian Anda; diam bila tidak ada usulan)
-  - Pengembangan skill: `skill-architecture` · `skill-harness` · `skill-test`, templat `skill-template`
+  - Pengembangan skill: `skill-structure` · `skill-harness` · `skill-test`, templat `skill-template`
   - Lainnya: `visualize`
 - `scripts/` — Python untuk pengaturan awal (`setup.py`), pemuatan saat awal sesi (`memory_boot.py`), pengisian ulang buku harian (`diary_backfill.py`), grafik pemakaian AI mingguan (`ai_usage.py`), pencarian, dan lainnya. Lokasi folder memori dan nama folder dibaca dari pengaturan oleh `scripts/work_config.py`
 - Juga di `scripts/`: pencarian memori proyek dan pemeriksaan pertentangan (`recall_project.py`), pembuatan dan daftar folder perkara dengan `context.md` dan `rules.md` (`project_folder.py`)
@@ -313,7 +313,7 @@ python3 -X utf8 -m unittest discover -s tests
 
 ## Status (pemeriksaan operasi)
 
-Versi 0.78.0. Repositori publik (lisensi MIT).
+Versi 0.79.0. Repositori publik (lisensi MIT).
 
 **Yang berjalan** (dipastikan dengan uji otomatis. Uji berjalan di Python 3.9 dan 3.13 pada Linux dan Python 3.13 pada Windows)
 

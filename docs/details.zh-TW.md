@@ -39,8 +39,8 @@
 獲準後，按以下順序進行。**在透過測試之前，不會放進平時使用的版本。**
 
 1. **先確定合格條件**：根據提案所依據的事件，寫出 2 到 5 條"在這種場景下這樣做就算合格"的條件
-2. **創建技能**：在記憶資料夾的 `skills/<名稱>/SKILL.md` 中創建（`skill-template`・`skill-architecture`）
-3. **測試**：用虛構的數據和未被使用的輸出位置執行一次，對每條條件判定合格或不合格（`skill-harness`・`skill-test`）。未透過則修改並最多重試 2 次，仍不行就放棄
+2. **創建技能**：在記憶資料夾的 `skills/<名稱>/SKILL.md` 中創建（`skill-template`・`skill-structure`）
+3. **測試**：用虛構的數據和未被使用的輸出位置執行一次，對每條條件判定合格或不合格（`skill-test`）。未透過則修改並最多重試 2 次，仍不行就放棄
 4. **開始使用**：合格後放進平時使用的版本，並記錄到決定日誌
 5. **確認是否有效**：從下週起，透過日記確認同類不滿是否減少。連續兩週沒有變化，就提議還原或修改
 
@@ -291,7 +291,7 @@ git clone https://github.com/sho5168/personal-work-agent ~/.cursor/plugins/local
   - 工作跟進（聊天・郵件・行程的連接目標在設定中選擇。Slack・Outlook 只是例子之一，也可以選 Google Chat・Gmail・Google 日歷等）：`work`
   - 資格學習：`study`
   - 自我改進：`self-improvement`（每個平日 16:40 根據日記提出需要改進之處；沒有方案的日子保持安靜）
-  - 技能開發：`skill-architecture`・`skill-harness`・`skill-test`，範本 `skill-template`
+  - 技能開發：`skill-structure`・`skill-harness`・`skill-test`，範本 `skill-template`
   - 其他：`visualize`
 - `scripts/` — 首次設定（`setup.py`）・會話開始的載入（`memory_boot.py`）・日記補讀（`diary_backfill.py`）・每週 AI 使用圖（`ai_usage.py`）・搜索等 Python。記憶資料夾的位置和資料夾名稱由 `scripts/work_config.py` 從設定中讀取
 - `scripts/` 裡還有：專案記憶的檢索與矛盾確認（`recall_project.py`）、專案資料夾（`context.md`・`rules.md`）的建立與列表（`project_folder.py`）
@@ -313,7 +313,7 @@ python3 -X utf8 -m unittest discover -s tests
 
 ## 狀態（執行驗證）
 
-版本 0.78.0。公開儲存庫（MIT 許可證）。
+版本 0.79.0。公開儲存庫（MIT 許可證）。
 
 **可以執行的部分**（由自動測試驗證。測試在 Linux 的 Python 3.9・3.13 和 Windows 的 Python 3.13 上執行）
 

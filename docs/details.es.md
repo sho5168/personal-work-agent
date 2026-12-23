@@ -39,8 +39,8 @@ En los días laborables a las 16:40, una ejecución programada (`self-improvemen
 Una vez aprobada, se avanza en este orden. **Hasta que no supere la prueba, no se incorpora a la versión que usas a diario.**
 
 1. **Fijar primero los criterios de aprobación**: a partir del suceso que originó la propuesta, se escriben de 2 a 5 criterios del tipo «si en esta situación actúa así, aprueba»
-2. **Crear la skill**: se crea en `skills/<nombre>/SKILL.md` de la carpeta de memoria (`skill-template` · `skill-architecture`)
-3. **Probar**: se ejecuta una vez con datos ficticios y un destino de salida que no se use, y se marca cada criterio como aprobado o suspendido (`skill-harness` · `skill-test`). Si no pasa, se corrige y se repite hasta 2 veces; si aun así no pasa, se descarta
+2. **Crear la skill**: se crea en `skills/<nombre>/SKILL.md` de la carpeta de memoria (`skill-template` · `skill-structure`)
+3. **Probar**: se ejecuta una vez con datos ficticios y un destino de salida que no se use, y se marca cada criterio como aprobado o suspendido (`skill-test`). Si no pasa, se corrige y se repite hasta 2 veces; si aun así no pasa, se descarta
 4. **Empezar a usarla**: si aprueba, se incorpora a la versión de uso diario y se anota en el registro de decisiones
 5. **Comprobar si ha servido**: a partir de la semana siguiente, se comprueba en el diario si han disminuido las quejas del mismo tipo. Si durante 2 semanas seguidas no cambia nada, se propone revertirla o corregirla
 
@@ -291,7 +291,7 @@ Diferencias:
   - Seguimiento del trabajo (el destino de conexión del chat, el correo y la agenda se elige en la configuración. Slack y Outlook son solo un ejemplo; también se pueden elegir Google Chat, Gmail, Google Calendar, etc.): `work`
   - Estudio de certificaciones: `study`
   - Automejora: `self-improvement` (una revisión en días laborables a las 16:40 que propone arreglos a partir de tu diario; en silencio si no hay nada que proponer)
-  - Desarrollo de skills: `skill-architecture` · `skill-harness` · `skill-test`, plantilla `skill-template`
+  - Desarrollo de skills: `skill-structure` · `skill-harness` · `skill-test`, plantilla `skill-template`
   - Otros: `visualize`
 - `scripts/` — Python para la configuración inicial (`setup.py`), la carga al inicio de la sesión (`memory_boot.py`), la recuperación del diario (`diary_backfill.py`), el gráfico semanal de uso de IA (`ai_usage.py`), la búsqueda, etc. La ubicación de la carpeta de memoria y los nombres de carpetas los lee de la configuración `scripts/work_config.py`
 - También en `scripts/`: búsqueda en la memoria del proyecto y comprobación de contradicciones (`recall_project.py`), creación y listado de carpetas de caso con `context.md` y `rules.md` (`project_folder.py`)
@@ -313,7 +313,7 @@ python3 -X utf8 -m unittest discover -s tests
 
 ## Estado (comprobación de funcionamiento)
 
-Versión 0.78.0. Repositorio público (licencia MIT).
+Versión 0.79.0. Repositorio público (licencia MIT).
 
 **Lo que funciona** (verificado con pruebas automáticas. Las pruebas se ejecutan en Python 3.9 y 3.13 en Linux y en Python 3.13 en Windows)
 
