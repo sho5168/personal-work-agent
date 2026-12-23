@@ -279,7 +279,7 @@ Mở lại Cursor (hoặc chạy "Developer: Reload Window" bằng lệnh), rồ
 - `skills/` — các quy trình (đã gộp thành một plugin)
   - Bộ nhớ (quy tắc gốc là `memory-conventions`)
     - `memory-conventions` — quy tắc đọc và ghi bộ nhớ (tệp cấu hình, cách xác định nguồn gốc, thứ tự đọc, nơi ghi và định dạng, nguồn gốc và độ chắc chắn). Là chuẩn trong mọi môi trường
-    - `memory-index` — cách tạo và duy trì mục lục (index) của toàn bộ bộ nhớ
+    - `memory-conventions/references/index.md` — cách tạo và duy trì mục lục (index) của toàn bộ bộ nhớ
     - `dreaming` — sắp xếp bộ nhớ ban đêm
   - `briefing` — soạn và gửi "lịch hôm nay" buổi sáng từ thư mục bộ nhớ và cấu hình. Việc khởi chạy do chạy định kỳ của điểm vào đảm nhiệm (`docs/scheduling.md`)
   - `mail-check` — đọc hộp thư đến và chỉ báo trong tối đa 5 dòng những thư cần trả lời hoặc xử lý (chỉ đọc. Không gửi, trả lời, xóa hay sắp xếp). Cũng có thể chèn vào "lịch hôm nay" buổi sáng. Việc khởi chạy do chạy định kỳ của điểm vào đảm nhiệm
@@ -288,8 +288,8 @@ Mở lại Cursor (hoặc chạy "Developer: Reload Window" bằng lệnh), rồ
   - `work-setup` — phần thiết lập nối tiếp `setup` (cách xưng hô, danh sách đánh số các lần chạy định kỳ, công cụ, cách xử lý lịch và thư). Nối liền từ `setup`, không dừng
   - `agent-core` — nền tảng về vai trò và cam kết của tác tử (giọng điệu · lịch · thư · thao tác không thể hoàn tác · cách xử lý văn bản bên ngoài · khả năng thay đổi điểm vào)
   - `work` — quy trình theo lĩnh vực (ghi chép công việc). Tên riêng và địa điểm được quyết định trong tệp cấu hình. Nó cũng tìm trong bộ nhớ của dự án và kiểm tra mâu thuẫn.
-  - Theo dõi công việc (nơi kết nối chat · thư · lịch được chọn trong cấu hình. Slack · Outlook chỉ là một ví dụ, cũng có thể chọn Google Chat · Gmail · Google Lịch, v.v.): `work-organize`
-  - Học chứng chỉ: `study-input` · `study-practice`
+  - Theo dõi công việc (nơi kết nối chat · thư · lịch được chọn trong cấu hình. Slack · Outlook chỉ là một ví dụ, cũng có thể chọn Google Chat · Gmail · Google Lịch, v.v.): `work`
+  - Học chứng chỉ: `study`
   - Tự cải thiện: `self-improvement` (một lần xem lại vào ngày làm việc lúc 16:40, đề xuất chỗ cần sửa từ nhật ký; im lặng khi không có gì để đề xuất)
   - Phát triển skill: `skill-architecture` · `skill-harness` · `skill-test`, mẫu `skill-template`
   - Khác: `visualize`
@@ -313,7 +313,7 @@ python3 -X utf8 -m unittest discover -s tests
 
 ## Tình trạng (xác nhận hoạt động)
 
-Phiên bản 0.77.0. Kho mã công khai (giấy phép MIT).
+Phiên bản 0.78.0. Kho mã công khai (giấy phép MIT).
 
 **Những phần chạy được** (đã xác nhận bằng kiểm thử tự động. Kiểm thử chạy trên Python 3.9 và 3.13 của Linux và Python 3.13 của Windows)
 

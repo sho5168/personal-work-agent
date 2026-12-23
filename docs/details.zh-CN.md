@@ -279,7 +279,7 @@ git clone https://github.com/sho5168/personal-work-agent ~/.cursor/plugins/local
 - `skills/` — 操作手册（已整合为一个插件）
   - 记忆（规范以 `memory-conventions` 为准）
     - `memory-conventions` — 记忆读写的规范（设置文件、正本的确定方式、阅读顺序、写入位置和格式、出处和可信度）。在任何环境中都以它为准
-    - `memory-index` — 记忆整体目录（index）的制作和维护方法
+    - `memory-conventions/references/index.md` — 记忆整体目录（index）的制作和维护方法
     - `dreaming` — 夜间记忆整理
   - `briefing` — 根据记忆文件夹和设置，生成并送达早上的"今日日程"。唤醒由入口的定期任务负责（`docs/scheduling.md`）
   - `mail-check` — 读取收件箱，只用最多 5 行告知需要回复或处理的邮件（只读。不发送・回复・删除・整理）。也可以插入早上的"今日日程"。唤醒由入口的定期任务负责
@@ -288,8 +288,8 @@ git clone https://github.com/sho5168/personal-work-agent ~/.cursor/plugins/local
   - `work-setup` — 接在 `setup` 之后的设置（称呼・定期任务清单・工具・日程和邮件的处理方式）。从 `setup` 不停顿地接续
   - `agent-core` — 智能体的角色和约定的基础（语气・日程・邮件・无法撤销的操作・外部正文的处理・入口的可替换性）
   - `work` — 按领域划分的操作手册（工作记录）。专有名称和位置由设置文件决定。还会检索项目的记忆，并确认有没有矛盾。
-  - 工作跟进（聊天・邮件・日程的连接目标在设置中选择。Slack・Outlook 只是例子之一，也可以选 Google Chat・Gmail・Google 日历等）：`work-organize`
-  - 资格学习：`study-input`・`study-practice`
+  - 工作跟进（聊天・邮件・日程的连接目标在设置中选择。Slack・Outlook 只是例子之一，也可以选 Google Chat・Gmail・Google 日历等）：`work`
+  - 资格学习：`study`
   - 自我改进：`self-improvement`（每个工作日 16:40 根据日记提出需要改进之处；没有方案的日子保持安静）
   - 技能开发：`skill-architecture`・`skill-harness`・`skill-test`，模板 `skill-template`
   - 其他：`visualize`
@@ -313,7 +313,7 @@ python3 -X utf8 -m unittest discover -s tests
 
 ## 状态（运行验证）
 
-版本 0.77.0。公开仓库（MIT 许可证）。
+版本 0.78.0。公开仓库（MIT 许可证）。
 
 **可以运行的部分**（由自动测试验证。测试在 Linux 的 Python 3.9・3.13 和 Windows 的 Python 3.13 上运行）
 

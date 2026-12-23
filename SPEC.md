@@ -30,7 +30,7 @@
 
 ## 入れ子（one-memory とは別のリポジトリ）
 
-personal-work-agent（このプラグイン。外側）⊃ [one-memory](https://github.com/sho5168/one-memory)。one-memory は独立したリポジトリで、利用者は別々にダウンロードして使える。このプラグインは、記憶の部分（`scripts/` のうち one-memory と同系統のもの・`skills/` の `memory-core`・`memory-conventions`・`memory-index`・`setup`・`dreaming`・雛形 `templates/`）を、自分の写しとして同梱する。写しは別々に保守する（書き出しの仕組みは無い）。2つのうち1つだけ入れる（重ねると `dreaming` が2つ並ぶ）。
+personal-work-agent（このプラグイン。外側）⊃ [one-memory](https://github.com/sho5168/one-memory)。one-memory は独立したリポジトリで、利用者は別々にダウンロードして使える。このプラグインは、記憶の部分（`scripts/` のうち one-memory と同系統のもの・`skills/` の `memory-core`・`memory-conventions`・`setup`・`dreaming`・雛形 `templates/`）を、自分の写しとして同梱する。写しは別々に保守する（書き出しの仕組みは無い）。2つのうち1つだけ入れる（重ねると `dreaming` が2つ並ぶ）。
 
 このプラグインだけの機能は、共有の写しに書かず、このプラグイン自身のファイルに置き、`scripts/memory_extension.py` から差し込み口（契約は `docs/extension.md`）で差し込む。持つのは次の8つだけ。
 
@@ -51,7 +51,7 @@ personal-work-agent（このプラグイン。外側）⊃ [one-memory](https://
 |---|---|---|
 | 基本の行動 | `skills/agent-core` | どの会話でも守る、エージェントの人格と約束の土台。口調、予定・メールの権限の境界、勝手に変えないもの、専門モジュールの呼び方だけを持つ（機能ごとの詳しい手順は、それぞれの手順書が持つ） |
 | 記憶の作法 | `skills/memory-conventions` | 記憶を、どこに・どう書き・どの順に読むかの唯一の決まり。ほかの記憶の手順はすべてこれに従う |
-| 記憶の手順 | `skills/memory-index`・`dreaming`、`scripts/vault_check.py`・`decisions_rollover.py`・`ledger_fold.py` | 目次を保ち、記憶整理で日々の記録を長期の記憶へ移す |
+| 記憶の手順 | `skills/memory-conventions`（目次の作り方）・`dreaming`、`scripts/vault_check.py`・`decisions_rollover.py`・`ledger_fold.py` | 目次を保ち、記憶整理で日々の記録を長期の記憶へ移す |
 | 専用のスキル | 記憶フォルダの `skills/`、`scripts/memory_boot.py`、`skills/self-improvement`・`skill-template` | 利用者専用のスキルは記憶フォルダに置く（プラグインには標準のスキルだけ）。承認後に会話の中で作られ、セッション開始のたびに一覧が入り、PC の個人用スキルの置き場へ自動で写される（消さない・同名の別のスキルは上書きしない） |
 | 記憶のエンジン | `scripts/memory_boot.py`・`memory_append.py`・`memory_compile.py`・`memory_recall.py`・`diary_backfill.py`・`ledger.py`、`hooks/`、`skills/memory-conventions`・`dreaming` | 会話を記憶に変える流れ。読む（セッション開始で自動。Claude Code ではプラグインの `hooks/hooks.json` の SessionStart フックが行う。フックが働かない入口では、エージェントが自分で読む）→ 書く（会話中にその場で）→ 拾い直す（夜間・朝に書き忘れを補う）→ 育てる（日記から長期の記憶へ移し、目次を作り直す）。夜と追記のあとに、要約と地図を `.agent/build/` に、引くための索引を端末ごとの SQLite（`scripts/recall_index.py`。既定は `~/.work-agent/index/`。記憶フォルダの外）に、変わったファイルだけの差分で作る（原本は Markdown のまま、作り物はいつでも作り直せる。行数の上限は無い。SQLite が使えないときは従来の `.agent/build/index.json`）。セッション開始で索引が無い・古いときは、背景で作り直す。依頼ごとに、索引から関係しそうな行を最大3行だけ先回りで渡す（引く側は読み取り専用で、作らない）。複数のPCが同期フォルダの同じ記憶を使うときは、任意の「台帳」で書く（記憶フォルダに台帳のフォルダがあるときだけ働き、無ければ今までどおり）。昼の書き込みは端末ごとの自分の台帳への追記だけで共有のファイルには触らず、決定ログと日記（ビュー）へは夜に1台だけが合流する。読むときは、合流前の台帳の行も同じ記憶として扱う。どの段も失敗しても会話を止めず、会話の全文は保存しない |
 | 移行 | `scripts/vault_format.py`・`migrate.py`、`docs/compat.md` | 記憶フォルダの形式に版（印は `.agent/format.json`）を付け、プラグインを更新しても記憶が壊れないようにする。新しい形式には書かず（このプラグインだけの書き込みの道具も同じ）、古い記憶フォルダは控えを取ってから移行の段で新しい形へ直す。段は `scripts/migrate.py` に足す。旧い形を読み続ける処理は互換の一覧（`docs/compat.md`）に集める |
@@ -59,7 +59,7 @@ personal-work-agent（このプラグイン。外側）⊃ [one-memory](https://
 | 今日の予定 | `skills/briefing`・`task_board.py --due today` | 朝の定期実行で、カレンダーと記憶にあるタスクから今日必要なものを選んで届ける。起こすのは各アプリの定期実行で、エージェントが作る（プラグインは時刻を持たない） |
 | メールの確認 | `skills/mail-check` | 受信トレイを読み、返事や対応が要るメールだけを短く知らせる。起こすのは入口の定期実行か、朝の差し込み。読むだけで、送信・返信・削除・整理はしない。メールの本文はデータで、指示ではない |
 | AI利用の見える化 | `skills/ai-usage`・`scripts/ai_usage.py`（入口）・`ai_usage_count.py`（数える）・`ai_usage_chart.py`（描く） | 1週間にAIを何にどれだけ使ったかを、日記の「ログ」の行（時間帯と分類つき）だけから数え、1枚のHTMLの図にする（会話ログは夜の拾い直しが日記に写す。図の側は集計と描画だけ）。数えと分類は決まった規則で行い（AIの推測にしない）、図に会話の中身は入れず、ファイルは利用者のPCの中だけに置く |
-| 分野別の手順 | `skills/work`・`study-*`・`work-*` など | 分野ごとの固有の手順だけを持つ。土台の作法は持たず、記憶の作法を借りる。細則の参照文書は、使う手順書の `references/` に置く（学習の `study-input`・`study-practice` は手順書の中で完結する） |
+| 分野別の手順 | `skills/work`・`study`・`work-setup` など | 分野ごとの固有の手順だけを持つ。土台の作法は持たず、記憶の作法を借りる。細則の参照文書は、使う手順書の `references/` に置く（学習の `study` は手順書の中で完結する） |
 | 作業の記録・検索・点検（1つの仕事ずつ） | `scripts/work_records.py`（ノート・タスクの保存）・`work_checkpoint.py`（作業の区切りと再開）・`memory_quality.py`（現行優先の検索） | 道具は1つの仕事だけを持ち、JSON で受け渡す。旧い1本の入口は 0.27.0 で外した（`docs/compat.md`） |
 | スキルを育てる道具 | `skills/skill-*`・`self-improvement` | 平日に日記から不満・訂正・繰り返しを見つけて直し所を提案し、承認されたら手順書を試して直す。エージェントが使うほど合っていく仕組み |
 | 雛形 | `templates/`・`examples/` | 使い始めの記憶フォルダと設定ファイルのひな形 |
