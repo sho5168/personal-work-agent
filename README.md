@@ -159,7 +159,7 @@ Whatever the entrance, a single session-start hook reads your memory folder, and
 
 ### Default scheduled runs
 
-At the end of first-time setup, the list below is shown with numbers. You only pick numbers; times and frequency can be changed later (ask "change my scheduled runs"). To run, the app must stay open and the PC awake.
+At the end of first-time setup, the list below is shown with numbers. You only pick numbers; times and frequency can be changed later (ask "change my scheduled runs"). If your app has cloud scheduled runs, they are registered there first (they run with the PC closed; the memory tidy at 3:00 every day). For runs registered on this PC, the app must stay open and the PC awake.
 
 | Scheduled run | Default day and time | What it does |
 |---|---|---|
@@ -252,7 +252,7 @@ The plugin is free under the MIT License. Fees for the AI app itself (for exampl
 
 <br>
 
-They don't run. Scheduled runs need the app open and the PC awake. A missed memory tidy-up catches up the next time it runs.
+Runs registered in the cloud still run. Runs registered on this PC need the app open and the PC awake. A missed memory tidy-up catches up the next time it runs.
 
 </details>
 
@@ -273,7 +273,7 @@ Yes. Your memory is files in your own folder, so you can keep using the same mem
 
 ## Status
 
-Version 0.87.0. Public repository (MIT License).
+Version 0.87.1. Public repository (MIT License).
 
 ## License
 

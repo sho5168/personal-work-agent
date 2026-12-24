@@ -283,7 +283,7 @@ Diferencias:
     - `dreaming` — orden nocturno de la memoria
   - `briefing` — arma y entrega la «agenda de hoy» de la mañana a partir de la carpeta de memoria y la configuración. Lo activa la tarea periódica de la entrada (`docs/scheduling.md`)
   - `mail-check` — lee la bandeja de entrada y avisa, en 5 líneas como máximo, solo de los correos que requieren respuesta o atención (solo lectura. No envía, responde, borra ni clasifica). Se ejecuta desde la «agenda de hoy» de la mañana o cuando lo pides, y no tiene programación propia
-  - `ai-usage` — convierte en una sola página HTML, con forma de calendario y gráficos circulares por categoría, en qué y cuánto se ha usado la IA durante una semana (`scripts/ai_usage.py`. No incluye el contenido de las conversaciones y los archivos se quedan solo en este PC)
+  - `ai-usage` — convierte en una sola página HTML, con forma de calendario y gráficos circulares por categoría, en qué y cuánto se ha usado la IA durante una semana (`scripts/ai_usage.py`. No incluye el contenido de las conversaciones el archivo se guarda en `reports/` de la carpeta de memoria (o en este PC si no existe) y no se envía a ningún sitio)
   - `setup` — configuración inicial (la primera entrevista). Confirma si la carpeta de memoria es nueva o ya existe, la persona elige el lugar (se recomienda la nube), se crea la estructura inicial y se elige la ejecución programada de ordenar la memoria
   - `work-setup` — la configuración que sigue a `setup` (cómo llamarte, la lista numerada de ejecuciones programadas, herramientas, trato de calendario y correo). Continúa desde `setup` sin detenerse
   - `agent-core` — la base del papel y las promesas del agente (tono, agenda, correo, acciones irreversibles, tratamiento del texto externo, posibilidad de intercambiar entradas)
@@ -313,7 +313,7 @@ python3 -X utf8 -m unittest discover -s tests
 
 ## Estado (comprobación de funcionamiento)
 
-Versión 0.87.0. Repositorio público (licencia MIT).
+Versión 0.87.1. Repositorio público (licencia MIT).
 
 **Lo que funciona** (verificado con pruebas automáticas. Las pruebas se ejecutan en Python 3.9 y 3.13 en Linux y en Python 3.13 en Windows)
 

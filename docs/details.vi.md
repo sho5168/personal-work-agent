@@ -283,7 +283,7 @@ Mở lại Cursor (hoặc chạy "Developer: Reload Window" bằng lệnh), rồ
     - `dreaming` — sắp xếp bộ nhớ ban đêm
   - `briefing` — soạn và gửi "lịch hôm nay" buổi sáng từ thư mục bộ nhớ và cấu hình. Việc khởi chạy do chạy định kỳ của điểm vào đảm nhiệm (`docs/scheduling.md`)
   - `mail-check` — đọc hộp thư đến và chỉ báo trong tối đa 5 dòng những thư cần trả lời hoặc xử lý (chỉ đọc. Không gửi, trả lời, xóa hay sắp xếp). Chạy từ "lịch hôm nay" buổi sáng hoặc khi được yêu cầu, không có lịch chạy riêng
-  - `ai-usage` — biến việc dùng AI vào việc gì và bao nhiêu trong một tuần thành một trang HTML dạng lịch kèm biểu đồ tròn theo phân loại (`scripts/ai_usage.py`. Không chứa nội dung trò chuyện, và tệp chỉ nằm trong máy tính này)
+  - `ai-usage` — biến việc dùng AI vào việc gì và bao nhiêu trong một tuần thành một trang HTML dạng lịch kèm biểu đồ tròn theo phân loại (`scripts/ai_usage.py`. Không chứa nội dung trò chuyện, tệp được lưu trong `reports/` của thư mục bộ nhớ (nếu không có thì trên máy này) và không được gửi đi đâu)
   - `setup` — thiết lập ban đầu (phỏng vấn đầu tiên). Xác nhận thư mục bộ nhớ là mới hay đã có, người dùng chọn vị trí (khuyên đặt trên đám mây), tạo cấu trúc ban đầu và chọn lần chạy định kỳ sắp xếp bộ nhớ
   - `work-setup` — phần thiết lập nối tiếp `setup` (cách xưng hô, danh sách đánh số các lần chạy định kỳ, công cụ, cách xử lý lịch và thư). Nối liền từ `setup`, không dừng
   - `agent-core` — nền tảng về vai trò và cam kết của tác tử (giọng điệu · lịch · thư · thao tác không thể hoàn tác · cách xử lý văn bản bên ngoài · khả năng thay đổi điểm vào)
@@ -313,7 +313,7 @@ python3 -X utf8 -m unittest discover -s tests
 
 ## Tình trạng (xác nhận hoạt động)
 
-Phiên bản 0.87.0. Kho mã công khai (giấy phép MIT).
+Phiên bản 0.87.1. Kho mã công khai (giấy phép MIT).
 
 **Những phần chạy được** (đã xác nhận bằng kiểm thử tự động. Kiểm thử chạy trên Python 3.9 và 3.13 của Linux và Python 3.13 của Windows)
 

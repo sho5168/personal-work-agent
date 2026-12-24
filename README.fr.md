@@ -158,7 +158,7 @@ Quel que soit le point d'entrée, un seul hook de démarrage de session lit votr
 
 ### Exécutions planifiées par défaut
 
-À la fin de la configuration initiale, la liste ci-dessous est affichée avec des numéros. Vous ne choisissez que des numéros ; les horaires et la fréquence peuvent être modifiés ensuite (dites « modifie mes exécutions planifiées »). Pour qu'elles s'exécutent, l'application doit rester ouverte et le PC éveillé.
+À la fin de la configuration initiale, la liste ci-dessous est affichée avec des numéros. Vous ne choisissez que des numéros ; les horaires et la fréquence peuvent être modifiés ensuite (dites « modifie mes exécutions planifiées »). Si votre application propose des exécutions planifiées dans le cloud, elles y sont enregistrées en premier (elles tournent même PC éteint ; le rangement de la mémoire chaque jour à 3:00). Pour celles enregistrées sur ce PC, l'application doit rester ouverte et le PC éveillé.
 
 | Exécution planifiée | Jour et heure par défaut | Ce qu'elle fait |
 |---|---|---|
@@ -251,7 +251,7 @@ Le plugin est gratuit sous licence MIT. Les frais de l'application d'IA elle-mê
 
 <br>
 
-Elles ne s'exécutent pas. Les exécutions planifiées exigent que l'application soit ouverte et le PC éveillé. Un rangement de mémoire manqué est rattrapé à la prochaine exécution.
+Celles enregistrées dans le cloud s'exécutent quand même. Celles enregistrées sur ce PC exigent que l'application soit ouverte et le PC éveillé. Un rangement de mémoire manqué est rattrapé à la prochaine exécution.
 
 </details>
 
@@ -272,7 +272,7 @@ Oui. Votre mémoire est faite de fichiers dans votre propre dossier : vous pouve
 
 ## État (vérification du fonctionnement)
 
-Version 0.87.0. Dépôt public (licence MIT).
+Version 0.87.1. Dépôt public (licence MIT).
 
 ## Licence
 

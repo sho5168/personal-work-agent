@@ -283,7 +283,7 @@ git clone https://github.com/sho5168/personal-work-agent ~/.cursor/plugins/local
     - `dreaming` — 夜間記憶整理
   - `briefing` — 根據記憶資料夾和設定，生成並送達早上的"今日行程"。喚醒由入口的定期任務負責（`docs/scheduling.md`）
   - `mail-check` — 讀取收件箱，只用最多 5 行告知需要回復或處理的郵件（只讀。不發送・回復・刪除・整理）。由早上的"今日行程"或對話中的請求啟動，沒有單獨的定期任務
-  - `ai-usage` — 把一週內在什麼事上花了多少 AI 的情況，做成行程表形式加按類別的餅圖的一頁 HTML（`scripts/ai_usage.py`。不包含對話內容，檔案只留在這台電腦內）
+  - `ai-usage` — 把一週內在什麼事上花了多少 AI 的情況，做成行程表形式加按類別的餅圖的一頁 HTML（`scripts/ai_usage.py`。不包含對話內容，檔案保存在記憶資料夾的 `reports/`（沒有時保存在本機），不會向外傳送）
   - `setup` — 首次設定（初始訪談）。確認記憶資料夾是「新建」還是「已有」，由使用者選擇位置（推薦放在雲端），建立最初的結構，並選擇記憶整理的定期任務
   - `work-setup` — 接在 `setup` 之後的設定（稱呼・定期任務清單・工具・行程和郵件的處理方式）。從 `setup` 不停頓地接續
   - `agent-core` — 智慧代理的角色和約定的基礎（語氣・行程・郵件・無法撤銷的操作・外部正文的處理・入口的可替換性）
@@ -313,7 +313,7 @@ python3 -X utf8 -m unittest discover -s tests
 
 ## 狀態（執行驗證）
 
-版本 0.87.0。公開儲存庫（MIT 許可證）。
+版本 0.87.1。公開儲存庫（MIT 許可證）。
 
 **可以執行的部分**（由自動測試驗證。測試在 Linux 的 Python 3.9・3.13 和 Windows 的 Python 3.13 上執行）
 

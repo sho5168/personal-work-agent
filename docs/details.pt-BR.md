@@ -283,7 +283,7 @@ Diferenças:
     - `dreaming` — organização noturna da memória
   - `briefing` — monta e entrega a «agenda de hoje» da manhã a partir da pasta de memória e da configuração. Quem aciona é a execução periódica da entrada (`docs/scheduling.md`)
   - `mail-check` — lê a caixa de entrada e avisa, em no máximo 5 linhas, apenas os e-mails que exigem resposta ou providência (só leitura. Não envia, não responde, não apaga nem organiza). Roda a partir da «agenda de hoje» da manhã ou a pedido, sem agendamento próprio
-  - `ai-usage` — transforma em uma única página HTML, com formato de agenda e gráficos de pizza por categoria, em que e quanto a IA foi usada durante uma semana (`scripts/ai_usage.py`. Não inclui o conteúdo das conversas e os arquivos ficam apenas neste PC)
+  - `ai-usage` — transforma em uma única página HTML, com formato de agenda e gráficos de pizza por categoria, em que e quanto a IA foi usada durante uma semana (`scripts/ai_usage.py`. Não inclui o conteúdo das conversas o arquivo é salvo em `reports/` da pasta de memória (ou neste PC, se não houver) e não é enviado para lugar nenhum)
   - `setup` — configuração inicial (entrevista inicial). Confirma se a pasta de memória é nova ou já existe, o usuário escolhe o local (a nuvem é recomendada), cria-se a estrutura inicial e escolhe-se a execução periódica de organizar a memória
   - `work-setup` — a configuração que segue o `setup` (como chamar você, a lista numerada de execuções periódicas, ferramentas, tratamento de agenda e e-mail). Continua a partir do `setup` sem parar
   - `agent-core` — a base do papel e das promessas do agente (tom, agenda, e-mail, ações irreversíveis, tratamento do texto externo, possibilidade de trocar de entrada)
@@ -313,7 +313,7 @@ python3 -X utf8 -m unittest discover -s tests
 
 ## Situação (verificação de funcionamento)
 
-Versão 0.87.0. Repositório público (licença MIT).
+Versão 0.87.1. Repositório público (licença MIT).
 
 **O que funciona** (verificado por testes automáticos. Os testes são executados em Python 3.9 e 3.13 no Linux e em Python 3.13 no Windows)
 

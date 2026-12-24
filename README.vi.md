@@ -158,7 +158,7 @@ Dù vào từ điểm vào nào, một hook duy nhất lúc bắt đầu phiên 
 
 ### Các lần chạy định kỳ mặc định
 
-Cuối phần thiết lập ban đầu, danh sách dưới đây được hiện kèm số. Bạn chỉ chọn số; giờ và tần suất có thể đổi sau (hãy nói "đổi các lần chạy định kỳ của tôi"). Để chạy được, ứng dụng phải còn mở và máy tính phải thức.
+Cuối phần thiết lập ban đầu, danh sách dưới đây được hiện kèm số. Bạn chỉ chọn số; giờ và tần suất có thể đổi sau (hãy nói "đổi các lần chạy định kỳ của tôi"). Nếu ứng dụng có chạy định kỳ trên đám mây, việc đăng ký được làm ở đó trước (vẫn chạy khi máy tính tắt; dọn dẹp bộ nhớ lúc 3:00 hằng ngày). Với các lần chạy đăng ký trên máy này, ứng dụng phải còn mở và máy tính phải thức.
 
 | Lần chạy định kỳ | Ngày và giờ mặc định | Việc làm |
 |---|---|---|
@@ -251,7 +251,7 @@ Plugin miễn phí theo giấy phép MIT. Phí của chính ứng dụng AI (ví
 
 <br>
 
-Chúng không chạy. Chạy định kỳ cần ứng dụng đang mở và máy tính đang thức. Lần dọn dẹp bộ nhớ bị lỡ sẽ được bù vào lần chạy tiếp theo.
+Các lần chạy đăng ký trên đám mây vẫn chạy. Các lần chạy đăng ký trên máy này cần ứng dụng đang mở và máy tính đang thức. Lần dọn dẹp bộ nhớ bị lỡ sẽ được bù vào lần chạy tiếp theo.
 
 </details>
 
@@ -272,7 +272,7 @@ Chúng không chạy. Chạy định kỳ cần ứng dụng đang mở và máy
 
 ## Tình trạng (xác nhận hoạt động)
 
-Phiên bản 0.87.0. Kho mã công khai (giấy phép MIT).
+Phiên bản 0.87.1. Kho mã công khai (giấy phép MIT).
 
 ## Giấy phép
 
