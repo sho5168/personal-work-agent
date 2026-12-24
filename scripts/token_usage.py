@@ -344,29 +344,6 @@ def render_text(report):
     return '\n'.join(lines)
 
 
-def html_section(report):
-    """週次活動レポートに足す節（HTML）。数えられた入口が1つも無ければ空の文字列（何も足さない）。"""
-    import html
-    if not has_data(report):
-        return ''
-    esc = lambda v: html.escape(str(v), quote=True)
-    rows = ['<tr><th>入口</th><th>合計</th><th>入力</th><th>出力</th><th>キャッシュ</th><th>多いスキル</th><th>多い定期実行</th></tr>']
-    for name, host in report['hosts'].items():
-        label = HOST_LABELS.get(name, name)
-        if not host.get('available'):
-            rows.append('<tr><td>%s</td><td colspan="6">%s</td></tr>' % (esc(label), esc(host.get('reason') or UNKNOWN)))
-            continue
-        t = host['tokens']
-        skills = '・'.join('%s %s' % (r['name'], tokens_text(r['tokens'])) for r in host['skills'][:3])
-        scheduled = '・'.join('%s %s' % (r['name'], tokens_text(r['tokens'])) for r in host['scheduled'][:3])
-        rows.append('<tr><td>%s</td><td>%s</td><td>%s</td><td>%s</td><td>%s</td><td>%s</td><td>%s</td></tr>' % (
-            esc(label), esc(tokens_text(t['total'])), esc(tokens_text(t['input'])), esc(tokens_text(t['output'])),
-            esc(tokens_text(t['cache_creation'] + t['cache_read'])), esc(skills or '—'), esc(scheduled or '—')))
-    return ('<section class="tokens"><h2>トークンの使用量</h2>'
-            '<style>.tokens table{border-collapse:collapse;font-size:.9rem}.tokens th,.tokens td{border:1px solid var(--line,#d5d9e0);padding:4px 8px;text-align:left}</style>'
-            '<table>%s</table><p class="note">%s</p></section>' % ('\n'.join(rows), esc(' '.join(report['notes']))))
-
-
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('--week', help='last（先週。既定）・this（今週）・その日を含む週の日付 YYYY-MM-DD')

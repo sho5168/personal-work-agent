@@ -12,8 +12,7 @@
 - --week friday は、前の金曜17時から直前の金曜17時までの帯を数える（始まりの時刻で分ける）。金曜17時より後と土日の分は、次の週に入る。
   金曜の正午より前と土曜以降に走っても（追いつき実行）、直前の金曜を指す。
 
-- 元の記録は日記だけ（時間の数えには会話ログを読まない。会話ログの分は、夜の拾い直し（diary_backfill.py）が日記に写す）。
-  例外として、HTML の「トークンの使用量」の節だけは、会話ログから数える（token_usage.py。数えられた入口が無ければ節ごと省く）。
+- 元の記録は日記だけ（会話ログは読まない。会話ログの分は、夜の拾い直し（diary_backfill.py）が日記に写す）。
   日記の「ログ」節の「- HH:MM〜HH:MM（分類）話題 — 内容」の行を、1行1本の帯にする。終わりの時刻が無い古い形「- HH:MM 内容」は15分の帯、分類はキーワード。
 - 数えるのは、仕事と学びだけ。「プライベート」（ランニング・睡眠・食事・家族など。内蔵の語に、設定の「- 除外: 語, 語」を足せる）に当たる行、
   定期実行の行（メールの確認・ブリーフィング・記憶整理・自己改善・活動レポート、または分類が「自動」）、
@@ -73,17 +72,6 @@ def run(start_day, out=None, days=7, vault=None, cut_hour=None):
     path.parent.mkdir(parents=True, exist_ok=True)
     html = build_html(blocks, start_day, days, notes)
     summary = summarize(start_day, days, blocks, notes, sources)
-    try:   # トークンの使用量（会話ログから数える。時間の数えとは別。読み込みはここだけ＝import しただけでは会話ログの部品を読み込まない）。数えられたときだけ節と要約を足す。失敗してもレポートは作る
-        import token_usage
-        # 金曜区切りは日ごとに分けられないので、トークンは土曜〜金曜の7日を数える（前の週と重ねない）
-        usage = token_usage.collect(start_day + timedelta(days=0 if cut_hour is None else 1), start_day + timedelta(days=days - 1))
-        section = token_usage.html_section(usage)
-        if section:
-            foot = html.rfind('<p class="foot">')
-            html = html[:foot] + section + '\n' + html[foot:] if foot >= 0 else html + section
-            summary['tokens'] = {name: host['tokens']['total'] for name, host in usage['hosts'].items() if host.get('available')}
-    except Exception:
-        pass
     path.write_text(html, encoding='utf-8')
     summary['out'] = str(path)
     previous = previous_summary_path(path, start_day, days if cut_hour is None else 7)

@@ -272,7 +272,7 @@ Chúng không chạy. Chạy định kỳ cần ứng dụng đang mở và máy
 
 ## Tình trạng (xác nhận hoạt động)
 
-Phiên bản 0.81.0. Kho mã công khai (giấy phép MIT).
+Phiên bản 0.82.0. Kho mã công khai (giấy phép MIT).
 
 ## Giấy phép
 
