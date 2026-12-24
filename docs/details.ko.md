@@ -269,7 +269,7 @@ Cursor를 다시 열고(또는 "Developer: Reload Window" 실행), 새 대화에
 
 ### 구성
 
-- `SPEC.md` — 구상·각 부분의 의미·지켜야 할 약속
+- `SPEC.md` — 현재 사양과 지켜야 할 약속
 - `.claude-plugin/plugin.json`·`marketplace.json` — Claude Code의 플러그인 정의(원본). 최상위의 `skills/`가 자동으로 로드됩니다
 - `.antigravity-plugin/plugin.json`·`hooks.json`·`rules/AGENTS.md` — Antigravity용 정의·세션 시작 훅·상시 규칙(이름·버전은 위와 동일)
 - `.codex-plugin/plugin.json`·`.agents/plugins/marketplace.json`·`hooks/codex.json` — Codex용 정의·마켓플레이스·세션 시작 훅(이름·버전은 위와 동일). 세션 시작은 `hook.py`을 실행합니다.

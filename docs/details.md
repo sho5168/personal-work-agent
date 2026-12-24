@@ -284,7 +284,7 @@ Differences:
 
 ### Layout
 
-- `SPEC.md` — the concept, what each part is for, and the promises kept
+- `SPEC.md` — the current spec and the promises kept
 - `.claude-plugin/plugin.json` / `marketplace.json` — the Claude Code plugin definition (canonical). The `skills/` directory is loaded automatically
 - `.antigravity-plugin/plugin.json`, `hooks.json`, `rules/AGENTS.md` — the Antigravity definition, session-start hook, and always-on rules (same name and version)
 - `.codex-plugin/plugin.json`, `.agents/plugins/marketplace.json`, `hooks/codex.json` — the Codex definition, marketplace, and session-start hook (same name and version). Session start and each prompt run `hook.py`.

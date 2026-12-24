@@ -269,7 +269,7 @@ Unterschiede:
 
 ### Aufbau
 
-- `SPEC.md` — die Vision, die Bedeutung der einzelnen Teile und die Versprechen, die eingehalten werden
+- `SPEC.md` — die aktuelle Spezifikation und die Versprechen, die eingehalten werden
 - `.claude-plugin/plugin.json` · `marketplace.json` — Plugin-Definition für Claude Code (maßgeblich). Das `skills/` im Hauptverzeichnis wird automatisch geladen
 - `.antigravity-plugin/plugin.json` · `hooks.json` · `rules/AGENTS.md` — Definition für Antigravity, Hook beim Sitzungsstart und dauerhafte Regeln (Name und Version wie oben)
 - `.codex-plugin/plugin.json` · `.agents/plugins/marketplace.json` · `hooks/codex.json` — Definition für Codex, Marketplace und Hook beim Sitzungsstart (Name und Version wie oben). Beim Sitzungsstart läuft `hook.py`.

@@ -269,7 +269,7 @@ Perbedaannya:
 
 ### Susunan
 
-- `SPEC.md` — gagasan, makna tiap bagian, dan janji yang dijaga
+- `SPEC.md` — spesifikasi saat ini dan janji yang dijaga
 - `.claude-plugin/plugin.json` · `marketplace.json` — definisi plugin Claude Code (acuan). `skills/` di direktori utama dimuat otomatis
 - `.antigravity-plugin/plugin.json` · `hooks.json` · `rules/AGENTS.md` — definisi untuk Antigravity, hook awal sesi, dan aturan tetap (nama dan versi sama dengan di atas)
 - `.codex-plugin/plugin.json` · `.agents/plugins/marketplace.json` · `hooks/codex.json` — definisi untuk Codex, marketplace, dan hook awal sesi (nama dan versi sama dengan di atas). Awal sesi menjalankan `hook.py`.
