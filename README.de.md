@@ -158,7 +158,7 @@ Egal welcher Einstiegspunkt: Ein einziger Hook beim Sitzungsstart liest Ihren Ge
 
 ### Standardmäßige regelmäßige Läufe
 
-Am Ende der Ersteinrichtung wird die folgende Liste mit Nummern angezeigt. Sie wählen nur Nummern; Zeiten und Häufigkeit lassen sich später ändern (sagen Sie „ändere meine regelmäßigen Läufe“). Damit sie laufen, muss die App geöffnet und der PC wach bleiben.
+Am Ende der Ersteinrichtung wird die folgende Liste mit Nummern angezeigt. Sie wählen nur Nummern; Zeiten und Häufigkeit lassen sich später ändern (sagen Sie „ändere meine regelmäßigen Läufe“). Bietet Ihre App regelmäßige Läufe in der Cloud, werden sie zuerst dort eingerichtet (sie laufen auch bei ausgeschaltetem PC; das Aufräumen des Gedächtnisses täglich um 3:00). Für auf diesem PC eingerichtete Läufe muss die App geöffnet und der PC wach bleiben.
 
 | Regelmäßiger Lauf | Standardtag und -zeit | Was er tut |
 |---|---|---|
@@ -251,7 +251,7 @@ Das Plugin ist unter der MIT-Lizenz kostenlos. Gebühren für die KI-App selbst 
 
 <br>
 
-Sie laufen nicht. Regelmäßige Läufe brauchen eine geöffnete App und einen aktiven PC. Ein verpasstes Aufräumen des Gedächtnisses wird beim nächsten Lauf nachgeholt.
+In der Cloud eingerichtete Läufe laufen trotzdem. Auf diesem PC eingerichtete brauchen eine geöffnete App und einen aktiven PC. Ein verpasstes Aufräumen des Gedächtnisses wird beim nächsten Lauf nachgeholt.
 
 </details>
 
@@ -272,7 +272,7 @@ Ja. Ihr Gedächtnis besteht aus Dateien in Ihrem eigenen Ordner, also können Si
 
 ## Stand (Funktionsprüfung)
 
-Version 0.87.0. Öffentliches Repository (MIT-Lizenz).
+Version 0.87.1. Öffentliches Repository (MIT-Lizenz).
 
 ## Lizenz
 

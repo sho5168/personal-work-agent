@@ -283,7 +283,7 @@ Unterschiede:
     - `dreaming` — nächtliches Aufräumen des Gedächtnisses
   - `briefing` — stellt den „Tagesplan“ am Morgen aus Gedächtnisordner und Konfiguration zusammen und liefert ihn. Er läuft aus dem „Tagesplan“ heraus oder auf Wunsch und hat keinen eigenen Zeitplan (`docs/scheduling.md`)
   - `mail-check` — liest den Posteingang und meldet in höchstens 5 Zeilen nur die E-Mails, die eine Antwort oder Maßnahme erfordern (nur lesen. Es wird nicht gesendet, geantwortet, gelöscht oder sortiert). Er läuft aus dem „Tagesplan“ heraus oder auf Wunsch und hat keinen eigenen Zeitplan
-  - `ai-usage` — macht daraus, wofür und wie viel die KI innerhalb einer Woche genutzt wurde, eine einzige HTML-Seite in Form eines Terminplans mit Kreisdiagrammen je Kategorie (`scripts/ai_usage.py`. Der Inhalt der Gespräche ist nicht enthalten, und die Dateien bleiben nur auf diesem PC)
+  - `ai-usage` — macht daraus, wofür und wie viel die KI innerhalb einer Woche genutzt wurde, eine einzige HTML-Seite in Form eines Terminplans mit Kreisdiagrammen je Kategorie (`scripts/ai_usage.py`. Der Inhalt der Gespräche ist nicht enthalten, die Datei wird in `reports/` im Gedächtnisordner gespeichert (sonst auf diesem PC) und nirgendwohin gesendet)
   - `setup` — Ersteinrichtung (Eingangsinterview). Klärt, ob der Gedächtnisordner neu ist oder schon existiert, die Nutzerin oder der Nutzer wählt den Ort (empfohlen wird ein Ort in der Cloud), der Grundaufbau wird angelegt und der regelmäßige Lauf zum Aufräumen des Gedächtnisses wird gewählt
   - `work-setup` — die Einrichtung im Anschluss an `setup` (Anrede, nummerierte Liste der regelmäßigen Läufe, Werkzeuge, Umgang mit Kalender und E-Mail). Sie schließt ohne Halt an `setup` an
   - `agent-core` — die Grundlage für Rolle und Versprechen des Agenten (Tonfall, Termine, E-Mails, nicht rückgängig zu machende Aktionen, Umgang mit externem Text, Austauschbarkeit der Einstiegspunkte)
@@ -313,7 +313,7 @@ python3 -X utf8 -m unittest discover -s tests
 
 ## Stand (Funktionsprüfung)
 
-Version 0.87.0. Öffentliches Repository (MIT-Lizenz).
+Version 0.87.1. Öffentliches Repository (MIT-Lizenz).
 
 **Was funktioniert** (durch automatische Tests bestätigt. Die Tests laufen unter Linux mit Python 3.9 und 3.13 und unter Windows mit Python 3.13)
 

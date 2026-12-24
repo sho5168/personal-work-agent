@@ -158,7 +158,7 @@ Seja qual for a entrada, um único hook de início de sessão lê a sua pasta de
 
 ### Execuções periódicas padrão
 
-No fim da configuração inicial, a lista abaixo é mostrada com números. Você só escolhe números; horários e frequência podem ser mudados depois (diga «mude minhas execuções periódicas»). Para rodar, o app precisa ficar aberto e o PC acordado.
+No fim da configuração inicial, a lista abaixo é mostrada com números. Você só escolhe números; horários e frequência podem ser mudados depois (diga «mude minhas execuções periódicas»). Se o seu app tiver execuções periódicas na nuvem, elas são registradas lá primeiro (rodam com o PC desligado; a organização da memória todo dia às 3:00). Para as registradas neste PC, o app precisa ficar aberto e o PC acordado.
 
 | Execução periódica | Dia e horário padrão | O que faz |
 |---|---|---|
@@ -251,7 +251,7 @@ O plugin é gratuito sob a licença MIT. As tarifas do próprio app de IA (por e
 
 <br>
 
-Elas não rodam. As execuções periódicas precisam do app aberto e do PC ativo. Uma organização de memória perdida é recuperada na próxima execução.
+As registradas na nuvem rodam mesmo assim. As registradas neste PC precisam do app aberto e do PC ativo. Uma organização de memória perdida é recuperada na próxima execução.
 
 </details>
 
@@ -272,7 +272,7 @@ Sim. Sua memória são arquivos na sua própria pasta, então você pode continu
 
 ## Situação (verificação de funcionamento)
 
-Versão 0.87.0. Repositório público (licença MIT).
+Versão 0.87.1. Repositório público (licença MIT).
 
 ## Licença
 

@@ -158,7 +158,7 @@ Apa pun pintu masuknya, satu hook saat sesi dimulai membaca folder memori Anda, 
 
 ### Eksekusi berkala bawaan
 
-Di akhir pengaturan awal, daftar di bawah ditampilkan dengan nomor. Anda cukup memilih nomor; jam dan frekuensi bisa diubah nanti (katakan "ubah eksekusi berkala saya"). Agar berjalan, aplikasi harus tetap terbuka dan PC tetap menyala.
+Di akhir pengaturan awal, daftar di bawah ditampilkan dengan nomor. Anda cukup memilih nomor; jam dan frekuensi bisa diubah nanti (katakan "ubah eksekusi berkala saya"). Jika aplikasi Anda punya eksekusi berkala di cloud, pendaftaran dilakukan di sana lebih dulu (tetap berjalan meski PC mati; perapian memori setiap hari pukul 3:00). Untuk yang didaftarkan di PC ini, aplikasi harus tetap terbuka dan PC tetap menyala.
 
 | Eksekusi berkala | Hari dan jam bawaan | Yang dilakukan |
 |---|---|---|
@@ -251,7 +251,7 @@ Plugin ini gratis di bawah Lisensi MIT. Biaya aplikasi AI itu sendiri (misalnya 
 
 <br>
 
-Tidak berjalan. Eksekusi berkala memerlukan aplikasi terbuka dan PC aktif. Perapian memori yang terlewat akan dikejar pada eksekusi berikutnya.
+Yang didaftarkan di cloud tetap berjalan. Yang didaftarkan di PC ini memerlukan aplikasi terbuka dan PC aktif. Perapian memori yang terlewat akan dikejar pada eksekusi berikutnya.
 
 </details>
 
@@ -272,7 +272,7 @@ Bisa. Memori Anda berupa berkas di folder Anda sendiri, jadi Anda dapat terus me
 
 ## Status (pemeriksaan operasi)
 
-Versi 0.87.0. Repositori publik (lisensi MIT).
+Versi 0.87.1. Repositori publik (lisensi MIT).
 
 ## Lisensi
 

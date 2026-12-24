@@ -300,7 +300,7 @@ Differences:
     - `dreaming` — memory tidying (formerly the nightly tidy)
   - `briefing` — builds the morning "today's plan" from the memory folder and settings and delivers it. The scheduled run that wakes it is set up by the entry point (`docs/scheduling.md`)
   - `mail-check` — reads the inbox and reports only the mails that need your action, in at most 5 lines (read-only: never sends, replies, deletes, or files). It runs from the morning plan or on request, and has no schedule of its own
-  - `ai-usage` — turns a week of AI use into one HTML figure: a calendar-style week view and a per-category pie chart (`scripts/ai_usage.py`; no conversation content in the figure, and the file stays on this PC)
+  - `ai-usage` — turns a week of AI use into one HTML figure: a calendar-style week view and a per-category pie chart (`scripts/ai_usage.py`; no conversation content in the figure, and the file is saved in the memory folder's `reports/` (or on this PC if there is none) and is not sent anywhere)
   - `setup` — first-time setup (the initial interview). The user picks the memory folder location (a cloud location is recommended), the initial structure is created, and the memory-tidying schedule is chosen (a new folder is named `Agent Memory`)
   - `work-setup` — the setup that follows `setup` (how to address you, the numbered list of scheduled runs, tools, how calendar and email are handled). It continues from `setup` without stopping
   - `agent-core` — the foundation of the agent's role and promises (tone, calendar, email, irreversible actions, how to treat external text, interchangeable entry points)
@@ -330,7 +330,7 @@ python3 -X utf8 -m unittest discover -s tests
 
 ## Status
 
-Version 0.87.0. Public repository (MIT License).
+Version 0.87.1. Public repository (MIT License).
 
 **Working** (verified by automated tests, which run on Linux with Python 3.9 and 3.13, and on Windows with Python 3.13):
 

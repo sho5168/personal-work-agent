@@ -158,7 +158,7 @@ Sea cual sea la entrada, un único hook de inicio de sesión lee tu carpeta de m
 
 ### Ejecuciones programadas por defecto
 
-Al final de la configuración inicial se muestra esta lista con números. Solo eliges números; los horarios y la frecuencia se pueden cambiar después (di «cambia mis ejecuciones programadas»). Para que se ejecuten, la aplicación debe seguir abierta y el PC despierto.
+Al final de la configuración inicial se muestra esta lista con números. Solo eliges números; los horarios y la frecuencia se pueden cambiar después (di «cambia mis ejecuciones programadas»). Si tu aplicación tiene ejecuciones programadas en la nube, se registran primero allí (funcionan con el PC apagado; el orden de la memoria, cada día a las 3:00). Para las registradas en este PC, la aplicación debe seguir abierta y el PC despierto.
 
 | Ejecución programada | Día y hora por defecto | Qué hace |
 |---|---|---|
@@ -251,7 +251,7 @@ El plugin es gratuito bajo la licencia MIT. Las tarifas de la propia app de IA (
 
 <br>
 
-No se ejecutan. Las ejecuciones programadas necesitan la app abierta y el PC activo. Una ordenación de memoria perdida se recupera en la siguiente ejecución.
+Las registradas en la nube sí se ejecutan. Las registradas en este PC necesitan la app abierta y el PC activo. Una ordenación de memoria perdida se recupera en la siguiente ejecución.
 
 </details>
 
@@ -272,7 +272,7 @@ Sí. Tu memoria son archivos en tu propia carpeta, así que puedes seguir usando
 
 ## Estado (comprobación de funcionamiento)
 
-Versión 0.87.0. Repositorio público (licencia MIT).
+Versión 0.87.1. Repositorio público (licencia MIT).
 
 ## Licencia
 
