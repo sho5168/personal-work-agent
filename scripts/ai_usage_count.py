@@ -110,7 +110,7 @@ def counts(block, uncounted=()):
     return not (category in (PRIVATE, AUTOMATED) or category in uncounted)
 
 
-def collect(start_day, days=7, vault=None, user_rules=None, private_words=None, uncounted=None):
+def collect(start_day, days=7, vault=None, user_rules=None, private_words=None, uncounted=None, cut_hour=None):
     """期間の日記から帯と注記を集める（会話ログは読まない）。戻り値は (blocks, notes, sources)。"""
     notes = []
     root = None
@@ -146,6 +146,10 @@ def collect(start_day, days=7, vault=None, user_rules=None, private_words=None, 
                 continue
             blocks.extend(build_diary_blocks(day, diary_lines(text, waiting.get(day.isoformat(), ())), user_rules, private_words, known))
     blocks = [b for b in blocks if counts(b, uncounted)]
+    if cut_hour is not None:      # 最初の日の cut_hour 時から、最後の日の cut_hour 時の前まで（始まりの時刻で分ける）
+        low = day_start(start_day) + cut_hour * 3600
+        high = day_start(start_day + timedelta(days=days - 1)) + cut_hour * 3600
+        blocks = [b for b in blocks if low <= b['start'] < high]
     banned = vault_settings.load(root)['banned'] if root is not None else []
     if banned:      # 禁止語は、書き出す HTML の題（帯の名前・ツールチップ）にも出さない
         for b in blocks:
@@ -197,6 +201,21 @@ def start_from_args(week, start):
     return date.today() - timedelta(days=6)
 
 
+FRIDAY_CUT_HOUR = 17      # 週次の定期実行（毎週金曜 17:00）の区切り
+
+
+def friday_anchor(now):
+    """--week friday の区切りの金曜日。金曜の正午より後はその日、ほかは直前の金曜（追いつき実行が土日や月曜になっても同じ金曜を指す）。"""
+    back = (now.weekday() - 4) % 7
+    if back == 0 and now.hour < 12:
+        back = 7
+    return now.date() - timedelta(days=back)
+
+
+def cut_hour_for(week):
+    return FRIDAY_CUT_HOUR if week and week.strip().lower() == 'friday' else None
+
+
 MONTH_FORMAT = re.compile(r'^(\d{4})-(\d{2})$')
 
 
@@ -219,7 +238,7 @@ def month_days(first):
     return calendar.monthrange(first.year, first.month)[1]
 
 
-SKIP_REASON_HAVE_WEEK = '先週ぶんの週次レポートはもう作ってあります'
+SKIP_REASON_HAVE_WEEK = 'この期間の週次レポートはもう作ってあります'
 
 
 def skipped_summary(contract, reason=None):
@@ -228,7 +247,7 @@ def skipped_summary(contract, reason=None):
 
 def add_period_arguments(parser):
     """期間の引数（--week・--start・--if-missing・--vault）を足す。ai_usage.py と共有。"""
-    parser.add_argument('--week', help='この日を含む週（月曜〜日曜）。YYYY-MM-DD・today・yesterday。last は先週（今日を含む週のひとつ前）')
+    parser.add_argument('--week', help='この日を含む週（月曜〜日曜）。YYYY-MM-DD・today・yesterday。last は先週（今日を含む週のひとつ前）。friday は直前の金曜17時までの1週間')
     parser.add_argument('--start', help='この日からの7日間。YYYY-MM-DD・today・yesterday（--week と同時には使えない）')
     parser.add_argument('--if-missing', action='store_true', dest='if_missing',
                         help='書き出し先のレポート（HTML）がもうあれば、何もせず終わる（--week・--start が無ければ先週ぶん。ai_usage.py だけの番人で、ai_usage_count.py は先週にするだけ）')
@@ -242,6 +261,9 @@ def resolve_period(args):
         sys.stderr.write('--week・--start は同時に使えません\n')
         return None, None, 2
     week = 'last' if args.if_missing and not (args.week or args.start) else args.week
+    if cut_hour_for(week) is not None:
+        # 前の金曜17時から、この金曜17時まで。金曜が2回入るので8日
+        return friday_anchor(datetime.now()) - timedelta(days=7), 8, None
     try:
         start = start_from_args(week, args.start)
     except ValueError:
@@ -261,7 +283,7 @@ def main(argv=None):
     start, days, code = resolve_period(args)
     if code is not None:
         return code
-    blocks, notes, sources = collect(start, days, vault=args.vault)
+    blocks, notes, sources = collect(start, days, vault=args.vault, cut_hour=cut_hour_for(args.week))
     summary = summarize(start, days, blocks, notes, sources)
     if args.json:
         sys.stdout.write(json.dumps(dict(contract=CONTRACT, **summary), ensure_ascii=False, indent=2) + '\n')

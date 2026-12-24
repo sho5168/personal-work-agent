@@ -325,11 +325,11 @@ class SetupTriggerAndOrder(unittest.TestCase):
 
     def test_default_times_do_not_overlap(self):
         text = self.read('docs/scheduling.md')
-        for word in ('月〜金 8:45', '毎週月曜 9:00', '月〜金 17:00', '同じ時刻に2つの定期実行を置かない', '記憶整理（17:00）を最後にする'):
+        for word in ('月〜金 8:45', '毎週金曜 17:00', '月〜金 16:45', '同じ時刻に2つの定期実行を置かない', '記憶整理（16:45）を先にし'):
             with self.subTest(word=word):
                 self.assertIn(word, text)
         note = text.split('### 時刻は重ねない', 1)[1].split('\n## ', 1)[0]
-        self.assertLess(note.index('今日の予定（8:45）'), note.index('週次活動レポート（月曜 9:00）'))
+        self.assertLess(note.index('今日の予定（8:45）'), note.index('週次活動レポート（金曜 17:00）'))
         self.assertIn('平日 8:45', work_settings())
         self.assertNotIn('毎週日曜', text)
 
@@ -337,17 +337,17 @@ class SetupTriggerAndOrder(unittest.TestCase):
         text = self.read('docs/scheduling.md')
         skill = self.read('skills/ai-usage/SKILL.md')
         self.assertIn('静かに終える', skill)
-        self.assertIn('scripts/ai_usage.py --week last --if-missing --json', skill)
+        self.assertIn('scripts/ai_usage.py --week friday --if-missing --json', skill)
         self.assertNotIn('--week yesterday --json', skill)
-        self.assertIn('--week last --if-missing --json', text)
+        self.assertIn('--week friday --if-missing --json', text)
         self.assertNotIn('--week yesterday --json', text)
-        self.assertIn('週次活動レポート: 先週ぶんがもうあるとき', text)
+        self.assertIn('週次活動レポート: その週のぶんがもうあるとき', text)
         self.assertIn('月次活動レポートは終了しました', skill)   # 古い登録が残っていても、何も作らない
 
     def test_renamed_features_use_new_names_and_old_request_texts_are_still_recognised(self):
         text = self.read('docs/scheduling.md')
         for word in ('dreaming の手順で記憶整理をして',
-                     'ai-usage の手順で週次活動レポートを作って（先週ぶん）'):
+                     'ai-usage の手順で週次活動レポートを作って（今週ぶん）'):
             with self.subTest(new=word):
                 self.assertIn(word, text)
         old = ('dreaming の手順で夜間の整理をして', 'ai-usage の手順で今週のAI利用の図を作って')
