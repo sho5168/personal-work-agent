@@ -269,7 +269,7 @@ Cursor को दोबारा खोलें (या कमांड से 
 
 ### संरचना
 
-- `SPEC.md` — परिकल्पना, हर हिस्से का अर्थ और निभाए जाने वाले वादे
+- `SPEC.md` — मौजूदा विनिर्देश और निभाए जाने वाले वादे
 - `.claude-plugin/plugin.json` · `marketplace.json` — Claude Code की प्लगइन-परिभाषा (मूल)। मूल निर्देशिका की `skills/` अपने आप लोड होती है
 - `.antigravity-plugin/plugin.json` · `hooks.json` · `rules/AGENTS.md` — Antigravity की परिभाषा, सत्र-आरंभ का हुक और स्थायी नियम (नाम और संस्करण ऊपर जैसे)
 - `.codex-plugin/plugin.json` · `.agents/plugins/marketplace.json` · `hooks/codex.json` — Codex की परिभाषा, मार्केटप्लेस और सत्र-आरंभ का हुक (नाम और संस्करण ऊपर जैसे)। सत्र-आरंभ पर `hook.py` चलता है।

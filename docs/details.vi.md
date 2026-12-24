@@ -269,7 +269,7 @@ Mở lại Cursor (hoặc chạy "Developer: Reload Window" bằng lệnh), rồ
 
 ### Cấu trúc
 
-- `SPEC.md` — ý tưởng, ý nghĩa của từng phần và các cam kết phải giữ
+- `SPEC.md` — đặc tả hiện tại và các cam kết phải giữ
 - `.claude-plugin/plugin.json` · `marketplace.json` — định nghĩa plugin của Claude Code (bản gốc). `skills/` ở thư mục gốc được nạp tự động
 - `.antigravity-plugin/plugin.json` · `hooks.json` · `rules/AGENTS.md` — định nghĩa cho Antigravity, hook lúc bắt đầu phiên và quy tắc thường trực (tên và phiên bản giống ở trên)
 - `.codex-plugin/plugin.json` · `.agents/plugins/marketplace.json` · `hooks/codex.json` — định nghĩa cho Codex, marketplace và hook lúc bắt đầu phiên (tên và phiên bản giống ở trên). Lúc bắt đầu phiên chạy `hook.py`.

@@ -269,7 +269,7 @@ git clone https://github.com/sho5168/personal-work-agent ~/.cursor/plugins/local
 
 ### 结构
 
-- `SPEC.md` — 构想・各部分的含义・必须遵守的约定
+- `SPEC.md` — 当前规格与必须遵守的约定
 - `.claude-plugin/plugin.json`・`marketplace.json` — Claude Code 的插件定义（正本）。根目录的 `skills/` 会被自动载入
 - `.antigravity-plugin/plugin.json`・`hooks.json`・`rules/AGENTS.md` — Antigravity 用的定义・会话开始的钩子・常驻规则（名称・版本与上面相同）
 - `.codex-plugin/plugin.json`・`.agents/plugins/marketplace.json`・`hooks/codex.json` — Codex 用的定义・市场・会话开始的钩子（名称・版本与上面相同）。会话开始时运行 `hook.py`。

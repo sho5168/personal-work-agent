@@ -286,7 +286,7 @@ Cursor を開き直す（またはコマンドで「Developer: Reload Window」�
 
 ### 構成
 
-- `SPEC.md` — 構想・パーツの意味・守る約束
+- `SPEC.md` — いまの仕様と守る約束
 - `.claude-plugin/plugin.json`・`marketplace.json` — Claude Code のプラグイン定義（正）。直下の `skills/` が自動で読み込まれる
 - `.antigravity-plugin/plugin.json`・`hooks.json`・`rules/AGENTS.md` — Antigravity 用の定義・セッション開始のフック・常時ルール（名前・版は上と同じ）
 - `.codex-plugin/plugin.json`・`.agents/plugins/marketplace.json`・`hooks/codex.json` — Codex 用の定義・マーケットプレイス・フック（セッション開始と依頼ごとは `hook.py`。名前・版は上と同じ）
