@@ -128,7 +128,6 @@ Antigravity では使えない。定期実行は毎回まっさらな会話で�
 - このPCに登録する定期実行は、どのアプリでも、**アプリを開いたまま、PCを起こしておく**必要がある（クラウドの定期実行は、PCを閉じていても動く）。閉じている・寝ている・電源が切れている時間は動かない。PCが起きている時刻に合わせる
 - 記憶整理はこのPCには登録しない（クラウドだけ）。下の作り方でこのPCに作るのは、今日の予定と週次活動レポートだけ
 - 日記の拾い直し（`scripts/diary_backfill.py`）は、**そのPCのローカルの会話ログ**を読む。別のPCやスマホでの会話は、そちらで書いた日記のログだけが頼り。このPCの会話は、このPCで作業している間に拾い直す
-- 記憶フォルダに `ledger/`（台帳モード。複数のPCで同期フォルダを使うときの、同期の競合よけ）があるときは、**夜間の定期実行は1台だけ**に設定する。記憶整理が、各PCの台帳を決定ログ・日記へ合流する（`scripts/ledger_fold.py`）ので、複数のPCで同時に動かすと、決定ログ・日記の同期の競合ができる。ほかのPCは、昼に台帳へ書くだけでよい
 - 人のいない実行では、確認の画面に答えられない。記憶フォルダの読み書きやコネクタの道具を、前もって許可しておく（下の「人のいない実行の許可」）
 
 ## 各アプリでの作り方
@@ -178,7 +177,7 @@ Antigravity では使えない。定期実行は毎回まっさらな会話で�
 | `scripts/diary_backfill.py --since-last-run` / `scripts/diary_backfill.py --mark-done` | 書き忘れた日記の拾い直し（ローカルの会話ログを読む。前回の記憶整理の日から今日まで）と、整理を終えた日の記録（このPCの `dreaming.json` だけを書く） |
 | `scripts/vault_check.py` | 構造の点検（読み取り専用） |
 | `scripts/conflict_merge.py` / `scripts/conflict_merge.py --apply` | 同期の競合コピーの統合（予定の表示と適用） |
-| `scripts/ledger_fold.py` / `scripts/ledger_fold.py --apply` | 台帳の合流（台帳モードのときだけ） |
+| `scripts/ledger_fold.py` / `scripts/ledger_fold.py --apply` | 旧い台帳の引き上げ（`ledger/` が残っているときだけ） |
 | `scripts/decisions_rollover.py` / `scripts/decisions_rollover.py --apply` | 決定ログの月送り |
 | `scripts/memory_boot.py --write-file` | `.agent/boot.md` の作り直し |
 | `scripts/memory_compile.py` | 索引・要約・地図の作り直し |

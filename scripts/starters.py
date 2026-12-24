@@ -15,7 +15,6 @@ import vault_names
 
 ROOT = Path(__file__).resolve().parent.parent
 TEMPLATES = ROOT / 'templates'
-LEDGER_TEMPLATE = 'ledger'   # 台帳フォルダの README の雛形（フォルダの実名は設定の「台帳フォルダ」）
 
 # 記憶フォルダの直下に置く雛形（雛形の名前, 記憶フォルダでの名前）。設定ファイルは、旧名の 設定.md が既にあれば作らない。
 STARTER_FILES = [('index.md', 'index.md'), ('decisions.md', 'decisions.md'), ('review-notes.md', 'review-notes.md'),
@@ -72,11 +71,10 @@ def extra_files(names):
     return [(n, x) for n, x in items if isinstance(n, str) and n and isinstance(x, str)]
 
 
-def copy_starters(vault, names=None, dry_run=False, ledger=False):
+def copy_starters(vault, names=None, dry_run=False):
     """雛形を、無いときだけ記憶フォルダへ写す。(作ったもの, 既にあって残したもの) を返す。dry_run なら何も書かず、作る予定を返す。
 
     記憶フォルダに設定ファイルがあれば、その「起点ファイルの実名」「テーマ別フォルダの構成」に従う（既定名のファイル・フォルダは作らない）。
-    ledger=True のときだけ、台帳フォルダ（と README）も作る。
     """
     names = names or vault_names.load(vault)
     custom = names['settings_file'] is not None
@@ -121,8 +119,6 @@ def copy_starters(vault, names=None, dry_run=False, ledger=False):
         folders += [(f, f if f in DEFAULT_THEMES else None) for f in names['themes']]
     else:
         folders += [(f, f) for f in DEFAULT_THEMES]
-    if ledger:
-        folders.append((names['ledger'], LEDGER_TEMPLATE))
     for real, template in folders:
         target = vault_names.inside(vault, real)
         if target.exists() and not target.is_dir():

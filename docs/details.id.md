@@ -7,7 +7,7 @@ Ia mempelajari pekerjaan Anda dari percakapan sehari-hari, membuat skill (prosed
 ## Apa yang bisa dilakukan
 
 - **Dimulai dari percakapan**: cukup kirim "mulai pengaturan" dan jawab pertanyaannya. Folder tempat menyimpan memori serta eksekusi berkala seperti agenda setiap pagi, perapian malam hari, dan laporan mingguan akan siap. Tidak perlu menulis perintah maupun berkas pengaturan
-- **Tumbuh seiring dipakai**: di setiap percakapan ia mengingat keputusan dan cara kerja Anda. Sore hari «dreaming» merapikan memori, dan seminggu sekali ia mengusulkan satu skill baru, atau perbaikan sebuah skill, dari permintaan yang berulang dan keluhan (usulan skill); setelah Anda setuju, ia membuat dan mengujinya, dan hanya memakainya bila lulus
+- **Tumbuh seiring dipakai**: di setiap percakapan ia mengingat keputusan dan cara kerja Anda. Malam hari «dreaming» merapikan memori, dan seminggu sekali ia mengusulkan satu skill baru, atau perbaikan sebuah skill, dari permintaan yang berulang dan keluhan (usulan skill); setelah Anda setuju, ia membuat dan mengujinya, dan hanya memakainya bila lulus
 - **Memori adalah milik Anda**: memori tersimpan sebagai berkas teks biasa di folder yang Anda pilih. Skill buatan sendiri disimpan di lokasi skill pada PC Anda. Plugin-nya sama untuk semua orang; yang berbeda hanya folder memori dan skill Anda
 - **Berhenti di tempat yang semestinya**: sebelum tindakan yang tidak bisa dibatalkan seperti menghapus, mengirim, atau membayar, ia selalu menampilkan isinya dan meminta konfirmasi
 - **Hanya empat pilar**: eksekusi berkala, dukungan belajar, pengembangan keterampilan, dan memori. Setiap bagian hanya mengerjakan satu hal dan terhubung lewat kontrak kecil (`docs/components.md`)
@@ -25,7 +25,7 @@ Alur percakapan menjadi memori dan terus tumbuh terdiri atas empat tahap pada di
 
 1. **Membaca**: saat sesi dimulai, lokasi folder memori, poin utama berkas pengaturan, daftar isi, baris terbaru log keputusan, catatan pemeriksaan yang belum selesai, dan aturan penulisan dimuat otomatis (`scripts/memory_boot.py`. Pada Claude Code, dimuat lewat `hooks/hooks.json` plugin; pada Antigravity, Codex, dan Cursor, lewat hook pintu masuk masing-masing). Jika folder memori digunakan lewat konektor, aturan membaca lewat konektor yang dimuat
 2. **Menulis**: selama percakapan, ia langsung menulis hal yang diputuskan, preferensi, dan "tolong ingat ini" di bagian atas `decisions.md`; hal terkait pekerjaan pribadi ke `profile/`; dan di akhir setiap giliran ke bagian "Log" pada buku harian di `diary/`
-3. **Merapikan memori (sore · `dreaming`)**: memindahkan hal yang dipelajari dari log buku harian ke `profile/` dan tempat lain, memeriksa duplikasi, pembengkakan, dan kontradiksi, lalu menyusun ulang daftar isi. Ketidakcocokan antarcatatan ditulis di catatan pemeriksaan dan ditanyakan kepada pengguna di "agenda hari ini" keesokan paginya. Percakapan yang lupa dicatat dicari dari log percakapan lokal dan ditambahkan ke buku harian (`scripts/diary_backfill.py`. Hanya Claude Code dan Codex. Teks lengkap percakapan tidak disimpan)
+3. **Merapikan memori (malam · `dreaming`)**: memindahkan hal yang dipelajari dari log buku harian ke `profile/` dan tempat lain, memeriksa duplikasi, pembengkakan, dan kontradiksi, lalu menyusun ulang daftar isi. Ketidakcocokan antarcatatan ditulis di catatan pemeriksaan dan ditanyakan kepada pengguna di "agenda hari ini" keesokan paginya. Percakapan yang lupa dicatat dicari dari log percakapan lokal dan ditambahkan ke buku harian (`scripts/diary_backfill.py`. Hanya Claude Code dan Codex. Teks lengkap percakapan tidak disimpan)
 4. **Menumbuhkan (usulan skill, mingguan, `skill-proposal`)**: seminggu sekali saat merapikan memori, ia mengusulkan satu skill baru atau satu perbaikan; bila disetujui, ia membuat, menguji, dan hanya memakainya bila lulus (lihat «Usulan skill» di bawah)
 
 Cara memicu eksekusi malam dan pagi (eksekusi berkala aplikasi desktop Claude, Codex, dan Antigravity; cukup minta "atur eksekusi berkala" dan agen akan membuatnya) ada di `docs/scheduling.md`. Aturan membaca dan menulis memori ada di `skills/memory-conventions`. Untuk menghentikannya, gunakan variabel lingkungan `WORK_AGENT_MEMORY_BOOT=0` (hanya pemuatan otomatis saat awal sesi yang berhenti).
@@ -34,7 +34,7 @@ Cara memicu eksekusi malam dan pagi (eksekusi berkala aplikasi desktop Claude, C
 
 ![Cara memperbaiki diri: keluhan menjadi usulan, dan skill yang disetujui baru dipakai setelah lulus tes](images/self-improvement.svg)
 
-Seminggu sekali, saat merapikan memori di sore hari, `skill-proposal` memeriksa buku harian, log keputusan, dan catatan tinjauan 7 hari terakhir untuk mencari permintaan berulang, koreksi, dan keluhan, lalu mengusulkan satu hal saja: skill baru milik Anda atau perbaikan sebuah skill. Permintaan berulang dihitung dalam tiga bulan terakhir, dan pekerjaan yang sama dengan kata berbeda dihitung bersama. Ia tidak mengusulkan hanya dari dugaan: hanya untuk hal yang terjadi minimal dua kali, atau yang jelas Anda keluhkan. Usulan sampai di awal percakapan berikutnya. Pada minggu tanpa usulan ia diam dan menulis satu baris di buku harian bahwa ia sudah berjalan. Di Claude Code dan Codex ia juga membaca log percakapan di PC ini.
+Seminggu sekali, saat merapikan memori di malam hari, `skill-proposal` memeriksa buku harian, log keputusan, dan catatan tinjauan 7 hari terakhir untuk mencari permintaan berulang, koreksi, dan keluhan, lalu mengusulkan satu hal saja: skill baru milik Anda atau perbaikan sebuah skill. Permintaan berulang dihitung dalam tiga bulan terakhir, dan pekerjaan yang sama dengan kata berbeda dihitung bersama. Ia tidak mengusulkan hanya dari dugaan: hanya untuk hal yang terjadi minimal dua kali, atau yang jelas Anda keluhkan. Usulan sampai di awal percakapan berikutnya. Pada minggu tanpa usulan ia diam dan menulis satu baris di buku harian bahwa ia sudah berjalan. Di Claude Code dan Codex ia juga membaca log percakapan di PC ini.
 
 Setelah disetujui, proses berjalan dengan urutan berikut. **Sebelum lolos uji, tidak dimasukkan ke versi yang Anda pakai sehari-hari.**
 
@@ -310,7 +310,7 @@ python3 -X utf8 -m unittest discover -s tests
 
 ## Status (pemeriksaan operasi)
 
-Versi 0.90.1. Repositori publik (lisensi MIT).
+Versi 0.91.0. Repositori publik (lisensi MIT).
 
 **Yang berjalan** (dipastikan dengan uji otomatis. Uji berjalan di Python 3.9 dan 3.13 pada Linux dan Python 3.13 pada Windows)
 

@@ -34,7 +34,7 @@ class SetupSelfTest(unittest.TestCase):
                 for name in setup.STARTER_FOLDERS:
                     readme = (vault / name / 'README.md').read_text(encoding='utf-8')
                     assert '| パス | 何のファイルか |' in readme, name
-                assert (vault / 'ledger' / 'README.md').is_file()   # 新しい記憶フォルダには台帳フォルダを作る
+                assert not (vault / 'ledger').exists()   # 台帳フォルダは作らない
                 assert '## ログ' in next((vault / 'diary').glob('2*.md')).read_text(encoding='utf-8')
                 assert list((vault / 'diary').glob('*.md'))
                 # 2回目: 既存のファイルは上書きしない
