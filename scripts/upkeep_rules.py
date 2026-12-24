@@ -45,11 +45,12 @@ SCHEDULES = [
         'id': 'briefing',
         'plugins': (PWA,),
         'name': '今日の予定',
-        'time': '月〜金 8:45',
+        'time': '月〜金 8:30',
         'request': 'briefing の手順で今日の予定を作って届けて',
         'model': 'light',
         'old': [
-            {'kind': 'time', 'value': '月〜金 9:00', 'since': '0.35.8', 'note': '旧い既定。月〜金 8:45 へ'},
+            {'kind': 'time', 'value': '月〜金 9:00', 'since': '0.35.8', 'note': '旧い既定。月〜金 8:30 へ'},
+            {'kind': 'time', 'value': '月〜金 8:45', 'since': '0.86.0', 'note': '旧い既定。月〜金 8:30 へ'},
         ],
     },
     {

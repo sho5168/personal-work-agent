@@ -164,7 +164,7 @@ At the end of first-time setup, the list below is shown with numbers. You only p
 | Scheduled run | Default day and time | What it does |
 |---|---|---|
 | Memory tidy | Weekdays 16:45 | Moves learnings from the diary, checks for duplicates and contradictions, rebuilds the index. Once a week it also proposes one skill of your own from things you asked for repeatedly (skill proposals) |
-| Today's plan | Weekdays 8:45 | Picks only what you need today from your calendar and the tasks in memory, and delivers it. Mail that needs action is listed too (read-only) |
+| Today's plan | Weekdays 8:30 | Picks only what you need today from your calendar and the tasks in memory, and delivers it. Mail that needs action is listed too (read-only) |
 | Weekly activity report | Fridays 17:00 | Turns this week's AI use into one HTML page |
 
 ## Safety promises
@@ -273,7 +273,7 @@ Yes. Your memory is files in your own folder, so you can keep using the same mem
 
 ## Status
 
-Version 0.85.0. Public repository (MIT License).
+Version 0.86.0. Public repository (MIT License).
 
 ## License
 

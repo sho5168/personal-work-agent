@@ -163,7 +163,7 @@ Quel que soit le point d'entrée, un seul hook de démarrage de session lit votr
 | Exécution planifiée | Jour et heure par défaut | Ce qu'elle fait |
 |---|---|---|
 | Rangement de la mémoire | Jours ouvrés 16:45 | Déplace ce qui a été appris du journal, vérifie doublons et contradictions, reconstruit l'index. Une fois par semaine, propose aussi une compétence à vous à partir de vos demandes répétées (propositions de compétences) |
-| Programme du jour | Jours ouvrés 8:45 | Choisit seulement ce dont vous avez besoin aujourd'hui dans l'agenda et les tâches en mémoire, et le livre. Signale aussi les e-mails qui demandent une action (lecture seule) |
+| Programme du jour | Jours ouvrés 8:30 | Choisit seulement ce dont vous avez besoin aujourd'hui dans l'agenda et les tâches en mémoire, et le livre. Signale aussi les e-mails qui demandent une action (lecture seule) |
 | Rapport d'activité hebdomadaire | Vendredi 17:00 | Transforme l'usage de l'IA de la semaine en cours en une page HTML |
 
 ## Engagements de sécurité
@@ -272,7 +272,7 @@ Oui. Votre mémoire est faite de fichiers dans votre propre dossier : vous pouve
 
 ## État (vérification du fonctionnement)
 
-Version 0.85.0. Dépôt public (licence MIT).
+Version 0.86.0. Dépôt public (licence MIT).
 
 ## Licence
 

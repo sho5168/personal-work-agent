@@ -163,7 +163,7 @@ Di akhir pengaturan awal, daftar di bawah ditampilkan dengan nomor. Anda cukup m
 | Eksekusi berkala | Hari dan jam bawaan | Yang dilakukan |
 |---|---|---|
 | Rapikan memori | Hari kerja 16:45 | Memindahkan hal yang dipelajari dari buku harian, memeriksa duplikat dan kontradiksi, menyusun ulang daftar isi. Seminggu sekali juga mengusulkan satu skill milik Anda dari hal yang berulang kali diminta (usulan skill) |
-| Rencana hari ini | Hari kerja 8:45 | Memilih dari agenda dan tugas di memori hanya yang Anda perlukan hari ini, lalu mengirimkannya. Juga menyebut surel yang perlu ditindak (hanya membaca) |
+| Rencana hari ini | Hari kerja 8:30 | Memilih dari agenda dan tugas di memori hanya yang Anda perlukan hari ini, lalu mengirimkannya. Juga menyebut surel yang perlu ditindak (hanya membaca) |
 | Laporan aktivitas mingguan | Jumat 17:00 | Mengubah penggunaan AI minggu ini menjadi satu halaman HTML |
 
 ## Janji keamanan
@@ -272,7 +272,7 @@ Bisa. Memori Anda berupa berkas di folder Anda sendiri, jadi Anda dapat terus me
 
 ## Status (pemeriksaan operasi)
 
-Versi 0.85.0. Repositori publik (lisensi MIT).
+Versi 0.86.0. Repositori publik (lisensi MIT).
 
 ## Lisensi
 
