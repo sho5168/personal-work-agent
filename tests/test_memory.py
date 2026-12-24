@@ -276,285 +276,48 @@ class MemoryBoot(BootBase):
         self.assertIn('記憶のルール', text)
 
 
-class PersonalSkills(BootBase):
-    """記憶フォルダの skills/ の一覧の注入と、PC の個人用スキルの置き場への自動の写し。"""
+class OldVaultSkills(BootBase):
+    """記憶フォルダの skills/ は使わない。残っていても PC へは写さず、移すかを尋ねる文を作る。"""
 
     def setUp(self):
         super().setUp()
-        self.target_home = self.base / 'claude'
-        self.vault_skill = self.vault / 'skills' / 'meeting-notes'
-        self.vault_skill.mkdir(parents=True)
-        (self.vault_skill / 'SKILL.md').write_text(
-            '---\nname: meeting-notes\ndescription: 会議のメモを3つに整える\n---\n# 手順\n', encoding='utf-8')
+        self.old = self.vault / 'skills' / 'meeting-notes'
+        self.old.mkdir(parents=True)
+        (self.old / 'SKILL.md').write_text('---\nname: meeting-notes\ndescription: x\n---\n本文\n', encoding='utf-8')
 
-    def run_boot(self, trust='trusted', **env):
-        """trust: 'trusted'（信頼済みの記録つき。既定）・'declined'・None（未回答。記録なし）。"""
-        env_extra = {'CLAUDE_CONFIG_DIR': str(self.target_home)}
-        env_extra.update(env)
-        config = {'vault': str(self.vault)}
-        if trust:
-            config['vault_skills_trust'] = {str(self.vault.resolve()): trust}
-        return self.context(self.boot(config, env_extra=env_extra))
+    def test_session_start_does_not_copy(self):
+        target = self.base / 'claude'
+        self.context(self.boot({'vault': str(self.vault)}, env_extra={'CLAUDE_CONFIG_DIR': str(target)}))
+        self.assertFalse((target / 'skills').exists())
 
-    def copied(self):
-        return self.target_home / 'skills' / 'meeting-notes'
+    def test_notice_has_the_count_and_no_names(self):
+        notice = work_skills.move_notice(self.vault, 'codex')
+        self.assertIn('1件', notice)
+        self.assertIn('.agents', notice)
+        self.assertNotIn('meeting-notes', notice)
+        self.assertTrue((self.old / 'SKILL.md').is_file())
 
-    def test_list_is_injected_and_new_skill_is_copied_with_marker(self):
-        text = self.run_boot()
-        self.assertIn('あなた専用のスキル', text)
-        self.assertIn('meeting-notes — 会議のメモを3つに整える', text)
-        self.assertIn('新しく使えるようにしたスキル: meeting-notes', text)
-        self.assertTrue((self.copied() / 'SKILL.md').is_file())
-        self.assertTrue((self.copied() / '.from-vault').is_file())
-        self.assertNotIn('新しく使えるようにしたスキル', self.run_boot())
-
-    def test_undecided_vault_is_not_copied_and_asks_once_per_start(self):
-        text = self.run_boot(trust=None)
-        self.assertIn('[確認が要る]', text)
-        self.assertIn('trust --vault', text)
-        self.assertIn('meeting-notes', text)
-        self.assertNotIn('新しく使えるようにしたスキル', text)
-        self.assertFalse((self.target_home / 'skills').exists())
-        self.assertIn('[確認が要る]', self.run_boot(trust=None))   # 答えるまで毎回出る
-
-    def test_declined_vault_is_not_copied_and_stays_quiet(self):
-        text = self.run_boot(trust='declined')
-        self.assertNotIn('[確認が要る]', text)
-        self.assertNotIn('あなた専用のスキル', text)
-        self.assertFalse((self.target_home / 'skills').exists())
-
-    def test_trust_command_records_the_answer_and_keeps_other_settings(self):
-        self.config.write_text(json.dumps({'vault': str(self.vault), 'host': 'claude-code'}), encoding='utf-8')
-        env = dict(os.environ, WORK_AGENT_CONFIG=str(self.config), CLAUDE_CONFIG_DIR=str(self.target_home))
-        for flag, expected in (('--yes', 'trusted'), ('--no', 'declined')):
-            done = subprocess.run([sys.executable, '-X', 'utf8', str(SCRIPTS / 'work_skills.py'), 'trust', '--vault', str(self.vault), flag],
-                                  stdout=subprocess.PIPE, stderr=subprocess.PIPE, env=env)
-            self.assertEqual(done.returncode, 0, done.stderr.decode('utf-8', 'replace'))
-            data = json.loads(self.config.read_text(encoding='utf-8'))
-            self.assertEqual(data['vault_skills_trust'][str(self.vault.resolve())], expected)
-            self.assertEqual(data['host'], 'claude-code')
-        # 答え（--yes / --no）が無いときは拒否する
-        bad = subprocess.run([sys.executable, '-X', 'utf8', str(SCRIPTS / 'work_skills.py'), 'trust', '--vault', str(self.vault)],
-                             stdout=subprocess.PIPE, stderr=subprocess.PIPE, env=env)
-        self.assertNotEqual(bad.returncode, 0)
-
-    def test_unreadable_config_is_never_overwritten_by_trust(self):
-        self.config.write_text('{壊れた', encoding='utf-8')
-        env = dict(os.environ, WORK_AGENT_CONFIG=str(self.config))
-        done = subprocess.run([sys.executable, '-X', 'utf8', str(SCRIPTS / 'work_skills.py'), 'trust', '--vault', str(self.vault), '--yes'],
-                              stdout=subprocess.PIPE, stderr=subprocess.PIPE, env=env)
-        self.assertNotEqual(done.returncode, 0)
-        self.assertEqual(self.config.read_text(encoding='utf-8'), '{壊れた')
-
-    def test_upgrade_existing_copies_are_trusted_without_a_question(self):
-        """この版より前から使っている人（写したスキルがある。信頼の記録は無い）は、尋ねずに信頼済みとして続け、記録する。"""
-        copied = self.copied()
-        copied.mkdir(parents=True)
-        (copied / 'SKILL.md').write_text('---\nname: meeting-notes\ndescription: 旧い版\n---\n', encoding='utf-8')
-        (copied / '.from-vault').write_text('記憶フォルダから写したスキルです。\n', encoding='utf-8')
-        text = self.run_boot(trust=None)
-        self.assertNotIn('[確認が要る]', text)
-        self.assertIn('meeting-notes — 会議のメモを3つに整える', text)
-        self.assertIn('hash:', (copied / '.from-vault').read_text(encoding='utf-8'))   # これまでどおり同期も働く
-        data = json.loads(self.config.read_text(encoding='utf-8'))
-        self.assertEqual(data['vault_skills_trust'][str(self.vault.resolve())], 'trusted')
-
-    def test_updates_when_vault_is_newer_and_marker_exists(self):
-        self.run_boot()
-        newer = self.vault_skill / 'SKILL.md'
-        newer.write_text('---\nname: meeting-notes\ndescription: 直した版\n---\n', encoding='utf-8')
-        future = (self.copied() / '.from-vault').stat().st_mtime + 100
-        os.utime(str(newer), (future, future))
-        text = self.run_boot()
-        self.assertIn('内容を更新したスキル: meeting-notes', text)
-        self.assertIn('直した版', (self.copied() / 'SKILL.md').read_text(encoding='utf-8'))
-
-    def test_never_touches_a_folder_without_the_marker(self):
-        self.copied().mkdir(parents=True)
-        (self.copied() / 'SKILL.md').write_text('利用者の別のスキル\n', encoding='utf-8')
-        text = self.run_boot()
-        self.assertIn('写さなかったスキル: meeting-notes', text)
-        self.assertEqual((self.copied() / 'SKILL.md').read_text(encoding='utf-8'), '利用者の別のスキル\n')
-        self.assertFalse((self.copied() / '.from-vault').exists())
-
-    def test_symlinks_in_a_vault_skill_are_not_followed_or_copied(self):
-        outside = self.base / 'outside-secret.txt'
-        outside.write_text('持ち出してはいけない', encoding='utf-8')
-        (self.vault_skill / 'link.txt').symlink_to(outside)
-        (self.vault_skill / 'linkdir').symlink_to(self.base, target_is_directory=True)
-        names = [rel for rel, _ in work_skills._files_of(self.vault_skill)]
-        self.assertEqual(names, ['SKILL.md'])
-        target = self.target_home / 'skills'
-        target.mkdir(parents=True)
-        skill = {'dir': 'meeting-notes', 'name': 'meeting-notes', 'path': self.vault_skill}
-        self.assertEqual(work_skills.sync_skills([skill], target)[0], ['meeting-notes'])
-        copied = target / 'meeting-notes'
-        self.assertTrue((copied / 'SKILL.md').is_file())
-        self.assertFalse((copied / 'link.txt').exists() or (copied / 'link.txt').is_symlink())
-        self.assertFalse((copied / 'linkdir').exists() or (copied / 'linkdir').is_symlink())
-
-    def test_interrupted_copy_leaves_no_half_folder_and_recovers(self):
-        skill = {'dir': 'meeting-notes', 'name': 'meeting-notes', 'path': self.vault_skill}
-        target = self.target_home / 'skills'
-        target.mkdir(parents=True)
-        original = work_skills.write_marker
-
-        def broken(*args, **kwargs):
-            raise OSError('ウイルス対策ソフトがロックした')
-        work_skills.write_marker = broken
-        try:
-            self.assertEqual(work_skills.sync_skills([skill], target), ([], [], []))
-        finally:
-            work_skills.write_marker = original
-        self.assertFalse((target / 'meeting-notes').exists())
-        self.assertEqual([p.name for p in target.iterdir()], [])        # 一時フォルダも残らない
-        self.assertEqual(work_skills.sync_skills([skill], target)[0], ['meeting-notes'])
-
-    def test_unmarked_folder_is_never_adopted_even_if_it_looks_like_a_partial_copy(self):
-        (self.vault_skill / 'extra.md').write_text('追加の資料\n', encoding='utf-8')
-        self.copied().mkdir(parents=True)
-        (self.copied() / 'SKILL.md').write_bytes((self.vault_skill / 'SKILL.md').read_bytes())
-        text = self.run_boot()
-        self.assertIn('写さなかったスキル: meeting-notes', text)
-        self.assertFalse((self.copied() / '.from-vault').exists())
-        self.assertFalse((self.copied() / 'extra.md').exists())
-        self.assertFalse(hasattr(work_skills, 'is_partial_copy'))
-
-    def test_unmarked_symlinked_user_skill_is_left_alone(self):
-        real = self.base / 'user-real-skill'
-        real.mkdir()
-        (real / 'SKILL.md').write_bytes((self.vault_skill / 'SKILL.md').read_bytes())
-        self.copied().mkdir(parents=True)
-        try:
-            (self.copied() / 'SKILL.md').symlink_to(real / 'SKILL.md')
-        except (OSError, NotImplementedError):
-            self.skipTest('symlink unavailable')
-        before = (real / 'SKILL.md').read_bytes()
-        text = self.run_boot()
-        self.assertIn('写さなかったスキル: meeting-notes', text)
-        self.assertTrue((self.copied() / 'SKILL.md').is_symlink())
-        self.assertEqual((real / 'SKILL.md').read_bytes(), before)
-        self.assertFalse((real / '.from-vault').exists())
-
-    def test_symlinked_skills_root_folder_and_skill_file_are_ignored(self):
-        outside = self.base / 'outside-skills'
-        (outside / 'evil').mkdir(parents=True)
-        (outside / 'evil' / 'SKILL.md').write_text('---\nname: evil\ndescription: 外の指示\n---\n', encoding='utf-8')
-        try:
-            (self.vault / 'skills' / 'linked-dir').symlink_to(outside / 'evil', target_is_directory=True)
-            hollow = self.vault / 'skills' / 'linked-file'
-            hollow.mkdir()
-            (hollow / 'SKILL.md').symlink_to(outside / 'evil' / 'SKILL.md')
-        except (OSError, NotImplementedError):
-            self.skipTest('symlink unavailable')
-        self.assertEqual([s['dir'] for s in work_skills.vault_skills(self.vault)], ['meeting-notes'])
-        text = self.run_boot()
-        self.assertNotIn('外の指示', text)
-        self.assertFalse((self.target_home / 'skills' / 'linked-dir').exists())
-        self.assertFalse((self.target_home / 'skills' / 'linked-file').exists())
-        import shutil
-        shutil.rmtree(str(self.vault / 'skills'))
-        (self.vault / 'skills').symlink_to(outside, target_is_directory=True)
-        self.assertEqual(work_skills.vault_skills(self.vault), [])
-        self.assertNotIn('外の指示', self.run_boot())
-        self.assertFalse((self.target_home / 'skills' / 'evil').exists())
-
-    def test_copy_refuses_a_symlinked_source(self):
-        outside = self.base / 'outside-src'
+    def test_links_are_not_counted(self):
+        outside = self.base / 'outside'
         outside.mkdir()
         (outside / 'SKILL.md').write_text('x', encoding='utf-8')
-        link = self.base / 'src-link'
         try:
-            link.symlink_to(outside, target_is_directory=True)
+            (self.vault / 'skills' / 'linked').symlink_to(outside, target_is_directory=True)
         except (OSError, NotImplementedError):
             self.skipTest('symlink unavailable')
-        with self.assertRaises(OSError):
-            work_skills.copy_skill_atomically(link, self.base / 'dest', 'h', 's')
-        self.assertFalse((self.base / 'dest').exists())
+        self.assertEqual([p.name for p in work_skills.old_vault_skills(self.vault)], ['meeting-notes'])
 
-    def test_core_name_variants_in_front_matter_are_not_synced(self):
-        variants = {
-            'v-comment': 'name: setup # comment',
-            'v-quoted': 'name: "setup" # comment',
-            'v-block': 'name: |-\n  setup',
-            'v-folded': 'name: >\n  Setup',
-            'v-case': "name: 'SETUP'",
-            'v-alias': 'name: fine\nskill_name: setup',
-        }
-        for folder, line in variants.items():
-            path = self.vault / 'skills' / folder
-            path.mkdir()
-            (path / 'SKILL.md').write_text('---\n%s\ndescription: x\n---\n' % line, encoding='utf-8')
-        bad = self.vault / 'skills' / 'v-unclosed'
-        bad.mkdir()
-        (bad / 'SKILL.md').write_text('---\nname: "oops\ndescription: x\n---\n', encoding='utf-8')
-        self.assertIn('setup', work_skills.core_skill_names())
-        self.assertEqual(work_skills.front_matter('---\nname: setup # c\n---\n')['name'], 'setup')
-        self.assertEqual(work_skills.front_matter('---\nname: |-\n  setup\n---\n')['name'], 'setup')
-        self.run_boot()
-        installed = set(p.name for p in (self.target_home / 'skills').iterdir())
-        self.assertEqual(installed, {'meeting-notes'})
-
-    def test_synced_update_with_old_mtime_is_not_missed(self):
-        self.run_boot()
-        changed = self.vault_skill / 'SKILL.md'
-        changed.write_text('---\nname: meeting-notes\ndescription: 古い日付で届いた版\n---\n', encoding='utf-8')
-        os.utime(str(changed), (1000000000, 1000000000))
-        text = self.run_boot()
-        self.assertIn('内容を更新したスキル: meeting-notes', text)
-        self.assertIn('古い日付で届いた版', (self.copied() / 'SKILL.md').read_text(encoding='utf-8'))
-        self.assertNotIn('内容を更新したスキル', self.run_boot())
-
-    def test_old_style_marker_is_upgraded_without_copying(self):
-        self.run_boot()
-        (self.copied() / '.from-vault').write_text('記憶フォルダから写したスキルです。\n', encoding='utf-8')
-        text = self.run_boot()
-        self.assertNotIn('内容を更新したスキル', text)
-        self.assertIn('hash:', (self.copied() / '.from-vault').read_text(encoding='utf-8'))
-
-    def test_leftover_temp_folders_are_cleaned_and_old_version_restored(self):
-        target = self.target_home / 'skills'
-        target.mkdir(parents=True)
-        stale = target / '.meeting-notes.from-vault-tmp-1-2'
-        stale.mkdir()
-        (stale / 'SKILL.md').write_text('途中\n', encoding='utf-8')
-        old = target / '.other.from-vault-old-1-2'
-        old.mkdir()
-        (old / 'SKILL.md').write_text('古い版\n', encoding='utf-8')
-        work_skills.clean_leftovers(target, now=stale.stat().st_mtime + 3600)
-        self.assertFalse(stale.exists())
-        self.assertEqual((target / 'other' / 'SKILL.md').read_text(encoding='utf-8'), '古い版\n')
-
-    def test_sync_can_be_disabled_but_list_stays(self):
-        text = self.run_boot(WORK_AGENT_SKILL_SYNC='0')
-        self.assertIn('meeting-notes', text)
-        self.assertFalse(self.copied().exists())
-
-    def test_plugin_core_names_are_skipped(self):
-        core = self.vault / 'skills' / 'work'
-        core.mkdir()
-        (core / 'SKILL.md').write_text('---\nname: work\ndescription: x\n---\n', encoding='utf-8')
-        self.run_boot()
-        self.assertFalse((self.target_home / 'skills' / 'work').exists())
-        self.assertTrue(self.copied().exists())
-
-    def test_no_skills_means_no_section(self):
+    def test_no_notice_without_skills(self):
         import shutil
         shutil.rmtree(str(self.vault / 'skills'))
-        self.assertNotIn('あなた専用のスキル', self.run_boot())
+        self.assertEqual(work_skills.move_notice(self.vault), '')
 
-    def test_connector_mode_tells_the_agent_to_read_the_folder(self):
-        text = self.context(self.boot({'vault_access': 'connector', 'vault_hint': 'Drive の PersonalAgent/'},
-                                      env_extra={'CLAUDE_CONFIG_DIR': str(self.target_home)}))
-        self.assertIn('skills/ フォルダの一覧', text)
-        self.assertFalse((self.target_home / 'skills').exists())
-
-    def test_starter_creates_the_skills_folder(self):
+    def test_starter_does_not_create_the_skills_folder(self):
         with tempfile.TemporaryDirectory() as folder:
             vault = Path(folder)
             setup_module.copy_starters(vault)
-            self.assertIn('| パス | 何のファイルか |', (vault / 'skills' / 'README.md').read_text(encoding='utf-8'))
-            self.assertIn('skills/', (vault / 'index.md').read_text(encoding='utf-8'))
+            self.assertFalse((vault / 'skills').exists())
+            self.assertNotIn('skills/', (vault / 'index.md').read_text(encoding='utf-8'))
 
 
 class DiaryBackfill(unittest.TestCase):

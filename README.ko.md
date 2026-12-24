@@ -202,7 +202,6 @@ codex plugin add personal-work-agent@personal-work-agent
 | `work/` | 업무에서 배운 점·안건·회의(자격증 학습 기록도 여기). 안건마다 `projects/<이름>/`에 `context.md`(맥락)와 `rules.md`(그 안건의 규칙)를 둡니다 |
 | `research/` | 조사 자료 |
 | `archive/` | 끝났거나 동결한 것(삭제하지 않음) |
-| `skills/` | 나만의 스킬(스킬 하나당 폴더 하나. 승인 후 대화 속에서 만들어짐. PC로 복사하기 전에, 이 기억 폴더의 스킬을 신뢰할지 한 번 확인) |
 | `.agent/` | 도구가 만드는 뒷단 파일(백업·정리 상태 등). 숨김 폴더이며 사용자가 만질 필요 없음. 사용할 때 만들어짐 |
 
 </details>

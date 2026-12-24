@@ -39,7 +39,7 @@ Seminggu sekali, saat merapikan memori di sore hari, `skill-proposal` memeriksa 
 Setelah disetujui, proses berjalan dengan urutan berikut. **Sebelum lolos uji, tidak dimasukkan ke versi yang Anda pakai sehari-hari.**
 
 1. **Tentukan dulu syarat lolos**: dari kejadian yang melatarbelakangi usulan, ditulis 2 sampai 5 syarat berbentuk "dalam situasi ini, jika bertindak seperti ini maka lolos"
-2. **Membuat skill**: dibuat di `skills/<nama>/SKILL.md` pada folder memori (`skill-template` · `skill-structure`)
+2. **Membuat skill**: dibuat di folder skill pribadi PC ini, pada `<nama>/SKILL.md` (`skill-template` · `skill-structure`)
 3. **Menguji**: dijalankan sekali dengan data fiktif dan tujuan keluaran yang tidak dipakai, lalu setiap syarat diberi nilai lolos atau tidak lolos (`skill-test`). Jika tidak lolos, diperbaiki dan diulang paling banyak 2 kali; jika tetap gagal, dilewatkan
 4. **Mulai dipakai**: jika lolos, dimasukkan ke versi pemakaian sehari-hari dan dicatat di log keputusan
 5. **Memastikan efeknya**: mulai minggu berikutnya, dicek di buku harian apakah keluhan sejenis berkurang. Jika 2 minggu berturut-turut tidak berubah, diusulkan untuk mengembalikan atau memperbaikinya
@@ -48,9 +48,8 @@ Setelah disetujui, proses berjalan dengan urutan berikut. **Sebelum lolos uji, t
 
 Kalau Anda meminta hal yang sama berulang kali atau mengoreksi agen, usulan skill akan bertanya: «Mau saya jadikan skill?» Cukup jawab ya, dan agen membuatnya di dalam percakapan. Anda tidak perlu menyentuh berkas atau mengetik perintah.
 
-- Skill khusus ditempatkan di `skills/` pada folder memori, satu folder per skill (terpisah dari skill standar plugin)
-- Setiap kali percakapan dimulai, daftarnya otomatis disampaikan ke agen dan disalin ke bentuk yang dapat langsung dipakai pintu masuk saat ini, di lokasi skill pribadinya (lokasinya ada di tabel host di bawah) (`scripts/memory_boot.py`. Untuk menghentikannya, variabel lingkungan `WORK_AGENT_SKILL_SYNC=0`). Jika di PC sudah ada skill lain dengan nama sama, tidak ditimpa; ditanyakan apakah namanya diganti. Tidak pernah menghapus
-- Jika folder memori digunakan lewat konektor, tidak disalin ke PC; agen membaca daftar di `skills/` lalu memakainya
+- Skill khusus tidak disimpan di folder memori, melainkan di folder skill pribadi PC ini untuk pintu masuk yang dipakai (lihat tabel host di bawah)
+- Skill hanya berjalan di PC itu: tidak di jadwal cloud atau ponsel, dan tidak terbawa ke PC lain
 
 ## Struktur bersarang (menyertakan one-memory)
 
@@ -185,7 +184,7 @@ python -X utf8 scripts/setup.py
 - Membuat `~/.work-agent/config.json` (lokasinya dapat diubah dengan variabel lingkungan `WORK_AGENT_CONFIG`) berdasarkan `examples/config.example.json`. Pengaturan yang sudah ada tidak ditulis ulang tanpa konfirmasi
 - Membuat susunan awal di folder memori. Hanya membuat yang belum ada, dan tidak menimpa berkas yang sudah ada
   - Di direktori utama: `settings.md` (jika `設定.md` sudah ada, `settings.md` tidak dibuat) · `index.md` · `decisions.md` · `review-notes.md` · `GOAL.md`
-  - Folder (masing-masing dengan `README.md`, berisi tabel "jalur | berkas apa" dan satu kalimat tentang apa yang ditaruh): `diary/` (disertai buku harian hari ini) · `profile/` (pekerjaan pribadi) · `work/` (pekerjaan) · `research/` (riset) · `archive/` (yang sudah selesai) · `skills/` (skill khusus milik Anda)
+  - Folder (masing-masing dengan `README.md`, berisi tabel "jalur | berkas apa" dan satu kalimat tentang apa yang ditaruh): `diary/` (disertai buku harian hari ini) · `profile/` (pekerjaan pribadi) · `work/` (pekerjaan) · `research/` (riset) · `archive/` (yang sudah selesai)
   - Templat ada di `templates/` (`README.md` tiap folder di `templates/folders/<nama>/`)
 - Jika dilakukan tanpa interaksi: `python -X utf8 scripts/setup.py --vault <jalur> --host claude-code --yes`. Jika hanya `--yes` tanpa `--vault`, berhenti, tidak memilih lokasi (Anda yang menentukan)
 

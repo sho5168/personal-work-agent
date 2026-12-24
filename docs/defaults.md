@@ -16,7 +16,7 @@
 初回設定（`scripts/setup.py`）が、無いときだけ作る。名前は設定ファイルの「起点ファイルの実名」「テーマ別フォルダの構成」で変えてよい（変えたものは直さない）。
 
 - ファイル: index.md・decisions.md・review-notes.md・GOAL.md・settings.md・tasks.md・business-rules.md
-- フォルダ（それぞれに README.md と、日記には日付の例のファイル）: diary/・archive/・skills/・work/projects/・profile/・work/・research/
+- フォルダ（それぞれに README.md と、日記には日付の例のファイル）: diary/・archive/・work/projects/・profile/・work/・research/
 
 ## 新しく作る記憶フォルダの名前
 
@@ -56,12 +56,6 @@
 | task-list-created | tasks.md | タスク管理ファイル（設定の「起点ファイルの実名」で名前を変えてよい） | 空のタスク一覧（先頭の行が `<!-- task-memory:v1 -->` の形式と、短い説明） | 0.40.0 |
 | business-rules-created | business-rules.md | 業務ルール（設定の「起点ファイルの実名」で名前を変えてよい） | 業務ルールの雛形。更新で作るときは、点検（guard）の欄を未設定にし、設定ファイルの旧い4つの節の中身を「引き継ぎ」の行として移す（欄の値は推し量らない）。設定ファイルのその4つの節は、「business-rules.md（業務ルール）へ移しました」の1行にする | 0.51.0 |
 | project-folders-readme-created | work/projects/README.md | 案件のフォルダの置き場の案内（業務フォルダの projects/。業務フォルダの名前は設定の表のキー business で変えてよい） | 案件ごとのフォルダの構成の案内（雛形 templates/folders/projects/README.md）。1案件のフォルダは context.md（案件の文脈）と rules.md（案件のルール）と meetings/。すでにあるファイル・フォルダには触らない。業務フォルダが無い記憶フォルダには、フォルダを新しく作らない | 0.52.0 |
-
-## 設定ファイル（~/.work-agent/config.json）の項目
-
-| id | 項目 | 形 | 足した版 | 更新のときの扱い |
-|---|---|---|---|---|
-| vault-skills-trust | vault_skills_trust | {"<記憶フォルダの絶対パス>": "trusted" \| "declined"} | 0.47.0 | 記憶フォルダの skills/ を PC のスキルの置き場へ写してよいか、利用者が答えた記録（答えるまで写さない）。項目が無くても、写したスキル（印 .from-vault）が PC に既にある人は、更新前から使っていたとみなして信頼済み（尋ねない。次の会話の開始時に自動で記録する）。記録した値は、更新で書き換えない・消さない |
 
 ## 定期実行の既定
 

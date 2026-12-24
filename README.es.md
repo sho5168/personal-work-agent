@@ -202,7 +202,6 @@ Es la estructura por defecto que crea la configuración inicial. Los nombres se 
 | `work/` | Aprendizajes del trabajo, casos, reuniones (también el registro de estudio de certificaciones). Cada caso tiene `projects/<nombre>/` con `context.md` (contexto) y `rules.md` (reglas del caso) |
 | `research/` | Investigaciones |
 | `archive/` | Lo terminado o congelado (no se borra) |
-| `skills/` | Tus skills propias (una carpeta por skill. Se crean dentro de la conversación tras la aprobación. Antes de copiarlas al PC se pregunta una vez si confías en las skills de esta carpeta de memoria) |
 | `.agent/` | Archivos internos que crean las herramientas (copias de seguridad, estado del orden, etc.). Es una carpeta oculta que el usuario no necesita tocar. Se crea cuando se usa |
 
 </details>

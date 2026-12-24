@@ -202,7 +202,6 @@ Nguồn gốc của các quy tắc là `skills/agent-core/SKILL.md`.
 | `work/` | Điều học được trong công việc, vụ việc, cuộc họp (cả ghi chép học chứng chỉ cũng ở đây). Mỗi vụ việc có `projects/<tên>/` gồm `context.md` (bối cảnh) và `rules.md` (quy tắc của vụ việc đó) |
 | `research/` | Tìm hiểu, nghiên cứu |
 | `archive/` | Những thứ đã xong hoặc đã đóng băng (không xóa) |
-| `skills/` | Skill riêng của bạn (mỗi skill một thư mục. Được tạo trong lúc trò chuyện sau khi duyệt. Trước khi sao chép sang máy, bạn được hỏi một lần có tin tưởng skill của thư mục ghi nhớ này không) |
 | `.agent/` | Các tệp hậu trường do công cụ tạo ra (sao lưu, trạng thái sắp xếp, v.v.). Là thư mục ẩn, người dùng không cần chạm vào. Được tạo khi dùng đến |
 
 </details>

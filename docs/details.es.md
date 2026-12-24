@@ -39,7 +39,7 @@ Una vez por semana, al ordenar la memoria por la tarde, `skill-proposal` revisa 
 Una vez aprobada, se avanza en este orden. **Hasta que no supere la prueba, no se incorpora a la versión que usas a diario.**
 
 1. **Fijar primero los criterios de aprobación**: a partir del suceso que originó la propuesta, se escriben de 2 a 5 criterios del tipo «si en esta situación actúa así, aprueba»
-2. **Crear la skill**: se crea en `skills/<nombre>/SKILL.md` de la carpeta de memoria (`skill-template` · `skill-structure`)
+2. **Crear la skill**: se crea en la carpeta de skills personales de este PC, en `<nombre>/SKILL.md` (`skill-template` · `skill-structure`)
 3. **Probar**: se ejecuta una vez con datos ficticios y un destino de salida que no se use, y se marca cada criterio como aprobado o suspendido (`skill-test`). Si no pasa, se corrige y se repite hasta 2 veces; si aun así no pasa, se descarta
 4. **Empezar a usarla**: si aprueba, se incorpora a la versión de uso diario y se anota en el registro de decisiones
 5. **Comprobar si ha servido**: a partir de la semana siguiente, se comprueba en el diario si han disminuido las quejas del mismo tipo. Si durante 2 semanas seguidas no cambia nada, se propone revertirla o corregirla
@@ -48,9 +48,8 @@ Una vez aprobada, se avanza en este orden. **Hasta que no supere la prueba, no s
 
 Si pides lo mismo varias veces o corriges al agente, las propuestas de habilidades preguntarán: «¿Creo una habilidad para esto?». Basta con responder que sí y el agente la crea dentro de la conversación. No tocas ningún archivo ni escribes comandos.
 
-- Las skills propias se guardan en `skills/` de la carpeta de memoria, una carpeta por skill (aparte de las skills estándar del plugin)
-- Cada vez que empieza una conversación, la lista se comunica automáticamente al agente y se copia, con un formato que la entrada actual puede usar directamente, en su ubicación de skills personales (la ubicación está en la tabla de host de más abajo) (`scripts/memory_boot.py`. Para desactivarlo, la variable de entorno `WORK_AGENT_SKILL_SYNC=0`). Si en el PC ya existe otra skill con el mismo nombre, no se sobrescribe: se pregunta si se cambia el nombre. Nunca se borra nada
-- Si la carpeta de memoria se usa a través de un conector, no se copia al PC: el agente lee la lista de `skills/` y las usa
+- Las skills propias no están en la carpeta de memoria, sino en la carpeta de skills personales de este PC para la entrada que uses (ver la tabla de host más abajo)
+- Solo funcionan en ese PC: no en las ejecuciones programadas en la nube ni en el móvil, y no se trasladan a otros PC
 
 ## Estructura anidada (incluye one-memory)
 
@@ -185,7 +184,7 @@ python -X utf8 scripts/setup.py
 - Crea `~/.work-agent/config.json` (la ubicación se puede cambiar con la variable de entorno `WORK_AGENT_CONFIG`) a partir de `examples/config.example.json`. La configuración existente no se reescribe sin confirmación
 - Crea la estructura inicial en la carpeta de memoria. Solo crea lo que falta y no sobrescribe archivos existentes
   - En la raíz: `settings.md` (si ya existe `設定.md`, no se crea `settings.md`) · `index.md` · `decisions.md` · `review-notes.md` · `GOAL.md`
-  - Carpetas (cada una con un `README.md`, con una tabla de «ruta | qué archivo es» y una frase sobre qué se guarda): `diary/` (con el diario de hoy) · `profile/` (el trabajo de la persona) · `work/` (trabajo) · `research/` (investigaciones) · `archive/` (lo terminado) · `skills/` (tus skills propias)
+  - Carpetas (cada una con un `README.md`, con una tabla de «ruta | qué archivo es» y una frase sobre qué se guarda): `diary/` (con el diario de hoy) · `profile/` (el trabajo de la persona) · `work/` (trabajo) · `research/` (investigaciones) · `archive/` (lo terminado)
   - Las plantillas están en `templates/` (el `README.md` de cada carpeta, en `templates/folders/<nombre>/`)
 - Para hacerlo sin interacción: `python -X utf8 scripts/setup.py --vault <ruta> --host claude-code --yes`. Con `--yes` sin `--vault`, se detiene en lugar de elegir una ubicación (decides tú)
 

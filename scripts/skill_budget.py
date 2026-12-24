@@ -1,8 +1,8 @@
 """常に読み込まれる文の予算: スキルの説明文（description）の長さと SKILL.md の行数を数えて、多すぎれば警告する。読み取り専用。標準ライブラリだけ（Python 3.9 互換）。
 
-    python -X utf8 scripts/skill_budget.py                  # プラグインのスキル＋記憶フォルダのスキル
+    python -X utf8 scripts/skill_budget.py                  # プラグインのスキル＋このPCの自作スキル
     python -X utf8 scripts/skill_budget.py --json
-    python -X utf8 scripts/skill_budget.py --vault <記憶フォルダ>
+    python -X utf8 scripts/skill_budget.py --host codex       # 入口（自作スキルの置き場が変わる）
 
 どの入口も、会話のたびにスキルの名前と説明文を読み込む。ただし front matter に `disable-model-invocation: true` があるスキル（人が呼ぶだけ）は
 モデルに渡す一覧に入らないので、合計に数えず、別に報告する。説明文が長い・多いほど、毎回の文脈を使う（Harness² は常時読む文に上限を置く）。
@@ -14,13 +14,12 @@ import json
 import sys
 from pathlib import Path
 
-import vault_tools
 import work_config
 import work_skills
 
 ROOT = Path(__file__).resolve().parent.parent
 PER_SKILL = 450      # 1スキルの説明文の上限（文字数）。今のプラグインの最長は 431
-TOTAL = 5000         # 全スキルの説明文の合計の上限。今のプラグインは約 3500（記憶フォルダのスキルの余地を残す）
+TOTAL = 5000         # 全スキルの説明文の合計の上限。今のプラグインは約 3500（自作スキルの余地を残す）
 MAX_LINES = 200      # SKILL.md の行数の目安。いまのプラグインの最長は 174行
 
 
@@ -43,12 +42,12 @@ def plugin_skills(skills_dir=None):
     return found
 
 
-def build(vault=None, skills_dir=None):
+def build(personal=None, skills_dir=None):
+    """personal: このPCの自作スキルの置き場（省略するとプラグインのスキルだけ）。プラグインと同じ名前のフォルダは数えない。"""
     items = plugin_skills(skills_dir)
-    if vault:
-        items += [{'name': s['dir'], 'where': 'vault', 'chars': len(s['description']), 'manual': bool(s.get('manual')),
-                   'lines': line_count(s['path'] / 'SKILL.md')}
-                  for s in work_skills.vault_skills(vault)]
+    if personal:
+        names = set(i['name'] for i in items)
+        items += [dict(i, where='personal') for i in plugin_skills(personal) if i['name'] not in names]
     manual = [i for i in items if i.get('manual')]
     counted = [i for i in items if not i.get('manual')]     # 常に読み込まれるのは、モデルが呼べるスキルだけ
     total = sum(i['chars'] for i in counted)
@@ -67,10 +66,10 @@ def render(report):
             len(report['manual_only']), '・'.join(report['manual_only']), report['manual_total']))
     for i in report['too_long']:
         lines.append('警告: %s（%s）の説明文が %d文字で長い。「いつ使うか」だけに絞って %d文字以内にする。' % (
-            i['name'], '記憶フォルダ' if i['where'] == 'vault' else 'プラグイン', i['chars'], report['per_skill_limit']))
+            i['name'], 'PC' if i['where'] == 'personal' else 'プラグイン', i['chars'], report['per_skill_limit']))
     for i in report['too_many_lines']:
         lines.append('警告: %s（%s）の SKILL.md が %d行で長い。まず削り、次に詳細を別ファイルに出し、それでも質が落ちるなら役割ごとのスキルに分けて、%d行以内を目安にする。' % (
-            i['name'], '記憶フォルダ' if i['where'] == 'vault' else 'プラグイン', i['lines'], report['line_limit']))
+            i['name'], 'PC' if i['where'] == 'personal' else 'プラグイン', i['lines'], report['line_limit']))
     if report['over_total']:
         lines.append('警告: 説明文の合計が %d文字で、目安の %d文字を超えている。毎回読む文が増えるので、使っていないスキルを外すか、説明文を短くする。' % (
             report['total'], report['total_limit']))
@@ -81,12 +80,11 @@ def render(report):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument('--vault', help='記憶フォルダ（省略すると設定から。決まらなければプラグインのスキルだけ）')
+    parser.add_argument('--host', help='入口の名前（自作スキルの置き場を決める）')
     parser.add_argument('--json', action='store_true', help='JSON で出す')
     args = parser.parse_args(argv)
     work_config.utf8_stdio()
-    root, _ = vault_tools.resolve_vault(args.vault)
-    report = build(root)
+    report = build(work_skills.skills_dir(args.host))
     print(json.dumps(dict(ok=True, **report), ensure_ascii=False, indent=2) if args.json else render(report))
     return 0
 

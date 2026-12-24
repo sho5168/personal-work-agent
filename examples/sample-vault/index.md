@@ -21,7 +21,6 @@
 | [work/](work/README.md) | 仕事。営業企画の担当・定例と、仕事の学び |
 | [research/](research/README.md) | 調べもの。商談メモの書き方 |
 | [archive/](archive/README.md) | 終わったもの（いまは何もない） |
-| [skills/](skills/README.md) | あなた専用のスキル（1フォルダ1スキル） |
 
 ## 記憶フォルダの決まり
 - 1テーマ1ファイル。同じことは正の1か所にだけ書く

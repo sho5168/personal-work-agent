@@ -39,7 +39,7 @@ Mỗi tuần một lần, trong lúc dọn bộ nhớ buổi chiều, `skill-pro
 Sau khi được duyệt, quy trình tiến hành theo thứ tự sau. **Cho đến khi vượt qua kiểm thử, nó không được đưa vào phiên bản bạn dùng hằng ngày.**
 
 1. **Định ra điều kiện đạt trước**: từ sự việc làm nảy sinh đề xuất, viết 2 đến 5 điều kiện dạng "trong tình huống này nếu hoạt động như thế này thì đạt"
-2. **Tạo skill**: tạo trong `skills/<tên>/SKILL.md` của thư mục bộ nhớ (`skill-template` · `skill-structure`)
+2. **Tạo skill**: tạo trong thư mục skill cá nhân của máy này, tại `<tên>/SKILL.md` (`skill-template` · `skill-structure`)
 3. **Kiểm thử**: chạy một lần với dữ liệu giả và nơi xuất chưa dùng, rồi chấm từng điều kiện là đạt hay không đạt (`skill-test`). Nếu không đạt thì sửa và làm lại tối đa 2 lần, vẫn không được thì bỏ qua
 4. **Bắt đầu dùng**: nếu đạt thì đưa vào phiên bản dùng hằng ngày và ghi vào nhật ký quyết định
 5. **Kiểm tra xem có hiệu quả không**: từ tuần sau, xem trong nhật ký những phàn nàn cùng loại có giảm không. Nếu 2 tuần liền không đổi, đề xuất khôi phục hoặc sửa lại
@@ -48,9 +48,8 @@ Sau khi được duyệt, quy trình tiến hành theo thứ tự sau. **Cho đ�
 
 Nếu bạn nhờ cùng một việc nhiều lần hoặc chỉnh agent, đề xuất skill sẽ hỏi: «Tôi làm thành skill nhé?» Chỉ cần đồng ý, agent sẽ tạo ngay trong cuộc trò chuyện. Bạn không phải đụng vào tệp hay gõ lệnh.
 
-- Skill riêng được đặt trong `skills/` của thư mục bộ nhớ, mỗi skill một thư mục (tách biệt với các skill chuẩn của plugin)
-- Mỗi lần bắt đầu trò chuyện, danh sách được tự động báo cho tác tử và được sao chép sang dạng mà điểm vào hiện tại có thể dùng trực tiếp, tại nơi đặt skill cá nhân của nó (nơi đặt xem bảng host bên dưới) (`scripts/memory_boot.py`. Muốn dừng, biến môi trường `WORK_AGENT_SKILL_SYNC=0`). Nếu trên máy đã có skill khác trùng tên, nó không ghi đè mà hỏi xem có đổi tên không. Không bao giờ xóa
-- Khi thư mục bộ nhớ dùng qua trình kết nối, không sao chép sang máy tính mà tác tử đọc danh sách trong `skills/` rồi dùng
+- Skill riêng không nằm trong thư mục bộ nhớ mà nằm trong thư mục skill cá nhân trên máy này của điểm vào đang dùng (xem bảng host bên dưới)
+- Chỉ dùng được trên máy đó: không dùng được khi chạy định kỳ trên đám mây hay trên điện thoại, và không được chuyển sang máy khác
 
 ## Cấu trúc lồng nhau (kèm one-memory)
 
@@ -185,7 +184,7 @@ python -X utf8 scripts/setup.py
 - Tạo `~/.work-agent/config.json` (có thể đổi vị trí bằng biến môi trường `WORK_AGENT_CONFIG`) dựa trên `examples/config.example.json`. Cấu hình hiện có không bị ghi đè khi chưa xác nhận
 - Tạo cấu trúc ban đầu trong thư mục bộ nhớ. Chỉ tạo những gì còn thiếu, không ghi đè các tệp đã có
   - Ở thư mục gốc: `settings.md` (nếu đã có `設定.md` thì không tạo `settings.md`) · `index.md` · `decisions.md` · `review-notes.md` · `GOAL.md`
-  - Các thư mục (mỗi thư mục có `README.md`, kèm bảng "đường dẫn | là tệp gì" và một câu nói thư mục này đặt gì): `diary/` (kèm nhật ký hôm nay) · `profile/` (công việc của bản thân) · `work/` (công việc) · `research/` (tìm hiểu) · `archive/` (những thứ đã xong) · `skills/` (skill riêng của bạn)
+  - Các thư mục (mỗi thư mục có `README.md`, kèm bảng "đường dẫn | là tệp gì" và một câu nói thư mục này đặt gì): `diary/` (kèm nhật ký hôm nay) · `profile/` (công việc của bản thân) · `work/` (công việc) · `research/` (tìm hiểu) · `archive/` (những thứ đã xong)
   - Các mẫu nằm ở `templates/` (`README.md` của từng thư mục ở `templates/folders/<tên>/`)
 - Khi làm không qua hội thoại: `python -X utf8 scripts/setup.py --vault <đường-dẫn> --host claude-code --yes`. Nếu chỉ có `--yes` mà không có `--vault` thì dừng lại, không chọn vị trí (bạn quyết định)
 

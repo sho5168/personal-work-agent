@@ -39,7 +39,7 @@ Une fois par semaine, pendant le rangement du soir, `skill-proposal` passe en re
 Une fois approuvée, la démarche suit cet ordre. **Tant qu'elle n'a pas réussi le test, elle n'entre pas dans la version que vous utilisez au quotidien.**
 
 1. **Fixer d'abord les critères de réussite** : à partir de l'événement à l'origine de la proposition, on écrit de 2 à 5 critères du type « si, dans cette situation, il agit ainsi, c'est réussi »
-2. **Créer la skill** : elle est créée dans `skills/<nom>/SKILL.md` du dossier de mémoire (`skill-template` · `skill-structure`)
+2. **Créer la skill** : elle est créée dans le dossier de skills personnelles de ce PC, sous `<nom>/SKILL.md` (`skill-template` · `skill-structure`)
 3. **Tester** : on l'exécute une fois avec des données fictives et une destination de sortie inutilisée, et on note chaque critère comme réussi ou échoué (`skill-test`). En cas d'échec, on corrige et on recommence jusqu'à 2 fois ; si cela échoue encore, on abandonne
 4. **Commencer à l'utiliser** : en cas de réussite, elle entre dans la version d'usage quotidien et est consignée dans le journal des décisions
 5. **Vérifier que cela a fonctionné** : à partir de la semaine suivante, on vérifie dans le journal quotidien si les plaintes du même type ont diminué. Si rien ne change pendant 2 semaines de suite, on propose de revenir en arrière ou de corriger
@@ -48,9 +48,8 @@ Une fois approuvée, la démarche suit cet ordre. **Tant qu'elle n'a pas réussi
 
 Si vous demandez plusieurs fois la même chose ou corrigez l'agent, les propositions de compétences vous demanderont : « Voulez-vous que j'en fasse une compétence ? » Répondez simplement oui et l'agent la crée dans la conversation. Vous ne touchez à aucun fichier et ne tapez aucune commande.
 
-- Les skills personnelles sont placées dans `skills/` du dossier de mémoire, un dossier par skill (distinctes des skills standard du plugin)
-- À chaque début de conversation, la liste est transmise automatiquement à l'agent et copiée sous une forme que le point d'entrée actuel peut utiliser directement, dans son emplacement de skills personnelles (l'emplacement figure dans le tableau des host plus bas) (`scripts/memory_boot.py`. Pour l'arrêter, la variable d'environnement `WORK_AGENT_SKILL_SYNC=0`). S'il existe déjà sur le PC une autre skill du même nom, elle n'est pas écrasée : on demande s'il faut changer le nom. Rien n'est supprimé
-- Quand le dossier de mémoire passe par un connecteur, il n'est pas copié sur le PC : l'agent lit la liste de `skills/` et les utilise
+- Les skills personnelles ne sont pas dans le dossier de mémoire, mais dans le dossier de skills personnelles de ce PC pour le point d'entrée utilisé (voir le tableau host ci-dessous)
+- Elles ne fonctionnent que sur ce PC : ni dans les exécutions planifiées dans le cloud ni sur téléphone, et elles ne sont pas reportées sur d'autres PC
 
 ## Structure imbriquée (inclut one-memory)
 
@@ -185,7 +184,7 @@ python -X utf8 scripts/setup.py
 - Il crée `~/.work-agent/config.json` (l'emplacement peut être changé avec la variable d'environnement `WORK_AGENT_CONFIG`) à partir de `examples/config.example.json`. La configuration existante n'est pas réécrite sans confirmation
 - Il crée l'organisation initiale dans le dossier de mémoire. Il ne crée que ce qui manque et n'écrase pas les fichiers existants
   - À la racine : `settings.md` (si `設定.md` existe déjà, `settings.md` n'est pas créé) · `index.md` · `decisions.md` · `review-notes.md` · `GOAL.md`
-  - Dossiers (chacun avec un `README.md`, comprenant un tableau « chemin | quel fichier » et une phrase sur ce qu'on y range) : `diary/` (avec le journal du jour) · `profile/` (le travail de la personne) · `work/` (travail) · `research/` (recherches) · `archive/` (ce qui est terminé) · `skills/` (vos skills personnelles)
+  - Dossiers (chacun avec un `README.md`, comprenant un tableau « chemin | quel fichier » et une phrase sur ce qu'on y range) : `diary/` (avec le journal du jour) · `profile/` (le travail de la personne) · `work/` (travail) · `research/` (recherches) · `archive/` (ce qui est terminé)
   - Les modèles sont dans `templates/` (le `README.md` de chaque dossier, dans `templates/folders/<nom>/`)
 - Pour le faire sans interaction : `python -X utf8 scripts/setup.py --vault <chemin> --host claude-code --yes`. Avec `--yes` sans `--vault`, il s'arrête au lieu de choisir un emplacement (c'est vous qui décidez)
 

@@ -34,7 +34,7 @@ personal-work-agent（このプラグイン。外側）⊃ [one-memory](https://
 
 このプラグインだけの機能は、共有の写しに書かず、このプラグイン自身のファイルに置き、`scripts/memory_extension.py` から差し込み口（契約は `docs/extension.md`）で差し込む。持つのは次の8つだけ。
 
-1. 専用スキルの写し（記憶フォルダの `skills/` → PC の個人用スキルの置き場）: `scripts/work_skills.py`
+1. 自作スキルの置き場（その入口の個人用スキルの置き場。記憶フォルダには置かない）: `scripts/work_skills.py`
 2. 利用者のタスク管理ファイル（`tasks.md`。勝手に書き換えない）
 3. 接続先（チャット・メール・予定。`services`）: `scripts/agent_services.py`、`setup.py --chat/--mail/--calendar`。記憶フォルダの中の置き場（`paths`）は `scripts/agent_paths.py`
 4. AI利用の分類: `scripts/ai_usage_count.py`（並べる順・自動・認める名前）
@@ -52,7 +52,7 @@ personal-work-agent（このプラグイン。外側）⊃ [one-memory](https://
 | 基本の行動 | `skills/agent-core` | どの会話でも守る、エージェントの人格と約束の土台。口調、予定・メールの権限の境界、勝手に変えないもの、専門モジュールの呼び方だけを持つ（機能ごとの詳しい手順は、それぞれの手順書が持つ） |
 | 記憶の作法 | `skills/memory-conventions` | 記憶を、どこに・どう書き・どの順に読むかの唯一の決まり。ほかの記憶の手順はすべてこれに従う |
 | 記憶の手順 | `skills/memory-conventions`（目次の作り方）・`dreaming`、`scripts/vault_check.py`・`decisions_rollover.py`・`ledger_fold.py` | 目次を保ち、記憶整理で日々の記録を長期の記憶へ移す |
-| 専用のスキル | 記憶フォルダの `skills/`、`scripts/memory_boot.py`、`skills/skill-proposal`・`skill-template` | 利用者専用のスキルは記憶フォルダに置く（プラグインには標準のスキルだけ）。承認後に会話の中で作られ、セッション開始のたびに一覧が入り、PC の個人用スキルの置き場へ自動で写される（消さない・同名の別のスキルは上書きしない） |
+| 専用のスキル | `scripts/work_skills.py`、`skills/skill-proposal`・`skill-template` | 利用者専用のスキルは、そのPCのスキルの置き場に置く（プラグインにも記憶フォルダにも置かない） |
 | 記憶のエンジン | `scripts/memory_boot.py`・`memory_append.py`・`memory_compile.py`・`memory_recall.py`・`diary_backfill.py`・`ledger.py`、`hooks/`、`skills/memory-conventions`・`dreaming` | 会話を記憶に変える流れ。読む（セッション開始で自動。Claude Code ではプラグインの `hooks/hooks.json` の SessionStart フックが行う。フックが働かない入口では、エージェントが自分で読む）→ 書く（会話中にその場で）→ 拾い直す（夜間・朝に書き忘れを補う）→ 育てる（日記から長期の記憶へ移し、目次を作り直す）。夜と追記のあとに、要約と地図を `.agent/build/` に、引くための索引を端末ごとの SQLite（`scripts/recall_index.py`。既定は `~/.work-agent/index/`。記憶フォルダの外）に、変わったファイルだけの差分で作る（原本は Markdown のまま、作り物はいつでも作り直せる。行数の上限は無い。SQLite が使えないときは従来の `.agent/build/index.json`）。セッション開始で索引が無い・古いときは、背景で作り直す。依頼ごとに、索引から関係しそうな行を最大3行だけ先回りで渡す（引く側は読み取り専用で、作らない）。複数のPCが同期フォルダの同じ記憶を使うときは、任意の「台帳」で書く（記憶フォルダに台帳のフォルダがあるときだけ働き、無ければ今までどおり）。昼の書き込みは端末ごとの自分の台帳への追記だけで共有のファイルには触らず、決定ログと日記（ビュー）へは夜に1台だけが合流する。読むときは、合流前の台帳の行も同じ記憶として扱う。どの段も失敗しても会話を止めず、会話の全文は保存しない |
 | 移行 | `scripts/vault_format.py`・`migrate.py`、`docs/compat.md` | 記憶フォルダの形式に版（印は `.agent/format.json`）を付け、プラグインを更新しても記憶が壊れないようにする。新しい形式には書かず（このプラグインだけの書き込みの道具も同じ）、古い記憶フォルダは控えを取ってから移行の段で新しい形へ直す。段は `scripts/migrate.py` に足す。旧い形を読み続ける処理は互換の一覧（`docs/compat.md`）に集める |
 | 初回設定 | `skills/setup`・`scripts/setup.py` | 使い始めに、記憶フォルダの場所を利用者が選び（おすすめを示すが、決めるのは利用者）、設定ファイルと最初の構成を作り、好み・権限・目標を聞いて書く。既存のファイルは上書きしない |

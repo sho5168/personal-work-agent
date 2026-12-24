@@ -41,22 +41,6 @@ class ManualKey(unittest.TestCase):
         text = '---\nname: x\ndescription: y\ndisable-model-invocation: true\n---\n'
         self.assertEqual(work_skills.front_matter(text), {'name': 'x', 'description': 'y'})
 
-    def test_vault_skill_reports_manual_and_copy_keeps_the_key(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            base = Path(tmp)
-            vault = base / 'vault'
-            (vault / 'skills' / 'only-me').mkdir(parents=True)
-            body = '---\nname: only-me\ndescription: 人が呼ぶ\ndisable-model-invocation: true\n---\n手順\n'
-            (vault / 'skills' / 'only-me' / 'SKILL.md').write_text(body, encoding='utf-8')
-            (vault / 'settings.md').write_text('# 設定\n', encoding='utf-8')
-            skills = work_skills.vault_skills(vault)
-            self.assertTrue(skills[0]['manual'])
-            target = base / 'target'
-            target.mkdir()
-            self.assertEqual(work_skills.sync_skills(skills, target)[0], ['only-me'])
-            self.assertEqual((target / 'only-me' / 'SKILL.md').read_text(encoding='utf-8'), body)
-
-
 class BundledSkills(unittest.TestCase):
     def skills(self):
         found = {}

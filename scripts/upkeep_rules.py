@@ -189,22 +189,12 @@ SETTINGS_RULES = [
 
 # ~/.work-agent の設定ファイル（config.json）の最上位から外す項目。calendar_url は、外したタスクの画面（0.34.0）の「予定を開く」リンクの上書きだった。
 # （paths の中の calendar_events は、最上位ではないので外さない。読まれないだけで害はない）
-CONFIG_REMOVED_KEYS = ('calendar_url',)
+# vault_skills_trust は、記憶フォルダのスキルを PC へ写してよいかの答え（0.88.0 で写す仕組みを外した）。
+CONFIG_REMOVED_KEYS = ('calendar_url', 'vault_skills_trust')
 
 # ~/.work-agent の設定ファイル（config.json）の、この版で足した項目と、更新のときの扱い（docs/defaults.md の手本に出る）。
 # 項目が無い人（足す前から使っている人）を、どう扱うかを決めて書く。利用者が書いた値は、直さない。
-CONFIG_KEY_RULES = [
-    {
-        'id': 'vault-skills-trust',
-        'plugins': (PWA,),
-        'key': 'vault_skills_trust',
-        'shape': '{"<記憶フォルダの絶対パス>": "trusted" | "declined"}',
-        'since': '0.47.0',
-        'note': '記憶フォルダの skills/ を PC のスキルの置き場へ写してよいか、利用者が答えた記録（答えるまで写さない）。'
-                '項目が無くても、写したスキル（印 .from-vault）が PC に既にある人は、更新前から使っていたとみなして信頼済み（尋ねない。次の会話の開始時に自動で記録する）。'
-                '記録した値は、更新で書き換えない・消さない',
-    },
-]
+CONFIG_KEY_RULES = []
 
 # 記憶フォルダの直下に、無いときだけ作るファイル（初回設定と、更新のあとの自動の直しの両方。中身は外側のプラグインの差し込み memory_extension.starter_files）。
 # 既にあるファイル（利用者が書いたもの・名前を変えたもの）は、読みもしない・書き換えもしない。one-memory 単体には差し込みが無いので、何も作らない。
@@ -253,6 +243,7 @@ LEGACY_VAULT_FOLDER_NAMES = ('AgentMemory', 'PersonalAgent', 'agent-memory')
 
 # docs/compat.md の行のうち、規則が要らないもの。id（compat の行の `upkeep: なし` と別に、理由を残す）: 理由
 NO_RULE = {
+    'removed-vault-skills': '記憶フォルダの skills/ は利用者のファイルなので、自動では動かさない・消さない。版が変わった最初の会話で、移すかを尋ねる（work_skills.move_notice）',
     'removed-old-autoload': '利用者の settings.json は書き換えない。公開前の数日だけあった方式で、残っていても会話は止まらない（二重に読み込まれることはある）',
     'removed-source-cards': '案件の原本カードは、登録する手順が無かった。利用者が自分で置いたファイルは残す',
     'diary-old-names': '日記のログの旧い名前の行は、利用者のデータ。書き換えない（数えない行として読み続ける）',
