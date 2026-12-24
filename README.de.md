@@ -44,7 +44,7 @@ Installieren und „Einrichtung starten“ sagen. Es lernt, wie Sie arbeiten, w�
 
 ### ⏰ Regelmäßige Läufe
 
-Tagesplan am Morgen, abendliches Aufräumen des Gedächtnisses und Wochenbericht kommen zu festen Zeiten von allein.
+Tagesplan, Aufräumen des Gedächtnisses und Wochenbericht kommen zu festen Zeiten von allein. In Apps mit geplanten Aufgaben in der Cloud laufen sie auch bei zugeklapptem PC.
 
 </td>
 <td width="50%" valign="top">
@@ -174,6 +174,7 @@ Am Ende der Ersteinrichtung wird die folgende Liste mit Nummern angezeigt. Sie w
 - **Das Gespräch wird nicht angehalten**: Die Hooks beim Sitzungsstart und die Skripte sind so gebaut, dass sie das Gespräch bei keinem Fehler anhalten
 - **Jedes Thema wird gemerkt**: Arbeit, Lernen und Privatleben gleichermaßen. Sensibles kommt in einen eigenen Ordner wie `private/`; „das nicht merken“ / „vergiss es“ und die Einstellungen für nicht aufzuzeichnende Ordner und Wörter werden respektiert
 - **Die Geschäftsregeln legen Sie fest, und was prüfbar ist, wird direkt vor dem Start eines Werkzeugs geprüft**: Regeln zu Mail-Empfängern, Kalenderänderungen und bestätigungspflichtigen Vorgängen schreiben Sie selbst in `business-rules.md`; weder der Agent noch die Skill-Vorschläge ändert sie. Bevor ein MCP-Werkzeug (Mail, Kalender usw.) läuft, liest ein Pre-Tool-Hook dieselbe Datei und blockiert es oder fragt nach (Claude Code, Codex, Cursor; eine Leitplanke, keine vollständige Sicherheitsgrenze)
+- **Im Gedächtnisordner liegen nur Aufzeichnungen und Dokumente**: kein Code (Skripte oder Programme). Auch selbst erstellte Skills gehören nicht hinein, sondern an den Skill-Speicherort Ihres PCs
 
 Maßgeblich für die Regeln ist `skills/agent-core/SKILL.md`.
 
@@ -201,7 +202,7 @@ Das ist die Standardaufteilung, die die Ersteinrichtung anlegt. Die Namen lassen
 | `profile/` | Arbeitsbezogenes über die Person (Arbeitsweise, Vorlieben, Arbeitsstil, beteiligte Personen) |
 | `work/` | Erkenntnisse aus der Arbeit, Vorgänge, Besprechungen (auch das Lernprotokoll für Zertifizierungen). Jeder Vorgang hat `projects/<Name>/` mit `context.md` (Kontext) und `rules.md` (Regeln des Vorgangs) |
 | `research/` | Recherchen |
-| `archive/` | Abgeschlossenes oder Eingefrorenes (wird nicht gelöscht) |
+| `archive/` | Abgeschlossenes oder Eingefrorenes (wird nicht gelöscht). Text, den das Aufräumen umschreibt, bleibt in `pending-delete/` erhalten, und der Tagesplan fragt, ob er gelöscht werden darf |
 | `.agent/` | Interne Dateien, die die Werkzeuge anlegen (Sicherungen, Zustand des Aufräumens usw.). Ein versteckter Ordner, den man nicht anfassen muss. Wird bei Bedarf angelegt |
 
 </details>

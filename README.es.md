@@ -44,7 +44,7 @@ Instálalo y di «iniciar la configuración». Aprende cómo trabajas, crece con
 
 ### ⏰ Ejecuciones programadas
 
-El plan de la mañana, el repaso nocturno de la memoria y el informe semanal llegan solos a la hora fijada.
+El plan de la mañana, el repaso de la memoria y el informe semanal llegan solos a la hora fijada. En las apps con tareas programadas en la nube, funcionan aunque el PC esté cerrado.
 
 </td>
 <td width="50%" valign="top">
@@ -174,6 +174,7 @@ Al final de la configuración inicial se muestra esta lista con números. Solo e
 - **No interrumpe la conversación**: los hooks de inicio de sesión y los scripts están hechos para no detener la conversación ante ningún fallo
 - **Se recuerda cualquier tema**: trabajo, aprendizaje y vida privada por igual. Lo sensible va a una carpeta aparte como `private/`; se respetan «no recuerdes esto» / «olvídalo» y los ajustes de carpetas y palabras que no se registran
 - **Las reglas de negocio las defines tú, y lo comprobable se comprueba justo antes de ejecutar una herramienta**: reglas como los destinatarios de correo, los cambios de calendario y las operaciones que piden confirmación las escribes tú en `business-rules.md`; ni el agente ni las propuestas de habilidades la editan. Antes de que se ejecute una herramienta MCP (correo, calendario, etc.), un hook previo lee el mismo archivo y la bloquea o pide confirmación (Claude Code, Codex, Cursor; una barandilla, no un límite de seguridad completo)
+- **En la carpeta de memoria solo hay registros y documentos**: nada de código (scripts o programas). Las skills que crees tampoco van ahí, sino en la ubicación de skills de tu PC
 
 La fuente de referencia de las reglas es `skills/agent-core/SKILL.md`.
 
@@ -201,7 +202,7 @@ Es la estructura por defecto que crea la configuración inicial. Los nombres se 
 | `profile/` | Lo relativo al trabajo de la persona (forma de trabajar, preferencias, cómo trabaja, personas con las que se relaciona) |
 | `work/` | Aprendizajes del trabajo, casos, reuniones (también el registro de estudio de certificaciones). Cada caso tiene `projects/<nombre>/` con `context.md` (contexto) y `rules.md` (reglas del caso) |
 | `research/` | Investigaciones |
-| `archive/` | Lo terminado o congelado (no se borra) |
+| `archive/` | Lo terminado o congelado (no se borra). El texto que el repaso de la memoria reescribe se conserva en `pending-delete/`, y la agenda de hoy te pregunta si se puede borrar |
 | `.agent/` | Archivos internos que crean las herramientas (copias de seguridad, estado del orden, etc.). Es una carpeta oculta que el usuario no necesita tocar. Se crea cuando se usa |
 
 </details>

@@ -8,7 +8,7 @@ Ia mempelajari pekerjaan Anda dari percakapan sehari-hari, membuat skill (prosed
 
 - **Dimulai dari percakapan**: cukup kirim "mulai pengaturan" dan jawab pertanyaannya. Folder tempat menyimpan memori serta eksekusi berkala seperti agenda setiap pagi, perapian malam hari, dan laporan mingguan akan siap. Tidak perlu menulis perintah maupun berkas pengaturan
 - **Tumbuh seiring dipakai**: di setiap percakapan ia mengingat keputusan dan cara kerja Anda. Sore hari «dreaming» merapikan memori, dan seminggu sekali ia mengusulkan satu skill baru, atau perbaikan sebuah skill, dari permintaan yang berulang dan keluhan (usulan skill); setelah Anda setuju, ia membuat dan mengujinya, dan hanya memakainya bila lulus
-- **Memori adalah milik Anda**: memori dan skill tersimpan sebagai berkas teks biasa di folder yang Anda pilih. Plugin-nya sama untuk semua orang; yang berbeda hanya folder memorinya
+- **Memori adalah milik Anda**: memori tersimpan sebagai berkas teks biasa di folder yang Anda pilih. Skill buatan sendiri disimpan di lokasi skill pada PC Anda. Plugin-nya sama untuk semua orang; yang berbeda hanya folder memori dan skill Anda
 - **Berhenti di tempat yang semestinya**: sebelum tindakan yang tidak bisa dibatalkan seperti menghapus, mengirim, atau membayar, ia selalu menampilkan isinya dan meminta konfirmasi
 - **Hanya empat pilar**: eksekusi berkala, dukungan belajar, pengembangan keterampilan, dan memori. Setiap bagian hanya mengerjakan satu hal dan terhubung lewat kontrak kecil (`docs/components.md`)
 - **Pembaruan tidak membuat pengaturan usang**: setelah pembaruan, pengaturan dan eksekusi berkala orang yang sudah memakainya otomatis dijaga dalam bentuk bawaan saat ini (`docs/defaults.md`). Yang Anda ubah sendiri tidak pernah disentuh (`docs/upkeep.md`)
@@ -25,7 +25,7 @@ Alur percakapan menjadi memori dan terus tumbuh terdiri atas empat tahap pada di
 
 1. **Membaca**: saat sesi dimulai, lokasi folder memori, poin utama berkas pengaturan, daftar isi, baris terbaru log keputusan, catatan pemeriksaan yang belum selesai, dan aturan penulisan dimuat otomatis (`scripts/memory_boot.py`. Pada Claude Code, dimuat lewat `hooks/hooks.json` plugin; pada Antigravity, Codex, dan Cursor, lewat hook pintu masuk masing-masing). Jika folder memori digunakan lewat konektor, aturan membaca lewat konektor yang dimuat
 2. **Menulis**: selama percakapan, ia langsung menulis hal yang diputuskan, preferensi, dan "tolong ingat ini" di bagian atas `decisions.md`; hal terkait pekerjaan pribadi ke `profile/`; dan di akhir setiap giliran ke bagian "Log" pada buku harian di `diary/`
-3. **Merapikan memori (sore · `dreaming`)**: memindahkan hal yang dipelajari dari log buku harian ke `profile/` dan tempat lain, memeriksa duplikasi, pembengkakan, dan kontradiksi, lalu menyusun ulang daftar isi. Ketidakcocokan antarcatatan ditulis di catatan pemeriksaan dan ditanyakan kepada pengguna di "agenda hari ini" keesokan paginya. Percakapan yang lupa dicatat dicari dari log percakapan lokal dan ditambahkan ke buku harian (`scripts/diary_backfill.py`. Hanya Claude Code. Teks lengkap percakapan tidak disimpan)
+3. **Merapikan memori (sore · `dreaming`)**: memindahkan hal yang dipelajari dari log buku harian ke `profile/` dan tempat lain, memeriksa duplikasi, pembengkakan, dan kontradiksi, lalu menyusun ulang daftar isi. Ketidakcocokan antarcatatan ditulis di catatan pemeriksaan dan ditanyakan kepada pengguna di "agenda hari ini" keesokan paginya. Percakapan yang lupa dicatat dicari dari log percakapan lokal dan ditambahkan ke buku harian (`scripts/diary_backfill.py`. Hanya Claude Code dan Codex. Teks lengkap percakapan tidak disimpan)
 4. **Menumbuhkan (usulan skill, mingguan, `skill-proposal`)**: seminggu sekali saat merapikan memori, ia mengusulkan satu skill baru atau satu perbaikan; bila disetujui, ia membuat, menguji, dan hanya memakainya bila lulus (lihat «Usulan skill» di bawah)
 
 Cara memicu eksekusi malam dan pagi (eksekusi berkala aplikasi desktop Claude, Codex, dan Antigravity; cukup minta "atur eksekusi berkala" dan agen akan membuatnya) ada di `docs/scheduling.md`. Aturan membaca dan menulis memori ada di `skills/memory-conventions`. Untuk menghentikannya, gunakan variabel lingkungan `WORK_AGENT_MEMORY_BOOT=0` (hanya pemuatan otomatis saat awal sesi yang berhenti).
@@ -150,7 +150,7 @@ Perbedaannya:
 - Jika skrip pengaturan awal tidak dapat menulis berkas pengaturan karena fitur keamanan, agen menulis langsung isi yang ditampilkan
 - Pemeriksaan dengan `python3 -X utf8 scripts/doctor.py --host antigravity`
 
-Yang tidak bisa dilakukan: membaca ulang log percakapan (`diary_backfill.py`) hanya ada di Claude Code.
+Yang tidak bisa dilakukan: membaca ulang log percakapan (`diary_backfill.py`) hanya ada di Claude Code dan Codex.
 
 ### Menggunakan dengan Claude Code
 
@@ -213,12 +213,12 @@ Pembacaan log percakapan (untuk melengkapi buku harian) dan pengambilan agenda d
 |---|---|---|---|
 | `claude-code` | `~/.claude/skills` (jika ada `CLAUDE_CONFIG_DIR`, di bawahnya) | `hooks/hooks.json` milik plugin; jika hook tidak berjalan, membaca sendiri mengikuti `agent-core` | Bisa |
 | `antigravity` | `~/.gemini/config/skills` | `hooks.json` di direktori utama (sudah dikonfirmasi; aplikasi macOS). Jika tidak ada, membaca sendiri mengikuti `rules/AGENTS.md` | Tidak bisa |
-| `codex` | `~/.agents/skills` | `hooks/codex.json` (hanya jika pengguna sudah mempercayainya sekali). Jika tidak ada, membaca sendiri mengikuti `agent-core` | Tidak bisa |
+| `codex` | `~/.agents/skills` | `hooks/codex.json` (hanya jika pengguna sudah mempercayainya sekali). Jika tidak ada, membaca sendiri mengikuti `agent-core` | Bisa |
 | `cursor` | `~/.cursor/skills` | `hooks/cursor.json` (belum dicek di perangkat nyata). Jika tidak ada, membaca sendiri mengikuti `agent-core` | Tidak bisa |
 
-`memory_boot.py` menerima `--host <pintu masuk>` dan `--format <claude|antigravity|cursor>` (jika dihilangkan, host pada pengaturan). Pembacaan log percakapan hanya bisa di Claude Code; di pintu masuk lain ia berhenti disertai alasan (`diary_backfill.py` mengembalikan `ok: false`) dan penulisan selama percakapan menjadi dasar.
+`memory_boot.py` menerima `--host <pintu masuk>` dan `--format <claude|antigravity|cursor>` (jika dihilangkan, host pada pengaturan). Pembacaan log percakapan hanya bisa di Claude Code dan Codex; di pintu masuk lain ia berhenti disertai alasan (`diary_backfill.py` mengembalikan `ok: false`) dan penulisan selama percakapan menjadi dasar.
 
-- Sumber pembacaan catatan percakapan (hanya claude-code): `~/.claude/projects/<proyek>/*.jsonl` (jika ada `CLAUDE_CONFIG_DIR`, di bawahnya)
+- Sumber pembacaan catatan percakapan (claude-code dan codex): `~/.claude/projects/<proyek>/*.jsonl` (di bawah `CLAUDE_CONFIG_DIR` jika ada) serta `sessions/` dan `archived_sessions/` di `~/.codex` (di bawah `CODEX_HOME` jika ada)
 - Pengambilan agenda: prosedur (agen) membacanya dari tujuan koneksi agenda dan menaruhnya di berkas JSON (pengaturan `paths.calendar_events`). Skrip tidak memanggil layanan eksternal
 
 ##### Hook Claude Code (`hooks/hooks.json`)
@@ -249,8 +249,6 @@ Perbedaannya:
 - Pemeriksaan dengan `python3 -X utf8 scripts/doctor.py --host codex`
 - Hook awal sesi menjalankan `scripts/hook.py`, yang menyampaikan prosedur proyek dan instruksi lain yang harus berada di luar batas data folder memori, terpisah dari isi folder. Hal yang sama berlaku untuk Claude Code, Cursor, Antigravity, dan jalur manual dengan `--print`
 
-Yang tidak bisa dilakukan: membaca ulang log percakapan (`diary_backfill.py`) hanya ada di Claude Code.
-
 ### Menggunakan dengan Cursor
 
 Dapat digunakan sebagai plugin Cursor. `.cursor-plugin/plugin.json` di direktori utama repositori adalah definisinya; ia memuat skill dari `skills/` dan hook awal sesi dari `hooks/cursor.json`. Belum ada di marketplace Cursor, sehingga ditaruh di folder lokal untuk dipakai.
@@ -265,7 +263,7 @@ Perbedaannya:
 
 - Hook awal sesi (`hooks/cursor.json`) menyampaikan poin utama folder memori sebagai `additional_context`. Perilaku di sisi Cursor belum dicek di perangkat nyata. Jika tidak termuat, agen mengikuti prosedur `agent-core` dan menjalankan sendiri `hook.py session-start --host cursor --print` untuk membacanya
 - Tujuan salinan skill khusus adalah `~/.cursor/skills`
-- Membaca ulang log percakapan (`diary_backfill.py`) hanya ada di Claude Code
+- Membaca ulang log percakapan (`diary_backfill.py`) hanya ada di Claude Code dan Codex
 
 ## Untuk pengembang
 

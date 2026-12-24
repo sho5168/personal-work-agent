@@ -8,7 +8,7 @@ Er lernt Ihre Arbeit aus den alltäglichen Gesprächen, erstellt selbst Skills (
 
 - **Beginnt mit einem Gespräch**: Es genügt, „Einrichtung starten“ zu senden und die Fragen zu beantworten. Der Ordner für das Gedächtnis und die regelmäßigen Läufe, etwa der Tagesplan am Morgen, das Aufräumen am Abend und die Wochenrückschau, stehen dann bereit. Sie müssen weder Befehle noch Konfigurationsdateien schreiben
 - **Wächst mit der Nutzung**: Bei jedem Gespräch merkt er sich, was Sie entschieden haben und wie Sie arbeiten. Abends räumt er das Gedächtnis mit dem „Dreaming“ auf, und einmal pro Woche schlägt er aus wiederholten Bitten und Beschwerden einen neuen Skill oder die Korrektur eines Skills vor (Skill-Vorschläge); nach Ihrer Zustimmung baut und testet er ihn und nutzt ihn danach nur, wenn er besteht
-- **Das Gedächtnis gehört Ihnen**: Gedächtnis und Skills bleiben als gewöhnliche Textdateien in dem Ordner, den Sie gewählt haben. Das Plugin ist für alle gleich; nur der Gedächtnisordner unterscheidet sich
+- **Das Gedächtnis gehört Ihnen**: Das Gedächtnis bleibt als gewöhnliche Textdateien in dem Ordner, den Sie gewählt haben. Selbst erstellte Skills liegen am Skill-Speicherort Ihres PCs. Das Plugin ist für alle gleich; nur Gedächtnisordner und eigene Skills unterscheiden sich
 - **Hält an, wo er anhalten muss**: Vor nicht rückgängig zu machenden Aktionen wie Löschen, Senden oder Bezahlen zeigt er immer den Inhalt und lässt ihn bestätigen
 - **Nur vier Säulen**: regelmäßige Läufe, Lernunterstützung, Fähigkeitenentwicklung und Gedächtnis. Jeder Teil erledigt genau eine Aufgabe, und die Teile hängen über kleine Verträge zusammen (`docs/components.md`)
 - **Updates lassen Einstellungen nicht veralten**: Nach einem Update werden Einstellungen und regelmäßige Läufe bestehender Nutzer automatisch in der aktuellen Standardform gehalten (`docs/defaults.md`). Was Sie selbst geändert haben, wird nie angefasst (`docs/upkeep.md`)
@@ -25,7 +25,7 @@ Der Weg, auf dem aus Gesprächen Gedächtnis wird und wächst, besteht aus den v
 
 1. **Lesen**: Beim Start der Sitzung werden der Ort des Gedächtnisordners, das Wichtigste aus der Konfigurationsdatei, das Inhaltsverzeichnis, die neuesten Zeilen des Entscheidungsprotokolls, ungeklärte Prüfnotizen und die Schreibregeln automatisch geladen (`scripts/memory_boot.py`. Bei Claude Code über die `hooks/hooks.json` des Plugins; bei Antigravity, Codex und Cursor über den Hook des jeweiligen Einstiegspunkts). Wird der Gedächtnisordner über einen Konnektor genutzt, wird die Regel zum Lesen über den Konnektor geladen
 2. **Schreiben**: Während des Gesprächs schreibt er Entschiedenes, Vorlieben und „merk dir das“ sofort an den Anfang von `decisions.md`, Arbeitsbezogenes über die Person nach `profile/` und am Ende jedes Durchgangs in den Abschnitt „Protokoll“ des Tagebuchs in `diary/`
-3. **Gedächtnis aufräumen (Abend · `dreaming`)**: Er verschiebt Gelerntes aus dem Tagebuchprotokoll nach `profile/` und anderswohin, prüft auf Doppeltes, Aufblähung und Widersprüche und baut das Inhaltsverzeichnis neu auf. Unstimmigkeiten zwischen Aufzeichnungen schreibt er in die Prüfnotizen und fragt die Nutzerin oder den Nutzer am nächsten Morgen im „Tagesplan“. Nicht festgehaltene Gespräche werden im lokalen Gesprächsprotokoll gesucht und ins Tagebuch ergänzt (`scripts/diary_backfill.py`. Nur Claude Code. Der vollständige Gesprächstext wird nicht gespeichert)
+3. **Gedächtnis aufräumen (Abend · `dreaming`)**: Er verschiebt Gelerntes aus dem Tagebuchprotokoll nach `profile/` und anderswohin, prüft auf Doppeltes, Aufblähung und Widersprüche und baut das Inhaltsverzeichnis neu auf. Unstimmigkeiten zwischen Aufzeichnungen schreibt er in die Prüfnotizen und fragt die Nutzerin oder den Nutzer am nächsten Morgen im „Tagesplan“. Nicht festgehaltene Gespräche werden im lokalen Gesprächsprotokoll gesucht und ins Tagebuch ergänzt (`scripts/diary_backfill.py`. Nur Claude Code und Codex. Der vollständige Gesprächstext wird nicht gespeichert)
 4. **Wachsenlassen (Skill-Vorschläge, wöchentlich, `skill-proposal`)**: Einmal pro Woche schlägt er beim Aufräumen des Gedächtnisses einen neuen Skill oder eine Korrektur vor; bei Genehmigung erstellt und testet er ihn und nimmt ihn nur in Gebrauch, wenn er den Test besteht (siehe „Skill-Vorschläge“ weiter unten)
 
 Wie die Läufe am Abend und am Morgen angestoßen werden (regelmäßige Ausführungen der Desktop-Apps von Claude, Codex und Antigravity; es genügt, „richte die regelmäßigen Läufe ein“ zu sagen, dann erstellt der Agent sie), steht in `docs/scheduling.md`. Die Regeln zum Lesen und Schreiben des Gedächtnisses stehen in `skills/memory-conventions`. Zum Abschalten dient die Umgebungsvariable `WORK_AGENT_MEMORY_BOOT=0` (es wird nur das automatische Laden beim Sitzungsstart gestoppt).
@@ -150,7 +150,7 @@ Unterschiede:
 - Kann das Skript der Ersteinrichtung die Konfigurationsdatei wegen einer Sicherheitsfunktion nicht schreiben, schreibt der Agent den angezeigten Inhalt direkt
 - Die Prüfung ist `python3 -X utf8 scripts/doctor.py --host antigravity`
 
-Was nicht geht: Das erneute Einlesen der Gesprächsprotokolle (`diary_backfill.py`) funktioniert nur mit Claude Code.
+Was nicht geht: Das erneute Einlesen der Gesprächsprotokolle (`diary_backfill.py`) funktioniert nur mit Claude Code und Codex.
 
 ### Mit Claude Code nutzen
 
@@ -213,12 +213,12 @@ Das Lesen der Gesprächsprotokolle (zum Nachtragen des Tagebuchs) und das Abrufe
 |---|---|---|---|
 | `claude-code` | `~/.claude/skills` (bei `CLAUDE_CONFIG_DIR` darunter) | die `hooks/hooks.json` des Plugins; läuft der Hook nicht, liest der Agent selbst gemäß `agent-core` | Möglich |
 | `antigravity` | `~/.gemini/config/skills` | `hooks.json` im Hauptverzeichnis (bestätigt; macOS-App). Ohne ihn liest er selbst gemäß `rules/AGENTS.md` | Nicht möglich |
-| `codex` | `~/.agents/skills` | `hooks/codex.json` (nur wenn die Nutzerin oder der Nutzer einmal vertraut hat). Ohne ihn liest er selbst gemäß `agent-core` | Nicht möglich |
+| `codex` | `~/.agents/skills` | `hooks/codex.json` (nur wenn die Nutzerin oder der Nutzer einmal vertraut hat). Ohne ihn liest er selbst gemäß `agent-core` | Möglich |
 | `cursor` | `~/.cursor/skills` | `hooks/cursor.json` (auf echter Hardware nicht geprüft). Ohne ihn liest er selbst gemäß `agent-core` | Nicht möglich |
 
-`memory_boot.py` akzeptiert `--host <Einstiegspunkt>` und `--format <claude|antigravity|cursor>` (ohne Angabe der host aus der Konfiguration). Das Lesen von Gesprächsprotokollen ist nur mit Claude Code möglich; bei den anderen Einstiegspunkten hält er mit Begründung an (`diary_backfill.py` liefert `ok: false`), und das Schreiben während des Gesprächs ist die Grundlage.
+`memory_boot.py` akzeptiert `--host <Einstiegspunkt>` und `--format <claude|antigravity|cursor>` (ohne Angabe der host aus der Konfiguration). Das Lesen von Gesprächsprotokollen ist nur mit Claude Code und Codex möglich; bei den anderen Einstiegspunkten hält er mit Begründung an (`diary_backfill.py` liefert `ok: false`), und das Schreiben während des Gesprächs ist die Grundlage.
 
-- Quelle für das Lesen der Gesprächsaufzeichnungen (nur claude-code): `~/.claude/projects/<Projekt>/*.jsonl` (bei `CLAUDE_CONFIG_DIR` darunter)
+- Quelle für das Lesen der Gesprächsaufzeichnungen (claude-code und codex): `~/.claude/projects/<Projekt>/*.jsonl` (bei `CLAUDE_CONFIG_DIR` darunter) sowie `sessions/` und `archived_sessions/` unter `~/.codex` (bei `CODEX_HOME` darunter)
 - Abrufen der Termine: Die Arbeitsanleitung (der Agent) liest sie vom Verbindungsziel für Termine und legt sie in einer JSON-Datei ab (Einstellung `paths.calendar_events`). Die Skripte rufen keine externen Dienste auf
 
 ##### Hooks von Claude Code (`hooks/hooks.json`)
@@ -249,8 +249,6 @@ Unterschiede:
 - Die Prüfung ist `python3 -X utf8 scripts/doctor.py --host codex`
 - Der Hook beim Sitzungsstart ruft `scripts/hook.py` auf. Es liefert Projektabläufe und andere Anweisungen, die außerhalb der Datengrenze des Gedächtnisordners liegen müssen, getrennt vom Inhalt des Ordners. Dasselbe gilt für Claude Code, Cursor, Antigravity und den manuellen Weg mit `--print`
 
-Was nicht geht: Das erneute Einlesen der Gesprächsprotokolle (`diary_backfill.py`) funktioniert nur mit Claude Code.
-
 ### Mit Cursor nutzen
 
 Es lässt sich als Cursor-Plugin nutzen. `.cursor-plugin/plugin.json` im Hauptverzeichnis des Repositorys ist die Definition; es lädt die Skills aus `skills/` und den Hook beim Sitzungsstart aus `hooks/cursor.json`. Es ist noch nicht im Cursor-Marketplace, daher wird es in einen lokalen Ordner gelegt.
@@ -265,7 +263,7 @@ Unterschiede:
 
 - Der Hook beim Sitzungsstart (`hooks/cursor.json`) übergibt das Wichtigste aus dem Gedächtnisordner als `additional_context`. Das Verhalten auf Cursor-Seite ist auf echter Hardware nicht geprüft. Wird nichts geladen, führt der Agent gemäß der Arbeitsanleitung `agent-core` selbst `hook.py session-start --host cursor --print` aus und liest es
 - Eigene Skills werden nach `~/.cursor/skills` kopiert
-- Das erneute Einlesen der Gesprächsprotokolle (`diary_backfill.py`) funktioniert nur mit Claude Code
+- Das erneute Einlesen der Gesprächsprotokolle (`diary_backfill.py`) funktioniert nur mit Claude Code und Codex
 
 ## Für Entwickler
 

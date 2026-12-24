@@ -8,7 +8,7 @@ Aprende tu trabajo a partir de las conversaciones de cada día, crea sus propias
 
 - **Empieza con una conversación**: basta con enviar «iniciar la configuración» y responder a las preguntas. Se preparan la carpeta donde se guarda la memoria y las tareas periódicas, como la agenda de cada mañana, el orden de la noche y el informe semanal. No hay que escribir comandos ni archivos de configuración
 - **Crece con el uso**: en cada conversación memoriza lo que decides y cómo trabajas. Por la tarde ordena la memoria con «dreaming», y una vez por semana propone una habilidad nueva, o el arreglo de una, a partir de peticiones repetidas y quejas (propuestas de habilidades); cuando la apruebas, la crea y la prueba, y solo la usa si supera la prueba
-- **La memoria es tuya**: la memoria y las skills se guardan como archivos de texto normales en la carpeta que elijas. El plugin es igual para todos; lo único que cambia es la carpeta de memoria
+- **La memoria es tuya**: la memoria se guarda como archivos de texto normales en la carpeta que elijas. Las skills que crees quedan en la ubicación de skills de tu PC. El plugin es igual para todos; solo cambian la carpeta de memoria y tus skills
 - **Se detiene donde debe**: antes de acciones irreversibles, como borrar, enviar o pagar, siempre muestra el contenido y pide confirmación
 - **Solo cuatro pilares**: ejecuciones programadas, apoyo al estudio, creación de habilidades y memoria. Cada pieza hace un solo trabajo y se conectan con pequeños contratos (`docs/components.md`)
 - **Las actualizaciones no dejan los ajustes obsoletos**: tras actualizar, los ajustes y las ejecuciones programadas de quien ya lo usa se mantienen automáticamente en la forma por defecto actual (`docs/defaults.md`). Lo que cambiaste tú nunca se toca (`docs/upkeep.md`)
@@ -25,7 +25,7 @@ El camino por el que la conversación se convierte en memoria y va creciendo con
 
 1. **Leer**: al empezar la sesión se carga automáticamente la ubicación de la carpeta de memoria, lo esencial del archivo de configuración, el índice, las últimas líneas del registro de decisiones, las notas de revisión sin resolver y las reglas de escritura (`scripts/memory_boot.py`. En Claude Code entra mediante el `hooks/hooks.json` del plugin; en Antigravity, Codex y Cursor, mediante el hook de cada entrada). Si la carpeta de memoria se usa a través de un conector, se carga la regla para leerla mediante el conector
 2. **Escribir**: durante la conversación escribe en el momento lo decidido, las preferencias y los «recuerda esto» al principio de `decisions.md`; lo relativo al trabajo de la persona en `profile/`; y, al final de cada turno, en la sección «Registro» del diario en `diary/`
-3. **Ordenar la memoria (tarde · `dreaming`)**: traslada lo aprendido del registro del diario a `profile/` y otros sitios, revisa duplicados, exceso de tamaño y contradicciones, y reconstruye el índice. Las incoherencias entre registros se anotan en las notas de revisión y se le preguntan al usuario en la «agenda de hoy» de la mañana siguiente. Las conversaciones que no se registraron se buscan en el registro local de conversaciones y se añaden al diario (`scripts/diary_backfill.py`. Solo Claude Code. No se guarda el texto completo de las conversaciones)
+3. **Ordenar la memoria (tarde · `dreaming`)**: traslada lo aprendido del registro del diario a `profile/` y otros sitios, revisa duplicados, exceso de tamaño y contradicciones, y reconstruye el índice. Las incoherencias entre registros se anotan en las notas de revisión y se le preguntan al usuario en la «agenda de hoy» de la mañana siguiente. Las conversaciones que no se registraron se buscan en el registro local de conversaciones y se añaden al diario (`scripts/diary_backfill.py`. Solo Claude Code y Codex. No se guarda el texto completo de las conversaciones)
 4. **Hacerlo crecer (propuestas de habilidades, semanal, `skill-proposal`)**: una vez por semana, al ordenar la memoria, propone una habilidad nueva o el arreglo de una; si la apruebas, la crea, la prueba y solo la usa si la supera (ver «Propuestas de habilidades» más abajo)
 
 La forma de activar las tareas de noche y de mañana (tareas periódicas de las aplicaciones de escritorio de Claude, Codex y Antigravity; basta pedir «configura las tareas periódicas» y el agente las crea) está en `docs/scheduling.md`. Las normas para leer y escribir la memoria están en `skills/memory-conventions`. Para desactivarlo, usa la variable de entorno `WORK_AGENT_MEMORY_BOOT=0` (solo se detiene la carga automática al inicio de la sesión).
@@ -150,7 +150,7 @@ Diferencias:
 - Si el script de configuración inicial no puede escribir el archivo de configuración por una función de seguridad, el agente escribe directamente el contenido mostrado
 - La comprobación es `python3 -X utf8 scripts/doctor.py --host antigravity`
 
-Lo que no se puede hacer: volver a leer los registros de conversación (`diary_backfill.py`) solo funciona en Claude Code.
+Lo que no se puede hacer: volver a leer los registros de conversación (`diary_backfill.py`) solo funciona en Claude Code y Codex.
 
 ### Usarlo con Claude Code
 
@@ -213,12 +213,12 @@ La lectura de los registros de conversación (para completar el diario) y la obt
 |---|---|---|---|
 | `claude-code` | `~/.claude/skills` (si existe `CLAUDE_CONFIG_DIR`, bajo esa ruta) | el `hooks/hooks.json` del plugin; si el hook no se ejecuta, lo lee por sí mismo siguiendo `agent-core` | Sí |
 | `antigravity` | `~/.gemini/config/skills` | `hooks.json` de la raíz (comprobado; app de macOS). Si no, lo lee por sí mismo siguiendo `rules/AGENTS.md` | No |
-| `codex` | `~/.agents/skills` | `hooks/codex.json` (solo si el usuario ha dado su confianza una vez). Si no, lo lee por sí mismo siguiendo `agent-core` | No |
+| `codex` | `~/.agents/skills` | `hooks/codex.json` (solo si el usuario ha dado su confianza una vez). Si no, lo lee por sí mismo siguiendo `agent-core` | Sí |
 | `cursor` | `~/.cursor/skills` | `hooks/cursor.json` (sin comprobar en equipo real). Si no, lo lee por sí mismo siguiendo `agent-core` | No |
 
-`memory_boot.py` acepta `--host <entrada>` y `--format <claude|antigravity|cursor>` (si se omiten, usa el host de la configuración). La lectura de registros de conversación solo es posible en Claude Code; en las demás entradas se detiene indicando el motivo (`diary_backfill.py` devuelve `ok: false`) y lo básico pasa a ser escribir durante la conversación.
+`memory_boot.py` acepta `--host <entrada>` y `--format <claude|antigravity|cursor>` (si se omiten, usa el host de la configuración). La lectura de registros de conversación solo es posible en Claude Code y Codex; en las demás entradas se detiene indicando el motivo (`diary_backfill.py` devuelve `ok: false`) y lo básico pasa a ser escribir durante la conversación.
 
-- Origen de lectura de los registros de conversación (solo claude-code): `~/.claude/projects/<proyecto>/*.jsonl` (si existe `CLAUDE_CONFIG_DIR`, bajo esa ruta)
+- Origen de lectura de los registros de conversación (claude-code y codex): `~/.claude/projects/<proyecto>/*.jsonl` (bajo `CLAUDE_CONFIG_DIR` si existe) y `sessions/` y `archived_sessions/` en `~/.codex` (bajo `CODEX_HOME` si existe)
 - Obtención de la agenda: el procedimiento (el agente) la lee del destino de conexión de la agenda y la deja en un archivo JSON (ajuste `paths.calendar_events`). Los scripts no llaman a servicios externos
 
 ##### Hooks de Claude Code (`hooks/hooks.json`)
@@ -249,8 +249,6 @@ Diferencias:
 - La comprobación es `python3 -X utf8 scripts/doctor.py --host codex`
 - El hook de inicio de sesión ejecuta `scripts/hook.py`, que entrega los procedimientos del proyecto y otras instrucciones que deben quedar fuera del límite de datos de la carpeta de memoria, separadas de su contenido. Lo mismo vale para Claude Code, Cursor, Antigravity y la ruta manual con `--print`
 
-Lo que no se puede hacer: volver a leer los registros de conversación (`diary_backfill.py`) solo funciona en Claude Code.
-
 ### Usarlo con Cursor
 
 Se puede usar como plugin de Cursor. `.cursor-plugin/plugin.json` en la raíz del repositorio es la definición; carga las skills desde `skills/` y el hook de inicio de sesión desde `hooks/cursor.json`. Todavía no está en el marketplace de Cursor, así que se coloca en una carpeta local.
@@ -265,7 +263,7 @@ Diferencias:
 
 - El hook de inicio de sesión (`hooks/cursor.json`) pasa lo esencial de la carpeta de memoria como `additional_context`. El comportamiento del lado de Cursor no está comprobado en equipo real. Si no se carga, el agente, siguiendo el procedimiento `agent-core`, ejecuta por sí mismo `hook.py session-start --host cursor --print` y lo lee
 - Las skills propias se copian a `~/.cursor/skills`
-- Volver a leer los registros de conversación (`diary_backfill.py`) solo funciona en Claude Code
+- Volver a leer los registros de conversación (`diary_backfill.py`) solo funciona en Claude Code y Codex
 
 ## Para desarrolladores
 

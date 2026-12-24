@@ -44,7 +44,7 @@ Installez-le, puis dites « commencer la configuration ». Il apprend votre faç
 
 ### ⏰ Exécutions planifiées
 
-Le programme du matin, le rangement du soir de la mémoire et le rapport hebdomadaire arrivent seuls aux heures choisies.
+Le programme du matin, le rangement de la mémoire et le rapport hebdomadaire arrivent seuls aux heures choisies. Dans les applications dotées de tâches planifiées dans le cloud, ils fonctionnent même PC fermé.
 
 </td>
 <td width="50%" valign="top">
@@ -174,6 +174,7 @@ Quel que soit le point d'entrée, un seul hook de démarrage de session lit votr
 - **Il n'interrompt pas la conversation** : les hooks de début de session et les scripts sont conçus pour ne pas arrêter la conversation, quelle que soit la panne
 - **Tous les sujets sont mémorisés** : travail, apprentissage et vie privée. Le sensible va dans un dossier dédié comme `private/` ; « ne retiens pas ça » / « oublie » et les réglages de dossiers et de mots à ne pas enregistrer sont respectés
 - **Les règles métier sont les vôtres, et ce qui peut être vérifié l'est juste avant l'exécution d'un outil** : les règles sur les destinataires des e-mails, les modifications de calendrier et les opérations à confirmer sont écrites par vous dans `business-rules.md` ; ni l'agent ni les propositions de compétences ne la modifient. Avant l'exécution d'un outil MCP (e-mail, calendrier, etc.), un hook préalable lit le même fichier et le bloque ou demande confirmation (Claude Code, Codex, Cursor ; un garde-fou, pas une frontière de sécurité complète)
+- **Le dossier mémoire ne contient que des notes et des documents** : pas de code (scripts ou programmes). Vos propres skills n'y vont pas non plus, mais dans l'emplacement des skills de votre PC
 
 La référence des règles est `skills/agent-core/SKILL.md`.
 
@@ -201,7 +202,7 @@ C'est l'organisation par défaut créée par la configuration initiale. Les noms
 | `profile/` | Ce qui concerne le travail de la personne (façon de travailler, préférences, habitudes, personnes concernées) |
 | `work/` | Enseignements du travail, dossiers, réunions (le suivi d'étude des certifications s'y trouve aussi). Chaque dossier a `projects/<nom>/` avec `context.md` (contexte) et `rules.md` (règles du dossier) |
 | `research/` | Recherches |
-| `archive/` | Ce qui est terminé ou gelé (ne se supprime pas) |
+| `archive/` | Ce qui est terminé ou gelé (ne se supprime pas). Le texte que le rangement de la mémoire réécrit est conservé dans `pending-delete/`, et l'agenda du jour demande s'il peut être supprimé |
 | `.agent/` | Fichiers internes créés par les outils (sauvegardes, état du rangement, etc.). Dossier caché que l'utilisateur n'a pas besoin de toucher. Créé quand on l'utilise |
 
 </details>

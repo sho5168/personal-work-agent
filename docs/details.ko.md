@@ -8,7 +8,7 @@
 
 - **대화로 시작**: 「설정 시작」이라고 보내고 질문에 답하기만 하면, 기억을 저장할 폴더와 매일 아침의 일정·밤의 정리·주간 리포트 같은 정기 실행이 갖춰집니다. 명령어도 설정 파일도 쓸 필요가 없습니다
 - **쓸수록 자랍니다**: 대화할 때마다 결정한 것과 일하는 방식을 기억합니다. 저녁에는 'dreaming'이 기억을 정리하고, 일주일에 한 번 반복해서 부탁한 일과 불만에서 새 스킬 1건 또는 스킬 수정 1건을 제안합니다(스킬 제안). 승인하면 직접 만들어 테스트하고, 통과한 것만 다음부터 사용합니다
-- **기억은 내 것**: 기억과 스킬은 사용자가 고른 폴더에 일반 텍스트 파일로 남습니다. 플러그인은 누구에게나 같고, 다른 것은 기억 폴더뿐입니다
+- **기억은 내 것**: 기억은 사용자가 고른 폴더에 일반 텍스트 파일로 남습니다. 직접 만든 스킬은 그 PC의 스킬 위치에 둡니다. 플러그인은 누구에게나 같고, 다른 것은 기억 폴더와 직접 만든 스킬뿐입니다
 - **멈춰야 할 곳에서 멈춤**: 삭제·전송·결제처럼 되돌릴 수 없는 작업 전에는 반드시 내용을 보여주고 확인합니다
 - **네 개의 기둥만**: 정기 실행·학습 지원·스킬 개발·기억. 부품은 한 가지 일만 하고 작은 약속으로 이어집니다(`docs/components.md`)
 - **업데이트해도 설정이 낡지 않음**: 업데이트 뒤, 이미 쓰고 있는 사람의 설정과 정기 실행이 현재의 기본 형태(`docs/defaults.md`)로 자동 유지됩니다. 사용자가 직접 바꾼 것은 건드리지 않습니다(`docs/upkeep.md`)
@@ -25,7 +25,7 @@
 
 1. **읽기**: 세션을 시작하면 기억 폴더의 위치·설정 파일의 요점·목차·결정 로그의 최근 줄·확인 메모의 미해결 항목·쓰기 규칙이 자동으로 들어갑니다(`scripts/memory_boot.py`. Claude Code는 플러그인의 `hooks/hooks.json`으로, Antigravity·Codex·Cursor는 각 진입점의 훅으로 들어갑니다). 기억 폴더가 커넥터를 통하는 경우에는 커넥터로 읽는 규칙이 들어갑니다
 2. **쓰기**: 대화 중에 결정된 일·취향·"기억해줘"는 `decisions.md`의 맨 앞에, 본인의 업무 관련 내용은 `profile/`에, 턴이 끝날 때 `diary/` 일기의 "로그" 절에 그 자리에서 씁니다
-3. **기억 정리(저녁·`dreaming`)**: 일기 로그에서 배운 점을 `profile/` 등으로 옮기고, 중복·비대화·모순을 점검하여 목차를 다시 만듭니다. 기록의 불일치는 확인 메모에 적어 두고, 다음 날 아침 "오늘의 일정"에서 사용자에게 묻습니다. 기록하지 못한 대화는 로컬 대화 로그에서 찾아 일기에 보충합니다(`scripts/diary_backfill.py`. Claude Code 전용. 대화 전문은 저장하지 않음)
+3. **기억 정리(저녁·`dreaming`)**: 일기 로그에서 배운 점을 `profile/` 등으로 옮기고, 중복·비대화·모순을 점검하여 목차를 다시 만듭니다. 기록의 불일치는 확인 메모에 적어 두고, 다음 날 아침 "오늘의 일정"에서 사용자에게 묻습니다. 기록하지 못한 대화는 로컬 대화 로그에서 찾아 일기에 보충합니다(`scripts/diary_backfill.py`. Claude Code와 Codex 전용. 대화 전문은 저장하지 않음)
 4. **키우기(스킬 제안, 주 1회, `skill-proposal`)**: 기억 정리 중에 주 1회 새 스킬 또는 수정안 1건을 제안하고, 승인되면 만들어 테스트한 뒤 통과한 것만 사용합니다(아래 '스킬 제안' 참고)
 
 밤·아침에 실행시키는 방법(Claude·Codex·Antigravity 데스크톱 앱의 정기 실행. "정기 실행을 설정해줘"라고 부탁하면 에이전트가 만듭니다)은 `docs/scheduling.md`를 보세요. 기억을 읽고 쓰는 규범은 `skills/memory-conventions`에 있습니다. 멈추고 싶을 때는 환경 변수 `WORK_AGENT_MEMORY_BOOT=0`을 설정합니다(세션 시작 시 자동 읽기만 멈춥니다).
@@ -150,7 +150,7 @@ python3 -X utf8 ~/.gemini/config/plugins/personal-work-agent/scripts/setup.py --
 - 초기 설정 스크립트가 보안 기능 때문에 설정 파일을 쓰지 못할 때는, 표시된 내용을 에이전트가 직접 씁니다
 - 점검은 `python3 -X utf8 scripts/doctor.py --host antigravity`
 
-할 수 없는 것: 대화 로그 보충(`diary_backfill.py`)은 Claude Code 전용입니다.
+할 수 없는 것: 대화 로그 보충(`diary_backfill.py`)은 Claude Code와 Codex 전용입니다.
 
 ### Claude Code에서 사용하기
 
@@ -213,12 +213,12 @@ python -X utf8 scripts/setup.py
 |---|---|---|---|
 | `claude-code` | `~/.claude/skills`(`CLAUDE_CONFIG_DIR`가 있으면 그 아래) | 플러그인의 `hooks/hooks.json`. 훅이 동작하지 않으면 `agent-core`에 따라 직접 읽음 | 가능 |
 | `antigravity` | `~/.gemini/config/skills` | 최상위의 `hooks.json`(확인됨. macOS 앱). 없으면 `rules/AGENTS.md`에 따라 스스로 읽음 | 불가 |
-| `codex` | `~/.agents/skills` | `hooks/codex.json`(사용자가 한 번 신뢰했을 때만). 없으면 `agent-core`에 따라 스스로 읽음 | 불가 |
+| `codex` | `~/.agents/skills` | `hooks/codex.json`(사용자가 한 번 신뢰했을 때만). 없으면 `agent-core`에 따라 스스로 읽음 | 가능 |
 | `cursor` | `~/.cursor/skills` | `hooks/cursor.json`(실기 미확인). 없으면 `agent-core`에 따라 직접 읽음 | 불가 |
 
-`memory_boot.py`는 `--host <진입점>`과 `--format <claude|antigravity|cursor>`를 받습니다(생략하면 설정의 host). 대화 로그 읽기는 Claude Code만 가능하며, 다른 진입점에서는 이유를 붙여 멈추고(`diary_backfill.py`는 `ok: false`) 대화 중의 기록이 기본이 됩니다.
+`memory_boot.py`는 `--host <진입점>`과 `--format <claude|antigravity|cursor>`를 받습니다(생략하면 설정의 host). 대화 로그 읽기는 Claude Code와 Codex만 가능하며, 다른 진입점에서는 이유를 붙여 멈추고(`diary_backfill.py`는 `ok: false`) 대화 중의 기록이 기본이 됩니다.
 
-- 대화 기록의 읽기 위치(claude-code만): `~/.claude/projects/<프로젝트>/*.jsonl`(`CLAUDE_CONFIG_DIR`가 있으면 그 아래)
+- 대화 기록의 읽기 위치(claude-code와 codex): `~/.claude/projects/<프로젝트>/*.jsonl`(`CLAUDE_CONFIG_DIR`가 있으면 그 아래)과 `~/.codex`의 `sessions/`·`archived_sessions/`(`CODEX_HOME`가 있으면 그 아래)
 - 일정 가져오기: 절차서(에이전트)가 일정 연결 대상에서 읽어 JSON 파일(설정 `paths.calendar_events`)에 둡니다. 스크립트는 외부 서비스를 호출하지 않습니다
 
 ##### Claude Code의 hooks(`hooks/hooks.json`)
@@ -249,8 +249,6 @@ codex plugin add personal-work-agent@personal-work-agent
 - 점검은 `python3 -X utf8 scripts/doctor.py --host codex`
 - 세션 시작 훅은 `scripts/hook.py`를 호출합니다. 기억 폴더의 데이터 경계 밖에 두어야 하는 프로젝트 절차 등의 지시를, 폴더의 내용과 따로 전달합니다. Claude Code, Cursor, Antigravity, 수동 `--print` 경로에서도 같다
 
-할 수 없는 것: 대화 로그 보충(`diary_backfill.py`)은 Claude Code 전용입니다.
-
 ### Cursor에서 사용하기
 
 Cursor 플러그인으로 사용할 수 있습니다. 저장소 최상위의 `.cursor-plugin/plugin.json`이 정의 파일이며, 스킬은 `skills/`, 세션 시작 훅은 `hooks/cursor.json`을 읽습니다. 아직 Cursor 마켓플레이스에는 올라 있지 않으므로 로컬 폴더에 두고 사용합니다.
@@ -265,7 +263,7 @@ Cursor를 다시 열고(또는 "Developer: Reload Window" 실행), 새 대화에
 
 - 세션 시작 훅(`hooks/cursor.json`)은 기억 폴더의 요점을 `additional_context`로 전달합니다. Cursor 쪽 동작은 실기에서 확인하지 못했습니다. 들어오지 않으면 에이전트가 `agent-core` 절차서에 따라 `hook.py session-start --host cursor --print`를 직접 실행해 읽습니다
 - 나만의 스킬의 복사 위치는 `~/.cursor/skills`입니다
-- 대화 로그 다시 읽기(`diary_backfill.py`)는 Claude Code에서만 가능합니다
+- 대화 로그 다시 읽기(`diary_backfill.py`)는 Claude Code와 Codex에서만 가능합니다
 
 ## 개발자용
 
