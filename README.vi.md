@@ -158,11 +158,11 @@ Dù vào từ điểm vào nào, một hook duy nhất lúc bắt đầu phiên 
 
 ### Các lần chạy định kỳ mặc định
 
-Cuối phần thiết lập ban đầu, danh sách dưới đây được hiện kèm số. Bạn chỉ chọn số; giờ và tần suất có thể đổi sau (hãy nói "đổi các lần chạy định kỳ của tôi"). Nếu ứng dụng có chạy định kỳ trên đám mây, việc đăng ký được làm ở đó trước (vẫn chạy khi máy tính tắt; dọn dẹp bộ nhớ lúc 3:00 hằng ngày). Với các lần chạy đăng ký trên máy này, ứng dụng phải còn mở và máy tính phải thức.
+Cuối phần thiết lập ban đầu, danh sách dưới đây được hiện kèm số. Bạn chỉ chọn số; giờ và tần suất có thể đổi sau (hãy nói "đổi các lần chạy định kỳ của tôi"). Nếu ứng dụng có chạy định kỳ trên đám mây, việc đăng ký được làm ở đó trước (vẫn chạy khi máy tính tắt; dọn dẹp bộ nhớ lúc 3:00 hằng ngày). Với các lần chạy đăng ký trên máy này, ứng dụng phải còn mở và máy tính phải thức. Việc dọn dẹp bộ nhớ chỉ được đăng ký trên đám mây; nếu không được thì nó không tự chạy, hãy nhờ "記憶整理をして" ("hãy dọn dẹp bộ nhớ").
 
 | Lần chạy định kỳ | Ngày và giờ mặc định | Việc làm |
 |---|---|---|
-| Dọn dẹp bộ nhớ | Ngày làm việc 16:45 | Chuyển những điều học được từ nhật ký, kiểm tra trùng lặp và mâu thuẫn, dựng lại mục lục. Mỗi tuần một lần còn đề xuất một skill riêng từ những việc bạn nhờ lặp lại (đề xuất skill) |
+| Dọn dẹp bộ nhớ | Hằng ngày 3:00 (chỉ đám mây) | Chuyển những điều học được từ nhật ký, kiểm tra trùng lặp và mâu thuẫn, dựng lại mục lục. Mỗi tuần một lần còn đề xuất một skill riêng từ những việc bạn nhờ lặp lại (đề xuất skill) |
 | Kế hoạch hôm nay | Ngày làm việc 8:30 | Chọn từ lịch và các việc trong bộ nhớ chỉ những gì cần hôm nay rồi gửi đến. Cũng nêu các thư cần xử lý (chỉ đọc) |
 | Báo cáo hoạt động hằng tuần | Thứ Sáu 17:00 | Biến việc dùng AI của tuần này thành một trang HTML |
 
@@ -272,7 +272,7 @@ Các lần chạy đăng ký trên đám mây vẫn chạy. Các lần chạy đ
 
 ## Tình trạng (xác nhận hoạt động)
 
-Phiên bản 0.88.0. Kho mã công khai (giấy phép MIT).
+Phiên bản 0.89.0. Kho mã công khai (giấy phép MIT).
 
 ## Giấy phép
 

@@ -158,11 +158,11 @@ Quel que soit le point d'entrée, un seul hook de démarrage de session lit votr
 
 ### Exécutions planifiées par défaut
 
-À la fin de la configuration initiale, la liste ci-dessous est affichée avec des numéros. Vous ne choisissez que des numéros ; les horaires et la fréquence peuvent être modifiés ensuite (dites « modifie mes exécutions planifiées »). Si votre application propose des exécutions planifiées dans le cloud, elles y sont enregistrées en premier (elles tournent même PC éteint ; le rangement de la mémoire chaque jour à 3:00). Pour celles enregistrées sur ce PC, l'application doit rester ouverte et le PC éveillé.
+À la fin de la configuration initiale, la liste ci-dessous est affichée avec des numéros. Vous ne choisissez que des numéros ; les horaires et la fréquence peuvent être modifiés ensuite (dites « modifie mes exécutions planifiées »). Si votre application propose des exécutions planifiées dans le cloud, elles y sont enregistrées en premier (elles tournent même PC éteint ; le rangement de la mémoire chaque jour à 3:00). Pour celles enregistrées sur ce PC, l'application doit rester ouverte et le PC éveillé. Le rangement de la mémoire est enregistré uniquement dans le cloud ; si ce n’est pas possible, il ne s’exécute pas tout seul : demandez « 記憶整理をして » (« range la mémoire »).
 
 | Exécution planifiée | Jour et heure par défaut | Ce qu'elle fait |
 |---|---|---|
-| Rangement de la mémoire | Jours ouvrés 16:45 | Déplace ce qui a été appris du journal, vérifie doublons et contradictions, reconstruit l'index. Une fois par semaine, propose aussi une compétence à vous à partir de vos demandes répétées (propositions de compétences) |
+| Rangement de la mémoire | Chaque jour 3:00 (cloud uniquement) | Déplace ce qui a été appris du journal, vérifie doublons et contradictions, reconstruit l'index. Une fois par semaine, propose aussi une compétence à vous à partir de vos demandes répétées (propositions de compétences) |
 | Programme du jour | Jours ouvrés 8:30 | Choisit seulement ce dont vous avez besoin aujourd'hui dans l'agenda et les tâches en mémoire, et le livre. Signale aussi les e-mails qui demandent une action (lecture seule) |
 | Rapport d'activité hebdomadaire | Vendredi 17:00 | Transforme l'usage de l'IA de la semaine en cours en une page HTML |
 
@@ -272,7 +272,7 @@ Oui. Votre mémoire est faite de fichiers dans votre propre dossier : vous pouve
 
 ## État (vérification du fonctionnement)
 
-Version 0.88.0. Dépôt public (licence MIT).
+Version 0.89.0. Dépôt public (licence MIT).
 
 ## Licence
 
