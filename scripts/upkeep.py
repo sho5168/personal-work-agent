@@ -114,13 +114,16 @@ def schedules_report(plugin=None, lang='ja'):
     current = []
     for item in upkeep_rules.for_plugin(upkeep_rules.SCHEDULES, plugin):
         entry = {key: item[key] for key in ('id', 'name', 'time', 'request', 'model')}
+        if item.get('cloud_time'):
+            entry['cloud_time'] = item['cloud_time']
         entry['models'] = model_catalog.models_for(item['model'])   # 入口ごとの具体的なモデル（対応表。scripts/model_catalog.py）
         entry['name_in_lang'] = names.get(item['name'], item['name'])
         entry['old'] = [dict(o) for o in item['old']]
         current.append(entry)
     removed = [dict((key, item[key]) for key in item if key != 'plugins') for item in upkeep_rules.for_plugin(upkeep_rules.REMOVED_SCHEDULES, plugin)]
     return {'plugin': plugin, 'version': vault_format.plugin_version(), 'lang': lang, 'schedules': current, 'removed': removed,
-            'duplicate_rule': upkeep_rules.DUPLICATE_RULE, 'leave_rule': upkeep_rules.LEAVE_RULE}
+            'duplicate_rule': upkeep_rules.DUPLICATE_RULE, 'leave_rule': upkeep_rules.LEAVE_RULE,
+            'cloud_rule': upkeep_rules.CLOUD_RULE}
 
 
 def render_schedules(report, out):
@@ -128,7 +131,8 @@ def render_schedules(report, out):
     out('')
     out('いまの既定（名前は利用者の言葉でよい。依頼文が同じなら同じ定期実行とみなす）:')
     for item in report['schedules']:
-        out('- %s（%s）: %s / 依頼文: %s / おすすめのモデル: %s' % (item['name_in_lang'], item['id'], item['time'], item['request'], _model_text(item['model'])))
+        out('- %s（%s）: %s / 依頼文: %s / おすすめのモデル: %s' % (item['name_in_lang'], item['id'], item['time'] + ('（クラウドなら %s）' % item['cloud_time'] if item.get('cloud_time') else ''),
+                                                  item['request'], _model_text(item['model'])))
         for old in item['old']:
             out('    旧い%s「%s」%s、直す案に入れる%s' % (
                 {'name': '名前', 'request': '依頼文', 'time': '時刻'}.get(old['kind'], old['kind']), old['value'],
@@ -141,6 +145,7 @@ def render_schedules(report, out):
             out('- %s（%s。%s で外した）: %s。%s' % ('・'.join(item['names']), item['id'], item['removed'], ' または '.join(how), item['reason']))
     out('')
     out('重複: %s' % report['duplicate_rule'])
+    out('クラウド: %s' % report['cloud_rule'])
     out('それ以外: %s' % report['leave_rule'])
     out('一覧にしたら、利用者に1回だけ見せ、「はい」をもらってから直す・消す（黙って消さない）。登録の一覧を見られないときは、何も言わずに飛ばす。')
 
@@ -279,7 +284,7 @@ def defaults_text(plugin=None):
               '依頼文が同じなら、名前が利用者の言葉でも同じ定期実行とみなす（依頼文は後ろに宛先などが続いてよい）。', '',
               '| id | 名前 | 日・時刻 | 依頼文 | おすすめのモデル | 作るプラグイン |', '|---|---|---|---|---|---|']
     for item in schedules:
-        lines.append('| %s | %s | %s | %s | %s | %s |' % (item['id'], _cell(item['name']), _cell(item['time']), _cell(item['request']),
+        lines.append('| %s | %s | %s | %s | %s | %s |' % (item['id'], _cell(item['name']), _cell(item['time'] + ('（クラウドは %s）' % item['cloud_time'] if item.get('cloud_time') else '')), _cell(item['request']),
                                                       _model_text(item.get('model')), '・'.join(item['plugins'])))
     if not schedules:
         lines.append('| （なし） | | | | | |')
@@ -300,7 +305,7 @@ def defaults_text(plugin=None):
             lines.append('| %s | %s | %s | %s | %s |' % (item['id'], OLD_KIND_JA[old['kind']], _cell(old['value']), _cell(item[old['kind']]), old['since']))
     else:
         lines.append('なし')
-    lines += ['', '- 重複: %s' % upkeep_rules.DUPLICATE_RULE, '- %s' % upkeep_rules.LEAVE_RULE, '']
+    lines += ['', '- クラウド: %s' % upkeep_rules.CLOUD_RULE, '- 重複: %s' % upkeep_rules.DUPLICATE_RULE, '- %s' % upkeep_rules.LEAVE_RULE, '']
     return '\n'.join(lines)
 
 

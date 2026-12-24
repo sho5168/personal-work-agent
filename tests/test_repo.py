@@ -325,12 +325,12 @@ class SetupTriggerAndOrder(unittest.TestCase):
 
     def test_default_times_do_not_overlap(self):
         text = self.read('docs/scheduling.md')
-        for word in ('月〜金 8:45', '毎週金曜 17:00', '月〜金 16:45', '同じ時刻に2つの定期実行を置かない', '記憶整理（16:45）を先にし'):
+        for word in ('月〜金 8:30', '毎週金曜 17:00', '月〜金 16:45', '同じ時刻に2つの定期実行を置かない', '記憶整理（16:45）を先にし'):
             with self.subTest(word=word):
                 self.assertIn(word, text)
         note = text.split('### 時刻は重ねない', 1)[1].split('\n## ', 1)[0]
-        self.assertLess(note.index('今日の予定（8:45）'), note.index('週次活動レポート（金曜 17:00）'))
-        self.assertIn('平日 8:45', work_settings())
+        self.assertLess(note.index('今日の予定（8:30）'), note.index('週次活動レポート（金曜 17:00）'))
+        self.assertIn('平日 8:30', work_settings())
         self.assertNotIn('毎週日曜', text)
 
     def test_weekly_chart_is_documented_with_the_if_missing_guard(self):

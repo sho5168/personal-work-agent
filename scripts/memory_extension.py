@@ -12,8 +12,9 @@
 8. 業務ルール（business-rules.md）: NAMES の「業務ルール」・ROOT_FILE_KEYS・rules_sections（セッション開始の文脈へ。データの区切りの外）・replaced_headings（旧い設定の節の要点を、ファイルがあれば入れない）・
    starter_text（設定の表の行）・starter_files（新しい記憶フォルダだけ。既存の記憶フォルダは移行の段 0005-business-rules）。実体は business_rules.py。道具を使う直前の点検は business_guard.py
 
-この module は import 時に何も読み込まない（他の module と循環しないよう、必要なものは関数の中で import する）。
+この module は import 時に標準ライブラリの re 以外を読み込まない（他の module と循環しないよう、必要なものは関数の中で import する）。
 """
+import re
 
 # 設定ファイルの「起点ファイルの実名」の表に足す行（役割名: (キー, 既定名)）
 NAMES = {
@@ -58,6 +59,62 @@ def context_sections(vault, names, host, side_effects):
     import work_skills
     text = work_skills.skills_summary(vault, names, sync=side_effects, host=host)
     return [text] if text else []
+
+
+CLOUD_LINE = re.compile(r'^\s*[-*]\s*定期実行の場所\s*[:：]\s*クラウド', re.M)
+BACKFILL_EVERY = 2 * 60 * 60   # 拾い残しを確かめる間隔（秒）。依頼のたびには調べない
+BACKFILL_WAIT = 1.5            # 調べる時間の上限（秒）。超えたら今回は黙る（先回りの記憶を止めない）
+
+
+def backfill_note(vault, session_id='', now=None):
+    """定期実行がクラウドのとき、記憶整理はこのPCの会話ログを読めない。日記に無い会話があれば、拾い直しを頼む文を返す。
+    いまの会話は数えない。確かめるのは BACKFILL_EVERY に1回。どの失敗でも空。"""
+    try:
+        import json
+        import time
+        import diary_backfill
+        import vault_names
+        import work_config
+        if not CLOUD_LINE.search(vault_names.read_settings(vault)[1] or ''):
+            return ''
+        now = time.time() if now is None else now
+        stamp = work_config.config_path().parent / 'backfill-check.json'
+        try:
+            checked = float(json.loads(stamp.read_text(encoding='utf-8'))['checked'])
+        except (OSError, ValueError, KeyError, TypeError):
+            checked = 0.0
+        if 0 <= now - checked < BACKFILL_EVERY:
+            return ''
+        stamp.parent.mkdir(parents=True, exist_ok=True)
+        stamp.write_text(json.dumps({'checked': now}), encoding='utf-8')
+        report = diary_backfill.build_since_last_run(vault=str(vault))
+        pending = [s for day in report.get('days', []) for s in day.get('sessions', []) if s.get('session_id') != session_id]
+        if not pending:
+            return ''
+        return ('[拾い直し] このPCの会話のうち、日記に無いものが%d件ある（定期実行がクラウドなので、夜の記憶整理は読めない）。'
+                'いまの依頼に答えたあと、dreaming の手順の「書き忘れの拾い直し」だけを行う（diary_backfill.py --since-last-run で出た帯を'
+                'いまの会話を除いて日記へ足し、--mark-done）。足した行が前の週次活動レポートの期間に入るときは、ai-usage の手順でその週を作り直す' % len(pending))
+    except Exception:
+        return ''
+
+
+def _backfill_prompt(ctx):
+    """依頼ごとの部品。調べが長引いたら、今回は何も返さない。"""
+    if not ctx.valid:
+        return None
+    import threading
+    import memory_boot
+    holder = {}
+
+    def work():
+        state, vault = memory_boot.setup_state()
+        if state == 'ready' and vault is not None:
+            session = ctx.payload.get('session_id') if isinstance(ctx.payload, dict) else ''
+            holder['text'] = backfill_note(vault, str(session or ''))
+    thread = threading.Thread(target=work, daemon=True)
+    thread.start()
+    thread.join(BACKFILL_WAIT)
+    return holder.get('text') or None
 
 
 def rules_sections(vault, names, host):
@@ -165,6 +222,8 @@ def hook_components(event, host):
         if host in CONDUCTOR_HOSTS:   # 案件の手順文の次（案件の手順文が先頭、という既存の約束を保つ）
             found.append({'name': 'conductor', 'where': 'first', 'run': _conductor})
         return found
+    if event == 'prompt':
+        return [{'name': 'backfill', 'run': _backfill_prompt}]
     return []
 
 
@@ -284,7 +343,7 @@ def starter_text(template_name, text, names):
         text = _after_line(text, '- （例）除外:', ['- （例）数えない: 家事（足した分類のうち、仕事・学びでないもの）',
                                               '', '足した分類は、仕事・学びとして数える。数えるのは仕事と学びだけで、仕事・学びでない活動は図に入れない。'])
         text = _after_line(text, ('- 記憶整理：', '- 夜間の整理：'), ['- 受け取るもの：（例）記憶整理・今日の予定（ほかに、週次活動レポート。「なし」でもよい）',
-                                              '- 朝の時刻：（例）平日 8:45'])
+                                              '- 朝の時刻：（例）平日 8:30'])
         from pathlib import Path
         extra = (Path(__file__).resolve().parent.parent / 'templates' / 'settings-work.md').read_bytes().decode('utf-8')
         text = text.rstrip('\n') + '\n\n' + extra

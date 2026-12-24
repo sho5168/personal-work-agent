@@ -163,7 +163,7 @@ Al final de la configuración inicial se muestra esta lista con números. Solo e
 | Ejecución programada | Día y hora por defecto | Qué hace |
 |---|---|---|
 | Orden de la memoria | Días laborables 16:45 | Traslada lo aprendido del diario, revisa duplicados y contradicciones y reconstruye el índice. Además, una vez por semana propone una habilidad propia a partir de lo que pides una y otra vez (propuestas de habilidades) |
-| Plan de hoy | Días laborables 8:45 | Elige solo lo que necesitas hoy del calendario y de las tareas en memoria, y lo entrega. También lista los correos que piden acción (solo lectura) |
+| Plan de hoy | Días laborables 8:30 | Elige solo lo que necesitas hoy del calendario y de las tareas en memoria, y lo entrega. También lista los correos que piden acción (solo lectura) |
 | Informe semanal de actividad | Viernes 17:00 | Convierte el uso de IA de esta semana en una página HTML |
 
 ## Promesas de seguridad
@@ -272,7 +272,7 @@ Sí. Tu memoria son archivos en tu propia carpeta, así que puedes seguir usando
 
 ## Estado (comprobación de funcionamiento)
 
-Versión 0.85.0. Repositorio público (licencia MIT).
+Versión 0.87.0. Repositorio público (licencia MIT).
 
 ## Licencia
 
