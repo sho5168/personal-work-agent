@@ -272,7 +272,7 @@ Ja. Ihr Gedächtnis besteht aus Dateien in Ihrem eigenen Ordner, also können Si
 
 ## Stand (Funktionsprüfung)
 
-Version 0.81.0. Öffentliches Repository (MIT-Lizenz).
+Version 0.82.0. Öffentliches Repository (MIT-Lizenz).
 
 ## Lizenz
 

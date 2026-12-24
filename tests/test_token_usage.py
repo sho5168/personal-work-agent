@@ -1,4 +1,4 @@
-"""トークンの使用量の集計（scripts/token_usage.py）と、活動レポートの節の確認（標準ライブラリだけ・仮の HOME）。"""
+"""トークンの使用量の集計（scripts/token_usage.py）の確認と、活動レポートに載せないことの確認（標準ライブラリだけ・仮の HOME）。"""
 import contextlib
 import io
 import json
@@ -99,7 +99,6 @@ class ClaudeCounting(Base):
         self.assertFalse(result['hosts']['claude-code']['available'])
         self.assertFalse(result['hosts']['codex']['available'])
         self.assertFalse(token_usage.has_data(result))
-        self.assertEqual(token_usage.html_section(result), '')
 
 
 class CodexCounting(Base):
@@ -136,34 +135,22 @@ class Period(unittest.TestCase):
 
 
 class Report(Base):
-    def test_text_and_html_section_and_cli(self):
+    def test_text_and_cli(self):
         jl(self.claude / 'projects' / 'p' / 'a.jsonl', [claude_prompt('<command-name>/x<y</command-name>', 'a'), claude_turn(IN_RANGE, 'a1', 12000, 0, session='a')])
         result = token_usage.collect(FIRST, LAST)
         text = token_usage.render_text(result)
         self.assertIn('Claude Code: 合計 1.2万', text)
         self.assertIn('Antigravity', text)
-        section = token_usage.html_section(result)
-        self.assertIn('トークンの使用量', section)
-        self.assertNotIn('<y', section)   # 値は HTML として出さない
-        out = io.StringIO()
-        with contextlib.redirect_stdout(out):
-            self.assertEqual(token_usage.main(['--since', '2026-11-20', '--until', '2026-11-30', '--json']), 0)
-        self.assertEqual(json.loads(out.getvalue())['contract'], 'token_usage/1')
 
-    def test_activity_report_gets_the_section_only_when_data_exists(self):
+    def test_activity_report_has_no_token_section(self):
         import ai_usage
         vault = self.home / 'vault'
         (vault / 'diary').mkdir(parents=True)
         out = self.home / 'r' / 'report.html'
-        summary = ai_usage.run(date(2026, 11, 23), out=out, vault=str(vault))
-        self.assertNotIn('トークンの使用量', out.read_text(encoding='utf-8'))
-        self.assertNotIn('tokens', summary)
         jl(self.claude / 'projects' / 'p' / 'a.jsonl', [claude_prompt('依頼', 'a'), claude_turn(IN_RANGE, 'a1', 5, 5, session='a')])
         summary = ai_usage.run(date(2026, 11, 23), out=out, vault=str(vault))
-        html = out.read_text(encoding='utf-8')
-        self.assertIn('トークンの使用量', html)
-        self.assertLess(html.index('トークンの使用量'), html.index('class="foot"'))
-        self.assertEqual(summary['tokens'], {'claude-code': 10})
+        self.assertNotIn('トークン', out.read_text(encoding='utf-8'))
+        self.assertNotIn('tokens', summary)
 
 
 if __name__ == '__main__':
