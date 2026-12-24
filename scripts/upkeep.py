@@ -114,8 +114,8 @@ def schedules_report(plugin=None, lang='ja'):
     current = []
     for item in upkeep_rules.for_plugin(upkeep_rules.SCHEDULES, plugin):
         entry = {key: item[key] for key in ('id', 'name', 'time', 'request', 'model')}
-        if item.get('cloud_time'):
-            entry['cloud_time'] = item['cloud_time']
+        if item.get('cloud_only'):
+            entry['cloud_only'] = True
         entry['models'] = model_catalog.models_for(item['model'])   # 入口ごとの具体的なモデル（対応表。scripts/model_catalog.py）
         entry['name_in_lang'] = names.get(item['name'], item['name'])
         entry['old'] = [dict(o) for o in item['old']]
@@ -131,12 +131,13 @@ def render_schedules(report, out):
     out('')
     out('いまの既定（名前は利用者の言葉でよい。依頼文が同じなら同じ定期実行とみなす）:')
     for item in report['schedules']:
-        out('- %s（%s）: %s / 依頼文: %s / おすすめのモデル: %s' % (item['name_in_lang'], item['id'], item['time'] + ('（クラウドなら %s）' % item['cloud_time'] if item.get('cloud_time') else ''),
+        out('- %s（%s）: %s / 依頼文: %s / おすすめのモデル: %s' % (item['name_in_lang'], item['id'], item['time'] + ('（クラウドだけ）' if item.get('cloud_only') else ''),
                                                   item['request'], _model_text(item['model'])))
         for old in item['old']:
-            out('    旧い%s「%s」%s、直す案に入れる%s' % (
+            out('    旧い%s「%s」%s、%s案に入れる%s' % (
                 {'name': '名前', 'request': '依頼文', 'time': '時刻'}.get(old['kind'], old['kind']), old['value'],
-                'のままなら' if old['kind'] == 'time' else 'と一字一句同じなら', '（%s）' % old['note'] if old.get('note') else ''))
+                'のままなら' if old['kind'] == 'time' else 'と一字一句同じなら',
+                '消す（このPCの登録）' if item.get('cloud_only') and old['kind'] == 'time' else '直す', '（%s）' % old['note'] if old.get('note') else ''))
     if report['removed']:
         out('')
         out('外した機能（残っていれば、消す案に入れる）:')
@@ -166,6 +167,10 @@ def _match(request, schedules):
     return None, None
 
 
+CLOUD_ONLY_REASON = ('%s はクラウドの定期実行だけにした。このPCの登録は消す。クラウドに登録できるなら %s で登録し直し、'
+                     'できないときは「%sをして」と頼んで動かす')
+
+
 def propose(registered, plugin=None):
     """登録済みの定期実行（[{'name', 'request', 'time'}, …]。あるものだけでよい）と規則を照らして、直す案の一覧を返す。
     直す案: {'index', 'action': 'update'|'delete', 'id', 'changes': {欄: {'from', 'to'}}, 'reason'}。
@@ -185,6 +190,10 @@ def propose(registered, plugin=None):
             continue
         item, how = _match(request, schedules)
         if item is None:
+            continue
+        if item.get('cloud_only') and entry.get('time') and any(o['kind'] == 'time' and _norm(o['value']) == _norm(entry['time']) for o in item['old']):
+            # このPC向けの旧い時刻の登録。クラウドの登録を重複と数えないよう、seen に入れない
+            proposals.append({'index': index, 'action': 'delete', 'id': item['id'], 'changes': {}, 'reason': CLOUD_ONLY_REASON % (item['name'], item['time'], item['name'])})
             continue
         if item['id'] in seen:
             proposals.append({'index': index, 'action': 'delete', 'id': item['id'], 'changes': {}, 'reason': '同じ手順の定期実行が重なっている（%d 番目と同じ）' % (seen[item['id']] + 1)})
@@ -284,7 +293,7 @@ def defaults_text(plugin=None):
               '依頼文が同じなら、名前が利用者の言葉でも同じ定期実行とみなす（依頼文は後ろに宛先などが続いてよい）。', '',
               '| id | 名前 | 日・時刻 | 依頼文 | おすすめのモデル | 作るプラグイン |', '|---|---|---|---|---|---|']
     for item in schedules:
-        lines.append('| %s | %s | %s | %s | %s | %s |' % (item['id'], _cell(item['name']), _cell(item['time'] + ('（クラウドは %s）' % item['cloud_time'] if item.get('cloud_time') else '')), _cell(item['request']),
+        lines.append('| %s | %s | %s | %s | %s | %s |' % (item['id'], _cell(item['name']), _cell(item['time'] + ('（クラウドだけ）' if item.get('cloud_only') else '')), _cell(item['request']),
                                                       _model_text(item.get('model')), '・'.join(item['plugins'])))
     if not schedules:
         lines.append('| （なし） | | | | | |')
@@ -302,7 +311,7 @@ def defaults_text(plugin=None):
     if olds:
         lines += ['| id | 種類 | 旧い値 | 直した先 | 変えた版 |', '|---|---|---|---|---|']
         for item, old in olds:
-            lines.append('| %s | %s | %s | %s | %s |' % (item['id'], OLD_KIND_JA[old['kind']], _cell(old['value']), _cell(item[old['kind']]), old['since']))
+            lines.append('| %s | %s | %s | %s | %s |' % (item['id'], OLD_KIND_JA[old['kind']], _cell(old['value']), _cell('消す（このPCの登録）' if item.get('cloud_only') and old['kind'] == 'time' else item[old['kind']]), old['since']))
     else:
         lines.append('なし')
     lines += ['', '- クラウド: %s' % upkeep_rules.CLOUD_RULE, '- 重複: %s' % upkeep_rules.DUPLICATE_RULE, '- %s' % upkeep_rules.LEAVE_RULE, '']
