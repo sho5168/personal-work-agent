@@ -2,13 +2,13 @@
 
 <!-- このファイルは scripts/upkeep.py が作る。手で直さない（直すのは scripts/upkeep_rules.py と雛形。そのあと `python -X utf8 scripts/upkeep.py defaults --write`）。 -->
 
-いまの版（personal-work-agent 0.86.0）の既定の形。すでに使っている人の設定・登録・記憶フォルダを、この手本と見比べて、旧い形だけを直す案にする（`docs/upkeep.md`）。機械で読む形は `python -X utf8 scripts/upkeep.py schedules --json`。
+いまの版（personal-work-agent 0.87.0）の既定の形。すでに使っている人の設定・登録・記憶フォルダを、この手本と見比べて、旧い形だけを直す案にする（`docs/upkeep.md`）。機械で読む形は `python -X utf8 scripts/upkeep.py schedules --json`。
 
 **利用者が自分で変えたもの（手本にも旧い形にも一致しないもの）は直さない。**
 
 ## 版
 
-- プラグイン: personal-work-agent 0.86.0
+- プラグイン: personal-work-agent 0.87.0
 - 記憶フォルダの形式: 1（`.agent/format.json` に記録。変えるときは `scripts/migrate.py` の移行の段）
 
 ## 記憶フォルダの既定の形
@@ -69,7 +69,7 @@
 
 | id | 名前 | 日・時刻 | 依頼文 | おすすめのモデル | 作るプラグイン |
 |---|---|---|---|---|---|
-| memory-tidy | 記憶整理 | 月〜金 16:45 | dreaming の手順で記憶整理をして | 標準（Codex: gpt-6.2-sol／Claude: sonnet／Antigravity: pro） | personal-work-agent・one-memory |
+| memory-tidy | 記憶整理 | 月〜金 16:45（クラウドは 毎日 3:00） | dreaming の手順で記憶整理をして | 標準（Codex: gpt-6.2-sol／Claude: sonnet／Antigravity: pro） | personal-work-agent・one-memory |
 | briefing | 今日の予定 | 月〜金 8:30 | briefing の手順で今日の予定を作って届けて | 軽い（Codex: gpt-6-luna／Claude: haiku／Antigravity: flash） | personal-work-agent |
 | weekly-report | 週次活動レポート | 毎週金曜 17:00 | ai-usage の手順で週次活動レポートを作って（今週ぶん） | 軽い（Codex: gpt-6-luna／Claude: haiku／Antigravity: flash） | personal-work-agent |
 
@@ -103,5 +103,6 @@
 | weekly-report | 依頼文 | ai-usage の手順で週次活動レポートを作って（先週ぶん） | ai-usage の手順で週次活動レポートを作って（今週ぶん） | 0.81.0 |
 | weekly-report | 時刻 | 毎週月曜 9:00 | 毎週金曜 17:00 | 0.81.0 |
 
+- クラウド: 記憶フォルダがクラウドドライブにあり、アプリにクラウドの定期実行があるときは、このPCの定期実行を止めて、同じ依頼文でクラウドに登録する案を出す（記憶整理の時刻はクラウドなら cloud_time。両方は残さない。「はい」をもらうまで変えない。自分で変えた時刻は引き継ぐ）
 - 重複: 同じ依頼文の定期実行が2つ以上ある（このプラグインが重ねて作ったもの）→ 1つにする案（消すほうは、利用者に選んでもらう）
 - 旧い形と一字一句同じでないもの（利用者が自分で変えた名前・時刻・依頼文）は、直さない・一覧にも入れない
