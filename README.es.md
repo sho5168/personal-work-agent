@@ -272,7 +272,7 @@ Sí. Tu memoria son archivos en tu propia carpeta, así que puedes seguir usando
 
 ## Estado (comprobación de funcionamiento)
 
-Versión 0.83.0. Repositorio público (licencia MIT).
+Versión 0.84.0. Repositorio público (licencia MIT).
 
 ## Licencia
 
