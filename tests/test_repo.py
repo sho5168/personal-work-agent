@@ -212,13 +212,13 @@ class BriefingSkill(unittest.TestCase):
         self.assertIn('[不満]', self.read('scripts/memory_extension.py'))
         self.assertIn('briefing の手順で今日の予定を作って届けて', self.read('docs/scheduling.md'))
 
-    def test_no_temporary_repeats_and_no_recommended_vault(self):
+    def test_no_temporary_repeats_and_cloud_recommended_vault(self):
         for path in ('skills/setup/SKILL.md', 'docs/scheduling.md'):
             with self.subTest(path=path):
                 self.assertIn('CronCreate', self.read(path))
         import memory_boot
-        self.assertNotIn('おすすめは同期', memory_boot.NOT_CONFIGURED)
-        self.assertIn('おすすめはしない', memory_boot.NOT_CONFIGURED)
+        self.assertIn('クラウドに置くことをおすすめ', memory_boot.NOT_CONFIGURED)
+        self.assertIn('このPCの中だけも選べる', memory_boot.NOT_CONFIGURED)
 
     def test_template_has_the_section_with_five_fields(self):
         text = work_settings()

@@ -179,7 +179,7 @@ done
 python -X utf8 scripts/setup.py
 ```
 
-- Uma lista de locais é exibida. As pastas sincronizadas encontradas (OneDrive da empresa, pastas sincronizadas do SharePoint, OneDrive pessoal, iCloud Drive, Google Drive, Dropbox, Box — em macOS, Windows ou Linux) são listadas com uma descrição simples, seguidas de «somente neste PC» `~/Documents/Agent Memory` (`~/Agent Memory` se não houver `Documents`; não compartilhado com outros PCs) e «digitar outro local». Nada é recomendado nem escolhido automaticamente; você digita um número ou qualquer caminho de pasta.
+- Uma lista de locais é exibida. As pastas sincronizadas encontradas (OneDrive da empresa, pastas sincronizadas do SharePoint, OneDrive pessoal, iCloud Drive, Google Drive, Dropbox, Box — em macOS, Windows ou Linux) são listadas com uma descrição simples, seguidas de «somente neste PC» `~/Documents/Agent Memory` (`~/Agent Memory` se não houver `Documents`; não compartilhado com outros PCs) e «digitar outro local». A nuvem é recomendada (a da empresa para informações da empresa), «somente neste PC» também é possível e nada é escolhido automaticamente; você digita um número ou qualquer caminho de pasta.
 - Como decidir: se você lida com informações da empresa, você mesmo julga se o local atende às regras da empresa.
 - Se a pasta não existir, ela é criada depois de uma confirmação
 - Cria `~/.work-agent/config.json` (a localização pode ser alterada com a variável de ambiente `WORK_AGENT_CONFIG`) a partir de `examples/config.example.json`. A configuração existente não é reescrita sem confirmação
@@ -284,7 +284,7 @@ Diferenças:
   - `briefing` — monta e entrega a «agenda de hoje» da manhã a partir da pasta de memória e da configuração. Quem aciona é a execução periódica da entrada (`docs/scheduling.md`)
   - `mail-check` — lê a caixa de entrada e avisa, em no máximo 5 linhas, apenas os e-mails que exigem resposta ou providência (só leitura. Não envia, não responde, não apaga nem organiza). Roda a partir da «agenda de hoje» da manhã ou a pedido, sem agendamento próprio
   - `ai-usage` — transforma em uma única página HTML, com formato de agenda e gráficos de pizza por categoria, em que e quanto a IA foi usada durante uma semana (`scripts/ai_usage.py`. Não inclui o conteúdo das conversas e os arquivos ficam apenas neste PC)
-  - `setup` — configuração inicial (entrevista inicial). Confirma se a pasta de memória é nova ou já existe, o usuário escolhe o local (os locais encontrados são listados de forma neutra), cria-se a estrutura inicial e escolhe-se a execução periódica de organizar a memória
+  - `setup` — configuração inicial (entrevista inicial). Confirma se a pasta de memória é nova ou já existe, o usuário escolhe o local (a nuvem é recomendada), cria-se a estrutura inicial e escolhe-se a execução periódica de organizar a memória
   - `work-setup` — a configuração que segue o `setup` (como chamar você, a lista numerada de execuções periódicas, ferramentas, tratamento de agenda e e-mail). Continua a partir do `setup` sem parar
   - `agent-core` — a base do papel e das promessas do agente (tom, agenda, e-mail, ações irreversíveis, tratamento do texto externo, possibilidade de trocar de entrada)
   - `work` — procedimentos por área (registro do trabalho). Nomes e lugares próprios são decididos no arquivo de configuração. Também pesquisa a memória do projeto e verifica contradições.
@@ -313,7 +313,7 @@ python3 -X utf8 -m unittest discover -s tests
 
 ## Situação (verificação de funcionamento)
 
-Versão 0.82.0. Repositório público (licença MIT).
+Versão 0.83.0. Repositório público (licença MIT).
 
 **O que funciona** (verificado por testes automáticos. Os testes são executados em Python 3.9 e 3.13 no Linux e em Python 3.13 no Windows)
 
