@@ -179,7 +179,7 @@ done
 python -X utf8 scripts/setup.py
 ```
 
-- 위치 후보가 목록으로 표시됩니다. 찾은 동기화 폴더(회사 OneDrive, SharePoint 동기화 폴더, 개인 OneDrive, iCloud Drive, Google Drive, Dropbox, Box — macOS·Windows·Linux 모두)를 각각 무엇인지 적어 나열하고, 마지막에 '이 PC 안에만'인 `~/Documents/Agent Memory`(`Documents`가 없으면 `~/Agent Memory`, 다른 PC와는 공유되지 않음)와 '다른 위치 입력'이 붙습니다. 추천도 자동 선택도 하지 않으며, 번호나 원하는 폴더 경로를 입력합니다.
+- 위치 후보가 목록으로 표시됩니다. 찾은 동기화 폴더(회사 OneDrive, SharePoint 동기화 폴더, 개인 OneDrive, iCloud Drive, Google Drive, Dropbox, Box — macOS·Windows·Linux 모두)를 각각 무엇인지 적어 나열하고, 마지막에 '이 PC 안에만'인 `~/Documents/Agent Memory`(`Documents`가 없으면 `~/Agent Memory`, 다른 PC와는 공유되지 않음)와 '다른 위치 입력'이 붙습니다. 클라우드에 두는 것을 권장하고(회사 정보라면 회사 것), '이 PC 안에만'도 고를 수 있으며, 자동 선택은 하지 않습니다. 번호나 원하는 폴더 경로를 입력합니다.
 - 정하는 방법: 회사 정보를 다룬다면 그 위치가 회사 규칙에 맞는지는 사용자가 판단합니다.
 - 폴더가 없으면 확인한 뒤에 만듭니다
 - `~/.work-agent/config.json`(환경 변수 `WORK_AGENT_CONFIG`로 위치를 바꿀 수 있음)을 `examples/config.example.json`을 바탕으로 만듭니다. 기존 설정은 확인 없이 고쳐 쓰지 않습니다
@@ -284,7 +284,7 @@ Cursor를 다시 열고(또는 "Developer: Reload Window" 실행), 새 대화에
   - `briefing` — 아침의 "오늘의 일정"을 기억 폴더와 설정으로 구성하여 전달합니다. 실행시키는 것은 진입점의 정기 실행(`docs/scheduling.md`)
   - `mail-check` — 받은편지함을 읽고 답장이나 대응이 필요한 메일만 최대 5줄로 알려 줍니다(읽기만. 전송·답장·삭제·정리는 하지 않음). 아침의 "오늘의 일정"이나 대화 요청으로 동작하며, 단독 정기 실행은 없습니다
   - `ai-usage` — 1주일 동안 AI를 무엇에 얼마나 썼는지를 일정표 형태와 분류별 원그래프의 HTML 한 장으로 만듭니다(`scripts/ai_usage.py`. 대화 내용은 넣지 않으며, 파일은 이 PC 안에만 있음)
-  - `setup` — 초기 설정(첫 인터뷰). 기억 폴더를 "새로 만들기"인지 "이미 있음"인지 확인하고, 위치를 사용자가 고르고(찾은 위치를 중립적으로 나열), 첫 구성을 만들고, 기억 정리의 정기 실행을 고릅니다
+  - `setup` — 초기 설정(첫 인터뷰). 기억 폴더를 "새로 만들기"인지 "이미 있음"인지 확인하고, 위치를 사용자가 고르고(클라우드 권장), 첫 구성을 만들고, 기억 정리의 정기 실행을 고릅니다
   - `work-setup` — `setup`에 이어지는 설정(호칭·정기 실행 목록·도구·일정과 메일 처리). `setup`에서 멈추지 않고 이어집니다
   - `agent-core` — 에이전트의 역할과 약속의 토대(말투·일정·메일·되돌릴 수 없는 작업·외부 본문의 취급·진입점의 교체 가능성)
   - `work` — 분야별 절차(업무 기록). 고유한 이름이나 위치는 설정 파일에서 정합니다. 프로젝트의 기억도 검색하고 모순이 없는지 확인합니다.
@@ -313,7 +313,7 @@ python3 -X utf8 -m unittest discover -s tests
 
 ## 상태(동작 확인)
 
-버전 0.82.0. 공개 저장소(MIT 라이선스).
+버전 0.83.0. 공개 저장소(MIT 라이선스).
 
 **동작하는 것**(자동 테스트로 확인. 테스트는 Linux의 Python 3.9·3.13과 Windows의 Python 3.13에서 실행됨)
 

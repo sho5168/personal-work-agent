@@ -128,7 +128,7 @@ Buka kembali aplikasi, buka **Customizations → Installed → Personal Work Age
 
 <br>
 
-- Menanyakan folder memori (folder tempat memori disimpan) dengan nomor: "1 buat baru / 2 sudah punya". Untuk yang baru, Anda memilih lokasi dari daftar (tanpa rekomendasi; folder baru bernama `Agent Memory`). Untuk yang sudah ada, ia memakai lokasi dan nama itu apa adanya
+- Menanyakan folder memori (folder tempat memori disimpan) dengan nomor: "1 buat baru / 2 sudah punya". Untuk yang baru, Anda memilih lokasi dari daftar (disarankan di cloud; hanya di PC ini juga bisa; folder baru bernama `Agent Memory`). Untuk yang sudah ada, ia memakai lokasi dan nama itu apa adanya
 - Agen membuat folder dan berkas pertama
 - Menanyakan cara menyapa (sebutan · nada bicara), lalu menampilkan eksekusi berkala sebagai satu daftar bernomor dengan jam bawaan: Anda cukup memilih nomor (jam dan frekuensi bisa diubah nanti; agen mendaftarkannya di dalam obrolan dan tidak pernah mengoperasikan layar). Setelah itu ia menanyakan pekerjaan Anda (alat yang sering dipakai · rapat rutin mingguan · penanganan agenda dan surel). Yang ingin dilewati boleh dijawab "nanti"
 - Menuliskan jawaban Anda ke pengaturan dan catatan pekerjaan
@@ -272,7 +272,7 @@ Bisa. Memori Anda berupa berkas di folder Anda sendiri, jadi Anda dapat terus me
 
 ## Status (pemeriksaan operasi)
 
-Versi 0.82.0. Repositori publik (lisensi MIT).
+Versi 0.83.0. Repositori publik (lisensi MIT).
 
 ## Lisensi
 

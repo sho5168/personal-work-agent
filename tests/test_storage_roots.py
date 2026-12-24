@@ -91,7 +91,7 @@ class Roots(unittest.TestCase):
         lines = []
         chosen = setup_module.choose_vault_text(lambda _q: '1', lines.append, self.home)
         self.assertEqual(chosen, str(company / 'Agent Memory'))
-        self.assertFalse(any('おすすめ' in l for l in lines))
+        self.assertTrue(any('おすすめはクラウド' in l for l in lines))
         self.assertEqual(setup_module.choose_vault_text(lambda _q: '/some/where', lambda _l: None, self.home), '/some/where')
 
     def test_classify_path(self):

@@ -179,7 +179,7 @@ done
 python -X utf8 scripts/setup.py
 ```
 
-- 會顯示位置候選清單。找到的同步資料夾（公司的 OneDrive、SharePoint 同步資料夾、個人 OneDrive、iCloud Drive、Google Drive、Dropbox、Box，macOS・Windows・Linux 皆可）會各自寫明是什麼，最後是「僅限本機」的 `~/Documents/Agent Memory`（沒有 `Documents` 時為 `~/Agent Memory`；不與其他電腦共用）和「輸入其他位置」。不做推薦，也不自動選擇；輸入編號或任意資料夾路徑即可。
+- 會顯示位置候選清單。找到的同步資料夾（公司的 OneDrive、SharePoint 同步資料夾、個人 OneDrive、iCloud Drive、Google Drive、Dropbox、Box，macOS・Windows・Linux 皆可）會各自寫明是什麼，最後是「僅限本機」的 `~/Documents/Agent Memory`（沒有 `Documents` 時為 `~/Agent Memory`；不與其他電腦共用）和「輸入其他位置」。推薦放在雲端（公司資訊則用公司的），也可以選「僅限本機」，不會自動選擇；輸入編號或任意資料夾路徑即可。
 - 如何決定：如果處理公司資訊，位置是否符合公司規定由你自己判斷。
 - 資料夾不存在時，確認後再創建
 - 參照 `examples/config.example.json` 創建 `~/.work-agent/config.json`（可用環境變量 `WORK_AGENT_CONFIG` 更改位置）。已有的設定不經確認不會改寫
@@ -284,7 +284,7 @@ git clone https://github.com/sho5168/personal-work-agent ~/.cursor/plugins/local
   - `briefing` — 根據記憶資料夾和設定，生成並送達早上的"今日行程"。喚醒由入口的定期任務負責（`docs/scheduling.md`）
   - `mail-check` — 讀取收件箱，只用最多 5 行告知需要回復或處理的郵件（只讀。不發送・回復・刪除・整理）。由早上的"今日行程"或對話中的請求啟動，沒有單獨的定期任務
   - `ai-usage` — 把一週內在什麼事上花了多少 AI 的情況，做成行程表形式加按類別的餅圖的一頁 HTML（`scripts/ai_usage.py`。不包含對話內容，檔案只留在這台電腦內）
-  - `setup` — 首次設定（初始訪談）。確認記憶資料夾是「新建」還是「已有」，由使用者選擇位置（把找到的位置中立地列出），建立最初的結構，並選擇記憶整理的定期任務
+  - `setup` — 首次設定（初始訪談）。確認記憶資料夾是「新建」還是「已有」，由使用者選擇位置（推薦放在雲端），建立最初的結構，並選擇記憶整理的定期任務
   - `work-setup` — 接在 `setup` 之後的設定（稱呼・定期任務清單・工具・行程和郵件的處理方式）。從 `setup` 不停頓地接續
   - `agent-core` — 智慧代理的角色和約定的基礎（語氣・行程・郵件・無法撤銷的操作・外部正文的處理・入口的可替換性）
   - `work` — 按領域劃分的操作手冊（工作記錄）。專有名稱和位置由設定檔案決定。還會檢索專案的記憶，並確認有沒有矛盾。
@@ -313,7 +313,7 @@ python3 -X utf8 -m unittest discover -s tests
 
 ## 狀態（執行驗證）
 
-版本 0.82.0。公開儲存庫（MIT 許可證）。
+版本 0.83.0。公開儲存庫（MIT 許可證）。
 
 **可以執行的部分**（由自動測試驗證。測試在 Linux 的 Python 3.9・3.13 和 Windows 的 Python 3.13 上執行）
 

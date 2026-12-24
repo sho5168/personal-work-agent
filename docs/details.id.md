@@ -179,7 +179,7 @@ Dilakukan satu kali saja di awal setelah dipasang. Lokasi folder memori (folder 
 python -X utf8 scripts/setup.py
 ```
 
-- Daftar lokasi ditampilkan. Folder sinkronisasi yang ditemukan (OneDrive perusahaan, folder SharePoint yang disinkronkan, OneDrive pribadi, iCloud Drive, Google Drive, Dropbox, Box — di macOS, Windows, atau Linux) didaftar dengan keterangan sederhana, diikuti "hanya di PC ini" `~/Documents/Agent Memory` (`~/Agent Memory` jika tidak ada `Documents`; tidak dibagikan ke PC lain) dan "masukkan lokasi lain". Tidak ada yang direkomendasikan atau dipilih otomatis; Anda mengetik nomor atau path folder apa pun.
+- Daftar lokasi ditampilkan. Folder sinkronisasi yang ditemukan (OneDrive perusahaan, folder SharePoint yang disinkronkan, OneDrive pribadi, iCloud Drive, Google Drive, Dropbox, Box — di macOS, Windows, atau Linux) didaftar dengan keterangan sederhana, diikuti "hanya di PC ini" `~/Documents/Agent Memory` (`~/Agent Memory` jika tidak ada `Documents`; tidak dibagikan ke PC lain) dan "masukkan lokasi lain". Disarankan di cloud (milik perusahaan untuk informasi perusahaan), "hanya di PC ini" juga bisa, dan tidak ada yang dipilih otomatis; Anda mengetik nomor atau path folder apa pun.
 - Cara memutuskan: jika Anda menangani informasi perusahaan, Anda sendiri yang menilai apakah lokasi sesuai aturan perusahaan.
 - Jika folder belum ada, dibuat setelah konfirmasi
 - Membuat `~/.work-agent/config.json` (lokasinya dapat diubah dengan variabel lingkungan `WORK_AGENT_CONFIG`) berdasarkan `examples/config.example.json`. Pengaturan yang sudah ada tidak ditulis ulang tanpa konfirmasi
@@ -284,7 +284,7 @@ Perbedaannya:
   - `briefing` — menyusun dan mengirim "agenda hari ini" pagi hari dari folder memori dan pengaturan. Pemicunya adalah eksekusi berkala pintu masuk (`docs/scheduling.md`)
   - `mail-check` — membaca kotak masuk dan memberi tahu dalam paling banyak 5 baris hanya surel yang perlu dibalas atau ditangani (hanya dibaca. Tidak mengirim, membalas, menghapus, maupun merapikan). Dijalankan dari "agenda hari ini" pagi hari atau atas permintaan, tanpa jadwal sendiri
   - `ai-usage` — menjadikan pemakaian AI untuk apa dan seberapa banyak dalam seminggu sebagai satu halaman HTML berbentuk jadwal dan diagram lingkaran per kategori (`scripts/ai_usage.py`. Isi percakapan tidak dimasukkan, dan berkas hanya ada di PC ini)
-  - `setup` — pengaturan awal (wawancara awal). Memastikan folder memori baru atau sudah ada, pengguna memilih lokasi (lokasi yang ditemukan didaftar secara netral), susunan awal dibuat, dan eksekusi berkala merapikan memori dipilih
+  - `setup` — pengaturan awal (wawancara awal). Memastikan folder memori baru atau sudah ada, pengguna memilih lokasi (disarankan di cloud), susunan awal dibuat, dan eksekusi berkala merapikan memori dipilih
   - `work-setup` — pengaturan lanjutan setelah `setup` (sebutan, daftar bernomor eksekusi berkala, alat, penanganan agenda dan surel). Menyambung dari `setup` tanpa berhenti
   - `agent-core` — landasan peran dan janji agen (nada bicara · agenda · surel · tindakan yang tidak bisa dibatalkan · penanganan teks eksternal · kemampuan menukar pintu masuk)
   - `work` — prosedur per bidang (catatan pekerjaan). Nama dan tempat khusus ditentukan di berkas pengaturan. Ia juga mencari di memori proyek dan memeriksa pertentangan.
@@ -313,7 +313,7 @@ python3 -X utf8 -m unittest discover -s tests
 
 ## Status (pemeriksaan operasi)
 
-Versi 0.82.0. Repositori publik (lisensi MIT).
+Versi 0.83.0. Repositori publik (lisensi MIT).
 
 **Yang berjalan** (dipastikan dengan uji otomatis. Uji berjalan di Python 3.9 dan 3.13 pada Linux dan Python 3.13 pada Windows)
 

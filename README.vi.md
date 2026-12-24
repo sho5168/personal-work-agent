@@ -128,7 +128,7 @@ Mở lại ứng dụng, mở **Customizations → Installed → Personal Work A
 
 <br>
 
-- Hỏi về thư mục bộ nhớ (thư mục chứa bộ nhớ) bằng số: "1 tạo mới / 2 đã có". Với thư mục mới, bạn chọn vị trí từ danh sách (không gợi ý; thư mục mới tên là `Agent Memory`). Với thư mục đã có, nó dùng nguyên vị trí và tên đó
+- Hỏi về thư mục bộ nhớ (thư mục chứa bộ nhớ) bằng số: "1 tạo mới / 2 đã có". Với thư mục mới, bạn chọn vị trí từ danh sách (khuyên đặt trên đám mây; chỉ trong PC này cũng được; thư mục mới tên là `Agent Memory`). Với thư mục đã có, nó dùng nguyên vị trí và tên đó
 - Tác tử tạo thư mục và các tệp đầu tiên
 - Hỏi cách xưng hô (tên gọi · giọng điệu), rồi hiện các lần chạy định kỳ thành một danh sách đánh số kèm giờ mặc định: bạn chỉ cần chọn số (giờ và tần suất có thể đổi sau; agent đăng ký ngay trong cuộc trò chuyện, không thao tác màn hình). Sau đó hỏi về công việc (công cụ hay dùng · họp định kỳ hằng tuần · cách xử lý lịch và thư). Mục nào không muốn trả lời thì để "để sau"
 - Ghi câu trả lời của bạn vào cấu hình và ghi chú công việc
@@ -272,7 +272,7 @@ Chúng không chạy. Chạy định kỳ cần ứng dụng đang mở và máy
 
 ## Tình trạng (xác nhận hoạt động)
 
-Phiên bản 0.82.0. Kho mã công khai (giấy phép MIT).
+Phiên bản 0.83.0. Kho mã công khai (giấy phép MIT).
 
 ## Giấy phép
 

@@ -179,7 +179,7 @@ Sie wird nach der Installation einmalig am Anfang durchgeführt. Den Ort des Ged
 python -X utf8 scripts/setup.py
 ```
 
-- Es erscheint eine Liste möglicher Orte. Gefundene Sync-Ordner (OneDrive der Firma, synchronisierte SharePoint-Ordner, privates OneDrive, iCloud Drive, Google Drive, Dropbox, Box — unter macOS, Windows oder Linux) werden mit einer schlichten Beschreibung aufgelistet, danach „nur dieser PC“ `~/Documents/Agent Memory` (`~/Agent Memory`, falls es kein `Documents` gibt; nicht mit anderen PCs geteilt) und „anderen Ort eingeben“. Nichts wird empfohlen oder automatisch gewählt; Sie geben eine Nummer oder einen beliebigen Ordnerpfad ein.
+- Es erscheint eine Liste möglicher Orte. Gefundene Sync-Ordner (OneDrive der Firma, synchronisierte SharePoint-Ordner, privates OneDrive, iCloud Drive, Google Drive, Dropbox, Box — unter macOS, Windows oder Linux) werden mit einer schlichten Beschreibung aufgelistet, danach „nur dieser PC“ `~/Documents/Agent Memory` (`~/Agent Memory`, falls es kein `Documents` gibt; nicht mit anderen PCs geteilt) und „anderen Ort eingeben“. Empfohlen wird ein Ort in der Cloud (bei Firmendaten der der Firma), „nur dieser PC“ ist auch möglich, und nichts wird automatisch gewählt; Sie geben eine Nummer oder einen beliebigen Ordnerpfad ein.
 - Entscheidung: Bei Firmeninformationen beurteilen Sie selbst, ob der Ort zu den Regeln Ihrer Firma passt.
 - Gibt es den Ordner nicht, wird er nach Rückfrage angelegt
 - Er erstellt `~/.work-agent/config.json` (der Ort lässt sich mit der Umgebungsvariable `WORK_AGENT_CONFIG` ändern) auf Grundlage von `examples/config.example.json`. Eine vorhandene Konfiguration wird nicht ohne Rückfrage überschrieben
@@ -284,7 +284,7 @@ Unterschiede:
   - `briefing` — stellt den „Tagesplan“ am Morgen aus Gedächtnisordner und Konfiguration zusammen und liefert ihn. Er läuft aus dem „Tagesplan“ heraus oder auf Wunsch und hat keinen eigenen Zeitplan (`docs/scheduling.md`)
   - `mail-check` — liest den Posteingang und meldet in höchstens 5 Zeilen nur die E-Mails, die eine Antwort oder Maßnahme erfordern (nur lesen. Es wird nicht gesendet, geantwortet, gelöscht oder sortiert). Er läuft aus dem „Tagesplan“ heraus oder auf Wunsch und hat keinen eigenen Zeitplan
   - `ai-usage` — macht daraus, wofür und wie viel die KI innerhalb einer Woche genutzt wurde, eine einzige HTML-Seite in Form eines Terminplans mit Kreisdiagrammen je Kategorie (`scripts/ai_usage.py`. Der Inhalt der Gespräche ist nicht enthalten, und die Dateien bleiben nur auf diesem PC)
-  - `setup` — Ersteinrichtung (Eingangsinterview). Klärt, ob der Gedächtnisordner neu ist oder schon existiert, die Nutzerin oder der Nutzer wählt den Ort (gefundene Orte werden neutral aufgelistet), der Grundaufbau wird angelegt und der regelmäßige Lauf zum Aufräumen des Gedächtnisses wird gewählt
+  - `setup` — Ersteinrichtung (Eingangsinterview). Klärt, ob der Gedächtnisordner neu ist oder schon existiert, die Nutzerin oder der Nutzer wählt den Ort (empfohlen wird ein Ort in der Cloud), der Grundaufbau wird angelegt und der regelmäßige Lauf zum Aufräumen des Gedächtnisses wird gewählt
   - `work-setup` — die Einrichtung im Anschluss an `setup` (Anrede, nummerierte Liste der regelmäßigen Läufe, Werkzeuge, Umgang mit Kalender und E-Mail). Sie schließt ohne Halt an `setup` an
   - `agent-core` — die Grundlage für Rolle und Versprechen des Agenten (Tonfall, Termine, E-Mails, nicht rückgängig zu machende Aktionen, Umgang mit externem Text, Austauschbarkeit der Einstiegspunkte)
   - `work` — Arbeitsanleitungen je Bereich (Arbeitsaufzeichnung). Eigennamen und Orte werden in der Konfigurationsdatei bestimmt. Es durchsucht auch das Projektgedächtnis und prüft auf Widersprüche.
@@ -313,7 +313,7 @@ python3 -X utf8 -m unittest discover -s tests
 
 ## Stand (Funktionsprüfung)
 
-Version 0.82.0. Öffentliches Repository (MIT-Lizenz).
+Version 0.83.0. Öffentliches Repository (MIT-Lizenz).
 
 **Was funktioniert** (durch automatische Tests bestätigt. Die Tests laufen unter Linux mit Python 3.9 und 3.13 und unter Windows mit Python 3.13)
 

@@ -59,7 +59,7 @@ class SetupRecommendation(unittest.TestCase):
         self.assertIn(self.home / 'Dropbox' / 'AgentMemory', self.paths())
         self.assertNotIn(self.home / 'Dropbox' / 'Agent Memory', self.paths())
 
-    def test_candidates_are_listed_neutrally_with_plain_labels(self):
+    def test_candidates_are_listed_with_plain_labels(self):
         (self.home / 'Documents').mkdir()
         (self.home / 'Dropbox').mkdir()
         (self.home / 'OneDrive').mkdir()
@@ -78,7 +78,7 @@ class SetupRecommendation(unittest.TestCase):
         answers = iter(['', '', ''])
         with self.assertRaises(setup_module.SetupError):
             setup_module.choose_vault_text(lambda _q: next(answers), lines.append, self.home)
-        self.assertFalse(any('おすすめ' in line for line in lines))
+        self.assertTrue(any('おすすめはクラウド' in line for line in lines))
         self.assertTrue(any('別の場所を入力する' in line for line in lines))
         self.assertEqual(setup_module.choose_vault_text(lambda _q: '/some/where', lambda _l: None, self.home), '/some/where')
         self.assertEqual(setup_module.choose_vault_text(lambda _q: '2', lambda _l: None, self.home),

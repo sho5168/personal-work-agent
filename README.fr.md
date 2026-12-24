@@ -128,7 +128,7 @@ Rouvrez l'app, ouvrez **Customizations → Installed → Personal Work Agent** e
 
 <br>
 
-- Il demande le dossier de mémoire (le dossier qui contient la mémoire) par un numéro : « 1 en créer un / 2 j'en ai déjà un ». Pour un nouveau, vous choisissez l'emplacement parmi les options (sans recommandation ; le nouveau dossier s'appelle `Agent Memory`). Si vous en avez déjà un, il garde cet emplacement et ce nom tels quels
+- Il demande le dossier de mémoire (le dossier qui contient la mémoire) par un numéro : « 1 en créer un / 2 j'en ai déjà un ». Pour un nouveau, vous choisissez l'emplacement parmi les options (le cloud est recommandé ; ce PC uniquement reste possible ; le nouveau dossier s'appelle `Agent Memory`). Si vous en avez déjà un, il garde cet emplacement et ce nom tels quels
 - L'agent crée le dossier et les premiers fichiers
 - Il demande comment vous appeler (nom et ton) et présente les exécutions planifiées dans une liste numérotée avec des horaires par défaut : il suffit de choisir des numéros (horaires et fréquence modifiables ensuite ; l'agent les enregistre dans la conversation et ne manipule jamais l'écran). Puis il interroge sur votre travail (outils habituels, réunions hebdomadaires, traitement de l'agenda et des e-mails). Ce que vous préférez passer peut rester pour « plus tard »
 - Il écrit vos réponses dans vos réglages et vos notes de travail
@@ -272,7 +272,7 @@ Oui. Votre mémoire est faite de fichiers dans votre propre dossier : vous pouve
 
 ## État (vérification du fonctionnement)
 
-Version 0.82.0. Dépôt public (licence MIT).
+Version 0.83.0. Dépôt public (licence MIT).
 
 ## Licence
 

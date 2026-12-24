@@ -179,7 +179,7 @@ Chỉ làm một lần ngay sau khi cài. Vị trí thư mục bộ nhớ (thư 
 python -X utf8 scripts/setup.py
 ```
 
-- Danh sách vị trí được hiển thị. Các thư mục đồng bộ tìm thấy (OneDrive của công ty, thư mục SharePoint đã đồng bộ, OneDrive cá nhân, iCloud Drive, Google Drive, Dropbox, Box — trên macOS, Windows hoặc Linux) được liệt kê kèm mô tả đơn giản, sau đó là "chỉ trong PC này" `~/Documents/Agent Memory` (`~/Agent Memory` nếu không có `Documents`; không chia sẻ với PC khác) và "nhập vị trí khác". Không có gợi ý hay lựa chọn tự động; bạn nhập số hoặc đường dẫn thư mục bất kỳ.
+- Danh sách vị trí được hiển thị. Các thư mục đồng bộ tìm thấy (OneDrive của công ty, thư mục SharePoint đã đồng bộ, OneDrive cá nhân, iCloud Drive, Google Drive, Dropbox, Box — trên macOS, Windows hoặc Linux) được liệt kê kèm mô tả đơn giản, sau đó là "chỉ trong PC này" `~/Documents/Agent Memory` (`~/Agent Memory` nếu không có `Documents`; không chia sẻ với PC khác) và "nhập vị trí khác". Khuyên đặt trên đám mây (của công ty nếu là thông tin công ty), vẫn có thể chọn "chỉ trong PC này", và không có gì được chọn tự động; bạn nhập số hoặc đường dẫn thư mục bất kỳ.
 - Cách quyết định: nếu xử lý thông tin công ty, bạn tự đánh giá vị trí có phù hợp quy định của công ty hay không.
 - Nếu chưa có thư mục, nó sẽ hỏi xác nhận rồi tạo
 - Tạo `~/.work-agent/config.json` (có thể đổi vị trí bằng biến môi trường `WORK_AGENT_CONFIG`) dựa trên `examples/config.example.json`. Cấu hình hiện có không bị ghi đè khi chưa xác nhận
@@ -284,7 +284,7 @@ Mở lại Cursor (hoặc chạy "Developer: Reload Window" bằng lệnh), rồ
   - `briefing` — soạn và gửi "lịch hôm nay" buổi sáng từ thư mục bộ nhớ và cấu hình. Việc khởi chạy do chạy định kỳ của điểm vào đảm nhiệm (`docs/scheduling.md`)
   - `mail-check` — đọc hộp thư đến và chỉ báo trong tối đa 5 dòng những thư cần trả lời hoặc xử lý (chỉ đọc. Không gửi, trả lời, xóa hay sắp xếp). Chạy từ "lịch hôm nay" buổi sáng hoặc khi được yêu cầu, không có lịch chạy riêng
   - `ai-usage` — biến việc dùng AI vào việc gì và bao nhiêu trong một tuần thành một trang HTML dạng lịch kèm biểu đồ tròn theo phân loại (`scripts/ai_usage.py`. Không chứa nội dung trò chuyện, và tệp chỉ nằm trong máy tính này)
-  - `setup` — thiết lập ban đầu (phỏng vấn đầu tiên). Xác nhận thư mục bộ nhớ là mới hay đã có, người dùng chọn vị trí (các vị trí tìm thấy được liệt kê trung lập), tạo cấu trúc ban đầu và chọn lần chạy định kỳ sắp xếp bộ nhớ
+  - `setup` — thiết lập ban đầu (phỏng vấn đầu tiên). Xác nhận thư mục bộ nhớ là mới hay đã có, người dùng chọn vị trí (khuyên đặt trên đám mây), tạo cấu trúc ban đầu và chọn lần chạy định kỳ sắp xếp bộ nhớ
   - `work-setup` — phần thiết lập nối tiếp `setup` (cách xưng hô, danh sách đánh số các lần chạy định kỳ, công cụ, cách xử lý lịch và thư). Nối liền từ `setup`, không dừng
   - `agent-core` — nền tảng về vai trò và cam kết của tác tử (giọng điệu · lịch · thư · thao tác không thể hoàn tác · cách xử lý văn bản bên ngoài · khả năng thay đổi điểm vào)
   - `work` — quy trình theo lĩnh vực (ghi chép công việc). Tên riêng và địa điểm được quyết định trong tệp cấu hình. Nó cũng tìm trong bộ nhớ của dự án và kiểm tra mâu thuẫn.
@@ -313,7 +313,7 @@ python3 -X utf8 -m unittest discover -s tests
 
 ## Tình trạng (xác nhận hoạt động)
 
-Phiên bản 0.82.0. Kho mã công khai (giấy phép MIT).
+Phiên bản 0.83.0. Kho mã công khai (giấy phép MIT).
 
 **Những phần chạy được** (đã xác nhận bằng kiểm thử tự động. Kiểm thử chạy trên Python 3.9 và 3.13 của Linux và Python 3.13 của Windows)
 

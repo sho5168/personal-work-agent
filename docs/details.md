@@ -196,7 +196,7 @@ Done once, right after installing. You decide where the memory folder (your memo
 python -X utf8 scripts/setup.py
 ```
 
-- A list of candidate locations is shown. Detected sync folders (company OneDrive, SharePoint synced folders, personal OneDrive, iCloud Drive, Google Drive, Dropbox, Box — on macOS, Windows or Linux) are listed with a plain description of what each is, followed by "this PC only" `~/Documents/Agent Memory` (`~/Agent Memory` if there is no `Documents`; not shared with other PCs) and "enter another location". Nothing is recommended or chosen automatically; you type a number or any folder path.
+- A list of candidate locations is shown. Detected sync folders (company OneDrive, SharePoint synced folders, personal OneDrive, iCloud Drive, Google Drive, Dropbox, Box — on macOS, Windows or Linux) are listed with a plain description of what each is, followed by "this PC only" `~/Documents/Agent Memory` (`~/Agent Memory` if there is no `Documents`; not shared with other PCs) and "enter another location". A cloud location is recommended (the company one for company information), "this PC only" is also possible, and nothing is chosen automatically; you type a number or any folder path.
 - How to decide: if you handle company information, you judge whether the location fits your company's rules.
 - If the folder doesn't exist, it is created after confirming with you
 - It creates `~/.work-agent/config.json` (location changeable via `WORK_AGENT_CONFIG`) from `examples/config.example.json`. Existing settings are never overwritten without confirmation
@@ -301,7 +301,7 @@ Differences:
   - `briefing` — builds the morning "today's plan" from the memory folder and settings and delivers it. The scheduled run that wakes it is set up by the entry point (`docs/scheduling.md`)
   - `mail-check` — reads the inbox and reports only the mails that need your action, in at most 5 lines (read-only: never sends, replies, deletes, or files). It runs from the morning plan or on request, and has no schedule of its own
   - `ai-usage` — turns a week of AI use into one HTML figure: a calendar-style week view and a per-category pie chart (`scripts/ai_usage.py`; no conversation content in the figure, and the file stays on this PC)
-  - `setup` — first-time setup (the initial interview). The user picks the memory folder location (detected locations are listed neutrally), the initial structure is created, and the memory-tidying schedule is chosen (a new folder is named `Agent Memory`)
+  - `setup` — first-time setup (the initial interview). The user picks the memory folder location (a cloud location is recommended), the initial structure is created, and the memory-tidying schedule is chosen (a new folder is named `Agent Memory`)
   - `work-setup` — the setup that follows `setup` (how to address you, the numbered list of scheduled runs, tools, how calendar and email are handled). It continues from `setup` without stopping
   - `agent-core` — the foundation of the agent's role and promises (tone, calendar, email, irreversible actions, how to treat external text, interchangeable entry points)
   - `work` — domain procedures (keeping work records). Names and places specific to you come from the settings file. It also searches project memory and checks for conflicts.
@@ -330,7 +330,7 @@ python3 -X utf8 -m unittest discover -s tests
 
 ## Status
 
-Version 0.82.0. Public repository (MIT License).
+Version 0.83.0. Public repository (MIT License).
 
 **Working** (verified by automated tests, which run on Linux with Python 3.9 and 3.13, and on Windows with Python 3.13):
 

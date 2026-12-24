@@ -55,7 +55,7 @@ class SetupSelfTest(unittest.TestCase):
                 (third / '設定.md').write_text('x', encoding='utf-8')
                 setup.copy_starters(third)
                 assert not (third / 'settings.md').exists()
-                # 候補の検出（偽の HOME で）。おすすめは出さず、見つかったものを並べる
+                # 候補の検出（偽の HOME で）。見つかったものを並べる
                 fake = base / 'home'
                 (fake / 'Documents').mkdir(parents=True)
                 assert [p for _, p in setup.vault_candidates(fake, [])] == [fake / 'Documents' / setup.VAULT_FOLDER_NAME]

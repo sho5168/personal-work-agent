@@ -179,7 +179,7 @@ Elle se fait une seule fois, au début, après l'installation. L'emplacement du 
 python -X utf8 scripts/setup.py
 ```
 
-- Une liste d'emplacements est affichée. Les dossiers synchronisés trouvés (OneDrive de l'entreprise, dossiers SharePoint synchronisés, OneDrive personnel, iCloud Drive, Google Drive, Dropbox, Box — sous macOS, Windows ou Linux) sont listés avec une description simple, suivis de « ce PC uniquement » `~/Documents/Agent Memory` (`~/Agent Memory` s'il n'y a pas de `Documents` ; non partagé avec les autres PC) et de « saisir un autre emplacement ». Rien n'est recommandé ni choisi automatiquement ; vous saisissez un numéro ou n'importe quel chemin de dossier.
+- Une liste d'emplacements est affichée. Les dossiers synchronisés trouvés (OneDrive de l'entreprise, dossiers SharePoint synchronisés, OneDrive personnel, iCloud Drive, Google Drive, Dropbox, Box — sous macOS, Windows ou Linux) sont listés avec une description simple, suivis de « ce PC uniquement » `~/Documents/Agent Memory` (`~/Agent Memory` s'il n'y a pas de `Documents` ; non partagé avec les autres PC) et de « saisir un autre emplacement ». Le cloud est recommandé (celui de l'entreprise pour les données de l'entreprise), « ce PC uniquement » reste possible et rien n'est choisi automatiquement ; vous saisissez un numéro ou n'importe quel chemin de dossier.
 - Comment décider : si vous manipulez des informations d'entreprise, c'est à vous de juger si l'emplacement respecte les règles de votre entreprise.
 - Si le dossier n'existe pas, il est créé après confirmation
 - Il crée `~/.work-agent/config.json` (l'emplacement peut être changé avec la variable d'environnement `WORK_AGENT_CONFIG`) à partir de `examples/config.example.json`. La configuration existante n'est pas réécrite sans confirmation
@@ -284,7 +284,7 @@ Différences :
   - `briefing` — compose et remet l'« agenda du jour » du matin à partir du dossier de mémoire et de la configuration. Le déclenchement est assuré par l'exécution périodique du point d'entrée (`docs/scheduling.md`)
   - `mail-check` — lit la boîte de réception et signale, en 5 lignes au plus, seulement les e-mails qui demandent une réponse ou une action (lecture seule. N'envoie, ne répond, ne supprime ni ne classe). Il s'exécute depuis l'« agenda du jour » du matin ou sur demande, sans planification propre
   - `ai-usage` — transforme en une seule page HTML, sous forme d'agenda et de diagrammes circulaires par catégorie, à quoi et combien l'IA a été utilisée pendant une semaine (`scripts/ai_usage.py`. Ne contient pas le contenu des conversations, et les fichiers restent uniquement sur ce PC)
-  - `setup` — configuration initiale (entretien de départ). Confirme si le dossier de mémoire est nouveau ou existant, l'utilisateur choisit l'emplacement (les emplacements trouvés sont listés sans recommandation), l'organisation initiale est créée et l'exécution planifiée de rangement de la mémoire est choisie
+  - `setup` — configuration initiale (entretien de départ). Confirme si le dossier de mémoire est nouveau ou existant, l'utilisateur choisit l'emplacement (le cloud est recommandé), l'organisation initiale est créée et l'exécution planifiée de rangement de la mémoire est choisie
   - `work-setup` — la configuration qui suit `setup` (comment vous appeler, la liste numérotée des exécutions planifiées, outils, traitement de l'agenda et des e-mails). Elle enchaîne depuis `setup` sans s'arrêter
   - `agent-core` — la base du rôle et des engagements de l'agent (ton, agenda, e-mail, actions irréversibles, traitement du texte externe, interchangeabilité des points d'entrée)
   - `work` — procédures par domaine (enregistrement du travail). Les noms et lieux propres se décident dans le fichier de configuration. Il cherche aussi dans la mémoire du projet et vérifie les contradictions.
@@ -313,7 +313,7 @@ python3 -X utf8 -m unittest discover -s tests
 
 ## État (vérification du fonctionnement)
 
-Version 0.82.0. Dépôt public (licence MIT).
+Version 0.83.0. Dépôt public (licence MIT).
 
 **Ce qui fonctionne** (vérifié par des tests automatiques. Les tests s'exécutent avec Python 3.9 et 3.13 sous Linux et Python 3.13 sous Windows)
 
