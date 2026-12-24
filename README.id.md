@@ -202,7 +202,6 @@ Ini tata letak bawaan yang dibuat oleh pengaturan awal. Namanya bisa diubah pada
 | `work/` | Pelajaran kerja, perkara, rapat (catatan belajar sertifikasi juga di sini). Setiap perkara punya `projects/<nama>/` berisi `context.md` (konteks) dan `rules.md` (aturan perkara itu) |
 | `research/` | Riset |
 | `archive/` | Yang sudah selesai atau dibekukan (tidak dihapus) |
-| `skills/` | Skill khusus milik Anda (satu folder per skill. Dibuat di dalam percakapan setelah disetujui. Sebelum disalin ke PC, Anda ditanya sekali apakah percaya pada skill folder memori ini) |
 | `.agent/` | Berkas di balik layar yang dibuat oleh alat (cadangan, status perapian, dan lain-lain). Folder tersembunyi yang tidak perlu disentuh pengguna. Dibuat saat digunakan |
 
 </details>
@@ -272,7 +271,7 @@ Bisa. Memori Anda berupa berkas di folder Anda sendiri, jadi Anda dapat terus me
 
 ## Status (pemeriksaan operasi)
 
-Versi 0.87.1. Repositori publik (lisensi MIT).
+Versi 0.88.0. Repositori publik (lisensi MIT).
 
 ## Lisensi
 

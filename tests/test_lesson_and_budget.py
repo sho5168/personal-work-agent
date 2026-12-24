@@ -61,9 +61,9 @@ class Budget(unittest.TestCase):
             vault = Path(tmp)
             write(vault / 'skills' / 'long' / 'SKILL.md', '---\nname: long\ndescription: ' + 'あ' * (skill_budget.PER_SKILL + 1) + '\n---\n本文')
             write(vault / 'skills' / 'ok' / 'SKILL.md', '---\nname: ok\ndescription: 短い説明\n---\n本文')
-            report = skill_budget.build(vault)
+            report = skill_budget.build(vault / 'skills')
             self.assertEqual([i['name'] for i in report['too_long']], ['long'])
-            self.assertIn('警告: long（記憶フォルダ）', skill_budget.render(report))
+            self.assertIn('警告: long（PC）', skill_budget.render(report))
             report['total'] = skill_budget.TOTAL + 1
             report['over_total'] = True
             self.assertIn('合計が', skill_budget.render(dict(report, too_long=[])).split('\n')[-1])
@@ -76,8 +76,8 @@ class Budget(unittest.TestCase):
                   '---\nname: manual\ndescription: ' + 'あ' * (skill_budget.PER_SKILL + 50) + '\ndisable-model-invocation: true\n---\n本文')
             write(vault / 'skills' / 'auto' / 'SKILL.md', '---\nname: auto\ndescription: 短い説明\n---\n本文')
             write(vault / 'skills' / 'off' / 'SKILL.md', '---\nname: off\ndescription: 短い\ndisable-model-invocation: false\n---\n本文')
-            report = skill_budget.build(vault)
-            vault_total = sum(i['chars'] for i in report['skills'] if i['where'] == 'vault')
+            report = skill_budget.build(vault / 'skills')
+            vault_total = sum(i['chars'] for i in report['skills'] if i['where'] == 'personal')
             self.assertEqual(report['manual_only'], ['manual'])
             self.assertEqual(report['too_long'], [])
             self.assertEqual(report['manual_total'], skill_budget.PER_SKILL + 50)
@@ -91,7 +91,7 @@ class Budget(unittest.TestCase):
             vault = Path(tmp)
             for n in range(14):
                 write(vault / 'skills' / ('s%d' % n) / 'SKILL.md', '---\nname: s%d\ndescription: %s\n---\n' % (n, 'い' * 400))
-            report = skill_budget.build(vault)
+            report = skill_budget.build(vault / 'skills')
             self.assertTrue(report['over_total'])
             self.assertEqual(report['too_long'], [])
 
@@ -106,17 +106,17 @@ class Budget(unittest.TestCase):
             vault = Path(tmp)
             limit = skill_budget.MAX_LINES
             write(vault / 'skills' / 'ok' / 'SKILL.md', skill('ok', limit))
-            self.assertIn('すべて目安の内。', skill_budget.render(skill_budget.build(vault)))
+            self.assertIn('すべて目安の内。', skill_budget.render(skill_budget.build(vault / 'skills')))
             write(vault / 'skills' / 'big' / 'SKILL.md', skill('big', limit + 1, body='あ' * 200))     # 20000文字を超える
             write(vault / 'skills' / 'manual' / 'SKILL.md', skill('manual', limit + 1, 'disable-model-invocation: true'))
-            report = skill_budget.build(vault)
-            lines = {i['name']: i['lines'] for i in report['skills'] if i['where'] == 'vault'}
+            report = skill_budget.build(vault / 'skills')
+            lines = {i['name']: i['lines'] for i in report['skills'] if i['where'] == 'personal'}
             self.assertEqual(lines, {'big': limit + 1, 'manual': limit + 1, 'ok': limit})
             self.assertEqual(report['line_limit'], limit)
             self.assertEqual([i['name'] for i in report['too_many_lines']], ['big', 'manual'])
             text = skill_budget.render(report)
-            self.assertIn('警告: big（記憶フォルダ）の SKILL.md が %d行で長い。' % (limit + 1), text)
-            self.assertIn('警告: manual（記憶フォルダ）の SKILL.md', text)
+            self.assertIn('警告: big（PC）の SKILL.md が %d行で長い。' % (limit + 1), text)
+            self.assertIn('警告: manual（PC）の SKILL.md', text)
             self.assertNotIn('目安の内。', text)
 
 

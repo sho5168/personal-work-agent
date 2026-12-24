@@ -202,7 +202,6 @@ Das ist die Standardaufteilung, die die Ersteinrichtung anlegt. Die Namen lassen
 | `work/` | Erkenntnisse aus der Arbeit, Vorgänge, Besprechungen (auch das Lernprotokoll für Zertifizierungen). Jeder Vorgang hat `projects/<Name>/` mit `context.md` (Kontext) und `rules.md` (Regeln des Vorgangs) |
 | `research/` | Recherchen |
 | `archive/` | Abgeschlossenes oder Eingefrorenes (wird nicht gelöscht) |
-| `skills/` | Ihre eigenen Skills (ein Ordner pro Skill. Werden nach Genehmigung im Gespräch erstellt. Vor dem Kopieren auf Ihren PC wird einmal gefragt, ob Sie den Skills dieses Gedächtnisordners vertrauen) |
 | `.agent/` | Interne Dateien, die die Werkzeuge anlegen (Sicherungen, Zustand des Aufräumens usw.). Ein versteckter Ordner, den man nicht anfassen muss. Wird bei Bedarf angelegt |
 
 </details>
@@ -272,7 +271,7 @@ Ja. Ihr Gedächtnis besteht aus Dateien in Ihrem eigenen Ordner, also können Si
 
 ## Stand (Funktionsprüfung)
 
-Version 0.87.1. Öffentliches Repository (MIT-Lizenz).
+Version 0.88.0. Öffentliches Repository (MIT-Lizenz).
 
 ## Lizenz
 

@@ -117,7 +117,7 @@ class Shape(unittest.TestCase):
             self.assertEqual(diary.parent.name, 'diary')
 
     def test_each_folder_readme_table_lists_real_files(self):
-        for folder in ('diary', 'profile', 'work', 'research', 'archive', 'skills'):
+        for folder in ('diary', 'profile', 'work', 'research', 'archive'):
             with self.subTest(folder):
                 readme = text(folder + '/README.md')
                 self.assertIn('| パス | 何のファイルか |', readme)

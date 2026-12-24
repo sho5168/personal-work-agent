@@ -411,20 +411,13 @@ def retire_codex_auditor(now=None):
         return None
 
 
-def audit_call_notice(vault):
-    """外した audit-skill-run を呼ぶ行が残る専用スキルを知らせる1行。無い・読めないときは None。専用スキルは書き換えない。
-    フォルダの名前はデータの区切りの外に出るので、文章を書ける形（空白や記号入り）のものは出さない。"""
+def old_skills_notice(vault, host):
+    """記憶フォルダの skills/ に自作スキルが残っていれば、移すかを尋ねる依頼。無い・読めないときは None。"""
     try:
         import work_skills
-        names = [item['dir'] if re.match(r'[\w-]{1,64}\Z', item['dir']) else '（名前は省略）' for item in work_skills.vault_skills(vault)
-                 if 'audit-skill-run' in (work_skills.read_text(item['path'] / 'SKILL.md', 100000) or '')]
+        return work_skills.move_notice(vault, host) or None
     except Exception:
         return None
-    if not names:
-        return None
-    return ('[形の維持] 次の専用スキルに、外した監査（audit-skill-run）を呼ぶ行が残っています: %s。その行は飛ばして進めてよい。'
-            '利用者に1回だけ、その行を外してよいかを尋ね、'
-            '「はい」のあとに直す。' % '・'.join(names[:10]))
 
 
 # ---- セッション開始（hook.py の部品 upkeep） ---------------------------------------------
@@ -471,7 +464,7 @@ def _session_start_text(host, source):
                 except OSError:
                     return '\n'.join(lines) or None   # 記録できないときは促さない（毎回促さない）
                 lines.append(update_notice(seen, current, plugin_identity.name()))
-                notice = audit_call_notice(vault)
+                notice = old_skills_notice(vault, host)
                 if notice:
                     lines.append(notice)
     return '\n'.join(lines) or None

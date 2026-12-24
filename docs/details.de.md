@@ -39,7 +39,7 @@ Einmal pro Woche durchsucht `skill-proposal` beim abendlichen Aufräumen die let
 Nach der Genehmigung geht es in dieser Reihenfolge weiter. **Bis der Test bestanden ist, kommt nichts in die Version, die Sie täglich nutzen.**
 
 1. **Zuerst die Bestehensbedingungen festlegen**: Aus dem Vorfall, der den Vorschlag ausgelöst hat, werden 2 bis 5 Bedingungen der Art „wenn er in dieser Lage so handelt, ist es bestanden“ geschrieben
-2. **Skill erstellen**: Er wird in `skills/<Name>/SKILL.md` des Gedächtnisordners erstellt (`skill-template` · `skill-structure`)
+2. **Skill erstellen**: Er wird im persönlichen Skill-Ordner dieses PCs unter `<Name>/SKILL.md` erstellt (`skill-template` · `skill-structure`)
 3. **Testen**: Er wird einmal mit fiktiven Daten und einem unbenutzten Ausgabeziel ausgeführt, und jede Bedingung wird als bestanden oder nicht bestanden bewertet (`skill-test`). Besteht er nicht, wird nachgebessert und bis zu 2-mal wiederholt; klappt es dann immer noch nicht, wird er verworfen
 4. **In Gebrauch nehmen**: Bei Bestehen kommt er in die tägliche Version und wird im Entscheidungsprotokoll festgehalten
 5. **Wirkung prüfen**: Ab der folgenden Woche wird im Tagebuch geprüft, ob Beschwerden derselben Art weniger geworden sind. Ändert sich 2 Wochen in Folge nichts, wird vorgeschlagen, ihn zurückzunehmen oder nachzubessern
@@ -48,9 +48,8 @@ Nach der Genehmigung geht es in dieser Reihenfolge weiter. **Bis der Test bestan
 
 Wenn Sie dieselbe Bitte mehrfach äußern oder sagen, dass etwas verbessert werden soll, fragt der Skill-Vorschlag: „Soll ich dafür eine Arbeitsanleitung erstellen?“ Es genügt, mit „Bitte“ zu antworten, dann erstellt der Agent sie im Gespräch. Sie müssen weder Dateien anfassen noch Befehle eingeben.
 
-- Eigene Skills liegen in `skills/` des Gedächtnisordners, ein Ordner pro Skill (getrennt von den Standard-Skills des Plugins)
-- Bei jedem Gesprächsbeginn wird die Liste automatisch dem Agenten mitgeteilt und in eine Form kopiert, die der aktuelle Einstiegspunkt direkt nutzen kann, an dessen Ort für persönliche Skills (der Ort steht in der Host-Tabelle unten) (`scripts/memory_boot.py`. Zum Abschalten die Umgebungsvariable `WORK_AGENT_SKILL_SYNC=0`). Gibt es auf dem PC schon einen anderen Skill mit demselben Namen, wird er nicht überschrieben, sondern gefragt, ob der Name geändert werden soll. Gelöscht wird nichts
-- Wird der Gedächtnisordner über einen Konnektor genutzt, wird nicht auf den PC kopiert, sondern der Agent liest die Liste in `skills/` und nutzt die Skills
+- Eigene Skills liegen nicht im Gedächtnisordner, sondern im persönlichen Skill-Ordner des verwendeten Einstiegspunkts auf diesem PC (siehe Host-Tabelle unten)
+- Sie funktionieren nur auf diesem PC: nicht in Cloud-Zeitplänen, nicht auf dem Smartphone, und sie werden nicht auf andere PCs übertragen
 
 ## Verschachtelter Aufbau (bringt one-memory mit)
 
@@ -185,7 +184,7 @@ python -X utf8 scripts/setup.py
 - Er erstellt `~/.work-agent/config.json` (der Ort lässt sich mit der Umgebungsvariable `WORK_AGENT_CONFIG` ändern) auf Grundlage von `examples/config.example.json`. Eine vorhandene Konfiguration wird nicht ohne Rückfrage überschrieben
 - Er legt im Gedächtnisordner den Grundaufbau an. Es wird nur angelegt, was fehlt; vorhandene Dateien werden nicht überschrieben
   - Im Hauptverzeichnis: `settings.md` (gibt es `設定.md` schon, wird `settings.md` nicht angelegt) · `index.md` · `decisions.md` · `review-notes.md` · `GOAL.md`
-  - Ordner (jeweils mit einer `README.md`, mit einer Tabelle „Pfad | welche Datei“ und einem Satz dazu, was hineingehört): `diary/` (mit dem heutigen Tagebuch) · `profile/` (die Arbeit der Person) · `work/` (Arbeit) · `research/` (Recherchen) · `archive/` (Abgeschlossenes) · `skills/` (Ihre eigenen Skills)
+  - Ordner (jeweils mit einer `README.md`, mit einer Tabelle „Pfad | welche Datei“ und einem Satz dazu, was hineingehört): `diary/` (mit dem heutigen Tagebuch) · `profile/` (die Arbeit der Person) · `work/` (Arbeit) · `research/` (Recherchen) · `archive/` (Abgeschlossenes)
   - Die Vorlagen liegen in `templates/` (die `README.md` der Ordner in `templates/folders/<Name>/`)
 - Ohne Dialog: `python -X utf8 scripts/setup.py --vault <Pfad> --host claude-code --yes`. Mit `--yes` ohne `--vault` bricht es ab, statt einen Ort zu wählen (Sie entscheiden)
 
@@ -313,7 +312,7 @@ python3 -X utf8 -m unittest discover -s tests
 
 ## Stand (Funktionsprüfung)
 
-Version 0.87.1. Öffentliches Repository (MIT-Lizenz).
+Version 0.88.0. Öffentliches Repository (MIT-Lizenz).
 
 **Was funktioniert** (durch automatische Tests bestätigt. Die Tests laufen unter Linux mit Python 3.9 und 3.13 und unter Windows mit Python 3.13)
 

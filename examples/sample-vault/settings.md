@@ -13,7 +13,6 @@
 | 日記フォルダ | diary/ |
 | アーカイブフォルダ | archive/ |
 | タスク管理ファイル | tasks.md |
-| スキルフォルダ | skills/ |
 | 業務ルール | business-rules.md |
 
 ## 分野の一覧

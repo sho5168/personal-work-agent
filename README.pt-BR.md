@@ -202,7 +202,6 @@ A fonte de referência das regras é `skills/agent-core/SKILL.md`.
 | `work/` | Aprendizados do trabalho, casos, reuniões (o registro de estudo de certificações também fica aqui). Cada caso tem `projects/<nome>/` com `context.md` (contexto) e `rules.md` (regras do caso) |
 | `research/` | Pesquisas |
 | `archive/` | O que terminou ou foi congelado (não é apagado) |
-| `skills/` | Suas skills próprias (uma pasta por skill. São criadas dentro da conversa após a aprovação. Antes de copiá-las para o PC, pergunta-se uma vez se você confia nas skills desta pasta de memória) |
 | `.agent/` | Arquivos internos criados pelas ferramentas (backup, estado da organização etc.). É uma pasta oculta que o usuário não precisa tocar. É criada quando usada |
 
 </details>
@@ -272,7 +271,7 @@ Sim. Sua memória são arquivos na sua própria pasta, então você pode continu
 
 ## Situação (verificação de funcionamento)
 
-Versão 0.87.1. Repositório público (licença MIT).
+Versão 0.88.0. Repositório público (licença MIT).
 
 ## Licença
 

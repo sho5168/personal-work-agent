@@ -206,7 +206,6 @@ codex plugin add personal-work-agent@personal-work-agent
 | `work/` | 仕事の学び・案件・会議（資格の学習記録もここ）。案件は `projects/<案件名>/` に、文脈 `context.md` とその案件のルール `rules.md` を置く |
 | `research/` | 調べもの |
 | `archive/` | 終わった・凍結したもの（消さない） |
-| `skills/` | あなた専用のスキル（1スキル1フォルダ。承認後に会話の中で作られる。PC へ写す前に、この記憶フォルダのスキルを信頼するか1回確かめる） |
 | `.agent/` | 道具が作る裏方のファイル（バックアップ・整理の状態など）。隠しフォルダで、利用者は触らなくてよい。使うときに作られる |
 
 </details>
@@ -276,7 +275,7 @@ codex plugin add personal-work-agent@personal-work-agent
 
 ## 状態（動作確認）
 
-バージョン 0.87.1。公開リポジトリ（MIT ライセンス）。
+バージョン 0.88.0。公開リポジトリ（MIT ライセンス）。
 
 ## ライセンス
 

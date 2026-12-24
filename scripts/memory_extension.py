@@ -2,7 +2,7 @@
 
 このファイルは、このプラグインだけのもの（単体の one-memory には無い）。ここは、共有スクリプトが memory_hooks 経由で読む差し込み口を、
 このプラグインの分だけ埋める。契約は docs/extension.md。足すのは次の7つ。
-1. 専用スキルの写し（記憶フォルダの skills/ を PC の個人用スキルの置き場へ）: NAMES の「スキルフォルダ」・FOLDER_KEYS・context_sections・starter_folders・doctor_items
+1. 旧い専用スキルの置き場（記憶フォルダの skills/。使わなくなった。残っていれば知らせる）: NAMES の「スキルフォルダ」・FOLDER_KEYS・doctor_items
 2. タスク管理ファイル（tasks.md）: NAMES の「タスク管理ファイル」・ROOT_FILE_KEYS・KEY_HEADINGS・starter_text（目次の行・設定の節）・starter_files（空の一覧を無いときだけ作る）
 3. 接続先（services: チャット・メール・予定）: add_arguments・prepare_setup（setup.py --chat/--mail/--calendar）。実体は agent_services.py
 4. AI利用の分類: 設定の節は旧い見出し「AI利用の分類」も読む（usage_categories の互換）。実体は ai_usage_count.py
@@ -22,7 +22,7 @@ NAMES = {
     'スキルフォルダ': ('skills', 'skills'),
     '業務ルール': ('business_rules', 'business-rules.md'),
 }
-FOLDER_KEYS = ('skills',)        # 専用スキルの手順書は、記憶ではないので索引に入れない
+FOLDER_KEYS = ('skills',)        # 旧い置き場に残る手順書は、記憶ではないので索引に入れない
 ROOT_FILE_KEYS = ('tasks', 'business_rules')      # 直下に置いてよい（余計なファイルにしない）
 # セッション開始の文脈に入れる設定の節
 KEY_HEADINGS = ('タスク管理ファイルの例外', '予定', 'メールの権限')   # 業務ルールのファイルが無いときの代わり（replaced_headings）
@@ -31,8 +31,6 @@ BUSINESS_CAP_CODEX = 1500    # Codex は文脈全体を短く切るので、業�
 BUSINESS_MIN_CODEX = 700     # 約束や確認を足しても、業務ルールはこれより短くしない
 VAULT_FOLDER_NAME = 'Agent Memory'   # 新しく作るときの既定。旧い PersonalAgent が同じ場所にあれば、setup が使う（名前は変えない）
 
-CONNECTOR_SKILLS_NOTE = ('あなた専用のスキルは、記憶フォルダの skills/ フォルダの一覧をコネクタで読み、話題に合うものの SKILL.md を開いて使う'
-                         '（PC には写せない）。')
 
 TAG_NOTE = '     不満・訂正は（分類）の後ろに [不満]・[訂正] を付ける'
 
@@ -42,8 +40,8 @@ def additional_rules(names=None):
     names = names or {}
     return ('[追加の約束（%s）] 利用者のタスク管理ファイル（%s）は勝手に書き換えない（例外は業務ルール（%s）の「タスク管理ファイル」の例外だけ。無いときは設定の「タスク管理ファイルの例外」）。'
             '利用者が不満を言った・訂正した・やり直しを頼んだときは、日記のログの行の（分類）の後ろに [不満] か [訂正] を付ける'
-            '（追記の道具には、文の頭に付けて渡す。夜の拾い直しでも同じ）。専用スキルは記憶フォルダの %s/ に置く。詳しくは agent-core'
-            % (plugin_name(), names.get('tasks', 'tasks.md'), names.get('business_rules', 'business-rules.md'), names.get('skills', 'skills')))
+            '（追記の道具には、文の頭に付けて渡す。夜の拾い直しでも同じ）。専用スキルは記憶フォルダではなく、このPCのスキルの置き場に置く。詳しくは agent-core'
+            % (plugin_name(), names.get('tasks', 'tasks.md'), names.get('business_rules', 'business-rules.md')))
 
 
 def plugin_name():
@@ -52,13 +50,8 @@ def plugin_name():
 
 
 def context_sections(vault, names, host, side_effects):
-    """データの区切りの中に足す文章: 専用スキルの一覧（と、写したもの）。約束と確認の依頼は rules_sections（区切りの外）。
-    コネクタ経由（vault が None）は区切りが無いので、追加の約束と読み方を返す。"""
-    if vault is None:
-        return [additional_rules(), CONNECTOR_SKILLS_NOTE]
-    import work_skills
-    text = work_skills.skills_summary(vault, names, sync=side_effects, host=host)
-    return [text] if text else []
+    """データの区切りの中に足す文章。コネクタ経由（vault が None）は区切りが無いので、ここで追加の約束を返す。"""
+    return [additional_rules()] if vault is None else []
 
 
 CLOUD_LINE = re.compile(r'^\s*[-*]\s*定期実行の場所\s*[:：]\s*クラウド', re.M)
@@ -118,15 +111,10 @@ def _backfill_prompt(ctx):
 
 
 def rules_sections(vault, names, host):
-    """規則の側（データの区切りの外）へ足す文章。追加の約束、専用スキルを写してよいかの確認（まだ答えていないときだけ。スキルの名前は
-    データなので、ここには載せない）、業務ルール（business-rules.md。利用者本人のファイルで、エージェントは書き換えない）。"""
+    """規則の側（データの区切りの外）へ足す文章。追加の約束、業務ルール（business-rules.md。利用者本人のファイルで、エージェントは書き換えない）。"""
     import business_rules
     import vault_settings
-    import work_skills
     found = [additional_rules(names)]
-    question = work_skills.trust_question(vault, names, host)
-    if question:
-        found.append(question)
     # Codex は文脈全体が短いので、区切りの外に足した約束と確認の分だけ、業務ルールを短くする（記憶のデータの枠を減らさない）
     cap = max(BUSINESS_CAP_CODEX - sum(len(s) for s in found), BUSINESS_MIN_CODEX) if host == 'codex' else BUSINESS_CAP
     text = business_rules.injection(vault, names, cap=cap, plugin=plugin_name())
@@ -148,25 +136,12 @@ def replaced_headings(vault):
 def doctor_items(host):
     import doctor
     import work_skills
-    label = 'あなた専用のスキル（記憶フォルダの skills/）'
+    label = '旧いスキルの置き場（記憶フォルダの skills/）'
     mode, vault, _ = doctor.vault_dir()
     if mode != 'local' or not vault.is_dir():
         return [doctor.item('skills', label, True, '記憶フォルダをこのPCで開けないため、ここでは確認しない', required=False)]
-    skills = work_skills.vault_skills(vault)
-    if not skills:
-        return [doctor.item('skills', label, True, 'まだありません', required=False)]
-    core = work_skills.core_skill_names()
-    target = work_skills.skills_target(host)
-    synced = [s['dir'] for s in skills if (target / s['dir'] / work_skills.SKILL_MARKER).is_file()]
-    waiting = [s['dir'] for s in skills if s['dir'] not in synced and s['dir'] not in core]
-    detail = '%d 件（PC に写し済み %d 件）' % (len(skills), len(synced))
-    state = work_skills.trust_state(vault, target=target)
-    if state == work_skills.UNDECIDED:
-        detail += '。この記憶フォルダのスキルを信頼するか、まだ答えていない（次の会話の開始時に尋ねる。答えるまで写さない）'
-    elif state == work_skills.DECLINED:
-        detail += '。この記憶フォルダのスキルは「信頼しない」と答えてあるため、写さない'
-    elif waiting:
-        detail += '。次の会話の開始時に写される: ' + '・'.join(waiting)
+    count = len(work_skills.old_vault_skills(vault))
+    detail = '%d 件残っています。PC のスキルの置き場へ移してください' % count if count else 'ありません'
     return [doctor.item('skills', label, True, detail, required=False)]
 
 
@@ -289,14 +264,12 @@ def prepare_setup(args):
 # ---- setup.py: 雛形 ------------------------------------------------------------
 
 def starter_folders(names):
-    """作るフォルダ [(実名, 雛形のフォルダ名)]。専用スキルの置き場と、案件のフォルダの置き場（<業務フォルダ>/projects/。案件ごとの context.md・rules.md は project_folder.py が作る）。"""
+    """作るフォルダ [(実名, 雛形のフォルダ名)]。案件のフォルダの置き場（<業務フォルダ>/projects/。案件ごとの context.md・rules.md は project_folder.py が作る）。"""
     import vault_names
-    found = [(names.get('skills', 'skills'), 'skills')]
     try:
-        found.append(('%s/projects' % vault_names.business_folder(None, names), 'projects'))
+        return [('%s/projects' % vault_names.business_folder(None, names), 'projects')]
     except Exception:
-        pass
-    return found
+        return []
 
 
 def starter_files(names):
@@ -332,13 +305,12 @@ def _after_line(text, prefix, new_lines):
 
 def starter_text(template_name, text, names):
     """記憶の雛形に、このプラグインの分を足す（記憶の部分の雛形は、そのままの写し）。"""
-    tasks, skills = names.get('tasks', 'tasks.md'), names.get('skills', 'skills')
+    tasks = names.get('tasks', 'tasks.md')
     if template_name == 'index.md':
         text = _after_line(text, '| review-notes.md |', ['| %s | 利用者のタスク（エージェントは書き換えない。例外は許可された範囲だけ） |' % tasks])
-        text = _after_line(text, '| archive/ |', ['| %s/ | あなた専用のスキル（1フォルダ1スキル）。一覧は README |' % skills])
         text = _after_line(text, '| %s |' % tasks, ['| %s | 業務ルール（利用者のもの。エージェントは書き換えない。点検が読む） |' % names.get('business_rules', 'business-rules.md')])
     elif template_name == 'settings.md':
-        text = _after_line(text, '| アーカイブフォルダ |', ['| タスク管理ファイル | %s |' % tasks, '| スキルフォルダ | %s/ |' % skills,
+        text = _after_line(text, '| アーカイブフォルダ |', ['| タスク管理ファイル | %s |' % tasks,
                                                   '| 業務ルール | %s |' % names.get('business_rules', 'business-rules.md')])
         text = _after_line(text, '- （例）除外:', ['- （例）数えない: 家事（足した分類のうち、仕事・学びでないもの）',
                                               '', '足した分類は、仕事・学びとして数える。数えるのは仕事と学びだけで、仕事・学びでない活動は図に入れない。'])

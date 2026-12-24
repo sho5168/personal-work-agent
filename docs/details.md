@@ -41,7 +41,7 @@ Once a week, during the evening memory tidy, `skill-proposal` looks through the 
 Once approved, it proceeds in this order. **Nothing enters the version you use every day until it passes its tests.**
 
 1. **Define passing criteria first**: from the events behind the proposal, write 2–5 conditions of the form "in this situation, behaving like this passes"
-2. **Build the skill**: in the memory folder, at `skills/<name>/SKILL.md` (`skill-template`, `skill-structure`)
+2. **Build the skill**: in this PC's personal skills folder, at `<name>/SKILL.md` (`skill-template`, `skill-structure`)
 3. **Test it**: run it once with fictional data and an unused output location, and mark each condition pass/fail (`skill-test`). If it fails, fix and retry up to twice; if it still fails, it is set aside
 4. **Start using it**: once it passes, it goes into everyday use and is recorded in the decision log
 5. **Check that it worked**: in the following weeks, check the diary for whether the same kind of complaint went down. If nothing changes for two weeks in a row, it proposes reverting or fixing it
@@ -50,9 +50,8 @@ Once approved, it proceeds in this order. **Nothing enters the version you use e
 
 If you find yourself asking for the same thing repeatedly, or correcting the agent, skill proposals will ask: "Shall I turn this into a skill for you?" Just say yes, and the agent creates it inside the conversation. You never touch a file or type a command.
 
-- Personal skills live in the memory folder's `skills/`, one folder per skill (separate from the plugin's built-in skills)
-- At the start of each conversation, their list is automatically passed to the agent, and they are also copied into a form the current entrance can use directly, in its personal-skills location (see the host table below) (`scripts/memory_boot.py`; stop this with the environment variable `WORK_AGENT_SKILL_SYNC=0`). If a different skill with the same name exists on the PC (one without this plugin's copy marker), it is never touched — the agent renames or asks. Symlinked skills are not copied, nor are skills named like a built-in one. Skills are never deleted
-- When the memory folder is accessed through a connector, nothing is copied to the PC; the agent reads the `skills/` list and uses it directly
+- Personal skills live in this PC's personal skills folder for the entrance you use (see the host table below), not in the memory folder
+- They work only on that PC: not in cloud scheduled runs, not on a phone, and they are not carried to other PCs
 
 ## Nested layout (bundles one-memory)
 
@@ -202,7 +201,7 @@ python -X utf8 scripts/setup.py
 - It creates `~/.work-agent/config.json` (location changeable via `WORK_AGENT_CONFIG`) from `examples/config.example.json`. Existing settings are never overwritten without confirmation
 - It creates the initial structure in the memory folder — only what is missing; existing files are never overwritten
   - Top level: `settings.md` (if `設定.md` already exists, `settings.md` is not created), `index.md`, `decisions.md`, `review-notes.md`, `GOAL.md`
-  - Folders (each with a `README.md` containing a "path | what the file is" table and a line on what belongs there): `diary/` (with today's diary), `profile/`, `work/`, `research/`, `archive/`, `skills/`
+  - Folders (each with a `README.md` containing a "path | what the file is" table and a line on what belongs there): `diary/` (with today's diary), `profile/`, `work/`, `research/`, `archive/`
   - Templates live in `templates/` (folder READMEs in `templates/folders/<name>/`)
 - Non-interactive: `python -X utf8 scripts/setup.py --vault <path> --host claude-code --yes`. With `--yes` alone and no `--vault`, it stops instead of choosing a location (you decide where)
 
@@ -330,7 +329,7 @@ python3 -X utf8 -m unittest discover -s tests
 
 ## Status
 
-Version 0.87.1. Public repository (MIT License).
+Version 0.88.0. Public repository (MIT License).
 
 **Working** (verified by automated tests, which run on Linux with Python 3.9 and 3.13, and on Windows with Python 3.13):
 

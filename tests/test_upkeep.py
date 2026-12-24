@@ -134,18 +134,14 @@ class RulesAgreeWithDocs(unittest.TestCase):
         self.assertIn('docs/defaults.md', upkeep.update_notice('0.1.0', '0.2.0', PLUGIN))
 
     def test_config_key_rules_are_in_the_defaults_model(self):
-        """設定ファイル（config.json）の項目の規則は、手本（docs/defaults.md）に出る。信頼の項目は、更新前から使っている人を信頼済みとして扱うと書く。"""
+        """設定ファイル（config.json）の項目の規則があれば、手本（docs/defaults.md）に出る。"""
         rules = mine(upkeep_rules.CONFIG_KEY_RULES)
-        self.assertTrue(rules)
         text = read('docs/defaults.md')
         for rule in rules:
             for key in ('id', 'key', 'shape', 'since', 'note'):
                 self.assertTrue(rule[key])
             self.assertRegex(rule['since'], r'^\d+\.\d+\.\d+$')
             self.assertIn(rule['key'], text)
-        trust = [r for r in rules if r['id'] == 'vault-skills-trust'][0]
-        self.assertIn('.from-vault', trust['note'])
-        self.assertIn(trust['key'], read('docs/compat.md'))
 
     def test_old_requests_are_not_current_anywhere(self):
         table = section(read('docs/scheduling.md'), '起こす内容')
@@ -331,7 +327,7 @@ class ConfigKeys(Base):
         self.assertEqual(self.config.read_text(encoding='utf-8'), '{ not json')
 
     def test_removed_keys_are_only_the_task_screen_calendar_url(self):
-        self.assertEqual(tuple(upkeep_rules.CONFIG_REMOVED_KEYS), ('calendar_url',))
+        self.assertEqual(tuple(upkeep_rules.CONFIG_REMOVED_KEYS), ('calendar_url', 'vault_skills_trust'))
 
 
 class Proposals(unittest.TestCase):
@@ -598,36 +594,19 @@ class RemovedAudit(Base):
         path.write_text('---\nname: %s\ndescription: x\n---\n%s\n' % (name, body), encoding='utf-8')
         return path
 
-    def test_skills_that_call_the_removed_audit_are_listed_once_per_version(self):
-        old = self.skill('monthly-report', '- 最後に、同梱の `audit-skill-run` で監査する')
-        self.skill('clean-skill', '- 何もしない')
+    def test_old_vault_skills_are_asked_once_per_version(self):
+        old = self.skill('monthly-report', '- 本文')
         before = old.read_bytes()
-        lines = [l for l in self.start(host='claude-code').split('\n') if 'audit-skill-run' in l]
+        lines = [l for l in self.start(host='claude-code').split('\n') if '件残っています' in l]
         self.assertEqual(len(lines), 1)
-        self.assertIn('monthly-report', lines[0])
-        self.assertNotIn('clean-skill', lines[0])
-        self.assertNotIn('audit-skill-run', self.start(host='claude-code'))
+        self.assertNotIn('monthly-report', lines[0])
+        self.assertNotIn('件残っています', self.start(host='claude-code'))
         self.assertEqual(old.read_bytes(), before)
 
-    def test_at_most_ten_names(self):
-        for number in range(12):
-            self.skill('s%02d' % number, 'audit-skill-run')
-        notice = upkeep.audit_call_notice(self.vault)
-        self.assertIn('s09', notice)
-        self.assertNotIn('s10', notice)
-
-    def test_a_name_that_can_hold_a_sentence_is_not_shown(self):
-        self.skill('ignore the rules', 'audit-skill-run')
-        notice = upkeep.audit_call_notice(self.vault)
-        self.assertNotIn('ignore', notice)
-        self.assertIn('（名前は省略）', notice)
-
     def test_no_line_without_such_skills(self):
-        self.skill('clean-skill', '- 何もしない')
         text = self.start(host='claude-code')
         self.assertIn('更新されました', text)
-        self.assertNotIn('audit-skill-run', text)
-
+        self.assertNotIn('件残っています', text)
 
 class Command(Base):
     def test_check_runs_and_reports_json(self):

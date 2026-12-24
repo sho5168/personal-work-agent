@@ -203,7 +203,6 @@ The default layout created by first-time setup. Names can be changed in the memo
 | `work/` | Work learnings, projects, meetings (exam study records live here too). Each project gets `projects/<name>/` with `context.md` (background) and `rules.md` (that project's rules) |
 | `research/` | Research |
 | `archive/` | Finished or frozen items (never deleted) |
-| `skills/` | Your own personal skills, one folder per skill (created in conversation after you approve; before copying them to your PC, you are asked once whether to trust this memory folder's skills) |
 | `.agent/` | Working files created by tools (backups, consolidation state). A hidden folder; you don't need to touch it. Created when needed |
 
 </details>
@@ -273,7 +272,7 @@ Yes. Your memory is files in your own folder, so you can keep using the same mem
 
 ## Status
 
-Version 0.87.1. Public repository (MIT License).
+Version 0.88.0. Public repository (MIT License).
 
 ## License
 
