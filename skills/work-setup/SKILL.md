@@ -31,7 +31,7 @@ description: '`setup` のあとに続けて行う、仕事のエージェント�
    2. 毎週の定例や締切（自由入力。例: 「月曜の朝に定例、金曜に週報」）
    3. 予定・メールの扱い（既定は、予定は読む・登録だけ、メールは送らない。1つだけ選ぶカードで、既定を先頭に置く。例: 「予定は読む・登録だけ、メールは送らない（既定）」）
 4. 答えを書く。聞かれていない個人情報は書かない。
-   - 設定ファイル（`settings.md`）: 「口調と呼び方」の該当の欄、「work（仕事）」の欄（保管先）、「接続先」の チャット・メール・予定（ツールに合わせて slack／google-chat／teams、outlook／gmail、outlook／google-calendar）。これで、合う `work-*` の手順書が、選んだ接続先を読む。同じ答えを `~/.work-agent/config.json` の `services` にも書く（こちらで `python3 -X utf8 scripts/setup.py --vault <記憶フォルダ> --yes --chat <slack|google-chat|teams> --mail <gmail|outlook> --calendar <google-calendar|outlook>` を実行する。答えがあった種類だけ付ける。複数はカンマ区切り。記憶フォルダが既にあるときも、書くのは接続先だけ。コネクタ経由の記憶フォルダなら `--connector "<場所の説明>"` を付けて実行する）。「なし」と答えた種類は未設定のまま。未設定のまま接続先が要る手順を始めたら「接続先が未設定です。初回設定（設定を始める）か設定ファイルの services で選んでください」と案内する
+   - 設定ファイル（`settings.md`）: 「口調と呼び方」の該当の欄、「work（仕事）」の欄（保管先）、「接続先」の チャット・メール・予定（ツールに合わせて slack／google-chat／teams、outlook／gmail、outlook／google-calendar）。これで、合う `work-*` の手順書が、選んだ接続先を読む。同じ答えを `~/.work-agent/config.json` の `services` にも書く（こちらで `python3 -X utf8 scripts/setup.py --vault <記憶フォルダ> --yes --chat <slack|google-chat|teams> --mail <gmail|outlook> --calendar <google-calendar|outlook>` を実行する。答えがあった種類だけ付ける。複数はカンマ区切り。記憶フォルダが既にあるときも、書くのは接続先だけ。コネクタ経由の記憶フォルダなら `--connector "<場所の説明>"` を付けて実行する）。「なし」と答えた種類は未設定のまま。`scripts/` を実行できない環境では、設定ファイルの「接続先」だけを書き、`config.json` は飛ばす。未設定のまま接続先が要る手順を始めたら「接続先が未設定です。初回設定（設定を始める）か設定ファイルの services で選んでください」と案内する
    - 業務ルール（`business-rules.md`）: 手順3の答えを、「予定（カレンダー）」「メールの送信」の欄へ書く（選ばれた欄だけ。答えが無い欄は雛形の値のまま。ファイルが無い古い記憶フォルダでは、自動の直しが作る）
    - 仕事のフォルダの案内（既定 `work/README.md`。設定の表にあれば、その実名のフォルダ）: 毎週の定例や締切を、数行で書く（表に1行足す）
    - 決定ログ（実名。既定 `decisions.md`）: 決まったことを「- YYYY-MM-DD [分野] 内容（出どころ: 初期インタビューでの利用者の回答）」の形で足す。推測は「（推測）」と書く
