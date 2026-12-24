@@ -162,9 +162,9 @@ Cuối phần thiết lập ban đầu, danh sách dưới đây được hiện
 
 | Lần chạy định kỳ | Ngày và giờ mặc định | Việc làm |
 |---|---|---|
-| Dọn dẹp bộ nhớ | Ngày làm việc 17:00 | Chuyển những điều học được từ nhật ký, kiểm tra trùng lặp và mâu thuẫn, dựng lại mục lục. Mỗi tuần một lần còn đề xuất một skill riêng từ những việc bạn nhờ lặp lại (đề xuất skill) |
+| Dọn dẹp bộ nhớ | Ngày làm việc 16:45 | Chuyển những điều học được từ nhật ký, kiểm tra trùng lặp và mâu thuẫn, dựng lại mục lục. Mỗi tuần một lần còn đề xuất một skill riêng từ những việc bạn nhờ lặp lại (đề xuất skill) |
 | Kế hoạch hôm nay | Ngày làm việc 8:45 | Chọn từ lịch và các việc trong bộ nhớ chỉ những gì cần hôm nay rồi gửi đến. Cũng nêu các thư cần xử lý (chỉ đọc) |
-| Báo cáo hoạt động hằng tuần | Thứ Hai 9:00 | Biến việc dùng AI của tuần trước thành một trang HTML |
+| Báo cáo hoạt động hằng tuần | Thứ Sáu 17:00 | Biến việc dùng AI của tuần này thành một trang HTML |
 
 ## Cam kết về an toàn
 
@@ -272,7 +272,7 @@ Chúng không chạy. Chạy định kỳ cần ứng dụng đang mở và máy
 
 ## Tình trạng (xác nhận hoạt động)
 
-Phiên bản 0.80.0. Kho mã công khai (giấy phép MIT).
+Phiên bản 0.81.0. Kho mã công khai (giấy phép MIT).
 
 ## Giấy phép
 

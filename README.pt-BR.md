@@ -162,9 +162,9 @@ No fim da configuração inicial, a lista abaixo é mostrada com números. Você
 
 | Execução periódica | Dia e horário padrão | O que faz |
 |---|---|---|
-| Organização da memória | Dias úteis 17:00 | Move o aprendido do diário, verifica duplicados e contradições e refaz o índice. Uma vez por semana também propõe uma habilidade sua a partir do que você pede repetidamente (propostas de habilidades) |
+| Organização da memória | Dias úteis 16:45 | Move o aprendido do diário, verifica duplicados e contradições e refaz o índice. Uma vez por semana também propõe uma habilidade sua a partir do que você pede repetidamente (propostas de habilidades) |
 | Plano de hoje | Dias úteis 8:45 | Escolhe só o que você precisa hoje da agenda e das tarefas na memória e entrega. Também lista os e-mails que pedem ação (somente leitura) |
-| Relatório semanal de atividades | Segundas 9:00 | Transforma o uso de IA da semana passada em uma página HTML |
+| Relatório semanal de atividades | Sextas 17:00 | Transforma o uso de IA desta semana em uma página HTML |
 
 ## Promessas de segurança
 
@@ -272,7 +272,7 @@ Sim. Sua memória são arquivos na sua própria pasta, então você pode continu
 
 ## Situação (verificação de funcionamento)
 
-Versão 0.80.0. Repositório público (licença MIT).
+Versão 0.81.0. Repositório público (licença MIT).
 
 ## Licença
 

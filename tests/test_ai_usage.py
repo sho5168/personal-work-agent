@@ -422,6 +422,26 @@ class LastWeek(unittest.TestCase):
             ai_usage.date, ai_usage_count.date = old_a, old_c
         return code, out.getvalue(), err.getvalue()
 
+    def test_friday_anchor_points_at_the_same_friday_until_the_next_friday_noon(self):
+        from datetime import datetime
+        import ai_usage_count
+        for now, expected in ((datetime(2026, 12, 4, 17, 0), date(2026, 12, 4)), (datetime(2026, 12, 4, 11, 59), date(2026, 11, 27)),
+                              (datetime(2026, 12, 6, 9, 0), date(2026, 12, 4)), (datetime(2026, 12, 7, 9, 0), date(2026, 12, 4)),
+                              (datetime(2026, 12, 10, 23, 0), date(2026, 12, 4))):
+            with self.subTest(now=now):
+                self.assertEqual(ai_usage_count.friday_anchor(now), expected)
+
+    def test_friday_weeks_split_at_17_without_gap_or_overlap(self):
+        import ai_usage_count
+        diary = self.vault / 'diary'
+        diary.mkdir(exist_ok=True)
+        for day, lines in (('2026-11-20', ('- 16:59〜17:00（開発）前の週 — a', '- 17:00〜17:30（開発）今の週 — b')),
+                           ('2026-11-27', ('- 16:00〜16:30（開発）今の週 — c', '- 17:00〜18:00（開発）次の週 — d'))):
+            (diary / (day + '.md')).write_text('## ログ\n' + '\n'.join(lines) + '\n', encoding='utf-8')
+        blocks = ai_usage_count.collect(date(2026, 11, 20), 8, vault=self.vault, cut_hour=17)[0]
+        self.assertEqual([b['label'] for b in blocks], ['今の週', '今の週'])
+        self.assertEqual(ai_usage.totals(blocks)[1], 60)
+
     def test_week_yesterday_on_monday_is_last_week(self):
         code, out, _ = self.run_main(date(2026, 11, 30), '--week', 'yesterday', '--json')   # 月曜の朝。きのう（日曜）を含む週
         self.assertEqual(code, 0)
@@ -450,11 +470,11 @@ class LastWeek(unittest.TestCase):
         target.write_text('done', encoding='utf-8')
         code, out, _ = self.run_main(date(2026, 12, 2), '--week', 'last', '--if-missing', '--json')
         self.assertEqual(code, 0)
-        self.assertEqual(json.loads(out), {'contract': 'ai_usage/1', 'skipped': True, 'reason': '先週ぶんの週次レポートはもう作ってあります'})
+        self.assertEqual(json.loads(out), {'contract': 'ai_usage/1', 'skipped': True, 'reason': 'この期間の週次レポートはもう作ってあります'})
         self.assertEqual(target.read_text(encoding='utf-8'), 'done')
         self.assertEqual([p.name for p in (self.vault / 'reports').iterdir()], ['ai-usage-2026-11-23.html'])
         code, out, _ = self.run_main(date(2026, 12, 2), '--week', 'last', '--if-missing')
-        self.assertEqual(out.strip(), '先週ぶんの週次レポートはもう作ってあります')
+        self.assertEqual(out.strip(), 'この期間の週次レポートはもう作ってあります')
         code, out, _ = self.run_main(date(2026, 12, 2), '--if-missing', '--json')   # --week を省いても先週ぶん
         self.assertTrue(json.loads(out)['skipped'])
 
