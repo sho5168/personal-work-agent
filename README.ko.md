@@ -272,7 +272,7 @@ codex plugin add personal-work-agent@personal-work-agent
 
 ## 상태(동작 확인)
 
-버전 0.84.0. 공개 저장소(MIT 라이선스).
+버전 0.85.0. 공개 저장소(MIT 라이선스).
 
 ## 라이선스
 

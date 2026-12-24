@@ -330,7 +330,7 @@ python3 -X utf8 -m unittest discover -s tests
 
 ## Status
 
-Version 0.84.0. Public repository (MIT License).
+Version 0.85.0. Public repository (MIT License).
 
 **Working** (verified by automated tests, which run on Linux with Python 3.9 and 3.13, and on Windows with Python 3.13):
 
