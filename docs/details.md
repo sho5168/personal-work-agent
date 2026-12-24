@@ -8,7 +8,7 @@ It learns your work from everyday conversations, builds its own skills, and beco
 
 - **Starts with a conversation**: send "Start setup" and answer a few questions. The memory folder and the scheduled runs — the morning plan, memory tidying, the weekly report — are set up for you. No commands, no settings files to write
 - **Grows as you use it**: every conversation records decisions and how you work. In the evening, "dreaming" tidies memory, and once a week it proposes one new skill, or a fix to one, from requests you repeat and complaints (skill proposals); once you approve, it builds and tests it, and uses it from then on only if it passes
-- **Your memory is yours**: memory and skills live as plain text files in a folder you choose. The plugin is the same for everyone; the only difference is the memory folder
+- **Your memory is yours**: memory lives as plain text files in a folder you choose. Skills you create stay in your PC's skill location. The plugin is the same for everyone; only the memory folder and your own skills differ
 - **Stops where it should**: before anything irreversible — deleting, sending, paying — it always shows what it will do and asks first
 - **Four pillars only**: scheduled runs, learning support, skill building, and memory. Each part does one job and they connect through small contracts (`docs/components.md`)
 - **Updates do not leave your settings stale**: after an update, the settings and scheduled runs of people already using it are kept in the current default shape (`docs/defaults.md`) automatically. Anything you changed yourself is never touched (`docs/upkeep.md`)
@@ -25,7 +25,7 @@ The flow by which conversations become memory, and memory grows, has the four st
 
 1. **Read**: when a session starts, the memory folder location, the key points of the settings file, the index, the newest decision-log lines, unresolved review notes, and the writing rules are loaded automatically (`scripts/memory_boot.py`; Claude Code loads it through the plugin's `hooks/hooks.json`, and Antigravity, Codex, and Cursor load it through their own hooks). When the memory folder is connector-based, connector read/write rules are loaded instead. On top of that, for each request, up to 3 lines of possibly related memory are handed over in advance from an index that `scripts/memory_compile.py` builds incrementally (at night and after each append) into a per-device SQLite file under `~/.work-agent/index/` — outside the memory folder, so it is never synced; falls back to `.agent/build/index.json` if SQLite is unusable (`scripts/memory_recall.py`; they are only candidates, so wrong ones are ignored; set the environment variable `WORK_AGENT_RECALL=0` to stop it)
 2. **Write**: during a conversation, decisions, preferences, and anything you say "remember" go to the top of `decisions.md`; facts about you go to `profile/`; and at the end of a turn, a log line goes into that day's `diary/` — all written on the spot
-3. **Tidy memory (evening, `dreaming`)**: moves learnings from diary logs into `profile/` and elsewhere, checks for duplication, bloat, and contradictions, and rebuilds the index. Contradictions between records go into the review notes and are asked about in the next morning's "today's plan". Conversations whose writing was missed are found in the local conversation logs and added to the diary (`scripts/diary_backfill.py`; Claude Code only; full conversation text is never stored)
+3. **Tidy memory (evening, `dreaming`)**: moves learnings from diary logs into `profile/` and elsewhere, checks for duplication, bloat, and contradictions, and rebuilds the index. Contradictions between records go into the review notes and are asked about in the next morning's "today's plan". Conversations whose writing was missed are found in the local conversation logs and added to the diary (`scripts/diary_backfill.py`; Claude Code and Codex only; full conversation text is never stored)
 4. **Grow (skill proposals, weekly, `skill-proposal`)**: once a week, inside memory tidying, proposes one new skill or one fix to a skill; once approved, it builds it, tests it, and starts using it only if it passes (see "Skill proposals" below)
 
 How to schedule the runs (the desktop apps' schedules: Claude, Codex, Antigravity — just ask the agent to "set up scheduled runs" and it creates them) is in `docs/scheduling.md`. The rules for reading and writing memory are in `skills/memory-conventions`. To stop just the automatic session-start loading, set the environment variable `WORK_AGENT_MEMORY_BOOT=0`.
@@ -167,7 +167,7 @@ Differences:
 - If the setup script cannot write the config file because of the app's safety sandbox, the agent writes the printed contents directly
 - Health check: `python3 -X utf8 scripts/doctor.py --host antigravity`
 
-Not available: conversation-log backfill (`diary_backfill.py`) is Claude Code only.
+Not available: conversation-log backfill (`diary_backfill.py`) is Claude Code and Codex only.
 
 ### Claude Code
 
@@ -230,12 +230,12 @@ Reading conversation logs (for diary backfill) and fetching calendar events are 
 |---|---|---|---|
 | `claude-code` | `~/.claude/skills` (under `CLAUDE_CONFIG_DIR` if set) | the plugin's `hooks/hooks.json`; if the hook does not run, the agent reads it itself following `agent-core` | Yes |
 | `antigravity` | `~/.gemini/config/skills` | root `hooks.json` (confirmed; macOS app); otherwise the agent reads it itself following `rules/AGENTS.md` | No |
-| `codex` | `~/.agents/skills` | `hooks/codex.json` (only after the user trusts it once); otherwise the agent reads it itself following `agent-core` | No |
+| `codex` | `~/.agents/skills` | `hooks/codex.json` (only after the user trusts it once); otherwise the agent reads it itself following `agent-core` | Yes |
 | `cursor` | `~/.cursor/skills` | `hooks/cursor.json` (unverified on a real machine); otherwise the agent follows `agent-core` and reads it itself | No |
 
-`memory_boot.py` accepts `--host <entrance>` and `--format <claude|antigravity|cursor>` (default: the configured host). Reading conversation logs works on Claude Code only; on other entrances it stops with a reason (`diary_backfill.py` returns `ok: false`) and writing during the conversation is the baseline.
+`memory_boot.py` accepts `--host <entrance>` and `--format <claude|antigravity|cursor>` (default: the configured host). Reading conversation logs works on Claude Code and Codex only; on other entrances it stops with a reason (`diary_backfill.py` returns `ok: false`) and writing during the conversation is the baseline.
 
-- Conversation logs (claude-code only) are read from `~/.claude/projects/<project>/*.jsonl` (under `CLAUDE_CONFIG_DIR` if set)
+- Conversation logs (claude-code and codex) are read from `~/.claude/projects/<project>/*.jsonl` (under `CLAUDE_CONFIG_DIR` if set) and from `sessions/` and `archived_sessions/` under `~/.codex` (under `CODEX_HOME` if set)
 - Calendar events: a skill (the agent) reads them from the connected calendar service and places them in a JSON file (the `paths.calendar_events` setting). The scripts never call external services themselves
 
 ##### Claude Code hooks (`hooks/hooks.json`)
@@ -266,8 +266,6 @@ Differences:
 - Health check: `python3 -X utf8 scripts/doctor.py --host codex`
 - The session-start hook runs `scripts/hook.py`, which delivers project procedures and other instructions that must sit outside the memory folder's data boundary, separately from the folder's contents. The same applies to Claude Code, Cursor, Antigravity and the manual `--print` path
 
-Not available: conversation-log backfill (`diary_backfill.py`) is Claude Code only.
-
 ### Cursor
 
 It works as a Cursor plugin. `.cursor-plugin/plugin.json` at the repository root is the definition; it loads the skills from `skills/` and the session-start hook from `hooks/cursor.json`. It is not in the Cursor Marketplace yet, so you place it in a local folder.
@@ -282,7 +280,7 @@ Differences:
 
 - The session-start hook (`hooks/cursor.json`) passes the memory folder's key points as `additional_context`. How Cursor handles it is unverified on a real machine. If nothing is injected, the agent follows the `agent-core` skill and runs `hook.py session-start --host cursor --print` itself
 - Your own personal skills are copied to `~/.cursor/skills`
-- Re-reading conversation logs (`diary_backfill.py`) works only on Claude Code
+- Re-reading conversation logs (`diary_backfill.py`) works only on Claude Code and Codex
 
 ## For developers
 

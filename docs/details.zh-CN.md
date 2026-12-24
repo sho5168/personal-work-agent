@@ -8,7 +8,7 @@
 
 - **从对话开始**：只需发送“开始设置”并回答问题，存放记忆的文件夹，以及每天早上的日程、晚上的整理、每周报告等定期任务就都准备好了。无需输入命令，也无需编写设置文件
 - **越用越成长**：每次对话都会记住你的决定和做事方式。傍晚用“dreaming”整理记忆，并且每周一次根据你反复拜托的事和不满，提出一个新技能或一处技能修改（技能提案）；经你同意后自己制作并测试，通过了才会从下次起使用
-- **记忆属于你自己**：记忆和技能保存为你所选文件夹中的普通文本文件。插件对每个人都一样，不同的只有记忆文件夹
+- **记忆属于你自己**：记忆保存为你所选文件夹中的普通文本文件。自制技能放在这台电脑的技能目录。插件对每个人都一样，不同的只有记忆文件夹和自制技能
 - **该停的地方一定会停**：在删除、发送、付款等无法撤销的操作之前，一定会先展示内容并请你确认
 - **只有四根支柱**：定期任务・学习支持・技能开发・记忆。每个部件只做一件事，通过小小的约定相连（`docs/components.md`）
 - **更新后设置不会过时**：更新之后，已在使用的人的设置和定期任务会自动保持为当前的默认形态（`docs/defaults.md`）。用户自己改过的内容不会被动（`docs/upkeep.md`）
@@ -25,7 +25,7 @@
 
 1. **读取**：会话开始时，记忆文件夹的位置、设置文件的要点、目录、决定日志的最新几行、确认备忘中未解决的事项，以及写入规则，会自动载入（`scripts/memory_boot.py`。Claude Code 通过插件的 `hooks/hooks.json`、Antigravity・Codex・Cursor 通过各自入口的钩子载入）。记忆文件夹通过连接器访问时，载入的是通过连接器读取的规则
 2. **写入**：对话中，已决定的事项、偏好和"请记住"的内容写到 `decisions.md` 的开头；与本人工作相关的内容写到 `profile/`；每轮结束时写入 `diary/` 日记的"日志"一节，当场完成
-3. **整理记忆（傍晚・`dreaming`）**：把日记日志中的收获移入 `profile/` 等位置，检查重复、臃肿和矛盾，并重建目录。记录之间的不一致会写进确认备忘，第二天早上在"今日日程"中询问你。漏写的对话，会从本地的对话日志中查找并补进日记（`scripts/diary_backfill.py`。仅限 Claude Code。不保存对话全文）
+3. **整理记忆（傍晚・`dreaming`）**：把日记日志中的收获移入 `profile/` 等位置，检查重复、臃肿和矛盾，并重建目录。记录之间的不一致会写进确认备忘，第二天早上在"今日日程"中询问你。漏写的对话，会从本地的对话日志中查找并补进日记（`scripts/diary_backfill.py`。仅限 Claude Code 和 Codex。不保存对话全文）
 4. **培养（技能提案・每周一次・`skill-proposal`）**：每周在整理记忆时提出一个新技能或一处修改；经同意后制作并测试，只使用通过的（见下面的“技能提案”）
 
 夜间和早晨的唤醒方式（Claude、Codex、Antigravity 桌面应用的定期任务。只要说"帮我设置定期任务"，智能体就会创建）见 `docs/scheduling.md`。记忆读写的规范见 `skills/memory-conventions`。想停用时，设置环境变量 `WORK_AGENT_MEMORY_BOOT=0`（只会停止会话开始时的自动载入）。
@@ -150,7 +150,7 @@ python3 -X utf8 ~/.gemini/config/plugins/personal-work-agent/scripts/setup.py --
 - 首次设置的脚本因安全功能无法写入设置文件时，由智能体直接写入显示出来的内容
 - 检查用 `python3 -X utf8 scripts/doctor.py --host antigravity`
 
-做不到的事：对话日志的补读（`diary_backfill.py`）仅限 Claude Code。
+做不到的事：对话日志的补读（`diary_backfill.py`）仅限 Claude Code 和 Codex。
 
 ### 在 Claude Code 中使用
 
@@ -213,12 +213,12 @@ python -X utf8 scripts/setup.py
 |---|---|---|---|
 | `claude-code` | `~/.claude/skills`（有 `CLAUDE_CONFIG_DIR` 时在其下） | 插件的 `hooks/hooks.json`。钩子没有运行时，按照 `agent-core` 自己读取 | 可以 |
 | `antigravity` | `~/.gemini/config/skills` | 根目录的 `hooks.json`（已确认。macOS 应用）。没有时按照 `rules/AGENTS.md` 自己读取 | 不可以 |
-| `codex` | `~/.agents/skills` | `hooks/codex.json`（仅在用户信任一次后生效）。没有时按照 `agent-core` 自己读取 | 不可以 |
+| `codex` | `~/.agents/skills` | `hooks/codex.json`（仅在用户信任一次后生效）。没有时按照 `agent-core` 自己读取 | 可以 |
 | `cursor` | `~/.cursor/skills` | `hooks/cursor.json`（尚未实机验证）。没有时按 `agent-core` 自己读取 | 不能 |
 
-`memory_boot.py` 接受 `--host <入口>` 和 `--format <claude|antigravity|cursor>`（省略时用设置中的 host）。对话日志的读取只有 Claude Code 能做，其他入口会附上理由停止（`diary_backfill.py` 返回 `ok: false`），以对话中的写入为基本方式。
+`memory_boot.py` 接受 `--host <入口>` 和 `--format <claude|antigravity|cursor>`（省略时用设置中的 host）。对话日志的读取只有 Claude Code 和 Codex 能做，其他入口会附上理由停止（`diary_backfill.py` 返回 `ok: false`），以对话中的写入为基本方式。
 
-- 对话记录的读取来源（仅 claude-code）：`~/.claude/projects/<项目>/*.jsonl`（有 `CLAUDE_CONFIG_DIR` 时在其下）
+- 对话记录的读取来源（claude-code 和 codex）：`~/.claude/projects/<项目>/*.jsonl`（有 `CLAUDE_CONFIG_DIR` 时在其下），以及 `~/.codex` 下的 `sessions/`・`archived_sessions/`（有 `CODEX_HOME` 时在其下）
 - 日程的获取：操作手册（智能体）从日程的连接目标读取，放进 JSON 文件（设置 `paths.calendar_events`）。脚本不调用外部服务
 
 ##### Claude Code 的 hooks（`hooks/hooks.json`）
@@ -249,8 +249,6 @@ codex plugin add personal-work-agent@personal-work-agent
 - 检查用 `python3 -X utf8 scripts/doctor.py --host codex`
 - 会话开始的钩子会运行 `scripts/hook.py`，把项目的操作手册等必须放在记忆文件夹数据边界之外的指示，与文件夹内容分开送达。Claude Code、Cursor、Antigravity 和手动的 `--print` 路径也一样
 
-做不到的事：对话日志的补读（`diary_backfill.py`）仅限 Claude Code。
-
 ### 在 Cursor 中使用
 
 可以作为 Cursor 的插件使用。仓库根目录的 `.cursor-plugin/plugin.json` 是定义文件，技能读取 `skills/`，会话开始的钩子读取 `hooks/cursor.json`。目前还没有上架 Cursor 的插件市场，所以放到本地文件夹中使用。
@@ -265,7 +263,7 @@ git clone https://github.com/sho5168/personal-work-agent ~/.cursor/plugins/local
 
 - 会话开始的钩子（`hooks/cursor.json`）会把记忆文件夹的要点作为 `additional_context` 传入。Cursor 一侧的行为尚未实机验证。如果没有传入，智能体会按 `agent-core` 的操作手册自己运行 `hook.py session-start --host cursor --print` 来读取
 - 专属技能的复制目标是 `~/.cursor/skills`
-- 重新读取对话日志（`diary_backfill.py`）仅限 Claude Code
+- 重新读取对话日志（`diary_backfill.py`）仅限 Claude Code 和 Codex
 
 ## 面向开发者
 

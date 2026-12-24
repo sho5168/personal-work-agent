@@ -8,7 +8,7 @@
 
 - **從對話開始**：只需發送「開始設定」並回答問題，存放記憶的資料夾，以及每天早上的行程、晚上的整理、每週報告等定期任務就都準備好了。無需輸入指令，也無需編寫設定檔案
 - **越用越成長**：每次對話都會記住你的決定和做事方式。傍晚用「dreaming」整理記憶，並且每週一次根據你反覆拜託的事和不滿，提出一個新技能或一處技能修改（技能提案）；經你同意後自己製作並測試，通過了才會從下次起使用
-- **記憶屬於你自己**：記憶和技能保存為你所選資料夾中的普通文字檔案。外掛對每個人都一樣，不同的只有記憶資料夾
+- **記憶屬於你自己**：記憶保存為你所選資料夾中的普通文字檔案。自製技能放在這台電腦的技能目錄。外掛對每個人都一樣，不同的只有記憶資料夾和自製技能
 - **該停的地方一定會停**：在刪除、發送、付款等無法撤銷的操作之前，一定會先展示內容並請你確認
 - **只有四根支柱**：定期任務・學習支援・技能開發・記憶。每個部件只做一件事，透過小小的約定相連（`docs/components.md`）
 - **更新後設定不會過時**：更新之後，已在使用者的設定和定期任務會自動維持為目前的預設形態（`docs/defaults.md`）。使用者自己改過的內容不會被動（`docs/upkeep.md`）
@@ -25,7 +25,7 @@
 
 1. **讀取**：會話開始時，記憶資料夾的位置、設定檔案的要點、目錄、決定日誌的最新幾行、確認備忘中未解決的事項，以及寫入規則，會自動載入（`scripts/memory_boot.py`。Claude Code 透過外掛的 `hooks/hooks.json`、Antigravity・Codex・Cursor 透過各自入口的掛鉤載入）。記憶資料夾透過連接器訪問時，載入的是透過連接器讀取的規則
 2. **寫入**：對話中，已決定的事項、偏好和"請記住"的內容寫到 `decisions.md` 的開頭；與本人工作相關的內容寫到 `profile/`；每輪結束時寫入 `diary/` 日記的"日誌"一節，當場完成
-3. **整理記憶（傍晚・`dreaming`）**：把日記日誌中的收獲移入 `profile/` 等位置，檢查重複、臃腫和矛盾，並重建目錄。記錄之間的不一致會寫進確認備忘，第二天早上在"今日行程"中詢問你。漏寫的對話，會從本地的對話日誌中查找並補進日記（`scripts/diary_backfill.py`。僅限 Claude Code。不保存對話全文）
+3. **整理記憶（傍晚・`dreaming`）**：把日記日誌中的收獲移入 `profile/` 等位置，檢查重複、臃腫和矛盾，並重建目錄。記錄之間的不一致會寫進確認備忘，第二天早上在"今日行程"中詢問你。漏寫的對話，會從本地的對話日誌中查找並補進日記（`scripts/diary_backfill.py`。僅限 Claude Code 和 Codex。不保存對話全文）
 4. **培養（技能提案・每週一次・`skill-proposal`）**：每週在整理記憶時提出一個新技能或一處修改；經同意後製作並測試，只使用通過的（見下面的「技能提案」）
 
 夜間和早晨的喚醒方式（Claude、Codex、Antigravity 桌面應用的定期任務。只要說"幫我設定定期任務"，智慧代理就會創建）見 `docs/scheduling.md`。記憶讀寫的規範見 `skills/memory-conventions`。想停用時，設定環境變量 `WORK_AGENT_MEMORY_BOOT=0`（只會停止會話開始時的自動載入）。
@@ -150,7 +150,7 @@ python3 -X utf8 ~/.gemini/config/plugins/personal-work-agent/scripts/setup.py --
 - 首次設定的腳本因安全功能無法寫入設定檔案時，由智慧代理直接寫入顯示出來的內容
 - 檢查用 `python3 -X utf8 scripts/doctor.py --host antigravity`
 
-做不到的事：對話日誌的補讀（`diary_backfill.py`）僅限 Claude Code。
+做不到的事：對話日誌的補讀（`diary_backfill.py`）僅限 Claude Code 和 Codex。
 
 ### 在 Claude Code 中使用
 
@@ -213,12 +213,12 @@ python -X utf8 scripts/setup.py
 |---|---|---|---|
 | `claude-code` | `~/.claude/skills`（有 `CLAUDE_CONFIG_DIR` 時在其下） | 外掛的 `hooks/hooks.json`。掛鉤沒有執行時，按照 `agent-core` 自己讀取 | 可以 |
 | `antigravity` | `~/.gemini/config/skills` | 根目錄的 `hooks.json`（已確認。macOS 應用程式）。沒有時按照 `rules/AGENTS.md` 自己讀取 | 不可以 |
-| `codex` | `~/.agents/skills` | `hooks/codex.json`（僅在使用者信任一次後生效）。沒有時按照 `agent-core` 自己讀取 | 不可以 |
+| `codex` | `~/.agents/skills` | `hooks/codex.json`（僅在使用者信任一次後生效）。沒有時按照 `agent-core` 自己讀取 | 可以 |
 | `cursor` | `~/.cursor/skills` | `hooks/cursor.json`（尚未實機驗證）。沒有時按 `agent-core` 自己讀取 | 不能 |
 
-`memory_boot.py` 接受 `--host <入口>` 和 `--format <claude|antigravity|cursor>`（省略時用設定中的 host）。對話日誌的讀取只有 Claude Code 能做，其他入口會附上理由停止（`diary_backfill.py` 返回 `ok: false`），以對話中的寫入為基本方式。
+`memory_boot.py` 接受 `--host <入口>` 和 `--format <claude|antigravity|cursor>`（省略時用設定中的 host）。對話日誌的讀取只有 Claude Code 和 Codex 能做，其他入口會附上理由停止（`diary_backfill.py` 返回 `ok: false`），以對話中的寫入為基本方式。
 
-- 對話記錄的讀取來源（僅 claude-code）：`~/.claude/projects/<項目>/*.jsonl`（有 `CLAUDE_CONFIG_DIR` 時在其下）
+- 對話記錄的讀取來源（claude-code 和 codex）：`~/.claude/projects/<項目>/*.jsonl`（有 `CLAUDE_CONFIG_DIR` 時在其下），以及 `~/.codex` 下的 `sessions/`・`archived_sessions/`（有 `CODEX_HOME` 時在其下）
 - 行程的獲取：操作手冊（智慧代理）從行程的連接目標讀取，放進 JSON 檔案（設定 `paths.calendar_events`）。腳本不調用外部服務
 
 ##### Claude Code 的 hooks（`hooks/hooks.json`）
@@ -249,8 +249,6 @@ codex plugin add personal-work-agent@personal-work-agent
 - 檢查用 `python3 -X utf8 scripts/doctor.py --host codex`
 - 會話開始的掛鉤會執行 `scripts/hook.py`，把專案的操作手冊等必須放在記憶資料夾資料邊界之外的指示，與資料夾內容分開送達。Claude Code、Cursor、Antigravity 和手動的 `--print` 路徑也一樣
 
-做不到的事：對話日誌的補讀（`diary_backfill.py`）僅限 Claude Code。
-
 ### 在 Cursor 中使用
 
 可以作為 Cursor 的外掛使用。儲存庫根目錄的 `.cursor-plugin/plugin.json` 是定義檔案，技能讀取 `skills/`，會話開始的掛鉤讀取 `hooks/cursor.json`。目前還沒有上架 Cursor 的外掛市場，所以放到本地資料夾中使用。
@@ -265,7 +263,7 @@ git clone https://github.com/sho5168/personal-work-agent ~/.cursor/plugins/local
 
 - 會話開始的掛鉤（`hooks/cursor.json`）會把記憶資料夾的要點作為 `additional_context` 傳入。Cursor 一側的行為尚未實機驗證。如果沒有傳入，智慧代理會按 `agent-core` 的操作手冊自己執行 `hook.py session-start --host cursor --print` 來讀取
 - 專屬技能的複製目標是 `~/.cursor/skills`
-- 重新讀取對話日誌（`diary_backfill.py`）僅限 Claude Code
+- 重新讀取對話日誌（`diary_backfill.py`）僅限 Claude Code 和 Codex
 
 ## 面向開發者
 

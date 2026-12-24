@@ -44,7 +44,7 @@ Pasang, lalu ucapkan "mulai pengaturan". Ia mempelajari cara Anda bekerja, tumbu
 
 ### ⏰ Eksekusi terjadwal
 
-Rencana pagi, perapian memori di sore hari, dan laporan mingguan tiba sendiri pada waktu yang ditentukan.
+Rencana pagi, perapian memori, dan laporan mingguan tiba sendiri pada waktu yang ditentukan. Di aplikasi yang punya tugas terjadwal di cloud, semuanya berjalan meski PC ditutup.
 
 </td>
 <td width="50%" valign="top">
@@ -174,6 +174,7 @@ Di akhir pengaturan awal, daftar di bawah ditampilkan dengan nomor. Anda cukup m
 - **Tidak menghentikan percakapan**: hook awal sesi dan skrip dibuat agar tidak menghentikan percakapan pada kegagalan apa pun
 - **Semua topik diingat**: pekerjaan, pembelajaran, dan kehidupan pribadi. Yang sensitif masuk ke folder khusus seperti `private/`; "jangan ingat ini" / "lupakan" dan pengaturan folder serta kata yang tidak dicatat dihormati
 - **Aturan bisnis Anda yang menentukan, dan yang bisa dicek dicek tepat sebelum alat dijalankan**: aturan seperti penerima surel, perubahan kalender, dan operasi yang perlu konfirmasi Anda tulis sendiri di `business-rules.md`; agen maupun usulan skill tidak mengubahnya. Sebelum alat MCP (surel, kalender, dll.) berjalan, hook pemeriksa membaca berkas yang sama lalu memblokir atau meminta konfirmasi (Claude Code, Codex, Cursor; pagar pengaman, bukan batas keamanan penuh)
+- **Folder memori hanya berisi catatan dan dokumen**: tanpa kode (skrip atau program). Skill buatan sendiri juga tidak disimpan di sana, melainkan di lokasi skill pada PC Anda
 
 Sumber acuan aturan adalah `skills/agent-core/SKILL.md`.
 
@@ -201,7 +202,7 @@ Ini tata letak bawaan yang dibuat oleh pengaturan awal. Namanya bisa diubah pada
 | `profile/` | Hal tentang pekerjaan pribadi (cara kerja, preferensi, gaya kerja, orang yang terlibat) |
 | `work/` | Pelajaran kerja, perkara, rapat (catatan belajar sertifikasi juga di sini). Setiap perkara punya `projects/<nama>/` berisi `context.md` (konteks) dan `rules.md` (aturan perkara itu) |
 | `research/` | Riset |
-| `archive/` | Yang sudah selesai atau dibekukan (tidak dihapus) |
+| `archive/` | Yang sudah selesai atau dibekukan (tidak dihapus). Isi sebelum ditulis ulang oleh perapian memori disimpan di `pending-delete/`, dan agenda hari ini menanyakan apakah boleh dihapus |
 | `.agent/` | Berkas di balik layar yang dibuat oleh alat (cadangan, status perapian, dan lain-lain). Folder tersembunyi yang tidak perlu disentuh pengguna. Dibuat saat digunakan |
 
 </details>

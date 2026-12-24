@@ -45,7 +45,7 @@ Install it and say "Start setup". It learns how you work, grows with you, and le
 
 ### ⏰ Scheduled runs
 
-The morning plan, an evening memory tidy-up and a weekly report arrive on their own at set times.
+The morning plan, memory tidy-up and weekly report arrive on their own at set times. In apps with cloud scheduled runs, they work even when your PC is closed.
 
 </td>
 <td width="50%" valign="top">
@@ -175,6 +175,7 @@ At the end of first-time setup, the list below is shown with numbers. You only p
 - **Never blocks the conversation**: the session-start hook and the scripts are built so that no failure stops the conversation
 - **Every topic is remembered**: work, learning and private life alike. Sensitive content goes into a dedicated folder such as `private/`; "don't remember this" / "forget it" and the settings' not-to-record folders and words are respected
 - **Business rules are yours, and what can be checked is checked right before a tool runs**: rules such as mail recipients, calendar changes and operations that need confirmation are written by you in `business-rules.md`; neither the agent nor skill proposals edits it. Before an MCP tool (mail, calendar, etc.) runs, a pre-tool hook reads the same file and blocks it or asks for confirmation (Claude Code, Codex, Cursor; a guardrail, not a full security boundary)
+- **Only records and documents go in the memory folder**: no code (scripts or programs). Skills you create also stay out of it, in your PC's skill location
 
 The canonical rules are in `skills/agent-core/SKILL.md`.
 
@@ -202,7 +203,7 @@ The default layout created by first-time setup. Names can be changed in the memo
 | `profile/` | About you at work (working style, preferences, people you work with) |
 | `work/` | Work learnings, projects, meetings (exam study records live here too). Each project gets `projects/<name>/` with `context.md` (background) and `rules.md` (that project's rules) |
 | `research/` | Research |
-| `archive/` | Finished or frozen items (never deleted) |
+| `archive/` | Finished or frozen items (never deleted). Text that memory tidy-up rewrites is kept in `pending-delete/`, and today's plan asks you whether it can be deleted |
 | `.agent/` | Working files created by tools (backups, consolidation state). A hidden folder; you don't need to touch it. Created when needed |
 
 </details>

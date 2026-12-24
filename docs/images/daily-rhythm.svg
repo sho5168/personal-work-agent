@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="960" height="480" viewBox="0 0 960 480" role="img" aria-labelledby="t d" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
 <title id="t">A day in the life of the agent</title>
-<desc id="d">Morning: briefing reads your memory. Daytime: chats write decisions into memory. Night: dreaming tidies memory. Every week it builds a new skill.</desc>
+<desc id="d">Morning: briefing reads your memory. Daytime: chats write decisions into memory. Night: dreaming tidies memory. Every week it suggests one skill.</desc>
 <style>
 :root{--bg:#f6f5f1;--fg:#1f1f1f;--muted:#6b6b6b;--line:#555;--sp:#e9e6f3;--sg:#e3f0e6;--sr:#f6e2de;--card:#ffffff}
 @media (prefers-color-scheme: dark){:root{--bg:#17181c;--fg:#ececec;--muted:#a3a3a3;--line:#9a9a9a;--sp:#2b2742;--sg:#1f3326;--sr:#3a2422;--card:#23252b}}
@@ -39,7 +39,7 @@ text{font-family:-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif;fill:va
 <path d="M520 332 L520 372" fill="none" stroke="var(--line)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m-line)"/>
 <path d="M830 428 A18 18 0 1 1 840 395" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" marker-end="url(#m-white)"/>
 </g>
-<text x="492" y="62" font-size="18" text-anchor="middle" class="b">Every week: builds a new skill</text>
+<text x="492" y="62" font-size="18" text-anchor="middle" class="b">Every week: suggests one skill</text>
 <text x="150" y="288" font-size="24" text-anchor="middle" class="b">Morning</text>
 <text x="150" y="316" font-size="17" text-anchor="middle">Briefing: today's plan</text>
 <text x="480" y="288" font-size="24" text-anchor="middle" class="b">During the day</text>

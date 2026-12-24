@@ -44,7 +44,7 @@ Cài đặt rồi nói "bắt đầu thiết lập". Nó học cách bạn làm 
 
 ### ⏰ Chạy định kỳ
 
-Kế hoạch buổi sáng, dọn dẹp bộ nhớ buổi chiều và báo cáo tuần tự động gửi đến đúng giờ đã đặt.
+Kế hoạch buổi sáng, dọn dẹp bộ nhớ và báo cáo tuần tự động gửi đến đúng giờ đã đặt. Với ứng dụng có tác vụ định kỳ trên đám mây, chúng vẫn chạy khi máy đã đóng.
 
 </td>
 <td width="50%" valign="top">
@@ -174,6 +174,7 @@ Cuối phần thiết lập ban đầu, danh sách dưới đây được hiện
 - **Không làm gián đoạn trò chuyện**: các hook lúc bắt đầu phiên và các script được làm sao cho dù lỗi ở đâu cũng không làm dừng cuộc trò chuyện
 - **Mọi chủ đề đều được ghi nhớ**: công việc, học tập và đời tư. Nội dung nhạy cảm vào thư mục riêng như `private/`; lệnh "đừng nhớ chuyện này" / "quên đi" và các thiết lập thư mục, từ không ghi lại được tôn trọng
 - **Quy tắc nghiệp vụ do bạn quyết định, phần kiểm tra được sẽ được kiểm tra ngay trước khi công cụ chạy**: các quy tắc như người nhận thư, thay đổi lịch và thao tác cần xác nhận do bạn viết trong `business-rules.md`; tác tử và đề xuất skill đều không sửa. Trước khi một công cụ MCP (thư, lịch, v.v.) chạy, hook kiểm tra đọc cùng tệp đó rồi chặn hoặc yêu cầu xác nhận (Claude Code, Codex, Cursor; chỉ là lan can, không phải ranh giới bảo mật đầy đủ)
+- **Thư mục bộ nhớ chỉ chứa ghi chép và tài liệu**: không đặt mã (script, chương trình). Skill tự tạo cũng không để ở đó mà để ở nơi chứa skill của máy
 
 Nguồn gốc của các quy tắc là `skills/agent-core/SKILL.md`.
 
@@ -201,7 +202,7 @@ Nguồn gốc của các quy tắc là `skills/agent-core/SKILL.md`.
 | `profile/` | Những điều về công việc của bản thân (cách làm việc, sở thích, thói quen làm việc, những người liên quan) |
 | `work/` | Điều học được trong công việc, vụ việc, cuộc họp (cả ghi chép học chứng chỉ cũng ở đây). Mỗi vụ việc có `projects/<tên>/` gồm `context.md` (bối cảnh) và `rules.md` (quy tắc của vụ việc đó) |
 | `research/` | Tìm hiểu, nghiên cứu |
-| `archive/` | Những thứ đã xong hoặc đã đóng băng (không xóa) |
+| `archive/` | Những thứ đã xong hoặc đã đóng băng (không xóa). Nội dung trước khi dọn dẹp bộ nhớ viết lại được giữ trong `pending-delete/`, và lịch hôm nay sẽ hỏi có được xóa không |
 | `.agent/` | Các tệp hậu trường do công cụ tạo ra (sao lưu, trạng thái sắp xếp, v.v.). Là thư mục ẩn, người dùng không cần chạm vào. Được tạo khi dùng đến |
 
 </details>

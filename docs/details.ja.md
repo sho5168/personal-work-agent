@@ -8,7 +8,7 @@
 
 - **会話で始まる**：「設定を始める」と送って質問に答えるだけで、記憶を置くフォルダと、毎朝の予定・記憶整理・週次レポートなどの定期実行がそろう。コマンドも設定ファイルも書かない
 - **使うほど育つ**：会話のたびに、決めたことや仕事の進め方を記憶する。夕方は「記憶整理」で記憶を整理し、週に1回は繰り返しの依頼や不満から、専用スキルの新規作成か手直しを1件提案する（スキル提案）。承認されたら自分で作ってテストし、問題がなければ次から使う
-- **記憶は自分のもの**：記憶とスキルは、利用者が選んだフォルダの普通のテキストファイルに残る。プラグインは誰にとっても同じで、違いは記憶フォルダだけ
+- **記憶は自分のもの**：記憶は、利用者が選んだフォルダの普通のテキストファイルに残る。自作スキルは、そのPCのスキルの置き場に置く。プラグインは誰にとっても同じで、違いは記憶フォルダと自作スキルだけ
 - **止まるべき所で止まる**：削除・送信・支払いなど取り消せない操作の前には、必ず内容を示して確かめる
 - **4本の柱だけ**：定期実行・学習支援・スキル開発・記憶関連。部品は1つの仕事だけをして、小さな約束でつながる（`docs/components.md`）
 - **更新しても設定が古くならない**：更新のあと、すでに使っている人の設定や定期実行は、いまの既定の形（`docs/defaults.md`）に自動で保たれる。利用者が自分で変えたものは直さない（`docs/upkeep.md`）
@@ -25,7 +25,7 @@
 
 1. **読む**：セッションを始めると、記憶フォルダの場所・設定ファイルの要点・目次・決定ログの新しい行・確認メモの未解決・書く規則が、自動で入る（`scripts/memory_boot.py`。Claude Code はプラグインの `hooks/hooks.json`、Antigravity・Codex・Cursor は各入口のフックで入る）。記憶フォルダがコネクタ経由のときは、コネクタで読む規則が入る。さらに、依頼のたびに、索引（夜と追記のあとに `scripts/memory_compile.py` が、このPCの `~/.work-agent/index/` の SQLite へ、変わったファイルだけの差分で作る。記憶フォルダの外なので同期されない。SQLite が使えないときは `.agent/build/index.json`）から関係しそうな記憶の行を最大3行だけ先回りで渡す（`scripts/memory_recall.py`。この先回りは Claude Code と Codex だけで動く。候補なので外れていたら無視される。止めるには環境変数 `WORK_AGENT_RECALL=0`）
 2. **書く**：会話中に、決まったこと・好み・「覚えて」は `decisions.md` の先頭へ、本人の仕事のことは `profile/` へ、ターンの終わりに `diary/` の日記の「ログ」節へ、その場で書く
-3. **記憶整理（夕方・`dreaming`）**：日記のログから学びを `profile/` などへ移し、重複・肥大・矛盾を点検して、目次を作り直す。記録の食い違いは確認メモに書き、翌朝の「今日の予定」で利用者に聞く。書き忘れた会話は、ローカルの会話ログから探して日記に補う（`scripts/diary_backfill.py`。Claude Code のみ。会話の全文は保存しない）
+3. **記憶整理（夕方・`dreaming`）**：日記のログから学びを `profile/` などへ移し、重複・肥大・矛盾を点検して、目次を作り直す。記録の食い違いは確認メモに書き、翌朝の「今日の予定」で利用者に聞く。書き忘れた会話は、ローカルの会話ログから探して日記に補う（`scripts/diary_backfill.py`。Claude Code と Codex のみ。会話の全文は保存しない）
 4. **育てる（スキル提案・週1回・`skill-proposal`）**：記憶整理の中で週に1回、専用スキルを新しく作る案か直す案を1件だけ出し、承認されたら作ってテストし、通ったものだけを使い始める（下の「スキル提案」）
 
 定期実行の起こし方（Claude・Codex・Antigravity のデスクトップアプリの定期実行。「定期実行を設定して」と頼めば、エージェントが作る）は `docs/scheduling.md`。記憶の読み書きの作法は `skills/memory-conventions`。止めたいときは、環境変数 `WORK_AGENT_MEMORY_BOOT=0`（セッション開始の自動の読み込みだけ止まる）。
@@ -167,7 +167,7 @@ python3 -X utf8 ~/.gemini/config/plugins/personal-work-agent/scripts/setup.py --
 - 初回設定のスクリプトが安全機能で設定ファイルを書けないときは、表示された中身をエージェントが直接書く
 - 点検は `python3 -X utf8 scripts/doctor.py --host antigravity`
 
-できないこと: 会話ログの拾い直し（`diary_backfill.py`）は Claude Code だけ。
+できないこと: 会話ログの拾い直し（`diary_backfill.py`）は Claude Code と Codex だけ。
 
 ### Claude Code で使う
 
@@ -230,12 +230,12 @@ python -X utf8 scripts/setup.py
 |---|---|---|---|
 | `claude-code` | `~/.claude/skills`（`CLAUDE_CONFIG_DIR` があればその下） | プラグインの `hooks/hooks.json`。フックが働かないときは `agent-core` に従って自分で読む | できる |
 | `antigravity` | `~/.gemini/config/skills` | 直下の `hooks.json`（確認済み。macOS アプリ）。無ければ `rules/AGENTS.md` に従って自分で読む | できない |
-| `codex` | `~/.agents/skills` | `hooks/codex.json`（利用者が1度信頼したときだけ）。無ければ `agent-core` に従って自分で読む | できない |
+| `codex` | `~/.agents/skills` | `hooks/codex.json`（利用者が1度信頼したときだけ）。無ければ `agent-core` に従って自分で読む | できる |
 | `cursor` | `~/.cursor/skills` | `hooks/cursor.json`（実機未確認）。無ければ `agent-core` に従って自分で読む | できない |
 
-`memory_boot.py` は `--host <入口>` と `--format <claude|antigravity|cursor>` を受け取る（省略は設定の host）。会話ログの読み取りは Claude Code だけで、ほかの入口では理由つきで止まり（`diary_backfill.py` は `ok: false`）、会話中の書き込みが基本になる。
+`memory_boot.py` は `--host <入口>` と `--format <claude|antigravity|cursor>` を受け取る（省略は設定の host）。会話ログの読み取りは Claude Code と Codex だけで、ほかの入口では理由つきで止まり（`diary_backfill.py` は `ok: false`）、会話中の書き込みが基本になる。
 
-- 会話の記録の読み取り元（claude-code のみ）：`~/.claude/projects/<プロジェクト>/*.jsonl`（`CLAUDE_CONFIG_DIR` があればその下）
+- 会話の記録の読み取り元（claude-code と codex）：`~/.claude/projects/<プロジェクト>/*.jsonl`（`CLAUDE_CONFIG_DIR` があればその下）と、`~/.codex` の `sessions/`・`archived_sessions/`（`CODEX_HOME` があればその下）
 - 予定の取得：手順書（エージェント）が予定の接続先から読み、JSON ファイル（設定 `paths.calendar_events`）に置く。スクリプトは外部サービスを呼ばない
 
 ##### Claude Code の hooks（`hooks/hooks.json`）
@@ -266,8 +266,6 @@ codex plugin add personal-work-agent@personal-work-agent
 - 点検は `python3 -X utf8 scripts/doctor.py --host codex`
 - セッション開始のフックは `scripts/hook.py` を呼ぶ。案件の手順など、記憶フォルダの外（データの境界の外）で渡すべき指示を、記憶フォルダの中身とは分けて届ける。Claude Code・Cursor・Antigravity・手動の `--print` でも、どの入口でも同じ手順を同じ形で渡す
 
-できないこと: 会話ログの拾い直し（`diary_backfill.py`）は Claude Code だけ。
-
 ### Cursor で使う
 
 Cursor のプラグインとして使える。リポジトリ直下の `.cursor-plugin/plugin.json` が定義で、スキルは `skills/`、セッション開始のフックは `hooks/cursor.json` を読む。Cursor のマーケットプレイスにはまだ載っていないので、手元のフォルダに置いて使う。
@@ -282,7 +280,7 @@ Cursor を開き直す（またはコマンドで「Developer: Reload Window」�
 
 - セッション開始のフック（`hooks/cursor.json`）は、記憶フォルダの要点を `additional_context` として渡す。Cursor 側の動きは実機で未確認。入らないときは、`agent-core` の手順書に従ってエージェントが `hook.py session-start --host cursor --print` を自分で実行して読む
 - あなた専用のスキルの写し先は `~/.cursor/skills`
-- 会話ログの拾い直し（`diary_backfill.py`）は Claude Code だけ
+- 会話ログの拾い直し（`diary_backfill.py`）は Claude Code と Codex だけ
 
 ## 開発者向け
 

@@ -44,7 +44,7 @@ Instale e diga «iniciar a configuração». Ele aprende como você trabalha, cr
 
 ### ⏰ Execuções agendadas
 
-O plano da manhã, a arrumação noturna da memória e o relatório semanal chegam sozinhos nos horários definidos.
+O plano da manhã, a arrumação da memória e o relatório semanal chegam sozinhos nos horários definidos. Em apps com agendamento na nuvem, funcionam mesmo com o PC fechado.
 
 </td>
 <td width="50%" valign="top">
@@ -174,6 +174,7 @@ No fim da configuração inicial, a lista abaixo é mostrada com números. Você
 - **Não interrompe a conversa**: os hooks de início de sessão e os scripts são feitos para não interromper a conversa em nenhuma falha
 - **Qualquer assunto é memorizado**: trabalho, aprendizado e vida pessoal. O sensível vai para uma pasta dedicada como `private/`; "não lembre disso" / "esqueça" e as configurações de pastas e palavras que não se registram são respeitadas
 - **As regras de negócio são suas, e o que pode ser verificado é verificado logo antes de uma ferramenta rodar**: regras como destinatários de e-mail, alterações de calendário e operações que exigem confirmação são escritas por você em `business-rules.md`; nem o agente nem as propostas de habilidades a editam. Antes de uma ferramenta MCP (e-mail, calendário etc.) rodar, um hook prévio lê o mesmo arquivo e a bloqueia ou pede confirmação (Claude Code, Codex, Cursor; uma proteção auxiliar, não um limite de segurança completo)
+- **Na pasta de memória só entram registros e documentos**: nada de código (scripts ou programas). As skills que você criar também não ficam nela, e sim no local de skills do seu PC
 
 A fonte de referência das regras é `skills/agent-core/SKILL.md`.
 
@@ -201,7 +202,7 @@ A fonte de referência das regras é `skills/agent-core/SKILL.md`.
 | `profile/` | O que diz respeito ao trabalho da pessoa (jeito de trabalhar, preferências, rotina, pessoas com quem se relaciona) |
 | `work/` | Aprendizados do trabalho, casos, reuniões (o registro de estudo de certificações também fica aqui). Cada caso tem `projects/<nome>/` com `context.md` (contexto) e `rules.md` (regras do caso) |
 | `research/` | Pesquisas |
-| `archive/` | O que terminou ou foi congelado (não é apagado) |
+| `archive/` | O que terminou ou foi congelado (não é apagado). O texto que a arrumação da memória reescreve fica em `pending-delete/`, e a agenda de hoje pergunta se pode ser apagado |
 | `.agent/` | Arquivos internos criados pelas ferramentas (backup, estado da organização etc.). É uma pasta oculta que o usuário não precisa tocar. É criada quando usada |
 
 </details>

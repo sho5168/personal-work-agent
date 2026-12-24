@@ -8,7 +8,7 @@ Nó học công việc của bạn từ những cuộc trò chuyện hằng ngà
 
 - **Bắt đầu bằng trò chuyện**: chỉ cần gửi "bắt đầu thiết lập" rồi trả lời các câu hỏi. Thư mục để lưu bộ nhớ và các lần chạy định kỳ như lịch buổi sáng, sắp xếp buổi tối, báo cáo tuần sẽ được chuẩn bị đầy đủ. Không cần gõ lệnh hay viết tệp cấu hình
 - **Càng dùng càng lớn**: mỗi cuộc trò chuyện nó ghi nhớ điều bạn đã quyết và cách bạn làm việc. Buổi chiều «dreaming» dọn dẹp bộ nhớ, và mỗi tuần một lần nó đề xuất một skill mới, hoặc sửa một skill, từ những việc bạn nhờ lặp lại và phàn nàn (đề xuất skill); sau khi bạn đồng ý, nó tạo và kiểm thử, và chỉ dùng nếu đạt
-- **Bộ nhớ là của bạn**: bộ nhớ và skill được lưu thành các tệp văn bản thông thường trong thư mục bạn chọn. Plugin giống nhau với mọi người; thứ khác nhau chỉ là thư mục bộ nhớ
+- **Bộ nhớ là của bạn**: bộ nhớ được lưu thành các tệp văn bản thông thường trong thư mục bạn chọn. Skill tự tạo để ở nơi chứa skill của máy. Plugin giống nhau với mọi người; chỉ khác ở thư mục bộ nhớ và skill của bạn
 - **Dừng đúng chỗ cần dừng**: trước những thao tác không thể hoàn tác như xóa, gửi, thanh toán, nó luôn trình bày nội dung và xin xác nhận
 - **Chỉ bốn trụ cột**: chạy định kỳ, hỗ trợ học tập, phát triển kỹ năng và bộ nhớ. Mỗi bộ phận chỉ làm một việc và nối với nhau bằng những giao ước nhỏ (`docs/components.md`)
 - **Cập nhật không làm cấu hình bị cũ**: sau khi cập nhật, cấu hình và các lần chạy định kỳ của người đang dùng được tự động giữ đúng dạng mặc định hiện tại (`docs/defaults.md`). Những gì bạn tự thay đổi sẽ không bao giờ bị đụng đến (`docs/upkeep.md`)
@@ -150,7 +150,7 @@ python3 -X utf8 ~/.gemini/config/plugins/personal-work-agent/scripts/setup.py --
 - Nếu script thiết lập ban đầu không ghi được tệp cấu hình do tính năng bảo mật, tác tử sẽ trực tiếp ghi nội dung đã hiển thị
 - Kiểm tra bằng `python3 -X utf8 scripts/doctor.py --host antigravity`
 
-Việc không làm được: đọc lại nhật ký trò chuyện (`diary_backfill.py`) chỉ có ở Claude Code.
+Việc không làm được: đọc lại nhật ký trò chuyện (`diary_backfill.py`) chỉ có ở Claude Code và Codex.
 
 ### Dùng với Claude Code
 
@@ -213,12 +213,12 @@ Việc đọc nhật ký trò chuyện (để bổ sung nhật ký ngày) và l�
 |---|---|---|---|
 | `claude-code` | `~/.claude/skills` (nếu có `CLAUDE_CONFIG_DIR` thì nằm dưới đó) | `hooks/hooks.json` của plugin; nếu hook không chạy thì tự đọc theo `agent-core` | Được |
 | `antigravity` | `~/.gemini/config/skills` | `hooks.json` ở thư mục gốc (đã xác nhận; ứng dụng macOS). Nếu không có thì tự đọc theo `rules/AGENTS.md` | Không được |
-| `codex` | `~/.agents/skills` | `hooks/codex.json` (chỉ khi người dùng đã tin cậy một lần). Nếu không có thì tự đọc theo `agent-core` | Không được |
+| `codex` | `~/.agents/skills` | `hooks/codex.json` (chỉ khi người dùng đã tin cậy một lần). Nếu không có thì tự đọc theo `agent-core` | Được |
 | `cursor` | `~/.cursor/skills` | `hooks/cursor.json` (chưa kiểm tra trên máy thật). Nếu không có thì tự đọc theo `agent-core` | Không được |
 
-`memory_boot.py` nhận `--host <điểm vào>` và `--format <claude|antigravity|cursor>` (nếu bỏ qua thì dùng host trong cấu hình). Việc đọc nhật ký trò chuyện chỉ có ở Claude Code; ở các điểm vào khác, nó dừng kèm lý do (`diary_backfill.py` trả về `ok: false`) và việc ghi trong lúc trò chuyện là cách cơ bản.
+`memory_boot.py` nhận `--host <điểm vào>` và `--format <claude|antigravity|cursor>` (nếu bỏ qua thì dùng host trong cấu hình). Việc đọc nhật ký trò chuyện chỉ có ở Claude Code và Codex; ở các điểm vào khác, nó dừng kèm lý do (`diary_backfill.py` trả về `ok: false`) và việc ghi trong lúc trò chuyện là cách cơ bản.
 
-- Nguồn đọc nhật ký trò chuyện (chỉ claude-code): `~/.claude/projects/<dự-án>/*.jsonl` (nếu có `CLAUDE_CONFIG_DIR` thì nằm dưới đó)
+- Nguồn đọc nhật ký trò chuyện (claude-code và codex): `~/.claude/projects/<dự-án>/*.jsonl` (dưới `CLAUDE_CONFIG_DIR` nếu có) và `sessions/`, `archived_sessions/` trong `~/.codex` (dưới `CODEX_HOME` nếu có)
 - Lấy lịch: quy trình (tác tử) đọc từ nơi kết nối lịch và đặt vào một tệp JSON (cấu hình `paths.calendar_events`). Các script không gọi dịch vụ bên ngoài
 
 ##### Hook của Claude Code (`hooks/hooks.json`)
@@ -249,8 +249,6 @@ Trong ứng dụng, thêm cùng marketplace đó từ `/plugins` rồi cài Pers
 - Kiểm tra bằng `python3 -X utf8 scripts/doctor.py --host codex`
 - Hook lúc bắt đầu phiên chạy `scripts/hook.py`, chuyển các quy trình của dự án và những chỉ dẫn khác phải nằm ngoài ranh giới dữ liệu của thư mục bộ nhớ, tách khỏi nội dung thư mục. Điều tương tự áp dụng cho Claude Code, Cursor, Antigravity và đường thủ công với `--print`
 
-Việc không làm được: đọc lại nhật ký trò chuyện (`diary_backfill.py`) chỉ có ở Claude Code.
-
 ### Dùng với Cursor
 
 Có thể dùng như plugin của Cursor. `.cursor-plugin/plugin.json` ở thư mục gốc kho mã là phần định nghĩa; nó nạp skill từ `skills/` và hook lúc bắt đầu phiên từ `hooks/cursor.json`. Chưa có trên marketplace của Cursor, nên đặt vào thư mục trên máy để dùng.
@@ -265,7 +263,7 @@ Mở lại Cursor (hoặc chạy "Developer: Reload Window" bằng lệnh), rồ
 
 - Hook lúc bắt đầu phiên (`hooks/cursor.json`) truyền các điểm chính của thư mục bộ nhớ dưới dạng `additional_context`. Hoạt động phía Cursor chưa được kiểm tra trên máy thật. Nếu không nạp được, tác tử theo quy trình `agent-core` tự chạy `hook.py session-start --host cursor --print` để đọc
 - Nơi sao chép skill riêng là `~/.cursor/skills`
-- Đọc lại nhật ký trò chuyện (`diary_backfill.py`) chỉ có ở Claude Code
+- Đọc lại nhật ký trò chuyện (`diary_backfill.py`) chỉ có ở Claude Code và Codex
 
 ## Dành cho nhà phát triển
 
