@@ -272,7 +272,7 @@ Các lần chạy đăng ký trên đám mây vẫn chạy. Các lần chạy đ
 
 ## Tình trạng (xác nhận hoạt động)
 
-Phiên bản 0.87.1. Kho mã công khai (giấy phép MIT).
+Phiên bản 0.88.0. Kho mã công khai (giấy phép MIT).
 
 ## Giấy phép
 
