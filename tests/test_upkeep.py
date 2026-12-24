@@ -191,8 +191,8 @@ class RulesAgreeWithDocs(unittest.TestCase):
         self.assertIn('upkeep.py', read('skills/setup/SKILL.md').split('**古い登録の見直し**', 1)[1].split('3.', 1)[0])
         if (ROOT / 'skills' / 'work-setup' / 'SKILL.md').is_file():
             text = read('skills/work-setup/SKILL.md')
-            monthly = [s for s in upkeep_rules.SCHEDULES if s['id'] == 'monthly-report'][0]
-            self.assertIn(monthly['request'], text)
+            weekly = [s for s in upkeep_rules.SCHEDULES if s['id'] == 'weekly-report'][0]
+            self.assertIn(weekly['request'], text)
 
 
 class Base(unittest.TestCase):
@@ -343,13 +343,13 @@ class Proposals(unittest.TestCase):
             {'name': '朝', 'request': 'briefing の手順で今日の予定を作って届けて。宛先は本人のアドレスだけ', 'time': '毎日 7:20'},
         ]
         proposals = upkeep.propose(registered, 'personal-work-agent')
-        self.assertEqual([(p['index'], p['action'], p['id']) for p in proposals], [(0, 'update', 'memory-tidy')])
+        self.assertEqual([(p['index'], p['action'], p['id']) for p in proposals], [(0, 'update', 'memory-tidy'), (1, 'delete', 'self-improve')])
         self.assertEqual(proposals[0]['changes']['request']['to'], 'dreaming の手順で記憶整理をして')
         self.assertEqual(proposals[0]['changes']['name']['to'], '記憶整理')
         self.assertNotIn('time', proposals[0]['changes'])   # 毎日 3:00 は今も選べる時刻
 
     def test_old_default_time_name_and_name_alone_is_not_enough(self):
-        old = {'name': '自己改善の点検', 'request': 'self-improvement の手順で自己改善の点検をして', 'time': '毎週土曜 8:00'}
+        old = {'name': 'AI利用の図', 'request': 'ai-usage の手順で今週のAI利用の図を作って', 'time': '毎週日曜 20:00'}
         change = upkeep.propose([old], 'personal-work-agent')[0]['changes']
         self.assertEqual(sorted(change), ['name', 'request', 'time'])
         other = {'name': '夜間の整理', 'request': '自分の依頼文'}   # 名前だけ旧い（依頼文が違う）なら、利用者のもの
@@ -358,9 +358,13 @@ class Proposals(unittest.TestCase):
     def test_removed_features_and_duplicates(self):
         registered = [{'name': 'x', 'request': '定期実行ガイドの日次点検に従い、チャットの記録漏れを確認して'},
                       {'name': 'y', 'request': '毎週の定期完了確認をして'},
-                      {'name': 'a', 'request': 'mail-check の手順でメールを確認して'}, {'name': 'b', 'request': 'mail-check の手順でメールを確認して'}]
+                      {'name': 'a', 'request': 'mail-check の手順でメールを確認して。宛先は本人だけ'},
+                      {'name': 'b', 'request': 'ai-usage の手順で月次活動レポートを作って（先月ぶん。月の最初の平日だけ）'},
+                      {'name': 'c', 'request': 'briefing の手順で今日の予定を作って届けて'},
+                      {'name': 'd', 'request': 'briefing の手順で今日の予定を作って届けて'}]
         found = [(p['index'], p['action'], p['id']) for p in upkeep.propose(registered, 'personal-work-agent')]
-        self.assertEqual(found, [(0, 'delete', 'daily-check'), (1, 'delete', 'task-completion-check'), (3, 'delete', 'mail')])
+        self.assertEqual(found, [(0, 'delete', 'daily-check'), (1, 'delete', 'task-completion-check'), (2, 'delete', 'mail'),
+                                 (3, 'delete', 'monthly-report'), (5, 'delete', 'briefing')])
 
     def test_other_plugin_has_only_its_own_rules(self):
         registered = [{'request': 'dreaming の手順で夜間の整理をして'}, {'request': 'ai-usage の手順で今週のAI利用の図を作って'}]
@@ -386,7 +390,7 @@ class SchedulesCommand(unittest.TestCase):
     def test_report_carries_the_recommended_model_weight(self):
         report = upkeep.schedules_report('personal-work-agent')
         self.assertEqual({s['id']: s['model'] for s in report['schedules']},
-                         {'memory-tidy': 'standard', 'briefing': 'light', 'self-improve': 'standard', 'mail': 'light', 'weekly-report': 'light', 'monthly-report': 'light'})
+                         {'memory-tidy': 'standard', 'briefing': 'light', 'weekly-report': 'light'})
         self.assertIn('おすすめのモデル', read('docs/defaults.md'))
         self.assertIn('軽い／標準', read('docs/scheduling.md'))
 

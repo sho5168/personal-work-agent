@@ -6,8 +6,8 @@ Il apprend votre travail au fil des conversations de tous les jours, crée lui-m
 
 ## Ce qu'il peut faire
 
-- **On commence par une conversation** : il suffit d'envoyer « commencer la configuration » et de répondre aux questions. Le dossier où la mémoire est conservée et les exécutions périodiques, comme l'agenda de chaque matin, le rangement du soir et la revue d'auto-amélioration, sont mis en place. Pas de commandes ni de fichiers de configuration à écrire
-- **Il progresse avec l'usage** : à chaque conversation, il retient ce que vous avez décidé et votre façon de travailler. En fin de journée, il range la mémoire avec le « dreaming », et l'« Auto-amélioration de l'agent » propose de nouvelles compétences à partir des plaintes et corrections de vos conversations ; une fois que vous les approuvez, il les crée, les teste et ne les utilise ensuite que si elles réussissent
+- **On commence par une conversation** : il suffit d'envoyer « commencer la configuration » et de répondre aux questions. Le dossier où la mémoire est conservée et les exécutions périodiques, comme l'agenda de chaque matin, le rangement du soir et le rapport hebdomadaire, sont mis en place. Pas de commandes ni de fichiers de configuration à écrire
+- **Il grandit à l'usage** : à chaque conversation, il retient ce que vous avez décidé et votre façon de travailler. Le soir, « dreaming » range la mémoire, et une fois par semaine il propose une nouvelle compétence, ou la correction d'une compétence, à partir de demandes répétées et de plaintes (propositions de compétences) ; après votre accord, il la crée et la teste, et ne l'utilise que si elle réussit le test
 - **La mémoire vous appartient** : la mémoire et les skills restent sous forme de fichiers texte ordinaires dans le dossier que vous avez choisi. Le plugin est le même pour tout le monde ; seul le dossier de mémoire change
 - **Il s'arrête là où il le faut** : avant les actions irréversibles, comme supprimer, envoyer ou payer, il montre toujours le contenu et demande confirmation
 - **Seulement quatre piliers** : exécutions planifiées, aide à l'étude, création de compétences et mémoire. Chaque composant ne fait qu'un travail et ils se relient par de petits contrats (`docs/components.md`)
@@ -26,15 +26,15 @@ Le cheminement par lequel la conversation devient mémoire et grandit est formé
 1. **Lire** : au début de la session, l'emplacement du dossier de mémoire, l'essentiel du fichier de configuration, l'index, les dernières lignes du journal des décisions, les notes de vérification non résolues et les règles d'écriture sont chargés automatiquement (`scripts/memory_boot.py`. Pour Claude Code, via le `hooks/hooks.json` du plugin ; pour Antigravity, Codex et Cursor, via le hook de chaque point d'entrée). Quand le dossier de mémoire passe par un connecteur, c'est la règle de lecture par le connecteur qui est chargée
 2. **Écrire** : pendant la conversation, il écrit sur-le-champ ce qui a été décidé, les préférences et les « souviens-toi de ceci » en tête de `decisions.md` ; ce qui concerne le travail de la personne dans `profile/` ; et, à la fin de chaque tour, dans la section « Journal » du journal quotidien de `diary/`
 3. **Ranger la mémoire (fin de journée · `dreaming`)** : il déplace ce qui a été appris dans le journal quotidien vers `profile/` et d'autres emplacements, vérifie les doublons, l'embonpoint et les contradictions, et reconstruit l'index. Les incohérences entre enregistrements sont notées dans les notes de vérification et demandées à l'utilisateur dans l'« agenda du jour » du lendemain matin. Les conversations non enregistrées sont retrouvées dans le journal local des conversations et ajoutées au journal quotidien (`scripts/diary_backfill.py`. Claude Code uniquement. Le texte intégral des conversations n'est pas conservé)
-4. **Faire grandir (jours ouvrés 16:40 · `self-improvement`)** : il propose des améliorations à partir des plaintes et des corrections apparues dans les conversations ; si elles sont approuvées, il crée et teste la skill, et ne commence à utiliser que celle qui réussit le test (voir « Comment il se corrige tout seul » plus bas)
+4. **Faire grandir (propositions de compétences, chaque semaine, `skill-proposal`)** : une fois par semaine, pendant le rangement de la mémoire, il propose une nouvelle compétence ou la correction d'une ; après accord, il la crée, la teste et ne l'utilise que si elle réussit (voir « Propositions de compétences » plus bas)
 
 La façon de déclencher les exécutions du soir et du matin (exécutions périodiques des applications de bureau de Claude, Codex et Antigravity ; il suffit de demander « configure les exécutions périodiques » et l'agent les crée) est décrite dans `docs/scheduling.md`. Les règles de lecture et d'écriture de la mémoire sont dans `skills/memory-conventions`. Pour l'arrêter, utilisez la variable d'environnement `WORK_AGENT_MEMORY_BOOT=0` (seul le chargement automatique au début de la session est arrêté).
 
-## Comment il se corrige tout seul (auto-amélioration)
+## Propositions de compétences (créer et corriger vos compétences)
 
 ![Comment il se corrige : les insatisfactions deviennent des propositions, et une compétence approuvée n'est utilisée qu'après avoir réussi un test](images/self-improvement.svg)
 
-Les jours ouvrés à 16:40, une exécution planifiée (`self-improvement`) parcourt les 7 derniers jours du journal, du registre des décisions et des notes de vérification, à la recherche de plaintes, de corrections, de reprises et de demandes répétées, et propose jusqu'à trois corrections. Seules les demandes répétées sont comptées sur les trois derniers mois, afin de repérer aussi le travail mensuel, et une nouvelle skill n'est proposée que si la même procédure risque d'être redemandée. Elle ne propose jamais sur une simple supposition : seulement pour ce qui s'est produit au moins deux fois ou dont l'utilisateur s'est clairement plaint. Un jour sans rien à proposer, elle se termine en silence et ne signale rien.
+Une fois par semaine, pendant le rangement du soir, `skill-proposal` passe en revue les 7 derniers jours du journal, du registre des décisions et des notes de vérification à la recherche de demandes répétées, de corrections et de plaintes, et propose une seule chose : une nouvelle compétence à vous ou la correction d'une. Les demandes répétées sont comptées sur les trois derniers mois, et un même travail demandé avec d'autres mots est compté ensemble. Il ne propose jamais sur une simple supposition : seulement pour ce qui s'est produit au moins deux fois, ou dont vous vous êtes clairement plaint. La proposition vous parvient au début de la conversation suivante. Une semaine sans proposition, il reste silencieux et laisse une ligne dans le journal pour dire qu'il a tourné. Sur Claude Code et Codex, il lit aussi les journaux de conversation de ce PC.
 
 Une fois approuvée, la démarche suit cet ordre. **Tant qu'elle n'a pas réussi le test, elle n'entre pas dans la version que vous utilisez au quotidien.**
 
@@ -46,7 +46,7 @@ Une fois approuvée, la démarche suit cet ordre. **Tant qu'elle n'a pas réussi
 
 ### Skills personnelles
 
-Si vous faites plusieurs fois la même demande ou dites qu'il faut corriger quelque chose, la revue périodique (`self-improvement`) vous propose : « Voulez-vous que je crée une procédure pour cela ? ». Il suffit de répondre « oui, s'il vous plaît » et l'agent la crée au sein de la conversation. L'utilisateur n'a pas besoin de toucher aux fichiers ni de taper de commandes.
+Si vous demandez plusieurs fois la même chose ou corrigez l'agent, les propositions de compétences vous demanderont : « Voulez-vous que j'en fasse une compétence ? » Répondez simplement oui et l'agent la crée dans la conversation. Vous ne touchez à aucun fichier et ne tapez aucune commande.
 
 - Les skills personnelles sont placées dans `skills/` du dossier de mémoire, un dossier par skill (distinctes des skills standard du plugin)
 - À chaque début de conversation, la liste est transmise automatiquement à l'agent et copiée sous une forme que le point d'entrée actuel peut utiliser directement, dans son emplacement de skills personnelles (l'emplacement figure dans le tableau des host plus bas) (`scripts/memory_boot.py`. Pour l'arrêter, la variable d'environnement `WORK_AGENT_SKILL_SYNC=0`). S'il existe déjà sur le PC une autre skill du même nom, elle n'est pas écrasée : on demande s'il faut changer le nom. Rien n'est supprimé
@@ -56,7 +56,7 @@ Si vous faites plusieurs fois la même demande ou dites qu'il faut corriger quel
 
 ![Relation imbriquée : personal-work-agent contient one-memory (avec la compétence dreaming et les scripts partagés). one-memory est aussi publié comme dépôt à part. N'installez qu'un des deux](images/nested.svg)
 
-La partie mémoire (lecture et écriture de la mémoire, configuration initiale, hooks, le rangement nocturne) est une copie fidèle de [one-memory](https://github.com/sho5168/one-memory). Ce que seul ce plugin possède, ce sont les fonctions de travail : agenda, courriel, tâches, compétences propres, le graphique d'usage de l'IA, l'auto-amélioration.
+La partie mémoire (lecture et écriture de la mémoire, configuration initiale, hooks, le rangement nocturne) est une copie fidèle de [one-memory](https://github.com/sho5168/one-memory). Ce que seul ce plugin possède, ce sont les fonctions de travail : agenda, courriel, tâches, compétences propres, le graphique d'usage de l'IA, les propositions de compétences.
 
 - **N'installez qu'un des deux.** En les superposant, deux `dreaming` de même nom se retrouvent côte à côte. Avec ce plugin installé, one-memory est inutile
 - one-memory est un dépôt indépendant et distinct. personal-work-agent embarque ses propres copies des scripts de mémoire, maintenues séparément
@@ -282,7 +282,7 @@ Différences :
     - `memory-conventions/references/index.md` — comment créer et entretenir l'index (index) de toute la mémoire
     - `dreaming` — rangement nocturne de la mémoire
   - `briefing` — compose et remet l'« agenda du jour » du matin à partir du dossier de mémoire et de la configuration. Le déclenchement est assuré par l'exécution périodique du point d'entrée (`docs/scheduling.md`)
-  - `mail-check` — lit la boîte de réception et signale, en 5 lignes au plus, seulement les e-mails qui demandent une réponse ou une action (lecture seule. N'envoie, ne répond, ne supprime ni ne classe). Peut aussi être inséré dans l'« agenda du jour » du matin. Le déclenchement est assuré par l'exécution périodique du point d'entrée
+  - `mail-check` — lit la boîte de réception et signale, en 5 lignes au plus, seulement les e-mails qui demandent une réponse ou une action (lecture seule. N'envoie, ne répond, ne supprime ni ne classe). Il s'exécute depuis l'« agenda du jour » du matin ou sur demande, sans planification propre
   - `ai-usage` — transforme en une seule page HTML, sous forme d'agenda et de diagrammes circulaires par catégorie, à quoi et combien l'IA a été utilisée pendant une semaine (`scripts/ai_usage.py`. Ne contient pas le contenu des conversations, et les fichiers restent uniquement sur ce PC)
   - `setup` — configuration initiale (entretien de départ). Confirme si le dossier de mémoire est nouveau ou existant, l'utilisateur choisit l'emplacement (les emplacements trouvés sont listés sans recommandation), l'organisation initiale est créée et l'exécution planifiée de rangement de la mémoire est choisie
   - `work-setup` — la configuration qui suit `setup` (comment vous appeler, la liste numérotée des exécutions planifiées, outils, traitement de l'agenda et des e-mails). Elle enchaîne depuis `setup` sans s'arrêter
@@ -290,7 +290,7 @@ Différences :
   - `work` — procédures par domaine (enregistrement du travail). Les noms et lieux propres se décident dans le fichier de configuration. Il cherche aussi dans la mémoire du projet et vérifie les contradictions.
   - Suivi du travail (la destination de connexion du chat, de l'e-mail et de l'agenda se choisit dans la configuration. Slack et Outlook ne sont qu'un exemple ; on peut aussi choisir Google Chat, Gmail, Google Agenda, etc.) : `work`
   - Étude des certifications : `study`
-  - Auto-amélioration : `self-improvement` (une revue les jours ouvrés à 16:40 qui propose des corrections à partir de votre journal ; silencieuse quand il n'y a rien à proposer)
+  - Propositions de compétences : `skill-proposal` (une fois par semaine pendant le rangement : une nouvelle compétence ou la correction d'une)
   - Développement de skills : `skill-structure` · `skill-harness` · `skill-test`, modèle `skill-template`
   - Autres : `visualize`
 - `scripts/` — Python pour la configuration initiale (`setup.py`), le chargement au début de la session (`memory_boot.py`), la récupération du journal quotidien (`diary_backfill.py`), le graphique hebdomadaire d'usage de l'IA (`ai_usage.py`), la recherche, etc. L'emplacement du dossier de mémoire et les noms de dossiers sont lus dans la configuration par `scripts/work_config.py`
@@ -313,7 +313,7 @@ python3 -X utf8 -m unittest discover -s tests
 
 ## État (vérification du fonctionnement)
 
-Version 0.79.1. Dépôt public (licence MIT).
+Version 0.80.0. Dépôt public (licence MIT).
 
 **Ce qui fonctionne** (vérifié par des tests automatiques. Les tests s'exécutent avec Python 3.9 et 3.13 sous Linux et Python 3.13 sous Windows)
 
@@ -327,7 +327,7 @@ Version 0.79.1. Dépôt public (licence MIT).
 **Ce qui n'a pas encore été vérifié sur machine réelle**
 
 - Installateur Windows (`install.ps1`) : vérifié seulement jusqu'à la syntaxe et les options. Une exécution complète sur un vrai Windows n'a pas été vérifiée
-- Antigravity : sur l'app macOS, le chargement du plugin, « commencer la configuration », le hook de début de session, l'« agenda du jour », l'auto-amélioration, le graphique d'usage de l'IA et les schémas ont été confirmés (tournage de la vidéo de démonstration). L'installation avec `agy plugin install` et Windows ne sont pas vérifiés
+- Antigravity : sur l'app macOS, le chargement du plugin, « commencer la configuration », le hook de début de session, l'« agenda du jour », le graphique d'usage de l'IA et les schémas ont été confirmés (tournage de la vidéo de démonstration). L'installation avec `agy plugin install` et Windows ne sont pas vérifiés
 - Conversation dans Codex : l'installation et le chargement des procédures ont été confirmés en CLI, mais la conversation réelle, la confiance accordée au hook et l'installation dans l'app ne sont pas vérifiées
 - Cursor : le chargement du plugin, le hook de début de session et la conversation ne sont pas vérifiés (réalisé uniquement d'après la documentation de Cursor)
 - Exécutions périodiques (rangement du soir) : `docs/scheduling.md` décrit comment créer les exécutions périodiques des apps Claude, Codex et Antigravity, mais une exécution complète sur machine réelle n'a pas été vérifiée

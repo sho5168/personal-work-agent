@@ -44,7 +44,7 @@ Instálalo y di «iniciar la configuración». Aprende cómo trabajas, crece con
 
 ### ⏰ Ejecuciones programadas
 
-el plan de la mañana, la revisión del correo, el repaso nocturno de la memoria y los informes semanales y mensuales llegan solos a la hora fijada
+El plan de la mañana, el repaso nocturno de la memoria y el informe semanal llegan solos a la hora fijada.
 
 </td>
 <td width="50%" valign="top">
@@ -94,7 +94,7 @@ Un agente de trabajo que se vuelve tuyo cuanto más lo usas. No requiere operaci
 
 | Entrada | Cómo se instala | Estado |
 |---|---|---|
-| Antigravity (app · agy CLI. Funciona con Gemini) | plugin | Comprobado en equipo real en la app, desde «empezar la configuración» hasta «agenda de hoy» y la autoMejora (macOS). El vídeo de demostración usa esta entrada |
+| Antigravity (app · agy CLI. Funciona con Gemini) | plugin | Comprobado en equipo real en la app, desde «empezar la configuración» hasta «agenda de hoy» (macOS). El vídeo de demostración usa esta entrada |
 | Claude Code (app de escritorio · CLI) | plugin | Comprobado con pruebas automáticas y un recorrido completo |
 | Codex (app · CLI) | plugin | Comprobada en CLI la instalación y la carga de los procedimientos. Falta comprobar la conversación en equipo real |
 | Cursor | plugin | Pendiente de comprobar en equipo real (hecho según la definición de plugins de Cursor) |
@@ -162,12 +162,9 @@ Al final de la configuración inicial se muestra esta lista con números. Solo e
 
 | Ejecución programada | Día y hora por defecto | Qué hace |
 |---|---|---|
-| Orden de la memoria | Días laborables 17:00 | Traslada lo aprendido del diario, revisa duplicados y contradicciones y reconstruye el índice |
-| Plan de hoy | Días laborables 8:45 | Elige solo lo que necesitas hoy del calendario y de las tareas en memoria, y lo entrega |
-| Revisión del correo | De lunes a viernes 8:30, 12:00, 15:00, 16:30 | Avisa de los correos que piden respuesta o acción (solo lectura) |
-| Automejora del agente | Días laborables 16:40 | Propone arreglos a partir de quejas y correcciones; en silencio si no hay nada |
+| Orden de la memoria | Días laborables 17:00 | Traslada lo aprendido del diario, revisa duplicados y contradicciones y reconstruye el índice. Además, una vez por semana propone una habilidad propia a partir de lo que pides una y otra vez (propuestas de habilidades) |
+| Plan de hoy | Días laborables 8:45 | Elige solo lo que necesitas hoy del calendario y de las tareas en memoria, y lo entrega. También lista los correos que piden acción (solo lectura) |
 | Informe semanal de actividad | Lunes 9:00 | Convierte el uso de IA de la semana pasada en una página HTML |
-| Informe mensual de actividad | Primer día laborable del mes, 9:10 | Lo mismo, del mes pasado |
 
 ## Promesas de seguridad
 
@@ -176,7 +173,7 @@ Al final de la configuración inicial se muestra esta lista con números. Solo e
 - **El correo es solo de lectura**: la revisión de correo (`mail-check`) solo avisa de lo que requiere respuesta o atención; no envía, responde, borra ni clasifica
 - **No interrumpe la conversación**: los hooks de inicio de sesión y los scripts están hechos para no detener la conversación ante ningún fallo
 - **Se recuerda cualquier tema**: trabajo, aprendizaje y vida privada por igual. Lo sensible va a una carpeta aparte como `private/`; se respetan «no recuerdes esto» / «olvídalo» y los ajustes de carpetas y palabras que no se registran
-- **Las reglas de negocio las defines tú, y lo comprobable se comprueba justo antes de ejecutar una herramienta**: reglas como los destinatarios de correo, los cambios de calendario y las operaciones que piden confirmación las escribes tú en `business-rules.md`; ni el agente ni la automejora la editan. Antes de que se ejecute una herramienta MCP (correo, calendario, etc.), un hook previo lee el mismo archivo y la bloquea o pide confirmación (Claude Code, Codex, Cursor; una barandilla, no un límite de seguridad completo)
+- **Las reglas de negocio las defines tú, y lo comprobable se comprueba justo antes de ejecutar una herramienta**: reglas como los destinatarios de correo, los cambios de calendario y las operaciones que piden confirmación las escribes tú en `business-rules.md`; ni el agente ni las propuestas de habilidades la editan. Antes de que se ejecute una herramienta MCP (correo, calendario, etc.), un hook previo lee el mismo archivo y la bloquea o pide confirmación (Claude Code, Codex, Cursor; una barandilla, no un límite de seguridad completo)
 
 La fuente de referencia de las reglas es `skills/agent-core/SKILL.md`.
 
@@ -269,13 +266,13 @@ Sí. Tu memoria son archivos en tu propia carpeta, así que puedes seguir usando
 
 ## Más detalles
 
-- [Cómo funciona, automejora, guías por punto de entrada, para desarrolladores y estado](docs/details.es.md)
+- [Cómo funciona, propuestas de habilidades, guías por punto de entrada, para desarrolladores y estado](docs/details.es.md)
 - [Cómo configurar las ejecuciones programadas](docs/scheduling.md)
 - [Mapa de las piezas](docs/components.md)
 
 ## Estado (comprobación de funcionamiento)
 
-Versión 0.79.1. Repositorio público (licencia MIT).
+Versión 0.80.0. Repositorio público (licencia MIT).
 
 ## Licencia
 

@@ -148,50 +148,21 @@ class Dreaming(Base):
         self.assertEqual(sorted(str(p) for p in self.base.rglob('*')), snapshot)
 
 
-class SelfImprovement(Base):
-    def test_no_marker_runs_then_mark_done_then_skips_until_new_material(self):
-        self.assertTrue(self.run_cli('check', 'self-improvement')['run'])
-        touch(self.vault / 'diary' / 'a.md', when=self.old)
-        touch(self.vault / 'archive' / 'old' / 'x.md')          # skill-tests 以外の archive は見ない
-        result = self.run_cli('mark-done', 'self-improvement')
-        self.assertTrue(result['ok'])
-        state = self.config.parent / 'self-improvement.json'
+class SkillProposal(Base):
+    def test_runs_once_a_week(self):
+        self.assertTrue(self.run_cli('check', 'skill-proposal')['run'])
+        self.assertTrue(self.run_cli('mark-done', 'skill-proposal')['ok'])
+        state = self.config.parent / 'skill-proposal.json'
         self.assertTrue(state.is_file())
-        self.assertFalse((self.vault / 'self-improvement.json').exists())   # 記憶フォルダには書かない
-        data = json.loads(state.read_text(encoding='utf-8'))
-        stamp = datetime.fromisoformat(data['last_run_at'].replace('Z', '+00:00')).timestamp() - 3600
-        data['last_run_at'] = datetime.fromtimestamp(stamp, timezone.utc).isoformat()
-        state.write_text(json.dumps(data), encoding='utf-8')
-        os.utime(str(self.vault / 'diary' / 'a.md'), (stamp - 600, stamp - 600))
-        self.assertFalse(self.run_cli('check', 'self-improvement')['run'])
-        touch(self.vault / 'archive' / 'skill-tests' / '2026-12-01-x' / 'result.md', when=self.now)
-        self.assertTrue(self.run_cli('check', 'self-improvement')['run'])
+        self.assertFalse((self.vault / 'skill-proposal.json').exists())   # 記憶フォルダには書かない
+        touch(self.vault / 'diary' / 'a.md', when=self.now)             # 新しい材料があっても、週1回
+        self.assertFalse(self.run_cli('check', 'skill-proposal')['run'])
+        run_gate.mark_skill_proposal(now=datetime.fromtimestamp(self.now - 7 * 24 * HOUR).astimezone())
+        self.assertTrue(self.run_cli('check', 'skill-proposal')['run'])
 
-    def test_pending_model_review_runs_even_without_new_material(self):
-        import model_watch
-        run_gate.mark_self_improvement(now=datetime.fromtimestamp(self.before).astimezone())
-        self.assertFalse(self.run_cli('check', 'self-improvement')['run'])
-        model_watch.record('claude-code', 'claude-opus-5-5')
-        model_watch.record('claude-code', 'claude-fable-5-2')
-        result = self.run_cli('check', 'self-improvement')
-        self.assertTrue(result['run'])
-        self.assertIn('モデル', result['reason'])
-        model_watch.done()
-        self.assertFalse(self.run_cli('check', 'self-improvement')['run'])
-        (self.config.parent / 'models.json').write_text('{broken', encoding='utf-8')   # 壊れていても止めない
-        self.assertFalse(self.run_cli('check', 'self-improvement')['run'])
-
-    def test_new_review_note_runs(self):
-        run_gate.mark_self_improvement(now=datetime.fromtimestamp(self.before).astimezone())
-        touch(self.vault / 'review-notes.md', when=self.now)
-        self.assertTrue(self.run_cli('check', 'self-improvement')['run'])
-
-    def test_broken_marker_or_old_marker_runs(self):
-        state = self.config.parent / 'self-improvement.json'
-        touch(state, '{ 壊れた')
-        self.assertTrue(self.run_cli('check', 'self-improvement')['run'])
-        run_gate.mark_self_improvement(now=datetime.fromtimestamp(self.now - 9 * 24 * HOUR).astimezone())
-        self.assertTrue(self.run_cli('check', 'self-improvement')['run'])
+    def test_broken_marker_runs(self):
+        touch(self.config.parent / 'skill-proposal.json', '{ 壊れた')
+        self.assertTrue(self.run_cli('check', 'skill-proposal')['run'])
 
 
 if __name__ == '__main__':

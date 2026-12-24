@@ -7,7 +7,7 @@ Er lernt Ihre Arbeit aus den alltäglichen Gesprächen, erstellt selbst Skills (
 ## Was er kann
 
 - **Beginnt mit einem Gespräch**: Es genügt, „Einrichtung starten“ zu senden und die Fragen zu beantworten. Der Ordner für das Gedächtnis und die regelmäßigen Läufe, etwa der Tagesplan am Morgen, das Aufräumen am Abend und die Wochenrückschau, stehen dann bereit. Sie müssen weder Befehle noch Konfigurationsdateien schreiben
-- **Wächst mit der Nutzung**: Bei jedem Gespräch merkt er sich, was Sie entschieden haben und wie Sie arbeiten. Abends räumt er das Gedächtnis mit dem „Dreaming“ auf, und die „Selbstverbesserung des Agenten“ schlägt aus Beschwerden und Korrekturen in Ihren Gesprächen neue Fähigkeiten vor; nach Ihrer Zustimmung baut und testet er sie und nutzt sie danach nur, wenn sie bestehen
+- **Wächst mit der Nutzung**: Bei jedem Gespräch merkt er sich, was Sie entschieden haben und wie Sie arbeiten. Abends räumt er das Gedächtnis mit dem „Dreaming“ auf, und einmal pro Woche schlägt er aus wiederholten Bitten und Beschwerden einen neuen Skill oder die Korrektur eines Skills vor (Skill-Vorschläge); nach Ihrer Zustimmung baut und testet er ihn und nutzt ihn danach nur, wenn er besteht
 - **Das Gedächtnis gehört Ihnen**: Gedächtnis und Skills bleiben als gewöhnliche Textdateien in dem Ordner, den Sie gewählt haben. Das Plugin ist für alle gleich; nur der Gedächtnisordner unterscheidet sich
 - **Hält an, wo er anhalten muss**: Vor nicht rückgängig zu machenden Aktionen wie Löschen, Senden oder Bezahlen zeigt er immer den Inhalt und lässt ihn bestätigen
 - **Nur vier Säulen**: regelmäßige Läufe, Lernunterstützung, Fähigkeitenentwicklung und Gedächtnis. Jeder Teil erledigt genau eine Aufgabe, und die Teile hängen über kleine Verträge zusammen (`docs/components.md`)
@@ -26,15 +26,15 @@ Der Weg, auf dem aus Gesprächen Gedächtnis wird und wächst, besteht aus den v
 1. **Lesen**: Beim Start der Sitzung werden der Ort des Gedächtnisordners, das Wichtigste aus der Konfigurationsdatei, das Inhaltsverzeichnis, die neuesten Zeilen des Entscheidungsprotokolls, ungeklärte Prüfnotizen und die Schreibregeln automatisch geladen (`scripts/memory_boot.py`. Bei Claude Code über die `hooks/hooks.json` des Plugins; bei Antigravity, Codex und Cursor über den Hook des jeweiligen Einstiegspunkts). Wird der Gedächtnisordner über einen Konnektor genutzt, wird die Regel zum Lesen über den Konnektor geladen
 2. **Schreiben**: Während des Gesprächs schreibt er Entschiedenes, Vorlieben und „merk dir das“ sofort an den Anfang von `decisions.md`, Arbeitsbezogenes über die Person nach `profile/` und am Ende jedes Durchgangs in den Abschnitt „Protokoll“ des Tagebuchs in `diary/`
 3. **Gedächtnis aufräumen (Abend · `dreaming`)**: Er verschiebt Gelerntes aus dem Tagebuchprotokoll nach `profile/` und anderswohin, prüft auf Doppeltes, Aufblähung und Widersprüche und baut das Inhaltsverzeichnis neu auf. Unstimmigkeiten zwischen Aufzeichnungen schreibt er in die Prüfnotizen und fragt die Nutzerin oder den Nutzer am nächsten Morgen im „Tagesplan“. Nicht festgehaltene Gespräche werden im lokalen Gesprächsprotokoll gesucht und ins Tagebuch ergänzt (`scripts/diary_backfill.py`. Nur Claude Code. Der vollständige Gesprächstext wird nicht gespeichert)
-4. **Wachsenlassen (Werktage 16:40 · `self-improvement`)**: Er schlägt aus den im Gespräch geäußerten Beschwerden und Korrekturen Verbesserungen vor; bei Genehmigung erstellt und testet er den Skill und nimmt nur den in Gebrauch, der den Test besteht (siehe „So korrigiert er sich selbst“ weiter unten)
+4. **Wachsenlassen (Skill-Vorschläge, wöchentlich, `skill-proposal`)**: Einmal pro Woche schlägt er beim Aufräumen des Gedächtnisses einen neuen Skill oder eine Korrektur vor; bei Genehmigung erstellt und testet er ihn und nimmt ihn nur in Gebrauch, wenn er den Test besteht (siehe „Skill-Vorschläge“ weiter unten)
 
 Wie die Läufe am Abend und am Morgen angestoßen werden (regelmäßige Ausführungen der Desktop-Apps von Claude, Codex und Antigravity; es genügt, „richte die regelmäßigen Läufe ein“ zu sagen, dann erstellt der Agent sie), steht in `docs/scheduling.md`. Die Regeln zum Lesen und Schreiben des Gedächtnisses stehen in `skills/memory-conventions`. Zum Abschalten dient die Umgebungsvariable `WORK_AGENT_MEMORY_BOOT=0` (es wird nur das automatische Laden beim Sitzungsstart gestoppt).
 
-## So korrigiert er sich selbst (Selbstverbesserung)
+## Skill-Vorschläge (eigene Skills erstellen und korrigieren)
 
 ![Wie er sich selbst korrigiert: aus Unzufriedenheit werden Vorschläge, und eine genehmigte Fähigkeit wird erst nach bestandenem Test genutzt](images/self-improvement.svg)
 
-An Werktagen um 16:40 durchsucht ein regelmäßiger Lauf (`self-improvement`) die letzten 7 Tage von Tagebuch, Entscheidungsprotokoll und Prüfnotizen nach Beschwerden, Korrekturen, Wiederholungen und wiederholten Bitten und schlägt bis zu drei Verbesserungen vor. Nur wiederholte Bitten werden über die letzten drei Monate gezählt, damit auch monatliche Arbeiten erfasst werden; ein neuer Skill wird nur vorgeschlagen, wenn derselbe Ablauf voraussichtlich wieder gebraucht wird. Er schlägt nie nur auf Verdacht etwas vor: nur bei etwas, das mindestens zweimal vorkam oder worüber sich der Nutzer deutlich beschwert hat. An Tagen ohne Vorschlag endet er still und meldet nichts.
+Einmal pro Woche durchsucht `skill-proposal` beim abendlichen Aufräumen die letzten 7 Tage von Tagebuch, Entscheidungsprotokoll und Prüfnotizen nach wiederholten Bitten, Korrekturen und Beschwerden und schlägt genau eines vor: einen neuen eigenen Skill oder eine Korrektur. Wiederholte Bitten werden über die letzten drei Monate gezählt, auch wenn sie anders formuliert sind. Er schlägt nie nur auf Verdacht etwas vor: nur bei etwas, das mindestens zweimal vorkam oder worüber Sie sich deutlich beschwert haben. Der Vorschlag erreicht Sie zu Beginn des nächsten Gesprächs. In Wochen ohne Vorschlag bleibt er still und hält im Tagebuch nur eine Zeile fest, dass er gelaufen ist. In Claude Code und Codex liest er auch die Gesprächsprotokolle auf diesem PC.
 
 Nach der Genehmigung geht es in dieser Reihenfolge weiter. **Bis der Test bestanden ist, kommt nichts in die Version, die Sie täglich nutzen.**
 
@@ -46,7 +46,7 @@ Nach der Genehmigung geht es in dieser Reihenfolge weiter. **Bis der Test bestan
 
 ### Eigene Skills
 
-Wenn Sie dieselbe Bitte mehrfach äußern oder sagen, dass etwas verbessert werden soll, schlägt die regelmäßige Prüfung (`self-improvement`) vor: „Soll ich dafür eine Arbeitsanleitung erstellen?“ Es genügt, mit „Bitte“ zu antworten, dann erstellt der Agent sie im Gespräch. Die Nutzerin oder der Nutzer muss weder Dateien anfassen noch Befehle eingeben.
+Wenn Sie dieselbe Bitte mehrfach äußern oder sagen, dass etwas verbessert werden soll, fragt der Skill-Vorschlag: „Soll ich dafür eine Arbeitsanleitung erstellen?“ Es genügt, mit „Bitte“ zu antworten, dann erstellt der Agent sie im Gespräch. Sie müssen weder Dateien anfassen noch Befehle eingeben.
 
 - Eigene Skills liegen in `skills/` des Gedächtnisordners, ein Ordner pro Skill (getrennt von den Standard-Skills des Plugins)
 - Bei jedem Gesprächsbeginn wird die Liste automatisch dem Agenten mitgeteilt und in eine Form kopiert, die der aktuelle Einstiegspunkt direkt nutzen kann, an dessen Ort für persönliche Skills (der Ort steht in der Host-Tabelle unten) (`scripts/memory_boot.py`. Zum Abschalten die Umgebungsvariable `WORK_AGENT_SKILL_SYNC=0`). Gibt es auf dem PC schon einen anderen Skill mit demselben Namen, wird er nicht überschrieben, sondern gefragt, ob der Name geändert werden soll. Gelöscht wird nichts
@@ -56,7 +56,7 @@ Wenn Sie dieselbe Bitte mehrfach äußern oder sagen, dass etwas verbessert werd
 
 ![Verschachtelte Beziehung: personal-work-agent enthält one-memory (mit dem Dreaming-Skill und den gemeinsamen Skripten). one-memory gibt es auch als eigenes Repository. Nur eines der beiden installieren](images/nested.svg)
 
-Der Gedächtnisteil (Gedächtnis lesen und schreiben, Ersteinrichtung, Hooks, die nächtliche Aufräumarbeit) ist eine unveränderte Kopie von [one-memory](https://github.com/sho5168/one-memory). Nur dieses Plugin hat die Arbeitsfunktionen: Kalender, Mail, Aufgaben, eigene Skills, das KI-Nutzungsdiagramm, Selbstverbesserung.
+Der Gedächtnisteil (Gedächtnis lesen und schreiben, Ersteinrichtung, Hooks, die nächtliche Aufräumarbeit) ist eine unveränderte Kopie von [one-memory](https://github.com/sho5168/one-memory). Nur dieses Plugin hat die Arbeitsfunktionen: Kalender, Mail, Aufgaben, eigene Skills, das KI-Nutzungsdiagramm, Skill-Vorschläge.
 
 - **Installieren Sie nur eines der beiden.** Übereinander installiert, stünden zwei gleichnamige `dreaming` nebeneinander. Mit diesem Plugin brauchen Sie one-memory nicht
 - one-memory ist ein eigenständiges, getrenntes Repository. personal-work-agent bündelt eigene Kopien der Gedächtnis-Skripte, die getrennt gepflegt werden
@@ -281,8 +281,8 @@ Unterschiede:
     - `memory-conventions` — Regeln zum Lesen und Schreiben des Gedächtnisses (Konfigurationsdatei, wie die maßgebliche Quelle bestimmt wird, Lesereihenfolge, Schreibziel und Format, Herkunft und Gewissheit). In jeder Umgebung maßgeblich
     - `memory-conventions/references/index.md` — wie das Inhaltsverzeichnis (index) des gesamten Gedächtnisses erstellt und gepflegt wird
     - `dreaming` — nächtliches Aufräumen des Gedächtnisses
-  - `briefing` — stellt den „Tagesplan“ am Morgen aus Gedächtnisordner und Konfiguration zusammen und liefert ihn. Angestoßen wird er vom regelmäßigen Lauf des Einstiegspunkts (`docs/scheduling.md`)
-  - `mail-check` — liest den Posteingang und meldet in höchstens 5 Zeilen nur die E-Mails, die eine Antwort oder Maßnahme erfordern (nur lesen. Es wird nicht gesendet, geantwortet, gelöscht oder sortiert). Lässt sich auch in den „Tagesplan“ am Morgen einfügen. Angestoßen wird er vom regelmäßigen Lauf des Einstiegspunkts
+  - `briefing` — stellt den „Tagesplan“ am Morgen aus Gedächtnisordner und Konfiguration zusammen und liefert ihn. Er läuft aus dem „Tagesplan“ heraus oder auf Wunsch und hat keinen eigenen Zeitplan (`docs/scheduling.md`)
+  - `mail-check` — liest den Posteingang und meldet in höchstens 5 Zeilen nur die E-Mails, die eine Antwort oder Maßnahme erfordern (nur lesen. Es wird nicht gesendet, geantwortet, gelöscht oder sortiert). Er läuft aus dem „Tagesplan“ heraus oder auf Wunsch und hat keinen eigenen Zeitplan
   - `ai-usage` — macht daraus, wofür und wie viel die KI innerhalb einer Woche genutzt wurde, eine einzige HTML-Seite in Form eines Terminplans mit Kreisdiagrammen je Kategorie (`scripts/ai_usage.py`. Der Inhalt der Gespräche ist nicht enthalten, und die Dateien bleiben nur auf diesem PC)
   - `setup` — Ersteinrichtung (Eingangsinterview). Klärt, ob der Gedächtnisordner neu ist oder schon existiert, die Nutzerin oder der Nutzer wählt den Ort (gefundene Orte werden neutral aufgelistet), der Grundaufbau wird angelegt und der regelmäßige Lauf zum Aufräumen des Gedächtnisses wird gewählt
   - `work-setup` — die Einrichtung im Anschluss an `setup` (Anrede, nummerierte Liste der regelmäßigen Läufe, Werkzeuge, Umgang mit Kalender und E-Mail). Sie schließt ohne Halt an `setup` an
@@ -290,7 +290,7 @@ Unterschiede:
   - `work` — Arbeitsanleitungen je Bereich (Arbeitsaufzeichnung). Eigennamen und Orte werden in der Konfigurationsdatei bestimmt. Es durchsucht auch das Projektgedächtnis und prüft auf Widersprüche.
   - Arbeitsnachverfolgung (das Verbindungsziel für Chat, E-Mail und Termine wird in der Konfiguration gewählt. Slack und Outlook sind nur ein Beispiel; auch Google Chat, Gmail, Google Kalender usw. sind wählbar): `work`
   - Zertifizierungslernen: `study`
-  - Selbstverbesserung: `self-improvement` (eine Durchsicht an Werktagen um 16:40, die aus Ihrem Tagebuch Verbesserungen vorschlägt; still, wenn nichts vorzuschlagen ist)
+  - Skill-Vorschläge: `skill-proposal` (einmal pro Woche beim Aufräumen: ein neuer Skill oder eine Korrektur)
   - Skill-Entwicklung: `skill-structure` · `skill-harness` · `skill-test`, Vorlage `skill-template`
   - Sonstiges: `visualize`
 - `scripts/` — Python für die Ersteinrichtung (`setup.py`), das Laden beim Sitzungsstart (`memory_boot.py`), das Nachtragen des Tagebuchs (`diary_backfill.py`), die wöchentliche KI-Nutzungsgrafik (`ai_usage.py`), Suche usw. Ort und Ordnernamen des Gedächtnisordners liest `scripts/work_config.py` aus der Konfiguration
@@ -313,7 +313,7 @@ python3 -X utf8 -m unittest discover -s tests
 
 ## Stand (Funktionsprüfung)
 
-Version 0.79.1. Öffentliches Repository (MIT-Lizenz).
+Version 0.80.0. Öffentliches Repository (MIT-Lizenz).
 
 **Was funktioniert** (durch automatische Tests bestätigt. Die Tests laufen unter Linux mit Python 3.9 und 3.13 und unter Windows mit Python 3.13)
 
@@ -327,7 +327,7 @@ Version 0.79.1. Öffentliches Repository (MIT-Lizenz).
 **Was noch nicht auf echter Hardware geprüft wurde**
 
 - Windows-Installer (`install.ps1`): nur bis zur Prüfung von Syntax und Optionen. Ein vollständiger Durchlauf auf einem echten Windows ist nicht bestätigt
-- Antigravity: In der macOS-App sind Laden des Plugins, „Einrichtung starten“, Hook beim Sitzungsstart, „Tagesplan“, Selbstverbesserung, KI-Nutzungsgrafik und Diagramme bestätigt (Aufnahme des Demovideos). Die Installation mit `agy plugin install` und Windows sind nicht bestätigt
+- Antigravity: In der macOS-App sind Laden des Plugins, „Einrichtung starten“, Hook beim Sitzungsstart, „Tagesplan“, KI-Nutzungsgrafik und Diagramme bestätigt (Aufnahme des Demovideos). Die Installation mit `agy plugin install` und Windows sind nicht bestätigt
 - Gespräch in Codex: In der CLI sind Installation und Laden der Arbeitsanleitungen bestätigt, aber nicht das tatsächliche Gespräch, das Vertrauen in den Hook und die Installation in der App
 - Cursor: Laden des Plugins, Hook beim Sitzungsstart und Gespräch sind nicht bestätigt (nur nach der Dokumentation von Cursor gebaut)
 - Regelmäßige Läufe (abendliches Aufräumen): In `docs/scheduling.md` ist beschrieben, wie man die regelmäßigen Läufe der Apps von Claude, Codex und Antigravity erstellt, ein vollständiger Durchlauf auf echter Hardware ist aber nicht bestätigt

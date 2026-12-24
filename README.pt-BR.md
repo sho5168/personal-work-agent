@@ -44,7 +44,7 @@ Instale e diga «iniciar a configuração». Ele aprende como você trabalha, cr
 
 ### ⏰ Execuções agendadas
 
-o plano da manhã, a checagem de e-mails, a arrumação noturna da memória e os relatórios semanais e mensais chegam sozinhos nos horários definidos
+O plano da manhã, a arrumação noturna da memória e o relatório semanal chegam sozinhos nos horários definidos.
 
 </td>
 <td width="50%" valign="top">
@@ -94,7 +94,7 @@ Um agente de trabalho que fica mais seu quanto mais você usa. Não exige opera�
 
 | Entrada | Como instalar | Situação |
 |---|---|---|
-| Antigravity (app · agy CLI. Funciona com o Gemini) | plugin | Verificado em equipamento real no app, de «iniciar a configuração» até «agenda de hoje» e o autoaperfeiçoamento (macOS). O vídeo de demonstração usa esta entrada |
+| Antigravity (app · agy CLI. Funciona com o Gemini) | plugin | Verificado em equipamento real no app, de «iniciar a configuração» até «agenda de hoje» (macOS). O vídeo de demonstração usa esta entrada |
 | Claude Code (app de desktop · CLI) | plugin | Verificado com testes automáticos e um percurso completo |
 | Codex (app · CLI) | plugin | Instalação e carregamento dos procedimentos confirmados na CLI. A conversa aguarda verificação em equipamento real |
 | Cursor | plugin | Aguardando verificação em equipamento real (feito conforme a definição de plugins do Cursor) |
@@ -162,12 +162,9 @@ No fim da configuração inicial, a lista abaixo é mostrada com números. Você
 
 | Execução periódica | Dia e horário padrão | O que faz |
 |---|---|---|
-| Organização da memória | Dias úteis 17:00 | Move o aprendido do diário, verifica duplicados e contradições e refaz o índice |
-| Plano de hoje | Dias úteis 8:45 | Escolhe só o que você precisa hoje da agenda e das tarefas na memória e entrega |
-| Verificação de e-mails | Segunda a sexta 8:30, 12:00, 15:00, 16:30 | Avisa dos e-mails que pedem resposta ou ação (somente leitura) |
-| Autoaperfeiçoamento do agente | Dias úteis 16:40 | Propõe correções a partir de reclamações e correções; em silêncio se não houver nada |
+| Organização da memória | Dias úteis 17:00 | Move o aprendido do diário, verifica duplicados e contradições e refaz o índice. Uma vez por semana também propõe uma habilidade sua a partir do que você pede repetidamente (propostas de habilidades) |
+| Plano de hoje | Dias úteis 8:45 | Escolhe só o que você precisa hoje da agenda e das tarefas na memória e entrega. Também lista os e-mails que pedem ação (somente leitura) |
 | Relatório semanal de atividades | Segundas 9:00 | Transforma o uso de IA da semana passada em uma página HTML |
-| Relatório mensal de atividades | Primeiro dia útil do mês, 9:10 | O mesmo, do mês passado |
 
 ## Promessas de segurança
 
@@ -176,7 +173,7 @@ No fim da configuração inicial, a lista abaixo é mostrada com números. Você
 - **E-mail só de leitura**: a verificação de e-mail (`mail-check`) apenas avisa o que exige resposta ou providência; não envia, não responde, não apaga nem organiza
 - **Não interrompe a conversa**: os hooks de início de sessão e os scripts são feitos para não interromper a conversa em nenhuma falha
 - **Qualquer assunto é memorizado**: trabalho, aprendizado e vida pessoal. O sensível vai para uma pasta dedicada como `private/`; "não lembre disso" / "esqueça" e as configurações de pastas e palavras que não se registram são respeitadas
-- **As regras de negócio são suas, e o que pode ser verificado é verificado logo antes de uma ferramenta rodar**: regras como destinatários de e-mail, alterações de calendário e operações que exigem confirmação são escritas por você em `business-rules.md`; nem o agente nem a automelhoria a editam. Antes de uma ferramenta MCP (e-mail, calendário etc.) rodar, um hook prévio lê o mesmo arquivo e a bloqueia ou pede confirmação (Claude Code, Codex, Cursor; uma proteção auxiliar, não um limite de segurança completo)
+- **As regras de negócio são suas, e o que pode ser verificado é verificado logo antes de uma ferramenta rodar**: regras como destinatários de e-mail, alterações de calendário e operações que exigem confirmação são escritas por você em `business-rules.md`; nem o agente nem as propostas de habilidades a editam. Antes de uma ferramenta MCP (e-mail, calendário etc.) rodar, um hook prévio lê o mesmo arquivo e a bloqueia ou pede confirmação (Claude Code, Codex, Cursor; uma proteção auxiliar, não um limite de segurança completo)
 
 A fonte de referência das regras é `skills/agent-core/SKILL.md`.
 
@@ -269,13 +266,13 @@ Sim. Sua memória são arquivos na sua própria pasta, então você pode continu
 
 ## Mais detalhes
 
-- [Como funciona, autoaperfeiçoamento, guias por ponto de entrada, para desenvolvedores e status](docs/details.pt-BR.md)
+- [Como funciona, propostas de habilidades, guias por ponto de entrada, para desenvolvedores e status](docs/details.pt-BR.md)
 - [Como configurar as execuções agendadas](docs/scheduling.md)
 - [Mapa das peças](docs/components.md)
 
 ## Situação (verificação de funcionamento)
 
-Versão 0.79.1. Repositório público (licença MIT).
+Versão 0.80.0. Repositório público (licença MIT).
 
 ## Licença
 

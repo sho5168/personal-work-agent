@@ -44,7 +44,7 @@ Installez-le, puis dites « commencer la configuration ». Il apprend votre faç
 
 ### ⏰ Exécutions planifiées
 
-le programme du matin, la vérification des e-mails, le rangement du soir de la mémoire et les rapports hebdomadaires et mensuels arrivent seuls aux heures choisies
+Le programme du matin, le rangement du soir de la mémoire et le rapport hebdomadaire arrivent seuls aux heures choisies.
 
 </td>
 <td width="50%" valign="top">
@@ -94,7 +94,7 @@ Un agent de travail qui devient de plus en plus le vôtre à l'usage. Pas d'opé
 
 | Point d'entrée | Installation | État |
 |---|---|---|
-| Antigravity (app · agy CLI. Fonctionne avec Gemini) | plugin | Vérifié sur machine réelle dans l'app, de « commencer la configuration » à l'« agenda du jour » et à l'auto-amélioration (macOS). La vidéo de démonstration utilise ce point d'entrée |
+| Antigravity (app · agy CLI. Fonctionne avec Gemini) | plugin | Vérifié sur machine réelle dans l'app, de « commencer la configuration » à l'« agenda du jour » (macOS). La vidéo de démonstration utilise ce point d'entrée |
 | Claude Code (app de bureau · CLI) | plugin | Vérifié par des tests automatiques et un parcours complet |
 | Codex (app · CLI) | plugin | Installation et chargement des procédures confirmés en CLI. La conversation attend une vérification sur machine réelle |
 | Cursor | plugin | En attente de vérification sur machine réelle (réalisé selon la définition des plugins de Cursor) |
@@ -162,12 +162,9 @@ Quel que soit le point d'entrée, un seul hook de démarrage de session lit votr
 
 | Exécution planifiée | Jour et heure par défaut | Ce qu'elle fait |
 |---|---|---|
-| Rangement de la mémoire | Jours ouvrés 17:00 | Déplace ce qui a été appris du journal, vérifie doublons et contradictions, reconstruit l'index |
-| Programme du jour | Jours ouvrés 8:45 | Choisit seulement ce dont vous avez besoin aujourd'hui dans l'agenda et les tâches en mémoire, et le livre |
-| Vérification des e-mails | Du lundi au vendredi 8:30, 12:00, 15:00, 16:30 | Signale les e-mails qui demandent une réponse ou une action (lecture seule) |
-| Auto-amélioration de l'agent | Jours ouvrés 16:40 | Propose des corrections à partir des plaintes et corrections ; silencieuse s'il n'y a rien |
+| Rangement de la mémoire | Jours ouvrés 17:00 | Déplace ce qui a été appris du journal, vérifie doublons et contradictions, reconstruit l'index. Une fois par semaine, propose aussi une compétence à vous à partir de vos demandes répétées (propositions de compétences) |
+| Programme du jour | Jours ouvrés 8:45 | Choisit seulement ce dont vous avez besoin aujourd'hui dans l'agenda et les tâches en mémoire, et le livre. Signale aussi les e-mails qui demandent une action (lecture seule) |
 | Rapport d'activité hebdomadaire | Lundi 9:00 | Transforme l'usage de l'IA de la semaine passée en une page HTML |
-| Rapport d'activité mensuel | Premier jour ouvré du mois, 9:10 | Pareil, pour le mois passé |
 
 ## Engagements de sécurité
 
@@ -176,7 +173,7 @@ Quel que soit le point d'entrée, un seul hook de démarrage de session lit votr
 - **L'e-mail est en lecture seule** : la vérification des e-mails (`mail-check`) se contente de signaler ce qui demande une réponse ou une action ; elle n'envoie, ne répond, ne supprime ni ne classe rien
 - **Il n'interrompt pas la conversation** : les hooks de début de session et les scripts sont conçus pour ne pas arrêter la conversation, quelle que soit la panne
 - **Tous les sujets sont mémorisés** : travail, apprentissage et vie privée. Le sensible va dans un dossier dédié comme `private/` ; « ne retiens pas ça » / « oublie » et les réglages de dossiers et de mots à ne pas enregistrer sont respectés
-- **Les règles métier sont les vôtres, et ce qui peut être vérifié l'est juste avant l'exécution d'un outil** : les règles sur les destinataires des e-mails, les modifications de calendrier et les opérations à confirmer sont écrites par vous dans `business-rules.md` ; ni l'agent ni l'auto-amélioration ne la modifient. Avant l'exécution d'un outil MCP (e-mail, calendrier, etc.), un hook préalable lit le même fichier et le bloque ou demande confirmation (Claude Code, Codex, Cursor ; un garde-fou, pas une frontière de sécurité complète)
+- **Les règles métier sont les vôtres, et ce qui peut être vérifié l'est juste avant l'exécution d'un outil** : les règles sur les destinataires des e-mails, les modifications de calendrier et les opérations à confirmer sont écrites par vous dans `business-rules.md` ; ni l'agent ni les propositions de compétences ne la modifient. Avant l'exécution d'un outil MCP (e-mail, calendrier, etc.), un hook préalable lit le même fichier et le bloque ou demande confirmation (Claude Code, Codex, Cursor ; un garde-fou, pas une frontière de sécurité complète)
 
 La référence des règles est `skills/agent-core/SKILL.md`.
 
@@ -269,13 +266,13 @@ Oui. Votre mémoire est faite de fichiers dans votre propre dossier : vous pouve
 
 ## Pour aller plus loin
 
-- [Fonctionnement, auto-amélioration, guides par point d'entrée, pour les développeurs et état](docs/details.fr.md)
+- [Fonctionnement, propositions de compétences, guides par point d'entrée, pour les développeurs et état](docs/details.fr.md)
 - [Configurer les exécutions planifiées](docs/scheduling.md)
 - [Carte des composants](docs/components.md)
 
 ## État (vérification du fonctionnement)
 
-Version 0.79.1. Dépôt public (licence MIT).
+Version 0.80.0. Dépôt public (licence MIT).
 
 ## Licence
 

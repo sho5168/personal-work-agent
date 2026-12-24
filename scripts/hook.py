@@ -6,7 +6,6 @@
 イベント（フックの設定のイベント名との対応）:
 - session-start: SessionStart / sessionStart。部品は memory_boot（記憶の要点＋書く規則＋出力形式の規則）→ upkeep（更新のあとも既定の形に保つ。
   安全な自動の直しを静かに行い、版が変わったときだけ定期実行の見直しを1行で頼む。docs/upkeep.md）。
-  あわせて model_watch が、入力のモデル名（claude-code・codex は model、antigravity は modelName。Cursor は見ない）を入口ごとに覚え、モデルが変わって自己改善の見直しが待たれているときだけ、変更ごとに1回、短い1行を文脈へ足す。
   あわせて recall_index が、記憶の索引（端末ごとの SQLite）が無い・古いときだけ、memory_compile.py を背景で起動する（待たない・何も出さない）
 - prompt: UserPromptSubmit。部品は memory_recall（依頼ごとの先回りの記憶）
 - session-end: SessionEnd。内蔵の部品は無い
@@ -104,22 +103,6 @@ def run_index(ctx):
     return None
 
 
-MODEL_FIELDS = {'claude-code': 'model', 'codex': 'model', 'antigravity': 'modelName'}   # フックの入力で、いまのモデル名が入っている欄（Cursor は不明なので見ない）
-
-
-def run_model_watch(ctx):
-    """入口ごとのモデル名（の系統）を覚え、変わったことを見分ける（model_watch）。変わって見直しが待たれているときだけ、変更ごとに1回、1行を返す。入力に欄が無ければ何もしない。"""
-    field = MODEL_FIELDS.get(ctx.host)
-    if ctx.fmt == 'print' or not field or not isinstance(ctx.payload, dict):
-        return None
-    model = ctx.payload.get(field)
-    if isinstance(model, str) and model.strip():
-        import model_watch
-        model_watch.record(ctx.host, model)
-        return model_watch.notice(ctx.host)
-    return None
-
-
 def run_recall(ctx):
     """依頼ごとの先回りの記憶（memory_recall）。"""
     import memory_recall
@@ -129,8 +112,6 @@ def run_recall(ctx):
 def builtin_components(event, host):
     if event == 'session-start':
         found = [Component('memory_boot', run_boot), Component('upkeep', run_upkeep), Component('recall_index', run_index)]
-        if host in MODEL_FIELDS:
-            found.append(Component('model_watch', run_model_watch))
         return found
     if event == 'prompt':
         return [Component('memory_recall', run_recall)]

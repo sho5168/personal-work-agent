@@ -7,10 +7,11 @@
 数えるもの（数えるだけ。判断や文章は呼び出し側）:
 - 訂正・不満の印: 日記の「ログ」節で「[訂正]」「[不満]」が付いた行（少ないほどよい）
 - 決定ログに足した行: 「- YYYY-MM-DD」で始まる行の日付が、その週のもの（月別ファイルへ移された行も数える）
-- 新しい専用スキル: 決定ログの「自己改善:」の行のうち「スキル」を含み、「効果」を含まない行
-- 「効いた」の判定: 決定ログの「自己改善の効果:」の行のうち、「効いた」「変わらない」「まだ使われていない」「混ざっていて分からない」（自己改善の手順が書く）
+- 新しい専用スキル: 決定ログの「スキル提案:」（旧い「自己改善:」）の行のうち「スキル」を含み、「効果」を含まない行
+- 「効いた」の判定: 決定ログの「スキル提案の効果:」（旧い「自己改善の効果:」）の行のうち、「効いた」「変わらない」「まだ使われていない」「混ざっていて分からない」（skill-proposal の手順が書く）
 - 繰り返された依頼: 日記のログの話題（「—」より前）が、同じ週に2回以上あるもの（`weeks[].repeated`）
 - 直近3か月の繰り返し: 今日を含む91日（13週）で2回以上の話題（`repeated_requests`。--weeks に関わらない）。月次の仕事も拾えるように、題の日付・期間の語（「10月の」「第3週の」「12/5」「先月」など）を除いて同じ仕事にまとめる（それ以外の数字は区別する）。旧い版が日記に残した [監査…] の行と、定期実行の記録の行は数えない
+- --topics: 直近3か月の依頼を1回だけのものも含めて `topics` に出す（新しい順。最大200）
 - 台帳モード（記憶フォルダに ledger/ がある）では、決定ログ・日記へまだ合流していない台帳の件も、同じに数える
 
 読み取り専用。記憶フォルダがローカルでないときは ok を false にして理由を出し、終了コード 1。
@@ -31,9 +32,11 @@ import work_config
 
 LOG_BODY = re.compile(r'^\s*[-*]\s+(?:\d{1,2}:\d{2}(?:\s*[〜~～]\s*\d{1,2}:\d{2})?)\s*(?:（[^）]*）)?\s*(?:\[(?:訂正|不満|監査[^\]]*)\]\s*)?(.*)$')
 JUDGMENTS = ('効いた', '変わらない', 'まだ使われていない', '混ざっていて分からない')
-EFFECT = '自己改善の効果'
+EFFECTS = ('スキル提案の効果', '自己改善の効果')   # 後ろは旧い名前の行
+ADOPTED = ('スキル提案:', '自己改善:')
 REPEAT_DAYS = 91        # 直近3か月の繰り返しを見る日数（13週。今日を含む）
 REPEAT_SHOWN = 5        # 文章で名前を出す数
+TOPIC_LIMIT = 200       # --topics で出す依頼の数の上限
 
 # 題から除く日付・期間の語（NFKC のあとの文に、上から順に当てる）。ここに無い数字（案件A1・3社比較）は残す
 _PART = r'(?:分(?![析類割担野])|度)?'                                  # 「11月分」「12月度」の後ろ（「分析」は残す）
@@ -85,8 +88,8 @@ def is_run_record_line(line):
     return bool(found) and usage_categories.is_run_record(found[0])
 
 
-def repeated_requests(diary_by_day, start, end):
-    """期間に2回以上あった依頼 [{topic, times, days, first, last}]（回数の多い順・新しい順・題の順）。topic はいちばん新しい書き方。"""
+def repeated_requests(diary_by_day, start, end, at_least=2):
+    """期間に at_least 回以上あった依頼 [{topic, times, days, first, last}]（回数の多い順・新しい順・題の順）。topic はいちばん新しい書き方。"""
     groups = {}
     for day in sorted(d for d in diary_by_day if start <= d <= end):
         for line in diary_by_day[day]:
@@ -100,7 +103,7 @@ def repeated_requests(diary_by_day, start, end):
             group['times'] += 1
             group['days'].add(day)
     rows = [{'topic': g['topic'], 'times': g['times'], 'days': len(g['days']),
-             'first': min(g['days']).isoformat(), 'last': max(g['days']).isoformat()} for g in groups.values() if g['times'] >= 2]
+             'first': min(g['days']).isoformat(), 'last': max(g['days']).isoformat()} for g in groups.values() if g['times'] >= at_least]
     rows.sort(key=lambda r: r['topic'])
     rows.sort(key=lambda r: (r['times'], r['last']), reverse=True)
     return rows
@@ -148,17 +151,17 @@ def count_week(start, end, diary_by_day, decisions):
         if not (start <= day <= end):
             continue
         result['decisions'] += 1
-        if EFFECT in line:
+        if any(word in line for word in EFFECTS):
             for name in JUDGMENTS:
                 if name in line:
                     result['effect'][name] += 1
                     break
-        elif '自己改善:' in line and 'スキル' in line:
+        elif any(word in line and 'スキル' in line.split(word, 1)[1] for word in ADOPTED):
             result['new_skills'] += 1
     return result
 
 
-def build(root, today, weeks=4):
+def build(root, today, weeks=4, topics=False):
     names = vault_names.load(root)
     first = today - timedelta(days=7 * weeks - 1)
     repeat_first = today - timedelta(days=REPEAT_DAYS - 1)
@@ -205,8 +208,14 @@ def build(root, today, weeks=4):
     if banned:
         for item in repeated:
             item['topic'] = vault_settings.mask(item['topic'], banned)
-    return {'ok': True, 'today': today.isoformat(), 'weeks': rows, 'diary_days': sum(1 for day in diary_by_day if day >= first),
-            'repeated_requests': repeated}
+    report = {'ok': True, 'today': today.isoformat(), 'weeks': rows, 'diary_days': sum(1 for day in diary_by_day if day >= first),
+              'repeated_requests': repeated}
+    if topics:   # 言い方の違う同じ依頼を、呼び出し側（スキル提案）がまとめるための一覧。新しい順
+        every = sorted(repeated_requests(diary_by_day, repeat_first, today, at_least=1), key=lambda r: r['last'], reverse=True)[:TOPIC_LIMIT]
+        for item in every:
+            item['topic'] = vault_settings.mask(item['topic'], banned) if banned else item['topic']
+        report['topics'] = every
+    return report
 
 
 def trend(now, before, less_is_better):
@@ -260,6 +269,7 @@ def main(argv=None):
     parser.add_argument('--weeks', type=int, default=4, help='何週間分か（既定 4。最大 26）')
     parser.add_argument('--today', help='今日の日付 YYYY-MM-DD（試験用。既定はローカル時刻の今日）')
     parser.add_argument('--json', action='store_true', help='JSON で出す（既定は平易な日本語）')
+    parser.add_argument('--topics', action='store_true', help='--json に、直近3か月の依頼の一覧（1回だけのものも）を topics として足す')
     args = parser.parse_args(argv)
     work_config.utf8_stdio()
     root, reason = vault_tools.resolve_vault(args.vault)
@@ -268,7 +278,7 @@ def main(argv=None):
         return 1
     try:
         today = vault_tools.parse_date(args.today) if args.today else vault_tools.today_local()
-        report = build(root, today, max(1, min(26, args.weeks)))
+        report = build(root, today, max(1, min(26, args.weeks)), args.topics)
     except (OSError, ValueError) as error:
         print(json.dumps(dict(contract=CONTRACT, **vault_tools.fail(str(error))), ensure_ascii=False) if args.json
               else '成長の数字を出せません: %s' % error)

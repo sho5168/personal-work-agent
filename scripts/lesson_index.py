@@ -4,7 +4,7 @@
     python -X utf8 scripts/lesson_index.py --json
     python -X utf8 scripts/lesson_index.py --vault <記憶フォルダ>
 
-教訓カード（Agent自己改善が、改善の1回が終わるたびに `archive/skill-tests/<YYYY-MM-DD>-<スキル名>/lesson.md` へ書く）:
+教訓カード（スキル提案が、改善の1回が終わるたびに `archive/skill-tests/<YYYY-MM-DD>-<スキル名>/lesson.md` へ書く）:
     場面：<どんな形の場面に当てはまるか。この件の固有の事実は書かない>
     やること：<どのスキル・規則をどう直すか。部品の名前を書く>
     根拠：<どの観察された差に基づくか>
@@ -12,7 +12,7 @@
     その後：<効いた／変わらない／…>（YYYY-MM-DD）    ← 任意。効果の判定のあとに足す
 または、再利用できる具体的な差が無いときは、1行だけ `教訓なし`。
 
-数えて並べるのはここ（Python）、カードの中身の判断と使い方は呼び出し側（Agent自己改善）。
+数えて並べるのはここ（Python）、カードの中身の判断と使い方は呼び出し側（スキル提案）。
 """
 import argparse
 import json
