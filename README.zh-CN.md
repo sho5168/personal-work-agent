@@ -272,7 +272,7 @@ codex plugin add personal-work-agent@personal-work-agent
 
 ## 状态（运行验证）
 
-版本 0.83.0。公开仓库（MIT 许可证）。
+版本 0.84.0。公开仓库（MIT 许可证）。
 
 ## 许可证
 

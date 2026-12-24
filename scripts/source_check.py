@@ -41,14 +41,14 @@ def tail_rows(path):
 
 def claude_turn(rows):
     """(この回に Web を調べたか, この回の依頼)。回の始まりが読んだ範囲の外なら、範囲の全部をこの回とみなす。"""
-    import token_usage
+    import session_log
     searched, prompt, prompt_id = False, None, None
     for row in rows:
         if row.get('isSidechain'):
             continue
         message = row.get('message')
         if row.get('type') == 'user' and not row.get('isMeta'):
-            text = token_usage.prompt_text(message)
+            text = session_log.prompt_text(message)
             if text is None:
                 continue
             if prompt_id and row.get('promptId') == prompt_id:   # 回の途中で足された言葉
@@ -77,8 +77,8 @@ def codex_turn(rows, turn_id):
         if item.get('type') == 'WebSearch' and data.get('turn_id') == turn_id or data.get('type') == 'web_search_call':
             searched = True
         if prompt is None and item.get('type') == 'UserMessage':
-            import token_usage
-            prompt = token_usage.prompt_text(item)
+            import session_log
+            prompt = session_log.prompt_text(item)
         elif prompt is None and data.get('type') == 'user_message' and isinstance(data.get('message'), str):
             prompt = data['message']
     return searched, prompt
@@ -96,8 +96,8 @@ def hook_output(host, payload):
         searched, prompt = claude_turn(rows) if host == 'claude-code' else codex_turn(rows, payload['turn_id'])
         if not searched:
             return None
-        import token_usage
-        if token_usage.match_schedule(prompt) is not None:
+        import session_log
+        if session_log.match_schedule(prompt) is not None:
             return None
         return json.dumps({'decision': 'block', 'reason': REASON}, ensure_ascii=False)
     except Exception:

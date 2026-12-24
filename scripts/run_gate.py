@@ -29,7 +29,7 @@ from pathlib import Path
 import ai_usage_count
 import diary_backfill
 import ledger
-import token_usage
+import session_log
 import vault_names
 import vault_tools
 import work_config
@@ -168,9 +168,9 @@ def newer_in_vault(root, since, skip=(), deadline=None):
 
 def _first_prompt(path):
     """Claude Code の会話ログの最初の利用者の依頼（読めなければ None）。"""
-    for entry in token_usage.json_lines(path):
+    for entry in session_log.json_lines(path):
         if entry.get('type') == 'user' and not entry.get('isSidechain') and not entry.get('isMeta'):
-            text = token_usage.prompt_text(entry.get('message') if isinstance(entry.get('message'), dict) else {})
+            text = session_log.prompt_text(entry.get('message') if isinstance(entry.get('message'), dict) else {})
             if text is not None and text.strip():
                 return text.strip()
     return None
@@ -182,11 +182,11 @@ def newer_codex_conversation(since):
         turns, _notes = work_host.activity_turns(since + SLACK_SECONDS, time.time() + 60, host='codex')
     except (work_host.HostError, OSError, ValueError):
         return False
-    requests = token_usage.schedule_requests()
+    requests = session_log.schedule_requests()
     first = {}
     for turn in turns:
         first.setdefault(turn['thread_id'], turn['title'])
-    return any(token_usage.match_schedule(title, requests) is None for title in first.values())
+    return any(session_log.match_schedule(title, requests) is None for title in first.values())
 
 
 def newer_conversation(since, base=None):
@@ -194,7 +194,7 @@ def newer_conversation(since, base=None):
     root = Path(base or work_host.home('claude-code')) / 'projects'
     if not root.is_dir():
         return False
-    requests = token_usage.schedule_requests()
+    requests = session_log.schedule_requests()
     for path in root.glob('*/*.jsonl'):
         try:
             if path.stat().st_mtime <= since + SLACK_SECONDS:
@@ -202,7 +202,7 @@ def newer_conversation(since, base=None):
         except OSError:
             continue
         prompt = _first_prompt(path)
-        if prompt is None or token_usage.match_schedule(prompt, requests) is None:
+        if prompt is None or session_log.match_schedule(prompt, requests) is None:
             return True   # 定期実行の会話だけを、材料から外す。読めない・依頼が無い会話は、念のため材料とみなす
     return False
 
