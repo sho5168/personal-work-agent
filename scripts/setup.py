@@ -9,8 +9,6 @@
   会社の OneDrive・個人の OneDrive・iCloud・Google ドライブ・Dropbox・このPCの中だけ、のどれにするかは利用者の環境しだい。同期フォルダなら、別の PC・クラウドのコネクタからも同じ記憶を使える。
 - 設定ファイルは ~/.work-agent/config.json（環境変数 WORK_AGENT_CONFIG があればその場所）。examples/config.example.json をもとにする。
 - 記憶フォルダに既に中身があるときは「既存の記憶フォルダ」として、設定ファイルの実名（起点ファイルの実名・テーマ別フォルダの構成）に従い、足りないものだけ作る。--dry-run で作る予定だけを見られる。
-- 台帳（ledger/。端末ごとの追記だけのファイル。複数のPCで同期フォルダを使うときの、同期の競合よけ）: 新しい記憶フォルダには作る。
-  既存の記憶フォルダには作らない（今までどおり動く）。`--ledger on` で作れる（既存のフォルダにも）。`--ledger off` で、新しいフォルダにも作らない。
 - templates/ の雛形（直下のファイルと diary/・profile/・work/・research/・archive/ の README）は、記憶フォルダに無いものだけ作る。既存のファイルは上書きしない。
   （CLAUDE_CONFIG_DIR があればその下）に写し、利用者の Claude 設定 settings.json の hooks.SessionStart に1件足す。何度実行しても1件のまま、
   他の設定は変えない。最初の1回だけ元を settings.json.bak に残す。off で外す。
@@ -30,7 +28,7 @@ import vault_format
 import vault_names
 import work_config
 # 雛形を写す部分は starters.py へ移した。これまでの名前（setup.copy_starters など）のまま使えるように、ここから読み込み直している
-from starters import (DEFAULT_THEMES, LEDGER_TEMPLATE, SETTINGS_NAMES, STARTER_FILES, STARTER_FOLDERS, TEMPLATES, SetupError,  # noqa: F401
+from starters import (DEFAULT_THEMES, SETTINGS_NAMES, STARTER_FILES, STARTER_FOLDERS, TEMPLATES, SetupError,  # noqa: F401
                       _index_text, _read_template, _rename_text, copy_starters)
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -276,9 +274,7 @@ def record_first_run(vault, config_existed, out):
 
 
 def run(vault_arg=None, host_arg=None, assume_yes=False, overwrite_config=False, input_fn=input, out=print, connector_arg=None,
-        dry_run=False, ledger_arg=None, after_setup=None):
-    """ledger_arg: 'on'（台帳フォルダを作る。既存のフォルダにも）／'off'（作らない）／None（新しい記憶フォルダには作り、既存のフォルダには作らない）。
-    after_setup: 設定ファイルを書いたあとに呼ぶ関数 (設定ファイルの Path, out)。外側のプラグインの差し込み（memory_extension.prepare_setup）が渡す。"""
+        dry_run=False, after_setup=None):
     config_file = work_config.config_path()
     config_existed = config_file.exists()
     if connector_arg is not None:
@@ -304,13 +300,12 @@ def run(vault_arg=None, host_arg=None, assume_yes=False, overwrite_config=False,
         raise SetupError('host には %s のどれかを指定してください（指定値: %s）' % (' / '.join(work_config.HOSTS), host))
     existing = has_content(vault)
     skipped = False   # 既存の記憶フォルダで作成を断られたとき、boot.md も作らない
-    ledger = ledger_arg == 'on' or (ledger_arg is None and not existing)
     if existing:
         names = vault_names.load(vault)
         out('既存の記憶フォルダを見つけました。設定の実名に従い、足りないものだけ作ります')
         if names['settings_file'] is None:
             out('（設定ファイルが無いので、既定の名前で足りないものを作ります）')
-        planned, kept = copy_starters(vault, names, dry_run=True, ledger=ledger)
+        planned, kept = copy_starters(vault, names, dry_run=True)
         for name in planned:
             out('作る予定: %s' % name)
         if not planned:
@@ -323,7 +318,7 @@ def run(vault_arg=None, host_arg=None, assume_yes=False, overwrite_config=False,
         if after_setup and not declined(result):   # 断られて設定を書いていないときは、外側の追加の設定も書かない
             after_setup(config_file, out)
         if planned and confirm('上のものを作ります。よいですか', assume_yes, input_fn):
-            created, kept = copy_starters(vault, names, ledger=ledger)
+            created, kept = copy_starters(vault, names)
             for name in created:
                 out('作成: %s' % name)
         elif planned:
@@ -334,7 +329,7 @@ def run(vault_arg=None, host_arg=None, assume_yes=False, overwrite_config=False,
     else:
         if dry_run:
             out('新しい記憶フォルダとして作る予定です: %s' % vault)
-            planned, _ = copy_starters(vault, vault_names.parse(''), dry_run=True, ledger=ledger) if vault.is_dir() else ([], [])
+            planned, _ = copy_starters(vault, vault_names.parse(''), dry_run=True) if vault.is_dir() else ([], [])
             for name in planned or ['%s ほか既定の雛形' % ', '.join(n for _, n in STARTER_FILES)]:
                 out('作る予定: %s' % name)
             out('--dry-run のため、何も書いていません')
@@ -346,7 +341,7 @@ def run(vault_arg=None, host_arg=None, assume_yes=False, overwrite_config=False,
         out('設定ファイル  ' + result)
         if after_setup and not declined(result):   # 断られて設定を書いていないときは、外側の追加の設定も書かない
             after_setup(config_file, out)
-        created, kept = copy_starters(vault, ledger=ledger)
+        created, kept = copy_starters(vault)
         for name in created:
             out('作成: %s' % name)
         for name in kept:
@@ -358,8 +353,6 @@ def run(vault_arg=None, host_arg=None, assume_yes=False, overwrite_config=False,
     if not skipped:
         make_boot_file(vault, out)
         record_first_run(vault, config_existed, out)
-    if ledger and not dry_run:
-        out('台帳モード: この端末の名前は「%s」です（設定の device か環境変数 WORK_AGENT_DEVICE で変えられます）。記憶整理は1台だけに設定してください' % work_config.device())
     out('')
     out('初回設定が終わりました。記憶フォルダ: %s' % vault)
     print_preference(out, vault.name)
@@ -392,15 +385,13 @@ def main(argv=None):
     parser.add_argument('--connector', metavar='説明', help='記憶フォルダがコネクタ経由のとき、その場所の説明（例: "Google Drive の Agent Memory/"）を設定に書く')
     parser.add_argument('--yes', action='store_true', help='フォルダの作成などの確認に「はい」と答える（対話なし）')
     parser.add_argument('--dry-run', action='store_true', help='何も書かず、作る予定だけを表示する')
-    parser.add_argument('--ledger', choices=['on', 'off'],
-                        help='台帳フォルダ（ledger/。端末ごとの追記だけのファイル。複数のPCでの同期の競合よけ）。on は既存の記憶フォルダにも作る。off は新しい記憶フォルダにも作らない。省略は、新しい記憶フォルダだけに作る')
     parser.add_argument('--overwrite-config', action='store_true', help='既存の設定ファイルの記憶フォルダを書き換える')
     memory_hooks.call('add_arguments', parser)   # 外側のプラグインが足す引数
     args = parser.parse_args(argv)
     try:
         prepare = memory_hooks.get('prepare_setup')
         after_setup = prepare(args) if callable(prepare) else None   # 引数の検査（SetupError で止める）。設定を書いたあとに呼ぶ関数を返す
-        run(args.vault, args.host, args.yes, args.overwrite_config, connector_arg=args.connector, dry_run=args.dry_run, ledger_arg=args.ledger,
+        run(args.vault, args.host, args.yes, args.overwrite_config, connector_arg=args.connector, dry_run=args.dry_run,
             after_setup=after_setup)
     except SetupError as error:
         sys.stderr.write(str(error) + '\n')

@@ -19,7 +19,7 @@
 
 ## work（仕事）
 
-- 保管先：（例）`work/`（案内＝README.md、learnings.md・career.md・projects/・meetings/・people.md）
+- 保管先：（例）`work/`（案内＝README.md、learnings.md・career.md・projects/・meetings/。関わる人は profile/people.md）
 - 社外秘の扱い：（例）話されたことだけを書く。記憶フォルダの外に出さない
 
 ---

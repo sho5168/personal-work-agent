@@ -7,7 +7,7 @@ Ele aprende o seu trabalho a partir das conversas do dia a dia, cria skills (pro
 ## O que ele faz
 
 - **Começa por uma conversa**: basta enviar «iniciar a configuração» e responder às perguntas. A pasta onde a memória fica guardada e as execuções periódicas, como a agenda de cada manhã, a organização da noite e o relatório semanal, ficam prontas. Não é preciso escrever comandos nem arquivos de configuração
-- **Cresce com o uso**: a cada conversa ele memoriza o que você decidiu e como trabalha. À tarde, o «dreaming» organiza a memória, e uma vez por semana propõe uma habilidade nova, ou o conserto de uma, a partir de pedidos repetidos e reclamações (propostas de habilidades); depois da sua aprovação, ele a cria e testa, e só passa a usá-la se ela passar no teste
+- **Cresce com o uso**: a cada conversa ele memoriza o que você decidiu e como trabalha. À noite, o «dreaming» organiza a memória, e uma vez por semana propõe uma habilidade nova, ou o conserto de uma, a partir de pedidos repetidos e reclamações (propostas de habilidades); depois da sua aprovação, ele a cria e testa, e só passa a usá-la se ela passar no teste
 - **A memória é sua**: a memória fica como arquivos de texto comuns na pasta que você escolher. As skills que você criar ficam no local de skills do seu PC. O plugin é igual para todos; só mudam a pasta de memória e as suas skills
 - **Para onde deve parar**: antes de ações irreversíveis, como apagar, enviar ou pagar, ele sempre mostra o conteúdo e pede confirmação
 - **Só quatro pilares**: execuções periódicas, apoio ao estudo, criação de habilidades e memória. Cada peça faz um único trabalho e elas se ligam por pequenos contratos (`docs/components.md`)
@@ -25,7 +25,7 @@ O caminho pelo qual a conversa vira memória e vai crescendo é formado pelas qu
 
 1. **Ler**: ao iniciar a sessão, entram automaticamente a localização da pasta de memória, o essencial do arquivo de configuração, o índice, as linhas mais recentes do registro de decisões, as notas de revisão não resolvidas e as regras de escrita (`scripts/memory_boot.py`. No Claude Code, entra pelo `hooks/hooks.json` do plugin; no Antigravity, no Codex e no Cursor, pelo hook de cada entrada). Quando a pasta de memória é acessada por um conector, entra a regra para lê-la pelo conector
 2. **Escrever**: durante a conversa, escreve na hora o que foi decidido, as preferências e os «lembre-se disto» no início do `decisions.md`; o que diz respeito ao trabalho da pessoa em `profile/`; e, ao fim de cada turno, na seção «Registro» do diário em `diary/`
-3. **Organizar a memória (fim do dia · `dreaming`)**: move o que foi aprendido no registro do diário para `profile/` e outros lugares, verifica duplicidades, excesso de tamanho e contradições, e refaz o índice. As incoerências entre registros são anotadas nas notas de revisão e perguntadas ao usuário na «agenda de hoje» da manhã seguinte. As conversas que ficaram sem registro são procuradas no registro local de conversas e acrescentadas ao diário (`scripts/diary_backfill.py`. Somente Claude Code e Codex. O texto integral das conversas não é guardado)
+3. **Organizar a memória (noite · `dreaming`)**: move o que foi aprendido no registro do diário para `profile/` e outros lugares, verifica duplicidades, excesso de tamanho e contradições, e refaz o índice. As incoerências entre registros são anotadas nas notas de revisão e perguntadas ao usuário na «agenda de hoje» da manhã seguinte. As conversas que ficaram sem registro são procuradas no registro local de conversas e acrescentadas ao diário (`scripts/diary_backfill.py`. Somente Claude Code e Codex. O texto integral das conversas não é guardado)
 4. **Fazer crescer (propostas de habilidades, semanal, `skill-proposal`)**: uma vez por semana, ao organizar a memória, propõe uma habilidade nova ou o conserto de uma; aprovada, ele a cria, testa e só usa se passar (veja «Propostas de habilidades» abaixo)
 
 A forma de acionar as execuções da noite e da manhã (execuções periódicas dos aplicativos de desktop do Claude, do Codex e do Antigravity; basta pedir «configure as execuções periódicas» e o agente as cria) está em `docs/scheduling.md`. As normas para ler e escrever a memória estão em `skills/memory-conventions`. Para desativar, use a variável de ambiente `WORK_AGENT_MEMORY_BOOT=0` (só a carga automática no início da sessão é interrompida).
@@ -34,7 +34,7 @@ A forma de acionar as execuções da noite e da manhã (execuções periódicas 
 
 ![Como ele se corrige: reclamações viram propostas, e uma habilidade aprovada só é usada depois de passar no teste](images/self-improvement.svg)
 
-Uma vez por semana, ao organizar a memória à tarde, o `skill-proposal` revisa os últimos 7 dias do diário, do registro de decisões e das notas de revisão em busca de pedidos repetidos, correções e reclamações, e propõe uma única coisa: uma habilidade sua nova ou o conserto de uma. Pedidos repetidos são contados nos últimos três meses, e o mesmo trabalho pedido com outras palavras conta junto. Ele nunca propõe só por suposição: apenas algo que aconteceu pelo menos duas vezes, ou de que você reclamou claramente. A proposta chega no início da próxima conversa. Em uma semana sem proposta, ele fica em silêncio e deixa uma linha no diário dizendo que rodou. No Claude Code e no Codex ele também lê os registros de conversa deste PC.
+Uma vez por semana, ao organizar a memória à noite, o `skill-proposal` revisa os últimos 7 dias do diário, do registro de decisões e das notas de revisão em busca de pedidos repetidos, correções e reclamações, e propõe uma única coisa: uma habilidade sua nova ou o conserto de uma. Pedidos repetidos são contados nos últimos três meses, e o mesmo trabalho pedido com outras palavras conta junto. Ele nunca propõe só por suposição: apenas algo que aconteceu pelo menos duas vezes, ou de que você reclamou claramente. A proposta chega no início da próxima conversa. Em uma semana sem proposta, ele fica em silêncio e deixa uma linha no diário dizendo que rodou. No Claude Code e no Codex ele também lê os registros de conversa deste PC.
 
 Depois de aprovada, o processo segue nesta ordem. **Até passar no teste, não entra na versão que você usa no dia a dia.**
 
@@ -310,7 +310,7 @@ python3 -X utf8 -m unittest discover -s tests
 
 ## Situação (verificação de funcionamento)
 
-Versão 0.90.1. Repositório público (licença MIT).
+Versão 0.91.0. Repositório público (licença MIT).
 
 **O que funciona** (verificado por testes automáticos. Os testes são executados em Python 3.9 e 3.13 no Linux e em Python 3.13 no Windows)
 

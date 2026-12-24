@@ -185,8 +185,12 @@ class UpgradeFromOldVersions(Base):
                         item = line.lstrip('-* ').strip()
                         self.assertTrue('- 引き継ぎ：' + item in carried or '- ' + item in carried, '業務ルールへ引き継がれていない: %s' % line)   # 雛形に同じ行があれば、重ねない
                 for relative, lines in before.items():
-                    self.assertIn(relative, after, relative)
-                    remaining = list(after[relative])
+                    if relative.startswith('ledger/') and relative not in after:   # 0.91.0: 台帳は archive/ledger/ へ移る
+                        relative_after = 'archive/' + relative
+                    else:
+                        relative_after = relative
+                    self.assertIn(relative_after, after, relative)
+                    remaining = list(after[relative_after])
                     for line in lines:
                         if relative == 'settings.md' and line in moved:
                             remaining = [r for r in remaining if r != line]

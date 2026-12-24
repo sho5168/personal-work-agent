@@ -57,6 +57,7 @@
 | `scripts/chat_memory.py hook` | 0.27.0 では Codex の Stop・Interrupt を `hook.py stop|interrupt --host codex` へ移した。0.31.0 で `chat_memory.py` ごと外した（下の「外した機能」） | 0.27.0 |
 | `scripts/work_memory_boot.py`（`--print --host …`・`--format`・`--write-file`・`shell_quote`・`project_rules`） | 手で読むときは `hook.py session-start --host <入口> --print`（案件の手順文を先頭に付けた記憶の要点。出力は同じ）。フックは 0.26.0 から `hook.py <イベント> --host <入口>`。`shell_quote`・`project_rules` は `recall_project.py` | 0.27.0 |
 | `scripts/output_format.py`（SessionStart で出力形式の規則を出すだけの旧い単独のフック。`INSTRUCTION`）・`setup.py self-test` | フックは `hook.py session-start --host <入口>`（出力形式の規則は `memory_boot.INSTRUCTION` に移した。文は同じ）。`setup.py` の自己点検は `tests/test_setup_self_test.py` | 0.65.3 |
+| 旧い台帳（`ledger/`）の行と、行の「（置換: ^ID）」の印を読む。PC のセッション開始と記憶整理が、行を決定ログ・日記へ移して `archive/ledger/` へ移す | `scripts/ledger.py`・`ledger_fold.py`、読む側の各スクリプトの台帳の分 | 0.91.0（台帳モードをなくした） | 未定（`ledger/` の残った記憶フォルダがなくなってから、読む側の分を外す） |
 
 どれも、プラグインが利用者の PC や記憶フォルダへ書いたものは無い（フックの定義はプラグインの中にあり、更新で入れ替わる。手順書・雛形・定期実行の文面にも名前は無かった）。自分で書いたスクリプト・定期実行の指示文・メモが旧い名前を呼んでいるときだけ、上の表のとおり直す。
 

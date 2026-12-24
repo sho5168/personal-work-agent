@@ -24,7 +24,7 @@ description: 仕事に関すること（仕事上の学び・キャリア・案�
 判断に必要な矛盾は `ask --project ... --note ... --id ...` で項目を指定し、初回だけ本人に尋ねる。明示回答は同じ項目を `resolve` で更新し、`--answer` と `--condition` に回答と適用条件を残す。別の会話では保存した条件が合えば、その回答を使う。
 
 1. `work/README.md`（案内。ここで読むファイルを見つける）
-2. 話題に関係するファイルだけ（`projects/<案件名>/`の`rules.md`・`context.md`・`meetings/`、旧い形の`projects/<案件名>.md`、`work/meetings/`・`learnings.md`・`career.md`・`people.md`）
+2. 話題に関係するファイルだけ（`projects/<案件名>/`の`rules.md`・`context.md`・`meetings/`、旧い形の`projects/<案件名>.md`、`work/meetings/`・`learnings.md`・`career.md`、関わる人は `profile/people.md`。旧い `work/people.md` があればそれも）
 3. 必要なら決定ログ・日記の直近分（memory-conventions の読む順）
 
 ## work/ の構成
@@ -38,7 +38,7 @@ description: 仕事に関すること（仕事上の学び・キャリア・案�
 | `projects/<案件名>/rules.md` | 案件のルール（提出の形式・命名・使ってはいけない表現・確認が要る相手など） | 利用者がその案件の決まりとして言ったときだけ足す（足したら1行で知らせる）。書き換え・削除は本人の指示があるときだけ |
 | `projects/<案件名>/meetings/YYYY-MM-DD-<題>.md` | その案件の会議の記録 | 会議ごとに1ファイル |
 | `meetings/YYYY-MM-DD-<題>.md` | 案件に結びつかない会議の記録 | 会議ごとに1ファイル |
-| `people.md` | 仕事の関係者 | 追記 |
+| `profile/people.md`（`work/` の外） | 仕事の関係者（旧い `work/people.md` は残したまま読む） | 追記 |
 
 ## 流れ
 

@@ -80,7 +80,22 @@ def run_boot(ctx):
         return None
     if ctx.fmt == 'print':   # 手での読み込み（--print）。副作用なし（boot.md の書き出し・写しなどをしない）
         return memory_boot.memory_context(host=ctx.host, side_effects=False)
-    return memory_boot.combined(host=ctx.host, wrap=ctx.fmt == 'antigravity')
+    note = retire_ledger()   # 要点を作る前に、旧い台帳の行を決定ログ・日記へ移す
+    text = memory_boot.combined(host=ctx.host, wrap=ctx.fmt == 'antigravity')
+    return SEPARATOR.join(t for t in (text, note) if t) if note else text
+
+
+def retire_ledger():
+    """旧い台帳（ledger/）が残っていれば引き上げる。知らせる1行か None。"""
+    try:
+        import memory_boot
+        state, vault = memory_boot.setup_state()
+        if state != 'ready' or vault is None:
+            return None
+        import ledger_fold
+        return ledger_fold.retire_quietly(vault)
+    except Exception:
+        return None
 
 
 def run_upkeep(ctx):

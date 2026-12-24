@@ -7,7 +7,7 @@ Aprende tu trabajo a partir de las conversaciones de cada día, crea sus propias
 ## Qué puede hacer
 
 - **Empieza con una conversación**: basta con enviar «iniciar la configuración» y responder a las preguntas. Se preparan la carpeta donde se guarda la memoria y las tareas periódicas, como la agenda de cada mañana, el orden de la noche y el informe semanal. No hay que escribir comandos ni archivos de configuración
-- **Crece con el uso**: en cada conversación memoriza lo que decides y cómo trabajas. Por la tarde ordena la memoria con «dreaming», y una vez por semana propone una habilidad nueva, o el arreglo de una, a partir de peticiones repetidas y quejas (propuestas de habilidades); cuando la apruebas, la crea y la prueba, y solo la usa si supera la prueba
+- **Crece con el uso**: en cada conversación memoriza lo que decides y cómo trabajas. Por la noche ordena la memoria con «dreaming», y una vez por semana propone una habilidad nueva, o el arreglo de una, a partir de peticiones repetidas y quejas (propuestas de habilidades); cuando la apruebas, la crea y la prueba, y solo la usa si supera la prueba
 - **La memoria es tuya**: la memoria se guarda como archivos de texto normales en la carpeta que elijas. Las skills que crees quedan en la ubicación de skills de tu PC. El plugin es igual para todos; solo cambian la carpeta de memoria y tus skills
 - **Se detiene donde debe**: antes de acciones irreversibles, como borrar, enviar o pagar, siempre muestra el contenido y pide confirmación
 - **Solo cuatro pilares**: ejecuciones programadas, apoyo al estudio, creación de habilidades y memoria. Cada pieza hace un solo trabajo y se conectan con pequeños contratos (`docs/components.md`)
@@ -25,7 +25,7 @@ El camino por el que la conversación se convierte en memoria y va creciendo con
 
 1. **Leer**: al empezar la sesión se carga automáticamente la ubicación de la carpeta de memoria, lo esencial del archivo de configuración, el índice, las últimas líneas del registro de decisiones, las notas de revisión sin resolver y las reglas de escritura (`scripts/memory_boot.py`. En Claude Code entra mediante el `hooks/hooks.json` del plugin; en Antigravity, Codex y Cursor, mediante el hook de cada entrada). Si la carpeta de memoria se usa a través de un conector, se carga la regla para leerla mediante el conector
 2. **Escribir**: durante la conversación escribe en el momento lo decidido, las preferencias y los «recuerda esto» al principio de `decisions.md`; lo relativo al trabajo de la persona en `profile/`; y, al final de cada turno, en la sección «Registro» del diario en `diary/`
-3. **Ordenar la memoria (tarde · `dreaming`)**: traslada lo aprendido del registro del diario a `profile/` y otros sitios, revisa duplicados, exceso de tamaño y contradicciones, y reconstruye el índice. Las incoherencias entre registros se anotan en las notas de revisión y se le preguntan al usuario en la «agenda de hoy» de la mañana siguiente. Las conversaciones que no se registraron se buscan en el registro local de conversaciones y se añaden al diario (`scripts/diary_backfill.py`. Solo Claude Code y Codex. No se guarda el texto completo de las conversaciones)
+3. **Ordenar la memoria (noche · `dreaming`)**: traslada lo aprendido del registro del diario a `profile/` y otros sitios, revisa duplicados, exceso de tamaño y contradicciones, y reconstruye el índice. Las incoherencias entre registros se anotan en las notas de revisión y se le preguntan al usuario en la «agenda de hoy» de la mañana siguiente. Las conversaciones que no se registraron se buscan en el registro local de conversaciones y se añaden al diario (`scripts/diary_backfill.py`. Solo Claude Code y Codex. No se guarda el texto completo de las conversaciones)
 4. **Hacerlo crecer (propuestas de habilidades, semanal, `skill-proposal`)**: una vez por semana, al ordenar la memoria, propone una habilidad nueva o el arreglo de una; si la apruebas, la crea, la prueba y solo la usa si la supera (ver «Propuestas de habilidades» más abajo)
 
 La forma de activar las tareas de noche y de mañana (tareas periódicas de las aplicaciones de escritorio de Claude, Codex y Antigravity; basta pedir «configura las tareas periódicas» y el agente las crea) está en `docs/scheduling.md`. Las normas para leer y escribir la memoria están en `skills/memory-conventions`. Para desactivarlo, usa la variable de entorno `WORK_AGENT_MEMORY_BOOT=0` (solo se detiene la carga automática al inicio de la sesión).
@@ -34,7 +34,7 @@ La forma de activar las tareas de noche y de mañana (tareas periódicas de las 
 
 ![Cómo se corrige: las quejas se vuelven propuestas, y una habilidad aprobada no se usa hasta que pasa una prueba](images/self-improvement.svg)
 
-Una vez por semana, al ordenar la memoria por la tarde, `skill-proposal` revisa los últimos 7 días del diario, el registro de decisiones y las notas de revisión en busca de peticiones repetidas, correcciones y quejas, y propone una sola cosa: una habilidad propia nueva o el arreglo de una. Las peticiones repetidas se cuentan en los últimos tres meses, y el mismo trabajo pedido con otras palabras cuenta junto. Nunca propone por simple suposición: solo por algo que ocurrió al menos dos veces o de lo que te quejaste claramente. La propuesta te llega al empezar la siguiente conversación. En una semana sin nada que proponer, no avisa y deja en el diario una línea indicando que se ejecutó. En Claude Code y Codex lee además los registros de conversación de este PC.
+Una vez por semana, al ordenar la memoria por la noche, `skill-proposal` revisa los últimos 7 días del diario, el registro de decisiones y las notas de revisión en busca de peticiones repetidas, correcciones y quejas, y propone una sola cosa: una habilidad propia nueva o el arreglo de una. Las peticiones repetidas se cuentan en los últimos tres meses, y el mismo trabajo pedido con otras palabras cuenta junto. Nunca propone por simple suposición: solo por algo que ocurrió al menos dos veces o de lo que te quejaste claramente. La propuesta te llega al empezar la siguiente conversación. En una semana sin nada que proponer, no avisa y deja en el diario una línea indicando que se ejecutó. En Claude Code y Codex lee además los registros de conversación de este PC.
 
 Una vez aprobada, se avanza en este orden. **Hasta que no supere la prueba, no se incorpora a la versión que usas a diario.**
 
@@ -310,7 +310,7 @@ python3 -X utf8 -m unittest discover -s tests
 
 ## Estado (comprobación de funcionamiento)
 
-Versión 0.90.1. Repositorio público (licencia MIT).
+Versión 0.91.0. Repositorio público (licencia MIT).
 
 **Lo que funciona** (verificado con pruebas automáticas. Las pruebas se ejecutan en Python 3.9 y 3.13 en Linux y en Python 3.13 en Windows)
 
