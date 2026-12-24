@@ -7,7 +7,7 @@ Nó học công việc của bạn từ những cuộc trò chuyện hằng ngà
 ## Làm được gì
 
 - **Bắt đầu bằng trò chuyện**: chỉ cần gửi "bắt đầu thiết lập" rồi trả lời các câu hỏi. Thư mục để lưu bộ nhớ và các lần chạy định kỳ như lịch buổi sáng, sắp xếp buổi tối, báo cáo tuần sẽ được chuẩn bị đầy đủ. Không cần gõ lệnh hay viết tệp cấu hình
-- **Càng dùng càng lớn**: mỗi cuộc trò chuyện nó ghi nhớ điều bạn đã quyết và cách bạn làm việc. Buổi chiều «dreaming» dọn dẹp bộ nhớ, và mỗi tuần một lần nó đề xuất một skill mới, hoặc sửa một skill, từ những việc bạn nhờ lặp lại và phàn nàn (đề xuất skill); sau khi bạn đồng ý, nó tạo và kiểm thử, và chỉ dùng nếu đạt
+- **Càng dùng càng lớn**: mỗi cuộc trò chuyện nó ghi nhớ điều bạn đã quyết và cách bạn làm việc. Ban đêm «dreaming» dọn dẹp bộ nhớ, và mỗi tuần một lần nó đề xuất một skill mới, hoặc sửa một skill, từ những việc bạn nhờ lặp lại và phàn nàn (đề xuất skill); sau khi bạn đồng ý, nó tạo và kiểm thử, và chỉ dùng nếu đạt
 - **Bộ nhớ là của bạn**: bộ nhớ được lưu thành các tệp văn bản thông thường trong thư mục bạn chọn. Skill tự tạo để ở nơi chứa skill của máy. Plugin giống nhau với mọi người; chỉ khác ở thư mục bộ nhớ và skill của bạn
 - **Dừng đúng chỗ cần dừng**: trước những thao tác không thể hoàn tác như xóa, gửi, thanh toán, nó luôn trình bày nội dung và xin xác nhận
 - **Chỉ bốn trụ cột**: chạy định kỳ, hỗ trợ học tập, phát triển kỹ năng và bộ nhớ. Mỗi bộ phận chỉ làm một việc và nối với nhau bằng những giao ước nhỏ (`docs/components.md`)
@@ -25,7 +25,7 @@ Quá trình trò chuyện trở thành bộ nhớ và lớn dần gồm bốn b�
 
 1. **Đọc**: khi bắt đầu phiên, vị trí thư mục bộ nhớ, các điểm chính của tệp cấu hình, mục lục, các dòng mới nhất của nhật ký quyết định, các ghi chú kiểm tra chưa giải quyết và quy tắc ghi được nạp tự động (`scripts/memory_boot.py`. Với Claude Code, nạp qua `hooks/hooks.json` của plugin; với Antigravity, Codex và Cursor, nạp qua hook của từng điểm vào). Khi thư mục bộ nhớ dùng qua trình kết nối, quy tắc đọc qua trình kết nối sẽ được nạp
 2. **Ghi**: trong lúc trò chuyện, nó ghi ngay những điều đã quyết, sở thích và các "hãy nhớ điều này" vào đầu `decisions.md`; những điều về công việc của bản thân vào `profile/`; và cuối mỗi lượt vào mục "Nhật ký" của nhật ký ngày trong `diary/`
-3. **Sắp xếp bộ nhớ (cuối ngày · `dreaming`)**: chuyển những điều học được từ nhật ký sang `profile/` và các nơi khác, kiểm tra trùng lặp, phình to và mâu thuẫn, rồi dựng lại mục lục. Những chỗ ghi chép không khớp được ghi vào ghi chú kiểm tra và hỏi người dùng trong "lịch hôm nay" sáng hôm sau. Những cuộc trò chuyện quên ghi được tìm trong nhật ký trò chuyện cục bộ rồi bổ sung vào nhật ký ngày (`scripts/diary_backfill.py`. Chỉ Claude Code. Toàn văn cuộc trò chuyện không được lưu)
+3. **Sắp xếp bộ nhớ (ban đêm · `dreaming`)**: chuyển những điều học được từ nhật ký sang `profile/` và các nơi khác, kiểm tra trùng lặp, phình to và mâu thuẫn, rồi dựng lại mục lục. Những chỗ ghi chép không khớp được ghi vào ghi chú kiểm tra và hỏi người dùng trong "lịch hôm nay" sáng hôm sau. Những cuộc trò chuyện quên ghi được tìm trong nhật ký trò chuyện cục bộ rồi bổ sung vào nhật ký ngày (`scripts/diary_backfill.py`. Chỉ Claude Code. Toàn văn cuộc trò chuyện không được lưu)
 4. **Nuôi lớn (đề xuất skill, hằng tuần, `skill-proposal`)**: mỗi tuần một lần khi dọn bộ nhớ, nó đề xuất một skill mới hoặc một chỗ sửa; được đồng ý thì tạo, kiểm thử và chỉ dùng khi đạt (xem «Đề xuất skill» bên dưới)
 
 Cách kích hoạt các lần chạy buổi tối và buổi sáng (chạy định kỳ của ứng dụng máy tính Claude, Codex và Antigravity; chỉ cần nhờ "hãy thiết lập chạy định kỳ" là tác tử tạo giúp) có trong `docs/scheduling.md`. Quy tắc đọc và ghi bộ nhớ có trong `skills/memory-conventions`. Muốn dừng, dùng biến môi trường `WORK_AGENT_MEMORY_BOOT=0` (chỉ dừng việc nạp tự động lúc bắt đầu phiên).
@@ -34,7 +34,7 @@ Cách kích hoạt các lần chạy buổi tối và buổi sáng (chạy đị
 
 ![Cơ chế tự sửa: phàn nàn thành đề xuất, kỹ năng được duyệt chỉ dùng khi đã qua kiểm thử](images/self-improvement.svg)
 
-Mỗi tuần một lần, trong lúc dọn bộ nhớ buổi chiều, `skill-proposal` xem 7 ngày gần nhất của nhật ký, nhật ký quyết định và ghi chú rà soát để tìm yêu cầu lặp lại, chỉnh sửa và phàn nàn, rồi chỉ đề xuất một việc: một skill riêng mới hoặc sửa một skill. Yêu cầu lặp lại được đếm trong ba tháng gần nhất, và cùng một việc nói bằng lời khác được đếm chung. Nó không đề xuất chỉ dựa vào phỏng đoán: chỉ khi việc đó xảy ra ít nhất hai lần, hoặc bạn đã phàn nàn rõ ràng. Đề xuất đến với bạn khi bắt đầu cuộc trò chuyện kế tiếp. Tuần nào không có gì để đề xuất, nó im lặng và để lại một dòng trong nhật ký cho biết đã chạy. Trên Claude Code và Codex, nó còn đọc nhật ký trò chuyện trên máy tính này.
+Mỗi tuần một lần, trong lúc dọn bộ nhớ ban đêm, `skill-proposal` xem 7 ngày gần nhất của nhật ký, nhật ký quyết định và ghi chú rà soát để tìm yêu cầu lặp lại, chỉnh sửa và phàn nàn, rồi chỉ đề xuất một việc: một skill riêng mới hoặc sửa một skill. Yêu cầu lặp lại được đếm trong ba tháng gần nhất, và cùng một việc nói bằng lời khác được đếm chung. Nó không đề xuất chỉ dựa vào phỏng đoán: chỉ khi việc đó xảy ra ít nhất hai lần, hoặc bạn đã phàn nàn rõ ràng. Đề xuất đến với bạn khi bắt đầu cuộc trò chuyện kế tiếp. Tuần nào không có gì để đề xuất, nó im lặng và để lại một dòng trong nhật ký cho biết đã chạy. Trên Claude Code và Codex, nó còn đọc nhật ký trò chuyện trên máy tính này.
 
 Sau khi được duyệt, quy trình tiến hành theo thứ tự sau. **Cho đến khi vượt qua kiểm thử, nó không được đưa vào phiên bản bạn dùng hằng ngày.**
 
@@ -310,7 +310,7 @@ python3 -X utf8 -m unittest discover -s tests
 
 ## Tình trạng (xác nhận hoạt động)
 
-Phiên bản 0.90.1. Kho mã công khai (giấy phép MIT).
+Phiên bản 0.91.0. Kho mã công khai (giấy phép MIT).
 
 **Những phần chạy được** (đã xác nhận bằng kiểm thử tự động. Kiểm thử chạy trên Python 3.9 và 3.13 của Linux và Python 3.13 của Windows)
 

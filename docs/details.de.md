@@ -7,7 +7,7 @@ Er lernt Ihre Arbeit aus den alltäglichen Gesprächen, erstellt selbst Skills (
 ## Was er kann
 
 - **Beginnt mit einem Gespräch**: Es genügt, „Einrichtung starten“ zu senden und die Fragen zu beantworten. Der Ordner für das Gedächtnis und die regelmäßigen Läufe, etwa der Tagesplan am Morgen, das Aufräumen am Abend und die Wochenrückschau, stehen dann bereit. Sie müssen weder Befehle noch Konfigurationsdateien schreiben
-- **Wächst mit der Nutzung**: Bei jedem Gespräch merkt er sich, was Sie entschieden haben und wie Sie arbeiten. Abends räumt er das Gedächtnis mit dem „Dreaming“ auf, und einmal pro Woche schlägt er aus wiederholten Bitten und Beschwerden einen neuen Skill oder die Korrektur eines Skills vor (Skill-Vorschläge); nach Ihrer Zustimmung baut und testet er ihn und nutzt ihn danach nur, wenn er besteht
+- **Wächst mit der Nutzung**: Bei jedem Gespräch merkt er sich, was Sie entschieden haben und wie Sie arbeiten. Nachts räumt er das Gedächtnis mit dem „Dreaming“ auf, und einmal pro Woche schlägt er aus wiederholten Bitten und Beschwerden einen neuen Skill oder die Korrektur eines Skills vor (Skill-Vorschläge); nach Ihrer Zustimmung baut und testet er ihn und nutzt ihn danach nur, wenn er besteht
 - **Das Gedächtnis gehört Ihnen**: Das Gedächtnis bleibt als gewöhnliche Textdateien in dem Ordner, den Sie gewählt haben. Selbst erstellte Skills liegen am Skill-Speicherort Ihres PCs. Das Plugin ist für alle gleich; nur Gedächtnisordner und eigene Skills unterscheiden sich
 - **Hält an, wo er anhalten muss**: Vor nicht rückgängig zu machenden Aktionen wie Löschen, Senden oder Bezahlen zeigt er immer den Inhalt und lässt ihn bestätigen
 - **Nur vier Säulen**: regelmäßige Läufe, Lernunterstützung, Fähigkeitenentwicklung und Gedächtnis. Jeder Teil erledigt genau eine Aufgabe, und die Teile hängen über kleine Verträge zusammen (`docs/components.md`)
@@ -25,7 +25,7 @@ Der Weg, auf dem aus Gesprächen Gedächtnis wird und wächst, besteht aus den v
 
 1. **Lesen**: Beim Start der Sitzung werden der Ort des Gedächtnisordners, das Wichtigste aus der Konfigurationsdatei, das Inhaltsverzeichnis, die neuesten Zeilen des Entscheidungsprotokolls, ungeklärte Prüfnotizen und die Schreibregeln automatisch geladen (`scripts/memory_boot.py`. Bei Claude Code über die `hooks/hooks.json` des Plugins; bei Antigravity, Codex und Cursor über den Hook des jeweiligen Einstiegspunkts). Wird der Gedächtnisordner über einen Konnektor genutzt, wird die Regel zum Lesen über den Konnektor geladen
 2. **Schreiben**: Während des Gesprächs schreibt er Entschiedenes, Vorlieben und „merk dir das“ sofort an den Anfang von `decisions.md`, Arbeitsbezogenes über die Person nach `profile/` und am Ende jedes Durchgangs in den Abschnitt „Protokoll“ des Tagebuchs in `diary/`
-3. **Gedächtnis aufräumen (Abend · `dreaming`)**: Er verschiebt Gelerntes aus dem Tagebuchprotokoll nach `profile/` und anderswohin, prüft auf Doppeltes, Aufblähung und Widersprüche und baut das Inhaltsverzeichnis neu auf. Unstimmigkeiten zwischen Aufzeichnungen schreibt er in die Prüfnotizen und fragt die Nutzerin oder den Nutzer am nächsten Morgen im „Tagesplan“. Nicht festgehaltene Gespräche werden im lokalen Gesprächsprotokoll gesucht und ins Tagebuch ergänzt (`scripts/diary_backfill.py`. Nur Claude Code und Codex. Der vollständige Gesprächstext wird nicht gespeichert)
+3. **Gedächtnis aufräumen (Nacht · `dreaming`)**: Er verschiebt Gelerntes aus dem Tagebuchprotokoll nach `profile/` und anderswohin, prüft auf Doppeltes, Aufblähung und Widersprüche und baut das Inhaltsverzeichnis neu auf. Unstimmigkeiten zwischen Aufzeichnungen schreibt er in die Prüfnotizen und fragt die Nutzerin oder den Nutzer am nächsten Morgen im „Tagesplan“. Nicht festgehaltene Gespräche werden im lokalen Gesprächsprotokoll gesucht und ins Tagebuch ergänzt (`scripts/diary_backfill.py`. Nur Claude Code und Codex. Der vollständige Gesprächstext wird nicht gespeichert)
 4. **Wachsenlassen (Skill-Vorschläge, wöchentlich, `skill-proposal`)**: Einmal pro Woche schlägt er beim Aufräumen des Gedächtnisses einen neuen Skill oder eine Korrektur vor; bei Genehmigung erstellt und testet er ihn und nimmt ihn nur in Gebrauch, wenn er den Test besteht (siehe „Skill-Vorschläge“ weiter unten)
 
 Wie die Läufe am Abend und am Morgen angestoßen werden (regelmäßige Ausführungen der Desktop-Apps von Claude, Codex und Antigravity; es genügt, „richte die regelmäßigen Läufe ein“ zu sagen, dann erstellt der Agent sie), steht in `docs/scheduling.md`. Die Regeln zum Lesen und Schreiben des Gedächtnisses stehen in `skills/memory-conventions`. Zum Abschalten dient die Umgebungsvariable `WORK_AGENT_MEMORY_BOOT=0` (es wird nur das automatische Laden beim Sitzungsstart gestoppt).
@@ -34,7 +34,7 @@ Wie die Läufe am Abend und am Morgen angestoßen werden (regelmäßige Ausführ
 
 ![Wie er sich selbst korrigiert: aus Unzufriedenheit werden Vorschläge, und eine genehmigte Fähigkeit wird erst nach bestandenem Test genutzt](images/self-improvement.svg)
 
-Einmal pro Woche durchsucht `skill-proposal` beim abendlichen Aufräumen die letzten 7 Tage von Tagebuch, Entscheidungsprotokoll und Prüfnotizen nach wiederholten Bitten, Korrekturen und Beschwerden und schlägt genau eines vor: einen neuen eigenen Skill oder eine Korrektur. Wiederholte Bitten werden über die letzten drei Monate gezählt, auch wenn sie anders formuliert sind. Er schlägt nie nur auf Verdacht etwas vor: nur bei etwas, das mindestens zweimal vorkam oder worüber Sie sich deutlich beschwert haben. Der Vorschlag erreicht Sie zu Beginn des nächsten Gesprächs. In Wochen ohne Vorschlag bleibt er still und hält im Tagebuch nur eine Zeile fest, dass er gelaufen ist. In Claude Code und Codex liest er auch die Gesprächsprotokolle auf diesem PC.
+Einmal pro Woche durchsucht `skill-proposal` beim nächtlichen Aufräumen die letzten 7 Tage von Tagebuch, Entscheidungsprotokoll und Prüfnotizen nach wiederholten Bitten, Korrekturen und Beschwerden und schlägt genau eines vor: einen neuen eigenen Skill oder eine Korrektur. Wiederholte Bitten werden über die letzten drei Monate gezählt, auch wenn sie anders formuliert sind. Er schlägt nie nur auf Verdacht etwas vor: nur bei etwas, das mindestens zweimal vorkam oder worüber Sie sich deutlich beschwert haben. Der Vorschlag erreicht Sie zu Beginn des nächsten Gesprächs. In Wochen ohne Vorschlag bleibt er still und hält im Tagebuch nur eine Zeile fest, dass er gelaufen ist. In Claude Code und Codex liest er auch die Gesprächsprotokolle auf diesem PC.
 
 Nach der Genehmigung geht es in dieser Reihenfolge weiter. **Bis der Test bestanden ist, kommt nichts in die Version, die Sie täglich nutzen.**
 
@@ -310,7 +310,7 @@ python3 -X utf8 -m unittest discover -s tests
 
 ## Stand (Funktionsprüfung)
 
-Version 0.90.1. Öffentliches Repository (MIT-Lizenz).
+Version 0.91.0. Öffentliches Repository (MIT-Lizenz).
 
 **Was funktioniert** (durch automatische Tests bestätigt. Die Tests laufen unter Linux mit Python 3.9 und 3.13 und unter Windows mit Python 3.13)
 

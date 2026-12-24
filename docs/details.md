@@ -7,7 +7,7 @@ It learns your work from everyday conversations, builds its own skills, and beco
 ## What it does
 
 - **Starts with a conversation**: send "Start setup" and answer a few questions. The memory folder and the scheduled runs — the morning plan, memory tidying, the weekly report — are set up for you. No commands, no settings files to write
-- **Grows as you use it**: every conversation records decisions and how you work. In the evening, "dreaming" tidies memory, and once a week it proposes one new skill, or a fix to one, from requests you repeat and complaints (skill proposals); once you approve, it builds and tests it, and uses it from then on only if it passes
+- **Grows as you use it**: every conversation records decisions and how you work. At night, "dreaming" tidies memory, and once a week it proposes one new skill, or a fix to one, from requests you repeat and complaints (skill proposals); once you approve, it builds and tests it, and uses it from then on only if it passes
 - **Your memory is yours**: memory lives as plain text files in a folder you choose. Skills you create stay in your PC's skill location. The plugin is the same for everyone; only the memory folder and your own skills differ
 - **Stops where it should**: before anything irreversible — deleting, sending, paying — it always shows what it will do and asks first
 - **Four pillars only**: scheduled runs, learning support, skill building, and memory. Each part does one job and they connect through small contracts (`docs/components.md`)
@@ -25,18 +25,16 @@ The flow by which conversations become memory, and memory grows, has the four st
 
 1. **Read**: when a session starts, the memory folder location, the key points of the settings file, the index, the newest decision-log lines, unresolved review notes, and the writing rules are loaded automatically (`scripts/memory_boot.py`; Claude Code loads it through the plugin's `hooks/hooks.json`, and Antigravity, Codex, and Cursor load it through their own hooks). When the memory folder is connector-based, connector read/write rules are loaded instead. On top of that, for each request, up to 3 lines of possibly related memory are handed over in advance from an index that `scripts/memory_compile.py` builds incrementally (at night and after each append) into a per-device SQLite file under `~/.work-agent/index/` — outside the memory folder, so it is never synced; falls back to `.agent/build/index.json` if SQLite is unusable (`scripts/memory_recall.py`; they are only candidates, so wrong ones are ignored; set the environment variable `WORK_AGENT_RECALL=0` to stop it)
 2. **Write**: during a conversation, decisions, preferences, and anything you say "remember" go to the top of `decisions.md`; facts about you go to `profile/`; and at the end of a turn, a log line goes into that day's `diary/` — all written on the spot
-3. **Tidy memory (evening, `dreaming`)**: moves learnings from diary logs into `profile/` and elsewhere, checks for duplication, bloat, and contradictions, and rebuilds the index. Contradictions between records go into the review notes and are asked about in the next morning's "today's plan". Conversations whose writing was missed are found in the local conversation logs and added to the diary (`scripts/diary_backfill.py`; Claude Code and Codex only; full conversation text is never stored)
+3. **Tidy memory (night, `dreaming`)**: moves learnings from diary logs into `profile/` and elsewhere, checks for duplication, bloat, and contradictions, and rebuilds the index. Contradictions between records go into the review notes and are asked about in the next morning's "today's plan". Conversations whose writing was missed are found in the local conversation logs and added to the diary (`scripts/diary_backfill.py`; Claude Code and Codex only; full conversation text is never stored)
 4. **Grow (skill proposals, weekly, `skill-proposal`)**: once a week, inside memory tidying, proposes one new skill or one fix to a skill; once approved, it builds it, tests it, and starts using it only if it passes (see "Skill proposals" below)
 
 How to schedule the runs (the desktop apps' schedules: Claude, Codex, Antigravity — just ask the agent to "set up scheduled runs" and it creates them) is in `docs/scheduling.md`. The rules for reading and writing memory are in `skills/memory-conventions`. To stop just the automatic session-start loading, set the environment variable `WORK_AGENT_MEMORY_BOOT=0`.
-
-When one memory folder in a synced drive is used from several computers, create a `ledger/` folder inside it to turn on "ledger mode": daytime writes (decision-log lines and diary logs) become append-only to this device's own file (`ledger/YYYY-MM/<device>.md`) and never touch a shared file, so no sync-conflict copies appear. At night **one machine only** folds the ledger into the decision log and the diary (`scripts/ledger_fold.py`, run by the nightly pass), so schedule the nightly job on a single machine. Ledger lines that have not been folded yet are also read by the session-start context, the search index, the backfill, the AI-usage chart and the growth numbers. Setup creates `ledger/` for a new memory folder; for an existing one run `python -X utf8 scripts/setup.py --vault <path> --ledger on` (it only adds `ledger/`). The device name is `device` in the settings (or the environment variable `WORK_AGENT_DEVICE`; the host name by default). A memory folder without `ledger/` works exactly as before.
 
 ## Skill proposals (creating and fixing your own skills)
 
 ![How it fixes itself: complaints become proposals, and an approved skill is not used until it passes a test](images/self-improvement.svg)
 
-Once a week, during the evening memory tidy, `skill-proposal` looks through the last 7 days of diary, decision log and review notes for repeated requests, corrections and complaints, and proposes one thing: a new skill of your own or a fix to one. Repeated requests are counted over the last three months, and the same work asked in different words is counted together. It never proposes on a guess alone: only for something that happened at least twice, or that you clearly complained about. The proposal reaches you at the start of your next conversation. In a week with nothing to propose, it stays quiet and leaves one line in the diary saying it ran. On Claude Code and Codex it also reads the conversation logs on this PC.
+Once a week, during the nightly memory tidy, `skill-proposal` looks through the last 7 days of diary, decision log and review notes for repeated requests, corrections and complaints, and proposes one thing: a new skill of your own or a fix to one. Repeated requests are counted over the last three months, and the same work asked in different words is counted together. It never proposes on a guess alone: only for something that happened at least twice, or that you clearly complained about. The proposal reaches you at the start of your next conversation. In a week with nothing to propose, it stays quiet and leaves one line in the diary saying it ran. On Claude Code and Codex it also reads the conversation logs on this PC.
 
 Once approved, it proceeds in this order. **Nothing enters the version you use every day until it passes its tests.**
 
@@ -117,7 +115,7 @@ The basic way is to install it as a plugin in Claude Code or Codex. If you also 
 
 - Right after first setup, `.agent/boot.md` (the key points and writing rules) is created automatically. The nightly pass only updates it. A `boot.md` that was written by hand or edited by another app is never overwritten; the new version goes to `.agent/boot.suggested.md`
 - The entry skill `memory-bootstrap` only says "read `.agent/boot.md` first" when memory or remembering comes up (when the plugin is installed)
-- Mobile and similar apps are read-mostly plus append: existing files are not edited; write new files or the per-device ledger
+- Mobile and similar apps are read-mostly plus append: existing files are not edited; write new files
 - With only the two steps above, the memory folder can be read and appended to, but automatic recall and the nightly pass do not run
 - The line finds the folder by name only. If a shared folder has the same name, it may read that one by mistake (keep the name unique and check that it is your folder)
 - The check (`doctor.py`) looks for `boot.md` and its age, and for angle brackets in skill descriptions (which cause validation errors)
@@ -327,7 +325,7 @@ python3 -X utf8 -m unittest discover -s tests
 
 ## Status
 
-Version 0.90.1. Public repository (MIT License).
+Version 0.91.0. Public repository (MIT License).
 
 **Working** (verified by automated tests, which run on Linux with Python 3.9 and 3.13, and on Windows with Python 3.13):
 
