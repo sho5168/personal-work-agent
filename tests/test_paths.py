@@ -223,13 +223,5 @@ class ScriptsFollowTheLayout(PathsBase):
         return subprocess.run([sys.executable, '-X', 'utf8', str(SCRIPTS / name)] + list(args), stdout=subprocess.PIPE,
                               stderr=subprocess.PIPE, env=env, cwd=str(ROOT), timeout=120)
 
-    def test_search_defaults_to_the_work_folder(self):
-        self.write_config({'vault': str(self.vault)})
-        self.touch('work/案件/メモ.md', '# メモ\n\n週次定例の議題は予算の確認。\n')
-        done = self.run_script('memory_quality.py', ['--vault', str(self.vault), 'search', '予算'])
-        self.assertEqual(done.returncode, 0, done.stderr.decode('utf-8', 'replace'))
-        self.assertIn('メモ.md', done.stdout.decode('utf-8'))
-
-
 if __name__ == '__main__':
     unittest.main()

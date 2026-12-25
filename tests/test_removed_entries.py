@@ -14,7 +14,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 REMOVED = ('agent_workflow', 'agent_config', 'chat_memory', 'chat_events', 'chat_queue', 'chat_review', 'chat_weekly', 'chat_record',
-           'chat-changes', 'work-followup-memory', 'news_freshness', 'work_memory_boot', 'task_board_server', 'task_board_page')
+           'chat-changes', 'work-followup-memory', 'news_freshness', 'work_memory_boot', 'task_board_server', 'task_board_page',
+           'memory_quality', 'work_checkpoint')
 # test_stage_c.py は、0.25.0 の定義ファイル（古い名前を呼んでいた）をそのまま埋め込んだ更新の試験（歴史の見本）
 ALLOWED = {'CHANGELOG.md', 'docs/compat.md', 'tests/test_removed_entries.py', 'tests/test_stage_c.py', 'tests/test_repo.py'}
 SKIP_DIRS = {'.git', '__pycache__'}
@@ -31,7 +32,8 @@ def tracked_and_new_files():
 class RemovedEntries(unittest.TestCase):
     def test_scripts_are_gone(self):
         for name in ('agent_workflow.py', 'agent_config.py', 'work_memory_boot.py', 'chat_memory.py', 'chat_events.py', 'chat_queue.py',
-                     'chat_review.py', 'chat_weekly.py', 'news_freshness.py', 'task_board_server.py', 'task_board_page.py'):
+                     'chat_review.py', 'chat_weekly.py', 'news_freshness.py', 'task_board_server.py', 'task_board_page.py',
+                     'memory_quality.py', 'work_checkpoint.py'):
             self.assertFalse((ROOT / 'scripts' / name).exists(), name)
 
     def test_no_file_refers_to_the_removed_names(self):
@@ -47,7 +49,7 @@ class RemovedEntries(unittest.TestCase):
                 self.assertFalse(name in text, '%s が外した入口 %s を参照している（docs/compat.md の「外した入口」の代わりを使う）' % (relative, name))
 
     def test_replacements_exist(self):
-        for name in ('memory_quality.py', 'work_records.py', 'work_checkpoint.py', 'agent_paths.py', 'agent_services.py', 'hook.py'):
+        for name in ('work_records.py', 'agent_paths.py', 'agent_services.py', 'hook.py'):
             self.assertTrue((ROOT / 'scripts' / name).is_file(), name)
 
     def test_compat_lists_the_removed_entries_with_the_version(self):

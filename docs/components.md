@@ -67,7 +67,6 @@
 | memory_compile | 記憶関連 | 記憶の原本から、引くための索引（端末ごとの SQLite。使えないときは .agent/build/index.json）と要約・地図（.agent/build/）を作る |
 | recall_index | 記憶関連 | 端末ごとの SQLite の索引（記憶フォルダの外）。memory_compile が差分で作り、memory_recall が読み取り専用で引く。無い・古いときの背景での作り直しの起動 |
 | memory_recall | 記憶関連 | 依頼ごとに、索引から関係しそうな行を最大3行だけ渡す |
-| memory_quality | 記憶関連 | 現行の記憶を先に返す検索（読み取り専用） |
 | ledger | 記憶関連 | 旧い台帳の行の読み方と、行の ID・置き換えの印 |
 | ledger_fold | 記憶関連 | 旧い台帳の行を決定ログ・日記へ移し、フォルダを .agent/backups/ へ移す |
 | conflict_merge | 記憶関連 | 同期の競合コピーを見つけて、合流の材料にする |
@@ -82,7 +81,6 @@
 | usage_categories | 記憶関連 | 日記のログの分類と、行の読み取り・定期実行の行の見分け（日記を読む部品が共有する） |
 | task_memory | 記憶関連 | タスクの一覧（Markdown の正本）を読み、版つきで書く |
 | work_records | 記憶関連 | ノート・タスクの保存（準備→承認→適用） |
-| work_checkpoint | 記憶関連 | 作業の区切りの保存と再開 |
 | task_board | 定期実行 | タスクを JSON で読み書きする道具（画面は 0.34.0 で外した） |
 | ai_usage | 定期実行 | 週のAI利用レポートの入口（数える部品と描く部品をつなぐ） |
 | session_log | 定期実行 | 会話ログの行の読み方と、定期実行の会話の見分け（source_check が使う部品。読み取り専用） |
