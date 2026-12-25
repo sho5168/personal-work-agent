@@ -12,7 +12,7 @@ class SkillTemplateAcceptance(unittest.TestCase):
         self.assertLess(TEXT.index('合格の条件を先に決める'), TEXT.index('## 複雑なタスクは、役割ごとにスキルを分ける'))
 
     def test_refers_to_existing_test_skills_and_location(self):
-        for word in ('skill-harness', 'skill-test', 'archive/skill-tests/'):
+        for word in ('skill-harness', 'skill-test', '.agent/skill-tests/'):
             self.assertIn(word, TEXT)
 
     def test_case_fields_and_fix_skill_not_case(self):

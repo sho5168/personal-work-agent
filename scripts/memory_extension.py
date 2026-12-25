@@ -310,7 +310,7 @@ def starter_text(template_name, text, names):
         text = _after_line(text, '| review-notes.md |', ['| %s | 利用者のタスク（エージェントは書き換えない。例外は許可された範囲だけ） |' % tasks])
         text = _after_line(text, '| %s |' % tasks, ['| %s | 業務ルール（利用者のもの。エージェントは書き換えない。点検が読む） |' % names.get('business_rules', 'business-rules.md')])
     elif template_name == 'settings.md':
-        text = _after_line(text, '| アーカイブフォルダ |', ['| タスク管理ファイル | %s |' % tasks,
+        text = _after_line(text, '| 日記フォルダ |', ['| タスク管理ファイル | %s |' % tasks,
                                                   '| 業務ルール | %s |' % names.get('business_rules', 'business-rules.md')])
         text = _after_line(text, '- （例）除外:', ['- （例）数えない: 家事（足した分類のうち、仕事・学びでないもの）',
                                               '', '足した分類は、仕事・学びとして数える。数えるのは仕事と学びだけで、仕事・学びでない活動は図に入れない。'])

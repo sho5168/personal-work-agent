@@ -202,7 +202,6 @@ C'est l'organisation par défaut créée par la configuration initiale. Les noms
 | `profile/` | Ce qui concerne le travail de la personne (façon de travailler, préférences, habitudes, personnes concernées) |
 | `work/` | Enseignements du travail, dossiers, réunions (le suivi d'étude des certifications s'y trouve aussi). Chaque dossier a `projects/<nom>/` avec `context.md` (contexte) et `rules.md` (règles du dossier) |
 | `research/` | Recherches |
-| `archive/` | Ce qui est terminé ou gelé (ne se supprime pas). Le texte que le rangement de la mémoire réécrit est conservé dans `pending-delete/`, et l'agenda du jour demande s'il peut être supprimé |
 | `.agent/` | Fichiers internes créés par les outils (sauvegardes, état du rangement, etc.). Dossier caché que l'utilisateur n'a pas besoin de toucher. Créé quand on l'utilise |
 
 </details>
@@ -272,7 +271,7 @@ Oui. Votre mémoire est faite de fichiers dans votre propre dossier : vous pouve
 
 ## État (vérification du fonctionnement)
 
-Version 0.92.0. Dépôt public (licence MIT).
+Version 0.94.0. Dépôt public (licence MIT).
 
 ## Licence
 

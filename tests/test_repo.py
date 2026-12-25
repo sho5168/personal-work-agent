@@ -621,7 +621,7 @@ class SelfImprovementLoop(unittest.TestCase):
 
     def test_skill_tests_run_in_a_separate_runner_and_are_cleaned_up_weekly(self):
         skill_test = (ROOT / 'skills' / 'skill-test' / 'SKILL.md').read_text(encoding='utf-8')
-        for word in ('Codex', 'サブエージェント', '同じ会話の中で', '評価不能にしない', 'archive/skill-tests/'):
+        for word in ('Codex', 'サブエージェント', '同じ会話の中で', '評価不能にしない', '.agent/skill-tests/'):
             self.assertIn(word, skill_test)
         text = (ROOT / 'skills' / 'skill-proposal' / 'SKILL.md').read_text(encoding='utf-8')
         self.assertIn('## 試験の片付け', text)

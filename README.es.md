@@ -202,7 +202,6 @@ Es la estructura por defecto que crea la configuración inicial. Los nombres se 
 | `profile/` | Lo relativo al trabajo de la persona (forma de trabajar, preferencias, cómo trabaja, personas con las que se relaciona) |
 | `work/` | Aprendizajes del trabajo, casos, reuniones (también el registro de estudio de certificaciones). Cada caso tiene `projects/<nombre>/` con `context.md` (contexto) y `rules.md` (reglas del caso) |
 | `research/` | Investigaciones |
-| `archive/` | Lo terminado o congelado (no se borra). El texto que el repaso de la memoria reescribe se conserva en `pending-delete/`, y la agenda de hoy te pregunta si se puede borrar |
 | `.agent/` | Archivos internos que crean las herramientas (copias de seguridad, estado del orden, etc.). Es una carpeta oculta que el usuario no necesita tocar. Se crea cuando se usa |
 
 </details>
@@ -272,7 +271,7 @@ Sí. Tu memoria son archivos en tu propia carpeta, así que puedes seguir usando
 
 ## Estado (comprobación de funcionamiento)
 
-Versión 0.92.0. Repositorio público (licencia MIT).
+Versión 0.94.0. Repositorio público (licencia MIT).
 
 ## Licencia
 

@@ -206,7 +206,6 @@ codex plugin add personal-work-agent@personal-work-agent
 | `profile/` | 本人の仕事のこと（進め方・好み・働き方・関わる人） |
 | `work/` | 仕事の学び・案件・会議（資格の学習記録もここ）。案件は `projects/<案件名>/` に、文脈 `context.md` とその案件のルール `rules.md` を置く |
 | `research/` | 調べもの |
-| `archive/` | 終わった・凍結したもの（消さない）。記憶整理が書き換える前の内容は `pending-delete/` に残り、消してよいかを今日の予定で聞く |
 | `.agent/` | 道具が作る裏方のファイル（バックアップ・整理の状態など）。隠しフォルダで、利用者は触らなくてよい。使うときに作られる |
 
 </details>
@@ -276,7 +275,7 @@ codex plugin add personal-work-agent@personal-work-agent
 
 ## 状態（動作確認）
 
-バージョン 0.92.0。公開リポジトリ（MIT ライセンス）。
+バージョン 0.94.0。公開リポジトリ（MIT ライセンス）。
 
 ## ライセンス
 

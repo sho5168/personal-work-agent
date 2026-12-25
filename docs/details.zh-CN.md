@@ -184,7 +184,7 @@ python -X utf8 scripts/setup.py
 - 参照 `examples/config.example.json` 创建 `~/.work-agent/config.json`（可用环境变量 `WORK_AGENT_CONFIG` 更改位置）。已有的设置不经确认不会改写
 - 在记忆文件夹中创建最初的结构。只创建缺少的，已有的文件不会覆盖
   - 根目录：`settings.md`（已有 `設定.md` 时不创建 `settings.md`）・`index.md`・`decisions.md`・`review-notes.md`・`GOAL.md`
-  - 文件夹（每个都有 `README.md`，附"路径｜是什么文件"的表格和一句说明放什么）：`diary/`（附今天的日记）・`profile/`（本人的工作情况）・`work/`（工作）・`research/`（调研）・`archive/`（已结束的内容）
+  - 文件夹（每个都有 `README.md`，附"路径｜是什么文件"的表格和一句说明放什么）：`diary/`（附今天的日记）・`profile/`（本人的工作情况）・`work/`（工作）・`research/`（调研）
   - 模板在 `templates/`（文件夹的 `README.md` 在 `templates/folders/<名称>/`）
 - 不使用交互方式时，运行 `python -X utf8 scripts/setup.py --vault <路径> --host claude-code --yes`。只加 `--yes` 而不加 `--vault`，则会停下而不是替你选位置（位置由你决定）
 
@@ -310,7 +310,7 @@ python3 -X utf8 -m unittest discover -s tests
 
 ## 状态（运行验证）
 
-版本 0.92.0。公开仓库（MIT 许可证）。
+版本 0.94.0。公开仓库（MIT 许可证）。
 
 **可以运行的部分**（由自动测试验证。测试在 Linux 的 Python 3.9・3.13 和 Windows 的 Python 3.13 上运行）
 

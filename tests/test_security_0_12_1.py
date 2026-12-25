@@ -238,7 +238,7 @@ class BannedConfidentiality(Base):
                 self.assertNotIn(word, text, path)
             self.assertIn('■■', text)
         # 台帳の元の行は直さず archive/ に残る。2回目は何もしない
-        self.assertIn(BANNED[1], (self.vault / 'archive' / 'ledger' / '2026-11' / 'laptop.md').read_text(encoding='utf-8'))
+        self.assertIn(BANNED[1], (self.vault / '.agent' / 'backups' / 'ledger' / '2026-11' / 'laptop.md').read_text(encoding='utf-8'))
         self.assertEqual(ledger_fold.build(self.vault, apply=True)['folded'], 0)
 
 

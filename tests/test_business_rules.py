@@ -385,7 +385,7 @@ class Migration(Base):
         settings = (self.vault / 'settings.md').read_text(encoding='utf-8')
         self.assertEqual(settings.count(business_rules.POINTER_LINE), 4)
         self.assertNotIn('本人宛てだけ', settings)
-        backups = list((self.vault / 'archive' / 'migrations').rglob('settings*.md'))
+        backups = list((self.vault / '.agent' / 'backups' / 'migrations').rglob('settings*.md'))
         self.assertTrue(any(p.read_bytes() == original for p in backups))
         self.assertIn('0005-business-rules', (self.vault / '.agent' / 'migrations.log').read_text(encoding='utf-8'))
 

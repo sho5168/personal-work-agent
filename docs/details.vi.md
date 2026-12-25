@@ -184,7 +184,7 @@ python -X utf8 scripts/setup.py
 - Tạo `~/.work-agent/config.json` (có thể đổi vị trí bằng biến môi trường `WORK_AGENT_CONFIG`) dựa trên `examples/config.example.json`. Cấu hình hiện có không bị ghi đè khi chưa xác nhận
 - Tạo cấu trúc ban đầu trong thư mục bộ nhớ. Chỉ tạo những gì còn thiếu, không ghi đè các tệp đã có
   - Ở thư mục gốc: `settings.md` (nếu đã có `設定.md` thì không tạo `settings.md`) · `index.md` · `decisions.md` · `review-notes.md` · `GOAL.md`
-  - Các thư mục (mỗi thư mục có `README.md`, kèm bảng "đường dẫn | là tệp gì" và một câu nói thư mục này đặt gì): `diary/` (kèm nhật ký hôm nay) · `profile/` (công việc của bản thân) · `work/` (công việc) · `research/` (tìm hiểu) · `archive/` (những thứ đã xong)
+  - Các thư mục (mỗi thư mục có `README.md`, kèm bảng "đường dẫn | là tệp gì" và một câu nói thư mục này đặt gì): `diary/` (kèm nhật ký hôm nay) · `profile/` (công việc của bản thân) · `work/` (công việc) · `research/` (tìm hiểu)
   - Các mẫu nằm ở `templates/` (`README.md` của từng thư mục ở `templates/folders/<tên>/`)
 - Khi làm không qua hội thoại: `python -X utf8 scripts/setup.py --vault <đường-dẫn> --host claude-code --yes`. Nếu chỉ có `--yes` mà không có `--vault` thì dừng lại, không chọn vị trí (bạn quyết định)
 
@@ -310,7 +310,7 @@ python3 -X utf8 -m unittest discover -s tests
 
 ## Tình trạng (xác nhận hoạt động)
 
-Phiên bản 0.92.0. Kho mã công khai (giấy phép MIT).
+Phiên bản 0.94.0. Kho mã công khai (giấy phép MIT).
 
 **Những phần chạy được** (đã xác nhận bằng kiểm thử tự động. Kiểm thử chạy trên Python 3.9 và 3.13 của Linux và Python 3.13 của Windows)
 

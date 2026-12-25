@@ -203,7 +203,6 @@ The default layout created by first-time setup. Names can be changed in the memo
 | `profile/` | About you at work (working style, preferences, people you work with) |
 | `work/` | Work learnings, projects, meetings (exam study records live here too). Each project gets `projects/<name>/` with `context.md` (background) and `rules.md` (that project's rules) |
 | `research/` | Research |
-| `archive/` | Finished or frozen items (never deleted). Text that memory tidy-up rewrites is kept in `pending-delete/`, and today's plan asks you whether it can be deleted |
 | `.agent/` | Working files created by tools (backups, consolidation state). A hidden folder; you don't need to touch it. Created when needed |
 
 </details>
@@ -273,7 +272,7 @@ Yes. Your memory is files in your own folder, so you can keep using the same mem
 
 ## Status
 
-Version 0.92.0. Public repository (MIT License).
+Version 0.94.0. Public repository (MIT License).
 
 ## License
 
