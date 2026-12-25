@@ -173,7 +173,7 @@ No fim da configuração inicial, a lista abaixo é mostrada com números. Você
 - **E-mail só de leitura**: a verificação de e-mail (`mail-check`) apenas avisa o que exige resposta ou providência; não envia, não responde, não apaga nem organiza
 - **Não interrompe a conversa**: os hooks de início de sessão e os scripts são feitos para não interromper a conversa em nenhuma falha
 - **Qualquer assunto é memorizado**: trabalho, aprendizado e vida pessoal. O sensível vai para uma pasta dedicada como `private/`; "não lembre disso" / "esqueça" e as configurações de pastas e palavras que não se registram são respeitadas
-- **As regras de negócio são suas, e o que pode ser verificado é verificado logo antes de uma ferramenta rodar**: regras como destinatários de e-mail, alterações de calendário e operações que exigem confirmação são escritas por você em `business-rules.md`; nem o agente nem as propostas de habilidades a editam. Antes de uma ferramenta MCP (e-mail, calendário etc.) rodar, um hook prévio lê o mesmo arquivo e a bloqueia ou pede confirmação (Claude Code, Codex, Cursor; uma proteção auxiliar, não um limite de segurança completo)
+- **As regras ficam fora da memória, e operações arriscadas são verificadas logo antes de uma ferramenta rodar**: o plugin traz as regras comuns a todos, como confirmar antes de ações irreversíveis. Suas próprias regras, como para quem se pode enviar e-mail, vão nas preferências (instruções) do aplicativo. Em um PC, um hook bloqueia ou pede confirmação antes de uma ferramenta MCP (e-mail, agenda etc.) rodar (Claude Code, Codex, Cursor; é uma proteção, não uma fronteira de segurança completa)
 - **Na pasta de memória só entram registros e documentos**: nada de código (scripts ou programas). As skills que você criar também não ficam nela, e sim no local de skills do seu PC
 
 A fonte de referência das regras é `skills/agent-core/SKILL.md`.
@@ -197,7 +197,6 @@ A fonte de referência das regras é `skills/agent-core/SKILL.md`.
 | `review-notes.md` | Contradições, verificações e propostas encontradas pela organização da noite. O que está sem resolução é perguntado de manhã |
 | `GOAL.md` | Lista de metas (fonte de referência de números e prazos) |
 | `tasks.md` | Tarefas do usuário (o agente não as reescreve por conta própria) |
-| `business-rules.md` | Regras de negócio (suas: para quem o e-mail pode ir, se eventos do calendário podem ser alterados, quais operações exigem confirmação. Lido no início de cada conversa; o agente não a edita) |
 | `diary/` | Registro por dia (resumo e seção «Registro»). É a base do que se aprende |
 | `profile/` | O que diz respeito ao trabalho da pessoa (jeito de trabalhar, preferências, rotina, pessoas com quem se relaciona) |
 | `work/` | Aprendizados do trabalho, casos, reuniões (o registro de estudo de certificações também fica aqui). Cada caso tem `projects/<nome>/` com `context.md` (contexto) e `rules.md` (regras do caso) |
@@ -271,7 +270,7 @@ Sim. Sua memória são arquivos na sua própria pasta, então você pode continu
 
 ## Situação (verificação de funcionamento)
 
-Versão 0.96.0. Repositório público (licença MIT).
+Versão 0.97.0. Repositório público (licença MIT).
 
 ## Licença
 

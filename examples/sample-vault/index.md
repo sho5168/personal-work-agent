@@ -4,7 +4,7 @@
 会話の最初にこれを読み、話題に関係するファイルだけ開く。作り方は skills/memory-conventions/references/index.md（40行以内・説明は「何のファイルか」だけ）。
 
 ## 最初に読むもの
-- settings.md（呼び方・口調・実名・機密の扱い）と business-rules.md（あれば）
+- settings.md（呼び方・口調・実名・機密の扱い）
 - decisions.md の先頭の新しい行と、review-notes.md の未解決（会話で最大2件聞く）
 
 ## 書くときの決まり
@@ -20,7 +20,6 @@
 | [decisions.md](decisions.md) | 決定・好み・「覚えて」の1行（新しい順、[分野]つき） |
 | [review-notes.md](review-notes.md) | 記憶整理で見つけた矛盾・確認（未解決を朝に聞く） |
 | [tasks.md](tasks.md) | 利用者のタスク（エージェントは書き換えない） |
-| [business-rules.md](business-rules.md) | 業務ルール（利用者のもの。エージェントは書き換えない） |
 
 ## フォルダ
 | パス | 何が入っているか |

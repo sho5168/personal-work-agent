@@ -173,7 +173,7 @@ Di akhir pengaturan awal, daftar di bawah ditampilkan dengan nomor. Anda cukup m
 - **Surel hanya dibaca**: pemeriksaan surel (`mail-check`) hanya memberi tahu surel yang perlu dibalas atau ditangani; tidak mengirim, membalas, menghapus, maupun merapikan
 - **Tidak menghentikan percakapan**: hook awal sesi dan skrip dibuat agar tidak menghentikan percakapan pada kegagalan apa pun
 - **Semua topik diingat**: pekerjaan, pembelajaran, dan kehidupan pribadi. Yang sensitif masuk ke folder khusus seperti `private/`; "jangan ingat ini" / "lupakan" dan pengaturan folder serta kata yang tidak dicatat dihormati
-- **Aturan bisnis Anda yang menentukan, dan yang bisa dicek dicek tepat sebelum alat dijalankan**: aturan seperti penerima surel, perubahan kalender, dan operasi yang perlu konfirmasi Anda tulis sendiri di `business-rules.md`; agen maupun usulan skill tidak mengubahnya. Sebelum alat MCP (surel, kalender, dll.) berjalan, hook pemeriksa membaca berkas yang sama lalu memblokir atau meminta konfirmasi (Claude Code, Codex, Cursor; pagar pengaman, bukan batas keamanan penuh)
+- **Aturan tidak disimpan di memori, dan operasi berisiko diperiksa tepat sebelum alat dijalankan**: plugin membawa aturan yang berlaku untuk semua orang, seperti konfirmasi sebelum tindakan yang tidak bisa dibatalkan. Aturan pribadi Anda, seperti siapa yang boleh dikirimi email, ditulis di preferensi (instruksi) aplikasi. Di PC, hook memblokir atau meminta konfirmasi sebelum alat MCP (email, kalender, dll.) berjalan (Claude Code, Codex, Cursor; ini pagar pengaman, bukan batas keamanan penuh)
 - **Folder memori hanya berisi catatan dan dokumen**: tanpa kode (skrip atau program). Skill buatan sendiri juga tidak disimpan di sana, melainkan di lokasi skill pada PC Anda
 
 Sumber acuan aturan adalah `skills/agent-core/SKILL.md`.
@@ -197,7 +197,6 @@ Ini tata letak bawaan yang dibuat oleh pengaturan awal. Namanya bisa diubah pada
 | `review-notes.md` | Kontradiksi, hal yang perlu dipastikan, dan usulan yang ditemukan perapian malam. Yang belum selesai ditanyakan pada pagi hari |
 | `GOAL.md` | Daftar tujuan (sumber acuan angka dan tenggat) |
 | `tasks.md` | Tugas pengguna (agen tidak menulis ulang sembarangan) |
-| `business-rules.md` | Aturan bisnis (milik Anda: surel boleh dikirim ke siapa, apakah acara kalender boleh diubah, operasi mana yang perlu konfirmasi. Dibaca di awal setiap percakapan; agen tidak mengubahnya) |
 | `diary/` | Catatan per hari (ringkasan dan bagian "Log"). Menjadi dasar hal yang dipelajari |
 | `profile/` | Hal tentang pekerjaan pribadi (cara kerja, preferensi, gaya kerja, orang yang terlibat) |
 | `work/` | Pelajaran kerja, perkara, rapat (catatan belajar sertifikasi juga di sini). Setiap perkara punya `projects/<nama>/` berisi `context.md` (konteks) dan `rules.md` (aturan perkara itu) |
@@ -271,7 +270,7 @@ Bisa. Memori Anda berupa berkas di folder Anda sendiri, jadi Anda dapat terus me
 
 ## Status (pemeriksaan operasi)
 
-Versi 0.96.0. Repositori publik (lisensi MIT).
+Versi 0.97.0. Repositori publik (lisensi MIT).
 
 ## Lisensi
 

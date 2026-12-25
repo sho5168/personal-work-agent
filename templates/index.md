@@ -4,7 +4,7 @@
 会話の最初にこれを読み、話題に関係するファイルだけ開く。作り方は memory-conventions の手順書（下の2節を除いて40行以内・説明は「何のファイルか」だけ）。
 
 ## 最初に読むもの
-- settings.md（呼び方・口調・実名・機密の扱い）と business-rules.md（あれば）
+- settings.md（呼び方・口調・実名・機密の扱い）
 - decisions.md の先頭の新しい行と、review-notes.md の未解決（会話で最大2件聞く）
 
 ## 書くときの決まり

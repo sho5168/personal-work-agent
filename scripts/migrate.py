@@ -239,27 +239,6 @@ def _starter_files_apply(vault):
             vault_tools.write_doc(target, text)
 
 
-def _business_rules_needed(vault):
-    import business_rules
-    return business_rules.needed(vault)
-
-
-def _business_rules_apply(vault):
-    """業務ルール（business-rules.md）を、無いときだけ作る。設定ファイルの旧い4つの節の中身は「引き継ぎ」の行として移し、
-    設定ファイルの節は1行の案内にする。点検（guard）の欄は未設定のまま（これまでの動きを変えない）。先に業務ルールを書くので、途中で止まっても旧い節は消えない。"""
-    import business_rules
-    path, text = _read_settings(vault)
-    names = vault_names.load(vault)
-    target = vault_names.inside(vault, names.get(business_rules.KEY) or business_rules.DEFAULT_NAME)
-    if path is None or target.exists():
-        return
-    template = (Path(__file__).resolve().parent.parent / 'templates' / business_rules.DEFAULT_NAME).read_bytes().decode('utf-8')
-    vault_tools.write_doc(target, business_rules.initial_text(template, business_rules.legacy_lines(text)))
-    moved = business_rules.moved_settings_text(text)
-    if moved is not None:
-        vault_tools.write_doc(path, moved)
-
-
 def _projects_readme(vault):
     """案件の置き場の案内（<業務フォルダ>/projects/README.md）の置き場。業務フォルダがフォルダでないときは None。"""
     business = vault_names.inside(vault, *vault_names.business_folder(vault).split('/'))
@@ -306,10 +285,6 @@ MIGRATIONS = [
     Step('0004-starter-files', 1, 1, False,
          '外側のプラグインが足す、記憶フォルダ直下のファイル（例: 空のタスク一覧 tasks.md）を、無いときだけ作ります（既にあるファイルには触りません）',
          lambda vault: [], _starter_files_apply, needed=_starter_files_needed),
-    Step('0005-business-rules', 1, 1, False,
-         '業務ルール（business-rules.md）を、無いときだけ作り、設定ファイルの旧い4つの節（予定の権限・メールの権限と宛先・取り消せない操作の扱い・タスク管理ファイルの例外ルール）の中身を引き継ぎます'
-         '（設定ファイルは先に控えを取り、その節は「移しました」の1行にします。点検の欄は未設定のままで、これまでの動きは変わりません）',
-         _theme_keys_files, _business_rules_apply, needed=_business_rules_needed),
     Step('0006-project-folders', 1, 1, False,
          '案件のフォルダの置き場（業務フォルダの projects/）の案内 README.md を、無いときだけ作ります（案件のフォルダ・既にあるファイルには触りません。案件の context.md・rules.md は、案件を作るとき scripts/project_folder.py が作ります）',
          lambda vault: [], _project_folders_apply, needed=_project_folders_needed),

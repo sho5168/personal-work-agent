@@ -1,7 +1,7 @@
 """業務ルール（business-rules.md）と、道具を使う直前の点検（business_guard.py）の試験（標準ライブラリだけ）。
 
 - 読み取り（parse）・分類・宛先の許可・入口ごとの出力・フックの入口（hook.py pre-tool）・壊れた入力でも止めない
-- 更新のときの移行（旧い設定の4つの節 → business-rules.md。控え・引き継ぎ・何度でも同じ）
+- ファイルは新しく作らない。残っているファイル・旧い設定の節は、更新で変えない
 - セッション開始の文脈（ファイルがあるとき・無いとき）、フックの登録
 - 仮の HOME・設定・記憶フォルダだけを使う。実際の ~/.claude・~/.work-agent には触れない。
 """
@@ -30,7 +30,32 @@ import setup  # noqa: E402
 import upkeep  # noqa: E402
 import upkeep_rules  # noqa: E402
 
-TEMPLATE = (ROOT / 'templates' / 'business-rules.md').read_text(encoding='utf-8')
+# 以前の版が作った business-rules.md の形（いまは新しく作らない。残っているものは読み続ける）
+LEGACY_FILE = """# 業務ルール（business-rules）
+
+## メールの送信（guard）
+
+<!-- 送信の選び方 -->
+- 送信：確認してから
+- 送ってよい宛先：（例）本人のアドレス, @example.com
+
+## 予定（カレンダー）（guard）
+
+- 登録：自由
+- 変更：確認してから
+- 削除：確認してから
+
+## 取り消せない操作（guard）
+
+- 確認する操作：削除, 支払い
+- 確認する道具の語：delete, trash, pay, purchase, book
+
+## そのほかの業務ルール
+
+- 社外へ出す前に承認を取る
+- 使ってはいけないツールは使わない
+- 会議の記録は当日中に書く
+"""
 FIXTURE = ROOT / 'tests' / 'fixtures' / 'vaults' / '0.22.0'
 
 RULES = """# 業務ルール
@@ -91,7 +116,7 @@ class Base(unittest.TestCase):
 
 class Parse(unittest.TestCase):
     def test_template_defaults(self):
-        rules = business_rules.parse(TEMPLATE)
+        rules = business_rules.parse(LEGACY_FILE)
         self.assertEqual((rules['mail_send'], rules['calendar_create'], rules['calendar_update'], rules['calendar_delete']),
                          ('ask', 'free', 'ask', 'ask'))
         self.assertEqual(rules['mail_allowed'], [])            # 例の行は未設定
@@ -116,15 +141,11 @@ class Parse(unittest.TestCase):
     def test_fields_outside_a_section_are_ignored(self):
         self.assertEqual(business_rules.parse('- 送信：しない\n')['mail_send'], '')
 
-    def test_unset_template_has_no_guard_values(self):
-        rules = business_rules.parse(business_rules.unset_guard_fields(TEMPLATE))
-        self.assertEqual({k: v for k, v in rules.items() if v}, {})
-
     def test_injection_skips_examples_and_cuts(self):
         base = Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, str(base), True)
         (base / 'settings.md').write_text('# 設定\n', encoding='utf-8')
-        (base / 'business-rules.md').write_text(TEMPLATE, encoding='utf-8')
+        (base / 'business-rules.md').write_text(LEGACY_FILE, encoding='utf-8')
         text = business_rules.injection(base, cap=2500, plugin='personal-work-agent')
         self.assertTrue(text.startswith('[業務ルール（personal-work-agent）]'))
         self.assertIn('- 送信：確認してから', text)
@@ -222,7 +243,7 @@ class Allowlist(unittest.TestCase):
         self.assertEqual(decision, 'deny')
         self.assertNotIn('secret', reason)
         self.assertNotIn('ひみつ', reason)
-        self.assertTrue(reason.startswith('業務ルール（business-rules.md）'))
+        self.assertTrue(reason.startswith('既定の決まり'))
 
 
 class Output(unittest.TestCase):
@@ -290,12 +311,33 @@ class Hook(Base):
         self.assertEqual(self.run_hook(['pre-tool', '--host', 'claude-code'], self.payload()), '')
         self.assertEqual(self.run_hook(['pre-tool', '--host', 'claude-code'], self.payload(tool='mcp__gmail__create_draft')), '')
 
-    def test_missing_file_vault_or_config_is_silent(self):
-        self.make_vault()   # business-rules.md が無い
-        self.assertEqual(self.run_hook(['pre-tool', '--host', 'claude-code'], self.payload()), '')
+    def decision(self, tool='mcp__gmail__send_message'):
+        out = self.run_hook(['pre-tool', '--host', 'claude-code'], self.payload(tool=tool))
+        return json.loads(out)['hookSpecificOutput']['permissionDecision'] if out else 'none'
+
+    def test_defaults_apply_without_a_rules_file(self):
+        self.make_vault()
+        self.assertEqual(self.decision(), 'ask')
+        self.assertEqual(self.decision('mcp__google_calendar__delete_event'), 'ask')
+        self.assertEqual(self.decision('mcp__google_calendar__create_event'), 'none')
+        self.assertEqual(self.decision('mcp__gmail__create_draft'), 'none')
+
+    def test_config_overrides_only_the_written_fields(self):
+        self.make_vault()
+        self.config.write_text(json.dumps({'vault': str(self.vault), 'guard': {'mail_send': 'deny', 'tool_words': 'こわれた値'}}), encoding='utf-8')
+        self.assertEqual(self.decision(), 'deny')
+        self.assertEqual(self.decision('mcp__drive__delete_file'), 'ask')
+
+    def test_legacy_file_wins_over_config(self):
+        self.make_vault(rules_text(send='自由'))
+        self.config.write_text(json.dumps({'vault': str(self.vault), 'guard': {'mail_send': 'deny'}}), encoding='utf-8')
+        self.assertEqual(self.decision(), 'none')
+
+    def test_missing_vault_or_config_is_silent(self):
+        self.assertEqual(self.run_hook(['pre-tool', '--host', 'claude-code'], self.payload()), '')   # 記憶フォルダが無い
+        os.environ.pop('WORK_AGENT_VAULT', None)
+        self.config.write_text('{}', encoding='utf-8')
         self.assertEqual(self.run_hook(['pre-tool', '--host', 'cursor', '--format', 'cursor'], self.payload()).strip(), '{}')
-        shutil.rmtree(str(self.vault))   # 記憶フォルダが無い
-        self.assertEqual(self.run_hook(['pre-tool', '--host', 'claude-code'], self.payload()), '')
 
     def test_garbage_input_exits_zero_without_output(self):
         self.make_vault(rules_text(send='しない'))
@@ -351,116 +393,36 @@ class Hook(Base):
         self.assertIn('"deny"', out.getvalue())
 
 
-class Migration(Base):
-    def copy_old_vault(self, settings_extra=''):
-        shutil.copytree(str(FIXTURE), str(self.vault))
-        if settings_extra:
-            path = self.vault / 'settings.md'
-            path.write_text(path.read_text(encoding='utf-8') + settings_extra, encoding='utf-8')
-
-    def put_legacy(self, calendar='- 登録：確認せずに登録してよい\n- 変更・削除：しない\n', mail='- 送ってよい宛先と用途：本人宛てだけ\n', ops='- 必ず確認する操作：削除、支払い\n', tasks='- 例外：「推奨」の行だけ\n'):
-        path = self.vault / 'settings.md'
-        text = path.read_text(encoding='utf-8')
-        for heading, body in (('## 予定（カレンダー）の権限（agent-core）', calendar), ('## メールの権限と宛先（agent-core）', mail),
-                              ('## タスク管理ファイルの例外ルール', tasks), ('## 取り消せない操作の扱い', ops)):
-            a = text.index(heading)
-            b = text.index('\n## ', a + 3) + 1
-            text = text[:a] + heading + '\n\n' + body + '\n' + text[b:]
-        path.write_text(text, encoding='utf-8')
-
-    def test_creates_file_carries_over_and_leaves_guard_unset(self):
-        self.copy_old_vault()
-        self.put_legacy()
-        original = (self.vault / 'settings.md').read_bytes()
-        report = upkeep.run(self.vault)
-        self.assertIn('0005-business-rules', report['vault_steps']['applied'])
-        text = (self.vault / 'business-rules.md').read_text(encoding='utf-8')
-        for line in ('- 引き継ぎ：登録：確認せずに登録してよい', '- 引き継ぎ：変更・削除：しない', '- 引き継ぎ：送ってよい宛先と用途：本人宛てだけ',
-                     '- 引き継ぎ：必ず確認する操作：削除、支払い', '- 引き継ぎ：例外：「推奨」の行だけ'):
-            self.assertIn(line, text)
-        rules = business_rules.parse(text)
-        self.assertEqual({k: v for k, v in rules.items() if v}, {}, '移行した直後は、点検の欄は未設定（これまでの動きのまま）')
-        self.assertEqual(business_guard.decide('mcp__gmail__send_message', {'to': 'x@example.jp'}, rules)[0], 'none')
-        # 設定ファイルの旧い4つの節は1行の案内になり、控えが元と同じ
-        settings = (self.vault / 'settings.md').read_text(encoding='utf-8')
-        self.assertEqual(settings.count(business_rules.POINTER_LINE), 4)
-        self.assertNotIn('本人宛てだけ', settings)
-        backups = list((self.vault / '.agent' / 'backups' / 'migrations').rglob('settings*.md'))
-        self.assertTrue(any(p.read_bytes() == original for p in backups))
-        self.assertIn('0005-business-rules', (self.vault / '.agent' / 'migrations.log').read_text(encoding='utf-8'))
-
-    def test_idempotent_and_never_overwrites(self):
-        self.copy_old_vault()
-        self.put_legacy()
-        upkeep.run(self.vault)
-        first = ((self.vault / 'business-rules.md').read_bytes(), (self.vault / 'settings.md').read_bytes())
-        second = upkeep.run(self.vault)
-        self.assertEqual(second['vault_steps']['applied'], [])
-        self.assertEqual(((self.vault / 'business-rules.md').read_bytes(), (self.vault / 'settings.md').read_bytes()), first)
-        # 利用者が書いたファイルは、設定ファイルに旧い節が残っていても触らない
-        (self.vault / 'business-rules.md').write_text(rules_text(send='しない'), encoding='utf-8')
-        settings = (self.vault / 'settings.md').read_bytes()
-        upkeep.run(self.vault)
-        self.assertEqual((self.vault / 'business-rules.md').read_text(encoding='utf-8'), rules_text(send='しない'))
-        self.assertEqual((self.vault / 'settings.md').read_bytes(), settings)
-
-    def test_existing_file_is_not_replaced_even_with_old_sections(self):
-        self.copy_old_vault()
-        self.put_legacy()
-        (self.vault / 'business-rules.md').write_text('# 自分で書いた\n', encoding='utf-8')
-        upkeep.run(self.vault)   # ほかの移行の段を先に済ませる
-        before = (self.vault / 'settings.md').read_bytes()
-        report = upkeep.run(self.vault)
-        self.assertNotIn('0005-business-rules', report['vault_steps']['applied'])
-        self.assertEqual((self.vault / 'business-rules.md').read_text(encoding='utf-8'), '# 自分で書いた\n')
-        self.assertEqual((self.vault / 'settings.md').read_bytes(), before)
-
-    def test_dry_run_writes_nothing(self):
-        self.copy_old_vault()
-        before = (self.vault / 'settings.md').read_bytes()
-        report = upkeep.run(self.vault, dry_run=True)
-        self.assertIn('0005-business-rules', report['vault_steps']['pending'])
-        self.assertFalse((self.vault / 'business-rules.md').exists())
-        self.assertEqual((self.vault / 'settings.md').read_bytes(), before)
-
-    def test_example_only_sections_carry_nothing(self):
-        self.copy_old_vault()
-        upkeep.run(self.vault)
-        text = (self.vault / 'business-rules.md').read_text(encoding='utf-8')
-        self.assertTrue((self.vault / 'business-rules.md').is_file())
-        self.assertFalse([l for l in text.splitlines() if l.startswith('- 引き継ぎ：') and '（例' in l])   # 雛形の例の行は、引き継がない
-
-    def test_crlf_settings_keep_their_line_endings(self):
-        self.copy_old_vault()
-        path = self.vault / 'settings.md'
-        path.write_bytes(path.read_bytes().replace(b'\r\n', b'\n').replace(b'\n', b'\r\n'))
-        upkeep.run(self.vault)
-        data = path.read_bytes()
-        self.assertNotIn(b'\n', data.replace(b'\r\n', b''))
-        self.assertIn(business_rules.POINTER_LINE.encode('utf-8'), data)
-
-    def test_moved_settings_text_is_exact_and_idempotent(self):
-        text = '## タスク管理ファイルの例外ルール\n\n- 例外：x\n\n## 別の節\n\n- 残る：y\n'
-        out = business_rules.moved_settings_text(text)
-        self.assertEqual(out, '## タスク管理ファイルの例外ルール\n\n%s\n\n## 別の節\n\n- 残る：y\n' % business_rules.POINTER_LINE)
-        self.assertIsNone(business_rules.moved_settings_text(out))
-        self.assertIsNone(business_rules.moved_settings_text('## 別の節\n\n- 残る：y\n'))
-
-    def test_rule_is_registered_and_file_defaults_for_a_new_vault(self):
-        self.assertIn('business-rules-created', upkeep_rules.rule_ids())
-        self.assertEqual(len(upkeep_rules.for_plugin(upkeep_rules.VAULT_FILE_RULES, 'one-memory')), 0)
+class NewVault(Base):
+    def test_no_rules_file_is_created(self):
+        self.assertNotIn('business-rules-created', upkeep_rules.rule_ids())
         self.vault.mkdir()
         setup.copy_starters(self.vault)
-        rules = business_rules.parse((self.vault / 'business-rules.md').read_text(encoding='utf-8'))
-        self.assertEqual((rules['mail_send'], rules['calendar_update'], rules['calendar_delete'], rules['calendar_create']), ('ask', 'ask', 'ask', 'free'))
-        settings = (self.vault / 'settings.md').read_text(encoding='utf-8')
-        self.assertIn('| 業務ルール | business-rules.md |', settings)
-        self.assertNotIn('## メールの権限と宛先', settings)
-        self.assertNotIn('## 予定（カレンダー）の権限', settings)
-        # 作り直しても上書きしない
-        (self.vault / 'business-rules.md').write_text('自分の\n', encoding='utf-8')
-        setup.copy_starters(self.vault)
-        self.assertEqual((self.vault / 'business-rules.md').read_text(encoding='utf-8'), '自分の\n')
+        self.assertFalse((self.vault / 'business-rules.md').exists())
+        self.assertNotIn('business-rules.md', (self.vault / 'settings.md').read_text(encoding='utf-8'))
+
+    def test_upgrade_leaves_old_settings_sections_and_the_file_alone(self):
+        shutil.copytree(str(FIXTURE), str(self.vault))
+        before = (self.vault / 'settings.md').read_bytes()
+        upkeep.run(self.vault)
+        self.assertFalse((self.vault / 'business-rules.md').exists())
+        self.assertIn('## メールの権限と宛先'.encode('utf-8'), (self.vault / 'settings.md').read_bytes())
+        self.assertIn('## メールの権限と宛先'.encode('utf-8'), before)
+        (self.vault / 'business-rules.md').write_text(LEGACY_FILE, encoding='utf-8')
+        upkeep.run(self.vault)
+        self.assertEqual((self.vault / 'business-rules.md').read_text(encoding='utf-8'), LEGACY_FILE)
+
+
+class MobileEntry(Base):
+    def test_index_points_to_the_rules_file_only_while_it_remains(self):
+        import vault_entry
+        for text, expected in ((None, False), (LEGACY_FILE, True)):
+            with self.subTest(expected=expected):
+                shutil.rmtree(str(self.vault), ignore_errors=True)
+                self.make_vault(text)
+                (self.vault / 'index.md').write_text('# 目次\n\n## フォルダ\n', encoding='utf-8')
+                vault_entry.apply(self.vault)
+                self.assertEqual('business-rules.md' in (self.vault / 'index.md').read_text(encoding='utf-8'), expected)
 
 
 class SessionStart(Base):
@@ -503,10 +465,10 @@ class SessionStart(Base):
         (self.vault / 'business-rules.md').write_text(rules_text(send='確認してから') + '\n## そのほかの業務ルール\n\n- ダミー社外秘語は社外へ出さない\n', encoding='utf-8')
         self.assertNotIn('ダミー社外秘語は', self.context())
 
-    def test_missing_file_gives_no_block_until_the_migration_runs(self):
+    def test_missing_file_gives_no_block(self):
         self.make_vault()
-        self.assertNotIn('[業務ルール（', self.context(side_effects=False))
-        self.assertIn('[業務ルール（', self.context())   # セッション開始は、旧い記憶フォルダに業務ルールを自動で作ってから読む
+        self.assertNotIn('[業務ルール（', self.context())
+        self.assertFalse((self.vault / 'business-rules.md').exists())
 
 
 class WordMatchTest(unittest.TestCase):

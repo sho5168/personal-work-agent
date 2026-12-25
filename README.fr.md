@@ -173,7 +173,7 @@ Quel que soit le point d'entrée, un seul hook de démarrage de session lit votr
 - **L'e-mail est en lecture seule** : la vérification des e-mails (`mail-check`) se contente de signaler ce qui demande une réponse ou une action ; elle n'envoie, ne répond, ne supprime ni ne classe rien
 - **Il n'interrompt pas la conversation** : les hooks de début de session et les scripts sont conçus pour ne pas arrêter la conversation, quelle que soit la panne
 - **Tous les sujets sont mémorisés** : travail, apprentissage et vie privée. Le sensible va dans un dossier dédié comme `private/` ; « ne retiens pas ça » / « oublie » et les réglages de dossiers et de mots à ne pas enregistrer sont respectés
-- **Les règles métier sont les vôtres, et ce qui peut être vérifié l'est juste avant l'exécution d'un outil** : les règles sur les destinataires des e-mails, les modifications de calendrier et les opérations à confirmer sont écrites par vous dans `business-rules.md` ; ni l'agent ni les propositions de compétences ne la modifient. Avant l'exécution d'un outil MCP (e-mail, calendrier, etc.), un hook préalable lit le même fichier et le bloque ou demande confirmation (Claude Code, Codex, Cursor ; un garde-fou, pas une frontière de sécurité complète)
+- **Les règles restent hors de la mémoire, et les opérations risquées sont vérifiées juste avant l'exécution d'un outil** : le plugin contient les règles communes à tous, comme demander confirmation avant une action irréversible. Vos propres règles, comme les destinataires autorisés, vont dans les préférences (instructions) de l'application. Sur un PC, un hook bloque ou demande confirmation avant l'exécution d'un outil MCP (e-mail, agenda, etc.) (Claude Code, Codex, Cursor ; un garde-fou, pas une frontière de sécurité complète)
 - **Le dossier mémoire ne contient que des notes et des documents** : pas de code (scripts ou programmes). Vos propres skills n'y vont pas non plus, mais dans l'emplacement des skills de votre PC
 
 La référence des règles est `skills/agent-core/SKILL.md`.
@@ -197,7 +197,6 @@ C'est l'organisation par défaut créée par la configuration initiale. Les noms
 | `review-notes.md` | Contradictions, points à vérifier et propositions trouvés par le rangement du soir. Ce qui reste non résolu est demandé le matin |
 | `GOAL.md` | Liste des objectifs (référence pour les chiffres et les échéances) |
 | `tasks.md` | Tâches de l'utilisateur (l'agent ne les réécrit pas de lui-même) |
-| `business-rules.md` | Règles métier (les vôtres : à qui l'on peut écrire, si les événements du calendrier peuvent être modifiés, quelles opérations demandent confirmation. Lu au début de chaque conversation ; l'agent ne la modifie pas) |
 | `diary/` | Enregistrement jour par jour (résumé et section « Journal »). Base de ce qui est appris |
 | `profile/` | Ce qui concerne le travail de la personne (façon de travailler, préférences, habitudes, personnes concernées) |
 | `work/` | Enseignements du travail, dossiers, réunions (le suivi d'étude des certifications s'y trouve aussi). Chaque dossier a `projects/<nom>/` avec `context.md` (contexte) et `rules.md` (règles du dossier) |
@@ -271,7 +270,7 @@ Oui. Votre mémoire est faite de fichiers dans votre propre dossier : vous pouve
 
 ## État (vérification du fonctionnement)
 
-Version 0.96.0. Dépôt public (licence MIT).
+Version 0.97.0. Dépôt public (licence MIT).
 
 ## Licence
 
