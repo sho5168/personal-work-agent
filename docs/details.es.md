@@ -24,8 +24,8 @@ La carpeta de memoria es una carpeta normal con archivos Markdown. No hace falta
 El camino por el que la conversación se convierte en memoria y va creciendo consta de las cuatro etapas del diagrama. Cuanto más lo usas, más se adapta la carpeta de memoria a ti.
 
 1. **Leer**: al empezar la sesión se carga automáticamente la ubicación de la carpeta de memoria, lo esencial del archivo de configuración, el índice, las últimas líneas del registro de decisiones, las notas de revisión sin resolver y las reglas de escritura (`scripts/memory_boot.py`. En Claude Code entra mediante el `hooks/hooks.json` del plugin; en Antigravity, Codex y Cursor, mediante el hook de cada entrada). Si la carpeta de memoria se usa a través de un conector, se carga la regla para leerla mediante el conector
-2. **Escribir**: durante la conversación escribe en el momento lo decidido, las preferencias y los «recuerda esto» al principio de `decisions.md`; lo relativo al trabajo de la persona en `profile/`; y, al final de cada turno, en la sección «Registro» del diario en `diary/`
-3. **Ordenar la memoria (noche · `dreaming`)**: traslada lo aprendido del registro del diario a `profile/` y otros sitios, revisa duplicados, exceso de tamaño y contradicciones, y reconstruye el índice. Las incoherencias entre registros se anotan en las notas de revisión y se le preguntan al usuario en la «agenda de hoy» de la mañana siguiente. Las conversaciones que no se registraron se buscan en el registro local de conversaciones y se añaden al diario (`scripts/diary_backfill.py`. Solo Claude Code y Codex. No se guarda el texto completo de las conversaciones)
+2. **Escribir**: durante la conversación escribe en el momento lo decidido, las preferencias y los «recuerda esto» al principio de `decisions.md`; lo relativo al trabajo de la persona en `profile/`; y, al final de cada turno, en la sección «Registro» del diario en `diary/`. Las conversaciones que no se registraron se buscan en el registro local de conversaciones y se añaden al diario (`scripts/diary_backfill.py`. Solo Claude Code y Codex. No se guarda el texto completo de las conversaciones)
+3. **Ordenar la memoria (noche · `dreaming`)**: traslada lo aprendido del registro del diario a `profile/` y otros sitios, revisa duplicados, exceso de tamaño y contradicciones, y reconstruye el índice. Las incoherencias entre registros se anotan en las notas de revisión y se le preguntan al usuario en la «agenda de hoy» de la mañana siguiente.
 4. **Hacerlo crecer (propuestas de habilidades, semanal, `skill-proposal`)**: una vez por semana, al ordenar la memoria, propone una habilidad nueva o el arreglo de una; si la apruebas, la crea, la prueba y solo la usa si la supera (ver «Propuestas de habilidades» más abajo)
 
 La forma de activar las tareas de noche y de mañana (tareas periódicas de las aplicaciones de escritorio de Claude, Codex y Antigravity; basta pedir «configura las tareas periódicas» y el agente las crea) está en `docs/scheduling.md`. Las normas para leer y escribir la memoria están en `skills/memory-conventions`. Para desactivarlo, usa la variable de entorno `WORK_AGENT_MEMORY_BOOT=0` (solo se detiene la carga automática al inicio de la sesión).
@@ -145,7 +145,7 @@ python3 -X utf8 ~/.gemini/config/plugins/personal-work-agent/scripts/setup.py --
 Diferencias:
 
 - Lo esencial de la memoria se carga con el hook de inicio de sesión (`hooks.json`) (comprobado que funciona en la app). Si no se carga, el agente, siguiendo `rules/AGENTS.md`, ejecuta por sí mismo `hook.py session-start --host antigravity --print` y lo lee
-- Las skills propias se copian a `~/.gemini/config/skills`
+- Las skills propias van en `~/.gemini/config/skills`
 - Si la carpeta de memoria está fuera del espacio de trabajo, se pide permiso cada vez que se lee o escribe un archivo. Si eliges «permitir siempre», ya no vuelve a preguntar
 - Si el script de configuración inicial no puede escribir el archivo de configuración por una función de seguridad, el agente escribe directamente el contenido mostrado
 - La comprobación es `python3 -X utf8 scripts/doctor.py --host antigravity`
@@ -207,9 +207,9 @@ La ubicación de la carpeta de memoria, los nombres de carpetas, el entorno de e
 
 #### Entorno de ejecución (host)
 
-La lectura de los registros de conversación (para completar el diario) y la obtención de la agenda corren a cargo de `scripts/work_host.py`. El `host` de la configuración (también se puede indicar con la variable de entorno `WORK_AGENT_HOST`) es `claude-code` (por defecto), `antigravity`, `codex`, `cursor`. Las diferencias entre entradas son las siguientes.
+La lectura de los registros de conversación (para completar el diario) corre a cargo de `scripts/work_host.py`. El `host` de la configuración (también se puede indicar con la variable de entorno `WORK_AGENT_HOST`) es `claude-code` (por defecto), `antigravity`, `codex`, `cursor`. Las diferencias entre entradas son las siguientes.
 
-| host | Destino de copia de las skills propias | Contexto al iniciar la sesión | Volver a leer registros de conversación |
+| host | Ubicación de las skills propias | Contexto al iniciar la sesión | Volver a leer registros de conversación |
 |---|---|---|---|
 | `claude-code` | `~/.claude/skills` (si existe `CLAUDE_CONFIG_DIR`, bajo esa ruta) | el `hooks/hooks.json` del plugin; si el hook no se ejecuta, lo lee por sí mismo siguiendo `agent-core` | Sí |
 | `antigravity` | `~/.gemini/config/skills` | `hooks.json` de la raíz (comprobado; app de macOS). Si no, lo lee por sí mismo siguiendo `rules/AGENTS.md` | No |
@@ -219,7 +219,6 @@ La lectura de los registros de conversación (para completar el diario) y la obt
 `memory_boot.py` acepta `--host <entrada>` y `--format <claude|antigravity|cursor>` (si se omiten, usa el host de la configuración). La lectura de registros de conversación solo es posible en Claude Code y Codex; en las demás entradas se detiene indicando el motivo (`diary_backfill.py` devuelve `ok: false`) y lo básico pasa a ser escribir durante la conversación.
 
 - Origen de lectura de los registros de conversación (claude-code y codex): `~/.claude/projects/<proyecto>/*.jsonl` (bajo `CLAUDE_CONFIG_DIR` si existe) y `sessions/` y `archived_sessions/` en `~/.codex` (bajo `CODEX_HOME` si existe)
-- Obtención de la agenda: el procedimiento (el agente) la lee del destino de conexión de la agenda y la deja en un archivo JSON (ajuste `paths.calendar_events`). Los scripts no llaman a servicios externos
 
 ##### Hooks de Claude Code (`hooks/hooks.json`)
 
@@ -245,7 +244,7 @@ En la app, añade el mismo marketplace desde `/plugins` e instala Personal Work 
 Diferencias:
 
 - El hook de inicio de sesión (`hooks/codex.json`) solo funciona cuando se instala a mano en la app de escritorio de Codex, y hay que responder una vez «confiar» en `/hooks`. Si no confías o usas la CLI, el agente, siguiendo el procedimiento `agent-core`, ejecuta por sí mismo `memory_boot.py --print --host codex` y lo lee. El contexto que entra por el hook se recorta a unos 3000 caracteres como máximo
-- Las skills propias se copian a `~/.agents/skills`
+- Las skills propias van en `~/.agents/skills`
 - La comprobación es `python3 -X utf8 scripts/doctor.py --host codex`
 - El hook de inicio de sesión ejecuta `scripts/hook.py`, que entrega los procedimientos del proyecto y otras instrucciones que deben quedar fuera del límite de datos de la carpeta de memoria, separadas de su contenido. Lo mismo vale para Claude Code, Cursor, Antigravity y la ruta manual con `--print`
 
@@ -262,7 +261,7 @@ Vuelve a abrir Cursor (o ejecuta «Developer: Reload Window» desde el comando),
 Diferencias:
 
 - El hook de inicio de sesión (`hooks/cursor.json`) pasa lo esencial de la carpeta de memoria como `additional_context`. El comportamiento del lado de Cursor no está comprobado en equipo real. Si no se carga, el agente, siguiendo el procedimiento `agent-core`, ejecuta por sí mismo `hook.py session-start --host cursor --print` y lo lee
-- Las skills propias se copian a `~/.cursor/skills`
+- Las skills propias van en `~/.cursor/skills`
 - Volver a leer los registros de conversación (`diary_backfill.py`) solo funciona en Claude Code y Codex
 
 ## Para desarrolladores
@@ -302,7 +301,7 @@ Diferencias:
 
 ### Pruebas
 
-El Python de `scripts/` (solo biblioteca estándar, unas 13,700 líneas) se verifica con 649 pruebas automáticas. GitHub Actions las ejecuta en cada cambio en tres entornos: Linux (Python 3.9 y 3.13) y Windows (Python 3.13).
+El Python de `scripts/` (solo biblioteca estándar) se verifica con pruebas automáticas. GitHub Actions las ejecuta en cada cambio en tres entornos: Linux (Python 3.9 y 3.13) y Windows (Python 3.13).
 
 ```
 python3 -X utf8 -m unittest discover -s tests

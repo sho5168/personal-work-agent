@@ -24,8 +24,8 @@
 对话变成记忆并不断成长的过程，由图中的四个环节组成。用得越多，记忆文件夹就越贴合你。
 
 1. **读取**：会话开始时，记忆文件夹的位置、设置文件的要点、目录、决定日志的最新几行、确认备忘中未解决的事项，以及写入规则，会自动载入（`scripts/memory_boot.py`。Claude Code 通过插件的 `hooks/hooks.json`、Antigravity・Codex・Cursor 通过各自入口的钩子载入）。记忆文件夹通过连接器访问时，载入的是通过连接器读取的规则
-2. **写入**：对话中，已决定的事项、偏好和"请记住"的内容写到 `decisions.md` 的开头；与本人工作相关的内容写到 `profile/`；每轮结束时写入 `diary/` 日记的"日志"一节，当场完成
-3. **整理记忆（深夜・`dreaming`）**：把日记日志中的收获移入 `profile/` 等位置，检查重复、臃肿和矛盾，并重建目录。记录之间的不一致会写进确认备忘，第二天早上在"今日日程"中询问你。漏写的对话，会从本地的对话日志中查找并补进日记（`scripts/diary_backfill.py`。仅限 Claude Code 和 Codex。不保存对话全文）
+2. **写入**：对话中，已决定的事项、偏好和"请记住"的内容写到 `decisions.md` 的开头；与本人工作相关的内容写到 `profile/`；每轮结束时写入 `diary/` 日记的"日志"一节，当场完成。漏写的对话，会从本地的对话日志中查找并补进日记（`scripts/diary_backfill.py`。仅限 Claude Code 和 Codex。不保存对话全文）
+3. **整理记忆（深夜・`dreaming`）**：把日记日志中的收获移入 `profile/` 等位置，检查重复、臃肿和矛盾，并重建目录。记录之间的不一致会写进确认备忘，第二天早上在"今日日程"中询问你。
 4. **培养（技能提案・每周一次・`skill-proposal`）**：每周在整理记忆时提出一个新技能或一处修改；经同意后制作并测试，只使用通过的（见下面的“技能提案”）
 
 夜间和早晨的唤醒方式（Claude、Codex、Antigravity 桌面应用的定期任务。只要说"帮我设置定期任务"，智能体就会创建）见 `docs/scheduling.md`。记忆读写的规范见 `skills/memory-conventions`。想停用时，设置环境变量 `WORK_AGENT_MEMORY_BOOT=0`（只会停止会话开始时的自动载入）。
@@ -145,7 +145,7 @@ python3 -X utf8 ~/.gemini/config/plugins/personal-work-agent/scripts/setup.py --
 不同之处：
 
 - 通过会话开始的钩子（`hooks.json`）载入记忆要点（已确认可在应用中运行）。没有载入时，智能体按照 `rules/AGENTS.md`，自己运行 `hook.py session-start --host antigravity --print` 来读取
-- 专属技能的复制目标是 `~/.gemini/config/skills`
+- 专属技能的存放位置是 `~/.gemini/config/skills`
 - 记忆文件夹在工作区之外时，每次读写文件都会询问许可。选择"始终允许"，之后就不会再问
 - 首次设置的脚本因安全功能无法写入设置文件时，由智能体直接写入显示出来的内容
 - 检查用 `python3 -X utf8 scripts/doctor.py --host antigravity`
@@ -207,9 +207,9 @@ python -X utf8 scripts/setup.py
 
 #### 运行环境（host）
 
-对话日志的读取（用于补读日记）和日程的获取，由 `scripts/work_host.py` 负责。设置中的 `host`（也可用环境变量 `WORK_AGENT_HOST` 指定）有 `claude-code`（默认）・`antigravity`・`codex`・`cursor`。各入口的差异如下。
+对话日志的读取（用于补读日记），由 `scripts/work_host.py` 负责。设置中的 `host`（也可用环境变量 `WORK_AGENT_HOST` 指定）有 `claude-code`（默认）・`antigravity`・`codex`・`cursor`。各入口的差异如下。
 
-| host | 专属技能的复制目标 | 会话开始时的上下文 | 对话日志的补读 |
+| host | 专属技能的存放位置 | 会话开始时的上下文 | 对话日志的补读 |
 |---|---|---|---|
 | `claude-code` | `~/.claude/skills`（有 `CLAUDE_CONFIG_DIR` 时在其下） | 插件的 `hooks/hooks.json`。钩子没有运行时，按照 `agent-core` 自己读取 | 可以 |
 | `antigravity` | `~/.gemini/config/skills` | 根目录的 `hooks.json`（已确认。macOS 应用）。没有时按照 `rules/AGENTS.md` 自己读取 | 不可以 |
@@ -219,7 +219,6 @@ python -X utf8 scripts/setup.py
 `memory_boot.py` 接受 `--host <入口>` 和 `--format <claude|antigravity|cursor>`（省略时用设置中的 host）。对话日志的读取只有 Claude Code 和 Codex 能做，其他入口会附上理由停止（`diary_backfill.py` 返回 `ok: false`），以对话中的写入为基本方式。
 
 - 对话记录的读取来源（claude-code 和 codex）：`~/.claude/projects/<项目>/*.jsonl`（有 `CLAUDE_CONFIG_DIR` 时在其下），以及 `~/.codex` 下的 `sessions/`・`archived_sessions/`（有 `CODEX_HOME` 时在其下）
-- 日程的获取：操作手册（智能体）从日程的连接目标读取，放进 JSON 文件（设置 `paths.calendar_events`）。脚本不调用外部服务
 
 ##### Claude Code 的 hooks（`hooks/hooks.json`）
 
@@ -245,7 +244,7 @@ codex plugin add personal-work-agent@personal-work-agent
 不同之处：
 
 - 会话开始的钩子（`hooks/codex.json`），只有在 Codex 桌面应用中手动安装时才起作用，并且需要在 `/hooks` 中回答一次"信任"。不信任或使用 CLI 时，智能体按照 `agent-core` 操作手册，自己运行 `memory_boot.py --print --host codex` 来读取。通过钩子载入的上下文会被截断到约 3000 个字符
-- 专属技能的复制目标是 `~/.agents/skills`
+- 专属技能的存放位置是 `~/.agents/skills`
 - 检查用 `python3 -X utf8 scripts/doctor.py --host codex`
 - 会话开始的钩子会运行 `scripts/hook.py`，把项目的操作手册等必须放在记忆文件夹数据边界之外的指示，与文件夹内容分开送达。Claude Code、Cursor、Antigravity 和手动的 `--print` 路径也一样
 
@@ -262,7 +261,7 @@ git clone https://github.com/sho5168/personal-work-agent ~/.cursor/plugins/local
 不同之处：
 
 - 会话开始的钩子（`hooks/cursor.json`）会把记忆文件夹的要点作为 `additional_context` 传入。Cursor 一侧的行为尚未实机验证。如果没有传入，智能体会按 `agent-core` 的操作手册自己运行 `hook.py session-start --host cursor --print` 来读取
-- 专属技能的复制目标是 `~/.cursor/skills`
+- 专属技能的存放位置是 `~/.cursor/skills`
 - 重新读取对话日志（`diary_backfill.py`）仅限 Claude Code 和 Codex
 
 ## 面向开发者
@@ -302,7 +301,7 @@ git clone https://github.com/sho5168/personal-work-agent ~/.cursor/plugins/local
 
 ### 测试
 
-`scripts/` 的 Python（只用标准库，约 13,700 行），由 649 个自动测试来验证。通过 GitHub Actions，每次都在 Linux（Python 3.9・3.13）和 Windows（Python 3.13）这 3 个环境中运行。
+`scripts/` 的 Python（只用标准库），由自动测试来验证。通过 GitHub Actions，每次都在 Linux（Python 3.9・3.13）和 Windows（Python 3.13）这 3 个环境中运行。
 
 ```
 python3 -X utf8 -m unittest discover -s tests

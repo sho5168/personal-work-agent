@@ -60,14 +60,6 @@ def atom_id(day, kind, text):
     return hashlib.sha1(data).hexdigest()[:6]
 
 
-def clean_id(value):
-    """--replaces で渡された ID（^ は付いていてもよい）を6桁にする。不正なら ValueError。"""
-    found = ID_TEXT.match((value or '').strip().lower())
-    if not found:
-        raise ValueError('--replaces には、置き換える行の ^ID（6桁の16進数）を指定してください')
-    return found.group(1)
-
-
 def replaced_ids(text):
     """本文の「（置換: ^ID）」の ID のリスト。"""
     return REPLACES.findall(text or '')

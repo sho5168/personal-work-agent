@@ -24,8 +24,8 @@ Le dossier de mémoire est un dossier ordinaire contenant des fichiers Markdown.
 Le cheminement par lequel la conversation devient mémoire et grandit est formé des quatre étapes du schéma. Plus vous l'utilisez, plus le dossier de mémoire s'adapte à vous.
 
 1. **Lire** : au début de la session, l'emplacement du dossier de mémoire, l'essentiel du fichier de configuration, l'index, les dernières lignes du journal des décisions, les notes de vérification non résolues et les règles d'écriture sont chargés automatiquement (`scripts/memory_boot.py`. Pour Claude Code, via le `hooks/hooks.json` du plugin ; pour Antigravity, Codex et Cursor, via le hook de chaque point d'entrée). Quand le dossier de mémoire passe par un connecteur, c'est la règle de lecture par le connecteur qui est chargée
-2. **Écrire** : pendant la conversation, il écrit sur-le-champ ce qui a été décidé, les préférences et les « souviens-toi de ceci » en tête de `decisions.md` ; ce qui concerne le travail de la personne dans `profile/` ; et, à la fin de chaque tour, dans la section « Journal » du journal quotidien de `diary/`
-3. **Ranger la mémoire (nuit · `dreaming`)** : il déplace ce qui a été appris dans le journal quotidien vers `profile/` et d'autres emplacements, vérifie les doublons, l'embonpoint et les contradictions, et reconstruit l'index. Les incohérences entre enregistrements sont notées dans les notes de vérification et demandées à l'utilisateur dans l'« agenda du jour » du lendemain matin. Les conversations non enregistrées sont retrouvées dans le journal local des conversations et ajoutées au journal quotidien (`scripts/diary_backfill.py`. Claude Code et Codex uniquement. Le texte intégral des conversations n'est pas conservé)
+2. **Écrire** : pendant la conversation, il écrit sur-le-champ ce qui a été décidé, les préférences et les « souviens-toi de ceci » en tête de `decisions.md` ; ce qui concerne le travail de la personne dans `profile/` ; et, à la fin de chaque tour, dans la section « Journal » du journal quotidien de `diary/`. Les conversations non enregistrées sont retrouvées dans le journal local des conversations et ajoutées au journal quotidien (`scripts/diary_backfill.py`. Claude Code et Codex uniquement. Le texte intégral des conversations n'est pas conservé)
+3. **Ranger la mémoire (nuit · `dreaming`)** : il déplace ce qui a été appris dans le journal quotidien vers `profile/` et d'autres emplacements, vérifie les doublons, l'embonpoint et les contradictions, et reconstruit l'index. Les incohérences entre enregistrements sont notées dans les notes de vérification et demandées à l'utilisateur dans l'« agenda du jour » du lendemain matin.
 4. **Faire grandir (propositions de compétences, chaque semaine, `skill-proposal`)** : une fois par semaine, pendant le rangement de la mémoire, il propose une nouvelle compétence ou la correction d'une ; après accord, il la crée, la teste et ne l'utilise que si elle réussit (voir « Propositions de compétences » plus bas)
 
 La façon de déclencher les exécutions du soir et du matin (exécutions périodiques des applications de bureau de Claude, Codex et Antigravity ; il suffit de demander « configure les exécutions périodiques » et l'agent les crée) est décrite dans `docs/scheduling.md`. Les règles de lecture et d'écriture de la mémoire sont dans `skills/memory-conventions`. Pour l'arrêter, utilisez la variable d'environnement `WORK_AGENT_MEMORY_BOOT=0` (seul le chargement automatique au début de la session est arrêté).
@@ -145,7 +145,7 @@ python3 -X utf8 ~/.gemini/config/plugins/personal-work-agent/scripts/setup.py --
 Différences :
 
 - L'essentiel de la mémoire est chargé par le hook de début de session (`hooks.json`) (fonctionnement confirmé dans l'app). S'il n'est pas chargé, l'agent, en suivant `rules/AGENTS.md`, exécute lui-même `hook.py session-start --host antigravity --print` et le lit
-- Les skills personnelles sont copiées dans `~/.gemini/config/skills`
+- Les skills personnelles vont dans `~/.gemini/config/skills`
 - Si le dossier de mémoire est en dehors de l'espace de travail, l'autorisation est demandée à chaque lecture ou écriture de fichier. Si vous choisissez « toujours autoriser », elle ne sera plus demandée
 - Si le script de configuration initiale ne peut pas écrire le fichier de configuration à cause d'une fonction de sécurité, l'agent écrit directement le contenu affiché
 - La vérification se fait avec `python3 -X utf8 scripts/doctor.py --host antigravity`
@@ -207,9 +207,9 @@ L'emplacement du dossier de mémoire, les noms de dossiers, l'environnement d'ex
 
 #### Environnement d'exécution (host)
 
-La lecture des journaux de conversation (pour compléter le journal quotidien) et la récupération de l'agenda sont assurées par `scripts/work_host.py`. Le `host` de la configuration (peut aussi être indiqué par la variable d'environnement `WORK_AGENT_HOST`) est `claude-code` (par défaut), `antigravity`, `codex` ou `cursor`. Les différences entre points d'entrée sont les suivantes.
+La lecture des journaux de conversation (pour compléter le journal quotidien) est assurée par `scripts/work_host.py`. Le `host` de la configuration (peut aussi être indiqué par la variable d'environnement `WORK_AGENT_HOST`) est `claude-code` (par défaut), `antigravity`, `codex` ou `cursor`. Les différences entre points d'entrée sont les suivantes.
 
-| host | Destination de copie des skills personnelles | Contexte au début de la session | Relecture des journaux de conversation |
+| host | Emplacement des skills personnelles | Contexte au début de la session | Relecture des journaux de conversation |
 |---|---|---|---|
 | `claude-code` | `~/.claude/skills` (s'il y a `CLAUDE_CONFIG_DIR`, en dessous) | le `hooks/hooks.json` du plugin ; si le hook ne s'exécute pas, il le lit lui-même en suivant `agent-core` | Possible |
 | `antigravity` | `~/.gemini/config/skills` | `hooks.json` à la racine (vérifié ; application macOS). Sinon, il lit lui-même en suivant `rules/AGENTS.md` | Impossible |
@@ -219,7 +219,6 @@ La lecture des journaux de conversation (pour compléter le journal quotidien) e
 `memory_boot.py` accepte `--host <point d'entrée>` et `--format <claude|antigravity|cursor>` (par défaut, le host de la configuration). La lecture des journaux de conversation n'est possible que sur Claude Code et Codex ; sur les autres points d'entrée, il s'arrête en indiquant la raison (`diary_backfill.py` renvoie `ok: false`) et l'écriture pendant la conversation devient la base.
 
 - Source de lecture des journaux de conversation (claude-code et codex) : `~/.claude/projects/<projet>/*.jsonl` (sous `CLAUDE_CONFIG_DIR` s'il existe) et `sessions/` et `archived_sessions/` sous `~/.codex` (sous `CODEX_HOME` s'il existe)
-- Récupération de l'agenda : la procédure (l'agent) le lit depuis la destination de connexion de l'agenda et le place dans un fichier JSON (réglage `paths.calendar_events`). Les scripts n'appellent pas de services externes
 
 ##### Hooks de Claude Code (`hooks/hooks.json`)
 
@@ -245,7 +244,7 @@ Dans l'app, ajoutez le même marketplace depuis `/plugins` et installez Personal
 Différences :
 
 - Le hook de début de session (`hooks/codex.json`) ne fonctionne que lorsqu'il est installé à la main dans l'app de bureau de Codex, et il faut répondre une fois « faire confiance » dans `/hooks`. Si vous ne faites pas confiance, ou en CLI, l'agent, en suivant la procédure `agent-core`, exécute lui-même `memory_boot.py --print --host codex` et le lit. Le contexte chargé par le hook est tronqué à environ 3000 caractères
-- Les skills personnelles sont copiées dans `~/.agents/skills`
+- Les skills personnelles vont dans `~/.agents/skills`
 - La vérification se fait avec `python3 -X utf8 scripts/doctor.py --host codex`
 - Le hook de début de session lance `scripts/hook.py`, qui remet les procédures du projet et d'autres consignes devant rester hors de la frontière de données du dossier de mémoire, séparément de son contenu. Il en va de même pour Claude Code, Cursor, Antigravity et la voie manuelle avec `--print`
 
@@ -262,7 +261,7 @@ Rouvrez Cursor (ou exécutez « Developer: Reload Window » par la commande) et,
 Différences :
 
 - Le hook de début de session (`hooks/cursor.json`) transmet l'essentiel du dossier de mémoire sous forme d'`additional_context`. Le comportement côté Cursor n'est pas vérifié sur machine réelle. S'il n'est pas chargé, l'agent, en suivant la procédure `agent-core`, exécute lui-même `hook.py session-start --host cursor --print` et le lit
-- Les skills personnelles sont copiées dans `~/.cursor/skills`
+- Les skills personnelles vont dans `~/.cursor/skills`
 - Relire les journaux de conversation (`diary_backfill.py`) ne fonctionne que sur Claude Code et Codex
 
 ## Pour les développeurs
@@ -302,7 +301,7 @@ Différences :
 
 ### Tests
 
-Le Python de `scripts/` (bibliothèque standard uniquement, environ 13,700 lignes) est vérifié par 649 tests automatiques. GitHub Actions les exécute à chaque modification dans trois environnements : Linux (Python 3.9 et 3.13) et Windows (Python 3.13).
+Le Python de `scripts/` (bibliothèque standard uniquement) est vérifié par des tests automatiques. GitHub Actions les exécute à chaque modification dans trois environnements : Linux (Python 3.9 et 3.13) et Windows (Python 3.13).
 
 ```
 python3 -X utf8 -m unittest discover -s tests
