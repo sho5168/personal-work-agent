@@ -16,7 +16,7 @@
 
 | いつ | 依頼文 | 動く手順書 |
 |---|---|---|
-| 毎日 3:00（クラウドだけ） | `dreaming の手順で記憶整理をして` | `dreaming`（日記の拾い直し（下記）→ 学びを `profile/` などへ移す → 掃除 → 目次の作り直し。週1回はスキル提案も） |
+| 毎日 3:00（クラウドだけ） | `dreaming の手順で記憶整理をして` | `dreaming`（学びを `profile/` などへ移す → 掃除 → 目次の作り直し。週1回はスキル提案も） |
 | 朝（既定: 月〜金 8:30） | `briefing の手順で今日の予定を作って届けて` | `briefing`（カレンダー・記憶にあるタスク・要対応のメールから、今日必要なものを選んで伝える。届け方は設定の「今日の予定」欄） |
 | 毎週金曜 17:00 | `ai-usage の手順で週次活動レポートを作って（今週ぶん）` | `ai-usage`（日記の「ログ」の行だけから、前の金曜17時からその日の17時までのAIの使い方を予定表と円グラフの1枚のHTMLにする。ファイルはこのPCの中だけ） |
 
@@ -55,11 +55,9 @@
 
 軽くしても品質が落ちたと感じたら、その定期実行だけ標準に戻す。
 
-## 空振りの番人（`scripts/run_gate.py`）
+## 定期実行はコードを使わない
 
-記憶整理は、前回から新しい材料が無い日は、動いても何も変わらない。`python -X utf8 scripts/run_gate.py check dreaming` が、JSON（`run_gate/1`）で `run`（動かすか）と `reason` を返す。**新しい材料が無いと確かなときだけ** `run` が false で、迷う・記録が無い・読めないときは true。終了コードはどの場合も 0。前回から7日以上たっていれば、掃除・月送りのために true にする。前回は `diary_backfill.py --mark-done` の記録（`~/.work-agent/dreaming.json` の更新時刻）。
-
-記憶整理の中のスキル提案は週1回で、`run_gate.py check skill-proposal` が前回（`mark-done skill-proposal` が書く `~/.work-agent/skill-proposal.json`）から7日たったかを答える。どちらの記録もこのPCの中だけで、記憶フォルダには書かない。
+定期実行（記憶整理・今日の予定・週次活動レポート）は、手順書だけで動く。プログラムは実行せず、記憶フォルダ・カレンダー・メールの道具で読み書きする。だから、クラウドの定期実行でも同じように動く。週次活動レポートは、定期実行では表で知らせる（図は、PC の会話で頼んだときに作る）。同期の重複ファイルと書き忘れた会話は、記憶整理では直さず、PC の会話で扱う。
 
 ## 定期実行ごとの会話（チャット）
 
@@ -95,12 +93,12 @@ Codex では「Scheduled」が受信箱の役をして、知らせのある実�
 |---|---|---|
 | Claude デスクトップ（Code タブ） | サイドバーの「Group and sort」→「Show」→「Scheduled」で、定期タスクごとに1行にまとめられる（以前の画面では最初からある）。1つずつ「Archive」できる。会話の中で Claude に「定期実行の古いセッションをアーカイブして」と頼むこともできる（アーカイブの前に承認カードが出る。Auto モードを除く）。定期タスクを削除すると、作られたセッションはアーカイブされる（消えはしない） | する。記憶整理の最後に、残す日数（既定1日）より古い、このプラグインの定期実行の会話をアーカイブする（削除はしない。Auto モード以外は承認カードが出る。答えなければ次回にまた試す。設定で止められる） |
 | Claude デスクトップ（Cowork） | 実行は1つずつのセッション。片づけの方法は公式の文書に無い。タスクを削除すると、そのセッションも消えることがある（結果は先に保存しておく） | できない（文書に無い。手で） |
-| Codex アプリ | 「Scheduled」が受信箱で、知らせのある実行だけが並ぶ。要らない実行は手でアーカイブする（アーカイブしてから削除もできる。「Settings > Archived chats」でまとめて削除） | する。記憶整理の最後に `scripts/run_chat_cleanup.py` が、公式の `codex app-server` の `thread/archive` で、残す日数（既定1日）より古い定期実行の会話をアーカイブする（削除はしない。戻すのは `codex unarchive <ID>`。設定で止められる） |
+| Codex アプリ | 「Scheduled」が受信箱で、知らせのある実行だけが並ぶ。要らない実行は手でアーカイブする（アーカイブしてから削除もできる。「Settings > Archived chats」でまとめて削除） | できない（手で） |
 | Antigravity | `/automation` の実行の会話を片づける方法は、公式の文書に無い | できない（公式の文書に、会話をアーカイブ・削除する命令や道具が無い。アプリの `/automation` の文書と、Antigravity CLI の会話の一覧 `/resume`・`/switch` のメニューの削除キーだけで、どちらも画面操作） |
 
-自動で片づけるのは、Claude デスクトップ（Code タブ）と Codex だけ（記憶整理の最後。アーカイブは隠すだけで、戻せる。Claude は Archived タブから Unarchive、Codex は `codex unarchive <ID>`）。対象は、このプラグインの定期実行の依頼文で始まった、終わっていて、残す日数より古い会話だけ。Claude は、利用者が書き込んだ会話と、未コミットの変更のあるワークツリーのセッションを飛ばす。Codex は、実行の会話の中で利用者が返信したかどうかを教えないので、返信した会話も対象になりうる（戻せる）。設定ファイルの「古い定期実行の会話のアーカイブ：しない」で止められ、「残す日数」で期間を変えられる。削除はしない（`codex delete` も使わない）。画面操作（computer use）で片づけることもしない（下の「画面は操作しない」と同じ考え）。
+自動で片づけるのは、Claude デスクトップ（Code タブ）だけ（記憶整理の最後。アーカイブは隠すだけで、戻せる。Archived タブから Unarchive）。対象は、このプラグインの定期実行の依頼文で始まった、終わっていて、残す日数より古い会話だけ。利用者が書き込んだ会話と、未コミットの変更のあるワークツリーのセッションは飛ばす。設定ファイルの「古い定期実行の会話のアーカイブ：しない」で止められ、「残す日数」で期間を変えられる。削除はしない。画面操作（computer use）で片づけることもしない（下の「画面は操作しない」と同じ考え）。
 
-確かめた公式の文書（2026-12-11）: https://code.claude.com/docs/en/desktop-scheduled-tasks 、https://code.claude.com/docs/en/desktop （Archive a session / Work across sessions）、https://claude.com/docs/cowork/scheduled-tasks 、https://developers.openai.com/codex/app/automations 、https://help.openai.com/en/articles/20001333 、https://antigravity.google/docs/commands/automation/ 、https://developers.openai.com/codex/cli/reference （`codex archive`・`codex unarchive`）、https://developers.openai.com/codex/app-server （`thread/list`・`thread/archive`）
+確かめた公式の文書（2026-12-11）: https://code.claude.com/docs/en/desktop-scheduled-tasks 、https://code.claude.com/docs/en/desktop （Archive a session / Work across sessions）、https://claude.com/docs/cowork/scheduled-tasks 、https://developers.openai.com/codex/app/automations 、https://help.openai.com/en/articles/20001333 、https://antigravity.google/docs/commands/automation/
 
 ## 定期実行の名前（利用者の言葉で）
 
@@ -112,9 +110,9 @@ Codex では「Scheduled」が受信箱の役をして、知らせのある実�
 | 今日の予定 | 今日の予定 | Today's plan | 今日安排 | 今日行程 | 오늘의 일정 | Plan de hoy | Programme du jour | Plan für heute | Plano de hoje | Rencana hari ini | Kế hoạch hôm nay | आज की योजना |
 | 週次活動レポート | 週次活動レポート | Weekly activity report | 每周活动报告 | 每週活動報告 | 주간 활동 리포트 | Informe semanal de actividad | Rapport d'activité hebdomadaire | Wöchentlicher Aktivitätsbericht | Relatório semanal de atividades | Laporan aktivitas mingguan | Báo cáo hoạt động hằng tuần | साप्ताहिक गतिविधि रिपोर्ट |
 
-## 書き忘れの拾い直し（記憶整理の中で）
+## 書き忘れの拾い直し（作業中の PC で）
 
-記憶整理の「書き忘れの拾い直し」（`diary_backfill.py --since-last-run`。前回の記憶整理の日から今日まで。最大7日で、記録が無いときは今日と昨日。整理の終わりに `--mark-done` が今日の日付をこのPCの `dreaming.json`（設定ファイルと同じフォルダ。記憶フォルダの外）へ記録する。土日・祝日・PCを使わなかった日の会話も、次の整理で拾う）が、行の無い会話を日記のログへ追記し、利用者の決定や好みは決定ログへ、はっきりしないものは確認メモへ残す。会話ログを読めないときは `reason` を確認メモに1行書いて終える。定期実行の依頼文（「dreaming の手順で記憶整理をして」。旧い依頼文「dreaming の手順で夜間の整理をして」「self-improvement の手順で自己改善の点検をして」「ai-usage の手順で今週のAI利用の図を作って」も同じ）で始まった会話は、自動の実行なので要約しない。
+「書き忘れの拾い直し」（`diary_backfill.py --since-last-run`。作業中の PC で行う。記憶整理の定期実行では行わない。手順は `skills/dreaming/references/backfill.md`。前回の拾い直しの日から今日まで。最大7日で、記録が無いときは今日と昨日。終わりに `--mark-done` が今日の日付をこのPCの `dreaming.json`（設定ファイルと同じフォルダ。記憶フォルダの外）へ記録する。土日・祝日・PCを使わなかった日の会話も、次の拾い直しで拾う）が、行の無い会話を日記のログへ追記し、利用者の決定や好みは決定ログへ、はっきりしないものは確認メモへ残す。会話ログを読めないときは `reason` を確認メモに1行書いて終える。定期実行の依頼文（「dreaming の手順で記憶整理をして」。旧い依頼文「dreaming の手順で夜間の整理をして」「self-improvement の手順で自己改善の点検をして」「ai-usage の手順で今週のAI利用の図を作って」も同じ）で始まった会話は、自動の実行なので要約しない。
 
 Antigravity では使えない。定期実行は毎回まっさらな会話で始まり、このプラグインは Antigravity の過去の会話ログを読めないので、Antigravity では勧めない（会話中の書き込みが基本）。
 
@@ -170,19 +168,7 @@ Antigravity では使えない。定期実行は毎回まっさらな会話で�
 
 - 記憶フォルダの読み書き（コネクタ経由の記憶フォルダは、そのコネクタの道具。`README.md` の「記憶フォルダがクラウドドライブにあるとき」を参照）
 - 朝の今日の予定・自分宛てのメール送信を使うなら、カレンダー・メールのコネクタの道具
-- 許可するのは、**記憶整理などが使うコマンドだけ**。「すべてのコマンドを常に許可」「python を常に許可」のような広い許可は押さない。確認が出たら、次のコマンド（引数まで）と同じものだけを許可する。`scripts/` はプラグインの場所の `scripts/`（実際のパスで許可する）
-
-| コマンド（`python -X utf8` で動かす。Windows で `python` が無ければ `py -3 -X utf8`） | 何をするか |
-|---|---|
-| `scripts/diary_backfill.py --since-last-run` / `scripts/diary_backfill.py --mark-done` | 書き忘れた日記の拾い直し（ローカルの会話ログを読む。前回の記憶整理の日から今日まで）と、整理を終えた日の記録（このPCの `dreaming.json` だけを書く） |
-| `scripts/vault_check.py` | 構造の点検（読み取り専用） |
-| `scripts/conflict_merge.py` / `scripts/conflict_merge.py --apply` | 同期の競合コピーの統合（予定の表示と適用） |
-| `scripts/ledger_fold.py` / `scripts/ledger_fold.py --apply` | 旧い台帳の引き上げ（`ledger/` が残っているときだけ） |
-| `scripts/decisions_rollover.py` / `scripts/decisions_rollover.py --apply` | 決定ログの月送り |
-| `scripts/memory_boot.py --write-file` | `.agent/boot.md` の作り直し |
-| `scripts/memory_compile.py` | 索引・要約・地図の作り直し |
-
-- 上の一覧にないコマンド（`rm`・`curl`・`git push` など）は許可しない。記憶フォルダの読み書きは、利用者が選んだ記憶フォルダだけ（コネクタ経由なら、そのコネクタの読み書きの道具だけ）に絞る
+- 定期実行はコードを使わないので、コマンドの許可は要らない。「すべてのコマンドを常に許可」のような広い許可は押さない。記憶フォルダの読み書きは、利用者が選んだ記憶フォルダだけに絞る
 - **記憶フォルダは、ほかの人が書き込める場所に置かない。** 確認なしで行う取り消せない操作は、記憶フォルダの設定ファイル（`settings.md`）が決めるので、書き換えられると、人のいない実行が、その設定に従って動いてしまう
 - 方法は、最初に1回、手動かテスト実行で動かして、出た確認のうち、上の一覧のものと、使うコネクタの道具だけを許可する
 

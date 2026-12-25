@@ -204,7 +204,7 @@ class BriefingSkill(unittest.TestCase):
 
     def test_scripts_are_found_and_approval_is_handled(self):
         guide = '見つからなければ `${CLAUDE_PLUGIN_ROOT}/scripts/`'
-        for name in ('skill-proposal', 'dreaming'):
+        for name in ('skill-proposal',):
             with self.subTest(name=name):
                 self.assertIn(guide, self.read('skills/%s/SKILL.md' % name))
         self.assertIn('手順5（入れたあと）か手順4（見送り）', self.read('skills/briefing/SKILL.md'))
@@ -337,9 +337,10 @@ class SetupTriggerAndOrder(unittest.TestCase):
         text = self.read('docs/scheduling.md')
         skill = self.read('skills/ai-usage/SKILL.md')
         self.assertIn('静かに終える', skill)
-        self.assertIn('scripts/ai_usage.py --week friday --if-missing --json', skill)
+        self.assertIn('定期実行のとき（コードを使わない）', skill)
+        self.assertNotIn('--if-missing', skill)
         self.assertNotIn('--week yesterday --json', skill)
-        self.assertIn('--week friday --if-missing --json', text)
+        self.assertNotIn('--week friday --if-missing --json', text.split('## 定期実行はコードを使わない', 1)[1].split('\n## ', 1)[0])
         self.assertNotIn('--week yesterday --json', text)
         self.assertIn('週次活動レポート: その週のぶんがもうあるとき', text)
         self.assertIn('月次活動レポートは終了しました', skill)   # 古い登録が残っていても、何も作らない
@@ -358,7 +359,7 @@ class SetupTriggerAndOrder(unittest.TestCase):
         dreaming = self.read('skills/dreaming/SKILL.md')
         self.assertIn('dreaming の手順で夜間の整理をして', dreaming)
         self.assertIn('dreaming の手順で記憶整理をして', dreaming)
-        self.assertIn('dreaming の手順で夜間の整理をして', text.split('## 書き忘れの拾い直し（記憶整理の中で）', 1)[1])
+        self.assertIn('dreaming の手順で夜間の整理をして', text.split('## 書き忘れの拾い直し（作業中の PC で）', 1)[1])
         for name, descr in (('dreaming', ('記憶整理', '夜間の整理')), ('skill-proposal', ('Agent自己改善', '自己改善の点検')),
                             ('ai-usage', ('週次活動レポート', 'AI利用の図'))):
             head = self.read('skills/%s/SKILL.md' % name).split('\n---', 1)[0]
@@ -374,7 +375,7 @@ class SetupTriggerAndOrder(unittest.TestCase):
         text = self.read('docs/scheduling.md')
         self.assertNotIn('日次点検（月〜金 16:45）', text.split('## 定期実行の名前', 1)[0].split('### 旧い依頼文も動く', 1)[0])
         self.assertNotIn('## 日次点検', text)
-        section = text.split('## 書き忘れの拾い直し（記憶整理の中で）', 1)[1].split('\n## ', 1)[0]
+        section = text.split('## 書き忘れの拾い直し（作業中の PC で）', 1)[1].split('\n## ', 1)[0]
         self.assertIn('diary_backfill.py --since-last-run', section)
         self.assertIn('使えない', section)
         self.assertNotIn('chat_memory', text)
@@ -592,6 +593,17 @@ class LineEndings(unittest.TestCase):
             if path.suffix in ('.py', '.md', '.json', '.html', '.yml', '.yaml') and path.is_file():
                 with self.subTest(path=str(path.relative_to(ROOT))):
                     self.assertNotIn(b'\r\n', path.read_bytes())
+
+
+class ScheduledRunsWithoutCode(unittest.TestCase):
+    def test_dreaming_has_no_script_and_scheduled_skills_say_so(self):
+        dreaming = (ROOT / 'skills' / 'dreaming' / 'SKILL.md').read_text(encoding='utf-8')
+        for word in ('scripts/', '.py', 'python'):
+            with self.subTest(word=word):
+                self.assertNotIn(word, dreaming)
+        for name in ('ai-usage', 'briefing', 'skill-proposal'):
+            with self.subTest(skill=name):
+                self.assertIn('コードを使わ', (ROOT / 'skills' / name / 'SKILL.md').read_text(encoding='utf-8'))
 
 
 if __name__ == '__main__':

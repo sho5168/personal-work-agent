@@ -276,7 +276,7 @@ codex plugin add personal-work-agent@personal-work-agent
 
 ## 状態（動作確認）
 
-バージョン 0.91.1。公開リポジトリ（MIT ライセンス）。
+バージョン 0.92.0。公開リポジトリ（MIT ライセンス）。
 
 ## ライセンス
 
