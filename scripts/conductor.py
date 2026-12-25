@@ -79,7 +79,7 @@ def vault_line():
                 return '記憶フォルダ: コネクタ経由%s' % ('（%s）' % hint if hint else '')
     except Exception:
         pass
-    return '記憶フォルダ: まだ決まっていません。スキル `setup` で決める'
+    return '記憶フォルダ: まだ決まっていません（この実行環境の設定）。先にストレージのコネクタで利用者本人の記憶フォルダを探し、無ければスキル `setup` で決める'
 
 
 def _without_duplicates(body):
