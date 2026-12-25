@@ -24,8 +24,8 @@ Folder memori adalah folder biasa yang berisi berkas Markdown. Tidak perlu aplik
 Alur percakapan menjadi memori dan terus tumbuh terdiri atas empat tahap pada diagram. Makin sering dipakai, folder memori makin sesuai dengan Anda.
 
 1. **Membaca**: saat sesi dimulai, lokasi folder memori, poin utama berkas pengaturan, daftar isi, baris terbaru log keputusan, catatan pemeriksaan yang belum selesai, dan aturan penulisan dimuat otomatis (`scripts/memory_boot.py`. Pada Claude Code, dimuat lewat `hooks/hooks.json` plugin; pada Antigravity, Codex, dan Cursor, lewat hook pintu masuk masing-masing). Jika folder memori digunakan lewat konektor, aturan membaca lewat konektor yang dimuat
-2. **Menulis**: selama percakapan, ia langsung menulis hal yang diputuskan, preferensi, dan "tolong ingat ini" di bagian atas `decisions.md`; hal terkait pekerjaan pribadi ke `profile/`; dan di akhir setiap giliran ke bagian "Log" pada buku harian di `diary/`
-3. **Merapikan memori (malam · `dreaming`)**: memindahkan hal yang dipelajari dari log buku harian ke `profile/` dan tempat lain, memeriksa duplikasi, pembengkakan, dan kontradiksi, lalu menyusun ulang daftar isi. Ketidakcocokan antarcatatan ditulis di catatan pemeriksaan dan ditanyakan kepada pengguna di "agenda hari ini" keesokan paginya. Percakapan yang lupa dicatat dicari dari log percakapan lokal dan ditambahkan ke buku harian (`scripts/diary_backfill.py`. Hanya Claude Code dan Codex. Teks lengkap percakapan tidak disimpan)
+2. **Menulis**: selama percakapan, ia langsung menulis hal yang diputuskan, preferensi, dan "tolong ingat ini" di bagian atas `decisions.md`; hal terkait pekerjaan pribadi ke `profile/`; dan di akhir setiap giliran ke bagian "Log" pada buku harian di `diary/`. Percakapan yang lupa dicatat dicari dari log percakapan lokal dan ditambahkan ke buku harian (`scripts/diary_backfill.py`. Hanya Claude Code dan Codex. Teks lengkap percakapan tidak disimpan)
+3. **Merapikan memori (malam · `dreaming`)**: memindahkan hal yang dipelajari dari log buku harian ke `profile/` dan tempat lain, memeriksa duplikasi, pembengkakan, dan kontradiksi, lalu menyusun ulang daftar isi. Ketidakcocokan antarcatatan ditulis di catatan pemeriksaan dan ditanyakan kepada pengguna di "agenda hari ini" keesokan paginya.
 4. **Menumbuhkan (usulan skill, mingguan, `skill-proposal`)**: seminggu sekali saat merapikan memori, ia mengusulkan satu skill baru atau satu perbaikan; bila disetujui, ia membuat, menguji, dan hanya memakainya bila lulus (lihat «Usulan skill» di bawah)
 
 Cara memicu eksekusi malam dan pagi (eksekusi berkala aplikasi desktop Claude, Codex, dan Antigravity; cukup minta "atur eksekusi berkala" dan agen akan membuatnya) ada di `docs/scheduling.md`. Aturan membaca dan menulis memori ada di `skills/memory-conventions`. Untuk menghentikannya, gunakan variabel lingkungan `WORK_AGENT_MEMORY_BOOT=0` (hanya pemuatan otomatis saat awal sesi yang berhenti).
@@ -145,7 +145,7 @@ python3 -X utf8 ~/.gemini/config/plugins/personal-work-agent/scripts/setup.py --
 Perbedaannya:
 
 - Poin utama memori dimuat lewat hook awal sesi (`hooks.json`) (sudah dipastikan berjalan di aplikasi). Jika tidak termuat, agen mengikuti `rules/AGENTS.md` dan menjalankan sendiri `hook.py session-start --host antigravity --print` untuk membacanya
-- Tujuan salinan skill khusus adalah `~/.gemini/config/skills`
+- Lokasi skill khusus adalah `~/.gemini/config/skills`
 - Jika folder memori berada di luar ruang kerja, izin ditanyakan setiap kali membaca atau menulis berkas. Jika memilih "selalu izinkan", berikutnya tidak ditanya lagi
 - Jika skrip pengaturan awal tidak dapat menulis berkas pengaturan karena fitur keamanan, agen menulis langsung isi yang ditampilkan
 - Pemeriksaan dengan `python3 -X utf8 scripts/doctor.py --host antigravity`
@@ -207,9 +207,9 @@ Lokasi folder memori, nama folder, lingkungan eksekusi (`host`), dan tujuan kone
 
 #### Lingkungan eksekusi (host)
 
-Pembacaan log percakapan (untuk melengkapi buku harian) dan pengambilan agenda ditangani oleh `scripts/work_host.py`. `host` pada pengaturan (dapat juga ditentukan dengan variabel lingkungan `WORK_AGENT_HOST`) adalah `claude-code` (bawaan), `antigravity`, `codex`, atau `cursor`. Perbedaan antarpintu masuk adalah sebagai berikut.
+Pembacaan log percakapan (untuk melengkapi buku harian) ditangani oleh `scripts/work_host.py`. `host` pada pengaturan (dapat juga ditentukan dengan variabel lingkungan `WORK_AGENT_HOST`) adalah `claude-code` (bawaan), `antigravity`, `codex`, atau `cursor`. Perbedaan antarpintu masuk adalah sebagai berikut.
 
-| host | Tujuan salinan skill khusus | Konteks saat awal sesi | Membaca ulang log percakapan |
+| host | Lokasi skill khusus | Konteks saat awal sesi | Membaca ulang log percakapan |
 |---|---|---|---|
 | `claude-code` | `~/.claude/skills` (jika ada `CLAUDE_CONFIG_DIR`, di bawahnya) | `hooks/hooks.json` milik plugin; jika hook tidak berjalan, membaca sendiri mengikuti `agent-core` | Bisa |
 | `antigravity` | `~/.gemini/config/skills` | `hooks.json` di direktori utama (sudah dikonfirmasi; aplikasi macOS). Jika tidak ada, membaca sendiri mengikuti `rules/AGENTS.md` | Tidak bisa |
@@ -219,7 +219,6 @@ Pembacaan log percakapan (untuk melengkapi buku harian) dan pengambilan agenda d
 `memory_boot.py` menerima `--host <pintu masuk>` dan `--format <claude|antigravity|cursor>` (jika dihilangkan, host pada pengaturan). Pembacaan log percakapan hanya bisa di Claude Code dan Codex; di pintu masuk lain ia berhenti disertai alasan (`diary_backfill.py` mengembalikan `ok: false`) dan penulisan selama percakapan menjadi dasar.
 
 - Sumber pembacaan catatan percakapan (claude-code dan codex): `~/.claude/projects/<proyek>/*.jsonl` (di bawah `CLAUDE_CONFIG_DIR` jika ada) serta `sessions/` dan `archived_sessions/` di `~/.codex` (di bawah `CODEX_HOME` jika ada)
-- Pengambilan agenda: prosedur (agen) membacanya dari tujuan koneksi agenda dan menaruhnya di berkas JSON (pengaturan `paths.calendar_events`). Skrip tidak memanggil layanan eksternal
 
 ##### Hook Claude Code (`hooks/hooks.json`)
 
@@ -245,7 +244,7 @@ Di aplikasi, tambahkan marketplace yang sama dari `/plugins` lalu pasang Persona
 Perbedaannya:
 
 - Hook awal sesi (`hooks/codex.json`) hanya bekerja jika dipasang manual di aplikasi desktop Codex, dan perlu menjawab "percayai" sekali di `/hooks`. Jika tidak dipercaya atau memakai CLI, agen mengikuti prosedur `agent-core` dan menjalankan sendiri `memory_boot.py --print --host codex` untuk membacanya. Konteks yang masuk lewat hook dipotong hingga sekitar 3000 karakter
-- Tujuan salinan skill khusus adalah `~/.agents/skills`
+- Lokasi skill khusus adalah `~/.agents/skills`
 - Pemeriksaan dengan `python3 -X utf8 scripts/doctor.py --host codex`
 - Hook awal sesi menjalankan `scripts/hook.py`, yang menyampaikan prosedur proyek dan instruksi lain yang harus berada di luar batas data folder memori, terpisah dari isi folder. Hal yang sama berlaku untuk Claude Code, Cursor, Antigravity, dan jalur manual dengan `--print`
 
@@ -262,7 +261,7 @@ Buka kembali Cursor (atau jalankan "Developer: Reload Window" lewat perintah), l
 Perbedaannya:
 
 - Hook awal sesi (`hooks/cursor.json`) menyampaikan poin utama folder memori sebagai `additional_context`. Perilaku di sisi Cursor belum dicek di perangkat nyata. Jika tidak termuat, agen mengikuti prosedur `agent-core` dan menjalankan sendiri `hook.py session-start --host cursor --print` untuk membacanya
-- Tujuan salinan skill khusus adalah `~/.cursor/skills`
+- Lokasi skill khusus adalah `~/.cursor/skills`
 - Membaca ulang log percakapan (`diary_backfill.py`) hanya ada di Claude Code dan Codex
 
 ## Untuk pengembang
@@ -302,7 +301,7 @@ Perbedaannya:
 
 ### Pengujian
 
-Python di `scripts/` (hanya pustaka standar, sekitar 13,700 baris) diperiksa dengan 649 uji otomatis. GitHub Actions menjalankannya setiap kali di tiga lingkungan: Linux (Python 3.9 dan 3.13) dan Windows (Python 3.13).
+Python di `scripts/` (hanya pustaka standar) diperiksa dengan uji otomatis. GitHub Actions menjalankannya setiap kali di tiga lingkungan: Linux (Python 3.9 dan 3.13) dan Windows (Python 3.13).
 
 ```
 python3 -X utf8 -m unittest discover -s tests

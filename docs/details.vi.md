@@ -24,8 +24,8 @@ Thư mục bộ nhớ là một thư mục bình thường chứa các tệp Mar
 Quá trình trò chuyện trở thành bộ nhớ và lớn dần gồm bốn bước trong sơ đồ. Càng dùng nhiều, thư mục bộ nhớ càng khớp với bạn.
 
 1. **Đọc**: khi bắt đầu phiên, vị trí thư mục bộ nhớ, các điểm chính của tệp cấu hình, mục lục, các dòng mới nhất của nhật ký quyết định, các ghi chú kiểm tra chưa giải quyết và quy tắc ghi được nạp tự động (`scripts/memory_boot.py`. Với Claude Code, nạp qua `hooks/hooks.json` của plugin; với Antigravity, Codex và Cursor, nạp qua hook của từng điểm vào). Khi thư mục bộ nhớ dùng qua trình kết nối, quy tắc đọc qua trình kết nối sẽ được nạp
-2. **Ghi**: trong lúc trò chuyện, nó ghi ngay những điều đã quyết, sở thích và các "hãy nhớ điều này" vào đầu `decisions.md`; những điều về công việc của bản thân vào `profile/`; và cuối mỗi lượt vào mục "Nhật ký" của nhật ký ngày trong `diary/`
-3. **Sắp xếp bộ nhớ (ban đêm · `dreaming`)**: chuyển những điều học được từ nhật ký sang `profile/` và các nơi khác, kiểm tra trùng lặp, phình to và mâu thuẫn, rồi dựng lại mục lục. Những chỗ ghi chép không khớp được ghi vào ghi chú kiểm tra và hỏi người dùng trong "lịch hôm nay" sáng hôm sau. Những cuộc trò chuyện quên ghi được tìm trong nhật ký trò chuyện cục bộ rồi bổ sung vào nhật ký ngày (`scripts/diary_backfill.py`. Chỉ Claude Code. Toàn văn cuộc trò chuyện không được lưu)
+2. **Ghi**: trong lúc trò chuyện, nó ghi ngay những điều đã quyết, sở thích và các "hãy nhớ điều này" vào đầu `decisions.md`; những điều về công việc của bản thân vào `profile/`; và cuối mỗi lượt vào mục "Nhật ký" của nhật ký ngày trong `diary/`. Những cuộc trò chuyện quên ghi được tìm trong nhật ký trò chuyện cục bộ rồi bổ sung vào nhật ký ngày (`scripts/diary_backfill.py`. Chỉ Claude Code. Toàn văn cuộc trò chuyện không được lưu)
+3. **Sắp xếp bộ nhớ (ban đêm · `dreaming`)**: chuyển những điều học được từ nhật ký sang `profile/` và các nơi khác, kiểm tra trùng lặp, phình to và mâu thuẫn, rồi dựng lại mục lục. Những chỗ ghi chép không khớp được ghi vào ghi chú kiểm tra và hỏi người dùng trong "lịch hôm nay" sáng hôm sau.
 4. **Nuôi lớn (đề xuất skill, hằng tuần, `skill-proposal`)**: mỗi tuần một lần khi dọn bộ nhớ, nó đề xuất một skill mới hoặc một chỗ sửa; được đồng ý thì tạo, kiểm thử và chỉ dùng khi đạt (xem «Đề xuất skill» bên dưới)
 
 Cách kích hoạt các lần chạy buổi tối và buổi sáng (chạy định kỳ của ứng dụng máy tính Claude, Codex và Antigravity; chỉ cần nhờ "hãy thiết lập chạy định kỳ" là tác tử tạo giúp) có trong `docs/scheduling.md`. Quy tắc đọc và ghi bộ nhớ có trong `skills/memory-conventions`. Muốn dừng, dùng biến môi trường `WORK_AGENT_MEMORY_BOOT=0` (chỉ dừng việc nạp tự động lúc bắt đầu phiên).
@@ -145,7 +145,7 @@ python3 -X utf8 ~/.gemini/config/plugins/personal-work-agent/scripts/setup.py --
 Điểm khác biệt:
 
 - Các điểm chính của bộ nhớ được nạp qua hook lúc bắt đầu phiên (`hooks.json`) (đã xác nhận chạy được trong ứng dụng). Nếu không nạp được, tác tử theo `rules/AGENTS.md` tự chạy `hook.py session-start --host antigravity --print` để đọc
-- Nơi sao chép skill riêng là `~/.gemini/config/skills`
+- Nơi đặt skill riêng là `~/.gemini/config/skills`
 - Nếu thư mục bộ nhớ nằm ngoài không gian làm việc, mỗi lần đọc hoặc ghi tệp đều bị hỏi xin phép. Chọn "luôn cho phép" thì từ sau sẽ không hỏi nữa
 - Nếu script thiết lập ban đầu không ghi được tệp cấu hình do tính năng bảo mật, tác tử sẽ trực tiếp ghi nội dung đã hiển thị
 - Kiểm tra bằng `python3 -X utf8 scripts/doctor.py --host antigravity`
@@ -207,9 +207,9 @@ Vị trí thư mục bộ nhớ, tên thư mục, môi trường chạy (`host`)
 
 #### Môi trường chạy (host)
 
-Việc đọc nhật ký trò chuyện (để bổ sung nhật ký ngày) và lấy lịch do `scripts/work_host.py` đảm nhiệm. `host` trong cấu hình (cũng có thể chỉ định bằng biến môi trường `WORK_AGENT_HOST`) là `claude-code` (mặc định), `antigravity`, `codex` hoặc `cursor`. Sự khác biệt giữa các điểm vào như sau.
+Việc đọc nhật ký trò chuyện (để bổ sung nhật ký ngày) do `scripts/work_host.py` đảm nhiệm. `host` trong cấu hình (cũng có thể chỉ định bằng biến môi trường `WORK_AGENT_HOST`) là `claude-code` (mặc định), `antigravity`, `codex` hoặc `cursor`. Sự khác biệt giữa các điểm vào như sau.
 
-| host | Nơi sao chép skill riêng | Ngữ cảnh khi bắt đầu phiên | Đọc lại nhật ký trò chuyện |
+| host | Nơi đặt skill riêng | Ngữ cảnh khi bắt đầu phiên | Đọc lại nhật ký trò chuyện |
 |---|---|---|---|
 | `claude-code` | `~/.claude/skills` (nếu có `CLAUDE_CONFIG_DIR` thì nằm dưới đó) | `hooks/hooks.json` của plugin; nếu hook không chạy thì tự đọc theo `agent-core` | Được |
 | `antigravity` | `~/.gemini/config/skills` | `hooks.json` ở thư mục gốc (đã xác nhận; ứng dụng macOS). Nếu không có thì tự đọc theo `rules/AGENTS.md` | Không được |
@@ -219,7 +219,6 @@ Việc đọc nhật ký trò chuyện (để bổ sung nhật ký ngày) và l�
 `memory_boot.py` nhận `--host <điểm vào>` và `--format <claude|antigravity|cursor>` (nếu bỏ qua thì dùng host trong cấu hình). Việc đọc nhật ký trò chuyện chỉ có ở Claude Code và Codex; ở các điểm vào khác, nó dừng kèm lý do (`diary_backfill.py` trả về `ok: false`) và việc ghi trong lúc trò chuyện là cách cơ bản.
 
 - Nguồn đọc nhật ký trò chuyện (claude-code và codex): `~/.claude/projects/<dự-án>/*.jsonl` (dưới `CLAUDE_CONFIG_DIR` nếu có) và `sessions/`, `archived_sessions/` trong `~/.codex` (dưới `CODEX_HOME` nếu có)
-- Lấy lịch: quy trình (tác tử) đọc từ nơi kết nối lịch và đặt vào một tệp JSON (cấu hình `paths.calendar_events`). Các script không gọi dịch vụ bên ngoài
 
 ##### Hook của Claude Code (`hooks/hooks.json`)
 
@@ -245,7 +244,7 @@ Trong ứng dụng, thêm cùng marketplace đó từ `/plugins` rồi cài Pers
 Điểm khác biệt:
 
 - Hook lúc bắt đầu phiên (`hooks/codex.json`) chỉ hoạt động khi được cài thủ công trong ứng dụng máy tính của Codex, và cần trả lời "tin cậy" một lần trong `/hooks`. Nếu không tin cậy hoặc dùng CLI, tác tử theo quy trình `agent-core` tự chạy `memory_boot.py --print --host codex` để đọc. Ngữ cảnh nạp qua hook bị cắt ở khoảng 3000 ký tự
-- Nơi sao chép skill riêng là `~/.agents/skills`
+- Nơi đặt skill riêng là `~/.agents/skills`
 - Kiểm tra bằng `python3 -X utf8 scripts/doctor.py --host codex`
 - Hook lúc bắt đầu phiên chạy `scripts/hook.py`, chuyển các quy trình của dự án và những chỉ dẫn khác phải nằm ngoài ranh giới dữ liệu của thư mục bộ nhớ, tách khỏi nội dung thư mục. Điều tương tự áp dụng cho Claude Code, Cursor, Antigravity và đường thủ công với `--print`
 
@@ -262,7 +261,7 @@ Mở lại Cursor (hoặc chạy "Developer: Reload Window" bằng lệnh), rồ
 Điểm khác biệt:
 
 - Hook lúc bắt đầu phiên (`hooks/cursor.json`) truyền các điểm chính của thư mục bộ nhớ dưới dạng `additional_context`. Hoạt động phía Cursor chưa được kiểm tra trên máy thật. Nếu không nạp được, tác tử theo quy trình `agent-core` tự chạy `hook.py session-start --host cursor --print` để đọc
-- Nơi sao chép skill riêng là `~/.cursor/skills`
+- Nơi đặt skill riêng là `~/.cursor/skills`
 - Đọc lại nhật ký trò chuyện (`diary_backfill.py`) chỉ có ở Claude Code và Codex
 
 ## Dành cho nhà phát triển
@@ -302,7 +301,7 @@ Mở lại Cursor (hoặc chạy "Developer: Reload Window" bằng lệnh), rồ
 
 ### Kiểm thử
 
-Python trong `scripts/` (chỉ dùng thư viện chuẩn, khoảng 13,700 dòng) được xác nhận bằng 649 bài kiểm thử tự động. GitHub Actions chạy chúng mỗi lần trong ba môi trường: Linux (Python 3.9 và 3.13) và Windows (Python 3.13).
+Python trong `scripts/` (chỉ dùng thư viện chuẩn) được xác nhận bằng các bài kiểm thử tự động. GitHub Actions chạy chúng mỗi lần trong ba môi trường: Linux (Python 3.9 và 3.13) và Windows (Python 3.13).
 
 ```
 python3 -X utf8 -m unittest discover -s tests

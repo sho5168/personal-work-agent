@@ -24,8 +24,8 @@
 대화가 기억이 되고 성장해 가는 흐름은 그림의 네 단계로 이루어져 있습니다. 쓸수록 기억 폴더가 사용자에게 맞춰집니다.
 
 1. **읽기**: 세션을 시작하면 기억 폴더의 위치·설정 파일의 요점·목차·결정 로그의 최근 줄·확인 메모의 미해결 항목·쓰기 규칙이 자동으로 들어갑니다(`scripts/memory_boot.py`. Claude Code는 플러그인의 `hooks/hooks.json`으로, Antigravity·Codex·Cursor는 각 진입점의 훅으로 들어갑니다). 기억 폴더가 커넥터를 통하는 경우에는 커넥터로 읽는 규칙이 들어갑니다
-2. **쓰기**: 대화 중에 결정된 일·취향·"기억해줘"는 `decisions.md`의 맨 앞에, 본인의 업무 관련 내용은 `profile/`에, 턴이 끝날 때 `diary/` 일기의 "로그" 절에 그 자리에서 씁니다
-3. **기억 정리(밤·`dreaming`)**: 일기 로그에서 배운 점을 `profile/` 등으로 옮기고, 중복·비대화·모순을 점검하여 목차를 다시 만듭니다. 기록의 불일치는 확인 메모에 적어 두고, 다음 날 아침 "오늘의 일정"에서 사용자에게 묻습니다. 기록하지 못한 대화는 로컬 대화 로그에서 찾아 일기에 보충합니다(`scripts/diary_backfill.py`. Claude Code와 Codex 전용. 대화 전문은 저장하지 않음)
+2. **쓰기**: 대화 중에 결정된 일·취향·"기억해줘"는 `decisions.md`의 맨 앞에, 본인의 업무 관련 내용은 `profile/`에, 턴이 끝날 때 `diary/` 일기의 "로그" 절에 그 자리에서 씁니다. 기록하지 못한 대화는 로컬 대화 로그에서 찾아 일기에 보충합니다(`scripts/diary_backfill.py`. Claude Code와 Codex 전용. 대화 전문은 저장하지 않음)
+3. **기억 정리(밤·`dreaming`)**: 일기 로그에서 배운 점을 `profile/` 등으로 옮기고, 중복·비대화·모순을 점검하여 목차를 다시 만듭니다. 기록의 불일치는 확인 메모에 적어 두고, 다음 날 아침 "오늘의 일정"에서 사용자에게 묻습니다.
 4. **키우기(스킬 제안, 주 1회, `skill-proposal`)**: 기억 정리 중에 주 1회 새 스킬 또는 수정안 1건을 제안하고, 승인되면 만들어 테스트한 뒤 통과한 것만 사용합니다(아래 '스킬 제안' 참고)
 
 밤·아침에 실행시키는 방법(Claude·Codex·Antigravity 데스크톱 앱의 정기 실행. "정기 실행을 설정해줘"라고 부탁하면 에이전트가 만듭니다)은 `docs/scheduling.md`를 보세요. 기억을 읽고 쓰는 규범은 `skills/memory-conventions`에 있습니다. 멈추고 싶을 때는 환경 변수 `WORK_AGENT_MEMORY_BOOT=0`을 설정합니다(세션 시작 시 자동 읽기만 멈춥니다).
@@ -145,7 +145,7 @@ python3 -X utf8 ~/.gemini/config/plugins/personal-work-agent/scripts/setup.py --
 다른 점:
 
 - 세션 시작 훅(`hooks.json`)으로 기억의 요점을 넣습니다(앱에서 동작함을 확인). 들어가지 않았을 때는 `rules/AGENTS.md`에 따라 에이전트가 `hook.py session-start --host antigravity --print`를 스스로 실행하여 읽습니다
-- 나만의 스킬의 복사 위치는 `~/.gemini/config/skills`
+- 나만의 스킬의 위치는 `~/.gemini/config/skills`
 - 기억 폴더가 워크스페이스 밖에 있으면 파일을 읽고 쓸 때마다 허가를 묻습니다. "항상 허용"을 고르면 다음부터는 묻지 않습니다
 - 초기 설정 스크립트가 보안 기능 때문에 설정 파일을 쓰지 못할 때는, 표시된 내용을 에이전트가 직접 씁니다
 - 점검은 `python3 -X utf8 scripts/doctor.py --host antigravity`
@@ -207,9 +207,9 @@ python -X utf8 scripts/setup.py
 
 #### 실행 환경(host)
 
-대화 로그 읽기(일기 보충용)와 일정 가져오기는 `scripts/work_host.py`가 담당합니다. 설정의 `host`(환경 변수 `WORK_AGENT_HOST`로도 지정 가능)는 `claude-code`(기본)·`antigravity`·`codex`·`cursor`입니다. 진입점별 차이는 다음과 같습니다.
+대화 로그 읽기(일기 보충용)는 `scripts/work_host.py`가 담당합니다. 설정의 `host`(환경 변수 `WORK_AGENT_HOST`로도 지정 가능)는 `claude-code`(기본)·`antigravity`·`codex`·`cursor`입니다. 진입점별 차이는 다음과 같습니다.
 
-| host | 전용 스킬의 복사 위치 | 세션 시작 시의 컨텍스트 | 대화 로그 보충 |
+| host | 전용 스킬의 위치 | 세션 시작 시의 컨텍스트 | 대화 로그 보충 |
 |---|---|---|---|
 | `claude-code` | `~/.claude/skills`(`CLAUDE_CONFIG_DIR`가 있으면 그 아래) | 플러그인의 `hooks/hooks.json`. 훅이 동작하지 않으면 `agent-core`에 따라 직접 읽음 | 가능 |
 | `antigravity` | `~/.gemini/config/skills` | 최상위의 `hooks.json`(확인됨. macOS 앱). 없으면 `rules/AGENTS.md`에 따라 스스로 읽음 | 불가 |
@@ -219,7 +219,6 @@ python -X utf8 scripts/setup.py
 `memory_boot.py`는 `--host <진입점>`과 `--format <claude|antigravity|cursor>`를 받습니다(생략하면 설정의 host). 대화 로그 읽기는 Claude Code와 Codex만 가능하며, 다른 진입점에서는 이유를 붙여 멈추고(`diary_backfill.py`는 `ok: false`) 대화 중의 기록이 기본이 됩니다.
 
 - 대화 기록의 읽기 위치(claude-code와 codex): `~/.claude/projects/<프로젝트>/*.jsonl`(`CLAUDE_CONFIG_DIR`가 있으면 그 아래)과 `~/.codex`의 `sessions/`·`archived_sessions/`(`CODEX_HOME`가 있으면 그 아래)
-- 일정 가져오기: 절차서(에이전트)가 일정 연결 대상에서 읽어 JSON 파일(설정 `paths.calendar_events`)에 둡니다. 스크립트는 외부 서비스를 호출하지 않습니다
 
 ##### Claude Code의 hooks(`hooks/hooks.json`)
 
@@ -245,7 +244,7 @@ codex plugin add personal-work-agent@personal-work-agent
 다른 점:
 
 - 세션 시작 훅(`hooks/codex.json`)은 Codex 데스크톱 앱에서 수동으로 넣었을 때만 작동하며, `/hooks`에서 한 번 "신뢰한다"고 답해야 합니다. 신뢰하지 않거나 CLI일 때는 `agent-core` 절차서에 따라 에이전트가 `memory_boot.py --print --host codex`를 스스로 실행하여 읽습니다. 훅으로 들어가는 컨텍스트는 약 3000자까지로 잘립니다
-- 나만의 스킬의 복사 위치는 `~/.agents/skills`
+- 나만의 스킬의 위치는 `~/.agents/skills`
 - 점검은 `python3 -X utf8 scripts/doctor.py --host codex`
 - 세션 시작 훅은 `scripts/hook.py`를 호출합니다. 기억 폴더의 데이터 경계 밖에 두어야 하는 프로젝트 절차 등의 지시를, 폴더의 내용과 따로 전달합니다. Claude Code, Cursor, Antigravity, 수동 `--print` 경로에서도 같다
 
@@ -262,7 +261,7 @@ Cursor를 다시 열고(또는 "Developer: Reload Window" 실행), 새 대화에
 다른 점:
 
 - 세션 시작 훅(`hooks/cursor.json`)은 기억 폴더의 요점을 `additional_context`로 전달합니다. Cursor 쪽 동작은 실기에서 확인하지 못했습니다. 들어오지 않으면 에이전트가 `agent-core` 절차서에 따라 `hook.py session-start --host cursor --print`를 직접 실행해 읽습니다
-- 나만의 스킬의 복사 위치는 `~/.cursor/skills`입니다
+- 나만의 스킬의 위치는 `~/.cursor/skills`입니다
 - 대화 로그 다시 읽기(`diary_backfill.py`)는 Claude Code와 Codex에서만 가능합니다
 
 ## 개발자용
@@ -302,7 +301,7 @@ Cursor를 다시 열고(또는 "Developer: Reload Window" 실행), 새 대화에
 
 ### 테스트
 
-`scripts/`의 Python(표준 라이브러리만 사용, 약 13,700줄)을 자동 테스트 649건으로 확인하고 있습니다. GitHub Actions에서 Linux(Python 3.9·3.13)와 Windows(Python 3.13)의 3개 환경에서 매번 실행합니다.
+`scripts/`의 Python(표준 라이브러리만 사용)을 자동 테스트로 확인하고 있습니다. GitHub Actions에서 Linux(Python 3.9·3.13)와 Windows(Python 3.13)의 3개 환경에서 매번 실행합니다.
 
 ```
 python3 -X utf8 -m unittest discover -s tests

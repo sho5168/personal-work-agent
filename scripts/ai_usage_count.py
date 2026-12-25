@@ -11,7 +11,6 @@
 - 何も書かない（読み取り専用）。標準ライブラリだけ。
 """
 import argparse
-import calendar
 import json
 import re
 import sys
@@ -214,28 +213,6 @@ def friday_anchor(now):
 
 def cut_hour_for(week):
     return FRIDAY_CUT_HOUR if week and week.strip().lower() == 'friday' else None
-
-
-MONTH_FORMAT = re.compile(r'^(\d{4})-(\d{2})$')
-
-
-def parse_month(text, today=None):
-    """this・last・YYYY-MM から、その月の1日を返す。おかしければ ValueError。"""
-    text = (text or '').strip().lower()
-    today = today or date.today()
-    if text == 'this':
-        return today.replace(day=1)
-    if text == 'last':
-        return (today.replace(day=1) - timedelta(days=1)).replace(day=1)
-    match = MONTH_FORMAT.match(text)
-    if not match:
-        raise ValueError(text)
-    return date(int(match.group(1)), int(match.group(2)), 1)   # 月が1〜12でなければ ValueError
-
-
-def month_days(first):
-    """その月の日数。"""
-    return calendar.monthrange(first.year, first.month)[1]
 
 
 SKIP_REASON_HAVE_WEEK = 'この期間の週次レポートはもう作ってあります'

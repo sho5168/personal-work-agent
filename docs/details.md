@@ -24,8 +24,8 @@ A memory folder is an ordinary folder of Markdown files. No special app is neede
 The flow by which conversations become memory, and memory grows, has the four stages in the diagram. The more you use it, the better the memory folder fits you.
 
 1. **Read**: when a session starts, the memory folder location, the key points of the settings file, the index, the newest decision-log lines, unresolved review notes, and the writing rules are loaded automatically (`scripts/memory_boot.py`; Claude Code loads it through the plugin's `hooks/hooks.json`, and Antigravity, Codex, and Cursor load it through their own hooks). When the memory folder is connector-based, connector read/write rules are loaded instead. On top of that, for each request, up to 3 lines of possibly related memory are handed over in advance from an index that `scripts/memory_compile.py` builds incrementally (at night and after each append) into a per-device SQLite file under `~/.work-agent/index/` — outside the memory folder, so it is never synced; falls back to `.agent/build/index.json` if SQLite is unusable (`scripts/memory_recall.py`; they are only candidates, so wrong ones are ignored; set the environment variable `WORK_AGENT_RECALL=0` to stop it)
-2. **Write**: during a conversation, decisions, preferences, and anything you say "remember" go to the top of `decisions.md`; facts about you go to `profile/`; and at the end of a turn, a log line goes into that day's `diary/` — all written on the spot
-3. **Tidy memory (night, `dreaming`)**: moves learnings from diary logs into `profile/` and elsewhere, checks for duplication, bloat, and contradictions, and rebuilds the index. Contradictions between records go into the review notes and are asked about in the next morning's "today's plan". Conversations whose writing was missed are found in the local conversation logs and added to the diary (`scripts/diary_backfill.py`; Claude Code and Codex only; full conversation text is never stored)
+2. **Write**: during a conversation, decisions, preferences, and anything you say "remember" go to the top of `decisions.md`; facts about you go to `profile/`; and at the end of a turn, a log line goes into that day's `diary/` — all written on the spot. Conversations whose writing was missed are found in the local conversation logs and added to the diary (`scripts/diary_backfill.py`; Claude Code and Codex only; full conversation text is never stored)
+3. **Tidy memory (night, `dreaming`)**: moves learnings from diary logs into `profile/` and elsewhere, checks for duplication, bloat, and contradictions, and rebuilds the index. Contradictions between records go into the review notes and are asked about in the next morning's "today's plan".
 4. **Grow (skill proposals, weekly, `skill-proposal`)**: once a week, inside memory tidying, proposes one new skill or one fix to a skill; once approved, it builds it, tests it, and starts using it only if it passes (see "Skill proposals" below)
 
 How to schedule the runs (the desktop apps' schedules: Claude, Codex, Antigravity — just ask the agent to "set up scheduled runs" and it creates them) is in `docs/scheduling.md`. The rules for reading and writing memory are in `skills/memory-conventions`. To stop just the automatic session-start loading, set the environment variable `WORK_AGENT_MEMORY_BOOT=0`.
@@ -160,7 +160,7 @@ python3 -X utf8 ~/.gemini/config/plugins/personal-work-agent/scripts/setup.py --
 Differences:
 
 - The session-start hook (`hooks.json`) injects the memory summary. Confirmed working in the app. If nothing is injected, the agent follows `rules/AGENTS.md` and runs `hook.py session-start --host antigravity --print` itself
-- Personal skills are synced to `~/.gemini/config/skills`
+- Personal skills go in `~/.gemini/config/skills`
 - If the memory folder is outside the workspace, Antigravity asks for permission on each file read or write. Choose "Always allow" and it stops asking
 - If the setup script cannot write the config file because of the app's safety sandbox, the agent writes the printed contents directly
 - Health check: `python3 -X utf8 scripts/doctor.py --host antigravity`
@@ -222,9 +222,9 @@ What the scripts use — memory folder location, folder names, the runtime envir
 
 #### Runtime environment (host)
 
-Reading conversation logs (for diary backfill) and fetching calendar events are handled by `scripts/work_host.py`. The `host` setting (also settable via `WORK_AGENT_HOST`) supports `claude-code` (the default), `antigravity`, `codex`, and `cursor`. The differences:
+Reading conversation logs (for diary backfill) is handled by `scripts/work_host.py`. The `host` setting (also settable via `WORK_AGENT_HOST`) supports `claude-code` (the default), `antigravity`, `codex`, and `cursor`. The differences:
 
-| host | Where personal skills are synced | Session-start context | Conversation-log backfill |
+| host | Where personal skills go | Session-start context | Conversation-log backfill |
 |---|---|---|---|
 | `claude-code` | `~/.claude/skills` (under `CLAUDE_CONFIG_DIR` if set) | the plugin's `hooks/hooks.json`; if the hook does not run, the agent reads it itself following `agent-core` | Yes |
 | `antigravity` | `~/.gemini/config/skills` | root `hooks.json` (confirmed; macOS app); otherwise the agent reads it itself following `rules/AGENTS.md` | No |
@@ -234,7 +234,6 @@ Reading conversation logs (for diary backfill) and fetching calendar events are 
 `memory_boot.py` accepts `--host <entrance>` and `--format <claude|antigravity|cursor>` (default: the configured host). Reading conversation logs works on Claude Code and Codex only; on other entrances it stops with a reason (`diary_backfill.py` returns `ok: false`) and writing during the conversation is the baseline.
 
 - Conversation logs (claude-code and codex) are read from `~/.claude/projects/<project>/*.jsonl` (under `CLAUDE_CONFIG_DIR` if set) and from `sessions/` and `archived_sessions/` under `~/.codex` (under `CODEX_HOME` if set)
-- Calendar events: a skill (the agent) reads them from the connected calendar service and places them in a JSON file (the `paths.calendar_events` setting). The scripts never call external services themselves
 
 ##### Claude Code hooks (`hooks/hooks.json`)
 
@@ -260,7 +259,7 @@ In the app, add the same marketplace from `/plugins` and install Personal Work A
 Differences:
 
 - The session-start hook (`hooks/codex.json`) only runs for manual installs in the Codex desktop app, and the user must trust it once in `/hooks`. Otherwise (or on the CLI) the agent follows the `agent-core` skill and runs `memory_boot.py --print --host codex` itself. Context injected by the hook is capped at about 3000 characters
-- Personal skills are synced to `~/.agents/skills`
+- Personal skills go in `~/.agents/skills`
 - Health check: `python3 -X utf8 scripts/doctor.py --host codex`
 - The session-start hook runs `scripts/hook.py`, which delivers project procedures and other instructions that must sit outside the memory folder's data boundary, separately from the folder's contents. The same applies to Claude Code, Cursor, Antigravity and the manual `--print` path
 
@@ -277,7 +276,7 @@ Restart Cursor (or run "Developer: Reload Window"), then start a new chat and sa
 Differences:
 
 - The session-start hook (`hooks/cursor.json`) passes the memory folder's key points as `additional_context`. How Cursor handles it is unverified on a real machine. If nothing is injected, the agent follows the `agent-core` skill and runs `hook.py session-start --host cursor --print` itself
-- Your own personal skills are copied to `~/.cursor/skills`
+- Your own personal skills go in `~/.cursor/skills`
 - Re-reading conversation logs (`diary_backfill.py`) works only on Claude Code and Codex
 
 ## For developers
@@ -317,7 +316,7 @@ Differences:
 
 ### Tests
 
-The Python in `scripts/` (standard library only, about 13,700 lines) is covered by 649 automated tests. GitHub Actions runs them on every push in three environments: Linux (Python 3.9, 3.13) and Windows (Python 3.13).
+The Python in `scripts/` (standard library only) is covered by automated tests. GitHub Actions runs them on every push in three environments: Linux (Python 3.9, 3.13) and Windows (Python 3.13).
 
 ```
 python3 -X utf8 -m unittest discover -s tests
