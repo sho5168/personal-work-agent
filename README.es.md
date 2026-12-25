@@ -211,7 +211,7 @@ Los nombres de las carpetas se pueden cambiar (la carpeta de memoria del vídeo 
 ## Usarlo desde el móvil y otras apps de IA
 
 - Incluso donde no puedes instalar el plugin (móvil, la versión web de Claude, Muse, ChatGPT, etc.), se puede leer y escribir la misma carpeta de memoria
-- Solo hacen falta dos cosas: activar el conector del lugar donde está tu carpeta de memoria y añadir a las instrucciones personalizadas de la app: «Lee primero `.agent/boot.md` de mi carpeta de memoria y sigue sus reglas»
+- Solo hacen falta dos cosas: activar el conector del lugar donde está tu carpeta de memoria y añadir a las instrucciones personalizadas de la app: «Lee primero `index.md` de mi carpeta de memoria y sigue las dos secciones del principio»
 - El recuerdo automático y el repaso de la memoria solo funcionan en los puntos de entrada con el plugin instalado
 
 <a id="faq"></a>
@@ -271,7 +271,7 @@ Sí. Tu memoria son archivos en tu propia carpeta, así que puedes seguir usando
 
 ## Estado (comprobación de funcionamiento)
 
-Versión 0.95.0. Repositorio público (licencia MIT).
+Versión 0.96.0. Repositorio público (licencia MIT).
 
 ## Licencia
 

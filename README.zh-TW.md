@@ -211,7 +211,7 @@ codex plugin add personal-work-agent@personal-work-agent
 ## 在手機與其他 AI 應用程式中使用
 
 - 即使在無法安裝外掛的地方（手機、網頁版 Claude、Muse、ChatGPT 等），也能讀寫同一個記憶資料夾
-- 只需兩步：開啟存放記憶資料夾所在位置的連接器；在該應用程式的自訂指示中寫上「先讀取記憶資料夾中的 `.agent/boot.md`，並遵循其規則」
+- 只需兩步：開啟存放記憶資料夾所在位置的連接器；在該應用程式的自訂指示中寫上「先讀取記憶資料夾中的 `index.md`，並遵循開頭的兩節」
 - 自動回想與記憶整理只在已安裝外掛的入口中運作
 
 <a id="faq"></a>
@@ -271,7 +271,7 @@ codex plugin add personal-work-agent@personal-work-agent
 
 ## 狀態（執行驗證）
 
-版本 0.95.0。公開儲存庫（MIT 許可證）。
+版本 0.96.0。公開儲存庫（MIT 許可證）。
 
 ## 許可證
 

@@ -211,7 +211,7 @@ Les noms de dossiers peuvent être modifiés (le dossier de mémoire de la vidé
 ## L'utiliser sur mobile et dans d'autres applications d'IA
 
 - Même là où l'on ne peut pas installer le plugin (mobile, version web de Claude, Muse, ChatGPT, etc.), le même dossier de mémoire peut être lu et écrit
-- Deux choses suffisent : activer le connecteur de l'endroit où se trouve votre dossier de mémoire, et ajouter aux instructions personnalisées de l'application : « Lis d'abord `.agent/boot.md` dans mon dossier de mémoire et suis ses règles »
+- Deux choses suffisent : activer le connecteur de l'endroit où se trouve votre dossier de mémoire, et ajouter aux instructions personnalisées de l'application : « Lis d'abord `index.md` dans mon dossier de mémoire et suis les deux sections du début »
 - Le rappel automatique et le rangement de la mémoire ne fonctionnent que dans les points d'entrée où le plugin est installé
 
 <a id="faq"></a>
@@ -271,7 +271,7 @@ Oui. Votre mémoire est faite de fichiers dans votre propre dossier : vous pouve
 
 ## État (vérification du fonctionnement)
 
-Version 0.95.0. Dépôt public (licence MIT).
+Version 0.96.0. Dépôt public (licence MIT).
 
 ## Licence
 

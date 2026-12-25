@@ -212,7 +212,7 @@ Folder names can be changed (the memory folder in the demo video uses `topics/` 
 ## Using it from your phone and other AI apps
 
 - Even where you cannot install the plugin (phone, the browser version of Claude, Muse, ChatGPT, and so on), the same memory folder can be read and written
-- Only two things are needed: turn on the connector for the place that holds your memory folder, and add to the app's custom instructions: "First read `.agent/boot.md` in my memory folder and follow its rules"
+- Only two things are needed: turn on the connector for the place that holds your memory folder, and add to the app's custom instructions: "First read `index.md` in my memory folder and follow its two sections at the top"
 - Automatic recall and memory tidy-up only run in the entry points where the plugin is installed
 
 <a id="faq"></a>
@@ -272,7 +272,7 @@ Yes. Your memory is files in your own folder, so you can keep using the same mem
 
 ## Status
 
-Version 0.95.0. Public repository (MIT License).
+Version 0.96.0. Public repository (MIT License).
 
 ## License
 
