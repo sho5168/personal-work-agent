@@ -202,7 +202,6 @@ codex plugin add personal-work-agent@personal-work-agent
 | `profile/` | 本人的工作情况（做事方式、偏好、工作习惯、相关人员） |
 | `work/` | 工作中的收获、项目、会议（资格证学习记录也在这里）。每个项目有 `projects/<名称>/`，放 `context.md`（背景）和 `rules.md`（该项目的规则） |
 | `research/` | 调研资料 |
-| `archive/` | 已结束或已冻结的内容（不删除）。记忆整理改写前的内容保留在 `pending-delete/` 中，是否可以删除会在"今日日程"中询问 |
 | `.agent/` | 工具生成的幕后文件（备份、整理状态等）。是隐藏文件夹，用户无需触碰。使用时才会创建 |
 
 </details>
@@ -272,7 +271,7 @@ codex plugin add personal-work-agent@personal-work-agent
 
 ## 状态（运行验证）
 
-版本 0.93.0。公开仓库（MIT 许可证）。
+版本 0.94.0。公开仓库（MIT 许可证）。
 
 ## 许可证
 

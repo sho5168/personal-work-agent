@@ -19,7 +19,7 @@ description: スキル提案（旧名はAgent自己改善・自己改善の点�
 
 1. 日記の検索で、直近3か月の依頼を探す。日記を3か月分は通して読まず、直近7日の日記で見つけた依頼と同じものを、検索でさかのぼって探す
 2. 直近7日の日記の `[不満]`・`[訂正]` の行、確認メモ（未解決と、見送り・解決済みの提案）、専用スキルの一覧
-3. 教訓カード（`archive/skill-tests/` の `lesson.md`）
+3. 教訓カード（`.agent/skill-tests/` と、旧い `archive/skill-tests/` の `lesson.md`）
 
 会話で頼まれて、PCでコードを実行できるときだけ、次を補助に使ってよい（どれも読み取り専用。無くても上の手順で足りる）: `python -X utf8 scripts/growth_report.py --json --topics`（`topics` は直近3か月の依頼の一覧）、`scripts/lesson_index.py`（教訓カード）、`scripts/skill_budget.py`（説明文の長さの合計）。スクリプトはプラグインのフォルダの `scripts/` にある（見つからなければ `${CLAUDE_PLUGIN_ROOT}/scripts/`、`~/.gemini/config/plugins/personal-work-agent/scripts/`（Antigravity）、`~/.codex/plugins/cache/personal-work-agent/`（Codex）、`~/.cursor/plugins/local/personal-work-agent/`（Cursor）の下。Windows は `python` か `py -3`）。`dreaming` の拾い直しが会話ログを読めなかったときは、材料が日記の行だけになる（下の「記録を残す」に書く）。
 
@@ -48,9 +48,9 @@ description: スキル提案（旧名はAgent自己改善・自己改善の点�
 1. 合格の条件を先に作る: 根拠になった出来事から、「この場面でこう動けば合格」という条件を2〜5個書く。直すときは、今できていることが壊れていないかの条件も1つ足す。あとから条件を採点に合わせて変えない
 2. 作る: `skill-template`・`skill-structure` で行う。スクリプトを付けるときは `tidy-refactor` の原則に沿う。SKILL.md は200行以内を目安にする。このPCのスキルの置き場（Claude Code は `~/.claude/skills/`、Codex は `~/.agents/skills/`、Cursor は `~/.cursor/skills/`、Antigravity は `~/.gemini/config/skills/`）の `<名前>/SKILL.md` に作り、プラグインや記憶フォルダの中には作らない。置き場に書けない場（クラウドなど）では作らず、確認メモに案を残して PC の会話で作る
 3. 評価する: `skill-test` で、架空のデータと使っていない出力先を用意して動かし、条件ごとに合格・不合格・未確認を付ける。直すときは前後を同じ条件で比べる
-4. 落ちたとき: 原因を直してやり直すのは2回まで。通らなければ入れず、確認メモの行を「— 見送り: 理由（YYYY-MM-DD）」にし、作りかけは記憶フォルダの `archive/` へ移す
+4. 落ちたとき: 原因を直してやり直すのは2回まで。通らなければ入れず、確認メモの行を「— 見送り: 理由（YYYY-MM-DD）」にし、作りかけは消す
 5. 入れる: 合格したら入れ、入ったことを別に確かめる。決定ログへ「- YYYY-MM-DD [分野] スキル提案: スキル <名前> を作った／直した」を足し、確認メモの行を「— 解決: 結論（YYYY-MM-DD）」にする。利用者には「作りました。次の会話から使えます」のように平易に伝える
-6. 教訓カード: `archive/skill-tests/<YYYY-MM-DD>-<スキル名>/lesson.md` に、`場面：`・`やること：`・`根拠：`・`確からしさ：` の4行を書く（固有の人名・金額・日付は書かない）。再利用できる差が無い回は `教訓なし` の1行
+6. 教訓カード: `.agent/skill-tests/<YYYY-MM-DD>-<スキル名>/lesson.md` に、`場面：`・`やること：`・`根拠：`・`確からしさ：` の4行を書く（固有の人名・金額・日付は書かない）。再利用できる差が無い回は `教訓なし` の1行
 
 ## 効いたかを確かめる
 
@@ -58,4 +58,4 @@ description: スキル提案（旧名はAgent自己改善・自己改善の点�
 
 ## 試験の片付け
 
-`archive/skill-tests/` の記録のうち、判定が済んでまだ「片付け済み」と書いていない試験用のスレッドが残っていれば、アーカイブする道具がある入口（例: Codex）ではアーカイブして result.md に「片付け済み（YYYY-MM-DD）」と足す。道具が無ければ、会話で頼まれたときの報告に「片付けてよいテストチャット: <名前>」を出す。消さない。
+`.agent/skill-tests/`（旧い `archive/skill-tests/` も）の記録のうち、判定が済んでまだ「片付け済み」と書いていない試験用のスレッドが残っていれば、アーカイブする道具がある入口（例: Codex）ではアーカイブして result.md に「片付け済み（YYYY-MM-DD）」と足す。道具が無ければ、会話で頼まれたときの報告に「片付けてよいテストチャット: <名前>」を出す。消さない。

@@ -11,7 +11,6 @@
 | 確認メモ | review-notes.md |
 | 目標 | GOAL.md |
 | 日記フォルダ | diary/ |
-| アーカイブフォルダ | archive/ |
 | タスク管理ファイル | tasks.md |
 | 業務ルール | business-rules.md |
 

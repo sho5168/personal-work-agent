@@ -213,7 +213,7 @@ VAULT_FILE_RULES = [
     },
     {
         # 設定ファイルの旧い4つの節（予定（カレンダー）の権限・メールの権限と宛先・取り消せない操作の扱い・タスク管理ファイルの例外ルール）を、業務ルールへ移す。
-        # 作るのは移行の段 0005-business-rules（設定ファイルを先に archive/migrations/ へ控える）。新しい記憶フォルダの業務ルールは、初回設定が雛形から作る
+        # 作るのは移行の段 0005-business-rules（設定ファイルを先に .agent/backups/migrations/ へ控える）。新しい記憶フォルダの業務ルールは、初回設定が雛形から作る
         'id': 'business-rules-created',
         'plugins': (PWA,),
         'file': 'business-rules.md',
@@ -246,6 +246,7 @@ LEGACY_VAULT_FOLDER_NAMES = ('AgentMemory', 'PersonalAgent', 'agent-memory')
 
 # docs/compat.md の行のうち、規則が要らないもの。id（compat の行の `upkeep: なし` と別に、理由を残す）: 理由
 NO_RULE = {
+    'removed-archive-folder': '記憶フォルダの archive/ を既定の構成から外した。すでにある archive/ は利用者のデータなので、動かさない・消さない（想起や点検からは、今までどおり外す）',
     'removed-vault-skills': '記憶フォルダの skills/ は利用者のファイルなので、自動では動かさない・消さない。版が変わった最初の会話で、移すかを尋ねる（work_skills.move_notice）',
     'removed-old-autoload': '利用者の settings.json は書き換えない。公開前の数日だけあった方式で、残っていても会話は止まらない（二重に読み込まれることはある）',
     'removed-source-cards': '案件の原本カードは、登録する手順が無かった。利用者が自分で置いたファイルは残す',

@@ -199,7 +199,7 @@ python -X utf8 scripts/setup.py
 - It creates `~/.work-agent/config.json` (location changeable via `WORK_AGENT_CONFIG`) from `examples/config.example.json`. Existing settings are never overwritten without confirmation
 - It creates the initial structure in the memory folder — only what is missing; existing files are never overwritten
   - Top level: `settings.md` (if `設定.md` already exists, `settings.md` is not created), `index.md`, `decisions.md`, `review-notes.md`, `GOAL.md`
-  - Folders (each with a `README.md` containing a "path | what the file is" table and a line on what belongs there): `diary/` (with today's diary), `profile/`, `work/`, `research/`, `archive/`
+  - Folders (each with a `README.md` containing a "path | what the file is" table and a line on what belongs there): `diary/` (with today's diary), `profile/`, `work/`, `research/`
   - Templates live in `templates/` (folder READMEs in `templates/folders/<name>/`)
 - Non-interactive: `python -X utf8 scripts/setup.py --vault <path> --host claude-code --yes`. With `--yes` alone and no `--vault`, it stops instead of choosing a location (you decide where)
 
@@ -325,7 +325,7 @@ python3 -X utf8 -m unittest discover -s tests
 
 ## Status
 
-Version 0.93.0. Public repository (MIT License).
+Version 0.94.0. Public repository (MIT License).
 
 **Working** (verified by automated tests, which run on Linux with Python 3.9 and 3.13, and on Windows with Python 3.13):
 

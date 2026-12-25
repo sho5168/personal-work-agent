@@ -184,7 +184,7 @@ python -X utf8 scripts/setup.py
 - Il crée `~/.work-agent/config.json` (l'emplacement peut être changé avec la variable d'environnement `WORK_AGENT_CONFIG`) à partir de `examples/config.example.json`. La configuration existante n'est pas réécrite sans confirmation
 - Il crée l'organisation initiale dans le dossier de mémoire. Il ne crée que ce qui manque et n'écrase pas les fichiers existants
   - À la racine : `settings.md` (si `設定.md` existe déjà, `settings.md` n'est pas créé) · `index.md` · `decisions.md` · `review-notes.md` · `GOAL.md`
-  - Dossiers (chacun avec un `README.md`, comprenant un tableau « chemin | quel fichier » et une phrase sur ce qu'on y range) : `diary/` (avec le journal du jour) · `profile/` (le travail de la personne) · `work/` (travail) · `research/` (recherches) · `archive/` (ce qui est terminé)
+  - Dossiers (chacun avec un `README.md`, comprenant un tableau « chemin | quel fichier » et une phrase sur ce qu'on y range) : `diary/` (avec le journal du jour) · `profile/` (le travail de la personne) · `work/` (travail) · `research/` (recherches)
   - Les modèles sont dans `templates/` (le `README.md` de chaque dossier, dans `templates/folders/<nom>/`)
 - Pour le faire sans interaction : `python -X utf8 scripts/setup.py --vault <chemin> --host claude-code --yes`. Avec `--yes` sans `--vault`, il s'arrête au lieu de choisir un emplacement (c'est vous qui décidez)
 
@@ -310,7 +310,7 @@ python3 -X utf8 -m unittest discover -s tests
 
 ## État (vérification du fonctionnement)
 
-Version 0.93.0. Dépôt public (licence MIT).
+Version 0.94.0. Dépôt public (licence MIT).
 
 **Ce qui fonctionne** (vérifié par des tests automatiques. Les tests s'exécutent avec Python 3.9 et 3.13 sous Linux et Python 3.13 sous Windows)
 

@@ -202,7 +202,6 @@ A fonte de referência das regras é `skills/agent-core/SKILL.md`.
 | `profile/` | O que diz respeito ao trabalho da pessoa (jeito de trabalhar, preferências, rotina, pessoas com quem se relaciona) |
 | `work/` | Aprendizados do trabalho, casos, reuniões (o registro de estudo de certificações também fica aqui). Cada caso tem `projects/<nome>/` com `context.md` (contexto) e `rules.md` (regras do caso) |
 | `research/` | Pesquisas |
-| `archive/` | O que terminou ou foi congelado (não é apagado). O texto que a arrumação da memória reescreve fica em `pending-delete/`, e a agenda de hoje pergunta se pode ser apagado |
 | `.agent/` | Arquivos internos criados pelas ferramentas (backup, estado da organização etc.). É uma pasta oculta que o usuário não precisa tocar. É criada quando usada |
 
 </details>
@@ -272,7 +271,7 @@ Sim. Sua memória são arquivos na sua própria pasta, então você pode continu
 
 ## Situação (verificação de funcionamento)
 
-Versão 0.93.0. Repositório público (licença MIT).
+Versão 0.94.0. Repositório público (licença MIT).
 
 ## Licença
 

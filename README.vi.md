@@ -202,7 +202,6 @@ Nguồn gốc của các quy tắc là `skills/agent-core/SKILL.md`.
 | `profile/` | Những điều về công việc của bản thân (cách làm việc, sở thích, thói quen làm việc, những người liên quan) |
 | `work/` | Điều học được trong công việc, vụ việc, cuộc họp (cả ghi chép học chứng chỉ cũng ở đây). Mỗi vụ việc có `projects/<tên>/` gồm `context.md` (bối cảnh) và `rules.md` (quy tắc của vụ việc đó) |
 | `research/` | Tìm hiểu, nghiên cứu |
-| `archive/` | Những thứ đã xong hoặc đã đóng băng (không xóa). Nội dung trước khi dọn dẹp bộ nhớ viết lại được giữ trong `pending-delete/`, và lịch hôm nay sẽ hỏi có được xóa không |
 | `.agent/` | Các tệp hậu trường do công cụ tạo ra (sao lưu, trạng thái sắp xếp, v.v.). Là thư mục ẩn, người dùng không cần chạm vào. Được tạo khi dùng đến |
 
 </details>
@@ -272,7 +271,7 @@ Các lần chạy đăng ký trên đám mây vẫn chạy. Các lần chạy đ
 
 ## Tình trạng (xác nhận hoạt động)
 
-Phiên bản 0.93.0. Kho mã công khai (giấy phép MIT).
+Phiên bản 0.94.0. Kho mã công khai (giấy phép MIT).
 
 ## Giấy phép
 

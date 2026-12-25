@@ -202,7 +202,6 @@ Ini tata letak bawaan yang dibuat oleh pengaturan awal. Namanya bisa diubah pada
 | `profile/` | Hal tentang pekerjaan pribadi (cara kerja, preferensi, gaya kerja, orang yang terlibat) |
 | `work/` | Pelajaran kerja, perkara, rapat (catatan belajar sertifikasi juga di sini). Setiap perkara punya `projects/<nama>/` berisi `context.md` (konteks) dan `rules.md` (aturan perkara itu) |
 | `research/` | Riset |
-| `archive/` | Yang sudah selesai atau dibekukan (tidak dihapus). Isi sebelum ditulis ulang oleh perapian memori disimpan di `pending-delete/`, dan agenda hari ini menanyakan apakah boleh dihapus |
 | `.agent/` | Berkas di balik layar yang dibuat oleh alat (cadangan, status perapian, dan lain-lain). Folder tersembunyi yang tidak perlu disentuh pengguna. Dibuat saat digunakan |
 
 </details>
@@ -272,7 +271,7 @@ Bisa. Memori Anda berupa berkas di folder Anda sendiri, jadi Anda dapat terus me
 
 ## Status (pemeriksaan operasi)
 
-Versi 0.93.0. Repositori publik (lisensi MIT).
+Versi 0.94.0. Repositori publik (lisensi MIT).
 
 ## Lisensi
 

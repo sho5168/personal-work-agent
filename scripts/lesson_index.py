@@ -4,7 +4,7 @@
     python -X utf8 scripts/lesson_index.py --json
     python -X utf8 scripts/lesson_index.py --vault <記憶フォルダ>
 
-教訓カード（スキル提案が、改善の1回が終わるたびに `archive/skill-tests/<YYYY-MM-DD>-<スキル名>/lesson.md` へ書く）:
+教訓カード（スキル提案が、改善の1回が終わるたびに `.agent/skill-tests/<YYYY-MM-DD>-<スキル名>/lesson.md` へ書く）:
     場面：<どんな形の場面に当てはまるか。この件の固有の事実は書かない>
     やること：<どのスキル・規則をどう直すか。部品の名前を書く>
     根拠：<どの観察された差に基づくか>
@@ -43,12 +43,15 @@ def parse_card(text):
 
 
 def build(root, archive_name='archive'):
-    base = Path(root) / archive_name / 'skill-tests'
     cards, none_count = [], 0
-    try:
-        folders = sorted((p for p in base.iterdir() if p.is_dir() and not p.is_symlink()), key=lambda p: p.name, reverse=True)
-    except OSError:
-        folders = []
+    folders = []
+    # 新しい置き場と、前の版の置き場（archive/。動かさずに読む）
+    for base in (Path(root) / '.agent' / 'skill-tests', Path(root) / archive_name / 'skill-tests'):
+        try:
+            folders += [p for p in base.iterdir() if p.is_dir() and not p.is_symlink()]
+        except OSError:
+            pass
+    folders.sort(key=lambda p: p.name, reverse=True)
     for folder in folders:
         found = FOLDER.match(folder.name)
         path = folder / 'lesson.md'
