@@ -1,6 +1,6 @@
 """会話ログの読み方と、定期実行の会話の見分け。標準ライブラリだけ（Python 3.9 互換）。書かない・会話の中身は出さない。
 
-run_gate.py と source_check.py が使う部品。定期実行の会話は、最初の依頼が scripts/upkeep_rules.py の依頼文（旧い依頼文を含む）で始まるもの。
+source_check.py が使う部品。定期実行の会話は、最初の依頼が scripts/upkeep_rules.py の依頼文（旧い依頼文を含む）で始まるもの。
 """
 import json
 
