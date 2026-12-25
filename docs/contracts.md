@@ -15,7 +15,7 @@
 | `scripts/project_folder.py` | `project_folder/1` | 案件のフォルダ（`<業務フォルダ>/projects/<案件名>/` の `context.md`・`rules.md`）の一覧（`list --json`）と作成（`new <案件名> --json`。既にあるファイルは上書きしない） | `business`・`folder`・`projects`（`new` では `folder`・`created`・`kept`・`copied_from`。`projects` の各要素は `name`・`kind`（`folder` か、旧い1ファイルの `note`）・`path`・`context`・`rules`） | 0=成功、2=案件名・構成の誤りなど（標準エラーに「エラー: …」）。`--json` なしは平易な日本語の文章を出す |
 | `scripts/work_records.py` | `work_records/1` | 記憶・タスクの変更の計画（`prepare`）と承認つきの適用（`apply`） | `change`・`approval`（`apply` では `complete`・`task_id`・`journal` など、または `task`・`version`・`written`） | 0=成功、1=指定・承認の不一致などの失敗（標準エラーに理由） |
 | `scripts/diary_backfill.py` | `diary_backfill/1` | 日記の拾い直しのうち、前回の記憶整理の日から今日までをまとめて調べる `--since-last-run`（日ごとに、1日ぶんの出力と同じ中身）と、整理を終えた日を記録する `--mark-done`（1日ぶんの出力（`diary_backfill.py <日付>`）には名札を付けず、形も変えない） | `ok`・`dates`・`days`・`last_run`（`--mark-done` では `ok`・`last_run`、または `ok`=false と `reason`） | 0=成功、1=会話ログを読めない日がある・記録を書けない、2=引数の誤り |
-| `scripts/business_guard.py` | `business_guard/1` | 道具（メール・予定など）の実行の直前の点検の判定（`check`。試験・確かめ用。フックの入口は `hook.py pre-tool` で、入口ごとの形式を出す） | `decision`・`reason`（`decision` は `deny`・`ask`・`none`。決まらないときの `reason` は null。宛先・本文は出さない） | 0（判定を出す。記憶フォルダが無い・ファイルが無い・読めないときも `none`）。引数の誤りは2 |
+| `scripts/business_guard.py` | `business_guard/1` | 道具（メール・予定など）の実行の直前の点検の判定（`check`。試験・確かめ用。フックの入口は `hook.py pre-tool` で、入口ごとの形式を出す） | `decision`・`reason`（`decision` は `deny`・`ask`・`none`。決まらないときの `reason` は null。宛先・本文は出さない） | 0（判定を出す。記憶フォルダが無いときは `none`。`business-rules.md` が無ければ既定の決まりで判定し、あるのに読めないときは `none`）。引数の誤りは2 |
 
 `recall_project.py`（案件の想起）は、one-memory にも似た写しがある（別のリポジトリ。名札 `recall_project/1` は、どちらも変えない）。
 

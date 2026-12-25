@@ -16,7 +16,6 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / 'scripts'))
 
 import helpers  # noqa: E402
-import business_rules  # noqa: E402
 import growth_report  # noqa: E402
 import memory_append  # noqa: E402
 import memory_compile  # noqa: E402
@@ -30,21 +29,11 @@ JST = timezone(timedelta(hours=9))
 DAY = date(2026, 11, 28)
 
 
-
 class Tmp(unittest.TestCase):
     def setUp(self):
         folder = tempfile.TemporaryDirectory()
         self.addCleanup(folder.cleanup)
         self.root = Path(folder.name).resolve()
-
-
-class BusinessRulesNeeded(Tmp):
-    def test_not_needed_when_settings_is_not_utf8(self):
-        vault = self.root / 'vault'
-        shutil.copytree(str(FIXTURE), str(vault))
-        self.assertTrue(business_rules.needed(vault))
-        (vault / 'settings.md').write_bytes(b'\xff\xfe\x00bad')
-        self.assertFalse(business_rules.needed(vault))
 
 
 class AppendRecall(Tmp):

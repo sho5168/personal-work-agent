@@ -11,7 +11,6 @@
 | [decisions.md](decisions.md) | 決定・好み・「覚えて」の1行（新しい順、[分野]つき） |
 | [review-notes.md](review-notes.md) | 記憶整理で見つけた矛盾・確認（未解決を朝に聞く） |
 | [tasks.md](tasks.md) | 利用者のタスク（エージェントは書き換えない） |
-| [business-rules.md](business-rules.md) | 業務ルール（利用者のもの。エージェントは書き換えない） |
 
 ## フォルダ
 | パス | 何が入っているか |

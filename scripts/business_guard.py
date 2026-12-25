@@ -1,12 +1,14 @@
 """道具を使う直前の点検（pre-tool-use の番人）。標準ライブラリだけ（Python 3.9 互換）。何も書かない・記録しない。
 
-業務ルール（記憶フォルダ直下の business-rules.md）のうち、機械で確かめられる部分を、MCP の道具（メール・予定など）の実行の直前に確かめる。
+共通の決まりのうち機械で確かめられる部分を、MCP の道具（メール・予定など）の実行の直前に確かめる。
+既定はプラグインが持つ（DEFAULT_RULES）。このPCだけ変えるときは、~/.work-agent/config.json の "guard" に DEFAULT_RULES と同じ名前の欄を書く（記憶フォルダには置かない）。
+以前の版の business-rules.md が記憶フォルダに残っていれば、その内容だけを読む（これまでの動きを変えない）。
 読むのは、設定と business-rules.md だけ（速く終わる）。会話の記憶フォルダの内容は読まない。
 
     python -X utf8 scripts/hook.py pre-tool --host claude-code|codex|cursor [--format cursor] < フックの入力(JSON)    （フックの入口。hooks/*.json が呼ぶ）
     python -X utf8 scripts/business_guard.py check --tool <道具の名前> --input '<JSON>' [--server <名前>] [--vault PATH]   （試験・確かめ用。判定を JSON で出す）
 
-判定（業務ルールの（guard）の欄。値が無い・書き間違い・「（例」の行は、何もしない）:
+判定（値が空・書き間違いの欄は、何もしない）:
 - メールの送信（道具の名前に gmail・outlook・mail のどれかがあり、操作名に send・reply・forward がある。下書きの作成は送信ではない）:
   「送信：しない」→ 止める（deny）／「確認してから」→ 確認を求める（ask）／「許した宛先だけ」→ 宛先（to・cc・bcc など）が「送ってよい宛先」に全部当たるときだけ通す。
   1つでも当たらなければ止める。宛先が見つからない（返信など）ときは確認を求める／「自由」→ 何もしない
@@ -44,7 +46,13 @@ CALENDAR_VERBS = (   # 先に見つかった行を採る（delete を先にし�
 )
 RECIPIENT_KEYS = ('to', 'cc', 'bcc', 'recipients', 'torecipients', 'ccrecipients', 'bccrecipients')
 EMAIL = re.compile(r'[A-Za-z0-9._%+\-]+@[A-Za-z0-9\-]+(?:\.[A-Za-z0-9\-]+)+')
-DEFAULT_NAME = 'business-rules.md'
+DEFAULT_NAME = '既定の決まり'
+# 値は mail_send: deny・ask・allowlist・free、calendar_*: deny・ask・free
+DEFAULT_RULES = {
+    'mail_send': 'ask', 'mail_allowed': [],
+    'calendar_create': 'free', 'calendar_update': 'ask', 'calendar_delete': 'ask',
+    'tool_words': ['delete', 'trash', 'pay', 'purchase', 'book'],
+}
 
 
 def split_tool(tool_name, server=''):
@@ -100,7 +108,7 @@ def allowed(address, entries):
 
 
 def _reason(name, text):
-    return '業務ルール（%s）: %s' % (name, text)
+    return '%s: %s' % (name if name == DEFAULT_NAME else '業務ルール（%s）' % name, text)
 
 
 def _tokens(operation):
@@ -160,15 +168,31 @@ def decide(tool_name, tool_input, rules, server='', name=DEFAULT_NAME):
 
 
 def load_rules(vault=None):
-    """(業務ルールの辞書, ファイル名)。記憶フォルダが無い・ファイルが無い・読めないときは (None, '')。"""
+    """(決まりの辞書, 出どころの名前)。初回設定が済んでいない（記憶フォルダが決まっていない・無い）ときは (None, '')。
+    順は、残っている business-rules.md、無ければ既定に config.json の "guard" を重ねたもの。"""
     import business_rules
     import vault_names
     import work_config
     if vault is None:
-        vault = work_config.vault_path()
-    names = vault_names.load(vault)
-    rules = business_rules.load(vault, names)
-    return rules, (names.get(business_rules.KEY) or business_rules.DEFAULT_NAME) if rules is not None else ''
+        try:
+            vault = work_config.vault_path()
+        except work_config.VaultNotConfigured:
+            if work_config.vault_access() != 'connector':
+                return None, ''
+    if vault is not None:
+        if not os.path.isdir(str(vault)):
+            return None, ''
+        names = vault_names.load(vault)
+        rules = business_rules.load(vault, names)
+        if rules is not None:
+            return rules, names.get(business_rules.KEY) or business_rules.DEFAULT_NAME
+    rules = dict(DEFAULT_RULES)
+    local = work_config.load().get('guard')
+    if isinstance(local, dict):
+        for key, value in local.items():
+            if key in rules and isinstance(value, type(rules[key])):
+                rules[key] = value
+    return rules, DEFAULT_NAME
 
 
 def evaluate(tool_name, tool_input, server='', vault=None):

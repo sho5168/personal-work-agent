@@ -173,7 +173,7 @@ Am Ende der Ersteinrichtung wird die folgende Liste mit Nummern angezeigt. Sie w
 - **E-Mails nur lesen**: Die E-Mail-Prüfung (`mail-check`) weist nur auf das hin, was eine Antwort oder Maßnahme erfordert; sie sendet, antwortet, löscht oder sortiert nichts
 - **Das Gespräch wird nicht angehalten**: Die Hooks beim Sitzungsstart und die Skripte sind so gebaut, dass sie das Gespräch bei keinem Fehler anhalten
 - **Jedes Thema wird gemerkt**: Arbeit, Lernen und Privatleben gleichermaßen. Sensibles kommt in einen eigenen Ordner wie `private/`; „das nicht merken“ / „vergiss es“ und die Einstellungen für nicht aufzuzeichnende Ordner und Wörter werden respektiert
-- **Die Geschäftsregeln legen Sie fest, und was prüfbar ist, wird direkt vor dem Start eines Werkzeugs geprüft**: Regeln zu Mail-Empfängern, Kalenderänderungen und bestätigungspflichtigen Vorgängen schreiben Sie selbst in `business-rules.md`; weder der Agent noch die Skill-Vorschläge ändert sie. Bevor ein MCP-Werkzeug (Mail, Kalender usw.) läuft, liest ein Pre-Tool-Hook dieselbe Datei und blockiert es oder fragt nach (Claude Code, Codex, Cursor; eine Leitplanke, keine vollständige Sicherheitsgrenze)
+- **Regeln gehören nicht ins Gedächtnis, und riskante Aktionen werden direkt vor dem Ausführen eines Werkzeugs geprüft**: Die für alle geltenden Regeln, etwa Rückfrage vor unumkehrbaren Aktionen, bringt das Plugin mit. Ihre eigenen Regeln, etwa an wen E-Mails gehen dürfen, gehören in die Einstellungen (Anweisungen) der App. Auf einem PC blockiert ein Hook oder fragt nach, bevor ein MCP-Werkzeug (E-Mail, Kalender usw.) läuft (Claude Code, Codex, Cursor; eine Leitplanke, keine vollständige Sicherheitsgrenze)
 - **Im Gedächtnisordner liegen nur Aufzeichnungen und Dokumente**: kein Code (Skripte oder Programme). Auch selbst erstellte Skills gehören nicht hinein, sondern an den Skill-Speicherort Ihres PCs
 
 Maßgeblich für die Regeln ist `skills/agent-core/SKILL.md`.
@@ -197,7 +197,6 @@ Das ist die Standardaufteilung, die die Ersteinrichtung anlegt. Die Namen lassen
 | `review-notes.md` | Widersprüche, Prüfpunkte und Vorschläge, die das abendliche Aufräumen gefunden hat. Ungeklärtes wird morgens erfragt |
 | `GOAL.md` | Liste der Ziele (maßgeblich für Zahlen und Fristen) |
 | `tasks.md` | Aufgaben der Nutzerin oder des Nutzers (der Agent schreibt sie nicht eigenmächtig um) |
-| `business-rules.md` | Geschäftsregeln (Ihre eigenen: an wen Mails gehen dürfen, ob Kalendereinträge geändert werden dürfen, welche Vorgänge eine Bestätigung brauchen. Wird zu Beginn jedes Gesprächs gelesen; der Agent ändert sie nicht) |
 | `diary/` | Aufzeichnung pro Tag (Zusammenfassung und Abschnitt „Protokoll“). Quelle des Gelernten |
 | `profile/` | Arbeitsbezogenes über die Person (Arbeitsweise, Vorlieben, Arbeitsstil, beteiligte Personen) |
 | `work/` | Erkenntnisse aus der Arbeit, Vorgänge, Besprechungen (auch das Lernprotokoll für Zertifizierungen). Jeder Vorgang hat `projects/<Name>/` mit `context.md` (Kontext) und `rules.md` (Regeln des Vorgangs) |

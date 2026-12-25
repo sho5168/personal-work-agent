@@ -12,7 +12,6 @@
 | 目標 | GOAL.md |
 | 日記フォルダ | diary/ |
 | タスク管理ファイル | tasks.md |
-| 業務ルール | business-rules.md |
 
 ## 分野の一覧
 

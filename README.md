@@ -174,7 +174,7 @@ At the end of first-time setup, the list below is shown with numbers. You only p
 - **Mail is read-only**: the mail check (`mail-check`) only flags messages that need a reply or action; it never sends, replies, deletes or files
 - **Never blocks the conversation**: the session-start hook and the scripts are built so that no failure stops the conversation
 - **Every topic is remembered**: work, learning and private life alike. Sensitive content goes into a dedicated folder such as `private/`; "don't remember this" / "forget it" and the settings' not-to-record folders and words are respected
-- **Business rules are yours, and what can be checked is checked right before a tool runs**: rules such as mail recipients, calendar changes and operations that need confirmation are written by you in `business-rules.md`; neither the agent nor skill proposals edits it. Before an MCP tool (mail, calendar, etc.) runs, a pre-tool hook reads the same file and blocks it or asks for confirmation (Claude Code, Codex, Cursor; a guardrail, not a full security boundary)
+- **Rules stay out of memory, and risky operations are checked right before a tool runs**: the plugin carries the rules common to everyone, such as confirming before irreversible actions. Your own rules, such as who mail may go to, belong in the app's preferences (custom instructions). On a PC, a pre-tool hook blocks or asks for confirmation before an MCP tool (mail, calendar, etc.) runs (Claude Code, Codex, Cursor; a guardrail, not a full security boundary)
 - **Only records and documents go in the memory folder**: no code (scripts or programs). Skills you create also stay out of it, in your PC's skill location
 
 The canonical rules are in `skills/agent-core/SKILL.md`.
@@ -198,7 +198,6 @@ The default layout created by first-time setup. Names can be changed in the memo
 | `review-notes.md` | Contradictions, questions, and proposals found by the nightly consolidation. Unresolved items are asked about in the morning |
 | `GOAL.md` | Your goals (the source of truth for numbers and deadlines) |
 | `tasks.md` | Your tasks (the agent does not rewrite this on its own) |
-| `business-rules.md` | Business rules (yours: who mail may go to, whether calendar events may be changed, which operations need confirmation. Read at the start of every conversation; the agent never edits it) |
 | `diary/` | Daily records (a summary and a "log" section). The source of learnings |
 | `profile/` | About you at work (working style, preferences, people you work with) |
 | `work/` | Work learnings, projects, meetings (exam study records live here too). Each project gets `projects/<name>/` with `context.md` (background) and `rules.md` (that project's rules) |

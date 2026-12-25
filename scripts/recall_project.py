@@ -201,7 +201,7 @@ def project_rules():
         text = '%s -X utf8 %s' % (shell_quote(sys.executable or 'python3'), shell_quote(Path(__file__).resolve().with_name(script)))
         return '& ' + text if os.name == 'nt' else text
     command, folder = build('recall_project.py'), build('project_folder.py')
-    return (f'案件が特定できたら、まず <案件>/rules.md（その案件のルール。業務ルールの次に従う）と context.md を読む。'
+    return (f'案件が特定できたら、まず <案件>/rules.md（その案件のルール。利用者の決まりの次に従う）と context.md を読む。'
             f'案件の一覧は {folder} list --json。'
             f'続けて {command} search '
             '--project 案件の相対パス --query 作業名 を実行する。別案件の記憶は混ぜない。'

@@ -9,8 +9,8 @@
 5. 日記の不満・訂正の印: 追記の道具には足さず、行の頭に「[不満] 」「[訂正] 」を付けた文を渡す（手順書 agent-core）
 6. 業務フォルダ（business_root）: 設定の paths.business_root があれば、それを案件の想起（recall_project）にも使う
 7. フックの部品（hook_components）: セッション開始の案件の手順文（データの区切りの外）。入口は one-memory の hook.py
-8. 業務ルール（business-rules.md）: NAMES の「業務ルール」・ROOT_FILE_KEYS・rules_sections（セッション開始の文脈へ。データの区切りの外）・replaced_headings（旧い設定の節の要点を、ファイルがあれば入れない）・
-   starter_text（設定の表の行）・starter_files（新しい記憶フォルダだけ。既存の記憶フォルダは移行の段 0005-business-rules）。実体は business_rules.py。道具を使う直前の点検は business_guard.py
+8. 以前の版の業務ルール（business-rules.md。新しくは作らない）: NAMES の「業務ルール」・ROOT_FILE_KEYS・rules_sections（残っていればセッション開始の文脈へ。データの区切りの外）・replaced_headings（旧い設定の節の要点を、ファイルがあれば入れない）。
+   実体は business_rules.py。道具を使う直前の点検は business_guard.py
 
 この module は import 時に標準ライブラリの re 以外を読み込まない（他の module と循環しないよう、必要なものは関数の中で import する）。
 """
@@ -38,7 +38,7 @@ TAG_NOTE = '     不満・訂正は（分類）の後ろに [不満]・[訂正] 
 def additional_rules(names=None):
     """このプラグインの追加の約束（記憶の書く規則に足す短い注意）。詳しくは skills/agent-core。"""
     names = names or {}
-    return ('[追加の約束（%s）] 利用者のタスク管理ファイル（%s）は勝手に書き換えない（例外は業務ルール（%s）の「タスク管理ファイル」の例外だけ。無いときは設定の「タスク管理ファイルの例外」）。'
+    return ('[追加の約束（%s）] 利用者のタスク管理ファイル（%s）は勝手に書き換えない（例外は、利用者が好み設定で許した範囲だけ。以前の版の %s や設定の「タスク管理ファイルの例外」が残っていれば、それも）。'
             '利用者が不満を言った・訂正した・やり直しを頼んだときは、日記のログの行の（分類）の後ろに [不満] か [訂正] を付ける'
             '（追記の道具には、文の頭に付けて渡す。夜の拾い直しでも同じ）。専用スキルは記憶フォルダではなく、このPCのスキルの置き場に置く。詳しくは agent-core'
             % (plugin_name(), names.get('tasks', 'tasks.md'), names.get('business_rules', 'business-rules.md')))
@@ -273,25 +273,14 @@ def starter_folders(names):
 
 
 def starter_files(names):
-    """直下に、無いときだけ作るファイル [(実名, 本文)]。空のタスク一覧（task-memory:v1 の形式）と、新しい記憶フォルダの業務ルール。既にあるファイルは、共有の側が上書きしない。"""
+    """直下に、無いときだけ作るファイル [(実名, 本文)]。空のタスク一覧（task-memory:v1 の形式）。既にあるファイルは、共有の側が上書きしない。"""
     import agent_paths
     import task_memory
     import work_config
-    found = starter_files_new(names)
     explicit = (work_config.load().get('paths') or {}).get('task_list')
     if isinstance(explicit, str) and explicit.strip() and explicit != agent_paths.DEFAULT_PATHS['task_list']:
-        return found   # 設定の paths.task_list で別の置き場を決めている人には、タスク一覧はこちらでは作らない
-    return [(names.get('tasks', 'tasks.md'), task_memory.EMPTY_TEXT)] + found
-
-
-def starter_files_new(names):
-    """新しい記憶フォルダ（設定ファイルがまだ無い）にだけ作るファイル。業務ルールの雛形。
-    すでに設定ファイルがある記憶フォルダには、ここでは作らない（旧い設定の4つの節を引き継ぐ、移行の段 0005-business-rules が作る）。"""
-    if names.get('settings_file') is not None:
-        return []
-    from pathlib import Path
-    text = (Path(__file__).resolve().parent.parent / 'templates' / 'business-rules.md').read_bytes().decode('utf-8')
-    return [(names.get('business_rules', 'business-rules.md'), text)]
+        return []   # 設定の paths.task_list で別の置き場を決めている人には、タスク一覧はこちらでは作らない
+    return [(names.get('tasks', 'tasks.md'), task_memory.EMPTY_TEXT)]
 
 
 def _after_line(text, prefix, new_lines):
@@ -308,10 +297,8 @@ def starter_text(template_name, text, names):
     tasks = names.get('tasks', 'tasks.md')
     if template_name == 'index.md':
         text = _after_line(text, '| review-notes.md |', ['| %s | 利用者のタスク（エージェントは書き換えない。例外は許可された範囲だけ） |' % tasks])
-        text = _after_line(text, '| %s |' % tasks, ['| %s | 業務ルール（利用者のもの。エージェントは書き換えない。点検が読む） |' % names.get('business_rules', 'business-rules.md')])
     elif template_name == 'settings.md':
-        text = _after_line(text, '| 日記フォルダ |', ['| タスク管理ファイル | %s |' % tasks,
-                                                  '| 業務ルール | %s |' % names.get('business_rules', 'business-rules.md')])
+        text = _after_line(text, '| 日記フォルダ |', ['| タスク管理ファイル | %s |' % tasks])
         text = _after_line(text, '- （例）除外:', ['- （例）数えない: 家事（足した分類のうち、仕事・学びでないもの）',
                                               '', '足した分類は、仕事・学びとして数える。数えるのは仕事と学びだけで、仕事・学びでない活動は図に入れない。'])
         text = _after_line(text, ('- 記憶整理：', '- 夜間の整理：'), ['- 受け取るもの：（例）記憶整理・今日の予定（ほかに、週次活動レポート。「なし」でもよい）',
