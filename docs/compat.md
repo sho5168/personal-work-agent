@@ -27,7 +27,7 @@
 | 日次点検（月〜金16:45）を記憶整理（17:00）に統合した。旧い依頼文 `定期実行ガイドの日次点検に従い、チャットの記録漏れを確認して` で登録した定期実行は、害なく動く（日記の拾い直しだけを行う。記憶整理と同じ手順）。`setup` の「古い登録の見直し」が、消す案を出す （upkeep: daily-check） | `docs/scheduling.md`（「旧い依頼文も動く」）・`skills/setup/SKILL.md` | 0.30.0 | 未定（日次点検で登録した定期実行が残らなくなってから）。0.31.0 でチャットの記録漏れの確認を外したので、動くのは拾い直しだけ |
 | 日記のログの旧い名前の行（`夜間の整理`・`自己改善の点検`・`エージェント自己改善`・`AI利用の図`）を、新しい名前（`記憶整理`・`Agent自己改善`・`週次活動レポート`・`月次活動レポート`）と並べて、数えない行として読む （upkeep: diary-old-names） | `scripts/usage_categories.py`（`AUTOMATED_PHRASES`） | 0.29.0 | 未定（記憶フォルダの日記に旧い名前の行が残らなくなってから。日記は利用者のデータなので書き換えない） |
 | 設定の旧い欄 `夜間の整理：` を、新しい欄 `記憶整理：` と同じ意味で読む（雛形の差し込みも、どちらの欄にも効く）。欄の名前だけを、移行の段 `0003-schedule-labels` が `記憶整理：` に直す（控えを取ってから。欄の値は変えない。新しい欄がすでにあるときは直さない。規則は `scripts/upkeep_rules.py`）。読む処理は、直す前の形も読み続ける （upkeep: settings-label-memory-tidy） | `scripts/memory_extension.py`（`starter_text`）・`skills/setup/SKILL.md` | 0.29.0 | 未定（旧い欄の設定ファイルが残らなくなってから） |
-| 設定の旧い欄「残す日数」（古い定期実行の会話のアーカイブ）の既定を 2日から1日にした。雛形が書いた旧い既定の行 `- 残す日数：2（既定。これより新しい定期実行の会話は残す）` と一字一句同じときだけ、移行の段 `0003-schedule-labels` が1の行に直す（控えを取ってから。自分で変えた値・書き方を変えた行は直さない）（upkeep: settings-keep-days-default-1） | `scripts/upkeep_rules.py`・`skills/dreaming/SKILL.md`・`templates/settings.md` | 0.41.1 | 未定（旧い既定の行を持つ利用者が残らなくなったら） |
+| 設定の旧い欄「残す日数」（古い定期実行の会話のアーカイブ）の既定を 2日から1日にした。雛形が書いた旧い既定の行 `- 残す日数：2（既定。これより新しい定期実行の会話は残す）` と一字一句同じときだけ、移行の段 `0003-schedule-labels` が1の行に直す（控えを取ってから。自分で変えた値・書き方を変えた行は直さない）（upkeep: settings-keep-days-default-1） | `scripts/upkeep_rules.py` | 0.41.1 | 未定（旧い既定の行を持つ利用者が残らなくなったら） |
 | 業務ルール（`business-rules.md`）が無い記憶フォルダでは、設定ファイルの旧い4つの節（予定（カレンダー）の権限・メールの権限と宛先・取り消せない操作の扱い・タスク管理ファイルの例外ルール）を、これまでどおり読む（セッション開始の要点・手順書）。移行の段 `0005-business-rules` が、`business-rules.md` を無いときだけ作り、4つの節の例でない行を「引き継ぎ」の行として移し、設定ファイルのその節を「移しました」の1行にする（控えは `.agent/backups/migrations/`。点検の欄は未設定のまま）。すでに `business-rules.md` があるときは触らない（upkeep: business-rules-created） | `scripts/memory_extension.py`（`rules_sections`・`replaced_headings`・`KEY_HEADINGS`）・`memory_boot.py`・`business_rules.py`・`migrate.py`、`skills/agent-core`・`briefing`・`mail-check`・`work`（`references/organize.md`）・`work-setup` | 0.51.0 | 未定（旧い4つの節だけの設定ファイルが残らなくなってから） |
 
 ## 外した機能
@@ -48,16 +48,18 @@
 | 手順書 `study-input`・`study-practice`・`memory-index`・`work-organize`。代わりに `study`・`memory-conventions`・`work` （upkeep: merged-skills） | 旧い名前で頼んでも、同じ中身の手順書を使えばよい。専用スキルの文章は書き換えない | 0.78.0 |
 | 手順書 `skill-architecture`。代わりに `skill-structure` （upkeep: renamed-skill-structure） | 旧い名前で頼んでも、同じ中身の手順書を使えばよい。専用スキルの文章は書き換えない | 0.79.0 |
 | 前の版の `archive/`（記憶フォルダの退避先）。作るのはやめた。すでにあるものは、想起・点検・競合の確認から今までどおり外し、`archive/skill-tests/` の試験の記録は読み続ける（upkeep: removed-archive-folder） | `scripts/vault_names.py`（`アーカイブフォルダ`）・`lesson_index.py` | 0.94.0 | 未定（利用者の `archive/` が残らなくなってから） |
+| 記憶整理の最後の「古い定期実行の会話の片づけ」（Claude デスクトップの Code タブ。記憶整理がクラウドだけになり、ほぼ動かなくなった） （upkeep: removed-run-chat-cleanup） | 設定の欄「古い定期実行の会話のアーカイブ」「残す日数」は読まないだけで残ってよい。古い実行の会話は、アプリで手でアーカイブする | 0.95.0 |
 
 ## 外した入口
 
 | 外したもの | 代わりに使うもの | 外した版 |
 |---|---|---|
-| `scripts/agent_workflow.py`（`search`・`finish`・`checkpoint`） | 記憶の検索は `memory_quality.py search`、記録の一括保存は `work_records.py`、作業の区切りと再開は `work_checkpoint.py`（出力と名札は同じ） | 0.27.0 |
+| `scripts/agent_workflow.py`（`search`・`finish`・`checkpoint`） | 記録の一括保存は `work_records.py`（検索の `memory_quality.py` と区切りの `work_checkpoint.py` は 0.95.0 で外した） | 0.27.0 |
 | `scripts/agent_config.py`（`import agent_config`） | 記憶フォルダの中の置き場は `agent_paths.py`、接続先は `agent_services.py`（名前は同じ） | 0.27.0 |
 | `scripts/chat_memory.py hook` | 0.27.0 では Codex の Stop・Interrupt を `hook.py stop|interrupt --host codex` へ移した。0.31.0 で `chat_memory.py` ごと外した（下の「外した機能」） | 0.27.0 |
 | `scripts/work_memory_boot.py`（`--print --host …`・`--format`・`--write-file`・`shell_quote`・`project_rules`） | 手で読むときは `hook.py session-start --host <入口> --print`（案件の手順文を先頭に付けた記憶の要点。出力は同じ）。フックは 0.26.0 から `hook.py <イベント> --host <入口>`。`shell_quote`・`project_rules` は `recall_project.py` | 0.27.0 |
 | `scripts/output_format.py`（SessionStart で出力形式の規則を出すだけの旧い単独のフック。`INSTRUCTION`）・`setup.py self-test` | フックは `hook.py session-start --host <入口>`（出力形式の規則は `memory_boot.INSTRUCTION` に移した。文は同じ）。`setup.py` の自己点検は `tests/test_setup_self_test.py` | 0.65.3 |
+| `scripts/memory_quality.py`（`search`）・`scripts/work_checkpoint.py` | 代わりは無い（どのスキルも呼んでいなかった）。記憶の検索は、記憶の先回り（`memory_recall.py`）とエージェントの読み取りで行う | 0.95.0 |
 | 旧い台帳（`ledger/`）の行と、行の「（置換: ^ID）」の印を読む。PC のセッション開始と記憶整理が、行を決定ログ・日記へ移して `.agent/backups/ledger/` へ移す | `scripts/ledger.py`・`ledger_fold.py`、読む側の各スクリプトの台帳の分 | 0.91.0（台帳モードをなくした） | 未定（`ledger/` の残った記憶フォルダがなくなってから、読む側の分を外す） |
 
 どれも、プラグインが利用者の PC や記憶フォルダへ書いたものは無い（フックの定義はプラグインの中にあり、更新で入れ替わる。手順書・雛形・定期実行の文面にも名前は無かった）。自分で書いたスクリプト・定期実行の指示文・メモが旧い名前を呼んでいるときだけ、上の表のとおり直す。

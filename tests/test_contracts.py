@@ -95,7 +95,6 @@ class Base(unittest.TestCase):
                                                 '--out', self.base / 'chart.html')))
         out.append(('ai_usage_count/1', self.run_tool('ai_usage_count.py', '--vault', self.vault, '--start', '2026-11-23', '--json')))
         out.append(('growth_report/2', self.run_tool('growth_report.py', '--vault', self.vault, '--today', '2026-11-30', '--json')))
-        out.append(('memory_quality/1', self.run_tool('memory_quality.py', '--vault', self.vault, 'search', '予算')))
         out.append(('recall_project/1', self.run_tool('recall_project.py', 'search', '--project', 'work/alpha', '--query', '締め処理')))
         out.append(('project_folder/1', self.run_tool('project_folder.py', 'list', '--vault', self.vault, '--json')))
         (self.home / '.claude' / 'projects').mkdir(parents=True)
@@ -104,12 +103,6 @@ class Base(unittest.TestCase):
         request = self.base / 'request.json'
         request.write_text(json.dumps({'kind': 'note', 'path': 'work/案件/新規.md', 'content': '# 新規\n\n本文\n'}), encoding='utf-8')
         out.append(('work_records/1', self.run_tool('work_records.py', 'prepare', '--vault', self.vault, request)))
-        state = self.base / 'state.json'
-        source = self.base / 'in.txt'
-        source.write_text('a', encoding='utf-8')
-        data = self.base / 'data.json'
-        data.write_text(json.dumps({'next_action': '続き', 'units': [{'id': 'u1', 'status': 'pending', 'inputs': [str(source)]}]}), encoding='utf-8')
-        out.append(('work_checkpoint/1', self.run_tool('work_checkpoint.py', state, '--save', data)))
         out.append(('business_guard/1', self.run_tool('business_guard.py', 'check', '--tool', 'mcp__gmail__send_message', '--input', '{}')))
         return out
 

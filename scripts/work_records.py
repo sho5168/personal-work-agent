@@ -4,7 +4,6 @@
     python scripts/work_records.py prepare --vault <記憶フォルダ> <要求JSON>
     python scripts/work_records.py apply --vault <記憶フォルダ> --approval <承認の印> <準備の結果JSON>
 
-検索は memory_quality.py、チェックポイントは work_checkpoint.py。
 """
 import argparse
 import hashlib

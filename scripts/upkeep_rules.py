@@ -257,6 +257,7 @@ NO_RULE = {
     'removed-audit': '業務スキルの監査は外した（0.72.0）。設定ファイルの節「監査する業務スキル（audit）」とスキルの metadata の audit の印は、読まないだけ。利用者の文章なので消さない',
     'merged-skills': '手順書を統合した（0.78.0。study-input・study-practice は study、memory-index は memory-conventions、work-organize は work）。定期実行も設定もこの名前を持たないので、直す規則は無い。専用スキルに旧い名前が残っていても、利用者の文章なので書き換えない',
     'renamed-skill-structure': '手順書 skill-architecture を skill-structure に改名した（0.79.0）。定期実行も設定もこの名前を持たないので、直す規則は無い。専用スキルに旧い名前が残っていても、利用者の文章なので書き換えない',
+    'removed-run-chat-cleanup': '記憶整理の最後の「古い定期実行の会話の片づけ」は外した。設定の欄「古い定期実行の会話のアーカイブ」「残す日数」は、読まないだけ。利用者の文章なので消さない',
     'removed-domain-modules': '設定に残った表・職種の行は、読まないだけ。利用者の文章なので消さない',
 }
 
