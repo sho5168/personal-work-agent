@@ -132,7 +132,7 @@ class UpgradeFromOldVersions(Base):
 
                 first = migrate.run(self.vault)
                 self.assertTrue(first['ok'], first)
-                self.assertEqual(first['applied'], ['0001-format-marker', '0002-theme-keys', '0003-schedule-labels', '0005-business-rules', '0006-project-folders'])
+                self.assertEqual(first['applied'], ['0001-format-marker', '0002-theme-keys', '0003-schedule-labels', '0005-business-rules', '0006-project-folders', '0007-entry-in-index'])
                 self.assertEqual(vault_format.read_format(self.vault), 1)
                 data = json.loads((self.vault / '.agent' / 'format.json').read_text(encoding='utf-8'))
                 self.assertEqual(data['format'], 1)

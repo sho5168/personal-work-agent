@@ -49,6 +49,7 @@
 | 手順書 `skill-architecture`。代わりに `skill-structure` （upkeep: renamed-skill-structure） | 旧い名前で頼んでも、同じ中身の手順書を使えばよい。専用スキルの文章は書き換えない | 0.79.0 |
 | 前の版の `archive/`（記憶フォルダの退避先）。作るのはやめた。すでにあるものは、想起・点検・競合の確認から今までどおり外し、`archive/skill-tests/` の試験の記録は読み続ける（upkeep: removed-archive-folder） | `scripts/vault_names.py`（`アーカイブフォルダ`）・`lesson_index.py` | 0.94.0 | 未定（利用者の `archive/` が残らなくなってから） |
 | 記憶整理の最後の「古い定期実行の会話の片づけ」（Claude デスクトップの Code タブ。記憶整理がクラウドだけになり、ほぼ動かなくなった） （upkeep: removed-run-chat-cleanup） | 設定の欄「古い定期実行の会話のアーカイブ」「残す日数」は読まないだけで残ってよい。古い実行の会話は、アプリで手でアーカイブする | 0.95.0 |
+| 記憶の要点を写した `.agent/boot.md`（フックの無い入口向け）と `memory_boot.py --write-file`。入口は目次の先頭の2節にした。自動で作った `boot.md` は、移行の段 `0007-entry-in-index` が控えを取って目次への案内に置き換える（古い好み設定の一行でも目次にたどり着く） （upkeep: removed-boot-file） | 手書きの `boot.md` は変えない（読まれ続けるので、要らなければ利用者が消すか、好み設定の一行を直す） | 0.96.0 |
 
 ## 外した入口
 

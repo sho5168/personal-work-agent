@@ -211,7 +211,7 @@ Os nomes das pastas podem ser alterados (a pasta de memória do vídeo de demons
 ## Usar no celular e em outros apps de IA
 
 - Mesmo onde não dá para instalar o plugin (celular, versão web do Claude, Muse, ChatGPT etc.), a mesma pasta de memória pode ser lida e escrita
-- Só são necessárias duas coisas: ativar o conector do local onde fica sua pasta de memória e acrescentar às instruções personalizadas do app: «Leia primeiro `.agent/boot.md` da minha pasta de memória e siga suas regras»
+- Só são necessárias duas coisas: ativar o conector do local onde fica sua pasta de memória e acrescentar às instruções personalizadas do app: «Leia primeiro `index.md` da minha pasta de memória e siga as duas seções do início»
 - A lembrança automática e a arrumação da memória só funcionam nos pontos de entrada com o plugin instalado
 
 <a id="faq"></a>
@@ -271,7 +271,7 @@ Sim. Sua memória são arquivos na sua própria pasta, então você pode continu
 
 ## Situação (verificação de funcionamento)
 
-Versão 0.95.0. Repositório público (licença MIT).
+Versão 0.96.0. Repositório público (licença MIT).
 
 ## Licença
 

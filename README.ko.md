@@ -211,7 +211,7 @@ codex plugin add personal-work-agent@personal-work-agent
 ## 휴대폰과 다른 AI 앱에서도 사용하기
 
 - 플러그인을 설치할 수 없는 곳(휴대폰, 브라우저판 Claude, Muse, ChatGPT 등)에서도 같은 기억 폴더를 읽고 쓸 수 있습니다
-- 필요한 것은 두 가지뿐입니다. 기억 폴더가 있는 곳의 커넥터를 켜고, 앱의 맞춤 지침에 "먼저 기억 폴더의 `.agent/boot.md`를 읽고 그 규칙을 따른다"라고 적습니다
+- 필요한 것은 두 가지뿐입니다. 기억 폴더가 있는 곳의 커넥터를 켜고, 앱의 맞춤 지침에 "먼저 기억 폴더의 `index.md`를 읽고 맨 앞의 두 절을 따른다"라고 적습니다
 - 자동 떠올리기와 기억 정리는 플러그인을 설치한 입구에서만 동작합니다
 
 <a id="faq"></a>
@@ -271,7 +271,7 @@ codex plugin add personal-work-agent@personal-work-agent
 
 ## 상태(동작 확인)
 
-버전 0.95.0. 공개 저장소(MIT 라이선스).
+버전 0.96.0. 공개 저장소(MIT 라이선스).
 
 ## 라이선스
 

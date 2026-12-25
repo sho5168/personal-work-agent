@@ -211,7 +211,7 @@ Tên thư mục có thể đổi (thư mục bộ nhớ trong video minh họa d
 ## Dùng trên điện thoại và các ứng dụng AI khác
 
 - Ngay cả nơi không cài được plugin (điện thoại, bản web của Claude, Muse, ChatGPT, v.v.), vẫn đọc và ghi được cùng một thư mục bộ nhớ
-- Chỉ cần hai việc: bật connector của nơi chứa thư mục bộ nhớ, và thêm vào hướng dẫn tùy chỉnh của ứng dụng: "Hãy đọc trước `.agent/boot.md` trong thư mục bộ nhớ của tôi và làm theo quy tắc trong đó"
+- Chỉ cần hai việc: bật connector của nơi chứa thư mục bộ nhớ, và thêm vào hướng dẫn tùy chỉnh của ứng dụng: "Hãy đọc trước `index.md` trong thư mục bộ nhớ của tôi và làm theo hai mục ở đầu"
 - Tự động gợi nhớ và dọn dẹp bộ nhớ chỉ chạy ở lối vào đã cài plugin
 
 <a id="faq"></a>
@@ -271,7 +271,7 @@ Các lần chạy đăng ký trên đám mây vẫn chạy. Các lần chạy đ
 
 ## Tình trạng (xác nhận hoạt động)
 
-Phiên bản 0.95.0. Kho mã công khai (giấy phép MIT).
+Phiên bản 0.96.0. Kho mã công khai (giấy phép MIT).
 
 ## Giấy phép
 
