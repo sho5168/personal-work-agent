@@ -210,7 +210,7 @@ Die Ordnernamen lassen sich ändern (der Gedächtnisordner im Demovideo nutzt `t
 ## Auf dem Handy und in anderen KI-Apps nutzen
 
 - Auch dort, wo sich das Plugin nicht installieren lässt (Handy, Browser-Version von Claude, Muse, ChatGPT usw.), lässt sich derselbe Gedächtnisordner lesen und beschreiben
-- Nötig sind nur zwei Dinge: den Connector für den Speicherort des Gedächtnisordners einschalten und in die benutzerdefinierten Anweisungen der App schreiben: „Lies zuerst `.agent/boot.md` in meinem Gedächtnisordner und befolge dessen Regeln“
+- Nötig sind nur zwei Dinge: den Connector für den Speicherort des Gedächtnisordners einschalten und in die benutzerdefinierten Anweisungen der App schreiben: „Lies zuerst `index.md` in meinem Gedächtnisordner und befolge die beiden Abschnitte am Anfang“
 - Automatisches Erinnern und das Aufräumen des Gedächtnisses laufen nur in Einstiegspunkten mit installiertem Plugin
 
 <a id="faq"></a>
@@ -270,7 +270,7 @@ Ja. Ihr Gedächtnis besteht aus Dateien in Ihrem eigenen Ordner, also können Si
 
 ## Stand (Funktionsprüfung)
 
-Version 0.95.0. Öffentliches Repository (MIT-Lizenz).
+Version 0.97.0. Öffentliches Repository (MIT-Lizenz).
 
 ## Lizenz
 

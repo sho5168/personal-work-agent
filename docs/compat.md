@@ -28,7 +28,7 @@
 | 日記のログの旧い名前の行（`夜間の整理`・`自己改善の点検`・`エージェント自己改善`・`AI利用の図`）を、新しい名前（`記憶整理`・`Agent自己改善`・`週次活動レポート`・`月次活動レポート`）と並べて、数えない行として読む （upkeep: diary-old-names） | `scripts/usage_categories.py`（`AUTOMATED_PHRASES`） | 0.29.0 | 未定（記憶フォルダの日記に旧い名前の行が残らなくなってから。日記は利用者のデータなので書き換えない） |
 | 設定の旧い欄 `夜間の整理：` を、新しい欄 `記憶整理：` と同じ意味で読む（雛形の差し込みも、どちらの欄にも効く）。欄の名前だけを、移行の段 `0003-schedule-labels` が `記憶整理：` に直す（控えを取ってから。欄の値は変えない。新しい欄がすでにあるときは直さない。規則は `scripts/upkeep_rules.py`）。読む処理は、直す前の形も読み続ける （upkeep: settings-label-memory-tidy） | `scripts/memory_extension.py`（`starter_text`）・`skills/setup/SKILL.md` | 0.29.0 | 未定（旧い欄の設定ファイルが残らなくなってから） |
 | 設定の旧い欄「残す日数」（古い定期実行の会話のアーカイブ）の既定を 2日から1日にした。雛形が書いた旧い既定の行 `- 残す日数：2（既定。これより新しい定期実行の会話は残す）` と一字一句同じときだけ、移行の段 `0003-schedule-labels` が1の行に直す（控えを取ってから。自分で変えた値・書き方を変えた行は直さない）（upkeep: settings-keep-days-default-1） | `scripts/upkeep_rules.py` | 0.41.1 | 未定（旧い既定の行を持つ利用者が残らなくなったら） |
-| 以前の版が作った `business-rules.md` が残る記憶フォルダでは、セッション開始の要点・手順書・道具の直前の点検がそれを読む（点検は、そのファイルだけに従う）。新しくは作らず、自動で消さない。利用者が好み設定へ移して消すと、点検はプラグインの既定になる。ファイルも無く、設定ファイルに旧い4つの節（予定（カレンダー）の権限など）が残る記憶フォルダでは、節を読み続ける（点検は節を読まない） | `scripts/memory_extension.py`（`rules_sections`・`replaced_headings`・`KEY_HEADINGS`）・`business_rules.py`・`business_guard.py`、`skills/agent-core`・`briefing`・`mail-check`・`work`（`references/organize.md`） | 0.96.0 | 未定（ファイルを持つ利用者がいなくなってから） |
+| 以前の版が作った `business-rules.md` が残る記憶フォルダでは、セッション開始の要点・手順書・道具の直前の点検がそれを読む（点検は、そのファイルだけに従う）。新しくは作らず、自動で消さない。利用者が好み設定へ移して消すと、点検はプラグインの既定になる。ファイルも無く、設定ファイルに旧い4つの節（予定（カレンダー）の権限など）が残る記憶フォルダでは、節を読み続ける（点検は節を読まない） | `scripts/memory_extension.py`（`rules_sections`・`replaced_headings`・`KEY_HEADINGS`）・`business_rules.py`・`business_guard.py`、`skills/agent-core`・`briefing`・`mail-check`・`work`（`references/organize.md`） | 0.97.0 | 未定（ファイルを持つ利用者がいなくなってから） |
 
 ## 外した機能
 
@@ -49,6 +49,7 @@
 | 手順書 `skill-architecture`。代わりに `skill-structure` （upkeep: renamed-skill-structure） | 旧い名前で頼んでも、同じ中身の手順書を使えばよい。専用スキルの文章は書き換えない | 0.79.0 |
 | 前の版の `archive/`（記憶フォルダの退避先）。作るのはやめた。すでにあるものは、想起・点検・競合の確認から今までどおり外し、`archive/skill-tests/` の試験の記録は読み続ける（upkeep: removed-archive-folder） | `scripts/vault_names.py`（`アーカイブフォルダ`）・`lesson_index.py` | 0.94.0 | 未定（利用者の `archive/` が残らなくなってから） |
 | 記憶整理の最後の「古い定期実行の会話の片づけ」（Claude デスクトップの Code タブ。記憶整理がクラウドだけになり、ほぼ動かなくなった） （upkeep: removed-run-chat-cleanup） | 設定の欄「古い定期実行の会話のアーカイブ」「残す日数」は読まないだけで残ってよい。古い実行の会話は、アプリで手でアーカイブする | 0.95.0 |
+| 記憶の要点を写した `.agent/boot.md`（フックの無い入口向け）と `memory_boot.py --write-file`。入口は目次の先頭の2節にした。自動で作った `boot.md` は、移行の段 `0007-entry-in-index` が控えを取って目次への案内に置き換える（古い好み設定の一行でも目次にたどり着く） （upkeep: removed-boot-file） | 手書きの `boot.md` は変えない（読まれ続けるので、要らなければ利用者が消すか、好み設定の一行を直す） | 0.96.0 |
 
 ## 外した入口
 

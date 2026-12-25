@@ -413,6 +413,18 @@ class NewVault(Base):
         self.assertEqual((self.vault / 'business-rules.md').read_text(encoding='utf-8'), LEGACY_FILE)
 
 
+class MobileEntry(Base):
+    def test_index_points_to_the_rules_file_only_while_it_remains(self):
+        import vault_entry
+        for text, expected in ((None, False), (LEGACY_FILE, True)):
+            with self.subTest(expected=expected):
+                shutil.rmtree(str(self.vault), ignore_errors=True)
+                self.make_vault(text)
+                (self.vault / 'index.md').write_text('# 目次\n\n## フォルダ\n', encoding='utf-8')
+                vault_entry.apply(self.vault)
+                self.assertEqual('business-rules.md' in (self.vault / 'index.md').read_text(encoding='utf-8'), expected)
+
+
 class SessionStart(Base):
     def context(self, side_effects=True):
         if side_effects:

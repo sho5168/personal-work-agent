@@ -210,7 +210,7 @@ Nama folder bisa diubah (folder memori dalam video demonstrasi memakai `topics/`
 ## Menggunakannya di ponsel dan aplikasi AI lain
 
 - Bahkan di tempat yang tidak bisa dipasangi plugin (ponsel, Claude versi browser, Muse, ChatGPT, dan sebagainya), folder memori yang sama tetap bisa dibaca dan ditulis
-- Hanya dua hal yang diperlukan: aktifkan konektor untuk tempat folder memori Anda berada, lalu tambahkan ke instruksi khusus aplikasi: "Baca dulu `.agent/boot.md` di folder memori saya dan ikuti aturannya"
+- Hanya dua hal yang diperlukan: aktifkan konektor untuk tempat folder memori Anda berada, lalu tambahkan ke instruksi khusus aplikasi: "Baca dulu `index.md` di folder memori saya dan ikuti dua bagian di awalnya"
 - Pengingatan otomatis dan perapian memori hanya berjalan di pintu masuk yang sudah dipasangi plugin
 
 <a id="faq"></a>
@@ -270,7 +270,7 @@ Bisa. Memori Anda berupa berkas di folder Anda sendiri, jadi Anda dapat terus me
 
 ## Status (pemeriksaan operasi)
 
-Versi 0.95.0. Repositori publik (lisensi MIT).
+Versi 0.97.0. Repositori publik (lisensi MIT).
 
 ## Lisensi
 

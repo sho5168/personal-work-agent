@@ -51,6 +51,7 @@
 | file_lock | 土台 | プロセス間のファイルロック |
 | checked_storage | 土台 | 版を確かめてから書く、安全な書き込み |
 | vault_tools | 土台 | 点検・追記の道具が共有する小さな部品 |
+| vault_entry | 土台 | 目次の入口の2節を足し、旧い boot.md を案内に置き換える |
 | vault_names | 土台 | 設定ファイルから、起点ファイルとフォルダの実名を読む |
 | business_rules | 土台 | 以前の版の business-rules.md を読む |
 | vault_settings | 土台 | 設定ファイルの「機密の扱い」などの節を読む |

@@ -203,7 +203,7 @@ CONFIG_KEY_RULES = [
         'plugins': (PWA,),
         'key': 'guard',
         'shape': '{"mail_send": "deny|ask|allowlist|free", "mail_allowed": [...], "calendar_create|update|delete": "deny|ask|free", "tool_words": [...]}（書いた欄だけ既定を置き換える）',
-        'since': '0.96.0',
+        'since': '0.97.0',
         'note': '項目が無ければ、道具を使う直前の点検はプラグインの既定（business_guard.DEFAULT_RULES）で動く。記憶フォルダに business-rules.md が残っていれば、そちらだけを読む',
     },
 ]
@@ -242,6 +242,7 @@ LEGACY_VAULT_FOLDER_NAMES = ('AgentMemory', 'PersonalAgent', 'agent-memory')
 
 # docs/compat.md の行のうち、規則が要らないもの。id（compat の行の `upkeep: なし` と別に、理由を残す）: 理由
 NO_RULE = {
+    'removed-boot-file': '記憶の要点の写し（.agent/boot.md）をなくした。目次に2節を足して、自動で作った boot.md を案内に置き換えるのは移行の段 0007-entry-in-index が行う。手書きの boot.md は利用者のものなので変えない',
     'removed-archive-folder': '記憶フォルダの archive/ を既定の構成から外した。すでにある archive/ は利用者のデータなので、動かさない・消さない（想起や点検からは、今までどおり外す）',
     'removed-vault-skills': '記憶フォルダの skills/ は利用者のファイルなので、自動では動かさない・消さない。版が変わった最初の会話で、移すかを尋ねる（work_skills.move_notice）',
     'removed-old-autoload': '利用者の settings.json は書き換えない。公開前の数日だけあった方式で、残っていても会話は止まらない（二重に読み込まれることはある）',

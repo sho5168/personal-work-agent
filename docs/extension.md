@@ -22,7 +22,7 @@ personal-work-agent の `scripts/` には、記憶まわりの共有スクリプ
 | `KEY_HEADINGS` | 見出しの並び | `memory_boot` | セッション開始の文脈に入れる設定ファイルの節の見出し（先頭の語）を足す |
 | `replaced_headings(vault)` | 見出しの並びを返す | `memory_boot`（`settings_summary`） | `KEY_HEADINGS` などのうち、いまは文脈へ入れない見出し（別のファイルへ移した節。移した先のファイルがあるときだけ返す。無ければ、これまでどおり設定の節を読む） |
 | `rules_sections(vault, names, host)` | 文字列のリストを返す | `memory_boot`（`local_context`） | 規則の側（データの区切りの**外**）へ足す文章。利用者本人が決める決まりを、データ扱いにしないため。`context_sections` はデータの区切りの中 |
-| `context_sections(vault, names, host, side_effects)` | 文字列のリストを返す | `memory_boot` | 文脈に足す文章。`vault`・`names` が `None` のときはコネクタ経由。`side_effects` が False のとき（`--print`・`boot.md` の書き出し）は、写しなどの副作用を起こさない |
+| `context_sections(vault, names, host, side_effects)` | 文字列のリストを返す | `memory_boot` | 文脈に足す文章。`vault`・`names` が `None` のときはコネクタ経由。`side_effects` が False のとき（`--print`）は、写しなどの副作用を起こさない |
 | `doctor_items(host)` | 点検項目のリストを返す | `doctor` | doctor の点検項目を足す |
 | `add_arguments(parser)` | 引数を足す | `setup` | `setup.py` に引数を足す |
 | `prepare_setup(args)` | `(config_file, out)` を受ける関数か `None` を返す | `setup` | 引数の検査（`SetupError` で止める）と、設定ファイルへ書く処理。設定ファイルを書いたあとに呼ばれる |

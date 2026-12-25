@@ -20,7 +20,7 @@ description: personal-work-agent の中心の約束（指揮）。役割、ス�
 - Antigravity: `python3 -X utf8 ~/.gemini/config/plugins/personal-work-agent/scripts/hook.py session-start --host antigravity --print`
 - ほかの入口: 入れたプラグインのフォルダの `scripts/hook.py`、`--host claude-code`・`codex`・`cursor`
 
-Python が動かず、上の実行ができないときは、記憶フォルダの `.agent/boot.md`（同じ内容の要点。1行目に作った日時）を1回だけ読む。それも読めなくても会話は止めず、読めなかったと一言伝える。
+Python が動かず、上の実行ができないときは、記憶フォルダの目次（`index.md`）を読み、その「最初に読むもの」と「書くときの決まり」に従う。それも読めなくても会話は止めず、読めなかったと一言伝える。
 
 設定ファイル（`~/.work-agent/config.json`）も記憶フォルダの設定も無いときは、スキル `setup`（「設定を始める」）に従う。「設定したい」「セットアップして」など、言い方が違っても同じ意味の言葉が来たら、同じく `setup` を始める。場所は利用者が決める。
 

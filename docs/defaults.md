@@ -2,13 +2,13 @@
 
 <!-- このファイルは scripts/upkeep.py が作る。手で直さない（直すのは scripts/upkeep_rules.py と雛形。そのあと `python -X utf8 scripts/upkeep.py defaults --write`）。 -->
 
-いまの版（personal-work-agent 0.95.0）の既定の形。すでに使っている人の設定・登録・記憶フォルダを、この手本と見比べて、旧い形だけを直す案にする（`docs/upkeep.md`）。機械で読む形は `python -X utf8 scripts/upkeep.py schedules --json`。
+いまの版（personal-work-agent 0.97.0）の既定の形。すでに使っている人の設定・登録・記憶フォルダを、この手本と見比べて、旧い形だけを直す案にする（`docs/upkeep.md`）。機械で読む形は `python -X utf8 scripts/upkeep.py schedules --json`。
 
 **利用者が自分で変えたもの（手本にも旧い形にも一致しないもの）は直さない。**
 
 ## 版
 
-- プラグイン: personal-work-agent 0.95.0
+- プラグイン: personal-work-agent 0.97.0
 - 記憶フォルダの形式: 1（`.agent/format.json` に記録。変えるときは `scripts/migrate.py` の移行の段）
 
 ## 記憶フォルダの既定の形
@@ -60,7 +60,7 @@
 
 | id | 項目 | 形 | 足した版 | 更新のときの扱い |
 |---|---|---|---|---|
-| config-guard | guard | {"mail_send": "deny\|ask\|allowlist\|free", "mail_allowed": [...], "calendar_create\|update\|delete": "deny\|ask\|free", "tool_words": [...]}（書いた欄だけ既定を置き換える） | 0.96.0 | 項目が無ければ、道具を使う直前の点検はプラグインの既定（business_guard.DEFAULT_RULES）で動く。記憶フォルダに business-rules.md が残っていれば、そちらだけを読む |
+| config-guard | guard | {"mail_send": "deny\|ask\|allowlist\|free", "mail_allowed": [...], "calendar_create\|update\|delete": "deny\|ask\|free", "tool_words": [...]}（書いた欄だけ既定を置き換える） | 0.97.0 | 項目が無ければ、道具を使う直前の点検はプラグインの既定（business_guard.DEFAULT_RULES）で動く。記憶フォルダに business-rules.md が残っていれば、そちらだけを読む |
 
 ## 定期実行の既定
 
