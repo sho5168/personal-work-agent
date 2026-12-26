@@ -195,7 +195,7 @@ A fonte de referência das regras é `skills/agent-core/SKILL.md`.
 | `index.md` | Índice da pasta de memória. É lido no começo da conversa e só os arquivos necessários são abertos |
 | `decisions.md` (e `decisions/` por mês) | Uma linha para cada decisão, preferência ou «lembre-se disto». As mais novas primeiro. As linhas antigas passam para os arquivos mensais na organização da noite |
 | `review-notes.md` | Contradições, verificações e propostas encontradas pela organização da noite. O que está sem resolução é perguntado de manhã |
-| `GOAL.md` | Lista de metas (fonte de referência de números e prazos) |
+| `goal.md` | Lista de metas (fonte de referência de números e prazos) |
 | `tasks.md` | Tarefas do usuário (o agente não as reescreve por conta própria) |
 | `diary/` | Registro por dia (resumo e seção «Registro»). É a base do que se aprende |
 | `profile/` | O que diz respeito ao trabalho da pessoa (jeito de trabalhar, preferências, rotina, pessoas com quem se relaciona) |
@@ -270,7 +270,7 @@ Sim. Sua memória são arquivos na sua própria pasta, então você pode continu
 
 ## Situação (verificação de funcionamento)
 
-Versão 0.98.0. Repositório público (licença MIT).
+Versão 0.99.0. Repositório público (licença MIT).
 
 ## Licença
 

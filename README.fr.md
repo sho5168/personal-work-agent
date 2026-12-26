@@ -195,7 +195,7 @@ C'est l'organisation par défaut créée par la configuration initiale. Les noms
 | `index.md` | Index du dossier de mémoire. Lu au début de la conversation ; seuls les fichiers nécessaires sont ouverts |
 | `decisions.md` (et `decisions/` par mois) | Une ligne par décision, préférence ou « souviens-toi de ceci ». Les plus récentes d'abord. Les anciennes lignes passent dans les fichiers mensuels lors du rangement du soir |
 | `review-notes.md` | Contradictions, points à vérifier et propositions trouvés par le rangement du soir. Ce qui reste non résolu est demandé le matin |
-| `GOAL.md` | Liste des objectifs (référence pour les chiffres et les échéances) |
+| `goal.md` | Liste des objectifs (référence pour les chiffres et les échéances) |
 | `tasks.md` | Tâches de l'utilisateur (l'agent ne les réécrit pas de lui-même) |
 | `diary/` | Enregistrement jour par jour (résumé et section « Journal »). Base de ce qui est appris |
 | `profile/` | Ce qui concerne le travail de la personne (façon de travailler, préférences, habitudes, personnes concernées) |
@@ -270,7 +270,7 @@ Oui. Votre mémoire est faite de fichiers dans votre propre dossier : vous pouve
 
 ## État (vérification du fonctionnement)
 
-Version 0.98.0. Dépôt public (licence MIT).
+Version 0.99.0. Dépôt public (licence MIT).
 
 ## Licence
 

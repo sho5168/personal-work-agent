@@ -195,7 +195,7 @@ codex plugin add personal-work-agent@personal-work-agent
 | `index.md` | 記憶資料夾的目錄。對話開始時讀取，只打開需要的檔案 |
 | `decisions.md`（以及按月劃分的 `decisions/`） | 已決定的事項、偏好、"請記住"的一行內容。最新的在前。舊的行會在夜間整理時移到按月檔案中 |
 | `review-notes.md` | 夜間整理發現的矛盾、待確認事項和建議。早上詢問未解決的部分 |
-| `GOAL.md` | 目標清單（數字和期限的正本） |
+| `goal.md` | 目標清單（數字和期限的正本） |
 | `tasks.md` | 使用者的任務（智慧代理不會擅自改寫） |
 | `diary/` | 每日記錄（摘要和"日誌"一節）。是學習內容的來源 |
 | `profile/` | 本人的工作情況（做事方式、偏好、工作習慣、相關人員） |
@@ -270,7 +270,7 @@ codex plugin add personal-work-agent@personal-work-agent
 
 ## 狀態（執行驗證）
 
-版本 0.98.0。公開儲存庫（MIT 許可證）。
+版本 0.99.0。公開儲存庫（MIT 許可證）。
 
 ## 許可證
 

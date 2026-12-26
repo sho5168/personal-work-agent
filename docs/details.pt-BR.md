@@ -183,7 +183,7 @@ python -X utf8 scripts/setup.py
 - Se a pasta não existir, ela é criada depois de uma confirmação
 - Cria `~/.work-agent/config.json` (a localização pode ser alterada com a variável de ambiente `WORK_AGENT_CONFIG`) a partir de `examples/config.example.json`. A configuração existente não é reescrita sem confirmação
 - Cria a estrutura inicial na pasta de memória. Só cria o que falta e não sobrescreve arquivos existentes
-  - Na raiz: `settings.md` (se `設定.md` já existir, `settings.md` não é criado) · `index.md` · `decisions.md` · `review-notes.md` · `GOAL.md`
+  - Na raiz: `settings.md` (se `設定.md` já existir, `settings.md` não é criado) · `index.md` · `decisions.md` · `review-notes.md` · `goal.md`
   - Pastas (cada uma com um `README.md`, com uma tabela de «caminho | que arquivo é» e uma frase sobre o que guardar): `diary/` (com o diário de hoje) · `profile/` (o trabalho da pessoa) · `work/` (trabalho) · `research/` (pesquisas)
   - Os modelos ficam em `templates/` (o `README.md` de cada pasta, em `templates/folders/<nome>/`)
 - Para fazer sem interação: `python -X utf8 scripts/setup.py --vault <caminho> --host claude-code --yes`. Com `--yes` sem `--vault`, para sem escolher um local (você decide)
@@ -309,7 +309,7 @@ python3 -X utf8 -m unittest discover -s tests
 
 ## Situação (verificação de funcionamento)
 
-Versão 0.98.0. Repositório público (licença MIT).
+Versão 0.99.0. Repositório público (licença MIT).
 
 **O que funciona** (verificado por testes automáticos. Os testes são executados em Python 3.9 e 3.13 no Linux e em Python 3.13 no Windows)
 

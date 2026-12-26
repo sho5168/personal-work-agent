@@ -183,7 +183,7 @@ python -X utf8 scripts/setup.py
 - Gibt es den Ordner nicht, wird er nach Rückfrage angelegt
 - Er erstellt `~/.work-agent/config.json` (der Ort lässt sich mit der Umgebungsvariable `WORK_AGENT_CONFIG` ändern) auf Grundlage von `examples/config.example.json`. Eine vorhandene Konfiguration wird nicht ohne Rückfrage überschrieben
 - Er legt im Gedächtnisordner den Grundaufbau an. Es wird nur angelegt, was fehlt; vorhandene Dateien werden nicht überschrieben
-  - Im Hauptverzeichnis: `settings.md` (gibt es `設定.md` schon, wird `settings.md` nicht angelegt) · `index.md` · `decisions.md` · `review-notes.md` · `GOAL.md`
+  - Im Hauptverzeichnis: `settings.md` (gibt es `設定.md` schon, wird `settings.md` nicht angelegt) · `index.md` · `decisions.md` · `review-notes.md` · `goal.md`
   - Ordner (jeweils mit einer `README.md`, mit einer Tabelle „Pfad | welche Datei“ und einem Satz dazu, was hineingehört): `diary/` (mit dem heutigen Tagebuch) · `profile/` (die Arbeit der Person) · `work/` (Arbeit) · `research/` (Recherchen)
   - Die Vorlagen liegen in `templates/` (die `README.md` der Ordner in `templates/folders/<Name>/`)
 - Ohne Dialog: `python -X utf8 scripts/setup.py --vault <Pfad> --host claude-code --yes`. Mit `--yes` ohne `--vault` bricht es ab, statt einen Ort zu wählen (Sie entscheiden)
@@ -309,7 +309,7 @@ python3 -X utf8 -m unittest discover -s tests
 
 ## Stand (Funktionsprüfung)
 
-Version 0.98.0. Öffentliches Repository (MIT-Lizenz).
+Version 0.99.0. Öffentliches Repository (MIT-Lizenz).
 
 **Was funktioniert** (durch automatische Tests bestätigt. Die Tests laufen unter Linux mit Python 3.9 und 3.13 und unter Windows mit Python 3.13)
 

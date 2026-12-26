@@ -195,7 +195,7 @@ Das ist die Standardaufteilung, die die Ersteinrichtung anlegt. Die Namen lassen
 | `index.md` | Inhaltsverzeichnis des Gedächtnisordners. Wird zu Gesprächsbeginn gelesen, danach werden nur die nötigen Dateien geöffnet |
 | `decisions.md` (und monatliche `decisions/`) | Eine Zeile pro Entscheidung, Vorliebe oder „merk dir das“. Neueste zuerst. Alte Zeilen wandern beim abendlichen Aufräumen in die Monatsdateien |
 | `review-notes.md` | Widersprüche, Prüfpunkte und Vorschläge, die das abendliche Aufräumen gefunden hat. Ungeklärtes wird morgens erfragt |
-| `GOAL.md` | Liste der Ziele (maßgeblich für Zahlen und Fristen) |
+| `goal.md` | Liste der Ziele (maßgeblich für Zahlen und Fristen) |
 | `tasks.md` | Aufgaben der Nutzerin oder des Nutzers (der Agent schreibt sie nicht eigenmächtig um) |
 | `diary/` | Aufzeichnung pro Tag (Zusammenfassung und Abschnitt „Protokoll“). Quelle des Gelernten |
 | `profile/` | Arbeitsbezogenes über die Person (Arbeitsweise, Vorlieben, Arbeitsstil, beteiligte Personen) |
@@ -270,7 +270,7 @@ Ja. Ihr Gedächtnis besteht aus Dateien in Ihrem eigenen Ordner, also können Si
 
 ## Stand (Funktionsprüfung)
 
-Version 0.98.0. Öffentliches Repository (MIT-Lizenz).
+Version 0.99.0. Öffentliches Repository (MIT-Lizenz).
 
 ## Lizenz
 

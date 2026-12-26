@@ -196,7 +196,7 @@ The default layout created by first-time setup. Names can be changed in the memo
 | `index.md` | The memory folder's index. Read at the start of a conversation; only the files needed are opened |
 | `decisions.md` (and monthly `decisions/`) | Decisions, preferences, and "remember this" items, one line each, newest first. Older lines move to monthly files in the nightly consolidation |
 | `review-notes.md` | Contradictions, questions, and proposals found by the nightly consolidation. Unresolved items are asked about in the morning |
-| `GOAL.md` | Your goals (the source of truth for numbers and deadlines) |
+| `goal.md` | Your goals (the source of truth for numbers and deadlines) |
 | `tasks.md` | Your tasks (the agent does not rewrite this on its own) |
 | `diary/` | Daily records (a summary and a "log" section). The source of learnings |
 | `profile/` | About you at work (working style, preferences, people you work with) |
@@ -271,7 +271,7 @@ Yes. Your memory is files in your own folder, so you can keep using the same mem
 
 ## Status
 
-Version 0.98.0. Public repository (MIT License).
+Version 0.99.0. Public repository (MIT License).
 
 ## License
 
