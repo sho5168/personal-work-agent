@@ -28,7 +28,6 @@
 | 日記のログの旧い名前の行（`夜間の整理`・`自己改善の点検`・`エージェント自己改善`・`AI利用の図`）を、新しい名前（`記憶整理`・`Agent自己改善`・`週次活動レポート`・`月次活動レポート`）と並べて、数えない行として読む （upkeep: diary-old-names） | `scripts/usage_categories.py`（`AUTOMATED_PHRASES`） | 0.29.0 | 未定（記憶フォルダの日記に旧い名前の行が残らなくなってから。日記は利用者のデータなので書き換えない） |
 | 設定の旧い欄 `夜間の整理：` を、新しい欄 `記憶整理：` と同じ意味で読む（雛形の差し込みも、どちらの欄にも効く）。欄の名前だけを、移行の段 `0003-schedule-labels` が `記憶整理：` に直す（控えを取ってから。欄の値は変えない。新しい欄がすでにあるときは直さない。規則は `scripts/upkeep_rules.py`）。読む処理は、直す前の形も読み続ける （upkeep: settings-label-memory-tidy） | `scripts/memory_extension.py`（`starter_text`）・`skills/setup/SKILL.md` | 0.29.0 | 未定（旧い欄の設定ファイルが残らなくなってから） |
 | 設定の旧い欄「残す日数」（古い定期実行の会話のアーカイブ）の既定を 2日から1日にした。雛形が書いた旧い既定の行 `- 残す日数：2（既定。これより新しい定期実行の会話は残す）` と一字一句同じときだけ、移行の段 `0003-schedule-labels` が1の行に直す（控えを取ってから。自分で変えた値・書き方を変えた行は直さない）（upkeep: settings-keep-days-default-1） | `scripts/upkeep_rules.py` | 0.41.1 | 未定（旧い既定の行を持つ利用者が残らなくなったら） |
-| 以前の版が作った `business-rules.md` が残る記憶フォルダでは、セッション開始の要点・手順書・道具の直前の点検がそれを読む（点検は、そのファイルだけに従う）。新しくは作らず、自動で消さない。利用者が好み設定へ移して消すと、点検はプラグインの既定になる。ファイルも無く、設定ファイルに旧い4つの節（予定（カレンダー）の権限など）が残る記憶フォルダでは、節を読み続ける（点検は節を読まない） | `scripts/memory_extension.py`（`rules_sections`・`replaced_headings`・`KEY_HEADINGS`）・`business_rules.py`・`business_guard.py`、`skills/agent-core`・`briefing`・`mail-check`・`work`（`references/organize.md`） | 0.97.0 | 未定（ファイルを持つ利用者がいなくなってから） |
 
 ## 外した機能
 
@@ -61,7 +60,6 @@
 | `scripts/work_memory_boot.py`（`--print --host …`・`--format`・`--write-file`・`shell_quote`・`project_rules`） | 手で読むときは `hook.py session-start --host <入口> --print`（案件の手順文を先頭に付けた記憶の要点。出力は同じ）。フックは 0.26.0 から `hook.py <イベント> --host <入口>`。`shell_quote`・`project_rules` は `recall_project.py` | 0.27.0 |
 | `scripts/output_format.py`（SessionStart で出力形式の規則を出すだけの旧い単独のフック。`INSTRUCTION`）・`setup.py self-test` | フックは `hook.py session-start --host <入口>`（出力形式の規則は `memory_boot.INSTRUCTION` に移した。文は同じ）。`setup.py` の自己点検は `tests/test_setup_self_test.py` | 0.65.3 |
 | `scripts/memory_quality.py`（`search`）・`scripts/work_checkpoint.py` | 代わりは無い（どのスキルも呼んでいなかった）。記憶の検索は、記憶の先回り（`memory_recall.py`）とエージェントの読み取りで行う | 0.95.0 |
-| 旧い台帳（`ledger/`）の行と、行の「（置換: ^ID）」の印を読む。PC のセッション開始と記憶整理が、行を決定ログ・日記へ移して `.agent/backups/ledger/` へ移す | `scripts/ledger.py`・`ledger_fold.py`、読む側の各スクリプトの台帳の分 | 0.91.0（台帳モードをなくした） | 未定（`ledger/` の残った記憶フォルダがなくなってから、読む側の分を外す） |
 
 どれも、プラグインが利用者の PC や記憶フォルダへ書いたものは無い（フックの定義はプラグインの中にあり、更新で入れ替わる。手順書・雛形・定期実行の文面にも名前は無かった）。自分で書いたスクリプト・定期実行の指示文・メモが旧い名前を呼んでいるときだけ、上の表のとおり直す。
 

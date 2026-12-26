@@ -2,8 +2,7 @@
 
 共通の決まりのうち機械で確かめられる部分を、MCP の道具（メール・予定など）の実行の直前に確かめる。
 既定はプラグインが持つ（DEFAULT_RULES）。このPCだけ変えるときは、~/.work-agent/config.json の "guard" に DEFAULT_RULES と同じ名前の欄を書く（記憶フォルダには置かない）。
-以前の版の business-rules.md が記憶フォルダに残っていれば、その内容だけを読む（これまでの動きを変えない）。
-読むのは、設定と business-rules.md だけ（速く終わる）。会話の記憶フォルダの内容は読まない。
+読むのは設定だけ（速く終わる）。会話の記憶フォルダの内容は読まない。
 
     python -X utf8 scripts/hook.py pre-tool --host claude-code|codex|cursor [--format cursor] < フックの入力(JSON)    （フックの入口。hooks/*.json が呼ぶ）
     python -X utf8 scripts/business_guard.py check --tool <道具の名前> --input '<JSON>' [--server <名前>] [--vault PATH]   （試験・確かめ用。判定を JSON で出す）
@@ -107,8 +106,8 @@ def allowed(address, entries):
     return False
 
 
-def _reason(name, text):
-    return '%s: %s' % (name if name == DEFAULT_NAME else '業務ルール（%s）' % name, text)
+def _reason(text):
+    return '%s: %s' % (DEFAULT_NAME, text)
 
 
 def _tokens(operation):
@@ -130,23 +129,23 @@ def _has_word(operation, words):
     return None
 
 
-def decide(tool_name, tool_input, rules, server='', name=DEFAULT_NAME):
-    """(判定, 理由)。判定は deny・ask・none。rules は business_rules.parse の結果。"""
+def decide(tool_name, tool_input, rules, server=''):
+    """(判定, 理由)。判定は deny・ask・none。rules は DEFAULT_RULES の形。"""
     text, _ = split_tool(tool_name, server)
     operation = str(tool_name or '').rsplit('__', 1)[-1]   # 語に分けるので、camelCase の形のまま
     if any(w in text for w in MAIL_WORDS) and _has_word(operation, MAIL_SEND_WORDS):
         mode = rules.get('mail_send')
         if mode == 'deny':
-            return DENY, _reason(name, 'メールの送信は「しない」です。送らずに、下書きか案として利用者に見せてください。')
+            return DENY, _reason('メールの送信は「しない」です。送らずに、下書きか案として利用者に見せてください。')
         if mode == 'ask':
-            return ASK, _reason(name, 'メールの送信は「確認してから」です。宛先と本文を利用者に見せて承認を得てください。')
+            return ASK, _reason('メールの送信は「確認してから」です。宛先と本文を利用者に見せて承認を得てください。')
         if mode == 'allowlist':
             found = recipients(tool_input)
             if not found:
-                return ASK, _reason(name, 'メールの送信は「許した宛先だけ」ですが、宛先を確かめられません。宛先と本文を利用者に見せて承認を得てください。')
+                return ASK, _reason('メールの送信は「許した宛先だけ」ですが、宛先を確かめられません。宛先と本文を利用者に見せて承認を得てください。')
             entries = rules.get('mail_allowed') or []
             if not all(allowed(a, entries) for a in found):
-                return DENY, _reason(name, 'メールの送信は「許した宛先だけ」です。許していない宛先が含まれるため送りません。利用者に伝えて、指示を待ってください。')
+                return DENY, _reason('メールの送信は「許した宛先だけ」です。許していない宛先が含まれるため送りません。利用者に伝えて、指示を待ってください。')
             return NONE, ''
         if mode == 'free':
             return NONE, ''
@@ -155,53 +154,45 @@ def decide(tool_name, tool_input, rules, server='', name=DEFAULT_NAME):
             if _has_word(operation, verbs):
                 mode = rules.get(key)
                 if mode == 'deny':
-                    return DENY, _reason(name, '予定の%sは「しない」です。実行せずに、提案として利用者に見せてください。' % label)
+                    return DENY, _reason('予定の%sは「しない」です。実行せずに、提案として利用者に見せてください。' % label)
                 if mode == 'ask':
-                    return ASK, _reason(name, '予定の%sは「確認してから」です。内容を利用者に見せて承認を得てください。' % label)
+                    return ASK, _reason('予定の%sは「確認してから」です。内容を利用者に見せて承認を得てください。' % label)
                 if mode == 'free':
                     return NONE, ''
                 break
     word = _has_word(operation, rules.get('tool_words') or [])
     if word:
-        return ASK, _reason(name, '取り消せない操作（操作名に「%s」を含む道具）です。実行の前に、内容を利用者に見せて承認を得てください。' % word)
+        return ASK, _reason('取り消せない操作（操作名に「%s」を含む道具）です。実行の前に、内容を利用者に見せて承認を得てください。' % word)
     return NONE, ''
 
 
 def load_rules(vault=None):
-    """(決まりの辞書, 出どころの名前)。初回設定が済んでいない（記憶フォルダが決まっていない・無い）ときは (None, '')。
-    順は、残っている business-rules.md、無ければ既定に config.json の "guard" を重ねたもの。"""
-    import business_rules
-    import vault_names
+    """決まりの辞書（既定に config.json の "guard" を重ねたもの）。初回設定が済んでいない（記憶フォルダが決まっていない・無い）ときは None。"""
     import work_config
     if vault is None:
         try:
             vault = work_config.vault_path()
         except work_config.VaultNotConfigured:
             if work_config.vault_access() != 'connector':
-                return None, ''
-    if vault is not None:
-        if not os.path.isdir(str(vault)):
-            return None, ''
-        names = vault_names.load(vault)
-        rules = business_rules.load(vault, names)
-        if rules is not None:
-            return rules, names.get(business_rules.KEY) or business_rules.DEFAULT_NAME
+                return None
+    if vault is not None and not os.path.isdir(str(vault)):
+        return None
     rules = dict(DEFAULT_RULES)
     local = work_config.load().get('guard')
     if isinstance(local, dict):
         for key, value in local.items():
             if key in rules and isinstance(value, type(rules[key])):
                 rules[key] = value
-    return rules, DEFAULT_NAME
+    return rules
 
 
 def evaluate(tool_name, tool_input, server='', vault=None):
     """(判定, 理由)。どんな失敗でも (none, '')。"""
     try:
-        rules, name = load_rules(vault)
+        rules = load_rules(vault)
         if rules is None:
             return NONE, ''
-        return decide(tool_name, tool_input, rules, server, name)
+        return decide(tool_name, tool_input, rules, server)
     except Exception:
         return NONE, ''
 

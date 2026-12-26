@@ -57,12 +57,11 @@ DIARY_LINE = re.compile(
 TAG = re.compile(r'^\[(不満|訂正)\]\s*')
 
 
-def diary_lines(text, extra=()):
+def diary_lines(text):
     """日記の本文から「ログ」節の行を読み、[{'start': 分, 'end': 分 or None, 'category': 分類 or '', 'tag': 印, 'body': 内容}, …]。
-    形は「- HH:MM〜HH:MM（分類）[不満|訂正] 話題 — 内容」。古い形「- HH:MM 内容」は end・category が空。時刻のおかしい行は読み飛ばす。
-    extra は、日記へまだ合流していない台帳のログの行（台帳モード）。"""
+    形は「- HH:MM〜HH:MM（分類）[不満|訂正] 話題 — 内容」。古い形「- HH:MM 内容」は end・category が空。時刻のおかしい行は読み飛ばす。"""
     found = []
-    for line in list(vault_tools.log_lines(text or '')) + list(extra):
+    for line in vault_tools.log_lines(text or ''):
         match = DIARY_LINE.match(line)
         if not match:
             continue

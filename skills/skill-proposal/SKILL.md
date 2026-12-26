@@ -21,7 +21,7 @@ description: スキル提案（旧名はAgent自己改善・自己改善の点�
 2. 直近7日の日記の `[不満]`・`[訂正]` の行、確認メモ（未解決と、見送り・解決済みの提案）、専用スキルの一覧
 3. 教訓カード（`.agent/skill-tests/` と、旧い `archive/skill-tests/` の `lesson.md`）
 
-会話で頼まれて、PCでコードを実行できるときだけ、次を補助に使ってよい（どれも読み取り専用。無くても上の手順で足りる）: `python -X utf8 scripts/growth_report.py --json --topics`（`topics` は直近3か月の依頼の一覧）、`scripts/lesson_index.py`（教訓カード）、`scripts/skill_budget.py`（説明文の長さの合計）。スクリプトはプラグインのフォルダの `scripts/` にある（見つからなければ `${CLAUDE_PLUGIN_ROOT}/scripts/`、`~/.gemini/config/plugins/personal-work-agent/scripts/`（Antigravity）、`~/.codex/plugins/cache/personal-work-agent/`（Codex）、`~/.cursor/plugins/local/personal-work-agent/`（Cursor）の下。Windows は `python` か `py -3`）。`dreaming` の拾い直しが会話ログを読めなかったときは、材料が日記の行だけになる（下の「記録を残す」に書く）。
+会話で頼まれて、PCでコードを実行できるときだけ、次を補助に使ってよい（読み取り専用。無くても上の手順で足りる）: `python -X utf8 scripts/growth_report.py --json --topics`（`topics` は直近3か月の依頼の一覧）。スクリプトはプラグインのフォルダの `scripts/` にある（見つからなければ `${CLAUDE_PLUGIN_ROOT}/scripts/`、`~/.gemini/config/plugins/personal-work-agent/scripts/`（Antigravity）、`~/.codex/plugins/cache/personal-work-agent/`（Codex）、`~/.cursor/plugins/local/personal-work-agent/`（Cursor）の下。Windows は `python` か `py -3`）。`dreaming` の拾い直しが会話ログを読めなかったときは、材料が日記の行だけになる（下の「記録を残す」に書く）。
 
 ## 見つける
 
@@ -32,7 +32,7 @@ description: スキル提案（旧名はAgent自己改善・自己改善の点�
 ## 提案する（1件だけ）
 
 - 一番効きそうな1件だけ。既にあるスキルで足りる依頼、確認メモに未解決の「スキル提案」があるとき、見送り・解決した案で新しい根拠が無いものは出さない
-- 利用者の決まり（好み設定・残っている `business-rules.md`）と案件の `rules.md` は利用者のもの。書き換えず、ぶつかる案も出さない
+- 利用者の決まり（好み設定）と案件の `rules.md` は利用者のもの。書き換えず、ぶつかる案も出さない
 - 「変えない」も正しい結論。根拠が弱ければ出さない
 - 説明文は短く（450文字まで）、使う場面の合図を狭くする案にする。説明文の合計が大きく増えるなら、増やす理由を書く
 - 確認メモの先頭へ `- YYYY-MM-DD [提案] スキル提案: 新しく作る／直す — 内容（根拠の日付と、効果の見込み） — 未解決` を1行足す。次の会話の開始時に利用者へ伝わる。人のいない実行では、ここで止めて承認を待つ

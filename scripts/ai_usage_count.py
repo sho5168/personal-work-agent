@@ -17,7 +17,6 @@ import sys
 from datetime import date, datetime, time, timedelta
 from pathlib import Path
 
-import ledger
 import vault_names
 import vault_settings
 import vault_tools
@@ -128,13 +127,6 @@ def collect(start_day, days=7, vault=None, user_rules=None, private_words=None, 
     if root is not None:
         names = vault_names.load(root)
         diary_dir = root / names['diary']
-        waiting = {}   # 台帳モード: 日記へまだ合流していないログの行（日付ごと）
-        if ledger.enabled(root, names):
-            every = ledger.read_atoms(root, names)
-            gone = ledger.superseded(every)
-            for atom in ledger.unfolded(root, names, kind='log', since=start_day.isoformat(), atoms=every):
-                if atom['id'] not in gone:
-                    waiting.setdefault(atom['date'], []).append(ledger.view_line(atom))
         for offset in range(days):
             day = start_day + timedelta(days=offset)
             path = diary_dir / (day.isoformat() + '.md')
@@ -143,7 +135,7 @@ def collect(start_day, days=7, vault=None, user_rules=None, private_words=None, 
             except OSError:
                 notes.append('日記を読めない日があります（%s）' % day.isoformat())
                 continue
-            blocks.extend(build_diary_blocks(day, diary_lines(text, waiting.get(day.isoformat(), ())), user_rules, private_words, known))
+            blocks.extend(build_diary_blocks(day, diary_lines(text), user_rules, private_words, known))
     blocks = [b for b in blocks if counts(b, uncounted)]
     if cut_hour is not None:      # 最初の日の cut_hour 時から、最後の日の cut_hour 時の前まで（始まりの時刻で分ける）
         low = day_start(start_day) + cut_hour * 3600
