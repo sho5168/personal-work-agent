@@ -2,7 +2,6 @@
 import re
 from pathlib import Path
 
-import business_rules
 import vault_names
 import vault_tools
 
@@ -21,7 +20,7 @@ def preference_line(folder_name, index_name='index.md'):
             % (folder_name, index_name))
 
 
-def template_sections(names, legacy_rules=None):
+def template_sections(names):
     """雛形の目次（templates/index.md）の2節を、起点ファイルの実名にして返す。"""
     text = (Path(__file__).resolve().parent.parent / 'templates' / 'index.md').read_bytes().decode('utf-8').replace('\r\n', '\n')
     start = text.index(READ_HEADING)
@@ -32,17 +31,13 @@ def template_sections(names, legacy_rules=None):
         body = body.replace(default, real)
     if names.get('settings_file'):
         body = body.replace('settings.md', Path(str(names['settings_file'])).name)
-    if legacy_rules:   # 以前の版の業務ルールが残る記憶フォルダだけ、フックの無い入口にも読ませる
-        lines = body.split('\n')
-        lines[1] += ' と %s' % legacy_rules
-        body = '\n'.join(lines)
     return body
 
 
-def add_sections(text, names, legacy_rules=None):
+def add_sections(text, names):
     """目次の本文に、無い節だけを最初の「## 」の前へ足して返す。足すものが無ければ None。元の行は変えない。"""
     have = [line.strip() for line in text.split('\n')]
-    blocks = re.split(r'(?m)^(?=## )', template_sections(names, legacy_rules))
+    blocks = re.split(r'(?m)^(?=## )', template_sections(names))
     missing = [b.rstrip() for b in blocks if b and b.split('\n', 1)[0].strip() not in have]
     if not missing:
         return None
@@ -114,8 +109,7 @@ def apply(vault):
     text = _read(index)
     if text is None:
         return
-    rules = business_rules.path(vault, names)
-    new = add_sections(text, names, rules.name if rules is not None else None)
+    new = add_sections(text, names)
     if new is not None:
         vault_tools.write_doc(index, new)
     boot = old_boot(vault)

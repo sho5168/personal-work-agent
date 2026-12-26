@@ -41,7 +41,7 @@
 | upkeep | 入口 | 更新のあと、既存の利用者の設定・登録を、いまの既定の形に保つ |
 | conductor | 入口 | 指揮の1枚（rules/AGENTS.md）を、Cursor の常時ルール・スキル using-personal-work-agent・フックの短い文にする |
 | memory_extension | 入口 | このプラグインだけの機能を、記憶の部分へ足す差し込み先 |
-| business_guard | 入口 | 道具（メール・予定など）の実行の直前の点検。プラグインの既定と config.json の guard（残っていれば business-rules.md）で、止める・確認を求める |
+| business_guard | 入口 | 道具（メール・予定など）の実行の直前の点検。プラグインの既定と config.json の guardで、止める・確認を求める |
 | source_check | 入口 | 応答の終わりの点検。Web を調べた答えに出典も「未確認」も無ければ、1回だけ差し戻す |
 | work_config | 土台 | 利用者ごとの設定（記憶フォルダの場所・入口）を読む |
 | agent_paths | 土台 | 記憶フォルダの中の置き場（paths）を決める |
@@ -53,7 +53,6 @@
 | vault_tools | 土台 | 点検・追記の道具が共有する小さな部品 |
 | vault_entry | 土台 | 目次の入口の2節を足し、旧い boot.md を案内に置き換える |
 | vault_names | 土台 | 設定ファイルから、起点ファイルとフォルダの実名を読む |
-| business_rules | 土台 | 以前の版の business-rules.md を読む |
 | vault_settings | 土台 | 設定ファイルの「機密の扱い」などの節を読む |
 | vault_format | 土台 | 記憶フォルダの形式の版を、1か所で決める |
 | vault_text | 土台 | 記憶フォルダの文章を読む・切る・囲む小さな道具 |
@@ -68,10 +67,7 @@
 | memory_compile | 記憶関連 | 記憶の原本から、引くための索引（端末ごとの SQLite。使えないときは .agent/build/index.json）と要約・地図（.agent/build/）を作る |
 | recall_index | 記憶関連 | 端末ごとの SQLite の索引（記憶フォルダの外）。memory_compile が差分で作り、memory_recall が読み取り専用で引く。無い・古いときの背景での作り直しの起動 |
 | memory_recall | 記憶関連 | 依頼ごとに、索引から関係しそうな行を最大3行だけ渡す |
-| ledger | 記憶関連 | 旧い台帳の行の読み方と、行の ID・置き換えの印 |
-| ledger_fold | 記憶関連 | 旧い台帳の行を決定ログ・日記へ移し、フォルダを .agent/backups/ へ移す |
 | conflict_merge | 記憶関連 | 同期の競合コピーを見つけて、合流の材料にする |
-| decisions_rollover | 記憶関連 | 古い決定ログの行を、月別ファイルへ移す |
 | diary_backfill | 記憶関連 | 日記にまだ無い会話を、拾い直しの材料として一覧にする |
 | vault_check | 記憶関連 | 記憶フォルダの構造の点検（読み取り専用） |
 | vault_frontmatter | 記憶関連 | テーマ別ファイルの冒頭の枠から、種類と関係を読む |
@@ -91,12 +87,10 @@
 | quiz | 学習支援 | 確認テストをローカル画面で出し、回答を検証して保存する |
 | work_skills | スキル開発 | 自作スキルの置き場（入口ごと）を返し、記憶フォルダに残る旧いスキルを知らせる |
 | growth_report | スキル開発 | 日記と決定ログから、週ごとの成長の数字を出す |
-| lesson_index | スキル開発 | 試験の記録にある教訓カード（lesson.md）を一覧にする（読み取り専用） |
-| skill_budget | スキル開発 | スキルの説明文の長さと合計、SKILL.md の行数を数え、多すぎれば警告する（読み取り専用） |
 
 ## スキル（skills/）
 
-front matter に `disable-model-invocation: true` を書いたスキルは、人が呼ぶだけ（モデルに毎回渡す一覧に入らない。`skill_budget` も合計に数えない）。ほかのスキル・指揮・フック・定期実行がモデルに呼ばせるスキルには付けない（`tests/test_manual_skills.py` が点検する）。いまの同梱のスキルには付けていない。
+front matter に `disable-model-invocation: true` を書いたスキルは、人が呼ぶだけ（モデルに毎回渡す一覧に入らない）。ほかのスキル・指揮・フック・定期実行がモデルに呼ばせるスキルには付けない（`tests/test_manual_skills.py` が点検する）。いまの同梱のスキルには付けていない。
 
 | 部品 | 柱 | 役目 |
 |---|---|---|

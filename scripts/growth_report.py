@@ -12,7 +12,6 @@
 - 繰り返された依頼: 日記のログの話題（「—」より前）が、同じ週に2回以上あるもの（`weeks[].repeated`）
 - 直近3か月の繰り返し: 今日を含む91日（13週）で2回以上の話題（`repeated_requests`。--weeks に関わらない）。月次の仕事も拾えるように、題の日付・期間の語（「10月の」「第3週の」「12/5」「先月」など）を除いて同じ仕事にまとめる（それ以外の数字は区別する）。旧い版が日記に残した [監査…] の行と、定期実行の記録の行は数えない
 - --topics: 直近3か月の依頼を1回だけのものも含めて `topics` に出す（新しい順。最大200）
-- 台帳モード（記憶フォルダに ledger/ がある）では、決定ログ・日記へまだ合流していない台帳の件も、同じに数える
 
 読み取り専用。記憶フォルダがローカルでないときは ok を false にして理由を出し、終了コード 1。
 """
@@ -23,7 +22,6 @@ import sys
 import unicodedata
 from datetime import timedelta
 
-import ledger
 import usage_categories
 import vault_names
 import vault_settings
@@ -95,7 +93,7 @@ def repeated_requests(diary_by_day, start, end, at_least=2):
         for line in diary_by_day[day]:
             if '[監査' in line or is_run_record_line(line):
                 continue
-            topic = topic_of(ledger.split_id(line)[0])   # 台帳の行の ^ID は題に含めない
+            topic = topic_of(line)
             if not topic:
                 continue
             group = groups.setdefault(topic_key(topic), {'topic': topic, 'times': 0, 'days': set()})
@@ -118,7 +116,9 @@ def read_lines(path):
 
 def decision_lines(root, names):
     """決定ログ（と月別ファイル）の「- YYYY-MM-DD …」の行 [(日付, 行)]。"""
-    files = ledger.decision_files(root, names)   # 記憶フォルダの外を指すリンクは読まない
+    monthly = vault_names.monthly_dir(names)
+    rels = [names['decisions']] + [(monthly / p.name).as_posix() for p in sorted((root / monthly).glob('*.md'))]
+    files = [p for p in (vault_names.safe_inside(root, r) for r in rels) if p is not None and p.is_file()]   # 記憶フォルダの外を指すリンクは読まない
     found = []
     for file in files:
         for line in read_lines(file):
@@ -183,21 +183,6 @@ def build(root, today, weeks=4, topics=False):
             except OSError:
                 continue
     decisions = decision_lines(root, names)
-    if ledger.enabled(root, names):
-        # 台帳モード: 決定ログ・日記へまだ合流していない件も数える（置き換えられた件は除く）
-        every = ledger.read_atoms(root, names)
-        gone = ledger.superseded(every)
-        for atom in ledger.unfolded(root, names, since=oldest.isoformat(), atoms=every):
-            if atom['id'] in gone:
-                continue
-            try:
-                day = vault_tools.parse_date(atom['date'])
-            except ValueError:
-                continue
-            if atom['kind'] == 'decision':
-                decisions.append((day, ledger.view_line(atom)))
-            elif oldest <= day <= today:
-                diary_by_day.setdefault(day, []).append(ledger.view_line(atom))
     rows = [count_week(a, b, diary_by_day, decisions) for a, b in week_ranges(today, weeks)]
     banned = vault_settings.load(root)['banned']
     if banned:      # 禁止語は、繰り返された依頼の話題にも出さない

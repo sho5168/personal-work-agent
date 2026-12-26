@@ -45,11 +45,11 @@ def fixture_names():
 
 
 def user_lines(vault):
-    """{相対パス: 空でない行の一覧}（利用者の .md。.agent/ と archive/migrations/ は除く。引き上げた旧い台帳 .agent/backups/ledger/ は数える）。"""
+    """{相対パス: 空でない行の一覧}（利用者の .md。.agent/ と archive/migrations/ は除く。）"""
     found = {}
     for path in sorted(Path(vault).rglob('*.md')):
         relative = path.relative_to(vault)
-        if (relative.parts[0] == '.agent' and relative.parts[:3] != ('.agent', 'backups', 'ledger')) or relative.parts[:2] == ('archive', 'migrations'):
+        if relative.parts[0] == '.agent' or relative.parts[:2] == ('archive', 'migrations'):
             continue
         found[relative.as_posix()] = [l.strip() for l in path.read_text(encoding='utf-8').splitlines() if l.strip()]
     return found
@@ -166,12 +166,8 @@ class UpgradeFromOldVersions(Base):
                 self.assertEqual(vault_format.read_format(self.vault), 1)
                 after = user_lines(self.vault)
                 for relative, lines in before.items():
-                    if relative.startswith('ledger/') and relative not in after:   # 0.91.0: 台帳は .agent/backups/ledger/ へ移る
-                        relative_after = '.agent/backups/' + relative
-                    else:
-                        relative_after = relative
-                    self.assertIn(relative_after, after, relative)
-                    remaining = list(after[relative_after])
+                    self.assertIn(relative, after, relative)
+                    remaining = list(after[relative])
                     for line in lines:
                         if line not in remaining and line.startswith('|'):
                             # 設定の表は「キー」の列が足される。元の行が、足された行の前半として残っていればよい

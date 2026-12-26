@@ -71,7 +71,7 @@ class VaultCheckSafeInside(Tmp):
         self.assertIsNone(report['index_lines']['lines'])
         self.assertEqual(report['review_open']['total'], 0)
 
-    def test_growth_report_uses_ledger_decision_files(self):
+    def test_growth_report_skips_decision_log_outside_the_vault(self):
         outside = self.root / 'outside.md'
         outside.write_text('- 2026-11-27 外の決定 [仕事] 内容\n', encoding='utf-8')
         vault = self.root / 'vault'

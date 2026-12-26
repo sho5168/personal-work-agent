@@ -9,8 +9,6 @@
 5. 日記の不満・訂正の印: 追記の道具には足さず、行の頭に「[不満] 」「[訂正] 」を付けた文を渡す（手順書 agent-core）
 6. 業務フォルダ（business_root）: 設定の paths.business_root があれば、それを案件の想起（recall_project）にも使う
 7. フックの部品（hook_components）: セッション開始の案件の手順文（データの区切りの外）。入口は one-memory の hook.py
-8. 以前の版の業務ルール（business-rules.md。新しくは作らない）: NAMES の「業務ルール」・ROOT_FILE_KEYS・rules_sections（残っていればセッション開始の文脈へ。データの区切りの外）・replaced_headings（旧い設定の節の要点を、ファイルがあれば入れない）。
-   実体は business_rules.py。道具を使う直前の点検は business_guard.py
 
 この module は import 時に標準ライブラリの re 以外を読み込まない（他の module と循環しないよう、必要なものは関数の中で import する）。
 """
@@ -20,15 +18,11 @@ import re
 NAMES = {
     'タスク管理ファイル': ('tasks', 'tasks.md'),
     'スキルフォルダ': ('skills', 'skills'),
-    '業務ルール': ('business_rules', 'business-rules.md'),
 }
 FOLDER_KEYS = ('skills',)        # 旧い置き場に残る手順書は、記憶ではないので索引に入れない
-ROOT_FILE_KEYS = ('tasks', 'business_rules')      # 直下に置いてよい（余計なファイルにしない）
+ROOT_FILE_KEYS = ('tasks',)      # 直下に置いてよい（余計なファイルにしない）
 # セッション開始の文脈に入れる設定の節
-KEY_HEADINGS = ('タスク管理ファイルの例外', '予定', 'メールの権限')   # 業務ルールのファイルが無いときの代わり（replaced_headings）
-BUSINESS_CAP = 2500          # セッション開始へ入れる業務ルールの文字数の上限
-BUSINESS_CAP_CODEX = 1500    # Codex は文脈全体を短く切るので、業務ルールも短く
-BUSINESS_MIN_CODEX = 700     # 約束や確認を足しても、業務ルールはこれより短くしない
+KEY_HEADINGS = ('タスク管理ファイルの例外', '予定', 'メールの権限')
 VAULT_FOLDER_NAME = 'Agent Memory'   # 新しく作るときの既定。旧い PersonalAgent が同じ場所にあれば、setup が使う（名前は変えない）
 
 
@@ -38,10 +32,10 @@ TAG_NOTE = '     不満・訂正は（分類）の後ろに [不満]・[訂正] 
 def additional_rules(names=None):
     """このプラグインの追加の約束（記憶の書く規則に足す短い注意）。詳しくは skills/agent-core。"""
     names = names or {}
-    return ('[追加の約束（%s）] 利用者のタスク管理ファイル（%s）は勝手に書き換えない（例外は、利用者が好み設定で許した範囲だけ。以前の版の %s や設定の「タスク管理ファイルの例外」が残っていれば、それも）。'
+    return ('[追加の約束（%s）] 利用者のタスク管理ファイル（%s）は勝手に書き換えない（例外は、利用者が好み設定で許した範囲だけ。設定の「タスク管理ファイルの例外」が残っていれば、それも）。'
             '利用者が不満を言った・訂正した・やり直しを頼んだときは、日記のログの行の（分類）の後ろに [不満] か [訂正] を付ける'
             '（追記の道具には、文の頭に付けて渡す。夜の拾い直しでも同じ）。専用スキルは記憶フォルダではなく、このPCのスキルの置き場に置く。詳しくは agent-core'
-            % (plugin_name(), names.get('tasks', 'tasks.md'), names.get('business_rules', 'business-rules.md')))
+            % (plugin_name(), names.get('tasks', 'tasks.md')))
 
 
 def plugin_name():
@@ -111,26 +105,8 @@ def _backfill_prompt(ctx):
 
 
 def rules_sections(vault, names, host):
-    """規則の側（データの区切りの外）へ足す文章。追加の約束、業務ルール（business-rules.md。利用者本人のファイルで、エージェントは書き換えない）。"""
-    import business_rules
-    import vault_settings
-    found = [additional_rules(names)]
-    # Codex は文脈全体が短いので、区切りの外に足した約束と確認の分だけ、業務ルールを短くする（記憶のデータの枠を減らさない）
-    cap = max(BUSINESS_CAP_CODEX - sum(len(s) for s in found), BUSINESS_MIN_CODEX) if host == 'codex' else BUSINESS_CAP
-    text = business_rules.injection(vault, names, cap=cap, plugin=plugin_name())
-    if text:
-        banned = vault_settings.load(vault)['banned']   # 禁止語は、ここでも伏せる
-        found.append(vault_settings.mask(text, banned) if banned else text)
-    return found
-
-
-def replaced_headings(vault):
-    """設定ファイルの節のうち、業務ルールのファイルがあるとき、要点を文脈へ入れない見出し（旧い設定の節は、ファイルが無いときの代わり）。"""
-    import business_rules
-    try:
-        return KEY_HEADINGS + ('取り消せない操作',) if business_rules.path(vault) is not None else ()
-    except Exception:
-        return ()
+    """規則の側（データの区切りの外）へ足す、追加の約束。"""
+    return [additional_rules(names)]
 
 
 def doctor_items(host):

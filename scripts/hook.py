@@ -9,7 +9,7 @@
   あわせて recall_index が、記憶の索引（端末ごとの SQLite）が無い・古いときだけ、memory_compile.py を背景で起動する（待たない・何も出さない）
 - prompt: UserPromptSubmit。部品は memory_recall（依頼ごとの先回りの記憶）
 - session-end: SessionEnd。内蔵の部品は無い
-- pre-tool: PreToolUse（Cursor は beforeMCPExecution）。MCP の道具の実行の直前の点検（business_guard。業務ルールの（guard）の欄だけ読む。部品の仕組みは使わない。
+- pre-tool: PreToolUse（Cursor は beforeMCPExecution）。MCP の道具の実行の直前の点検（business_guard。部品の仕組みは使わない。
   入口: claude-code・codex・cursor。Antigravity には無い）。決めないときは何も出さない（cursor は {}）。どの失敗でも通す
 - stop: Stop。部品は外側のプラグインのものだけ（副作用だけ）。そのあと、Web を調べた答えに出典が無いときの点検（source_check。入口: claude-code・codex）が、
   差し戻すときだけ {"decision": "block", "reason": 理由} を出す。どの失敗でも通す
@@ -80,22 +80,8 @@ def run_boot(ctx):
         return None
     if ctx.fmt == 'print':   # 手での読み込み（--print）。副作用なし（写しなどをしない）
         return memory_boot.memory_context(host=ctx.host, side_effects=False)
-    note = retire_ledger()   # 要点を作る前に、旧い台帳の行を決定ログ・日記へ移す
     text = memory_boot.combined(host=ctx.host, wrap=ctx.fmt == 'antigravity')
-    return SEPARATOR.join(t for t in (text, note) if t) if note else text
-
-
-def retire_ledger():
-    """旧い台帳（ledger/）が残っていれば引き上げる。知らせる1行か None。"""
-    try:
-        import memory_boot
-        state, vault = memory_boot.setup_state()
-        if state != 'ready' or vault is None:
-            return None
-        import ledger_fold
-        return ledger_fold.retire_quietly(vault)
-    except Exception:
-        return None
+    return text
 
 
 def run_upkeep(ctx):
