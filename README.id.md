@@ -195,7 +195,7 @@ Ini tata letak bawaan yang dibuat oleh pengaturan awal. Namanya bisa diubah pada
 | `index.md` | Daftar isi folder memori. Dibaca di awal percakapan dan hanya berkas yang diperlukan yang dibuka |
 | `decisions.md` (dan `decisions/` per bulan) | Satu baris untuk tiap keputusan, preferensi, atau "tolong ingat ini". Yang terbaru di atas. Baris lama dipindahkan ke berkas bulanan saat perapian malam |
 | `review-notes.md` | Kontradiksi, hal yang perlu dipastikan, dan usulan yang ditemukan perapian malam. Yang belum selesai ditanyakan pada pagi hari |
-| `GOAL.md` | Daftar tujuan (sumber acuan angka dan tenggat) |
+| `goal.md` | Daftar tujuan (sumber acuan angka dan tenggat) |
 | `tasks.md` | Tugas pengguna (agen tidak menulis ulang sembarangan) |
 | `diary/` | Catatan per hari (ringkasan dan bagian "Log"). Menjadi dasar hal yang dipelajari |
 | `profile/` | Hal tentang pekerjaan pribadi (cara kerja, preferensi, gaya kerja, orang yang terlibat) |
@@ -270,7 +270,7 @@ Bisa. Memori Anda berupa berkas di folder Anda sendiri, jadi Anda dapat terus me
 
 ## Status (pemeriksaan operasi)
 
-Versi 0.98.0. Repositori publik (lisensi MIT).
+Versi 0.99.0. Repositori publik (lisensi MIT).
 
 ## Lisensi
 

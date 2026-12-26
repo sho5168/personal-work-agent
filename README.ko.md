@@ -195,7 +195,7 @@ codex plugin add personal-work-agent@personal-work-agent
 | `index.md` | 기억 폴더의 목차. 대화 처음에 읽고 필요한 파일만 엶 |
 | `decisions.md`(및 월별 `decisions/`) | 결정한 일·취향·"기억해줘"의 한 줄. 최신 순. 오래된 줄은 밤 정리에서 월별 파일로 이동 |
 | `review-notes.md` | 밤 정리가 발견한 모순·확인·제안. 미해결 항목은 아침에 물음 |
-| `GOAL.md` | 목표 목록(숫자·기한의 원본) |
+| `goal.md` | 목표 목록(숫자·기한의 원본) |
 | `tasks.md` | 사용자의 작업(에이전트는 마음대로 고치지 않음) |
 | `diary/` | 날짜별 기록(요약과 "로그" 절). 학습의 바탕이 됨 |
 | `profile/` | 본인의 업무에 관한 것(진행 방식·취향·일하는 방식·관련된 사람) |
@@ -270,7 +270,7 @@ codex plugin add personal-work-agent@personal-work-agent
 
 ## 상태(동작 확인)
 
-버전 0.98.0. 공개 저장소(MIT 라이선스).
+버전 0.99.0. 공개 저장소(MIT 라이선스).
 
 ## 라이선스
 

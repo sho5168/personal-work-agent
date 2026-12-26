@@ -72,7 +72,7 @@ class MemoryLoop(SampleBase):
         names = vault_names.load(SAMPLE)
         self.assertEqual(names['settings_file'].name, 'settings.md')
         self.assertEqual((names['index'], names['decisions'], names['review'], names['goal'], names['tasks']),
-                         ('index.md', 'decisions.md', 'review-notes.md', 'GOAL.md', 'tasks.md'))
+                         ('index.md', 'decisions.md', 'review-notes.md', 'goal.md', 'tasks.md'))
         self.assertEqual(names['themes'], ['profile', 'work', 'research'])
 
 
@@ -136,7 +136,7 @@ class Shape(unittest.TestCase):
     def test_index_is_short_and_lists_every_folder_and_root_file(self):
         body = text('index.md')
         self.assertLessEqual(len(body.splitlines()), 40)
-        for name in ('settings.md', 'GOAL.md', 'decisions.md', 'review-notes.md', 'tasks.md', 'diary/', 'profile/', 'work/',
+        for name in ('settings.md', 'goal.md', 'decisions.md', 'review-notes.md', 'tasks.md', 'diary/', 'profile/', 'work/',
                      'research/', 'skills/'):
             self.assertIn(name, body)
 

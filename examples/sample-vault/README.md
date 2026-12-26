@@ -37,7 +37,7 @@ python3 -X utf8 scripts/doctor.py                  # 記憶フォルダの点検
 | [index.md](index.md) | 目次 |
 | [decisions.md](decisions.md) | 決定ログ（8行。新しい順、出どころつき） |
 | [review-notes.md](review-notes.md) | 確認メモ（未解決1件・解決済み1件） |
-| [GOAL.md](GOAL.md)・[tasks.md](tasks.md) | 目標とタスク |
+| [goal.md](goal.md)・[tasks.md](tasks.md) | 目標とタスク |
 | [diary/](diary/README.md) | 日記（5日分、「ログ」節つき） |
 | [profile/](profile/README.md) | 好み（日記のログから育つ） |
 | [work/](work/README.md) | 担当と、仕事の学び |

@@ -183,7 +183,7 @@ python -X utf8 scripts/setup.py
 - 폴더가 없으면 확인한 뒤에 만듭니다
 - `~/.work-agent/config.json`(환경 변수 `WORK_AGENT_CONFIG`로 위치를 바꿀 수 있음)을 `examples/config.example.json`을 바탕으로 만듭니다. 기존 설정은 확인 없이 고쳐 쓰지 않습니다
 - 기억 폴더에 첫 구성을 만듭니다. 없는 것만 만들고, 기존 파일은 덮어쓰지 않습니다
-  - 최상위: `settings.md`(`設定.md`가 이미 있으면 `settings.md`는 만들지 않음)·`index.md`·`decisions.md`·`review-notes.md`·`GOAL.md`
+  - 최상위: `settings.md`(`設定.md`가 이미 있으면 `settings.md`는 만들지 않음)·`index.md`·`decisions.md`·`review-notes.md`·`goal.md`
   - 폴더(각각 `README.md`가 있고, "경로｜어떤 파일인가" 표와 무엇을 두는지 한 문장이 붙음): `diary/`(오늘 일기 포함)·`profile/`(본인의 업무)·`work/`(업무)·`research/`(조사)
   - 틀은 `templates/`(폴더의 `README.md`는 `templates/folders/<이름>/`)
 - 대화 없이 할 때는 `python -X utf8 scripts/setup.py --vault <경로> --host claude-code --yes`. `--vault` 없이 `--yes`만 쓰면 위치를 고르지 않고 멈춥니다(위치는 사용자가 정합니다)
@@ -309,7 +309,7 @@ python3 -X utf8 -m unittest discover -s tests
 
 ## 상태(동작 확인)
 
-버전 0.98.0. 공개 저장소(MIT 라이선스).
+버전 0.99.0. 공개 저장소(MIT 라이선스).
 
 **동작하는 것**(자동 테스트로 확인. 테스트는 Linux의 Python 3.9·3.13과 Windows의 Python 3.13에서 실행됨)
 

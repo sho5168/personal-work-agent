@@ -199,7 +199,7 @@ codex plugin add personal-work-agent@personal-work-agent
 | `index.md` | 記憶フォルダの目次。会話の最初に読み、必要なファイルだけ開く |
 | `decisions.md`（と月別の `decisions/`） | 決めたこと・好み・「覚えて」の1行。新しい順。古い行は記憶整理で月別へ移る |
 | `review-notes.md` | 記憶整理が見つけた矛盾・確認・提案。未解決を朝に聞く |
-| `GOAL.md` | 目標の一覧（数字・期限の正本） |
+| `goal.md` | 目標の一覧（数字・期限の正本） |
 | `tasks.md` | 利用者のタスク（エージェントは勝手に書き換えない） |
 | `diary/` | 日ごとの記録（要約と「ログ」節）。学びの元になる |
 | `profile/` | 本人の仕事のこと（進め方・好み・働き方・関わる人） |
@@ -274,7 +274,7 @@ codex plugin add personal-work-agent@personal-work-agent
 
 ## 状態（動作確認）
 
-バージョン 0.98.0。公開リポジトリ（MIT ライセンス）。
+バージョン 0.99.0。公開リポジトリ（MIT ライセンス）。
 
 ## ライセンス
 

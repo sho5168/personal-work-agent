@@ -195,7 +195,7 @@ Es la estructura por defecto que crea la configuración inicial. Los nombres se 
 | `index.md` | Índice de la carpeta de memoria. Se lee al empezar la conversación y solo se abren los archivos necesarios |
 | `decisions.md` (y `decisions/` por meses) | Una línea por cada decisión, preferencia o «recuerda esto». Las más nuevas primero. Las líneas antiguas pasan a los archivos mensuales en el orden nocturno |
 | `review-notes.md` | Contradicciones, comprobaciones y propuestas que ha encontrado el orden nocturno. Por la mañana se pregunta lo que está sin resolver |
-| `GOAL.md` | Lista de objetivos (fuente de referencia de cifras y plazos) |
+| `goal.md` | Lista de objetivos (fuente de referencia de cifras y plazos) |
 | `tasks.md` | Tareas del usuario (el agente no las reescribe por su cuenta) |
 | `diary/` | Registro por días (resumen y sección «Registro»). Es la base de lo que se aprende |
 | `profile/` | Lo relativo al trabajo de la persona (forma de trabajar, preferencias, cómo trabaja, personas con las que se relaciona) |
@@ -270,7 +270,7 @@ Sí. Tu memoria son archivos en tu propia carpeta, así que puedes seguir usando
 
 ## Estado (comprobación de funcionamiento)
 
-Versión 0.98.0. Repositorio público (licencia MIT).
+Versión 0.99.0. Repositorio público (licencia MIT).
 
 ## Licencia
 

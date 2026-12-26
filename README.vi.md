@@ -195,7 +195,7 @@ Nguồn gốc của các quy tắc là `skills/agent-core/SKILL.md`.
 | `index.md` | Mục lục của thư mục bộ nhớ. Đọc lúc đầu cuộc trò chuyện và chỉ mở các tệp cần thiết |
 | `decisions.md` (và `decisions/` theo tháng) | Một dòng cho mỗi điều đã quyết, sở thích hoặc "hãy nhớ điều này". Mới nhất ở trên. Các dòng cũ chuyển sang tệp theo tháng khi sắp xếp buổi tối |
 | `review-notes.md` | Mâu thuẫn, điều cần xác nhận và đề xuất mà bước sắp xếp buổi tối tìm thấy. Phần chưa giải quyết được hỏi vào buổi sáng |
-| `GOAL.md` | Danh sách mục tiêu (nguồn gốc của số liệu và thời hạn) |
+| `goal.md` | Danh sách mục tiêu (nguồn gốc của số liệu và thời hạn) |
 | `tasks.md` | Công việc của người dùng (tác tử không tự ý sửa) |
 | `diary/` | Ghi chép theo ngày (tóm tắt và mục "Nhật ký"). Là nguồn của những điều học được |
 | `profile/` | Những điều về công việc của bản thân (cách làm việc, sở thích, thói quen làm việc, những người liên quan) |
@@ -270,7 +270,7 @@ Các lần chạy đăng ký trên đám mây vẫn chạy. Các lần chạy đ
 
 ## Tình trạng (xác nhận hoạt động)
 
-Phiên bản 0.98.0. Kho mã công khai (giấy phép MIT).
+Phiên bản 0.99.0. Kho mã công khai (giấy phép MIT).
 
 ## Giấy phép
 

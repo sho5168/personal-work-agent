@@ -183,7 +183,7 @@ python -X utf8 scripts/setup.py
 - फ़ोल्डर न हो तो पुष्टि के बाद बना दिया जाता है
 - `examples/config.example.json` के आधार पर `~/.work-agent/config.json` बनाता है (जगह पर्यावरण चर `WORK_AGENT_CONFIG` से बदली जा सकती है)। पहले से मौजूद सेटिंग बिना पुष्टि के दोबारा नहीं लिखी जाती
 - मेमोरी फ़ोल्डर में शुरुआती ढाँचा बनाता है। केवल वही बनाता है जो नहीं है, मौजूद फ़ाइलों को ओवरराइट नहीं करता
-  - मूल निर्देशिका में: `settings.md` (`設定.md` पहले से हो तो `settings.md` नहीं बनता) · `index.md` · `decisions.md` · `review-notes.md` · `GOAL.md`
+  - मूल निर्देशिका में: `settings.md` (`設定.md` पहले से हो तो `settings.md` नहीं बनता) · `index.md` · `decisions.md` · `review-notes.md` · `goal.md`
   - फ़ोल्डर (हर एक में `README.md`, जिसमें "पथ | कौन-सी फ़ाइल" की तालिका और एक वाक्य कि क्या रखा जाए): `diary/` (आज की डायरी सहित) · `profile/` (व्यक्ति के काम की बातें) · `work/` (काम) · `research/` (खोज-बीन)
   - टेम्पलेट `templates/` में हैं (फ़ोल्डरों की `README.md` `templates/folders/<नाम>/` में)
 - बिना संवाद के करना हो तो `python -X utf8 scripts/setup.py --vault <पथ> --host claude-code --yes`। `--vault` के बिना केवल `--yes` हो तो जगह चुनने के बजाय रुक जाता है (जगह आप तय करते हैं)
@@ -309,7 +309,7 @@ python3 -X utf8 -m unittest discover -s tests
 
 ## स्थिति (कार्य की जाँच)
 
-संस्करण 0.98.0। सार्वजनिक रिपॉज़िटरी (MIT लाइसेंस)।
+संस्करण 0.99.0। सार्वजनिक रिपॉज़िटरी (MIT लाइसेंस)।
 
 **जो चलता है** (स्वचालित परीक्षणों से पुष्ट। परीक्षण Linux के Python 3.9 · 3.13 और Windows के Python 3.13 पर चलते हैं)
 

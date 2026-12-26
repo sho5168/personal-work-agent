@@ -29,7 +29,7 @@ class SetupSelfTest(unittest.TestCase):
                 vault = base / 'my vault'
                 setup.run(str(vault), 'claude-code', assume_yes=True, out=lines.append)
                 assert work_config.vault_path() == vault, work_config.vault_path()
-                for name in ('index.md', 'decisions.md', 'review-notes.md', 'GOAL.md', 'settings.md'):
+                for name in ('index.md', 'decisions.md', 'review-notes.md', 'goal.md', 'settings.md'):
                     assert (vault / name).is_file(), name
                 for name in setup.STARTER_FOLDERS:
                     readme = (vault / name / 'README.md').read_text(encoding='utf-8')
