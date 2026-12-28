@@ -162,9 +162,9 @@ Am Ende der Ersteinrichtung wird die folgende Liste mit Nummern angezeigt. Sie w
 
 | Regelmäßiger Lauf | Standardtag und -zeit | Was er tut |
 |---|---|---|
-| Gedächtnis aufräumen | Täglich 3:00 (nur Cloud) | Überträgt Gelerntes aus dem Tagebuch, prüft Doppeltes und Widersprüche und baut das Inhaltsverzeichnis neu. Schlägt außerdem einmal pro Woche aus wiederholten Bitten einen eigenen Skill vor (Skill-Vorschläge) |
+| Gedächtnis aufräumen | Täglich 3:00 (nur Cloud) | Überträgt Gelerntes aus dem Tagebuch, prüft Doppeltes und Widersprüche und baut das Inhaltsverzeichnis neu. Schlägt außerdem einmal pro Woche aus wiederholten Bitten einen eigenen Skill vor (Skill-Vorschläge). Veraltete Entscheidungen werden zur Prüfung notiert |
 | Plan für heute | Werktage 8:30 | Wählt aus Kalender und Aufgaben im Gedächtnis nur aus, was Sie heute brauchen, und liefert es. Nennt auch Mails, die eine Handlung brauchen (nur lesend) |
-| Wöchentlicher Aktivitätsbericht | Freitags 17:00 | Macht aus der KI-Nutzung dieser Woche eine HTML-Seite |
+| Wöchentlicher Aktivitätsbericht | Freitags 17:00 | Macht aus der KI-Nutzung dieser Woche eine HTML-Seite, mit Listen, was entschieden und was erledigt wurde |
 
 ## Sicherheitsversprechen
 

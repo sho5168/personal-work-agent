@@ -162,9 +162,9 @@ Al final de la configuración inicial se muestra esta lista con números. Solo e
 
 | Ejecución programada | Día y hora por defecto | Qué hace |
 |---|---|---|
-| Orden de la memoria | Cada día 3:00 (solo en la nube) | Traslada lo aprendido del diario, revisa duplicados y contradicciones y reconstruye el índice. Además, una vez por semana propone una habilidad propia a partir de lo que pides una y otra vez (propuestas de habilidades) |
+| Orden de la memoria | Cada día 3:00 (solo en la nube) | Traslada lo aprendido del diario, revisa duplicados y contradicciones y reconstruye el índice. Además, una vez por semana propone una habilidad propia a partir de lo que pides una y otra vez (propuestas de habilidades). También señala las decisiones que han quedado desfasadas |
 | Plan de hoy | Días laborables 8:30 | Elige solo lo que necesitas hoy del calendario y de las tareas en memoria, y lo entrega. También lista los correos que piden acción (solo lectura) |
-| Informe semanal de actividad | Viernes 17:00 | Convierte el uso de IA de esta semana en una página HTML |
+| Informe semanal de actividad | Viernes 17:00 | Convierte el uso de IA de esta semana en una página HTML, con listas de lo decidido y lo terminado |
 
 ## Promesas de seguridad
 
