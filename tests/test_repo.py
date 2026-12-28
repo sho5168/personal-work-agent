@@ -208,7 +208,7 @@ class BriefingSkill(unittest.TestCase):
             with self.subTest(name=name):
                 self.assertIn(guide, self.read('skills/%s/SKILL.md' % name))
         self.assertIn('手順5（入れたあと）か手順4（見送り）', self.read('skills/briefing/SKILL.md'))
-        self.assertIn('`[不満]` か `[訂正]`', self.read('skills/agent-core/SKILL.md'))
+        self.assertIn('`[不満]` か `[訂正]`', self.read('rules/AGENTS.md'))
         self.assertIn('[不満]', self.read('scripts/memory_extension.py'))
         self.assertIn('briefing の手順で今日の予定を作って届けて', self.read('docs/scheduling.md'))
 
@@ -253,8 +253,8 @@ class MailCheckSkill(unittest.TestCase):
             with self.subTest(field=field):
                 self.assertIn(field, section)
         self.assertIn('mail-check の手順でメールを確認して', self.read('docs/scheduling.md'))
-        self.assertIn('mail-check', self.read('skills/agent-core/SKILL.md'))
-        self.assertIn('朝の「今日の予定」', self.read('skills/agent-core/SKILL.md'))
+        self.assertIn('mail-check', self.read('rules/AGENTS.md'))
+        self.assertIn('朝の「今日の予定」', self.read('rules/AGENTS.md'))
         self.assertIn('mail-check', self.read('skills/briefing/SKILL.md'))
         self.assertIn('メール（要対応）', self.read('skills/briefing/SKILL.md'))
 
@@ -415,11 +415,6 @@ class DomainModuleRemoved(unittest.TestCase):
                 found.append(rel)
         self.assertEqual(found, [])
 
-    def test_agent_core_ignores_the_old_table(self):
-        text = (ROOT / 'skills' / 'agent-core' / 'SKILL.md').read_text(encoding='utf-8')
-        self.assertIn('「分野モジュールの一覧」', text)
-        self.assertIn('読まない', text)
-
     def test_work_setup_does_not_ask_job_role(self):
         for rel in ('skills/work-setup/SKILL.md', 'commands/start.md', 'templates/settings-work.md',
                     'examples/sample-vault/work/README.md'):
@@ -490,7 +485,7 @@ class SchedulingViaDesktopApps(unittest.TestCase):
         for word in ('launchd', 'crontab', 'タスク スケジューラ', 'claude -p', 'StartCalendarInterval'):
             with self.subTest(word=word):
                 self.assertNotIn(word, text)
-        for relative in ('README.ja.md', 'README.md', 'skills/agent-core/SKILL.md'):
+        for relative in ('README.ja.md', 'README.md', 'rules/AGENTS.md'):
             with self.subTest(relative=relative):
                 self.assertNotIn('launchd', self.read(relative))
                 self.assertNotIn('claude -p', self.read(relative))

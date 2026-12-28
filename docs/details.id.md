@@ -211,10 +211,10 @@ Pembacaan log percakapan (untuk melengkapi buku harian) ditangani oleh `scripts/
 
 | host | Lokasi skill khusus | Konteks saat awal sesi | Membaca ulang log percakapan |
 |---|---|---|---|
-| `claude-code` | `~/.claude/skills` (jika ada `CLAUDE_CONFIG_DIR`, di bawahnya) | `hooks/hooks.json` milik plugin; jika hook tidak berjalan, membaca sendiri mengikuti `agent-core` | Bisa |
+| `claude-code` | `~/.claude/skills` (jika ada `CLAUDE_CONFIG_DIR`, di bawahnya) | `hooks/hooks.json` milik plugin; jika hook tidak berjalan, membaca sendiri mengikuti `using-personal-work-agent` | Bisa |
 | `antigravity` | `~/.gemini/config/skills` | `hooks.json` di direktori utama (sudah dikonfirmasi; aplikasi macOS). Jika tidak ada, membaca sendiri mengikuti `rules/AGENTS.md` | Tidak bisa |
-| `codex` | `~/.agents/skills` | `hooks/codex.json` (hanya jika pengguna sudah mempercayainya sekali). Jika tidak ada, membaca sendiri mengikuti `agent-core` | Bisa |
-| `cursor` | `~/.cursor/skills` | `hooks/cursor.json` (belum dicek di perangkat nyata). Jika tidak ada, membaca sendiri mengikuti `agent-core` | Tidak bisa |
+| `codex` | `~/.agents/skills` | `hooks/codex.json` (hanya jika pengguna sudah mempercayainya sekali). Jika tidak ada, membaca sendiri mengikuti `using-personal-work-agent` | Bisa |
+| `cursor` | `~/.cursor/skills` | `hooks/cursor.json` (belum dicek di perangkat nyata). Jika tidak ada, membaca sendiri mengikuti `using-personal-work-agent` | Tidak bisa |
 
 `memory_boot.py` menerima `--host <pintu masuk>` dan `--format <claude|antigravity|cursor>` (jika dihilangkan, host pada pengaturan). Pembacaan log percakapan hanya bisa di Claude Code dan Codex; di pintu masuk lain ia berhenti disertai alasan (`diary_backfill.py` mengembalikan `ok: false`) dan penulisan selama percakapan menjadi dasar.
 
@@ -243,7 +243,7 @@ Di aplikasi, tambahkan marketplace yang sama dari `/plugins` lalu pasang Persona
 
 Perbedaannya:
 
-- Hook awal sesi (`hooks/codex.json`) hanya bekerja jika dipasang manual di aplikasi desktop Codex, dan perlu menjawab "percayai" sekali di `/hooks`. Jika tidak dipercaya atau memakai CLI, agen mengikuti prosedur `agent-core` dan menjalankan sendiri `memory_boot.py --print --host codex` untuk membacanya. Konteks yang masuk lewat hook dipotong hingga sekitar 3000 karakter
+- Hook awal sesi (`hooks/codex.json`) hanya bekerja jika dipasang manual di aplikasi desktop Codex, dan perlu menjawab "percayai" sekali di `/hooks`. Jika tidak dipercaya atau memakai CLI, agen mengikuti prosedur `using-personal-work-agent` dan menjalankan sendiri `memory_boot.py --print --host codex` untuk membacanya. Konteks yang masuk lewat hook dipotong hingga sekitar 3000 karakter
 - Lokasi skill khusus adalah `~/.agents/skills`
 - Pemeriksaan dengan `python3 -X utf8 scripts/doctor.py --host codex`
 - Hook awal sesi menjalankan `scripts/hook.py`, yang menyampaikan prosedur proyek dan instruksi lain yang harus berada di luar batas data folder memori, terpisah dari isi folder. Hal yang sama berlaku untuk Claude Code, Cursor, Antigravity, dan jalur manual dengan `--print`
@@ -260,7 +260,7 @@ Buka kembali Cursor (atau jalankan "Developer: Reload Window" lewat perintah), l
 
 Perbedaannya:
 
-- Hook awal sesi (`hooks/cursor.json`) menyampaikan poin utama folder memori sebagai `additional_context`. Perilaku di sisi Cursor belum dicek di perangkat nyata. Jika tidak termuat, agen mengikuti prosedur `agent-core` dan menjalankan sendiri `hook.py session-start --host cursor --print` untuk membacanya
+- Hook awal sesi (`hooks/cursor.json`) menyampaikan poin utama folder memori sebagai `additional_context`. Perilaku di sisi Cursor belum dicek di perangkat nyata. Jika tidak termuat, agen mengikuti prosedur `using-personal-work-agent` dan menjalankan sendiri `hook.py session-start --host cursor --print` untuk membacanya
 - Lokasi skill khusus adalah `~/.cursor/skills`
 - Membaca ulang log percakapan (`diary_backfill.py`) hanya ada di Claude Code dan Codex
 
@@ -282,7 +282,6 @@ Perbedaannya:
   - `ai-usage` — menjadikan pemakaian AI untuk apa dan seberapa banyak dalam seminggu sebagai satu halaman HTML berbentuk jadwal dan diagram lingkaran per kategori (`scripts/ai_usage.py`. Isi percakapan tidak dimasukkan, berkas disimpan di `reports/` dalam folder memori (atau di PC ini jika tidak ada) dan tidak dikirim ke mana pun)
   - `setup` — pengaturan awal (wawancara awal). Memastikan folder memori baru atau sudah ada, pengguna memilih lokasi (disarankan di cloud), susunan awal dibuat, dan eksekusi berkala merapikan memori dipilih
   - `work-setup` — pengaturan lanjutan setelah `setup` (sebutan, daftar bernomor eksekusi berkala, alat, penanganan agenda dan surel). Menyambung dari `setup` tanpa berhenti
-  - `agent-core` — landasan peran dan janji agen (nada bicara · agenda · surel · tindakan yang tidak bisa dibatalkan · penanganan teks eksternal · kemampuan menukar pintu masuk)
   - `work` — prosedur per bidang (catatan pekerjaan). Nama dan tempat khusus ditentukan di berkas pengaturan. Ia juga mencari di memori proyek dan memeriksa pertentangan.
   - Penelusuran pekerjaan (tujuan koneksi obrolan · surel · agenda dipilih di pengaturan. Slack · Outlook hanyalah salah satu contoh, Google Chat · Gmail · Google Kalender dan lainnya juga dapat dipilih): `work`
   - Belajar sertifikasi: `study`
@@ -309,7 +308,7 @@ python3 -X utf8 -m unittest discover -s tests
 
 ## Status (pemeriksaan operasi)
 
-Versi 0.99.0. Repositori publik (lisensi MIT).
+Versi 0.100.0. Repositori publik (lisensi MIT).
 
 **Yang berjalan** (dipastikan dengan uji otomatis. Uji berjalan di Python 3.9 dan 3.13 pada Linux dan Python 3.13 pada Windows)
 

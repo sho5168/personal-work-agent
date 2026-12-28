@@ -211,10 +211,10 @@ La lecture des journaux de conversation (pour compléter le journal quotidien) e
 
 | host | Emplacement des skills personnelles | Contexte au début de la session | Relecture des journaux de conversation |
 |---|---|---|---|
-| `claude-code` | `~/.claude/skills` (s'il y a `CLAUDE_CONFIG_DIR`, en dessous) | le `hooks/hooks.json` du plugin ; si le hook ne s'exécute pas, il le lit lui-même en suivant `agent-core` | Possible |
+| `claude-code` | `~/.claude/skills` (s'il y a `CLAUDE_CONFIG_DIR`, en dessous) | le `hooks/hooks.json` du plugin ; si le hook ne s'exécute pas, il le lit lui-même en suivant `using-personal-work-agent` | Possible |
 | `antigravity` | `~/.gemini/config/skills` | `hooks.json` à la racine (vérifié ; application macOS). Sinon, il lit lui-même en suivant `rules/AGENTS.md` | Impossible |
-| `codex` | `~/.agents/skills` | `hooks/codex.json` (seulement si l'utilisateur a accordé sa confiance une fois). Sinon, il lit lui-même en suivant `agent-core` | Possible |
-| `cursor` | `~/.cursor/skills` | `hooks/cursor.json` (non vérifié sur machine réelle). Sinon, il lit lui-même en suivant `agent-core` | Impossible |
+| `codex` | `~/.agents/skills` | `hooks/codex.json` (seulement si l'utilisateur a accordé sa confiance une fois). Sinon, il lit lui-même en suivant `using-personal-work-agent` | Possible |
+| `cursor` | `~/.cursor/skills` | `hooks/cursor.json` (non vérifié sur machine réelle). Sinon, il lit lui-même en suivant `using-personal-work-agent` | Impossible |
 
 `memory_boot.py` accepte `--host <point d'entrée>` et `--format <claude|antigravity|cursor>` (par défaut, le host de la configuration). La lecture des journaux de conversation n'est possible que sur Claude Code et Codex ; sur les autres points d'entrée, il s'arrête en indiquant la raison (`diary_backfill.py` renvoie `ok: false`) et l'écriture pendant la conversation devient la base.
 
@@ -243,7 +243,7 @@ Dans l'app, ajoutez le même marketplace depuis `/plugins` et installez Personal
 
 Différences :
 
-- Le hook de début de session (`hooks/codex.json`) ne fonctionne que lorsqu'il est installé à la main dans l'app de bureau de Codex, et il faut répondre une fois « faire confiance » dans `/hooks`. Si vous ne faites pas confiance, ou en CLI, l'agent, en suivant la procédure `agent-core`, exécute lui-même `memory_boot.py --print --host codex` et le lit. Le contexte chargé par le hook est tronqué à environ 3000 caractères
+- Le hook de début de session (`hooks/codex.json`) ne fonctionne que lorsqu'il est installé à la main dans l'app de bureau de Codex, et il faut répondre une fois « faire confiance » dans `/hooks`. Si vous ne faites pas confiance, ou en CLI, l'agent, en suivant la procédure `using-personal-work-agent`, exécute lui-même `memory_boot.py --print --host codex` et le lit. Le contexte chargé par le hook est tronqué à environ 3000 caractères
 - Les skills personnelles vont dans `~/.agents/skills`
 - La vérification se fait avec `python3 -X utf8 scripts/doctor.py --host codex`
 - Le hook de début de session lance `scripts/hook.py`, qui remet les procédures du projet et d'autres consignes devant rester hors de la frontière de données du dossier de mémoire, séparément de son contenu. Il en va de même pour Claude Code, Cursor, Antigravity et la voie manuelle avec `--print`
@@ -260,7 +260,7 @@ Rouvrez Cursor (ou exécutez « Developer: Reload Window » par la commande) et,
 
 Différences :
 
-- Le hook de début de session (`hooks/cursor.json`) transmet l'essentiel du dossier de mémoire sous forme d'`additional_context`. Le comportement côté Cursor n'est pas vérifié sur machine réelle. S'il n'est pas chargé, l'agent, en suivant la procédure `agent-core`, exécute lui-même `hook.py session-start --host cursor --print` et le lit
+- Le hook de début de session (`hooks/cursor.json`) transmet l'essentiel du dossier de mémoire sous forme d'`additional_context`. Le comportement côté Cursor n'est pas vérifié sur machine réelle. S'il n'est pas chargé, l'agent, en suivant la procédure `using-personal-work-agent`, exécute lui-même `hook.py session-start --host cursor --print` et le lit
 - Les skills personnelles vont dans `~/.cursor/skills`
 - Relire les journaux de conversation (`diary_backfill.py`) ne fonctionne que sur Claude Code et Codex
 
@@ -282,7 +282,6 @@ Différences :
   - `ai-usage` — transforme en une seule page HTML, sous forme d'agenda et de diagrammes circulaires par catégorie, à quoi et combien l'IA a été utilisée pendant une semaine (`scripts/ai_usage.py`. Ne contient pas le contenu des conversations, le fichier est enregistré dans `reports/` du dossier mémoire (sinon sur ce PC) et n'est envoyé nulle part)
   - `setup` — configuration initiale (entretien de départ). Confirme si le dossier de mémoire est nouveau ou existant, l'utilisateur choisit l'emplacement (le cloud est recommandé), l'organisation initiale est créée et l'exécution planifiée de rangement de la mémoire est choisie
   - `work-setup` — la configuration qui suit `setup` (comment vous appeler, la liste numérotée des exécutions planifiées, outils, traitement de l'agenda et des e-mails). Elle enchaîne depuis `setup` sans s'arrêter
-  - `agent-core` — la base du rôle et des engagements de l'agent (ton, agenda, e-mail, actions irréversibles, traitement du texte externe, interchangeabilité des points d'entrée)
   - `work` — procédures par domaine (enregistrement du travail). Les noms et lieux propres se décident dans le fichier de configuration. Il cherche aussi dans la mémoire du projet et vérifie les contradictions.
   - Suivi du travail (la destination de connexion du chat, de l'e-mail et de l'agenda se choisit dans la configuration. Slack et Outlook ne sont qu'un exemple ; on peut aussi choisir Google Chat, Gmail, Google Agenda, etc.) : `work`
   - Étude des certifications : `study`
@@ -309,7 +308,7 @@ python3 -X utf8 -m unittest discover -s tests
 
 ## État (vérification du fonctionnement)
 
-Version 0.99.0. Dépôt public (licence MIT).
+Version 0.100.0. Dépôt public (licence MIT).
 
 **Ce qui fonctionne** (vérifié par des tests automatiques. Les tests s'exécutent avec Python 3.9 et 3.13 sous Linux et Python 3.13 sous Windows)
 

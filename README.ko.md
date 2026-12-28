@@ -176,7 +176,7 @@ codex plugin add personal-work-agent@personal-work-agent
 - **규칙은 메모리에 두지 않고, 위험한 작업은 도구를 실행하기 직전에 점검합니다**: 되돌릴 수 없는 작업 전 확인 같은 공통 규칙은 플러그인이 가지고 있습니다. 메일을 보낼 수 있는 상대 같은 사용자별 규칙은 앱의 환경설정(지침)에 적습니다. PC에서는 MCP 도구(메일, 일정 등)를 실행하기 직전에 훅이 차단하거나 확인을 요청합니다(Claude Code, Codex, Cursor. 안전장치일 뿐 완전한 보안 경계는 아닙니다)
 - **기억 폴더에는 기록과 문서만**: 코드(스크립트·프로그램)는 두지 않습니다. 직접 만든 스킬도 기억 폴더가 아니라 그 PC의 스킬 위치에 둡니다
 
-규칙의 원본은 `skills/agent-core/SKILL.md`입니다.
+규칙의 원본은 `rules/AGENTS.md`입니다.
 
 ## 기억 폴더의 내용
 
@@ -270,7 +270,7 @@ codex plugin add personal-work-agent@personal-work-agent
 
 ## 상태(동작 확인)
 
-버전 0.99.0. 공개 저장소(MIT 라이선스).
+버전 0.100.0. 공개 저장소(MIT 라이선스).
 
 ## 라이선스
 

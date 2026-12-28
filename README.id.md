@@ -176,7 +176,7 @@ Di akhir pengaturan awal, daftar di bawah ditampilkan dengan nomor. Anda cukup m
 - **Aturan tidak disimpan di memori, dan operasi berisiko diperiksa tepat sebelum alat dijalankan**: plugin membawa aturan yang berlaku untuk semua orang, seperti konfirmasi sebelum tindakan yang tidak bisa dibatalkan. Aturan pribadi Anda, seperti siapa yang boleh dikirimi email, ditulis di preferensi (instruksi) aplikasi. Di PC, hook memblokir atau meminta konfirmasi sebelum alat MCP (email, kalender, dll.) berjalan (Claude Code, Codex, Cursor; ini pagar pengaman, bukan batas keamanan penuh)
 - **Folder memori hanya berisi catatan dan dokumen**: tanpa kode (skrip atau program). Skill buatan sendiri juga tidak disimpan di sana, melainkan di lokasi skill pada PC Anda
 
-Sumber acuan aturan adalah `skills/agent-core/SKILL.md`.
+Sumber acuan aturan adalah `rules/AGENTS.md`.
 
 ## Isi folder memori
 
@@ -270,7 +270,7 @@ Bisa. Memori Anda berupa berkas di folder Anda sendiri, jadi Anda dapat terus me
 
 ## Status (pemeriksaan operasi)
 
-Versi 0.99.0. Repositori publik (lisensi MIT).
+Versi 0.100.0. Repositori publik (lisensi MIT).
 
 ## Lisensi
 

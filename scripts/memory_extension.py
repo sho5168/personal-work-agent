@@ -6,7 +6,7 @@
 2. タスク管理ファイル（tasks.md）: NAMES の「タスク管理ファイル」・ROOT_FILE_KEYS・KEY_HEADINGS・starter_text（目次の行・設定の節）・starter_files（空の一覧を無いときだけ作る）
 3. 接続先（services: チャット・メール・予定）: add_arguments・prepare_setup（setup.py --chat/--mail/--calendar）。実体は agent_services.py
 4. AI利用の分類: 設定の節は旧い見出し「AI利用の分類」も読む（usage_categories の互換）。実体は ai_usage_count.py
-5. 日記の不満・訂正の印: 追記の道具には足さず、行の頭に「[不満] 」「[訂正] 」を付けた文を渡す（手順書 agent-core）
+5. 日記の不満・訂正の印: 追記の道具には足さず、行の頭に「[不満] 」「[訂正] 」を付けた文を渡す（rules/AGENTS.md の「守ること」）
 6. 業務フォルダ（business_root）: 設定の paths.business_root があれば、それを案件の想起（recall_project）にも使う
 7. フックの部品（hook_components）: セッション開始の案件の手順文（データの区切りの外）。入口は one-memory の hook.py
 
@@ -30,11 +30,11 @@ TAG_NOTE = '     不満・訂正は（分類）の後ろに [不満]・[訂正] 
 
 
 def additional_rules(names=None):
-    """このプラグインの追加の約束（記憶の書く規則に足す短い注意）。詳しくは skills/agent-core。"""
+    """このプラグインの追加の約束（記憶の書く規則に足す短い注意）。全文は rules/AGENTS.md の「守ること」。"""
     names = names or {}
     return ('[追加の約束（%s）] 利用者のタスク管理ファイル（%s）は勝手に書き換えない（例外は、利用者が好み設定で許した範囲だけ。設定の「タスク管理ファイルの例外」が残っていれば、それも）。'
             '利用者が不満を言った・訂正した・やり直しを頼んだときは、日記のログの行の（分類）の後ろに [不満] か [訂正] を付ける'
-            '（追記の道具には、文の頭に付けて渡す。夜の拾い直しでも同じ）。専用スキルは記憶フォルダではなく、このPCのスキルの置き場に置く。詳しくは agent-core'
+            '（追記の道具には、文の頭に付けて渡す。夜の拾い直しでも同じ）。専用スキルは記憶フォルダではなく、このPCのスキルの置き場に置く'
             % (plugin_name(), names.get('tasks', 'tasks.md')))
 
 

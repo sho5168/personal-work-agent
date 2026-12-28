@@ -94,7 +94,6 @@ front matter に `disable-model-invocation: true` を書いたスキルは、人
 
 | 部品 | 柱 | 役目 |
 |---|---|---|
-| agent-core | 土台 | どの会話でも守る役割と約束（口調・権限・安全） |
 | using-personal-work-agent | 入口 | 指揮の1枚（rules/AGENTS.md）から作る、フックが働かない入口向けの手順（生成物） |
 | setup | 入口 | 初回設定と定期実行の設定の手順 |
 | work-setup | 入口 | 初回設定のあとに続く、仕事向けの追加の設定の手順 |

@@ -211,10 +211,10 @@ python -X utf8 scripts/setup.py
 
 | host | 专属技能的存放位置 | 会话开始时的上下文 | 对话日志的补读 |
 |---|---|---|---|
-| `claude-code` | `~/.claude/skills`（有 `CLAUDE_CONFIG_DIR` 时在其下） | 插件的 `hooks/hooks.json`。钩子没有运行时，按照 `agent-core` 自己读取 | 可以 |
+| `claude-code` | `~/.claude/skills`（有 `CLAUDE_CONFIG_DIR` 时在其下） | 插件的 `hooks/hooks.json`。钩子没有运行时，按照 `using-personal-work-agent` 自己读取 | 可以 |
 | `antigravity` | `~/.gemini/config/skills` | 根目录的 `hooks.json`（已确认。macOS 应用）。没有时按照 `rules/AGENTS.md` 自己读取 | 不可以 |
-| `codex` | `~/.agents/skills` | `hooks/codex.json`（仅在用户信任一次后生效）。没有时按照 `agent-core` 自己读取 | 可以 |
-| `cursor` | `~/.cursor/skills` | `hooks/cursor.json`（尚未实机验证）。没有时按 `agent-core` 自己读取 | 不能 |
+| `codex` | `~/.agents/skills` | `hooks/codex.json`（仅在用户信任一次后生效）。没有时按照 `using-personal-work-agent` 自己读取 | 可以 |
+| `cursor` | `~/.cursor/skills` | `hooks/cursor.json`（尚未实机验证）。没有时按 `using-personal-work-agent` 自己读取 | 不能 |
 
 `memory_boot.py` 接受 `--host <入口>` 和 `--format <claude|antigravity|cursor>`（省略时用设置中的 host）。对话日志的读取只有 Claude Code 和 Codex 能做，其他入口会附上理由停止（`diary_backfill.py` 返回 `ok: false`），以对话中的写入为基本方式。
 
@@ -243,7 +243,7 @@ codex plugin add personal-work-agent@personal-work-agent
 
 不同之处：
 
-- 会话开始的钩子（`hooks/codex.json`），只有在 Codex 桌面应用中手动安装时才起作用，并且需要在 `/hooks` 中回答一次"信任"。不信任或使用 CLI 时，智能体按照 `agent-core` 操作手册，自己运行 `memory_boot.py --print --host codex` 来读取。通过钩子载入的上下文会被截断到约 3000 个字符
+- 会话开始的钩子（`hooks/codex.json`），只有在 Codex 桌面应用中手动安装时才起作用，并且需要在 `/hooks` 中回答一次"信任"。不信任或使用 CLI 时，智能体按照 `using-personal-work-agent` 操作手册，自己运行 `memory_boot.py --print --host codex` 来读取。通过钩子载入的上下文会被截断到约 3000 个字符
 - 专属技能的存放位置是 `~/.agents/skills`
 - 检查用 `python3 -X utf8 scripts/doctor.py --host codex`
 - 会话开始的钩子会运行 `scripts/hook.py`，把项目的操作手册等必须放在记忆文件夹数据边界之外的指示，与文件夹内容分开送达。Claude Code、Cursor、Antigravity 和手动的 `--print` 路径也一样
@@ -260,7 +260,7 @@ git clone https://github.com/sho5168/personal-work-agent ~/.cursor/plugins/local
 
 不同之处：
 
-- 会话开始的钩子（`hooks/cursor.json`）会把记忆文件夹的要点作为 `additional_context` 传入。Cursor 一侧的行为尚未实机验证。如果没有传入，智能体会按 `agent-core` 的操作手册自己运行 `hook.py session-start --host cursor --print` 来读取
+- 会话开始的钩子（`hooks/cursor.json`）会把记忆文件夹的要点作为 `additional_context` 传入。Cursor 一侧的行为尚未实机验证。如果没有传入，智能体会按 `using-personal-work-agent` 的操作手册自己运行 `hook.py session-start --host cursor --print` 来读取
 - 专属技能的存放位置是 `~/.cursor/skills`
 - 重新读取对话日志（`diary_backfill.py`）仅限 Claude Code 和 Codex
 
@@ -282,7 +282,6 @@ git clone https://github.com/sho5168/personal-work-agent ~/.cursor/plugins/local
   - `ai-usage` — 把一周内在什么事上花了多少 AI 的情况，做成日程表形式加按类别的饼图的一页 HTML（`scripts/ai_usage.py`。不包含对话内容，文件保存在记忆文件夹的 `reports/`（没有时保存在本机），不会向外发送）
   - `setup` — 首次设置（初始访谈）。确认记忆文件夹是"新建"还是"已有"，由用户选择位置（推荐放在云端），创建最初的结构，并选择记忆整理的定期任务
   - `work-setup` — 接在 `setup` 之后的设置（称呼・定期任务清单・工具・日程和邮件的处理方式）。从 `setup` 不停顿地接续
-  - `agent-core` — 智能体的角色和约定的基础（语气・日程・邮件・无法撤销的操作・外部正文的处理・入口的可替换性）
   - `work` — 按领域划分的操作手册（工作记录）。专有名称和位置由设置文件决定。还会检索项目的记忆，并确认有没有矛盾。
   - 工作跟进（聊天・邮件・日程的连接目标在设置中选择。Slack・Outlook 只是例子之一，也可以选 Google Chat・Gmail・Google 日历等）：`work`
   - 资格学习：`study`
@@ -309,7 +308,7 @@ python3 -X utf8 -m unittest discover -s tests
 
 ## 状态（运行验证）
 
-版本 0.99.0。公开仓库（MIT 许可证）。
+版本 0.100.0。公开仓库（MIT 许可证）。
 
 **可以运行的部分**（由自动测试验证。测试在 Linux 的 Python 3.9・3.13 和 Windows 的 Python 3.13 上运行）
 

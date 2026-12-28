@@ -32,13 +32,13 @@ personal-work-agent（このプラグイン。外側）⊃ [one-memory](https://
 7. フックの部品（差し込み口 `hook_components`）: セッション開始の案件の手順文（データの区切りの外）。フックの定義ファイル（`hooks/hooks.json`・`codex.json`・`cursor.json`・ルートの `hooks.json`）は、イベントごとに one-memory の `scripts/hook.py` を1つだけ呼ぶ。手で読むときは `hook.py session-start --host <入口> --print`（素の文。案件の手順文を先頭に付ける）
 8. 決まりは記憶フォルダに置かない。誰にでも共通の決まりは `rules/AGENTS.md` と手順書、利用者ごとの決まりはアプリの好み設定。道具を使う直前の点検（`scripts/business_guard.py`。`hook.py pre-tool`。Claude Code・Codex の `PreToolUse`、Cursor の `beforeMCPExecution`。Antigravity には無い）は、プラグインの既定（`DEFAULT_RULES`）に `~/.work-agent/config.json` の `guard` を重ねて判定する。点検は手すりで、安全の境界のすべてではない（どの失敗でも通す）。別に、応答の終わりの点検（`scripts/source_check.py`。`hook.py stop`。Claude Code・Codex の `Stop`）が、Web を調べた答えに出典も「未確認」も無いとき、1回だけ差し戻す（これも手すり）
 
-仕事のエージェント向けの追加の設定は `skills/work-setup`（記憶の `setup` のあとに続けて行う）、役割と約束は `skills/agent-core`（記憶の土台 `memory-core` に足す分だけ）が持つ。
+仕事のエージェント向けの追加の設定は `skills/work-setup`（記憶の `setup` のあとに続けて行う）、役割と約束は `rules/AGENTS.md`（指揮の1枚）が持つ。
 
 ## パーツ
 
 | パーツ | どこにあるか | 何のためにあるか |
 |---|---|---|
-| 基本の行動 | `skills/agent-core` | どの会話でも守る、エージェントの人格と約束の土台。口調、予定・メールの権限の境界、勝手に変えないもの、専門モジュールの呼び方だけを持つ（機能ごとの詳しい手順は、それぞれの手順書が持つ） |
+| 基本の行動 | `rules/AGENTS.md` | どの会話でも守る、エージェントの人格と約束の土台。口調、予定・メールの権限の境界、勝手に変えないもの、手順書の使い所を持つ（機能ごとの詳しい手順は、それぞれの手順書が持つ） |
 | 記憶の作法 | `skills/memory-conventions` | 記憶を、どこに・どう書き・どの順に読むかの唯一の決まり。ほかの記憶の手順はすべてこれに従う |
 | 記憶の手順 | `skills/memory-conventions`（目次の作り方）・`dreaming`、`scripts/vault_check.py` | 目次を保ち、記憶整理で日々の記録を長期の記憶へ移す |
 | 専用のスキル | `scripts/work_skills.py`、`skills/skill-proposal`・`skill-template` | 利用者専用のスキルは、そのPCのスキルの置き場に置く（プラグインにも記憶フォルダにも置かない） |

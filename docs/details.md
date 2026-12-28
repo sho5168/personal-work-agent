@@ -226,10 +226,10 @@ Reading conversation logs (for diary backfill) is handled by `scripts/work_host.
 
 | host | Where personal skills go | Session-start context | Conversation-log backfill |
 |---|---|---|---|
-| `claude-code` | `~/.claude/skills` (under `CLAUDE_CONFIG_DIR` if set) | the plugin's `hooks/hooks.json`; if the hook does not run, the agent reads it itself following `agent-core` | Yes |
+| `claude-code` | `~/.claude/skills` (under `CLAUDE_CONFIG_DIR` if set) | the plugin's `hooks/hooks.json`; if the hook does not run, the agent reads it itself following `using-personal-work-agent` | Yes |
 | `antigravity` | `~/.gemini/config/skills` | root `hooks.json` (confirmed; macOS app); otherwise the agent reads it itself following `rules/AGENTS.md` | No |
-| `codex` | `~/.agents/skills` | `hooks/codex.json` (only after the user trusts it once); otherwise the agent reads it itself following `agent-core` | Yes |
-| `cursor` | `~/.cursor/skills` | `hooks/cursor.json` (unverified on a real machine); otherwise the agent follows `agent-core` and reads it itself | No |
+| `codex` | `~/.agents/skills` | `hooks/codex.json` (only after the user trusts it once); otherwise the agent reads it itself following `using-personal-work-agent` | Yes |
+| `cursor` | `~/.cursor/skills` | `hooks/cursor.json` (unverified on a real machine); otherwise the agent follows `using-personal-work-agent` and reads it itself | No |
 
 `memory_boot.py` accepts `--host <entrance>` and `--format <claude|antigravity|cursor>` (default: the configured host). Reading conversation logs works on Claude Code and Codex only; on other entrances it stops with a reason (`diary_backfill.py` returns `ok: false`) and writing during the conversation is the baseline.
 
@@ -258,7 +258,7 @@ In the app, add the same marketplace from `/plugins` and install Personal Work A
 
 Differences:
 
-- The session-start hook (`hooks/codex.json`) only runs for manual installs in the Codex desktop app, and the user must trust it once in `/hooks`. Otherwise (or on the CLI) the agent follows the `agent-core` skill and runs `memory_boot.py --print --host codex` itself. Context injected by the hook is capped at about 3000 characters
+- The session-start hook (`hooks/codex.json`) only runs for manual installs in the Codex desktop app, and the user must trust it once in `/hooks`. Otherwise (or on the CLI) the agent follows the `using-personal-work-agent` skill and runs `memory_boot.py --print --host codex` itself. Context injected by the hook is capped at about 3000 characters
 - Personal skills go in `~/.agents/skills`
 - Health check: `python3 -X utf8 scripts/doctor.py --host codex`
 - The session-start hook runs `scripts/hook.py`, which delivers project procedures and other instructions that must sit outside the memory folder's data boundary, separately from the folder's contents. The same applies to Claude Code, Cursor, Antigravity and the manual `--print` path
@@ -275,7 +275,7 @@ Restart Cursor (or run "Developer: Reload Window"), then start a new chat and sa
 
 Differences:
 
-- The session-start hook (`hooks/cursor.json`) passes the memory folder's key points as `additional_context`. How Cursor handles it is unverified on a real machine. If nothing is injected, the agent follows the `agent-core` skill and runs `hook.py session-start --host cursor --print` itself
+- The session-start hook (`hooks/cursor.json`) passes the memory folder's key points as `additional_context`. How Cursor handles it is unverified on a real machine. If nothing is injected, the agent follows the `using-personal-work-agent` skill and runs `hook.py session-start --host cursor --print` itself
 - Your own personal skills go in `~/.cursor/skills`
 - Re-reading conversation logs (`diary_backfill.py`) works only on Claude Code and Codex
 
@@ -297,7 +297,6 @@ Differences:
   - `ai-usage` — turns a week of AI use into one HTML figure: a calendar-style week view and a per-category pie chart (`scripts/ai_usage.py`; no conversation content in the figure, and the file is saved in the memory folder's `reports/` (or on this PC if there is none) and is not sent anywhere)
   - `setup` — first-time setup (the initial interview). The user picks the memory folder location (a cloud location is recommended), the initial structure is created, and the memory-tidying schedule is chosen (a new folder is named `Agent Memory`)
   - `work-setup` — the setup that follows `setup` (how to address you, the numbered list of scheduled runs, tools, how calendar and email are handled). It continues from `setup` without stopping
-  - `agent-core` — the foundation of the agent's role and promises (tone, calendar, email, irreversible actions, how to treat external text, interchangeable entry points)
   - `work` — domain procedures (keeping work records). Names and places specific to you come from the settings file. It also searches project memory and checks for conflicts.
   - Work follow-up (chat, email, and calendar connections are chosen in settings — Slack and Outlook are just examples; Google Chat, Gmail, and Google Calendar work too): `work`
   - Exam study: `study`
@@ -324,7 +323,7 @@ python3 -X utf8 -m unittest discover -s tests
 
 ## Status
 
-Version 0.99.0. Public repository (MIT License).
+Version 0.100.0. Public repository (MIT License).
 
 **Working** (verified by automated tests, which run on Linux with Python 3.9 and 3.13, and on Windows with Python 3.13):
 

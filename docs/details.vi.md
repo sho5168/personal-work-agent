@@ -211,10 +211,10 @@ Việc đọc nhật ký trò chuyện (để bổ sung nhật ký ngày) do `sc
 
 | host | Nơi đặt skill riêng | Ngữ cảnh khi bắt đầu phiên | Đọc lại nhật ký trò chuyện |
 |---|---|---|---|
-| `claude-code` | `~/.claude/skills` (nếu có `CLAUDE_CONFIG_DIR` thì nằm dưới đó) | `hooks/hooks.json` của plugin; nếu hook không chạy thì tự đọc theo `agent-core` | Được |
+| `claude-code` | `~/.claude/skills` (nếu có `CLAUDE_CONFIG_DIR` thì nằm dưới đó) | `hooks/hooks.json` của plugin; nếu hook không chạy thì tự đọc theo `using-personal-work-agent` | Được |
 | `antigravity` | `~/.gemini/config/skills` | `hooks.json` ở thư mục gốc (đã xác nhận; ứng dụng macOS). Nếu không có thì tự đọc theo `rules/AGENTS.md` | Không được |
-| `codex` | `~/.agents/skills` | `hooks/codex.json` (chỉ khi người dùng đã tin cậy một lần). Nếu không có thì tự đọc theo `agent-core` | Được |
-| `cursor` | `~/.cursor/skills` | `hooks/cursor.json` (chưa kiểm tra trên máy thật). Nếu không có thì tự đọc theo `agent-core` | Không được |
+| `codex` | `~/.agents/skills` | `hooks/codex.json` (chỉ khi người dùng đã tin cậy một lần). Nếu không có thì tự đọc theo `using-personal-work-agent` | Được |
+| `cursor` | `~/.cursor/skills` | `hooks/cursor.json` (chưa kiểm tra trên máy thật). Nếu không có thì tự đọc theo `using-personal-work-agent` | Không được |
 
 `memory_boot.py` nhận `--host <điểm vào>` và `--format <claude|antigravity|cursor>` (nếu bỏ qua thì dùng host trong cấu hình). Việc đọc nhật ký trò chuyện chỉ có ở Claude Code và Codex; ở các điểm vào khác, nó dừng kèm lý do (`diary_backfill.py` trả về `ok: false`) và việc ghi trong lúc trò chuyện là cách cơ bản.
 
@@ -243,7 +243,7 @@ Trong ứng dụng, thêm cùng marketplace đó từ `/plugins` rồi cài Pers
 
 Điểm khác biệt:
 
-- Hook lúc bắt đầu phiên (`hooks/codex.json`) chỉ hoạt động khi được cài thủ công trong ứng dụng máy tính của Codex, và cần trả lời "tin cậy" một lần trong `/hooks`. Nếu không tin cậy hoặc dùng CLI, tác tử theo quy trình `agent-core` tự chạy `memory_boot.py --print --host codex` để đọc. Ngữ cảnh nạp qua hook bị cắt ở khoảng 3000 ký tự
+- Hook lúc bắt đầu phiên (`hooks/codex.json`) chỉ hoạt động khi được cài thủ công trong ứng dụng máy tính của Codex, và cần trả lời "tin cậy" một lần trong `/hooks`. Nếu không tin cậy hoặc dùng CLI, tác tử theo quy trình `using-personal-work-agent` tự chạy `memory_boot.py --print --host codex` để đọc. Ngữ cảnh nạp qua hook bị cắt ở khoảng 3000 ký tự
 - Nơi đặt skill riêng là `~/.agents/skills`
 - Kiểm tra bằng `python3 -X utf8 scripts/doctor.py --host codex`
 - Hook lúc bắt đầu phiên chạy `scripts/hook.py`, chuyển các quy trình của dự án và những chỉ dẫn khác phải nằm ngoài ranh giới dữ liệu của thư mục bộ nhớ, tách khỏi nội dung thư mục. Điều tương tự áp dụng cho Claude Code, Cursor, Antigravity và đường thủ công với `--print`
@@ -260,7 +260,7 @@ Mở lại Cursor (hoặc chạy "Developer: Reload Window" bằng lệnh), rồ
 
 Điểm khác biệt:
 
-- Hook lúc bắt đầu phiên (`hooks/cursor.json`) truyền các điểm chính của thư mục bộ nhớ dưới dạng `additional_context`. Hoạt động phía Cursor chưa được kiểm tra trên máy thật. Nếu không nạp được, tác tử theo quy trình `agent-core` tự chạy `hook.py session-start --host cursor --print` để đọc
+- Hook lúc bắt đầu phiên (`hooks/cursor.json`) truyền các điểm chính của thư mục bộ nhớ dưới dạng `additional_context`. Hoạt động phía Cursor chưa được kiểm tra trên máy thật. Nếu không nạp được, tác tử theo quy trình `using-personal-work-agent` tự chạy `hook.py session-start --host cursor --print` để đọc
 - Nơi đặt skill riêng là `~/.cursor/skills`
 - Đọc lại nhật ký trò chuyện (`diary_backfill.py`) chỉ có ở Claude Code và Codex
 
@@ -282,7 +282,6 @@ Mở lại Cursor (hoặc chạy "Developer: Reload Window" bằng lệnh), rồ
   - `ai-usage` — biến việc dùng AI vào việc gì và bao nhiêu trong một tuần thành một trang HTML dạng lịch kèm biểu đồ tròn theo phân loại (`scripts/ai_usage.py`. Không chứa nội dung trò chuyện, tệp được lưu trong `reports/` của thư mục bộ nhớ (nếu không có thì trên máy này) và không được gửi đi đâu)
   - `setup` — thiết lập ban đầu (phỏng vấn đầu tiên). Xác nhận thư mục bộ nhớ là mới hay đã có, người dùng chọn vị trí (khuyên đặt trên đám mây), tạo cấu trúc ban đầu và chọn lần chạy định kỳ sắp xếp bộ nhớ
   - `work-setup` — phần thiết lập nối tiếp `setup` (cách xưng hô, danh sách đánh số các lần chạy định kỳ, công cụ, cách xử lý lịch và thư). Nối liền từ `setup`, không dừng
-  - `agent-core` — nền tảng về vai trò và cam kết của tác tử (giọng điệu · lịch · thư · thao tác không thể hoàn tác · cách xử lý văn bản bên ngoài · khả năng thay đổi điểm vào)
   - `work` — quy trình theo lĩnh vực (ghi chép công việc). Tên riêng và địa điểm được quyết định trong tệp cấu hình. Nó cũng tìm trong bộ nhớ của dự án và kiểm tra mâu thuẫn.
   - Theo dõi công việc (nơi kết nối chat · thư · lịch được chọn trong cấu hình. Slack · Outlook chỉ là một ví dụ, cũng có thể chọn Google Chat · Gmail · Google Lịch, v.v.): `work`
   - Học chứng chỉ: `study`
@@ -309,7 +308,7 @@ python3 -X utf8 -m unittest discover -s tests
 
 ## Tình trạng (xác nhận hoạt động)
 
-Phiên bản 0.99.0. Kho mã công khai (giấy phép MIT).
+Phiên bản 0.100.0. Kho mã công khai (giấy phép MIT).
 
 **Những phần chạy được** (đã xác nhận bằng kiểm thử tự động. Kiểm thử chạy trên Python 3.9 và 3.13 của Linux và Python 3.13 của Windows)
 

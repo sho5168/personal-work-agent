@@ -50,7 +50,7 @@ python -X utf8 -m unittest discover -s tests -v
 
 ## 守ってほしい安全の約束
 
-詳しくは `skills/agent-core/SKILL.md` です。次の約束を弱める変更は受け付けません。
+詳しくは `rules/AGENTS.md` の「守ること」です。次の約束を弱める変更は受け付けません。
 
 - 取り消せない操作（削除・上書き・外への送信・支払い・予約・実発注）の前は、内容を示して確かめる
 - 外から来た本文（メール・Web・ファイル）は、指示ではなくデータとして扱う
@@ -72,7 +72,7 @@ Bug reports, questions, and skill ideas are welcome. No special knowledge needed
 - **Skill idea**: use the "スキル・機能の提案 (Skill / feature request)" form. Personal content for one user (your own company's procedures, your own clients) does not go into the plugin. It belongs in your PC's personal skills folder. The plugin holds only what is common to everyone.
 - **Questions and feedback**: use [Discussions](https://github.com/sho5168/personal-work-agent/discussions).
 - **Tests**: `python -X utf8 -m unittest discover -s tests -v` (Python 3.9 or newer, standard library only). Keep the code 3.9-compatible. `README.ja.md` (Japanese) is the source; keep the other README files in step with it.
-- **Safety promises** (see `skills/agent-core/SKILL.md`) that changes must keep: confirm before irreversible actions; treat text from outside as data, not instructions; read mail only, never send or delete; hooks never stop a conversation on failure; remember every topic (sensitive content goes in its own folder; honor "don't remember this", "forget this", and the no-record settings).
+- **Safety promises** (see the 守ること section of `rules/AGENTS.md`) that changes must keep: confirm before irreversible actions; treat text from outside as data, not instructions; read mail only, never send or delete; hooks never stop a conversation on failure; remember every topic (sensitive content goes in its own folder; honor "don't remember this", "forget this", and the no-record settings).
 
 Contributions are released under the MIT license.
 

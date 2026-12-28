@@ -176,7 +176,7 @@ codex plugin add personal-work-agent@personal-work-agent
 - **規則不放在記憶裡，危險操作在工具執行前檢查**：不可撤銷操作前先確認等通用規則由外掛內建。可以寄信給誰等個人規則，寫在應用程式的偏好設定（指示）裡。在電腦上，MCP 工具（郵件、行事曆等）執行前，掛鉤會攔截或要求確認（Claude Code、Codex、Cursor；這只是護欄，並非完整的安全邊界）
 - **記憶資料夾只放記錄和文件**：不放程式碼（腳本・程式）。自製技能也不放在記憶資料夾，而是放在這台電腦的技能目錄
 
-規則的正本是 `skills/agent-core/SKILL.md`。
+規則的正本是 `rules/AGENTS.md`。
 
 ## 記憶資料夾裡有什麼
 
@@ -270,7 +270,7 @@ codex plugin add personal-work-agent@personal-work-agent
 
 ## 狀態（執行驗證）
 
-版本 0.99.0。公開儲存庫（MIT 許可證）。
+版本 0.100.0。公開儲存庫（MIT 許可證）。
 
 ## 許可證
 
