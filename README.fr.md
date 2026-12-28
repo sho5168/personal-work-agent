@@ -270,7 +270,7 @@ Oui. Votre mémoire est faite de fichiers dans votre propre dossier : vous pouve
 
 ## État (vérification du fonctionnement)
 
-Version 0.100.0. Dépôt public (licence MIT).
+Version 0.101.0. Dépôt public (licence MIT).
 
 ## Licence
 

@@ -439,6 +439,14 @@ class AiUsageSkill(unittest.TestCase):
         self.assertTrue((SCRIPTS / 'ai_usage.py').is_file())
         self.assertIn('ai-usage の手順で週次活動レポートを作って', (ROOT / 'docs' / 'scheduling.md').read_text(encoding='utf-8'))
 
+    def test_weekly_report_lists_results_from_records_only(self):
+        text = (ROOT / 'skills' / 'ai-usage' / 'SKILL.md').read_text(encoding='utf-8')
+        section = text.split('## 成果（決めたこと・片づけたこと）', 1)[1].split('\n## ', 1)[0]
+        for word in ('決定ログ', '金曜から木曜まで', '途中・確認待ちの行は入れない', '5件まで', '記録なし',
+                     '記録に無い数字は書かない', '図（HTML）には入れない', '禁止語'):
+            with self.subTest(word=word):
+                self.assertIn(word, section)
+
     def test_ai_usage_chart_request_routes_to_ai_usage_not_visualize(self):
         ai = (ROOT / 'skills' / 'ai-usage' / 'SKILL.md').read_text(encoding='utf-8').split('\n---', 1)[0]
         viz = (ROOT / 'skills' / 'visualize' / 'SKILL.md').read_text(encoding='utf-8').split('\n---', 1)[0]
