@@ -270,7 +270,7 @@ Sim. Sua memória são arquivos na sua própria pasta, então você pode continu
 
 ## Situação (verificação de funcionamento)
 
-Versão 0.100.0. Repositório público (licença MIT).
+Versão 0.101.0. Repositório público (licença MIT).
 
 ## Licença
 

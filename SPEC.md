@@ -45,7 +45,7 @@
 | 記憶（読む・書く・整理する） | `memory-core`・`memory-conventions`・`memory-bootstrap`・`dreaming` |
 | 初回設定 | `setup`・`work-setup` |
 | 今日の予定（要対応のメールを含む）・メールの確認 | `briefing`・`mail-check` |
-| 週次活動レポート（いつ・何に・どれだけAIを使ったか） | `ai-usage` |
+| 週次活動レポート（いつ・何に・どれだけAIを使ったか、決めたこと・片づけたこと） | `ai-usage` |
 | 学習支援 | `study` |
 | 仕事の手順・図で説明する | `work`・`visualize` |
 | 専用スキルを提案して育てる | `skill-proposal`・`skill-template`・`skill-test`・`skill-harness`・`skill-structure`・`tidy-refactor` |
