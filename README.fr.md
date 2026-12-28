@@ -176,7 +176,7 @@ Quel que soit le point d'entrée, un seul hook de démarrage de session lit votr
 - **Les règles restent hors de la mémoire, et les opérations risquées sont vérifiées juste avant l'exécution d'un outil** : le plugin contient les règles communes à tous, comme demander confirmation avant une action irréversible. Vos propres règles, comme les destinataires autorisés, vont dans les préférences (instructions) de l'application. Sur un PC, un hook bloque ou demande confirmation avant l'exécution d'un outil MCP (e-mail, agenda, etc.) (Claude Code, Codex, Cursor ; un garde-fou, pas une frontière de sécurité complète)
 - **Le dossier mémoire ne contient que des notes et des documents** : pas de code (scripts ou programmes). Vos propres skills n'y vont pas non plus, mais dans l'emplacement des skills de votre PC
 
-La référence des règles est `skills/agent-core/SKILL.md`.
+La référence des règles est `rules/AGENTS.md`.
 
 ## Contenu du dossier de mémoire
 
@@ -270,7 +270,7 @@ Oui. Votre mémoire est faite de fichiers dans votre propre dossier : vous pouve
 
 ## État (vérification du fonctionnement)
 
-Version 0.99.0. Dépôt public (licence MIT).
+Version 0.100.0. Dépôt public (licence MIT).
 
 ## Licence
 

@@ -176,7 +176,7 @@ Cuối phần thiết lập ban đầu, danh sách dưới đây được hiện
 - **Quy tắc không nằm trong bộ nhớ, và thao tác rủi ro được kiểm tra ngay trước khi công cụ chạy**: plugin mang sẵn các quy tắc chung cho mọi người, như xác nhận trước thao tác không thể hoàn tác. Quy tắc riêng của bạn, như được gửi email cho ai, hãy ghi trong tùy chọn (chỉ dẫn) của ứng dụng. Trên máy tính, hook chặn hoặc yêu cầu xác nhận trước khi công cụ MCP (email, lịch, v.v.) chạy (Claude Code, Codex, Cursor; đây là rào chắn, không phải ranh giới bảo mật đầy đủ)
 - **Thư mục bộ nhớ chỉ chứa ghi chép và tài liệu**: không đặt mã (script, chương trình). Skill tự tạo cũng không để ở đó mà để ở nơi chứa skill của máy
 
-Nguồn gốc của các quy tắc là `skills/agent-core/SKILL.md`.
+Nguồn gốc của các quy tắc là `rules/AGENTS.md`.
 
 ## Nội dung thư mục bộ nhớ
 
@@ -270,7 +270,7 @@ Các lần chạy đăng ký trên đám mây vẫn chạy. Các lần chạy đ
 
 ## Tình trạng (xác nhận hoạt động)
 
-Phiên bản 0.99.0. Kho mã công khai (giấy phép MIT).
+Phiên bản 0.100.0. Kho mã công khai (giấy phép MIT).
 
 ## Giấy phép
 

@@ -176,7 +176,7 @@ Al final de la configuración inicial se muestra esta lista con números. Solo e
 - **Las reglas no se guardan en la memoria, y las operaciones de riesgo se comprueban justo antes de ejecutar una herramienta**: el plugin trae las reglas comunes a todos, como confirmar antes de acciones irreversibles. Tus propias reglas, como a quién se puede enviar correo, van en las preferencias (instrucciones) de la aplicación. En un PC, un hook previo bloquea o pide confirmación antes de ejecutar una herramienta MCP (correo, calendario, etc.) (Claude Code, Codex, Cursor; es una barandilla, no una frontera de seguridad completa)
 - **En la carpeta de memoria solo hay registros y documentos**: nada de código (scripts o programas). Las skills que crees tampoco van ahí, sino en la ubicación de skills de tu PC
 
-La fuente de referencia de las reglas es `skills/agent-core/SKILL.md`.
+La fuente de referencia de las reglas es `rules/AGENTS.md`.
 
 ## Contenido de la carpeta de memoria
 
@@ -270,7 +270,7 @@ Sí. Tu memoria son archivos en tu propia carpeta, así que puedes seguir usando
 
 ## Estado (comprobación de funcionamiento)
 
-Versión 0.99.0. Repositorio público (licencia MIT).
+Versión 0.100.0. Repositorio público (licencia MIT).
 
 ## Licencia
 

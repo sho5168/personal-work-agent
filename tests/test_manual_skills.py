@@ -17,7 +17,7 @@ import work_skills  # noqa: E402
 
 # 入口の約束・フック・定期実行・ほかの手順書がモデルに呼ばせるスキルは、必ずモデルから見える
 MUST_STAY_VISIBLE = ('using-personal-work-agent', 'setup', 'work-setup', 'dreaming', 'briefing', 'mail-check',
-                     'self-improvement', 'ai-usage', 'memory-core', 'memory-conventions', 'memory-bootstrap', 'agent-core')
+                     'self-improvement', 'ai-usage', 'memory-core', 'memory-conventions', 'memory-bootstrap')
 # モデルに見せる文（指揮・フック・定期実行の依頼文）
 MODEL_TEXT_FILES = ('rules/AGENTS.md', 'scripts/memory_boot.py', 'scripts/conductor.py',
                     'scripts/upkeep_rules.py', 'scripts/memory_extension.py')

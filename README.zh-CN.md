@@ -176,7 +176,7 @@ codex plugin add personal-work-agent@personal-work-agent
 - **规则不放在记忆里，危险操作在工具执行前检查**：不可撤销操作前先确认等通用规则由插件自带。可以给谁发邮件等个人规则，写在应用的偏好设置（指令）里。在电脑上，MCP 工具（邮件、日历等）执行前，钩子会拦截或要求确认（Claude Code、Codex、Cursor；这只是护栏，并非完整的安全边界）
 - **记忆文件夹只放记录和文档**：不放代码（脚本・程序）。自制技能也不放在记忆文件夹，而是放在这台电脑的技能目录
 
-规则的正本是 `skills/agent-core/SKILL.md`。
+规则的正本是 `rules/AGENTS.md`。
 
 ## 记忆文件夹里有什么
 
@@ -270,7 +270,7 @@ codex plugin add personal-work-agent@personal-work-agent
 
 ## 状态（运行验证）
 
-版本 0.99.0。公开仓库（MIT 许可证）。
+版本 0.100.0。公开仓库（MIT 许可证）。
 
 ## 许可证
 

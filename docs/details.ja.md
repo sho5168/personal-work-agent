@@ -226,10 +226,10 @@ python -X utf8 scripts/setup.py
 
 | host | 専用スキルの置き場 | セッション開始の文脈 | 会話ログの拾い直し |
 |---|---|---|---|
-| `claude-code` | `~/.claude/skills`（`CLAUDE_CONFIG_DIR` があればその下） | プラグインの `hooks/hooks.json`。フックが働かないときは `agent-core` に従って自分で読む | できる |
+| `claude-code` | `~/.claude/skills`（`CLAUDE_CONFIG_DIR` があればその下） | プラグインの `hooks/hooks.json`。フックが働かないときは `using-personal-work-agent` に従って自分で読む | できる |
 | `antigravity` | `~/.gemini/config/skills` | 直下の `hooks.json`（確認済み。macOS アプリ）。無ければ `rules/AGENTS.md` に従って自分で読む | できない |
-| `codex` | `~/.agents/skills` | `hooks/codex.json`（利用者が1度信頼したときだけ）。無ければ `agent-core` に従って自分で読む | できる |
-| `cursor` | `~/.cursor/skills` | `hooks/cursor.json`（実機未確認）。無ければ `agent-core` に従って自分で読む | できない |
+| `codex` | `~/.agents/skills` | `hooks/codex.json`（利用者が1度信頼したときだけ）。無ければ `using-personal-work-agent` に従って自分で読む | できる |
+| `cursor` | `~/.cursor/skills` | `hooks/cursor.json`（実機未確認）。無ければ `using-personal-work-agent` に従って自分で読む | できない |
 
 `memory_boot.py` は `--host <入口>` と `--format <claude|antigravity|cursor>` を受け取る（省略は設定の host）。会話ログの読み取りは Claude Code と Codex だけで、ほかの入口では理由つきで止まり（`diary_backfill.py` は `ok: false`）、会話中の書き込みが基本になる。
 
@@ -258,7 +258,7 @@ codex plugin add personal-work-agent@personal-work-agent
 
 違うところ:
 
-- セッション開始のフック（`hooks/codex.json`）は、Codex のデスクトップアプリで手動で入れたときだけ働き、`/hooks` で1度「信頼する」と答える必要がある。信頼しない・CLI のときは、`agent-core` の手順書に従ってエージェントが `memory_boot.py --print --host codex` を自分で実行して読む。フックで入る文脈は約3000文字までに切る
+- セッション開始のフック（`hooks/codex.json`）は、Codex のデスクトップアプリで手動で入れたときだけ働き、`/hooks` で1度「信頼する」と答える必要がある。信頼しない・CLI のときは、`using-personal-work-agent` の手順書に従ってエージェントが `memory_boot.py --print --host codex` を自分で実行して読む。フックで入る文脈は約3000文字までに切る
 - あなた専用のスキルの置き場は `~/.agents/skills`
 - 点検は `python3 -X utf8 scripts/doctor.py --host codex`
 - セッション開始のフックは `scripts/hook.py` を呼ぶ。案件の手順など、記憶フォルダの外（データの境界の外）で渡すべき指示を、記憶フォルダの中身とは分けて届ける。Claude Code・Cursor・Antigravity・手動の `--print` でも、どの入口でも同じ手順を同じ形で渡す
@@ -275,7 +275,7 @@ Cursor を開き直す（またはコマンドで「Developer: Reload Window」�
 
 違うところ:
 
-- セッション開始のフック（`hooks/cursor.json`）は、記憶フォルダの要点を `additional_context` として渡す。Cursor 側の動きは実機で未確認。入らないときは、`agent-core` の手順書に従ってエージェントが `hook.py session-start --host cursor --print` を自分で実行して読む
+- セッション開始のフック（`hooks/cursor.json`）は、記憶フォルダの要点を `additional_context` として渡す。Cursor 側の動きは実機で未確認。入らないときは、`using-personal-work-agent` の手順書に従ってエージェントが `hook.py session-start --host cursor --print` を自分で実行して読む
 - あなた専用のスキルの置き場は `~/.cursor/skills`
 - 会話ログの拾い直し（`diary_backfill.py`）は Claude Code と Codex だけ
 
@@ -297,7 +297,6 @@ Cursor を開き直す（またはコマンドで「Developer: Reload Window」�
   - `ai-usage` — 週次の活動レポート（旧名はAI利用の図）。1週間にAIを何にどれだけ使ったかを、予定表の形と分類ごとの円グラフの1枚のHTMLにする（`scripts/ai_usage.py`。会話の中身は入れず、ファイルは記憶フォルダの `reports/`（無ければこのPC）に保存し、外へは送らない）
   - `setup` — 初回設定（初期インタビュー）。記憶フォルダを「新しく作る／もう持っている」で確かめ、場所を利用者が選び（クラウドに置くことをおすすめする）、最初の構成を作る。記憶整理の定期実行を選ぶところまで
   - `work-setup` — `setup` に続く設定（呼び方・定期実行の一覧・使うツール・予定とメールの扱い）。`setup` から止まらずにつながる
-  - `agent-core` — エージェントの役割と約束の土台（口調・予定・メール・取り消せない操作・外部の本文の扱い・入口の交換可能性）
   - `work` — 分野別の手順（仕事の記録）。固有の名前や場所は設定ファイルで決める。案件の記憶も検索し、矛盾があれば確かめる
   - 業務フォロー（チャット・メール・予定の接続先は設定で選ぶ。Slack・Outlook は例の1つで、Google Chat・Gmail・Google カレンダーなども選べる）：`work`
   - 資格学習：`study`
@@ -323,7 +322,7 @@ python3 -X utf8 -m unittest discover -s tests
 
 ## 状態（動作確認）
 
-バージョン 0.99.0。公開リポジトリ（MIT ライセンス）。
+バージョン 0.100.0。公開リポジトリ（MIT ライセンス）。
 
 **動くもの**（自動テストで確かめている。テストは Linux の Python 3.9・3.13 と Windows の Python 3.13 で動く）
 

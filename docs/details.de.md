@@ -211,10 +211,10 @@ Das Lesen der Gesprächsprotokolle (zum Nachtragen des Tagebuchs) übernimmt `sc
 
 | host | Ablageort eigener Skills | Kontext beim Sitzungsstart | Erneutes Einlesen der Gesprächsprotokolle |
 |---|---|---|---|
-| `claude-code` | `~/.claude/skills` (bei `CLAUDE_CONFIG_DIR` darunter) | die `hooks/hooks.json` des Plugins; läuft der Hook nicht, liest der Agent selbst gemäß `agent-core` | Möglich |
+| `claude-code` | `~/.claude/skills` (bei `CLAUDE_CONFIG_DIR` darunter) | die `hooks/hooks.json` des Plugins; läuft der Hook nicht, liest der Agent selbst gemäß `using-personal-work-agent` | Möglich |
 | `antigravity` | `~/.gemini/config/skills` | `hooks.json` im Hauptverzeichnis (bestätigt; macOS-App). Ohne ihn liest er selbst gemäß `rules/AGENTS.md` | Nicht möglich |
-| `codex` | `~/.agents/skills` | `hooks/codex.json` (nur wenn die Nutzerin oder der Nutzer einmal vertraut hat). Ohne ihn liest er selbst gemäß `agent-core` | Möglich |
-| `cursor` | `~/.cursor/skills` | `hooks/cursor.json` (auf echter Hardware nicht geprüft). Ohne ihn liest er selbst gemäß `agent-core` | Nicht möglich |
+| `codex` | `~/.agents/skills` | `hooks/codex.json` (nur wenn die Nutzerin oder der Nutzer einmal vertraut hat). Ohne ihn liest er selbst gemäß `using-personal-work-agent` | Möglich |
+| `cursor` | `~/.cursor/skills` | `hooks/cursor.json` (auf echter Hardware nicht geprüft). Ohne ihn liest er selbst gemäß `using-personal-work-agent` | Nicht möglich |
 
 `memory_boot.py` akzeptiert `--host <Einstiegspunkt>` und `--format <claude|antigravity|cursor>` (ohne Angabe der host aus der Konfiguration). Das Lesen von Gesprächsprotokollen ist nur mit Claude Code und Codex möglich; bei den anderen Einstiegspunkten hält er mit Begründung an (`diary_backfill.py` liefert `ok: false`), und das Schreiben während des Gesprächs ist die Grundlage.
 
@@ -243,7 +243,7 @@ In der App fügen Sie über `/plugins` denselben Marketplace hinzu und installie
 
 Unterschiede:
 
-- Der Hook beim Sitzungsstart (`hooks/codex.json`) wirkt nur, wenn er in der Desktop-App von Codex von Hand eingerichtet wurde, und man muss in `/hooks` einmal „vertrauen“ antworten. Vertraut man nicht oder nutzt die CLI, führt der Agent gemäß der Arbeitsanleitung `agent-core` selbst `memory_boot.py --print --host codex` aus und liest es. Der über den Hook geladene Kontext wird auf etwa 3000 Zeichen gekürzt
+- Der Hook beim Sitzungsstart (`hooks/codex.json`) wirkt nur, wenn er in der Desktop-App von Codex von Hand eingerichtet wurde, und man muss in `/hooks` einmal „vertrauen“ antworten. Vertraut man nicht oder nutzt die CLI, führt der Agent gemäß der Arbeitsanleitung `using-personal-work-agent` selbst `memory_boot.py --print --host codex` aus und liest es. Der über den Hook geladene Kontext wird auf etwa 3000 Zeichen gekürzt
 - Eigene Skills liegen in `~/.agents/skills`
 - Die Prüfung ist `python3 -X utf8 scripts/doctor.py --host codex`
 - Der Hook beim Sitzungsstart ruft `scripts/hook.py` auf. Es liefert Projektabläufe und andere Anweisungen, die außerhalb der Datengrenze des Gedächtnisordners liegen müssen, getrennt vom Inhalt des Ordners. Dasselbe gilt für Claude Code, Cursor, Antigravity und den manuellen Weg mit `--print`
@@ -260,7 +260,7 @@ git clone https://github.com/sho5168/personal-work-agent ~/.cursor/plugins/local
 
 Unterschiede:
 
-- Der Hook beim Sitzungsstart (`hooks/cursor.json`) übergibt das Wichtigste aus dem Gedächtnisordner als `additional_context`. Das Verhalten auf Cursor-Seite ist auf echter Hardware nicht geprüft. Wird nichts geladen, führt der Agent gemäß der Arbeitsanleitung `agent-core` selbst `hook.py session-start --host cursor --print` aus und liest es
+- Der Hook beim Sitzungsstart (`hooks/cursor.json`) übergibt das Wichtigste aus dem Gedächtnisordner als `additional_context`. Das Verhalten auf Cursor-Seite ist auf echter Hardware nicht geprüft. Wird nichts geladen, führt der Agent gemäß der Arbeitsanleitung `using-personal-work-agent` selbst `hook.py session-start --host cursor --print` aus und liest es
 - Eigene Skills liegen in `~/.cursor/skills`
 - Das erneute Einlesen der Gesprächsprotokolle (`diary_backfill.py`) funktioniert nur mit Claude Code und Codex
 
@@ -282,7 +282,6 @@ Unterschiede:
   - `ai-usage` — macht daraus, wofür und wie viel die KI innerhalb einer Woche genutzt wurde, eine einzige HTML-Seite in Form eines Terminplans mit Kreisdiagrammen je Kategorie (`scripts/ai_usage.py`. Der Inhalt der Gespräche ist nicht enthalten, die Datei wird in `reports/` im Gedächtnisordner gespeichert (sonst auf diesem PC) und nirgendwohin gesendet)
   - `setup` — Ersteinrichtung (Eingangsinterview). Klärt, ob der Gedächtnisordner neu ist oder schon existiert, die Nutzerin oder der Nutzer wählt den Ort (empfohlen wird ein Ort in der Cloud), der Grundaufbau wird angelegt und der regelmäßige Lauf zum Aufräumen des Gedächtnisses wird gewählt
   - `work-setup` — die Einrichtung im Anschluss an `setup` (Anrede, nummerierte Liste der regelmäßigen Läufe, Werkzeuge, Umgang mit Kalender und E-Mail). Sie schließt ohne Halt an `setup` an
-  - `agent-core` — die Grundlage für Rolle und Versprechen des Agenten (Tonfall, Termine, E-Mails, nicht rückgängig zu machende Aktionen, Umgang mit externem Text, Austauschbarkeit der Einstiegspunkte)
   - `work` — Arbeitsanleitungen je Bereich (Arbeitsaufzeichnung). Eigennamen und Orte werden in der Konfigurationsdatei bestimmt. Es durchsucht auch das Projektgedächtnis und prüft auf Widersprüche.
   - Arbeitsnachverfolgung (das Verbindungsziel für Chat, E-Mail und Termine wird in der Konfiguration gewählt. Slack und Outlook sind nur ein Beispiel; auch Google Chat, Gmail, Google Kalender usw. sind wählbar): `work`
   - Zertifizierungslernen: `study`
@@ -309,7 +308,7 @@ python3 -X utf8 -m unittest discover -s tests
 
 ## Stand (Funktionsprüfung)
 
-Version 0.99.0. Öffentliches Repository (MIT-Lizenz).
+Version 0.100.0. Öffentliches Repository (MIT-Lizenz).
 
 **Was funktioniert** (durch automatische Tests bestätigt. Die Tests laufen unter Linux mit Python 3.9 und 3.13 und unter Windows mit Python 3.13)
 

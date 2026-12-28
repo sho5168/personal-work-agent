@@ -211,10 +211,10 @@ python -X utf8 scripts/setup.py
 
 | host | 專屬技能的存放位置 | 會話開始時的上下文 | 對話日誌的補讀 |
 |---|---|---|---|
-| `claude-code` | `~/.claude/skills`（有 `CLAUDE_CONFIG_DIR` 時在其下） | 外掛的 `hooks/hooks.json`。掛鉤沒有執行時，按照 `agent-core` 自己讀取 | 可以 |
+| `claude-code` | `~/.claude/skills`（有 `CLAUDE_CONFIG_DIR` 時在其下） | 外掛的 `hooks/hooks.json`。掛鉤沒有執行時，按照 `using-personal-work-agent` 自己讀取 | 可以 |
 | `antigravity` | `~/.gemini/config/skills` | 根目錄的 `hooks.json`（已確認。macOS 應用程式）。沒有時按照 `rules/AGENTS.md` 自己讀取 | 不可以 |
-| `codex` | `~/.agents/skills` | `hooks/codex.json`（僅在使用者信任一次後生效）。沒有時按照 `agent-core` 自己讀取 | 可以 |
-| `cursor` | `~/.cursor/skills` | `hooks/cursor.json`（尚未實機驗證）。沒有時按 `agent-core` 自己讀取 | 不能 |
+| `codex` | `~/.agents/skills` | `hooks/codex.json`（僅在使用者信任一次後生效）。沒有時按照 `using-personal-work-agent` 自己讀取 | 可以 |
+| `cursor` | `~/.cursor/skills` | `hooks/cursor.json`（尚未實機驗證）。沒有時按 `using-personal-work-agent` 自己讀取 | 不能 |
 
 `memory_boot.py` 接受 `--host <入口>` 和 `--format <claude|antigravity|cursor>`（省略時用設定中的 host）。對話日誌的讀取只有 Claude Code 和 Codex 能做，其他入口會附上理由停止（`diary_backfill.py` 返回 `ok: false`），以對話中的寫入為基本方式。
 
@@ -243,7 +243,7 @@ codex plugin add personal-work-agent@personal-work-agent
 
 不同之處：
 
-- 會話開始的掛鉤（`hooks/codex.json`），只有在 Codex 桌面應用中手動安裝時才起作用，並且需要在 `/hooks` 中回答一次"信任"。不信任或使用 CLI 時，智慧代理按照 `agent-core` 操作手冊，自己執行 `memory_boot.py --print --host codex` 來讀取。透過掛鉤載入的上下文會被截斷到約 3000 個字符
+- 會話開始的掛鉤（`hooks/codex.json`），只有在 Codex 桌面應用中手動安裝時才起作用，並且需要在 `/hooks` 中回答一次"信任"。不信任或使用 CLI 時，智慧代理按照 `using-personal-work-agent` 操作手冊，自己執行 `memory_boot.py --print --host codex` 來讀取。透過掛鉤載入的上下文會被截斷到約 3000 個字符
 - 專屬技能的存放位置是 `~/.agents/skills`
 - 檢查用 `python3 -X utf8 scripts/doctor.py --host codex`
 - 會話開始的掛鉤會執行 `scripts/hook.py`，把專案的操作手冊等必須放在記憶資料夾資料邊界之外的指示，與資料夾內容分開送達。Claude Code、Cursor、Antigravity 和手動的 `--print` 路徑也一樣
@@ -260,7 +260,7 @@ git clone https://github.com/sho5168/personal-work-agent ~/.cursor/plugins/local
 
 不同之處：
 
-- 會話開始的掛鉤（`hooks/cursor.json`）會把記憶資料夾的要點作為 `additional_context` 傳入。Cursor 一側的行為尚未實機驗證。如果沒有傳入，智慧代理會按 `agent-core` 的操作手冊自己執行 `hook.py session-start --host cursor --print` 來讀取
+- 會話開始的掛鉤（`hooks/cursor.json`）會把記憶資料夾的要點作為 `additional_context` 傳入。Cursor 一側的行為尚未實機驗證。如果沒有傳入，智慧代理會按 `using-personal-work-agent` 的操作手冊自己執行 `hook.py session-start --host cursor --print` 來讀取
 - 專屬技能的存放位置是 `~/.cursor/skills`
 - 重新讀取對話日誌（`diary_backfill.py`）僅限 Claude Code 和 Codex
 
@@ -282,7 +282,6 @@ git clone https://github.com/sho5168/personal-work-agent ~/.cursor/plugins/local
   - `ai-usage` — 把一週內在什麼事上花了多少 AI 的情況，做成行程表形式加按類別的餅圖的一頁 HTML（`scripts/ai_usage.py`。不包含對話內容，檔案保存在記憶資料夾的 `reports/`（沒有時保存在本機），不會向外傳送）
   - `setup` — 首次設定（初始訪談）。確認記憶資料夾是「新建」還是「已有」，由使用者選擇位置（推薦放在雲端），建立最初的結構，並選擇記憶整理的定期任務
   - `work-setup` — 接在 `setup` 之後的設定（稱呼・定期任務清單・工具・行程和郵件的處理方式）。從 `setup` 不停頓地接續
-  - `agent-core` — 智慧代理的角色和約定的基礎（語氣・行程・郵件・無法撤銷的操作・外部正文的處理・入口的可替換性）
   - `work` — 按領域劃分的操作手冊（工作記錄）。專有名稱和位置由設定檔案決定。還會檢索專案的記憶，並確認有沒有矛盾。
   - 工作跟進（聊天・郵件・行程的連接目標在設定中選擇。Slack・Outlook 只是例子之一，也可以選 Google Chat・Gmail・Google 日歷等）：`work`
   - 資格學習：`study`
@@ -309,7 +308,7 @@ python3 -X utf8 -m unittest discover -s tests
 
 ## 狀態（執行驗證）
 
-版本 0.99.0。公開儲存庫（MIT 許可證）。
+版本 0.100.0。公開儲存庫（MIT 許可證）。
 
 **可以執行的部分**（由自動測試驗證。測試在 Linux 的 Python 3.9・3.13 和 Windows 的 Python 3.13 上執行）
 

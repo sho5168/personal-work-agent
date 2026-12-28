@@ -176,7 +176,7 @@ Am Ende der Ersteinrichtung wird die folgende Liste mit Nummern angezeigt. Sie w
 - **Regeln gehören nicht ins Gedächtnis, und riskante Aktionen werden direkt vor dem Ausführen eines Werkzeugs geprüft**: Die für alle geltenden Regeln, etwa Rückfrage vor unumkehrbaren Aktionen, bringt das Plugin mit. Ihre eigenen Regeln, etwa an wen E-Mails gehen dürfen, gehören in die Einstellungen (Anweisungen) der App. Auf einem PC blockiert ein Hook oder fragt nach, bevor ein MCP-Werkzeug (E-Mail, Kalender usw.) läuft (Claude Code, Codex, Cursor; eine Leitplanke, keine vollständige Sicherheitsgrenze)
 - **Im Gedächtnisordner liegen nur Aufzeichnungen und Dokumente**: kein Code (Skripte oder Programme). Auch selbst erstellte Skills gehören nicht hinein, sondern an den Skill-Speicherort Ihres PCs
 
-Maßgeblich für die Regeln ist `skills/agent-core/SKILL.md`.
+Maßgeblich für die Regeln ist `rules/AGENTS.md`.
 
 ## Inhalt des Gedächtnisordners
 
@@ -270,7 +270,7 @@ Ja. Ihr Gedächtnis besteht aus Dateien in Ihrem eigenen Ordner, also können Si
 
 ## Stand (Funktionsprüfung)
 
-Version 0.99.0. Öffentliches Repository (MIT-Lizenz).
+Version 0.100.0. Öffentliches Repository (MIT-Lizenz).
 
 ## Lizenz
 

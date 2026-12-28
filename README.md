@@ -177,7 +177,7 @@ At the end of first-time setup, the list below is shown with numbers. You only p
 - **Rules stay out of memory, and risky operations are checked right before a tool runs**: the plugin carries the rules common to everyone, such as confirming before irreversible actions. Your own rules, such as who mail may go to, belong in the app's preferences (custom instructions). On a PC, a pre-tool hook blocks or asks for confirmation before an MCP tool (mail, calendar, etc.) runs (Claude Code, Codex, Cursor; a guardrail, not a full security boundary)
 - **Only records and documents go in the memory folder**: no code (scripts or programs). Skills you create also stay out of it, in your PC's skill location
 
-The canonical rules are in `skills/agent-core/SKILL.md`.
+The canonical rules are in `rules/AGENTS.md`.
 
 ## Inside a memory folder
 
@@ -271,7 +271,7 @@ Yes. Your memory is files in your own folder, so you can keep using the same mem
 
 ## Status
 
-Version 0.99.0. Public repository (MIT License).
+Version 0.100.0. Public repository (MIT License).
 
 ## License
 

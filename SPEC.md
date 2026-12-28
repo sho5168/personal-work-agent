@@ -49,7 +49,7 @@
 | 学習支援 | `study` |
 | 仕事の手順・図で説明する | `work`・`visualize` |
 | 専用スキルを提案して育てる | `skill-proposal`・`skill-template`・`skill-test`・`skill-harness`・`skill-structure`・`tidy-refactor` |
-| 役割と指揮（どの会話でも） | `agent-core`・`using-personal-work-agent` |
+| 役割と指揮（どの会話でも） | `using-personal-work-agent`（正本は rules/AGENTS.md） |
 
 ### 動く場所
 
@@ -62,6 +62,7 @@
 
 | やめたもの | 理由 | 版 |
 |---|---|---|
+| スキル `agent-core` | 指揮の1枚（`rules/AGENTS.md`）とほぼ同じ約束を二重に持ち、片方だけ直すとずれる | 0.100.0 |
 | 記憶フォルダの業務ルールのファイル（`business-rules.md`） | 守らせる決まりは記憶ではない。共通の決まりはプラグイン、利用者ごとの決まりはアプリの好み設定。残っているファイルは読まない（消しもしない） | 0.98.0 |
 | 記憶の要点を写した `.agent/boot.md` | 設定・目次・決定ログの写しで、古いルールが残り、毎回書き直す手間がかかった。入口は目次にまとめた | 0.96.0 |
 | 記憶整理の最後の、古い定期実行の会話の片づけ | 記憶整理がクラウドだけになり、ほぼ動かない | 0.95.0 |
