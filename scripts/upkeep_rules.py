@@ -31,7 +31,6 @@ LEAVE_RULE = '旧い形と一字一句同じでないもの（利用者が自分
 PWA = 'personal-work-agent'
 ONE = 'one-memory'
 
-# model: 定期実行ごとのおすすめのモデルの重さ（light＝軽い／standard＝標準。0.56.0 で足した。モデルの名前は書かない。入口ごとの読み替えは docs/scheduling.md）。
 # kind: name（定期実行の名前）・request（依頼文）・time（時刻）。since: 今の形に変わった版（そのプラグインの版ではなく PWA の版）。
 SCHEDULES = [
     {
@@ -41,7 +40,6 @@ SCHEDULES = [
         'time': '毎日 3:00',
         'cloud_only': True,   # クラウドの定期実行だけ。旧い時刻（このPC向け）の登録は、消す案に出す
         'request': 'dreaming の手順で記憶整理をして',
-        'model': 'standard',
         'old': [
             {'kind': 'name', 'value': '夜間の整理', 'since': '0.29.0'},
             {'kind': 'request', 'value': 'dreaming の手順で夜間の整理をして', 'since': '0.29.0'},
@@ -55,7 +53,6 @@ SCHEDULES = [
         'name': '今日の予定',
         'time': '月〜金 8:30',
         'request': 'briefing の手順で今日の予定を作って届けて',
-        'model': 'light',
         'old': [
             {'kind': 'time', 'value': '月〜金 9:00', 'since': '0.35.8', 'note': '旧い既定。月〜金 8:30 へ'},
             {'kind': 'time', 'value': '月〜金 8:45', 'since': '0.86.0', 'note': '旧い既定。月〜金 8:30 へ'},
@@ -67,7 +64,6 @@ SCHEDULES = [
         'name': '週次活動レポート',
         'time': '毎週金曜 17:00',
         'request': 'ai-usage の手順で週次活動レポートを作って（今週ぶん）',
-        'model': 'light',
         'old': [
             {'kind': 'name', 'value': 'AI利用の図', 'since': '0.29.0'},
             {'kind': 'request', 'value': 'ai-usage の手順で今週のAI利用の図を作って', 'since': '0.29.0'},
