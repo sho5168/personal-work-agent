@@ -278,16 +278,16 @@ class SetupTriggerAndOrder(unittest.TestCase):
     def test_setup_asks_place_then_name_then_scheduling(self):
         setup = self.read('skills/setup/SKILL.md')
         self.assertIn('記憶フォルダをどこに置くか', setup)
-        # setup（記憶の部分）のあとに、work-setup が 呼び方 → 定期実行 → そのほか の順で聞く
+        # setup（記憶の部分）のあとに、work-setup が カレンダー → 最初の「今日の予定」 → 定期実行 → 呼び方 の順で進める
         body = self.read('skills/work-setup/SKILL.md').split('## 手順', 1)[1].split('## 追加の定期実行', 1)[0]
-        name = body.index('呼び方を聞く')
-        scheduling = body.index('定期実行を選んでもらう')
-        rest = body.index('仕事について聞く')
-        self.assertLess(name, scheduling)
-        self.assertLess(scheduling, rest)
+        steps = [body.index(w) for w in ('仕事用のカレンダーを選んでもらう', '「今日の予定」を1回作って', '定期実行を選んでもらう', '呼び方を聞く')]
+        self.assertEqual(steps, sorted(steps))
+        self.assertIn('空の予定は出さない', body)
+        self.assertIn('5問以内', self.read('skills/work-setup/SKILL.md'))
         order = self.read('commands/start.md').split('---', 2)[2]
-        self.assertLess(order.index('置き場'), order.index('呼び方'))
-        self.assertLess(order.index('呼び方'), order.index('定期実行'))
+        order = order[order.index('聞く順番は'):]
+        words = [order.index(w) for w in ('置き場', 'カレンダー', '今日の予定', '定期実行', '呼び方')]
+        self.assertEqual(words, sorted(words))
 
     def test_choice_questions_use_cards_with_numbered_fallback(self):
         setup = self.read('skills/setup/SKILL.md')

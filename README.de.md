@@ -130,7 +130,7 @@ git clone https://github.com/sho5168/personal-work-agent ~/.gemini/config/plugin
 
 - Er fragt nach dem Gedächtnisordner (dem Ordner, in dem das Gedächtnis liegt) per Nummer: „1 neu anlegen / 2 habe ich schon“. Für einen neuen wählen Sie den Ort aus einer Liste (empfohlen wird ein Ort in der Cloud; „nur dieser PC“ ist auch möglich; der neue Ordner heißt `Agent Memory`). Bei einem vorhandenen nutzt er Ort und Namen unverändert
 - Der Agent legt den Ordner und die ersten Dateien an
-- Er fragt, wie er Sie ansprechen soll (Anrede und Tonfall), und zeigt die regelmäßigen Läufe als nummerierte Liste mit Standardzeiten: Sie wählen nur Nummern (Zeiten und Häufigkeit lassen sich später ändern; der Agent legt sie im Chat an und bedient nie den Bildschirm). Danach fragt er nach Ihrer Arbeit (genutzte Werkzeuge, wöchentliche Termine, Umgang mit Kalender und E-Mail). Was Sie überspringen möchten, kann auf „später“ bleiben
+- Sie wählen Ihren Arbeitskalender, und er zeigt sofort einen ersten Tagesplan. Dann wählen Sie nur Nummern aus einer Liste regelmäßiger Läufe mit Standardzeiten (Zeiten und Häufigkeit lassen sich später ändern; der Agent legt sie im Chat an und bedient nie den Bildschirm), und zuletzt fragt er, wie er Sie ansprechen soll. Höchstens fünf Fragen; was Sie überspringen möchten, kann auf „später“ bleiben
 - Er schreibt Ihre Antworten in die Einstellungen und die Arbeitsnotizen
 - Er läuft als ein durchgehender Ablauf (Ersteinrichtung `setup`, dann `work-setup`), ohne dazwischen anzuhalten
 - Zum Schluss prüfen Sie mit „merk dir: …“ sofort, dass das Gedächtnis arbeitet
@@ -270,7 +270,7 @@ Ja. Ihr Gedächtnis besteht aus Dateien in Ihrem eigenen Ordner, also können Si
 
 ## Stand (Funktionsprüfung)
 
-Version 0.101.0. Öffentliches Repository (MIT-Lizenz).
+Version 0.102.0. Öffentliches Repository (MIT-Lizenz).
 
 ## Lizenz
 

@@ -131,7 +131,7 @@ Restart the app. Open **Customizations → Installed → Personal Work Agent** a
 
 - It asks about the memory folder (the folder that holds your memory) by number: "1 create a new one / 2 I already have one". For a new one you pick the location from a list (a cloud location is recommended; this PC only is also possible; the new folder is named `Agent Memory`). For an existing one it uses that place and name as they are
 - It creates the folder and the first files for you
-- It asks what to call you and the tone you prefer, then shows the scheduled runs as one numbered list with default times, and you just pick numbers (times and frequency can be changed later; the agent registers them inside the chat and never operates the screen). Then it asks about your work (tools you use, weekly routines, how calendar and email may be handled). Anything you'd rather skip can be "later"
+- You pick your work calendar and it shows a first "Today's plan" right away. Then you just pick numbers from one list of scheduled runs with default times (times and frequency can be changed later; the agent registers them inside the chat and never operates the screen), and last it asks what to call you. Five questions at most, and anything you'd rather skip can be "later"
 - It writes your answers into your settings and work notes
 - It runs straight through as one flow (first-time setup `setup`, then `work-setup`), without stopping in between
 - Finally, with an "I'll remember: …" exchange, you see the memory working on the spot
@@ -271,7 +271,7 @@ Yes. Your memory is files in your own folder, so you can keep using the same mem
 
 ## Status
 
-Version 0.101.0. Public repository (MIT License).
+Version 0.102.0. Public repository (MIT License).
 
 ## License
 
