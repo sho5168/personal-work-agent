@@ -27,7 +27,6 @@ import shutil
 import sys
 from pathlib import Path
 
-import model_catalog
 import plugin_identity
 import upkeep_rules
 import vault_format
@@ -37,16 +36,6 @@ import work_config
 STATE_NAME = 'upkeep.json'
 DESKTOP_HOSTS = ('claude-code', 'codex', 'antigravity')   # 定期実行を持つデスクトップアプリの入口。cursor には定期実行の見直しを促さない
 SOURCES = (None, 'startup', 'resume')                    # SessionStart の起動の種類。clear・compact では促さない
-MODEL_JA = {'light': '軽い', 'standard': '標準'}   # 定期実行ごとのおすすめのモデルの重さ（upkeep_rules.SCHEDULES の model）
-
-
-def _model_text(tier):
-    """「軽い（Codex: gpt-6-luna／Claude: haiku／Antigravity: flash）」。指定が無ければ「指定なし」。"""
-    if tier not in MODEL_JA:
-        return '指定なし'
-    return model_catalog.recommended_text(tier, MODEL_JA[tier])
-
-
 NAME_TABLE = '定期実行の名前（利用者の言葉で）'
 
 
@@ -113,10 +102,9 @@ def schedules_report(plugin=None, lang='ja'):
     names = _localized_names(lang)
     current = []
     for item in upkeep_rules.for_plugin(upkeep_rules.SCHEDULES, plugin):
-        entry = {key: item[key] for key in ('id', 'name', 'time', 'request', 'model')}
+        entry = {key: item[key] for key in ('id', 'name', 'time', 'request')}
         if item.get('cloud_only'):
             entry['cloud_only'] = True
-        entry['models'] = model_catalog.models_for(item['model'])   # 入口ごとの具体的なモデル（対応表。scripts/model_catalog.py）
         entry['name_in_lang'] = names.get(item['name'], item['name'])
         entry['old'] = [dict(o) for o in item['old']]
         current.append(entry)
@@ -131,8 +119,8 @@ def render_schedules(report, out):
     out('')
     out('いまの既定（名前は利用者の言葉でよい。依頼文が同じなら同じ定期実行とみなす）:')
     for item in report['schedules']:
-        out('- %s（%s）: %s / 依頼文: %s / おすすめのモデル: %s' % (item['name_in_lang'], item['id'], item['time'] + ('（クラウドだけ）' if item.get('cloud_only') else ''),
-                                                  item['request'], _model_text(item['model'])))
+        out('- %s（%s）: %s / 依頼文: %s' % (item['name_in_lang'], item['id'], item['time'] + ('（クラウドだけ）' if item.get('cloud_only') else ''),
+                                                  item['request']))
         for old in item['old']:
             out('    旧い%s「%s」%s、%s案に入れる%s' % (
                 {'name': '名前', 'request': '依頼文', 'time': '時刻'}.get(old['kind'], old['kind']), old['value'],
@@ -291,12 +279,12 @@ def defaults_text(plugin=None):
     schedules = upkeep_rules.for_plugin(upkeep_rules.SCHEDULES, plugin)
     lines += ['', '## 定期実行の既定', '',
               '依頼文が同じなら、名前が利用者の言葉でも同じ定期実行とみなす（依頼文は後ろに宛先などが続いてよい）。', '',
-              '| id | 名前 | 日・時刻 | 依頼文 | おすすめのモデル | 作るプラグイン |', '|---|---|---|---|---|---|']
+              '| id | 名前 | 日・時刻 | 依頼文 | 作るプラグイン |', '|---|---|---|---|---|']
     for item in schedules:
-        lines.append('| %s | %s | %s | %s | %s | %s |' % (item['id'], _cell(item['name']), _cell(item['time'] + ('（クラウドだけ）' if item.get('cloud_only') else '')), _cell(item['request']),
-                                                      _model_text(item.get('model')), '・'.join(item['plugins'])))
+        lines.append('| %s | %s | %s | %s | %s |' % (item['id'], _cell(item['name']), _cell(item['time'] + ('（クラウドだけ）' if item.get('cloud_only') else '')), _cell(item['request']),
+                                                 '・'.join(item['plugins'])))
     if not schedules:
-        lines.append('| （なし） | | | | | |')
+        lines.append('| （なし） | | | | |')
     lines += ['', '## 外した定期実行（残っていれば消す案）', '']
     removed = upkeep_rules.for_plugin(upkeep_rules.REMOVED_SCHEDULES, plugin)
     if removed:
