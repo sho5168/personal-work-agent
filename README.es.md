@@ -130,7 +130,7 @@ Vuelve a abrir la app, abre **Customizations → Installed → Personal Work Age
 
 - Pregunta por la carpeta de memoria (la carpeta donde se guarda la memoria) con un número: «1 crear una nueva / 2 ya tengo una». Para una nueva, eliges el lugar entre las opciones (se recomienda la nube; también se puede dejar solo en este PC; la carpeta nueva se llama `Agent Memory`). Si ya tienes una, usa ese lugar y ese nombre tal cual
 - El agente crea la carpeta y los primeros archivos
-- Pregunta cómo llamarte (nombre y tono) y muestra las ejecuciones programadas en una lista numerada con horarios por defecto: solo eliges números (horarios y frecuencia se pueden cambiar después; el agente las registra dentro del chat y nunca maneja la pantalla). Luego pregunta por tu trabajo (herramientas, rutinas semanales, cómo tratar calendario y correo). Lo que prefieras saltar puede quedar para «más tarde»
+- Eliges tu calendario de trabajo y muestra enseguida un primer plan de hoy. Después solo eliges números de una lista de ejecuciones programadas con horarios por defecto (horarios y frecuencia se pueden cambiar después; el agente las registra dentro del chat y nunca maneja la pantalla), y al final pregunta cómo llamarte. Cinco preguntas como máximo; lo que prefieras saltar puede quedar para «más tarde»
 - Escribe tus respuestas en tus ajustes y notas de trabajo
 - Va de principio a fin como un solo flujo (configuración inicial `setup`, luego `work-setup`), sin detenerse en medio
 - Por último, con «recuerda: …» compruebas en el momento que la memoria funciona
@@ -270,7 +270,7 @@ Sí. Tu memoria son archivos en tu propia carpeta, así que puedes seguir usando
 
 ## Estado (comprobación de funcionamiento)
 
-Versión 0.101.0. Repositorio público (licencia MIT).
+Versión 0.102.0. Repositorio público (licencia MIT).
 
 ## Licencia
 
