@@ -163,9 +163,9 @@ At the end of first-time setup, the list below is shown with numbers. You only p
 
 | Scheduled run | Default day and time | What it does |
 |---|---|---|
-| Memory tidy | Every day 3:00 (cloud only) | Moves learnings from the diary, checks for duplicates and contradictions, rebuilds the index. Once a week it also proposes one skill of your own from things you asked for repeatedly (skill proposals) |
+| Memory tidy | Every day 3:00 (cloud only) | Moves learnings from the diary, checks for duplicates and contradictions, rebuilds the index. Once a week it also proposes one skill of your own from things you asked for repeatedly (skill proposals). It also flags decisions that have gone stale |
 | Today's plan | Weekdays 8:30 | Picks only what you need today from your calendar and the tasks in memory, and delivers it. Mail that needs action is listed too (read-only) |
-| Weekly activity report | Fridays 17:00 | Turns this week's AI use into one HTML page |
+| Weekly activity report | Fridays 17:00 | Turns this week's AI use into one HTML page, with lists of what was decided and what got done |
 
 ## Safety promises
 

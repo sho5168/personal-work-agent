@@ -162,9 +162,9 @@ No fim da configuração inicial, a lista abaixo é mostrada com números. Você
 
 | Execução periódica | Dia e horário padrão | O que faz |
 |---|---|---|
-| Organização da memória | Todo dia 3:00 (só na nuvem) | Move o aprendido do diário, verifica duplicados e contradições e refaz o índice. Uma vez por semana também propõe uma habilidade sua a partir do que você pede repetidamente (propostas de habilidades) |
+| Organização da memória | Todo dia 3:00 (só na nuvem) | Move o aprendido do diário, verifica duplicados e contradições e refaz o índice. Uma vez por semana também propõe uma habilidade sua a partir do que você pede repetidamente (propostas de habilidades). Também aponta decisões que ficaram desatualizadas |
 | Plano de hoje | Dias úteis 8:30 | Escolhe só o que você precisa hoje da agenda e das tarefas na memória e entrega. Também lista os e-mails que pedem ação (somente leitura) |
-| Relatório semanal de atividades | Sextas 17:00 | Transforma o uso de IA desta semana em uma página HTML |
+| Relatório semanal de atividades | Sextas 17:00 | Transforma o uso de IA desta semana em uma página HTML, com listas do que foi decidido e do que foi concluído |
 
 ## Promessas de segurança
 
