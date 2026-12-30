@@ -60,6 +60,13 @@ class EmptyText(unittest.TestCase):
         self.assertTrue(text.endswith('\n'))
 
 
+class ConnectorSetupTemplate(unittest.TestCase):
+    def test_template_matches_the_list_setup_creates(self):
+        # コネクタ経由の初回設定は Python を通らないので、templates/tasks.md を写して作る
+        self.assertEqual((ROOT / 'templates' / 'tasks.md').read_text(encoding='utf-8'), task_memory.EMPTY_TEXT)
+        self.assertIn('templates/tasks.md', (ROOT / 'skills' / 'setup' / 'SKILL.md').read_text(encoding='utf-8'))
+
+
 class FirstSetup(Base):
     def test_new_vault_gets_an_empty_task_list(self):
         lines = self.run_setup()
