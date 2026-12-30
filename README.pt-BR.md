@@ -67,7 +67,7 @@ se você pede a mesma coisa várias vezes, ele propõe um procedimento (skill); 
 
 ### 🧠 Memória
 
-guarda decisões, preferências e seu jeito de trabalhar na sua própria pasta, para você não precisar explicar tudo de novo
+guarda decisões, preferências e seu jeito de trabalhar na sua própria pasta, para você não precisar explicar tudo de novo. No Claude Code e no Codex no computador, ao fim de cada resposta também verifica se ficou sem registro algo que você não pediu para lembrar. Antes de sugerir algo, lê seus objetivos e os critérios de decisão que você aprovou
 
 </td>
 </tr>
@@ -162,7 +162,7 @@ No fim da configuração inicial, a lista abaixo é mostrada com números. Você
 
 | Execução periódica | Dia e horário padrão | O que faz |
 |---|---|---|
-| Organização da memória | Todo dia 3:00 (só na nuvem) | Move o aprendido do diário, verifica duplicados e contradições e refaz o índice. Uma vez por semana também propõe uma habilidade sua a partir do que você pede repetidamente (propostas de habilidades). Também aponta decisões que ficaram desatualizadas |
+| Organização da memória | Todo dia 3:00 (só na nuvem) | Move o aprendido do diário, verifica duplicados e contradições e refaz o índice. Uma vez por semana também propõe uma habilidade sua a partir do que você pede repetidamente (propostas de habilidades). Também aponta decisões que ficaram desatualizadas. Quando o mesmo tipo de decisão se repete, propõe um critério de decisão nas notas de revisão (só entra se você aprovar) |
 | Plano de hoje | Dias úteis 8:30 | Escolhe só o que você precisa hoje da agenda e das tarefas na memória e entrega. Também lista os e-mails que pedem ação (somente leitura) |
 | Relatório semanal de atividades | Sextas 17:00 | Transforma o uso de IA desta semana em uma página HTML, com listas do que foi decidido e do que foi concluído |
 
@@ -198,7 +198,7 @@ A fonte de referência das regras é `rules/AGENTS.md`.
 | `goal.md` | Lista de metas (fonte de referência de números e prazos) |
 | `tasks.md` | Tarefas do usuário (o agente não as reescreve por conta própria) |
 | `diary/` | Registro por dia (resumo e seção «Registro»). É a base do que se aprende |
-| `profile/` | O que diz respeito ao trabalho da pessoa (jeito de trabalhar, preferências, rotina, pessoas com quem se relaciona) |
+| `profile/` | O que diz respeito ao trabalho da pessoa (jeito de trabalhar, preferências, rotina, pessoas com quem se relaciona); os critérios de decisão aprovados ficam em `principles.md` |
 | `work/` | Aprendizados do trabalho, casos, reuniões (o registro de estudo de certificações também fica aqui). Cada caso tem `projects/<nome>/` com `context.md` (contexto) e `rules.md` (regras do caso) |
 | `research/` | Pesquisas |
 | `.agent/` | Arquivos internos criados pelas ferramentas (backup, estado da organização etc.). É uma pasta oculta que o usuário não precisa tocar. É criada quando usada |

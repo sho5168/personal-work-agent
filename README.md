@@ -68,7 +68,7 @@ When you keep asking for the same thing, it proposes a procedure (skill). Once a
 
 ### 🧠 Memory
 
-Remembers decisions, preferences and how you work in your own folder, so you stop re-explaining every time.
+Remembers decisions, preferences and how you work in your own folder, so you stop re-explaining every time. In Claude Code and Codex on a computer, a check at the end of each reply also catches things you never said to remember. Before suggesting anything, it reads your goals and the decision principles you approved.
 
 </td>
 </tr>
@@ -163,7 +163,7 @@ At the end of first-time setup, the list below is shown with numbers. You only p
 
 | Scheduled run | Default day and time | What it does |
 |---|---|---|
-| Memory tidy | Every day 3:00 (cloud only) | Moves learnings from the diary, checks for duplicates and contradictions, rebuilds the index. Once a week it also proposes one skill of your own from things you asked for repeatedly (skill proposals). It also flags decisions that have gone stale |
+| Memory tidy | Every day 3:00 (cloud only) | Moves learnings from the diary, checks for duplicates and contradictions, rebuilds the index. Once a week it also proposes one skill of your own from things you asked for repeatedly (skill proposals). It also flags decisions that have gone stale. When the same kind of decision keeps recurring, it proposes a decision principle in the review notes (added only if you approve) |
 | Today's plan | Weekdays 8:30 | Picks only what you need today from your calendar and the tasks in memory, and delivers it. Mail that needs action is listed too (read-only) |
 | Weekly activity report | Fridays 17:00 | Turns this week's AI use into one HTML page, with lists of what was decided and what got done |
 
@@ -199,7 +199,7 @@ The default layout created by first-time setup. Names can be changed in the memo
 | `goal.md` | Your goals (the source of truth for numbers and deadlines) |
 | `tasks.md` | Your tasks (the agent does not rewrite this on its own) |
 | `diary/` | Daily records (a summary and a "log" section). The source of learnings |
-| `profile/` | About you at work (working style, preferences, people you work with) |
+| `profile/` | About you at work (working style, preferences, people you work with); approved decision principles go in `principles.md` |
 | `work/` | Work learnings, projects, meetings (exam study records live here too). Each project gets `projects/<name>/` with `context.md` (background) and `rules.md` (that project's rules) |
 | `research/` | Research |
 | `.agent/` | Working files created by tools (backups, consolidation state). A hidden folder; you don't need to touch it. Created when needed |

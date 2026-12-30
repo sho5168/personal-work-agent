@@ -67,7 +67,7 @@ si vous demandez souvent la même chose, il propose une procédure (skill) ; une
 
 ### 🧠 Mémoire
 
-retient décisions, préférences et façon de travailler dans votre propre dossier, pour ne plus tout réexpliquer
+retient décisions, préférences et façon de travailler dans votre propre dossier, pour ne plus tout réexpliquer. Dans Claude Code et Codex sur ordinateur, il vérifie aussi à la fin de chaque réponse qu'on n'a pas oublié de noter ce que vous n'avez pas demandé de retenir. Avant de proposer quoi que ce soit, il lit vos objectifs et les critères de décision que vous avez approuvés
 
 </td>
 </tr>
@@ -162,7 +162,7 @@ Quel que soit le point d'entrée, un seul hook de démarrage de session lit votr
 
 | Exécution planifiée | Jour et heure par défaut | Ce qu'elle fait |
 |---|---|---|
-| Rangement de la mémoire | Chaque jour 3:00 (cloud uniquement) | Déplace ce qui a été appris du journal, vérifie doublons et contradictions, reconstruit l'index. Une fois par semaine, propose aussi une compétence à vous à partir de vos demandes répétées (propositions de compétences). Signale aussi les décisions devenues caduques |
+| Rangement de la mémoire | Chaque jour 3:00 (cloud uniquement) | Déplace ce qui a été appris du journal, vérifie doublons et contradictions, reconstruit l'index. Une fois par semaine, propose aussi une compétence à vous à partir de vos demandes répétées (propositions de compétences). Signale aussi les décisions devenues caduques. Quand une même façon de décider revient, propose un critère de décision dans les notes de revue (ajouté seulement si vous l'approuvez) |
 | Programme du jour | Jours ouvrés 8:30 | Choisit seulement ce dont vous avez besoin aujourd'hui dans l'agenda et les tâches en mémoire, et le livre. Signale aussi les e-mails qui demandent une action (lecture seule) |
 | Rapport d'activité hebdomadaire | Vendredi 17:00 | Transforme l'usage de l'IA de la semaine en cours en une page HTML, avec la liste de ce qui a été décidé et terminé |
 
@@ -198,7 +198,7 @@ C'est l'organisation par défaut créée par la configuration initiale. Les noms
 | `goal.md` | Liste des objectifs (référence pour les chiffres et les échéances) |
 | `tasks.md` | Tâches de l'utilisateur (l'agent ne les réécrit pas de lui-même) |
 | `diary/` | Enregistrement jour par jour (résumé et section « Journal »). Base de ce qui est appris |
-| `profile/` | Ce qui concerne le travail de la personne (façon de travailler, préférences, habitudes, personnes concernées) |
+| `profile/` | Ce qui concerne le travail de la personne (façon de travailler, préférences, habitudes, personnes concernées) ; les critères de décision approuvés vont dans `principles.md` |
 | `work/` | Enseignements du travail, dossiers, réunions (le suivi d'étude des certifications s'y trouve aussi). Chaque dossier a `projects/<nom>/` avec `context.md` (contexte) et `rules.md` (règles du dossier) |
 | `research/` | Recherches |
 | `.agent/` | Fichiers internes créés par les outils (sauvegardes, état du rangement, etc.). Dossier caché que l'utilisateur n'a pas besoin de toucher. Créé quand on l'utilise |
