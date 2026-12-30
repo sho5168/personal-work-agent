@@ -308,7 +308,7 @@ python3 -X utf8 -m unittest discover -s tests
 
 ## Stand (Funktionsprüfung)
 
-Version 0.108.0. Öffentliches Repository (MIT-Lizenz).
+Version 0.109.0. Öffentliches Repository (MIT-Lizenz).
 
 **Was funktioniert** (durch automatische Tests bestätigt. Die Tests laufen unter Linux mit Python 3.9 und 3.13 und unter Windows mit Python 3.13)
 
