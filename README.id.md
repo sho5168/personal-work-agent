@@ -270,7 +270,7 @@ Bisa. Memori Anda berupa berkas di folder Anda sendiri, jadi Anda dapat terus me
 
 ## Status (pemeriksaan operasi)
 
-Versi 0.105.0. Repositori publik (lisensi MIT).
+Versi 0.106.0. Repositori publik (lisensi MIT).
 
 ## Lisensi
 

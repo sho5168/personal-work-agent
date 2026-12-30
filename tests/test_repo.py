@@ -622,17 +622,14 @@ class SelfImprovementLoop(unittest.TestCase):
         self.assertIn('2回まで', section)
         self.assertIn('skill-test', section)
 
-    def test_skill_tests_run_in_a_separate_runner_and_are_cleaned_up_weekly(self):
+    def test_skill_tests_run_in_a_subagent_and_leave_nothing_to_clean_up(self):
         skill_test = (ROOT / 'skills' / 'skill-test' / 'SKILL.md').read_text(encoding='utf-8')
-        for word in ('Codex', 'サブエージェント', '同じ会話の中で', '評価不能にしない', '.agent/skill-tests/'):
+        for word in ('サブエージェント', '経緯・期待値', '同じ会話の中で', '評価不能にしない', '.agent/skill-tests/'):
             self.assertIn(word, skill_test)
+        for word in ('create_thread', 'アーカイブする', '片付け済み'):
+            self.assertNotIn(word, skill_test)
         text = (ROOT / 'skills' / 'skill-proposal' / 'SKILL.md').read_text(encoding='utf-8')
-        self.assertIn('## 試験の片付け', text)
-        self.assertIn('片付け済み', text)
-        self.assertIn('片付けてよいテストチャット', text)
-        sched = (ROOT / 'docs' / 'scheduling.md').read_text(encoding='utf-8')
-        codex = sched.split('## Codex', 1)[1].split('## Antigravity', 1)[0]
-        self.assertIn('そのスレッドを立てた会話（親）がアーカイブする', codex)
+        self.assertNotIn('## 試験の片付け', text)
 
     def test_skill_harness_judges_strength_not_business_rules(self):
         harness = (ROOT / 'skills' / 'skill-harness' / 'SKILL.md').read_text(encoding='utf-8')
