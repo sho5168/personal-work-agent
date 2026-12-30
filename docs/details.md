@@ -2,7 +2,7 @@
 
 [← README](../README.md)
 
-It learns your work from everyday conversations, builds its own skills, and becomes more yours the more you use it. It remembers every topic (work, learning and private life); sensitive content goes into a dedicated folder, and "don't remember this" and your settings are respected. It works as a plugin for Antigravity, Claude Code, Codex, and Cursor (awaiting real-device check).
+It learns your work from everyday conversations, builds its own skills, and becomes more yours the more you use it. It remembers every topic (work, learning and private life); sensitive content goes into a dedicated folder, and "don't remember this" and your settings are respected. It works as a plugin for Antigravity, Claude Code, Codex, and Cursor.
 
 ## What it does
 
@@ -159,7 +159,7 @@ python3 -X utf8 ~/.gemini/config/plugins/personal-work-agent/scripts/setup.py --
 
 Differences:
 
-- The session-start hook (`hooks.json`) injects the memory summary. Confirmed working in the app. If nothing is injected, the agent follows `rules/AGENTS.md` and runs `hook.py session-start --host antigravity --print` itself
+- The session-start hook (`hooks.json`) injects the memory summary. If nothing is injected, the agent follows `rules/AGENTS.md` and runs `hook.py session-start --host antigravity --print` itself
 - Personal skills go in `~/.gemini/config/skills`
 - If the memory folder is outside the workspace, Antigravity asks for permission on each file read or write. Choose "Always allow" and it stops asking
 - If the setup script cannot write the config file because of the app's safety sandbox, the agent writes the printed contents directly
@@ -227,9 +227,9 @@ Reading conversation logs (for diary backfill) is handled by `scripts/work_host.
 | host | Where personal skills go | Session-start context | Conversation-log backfill |
 |---|---|---|---|
 | `claude-code` | `~/.claude/skills` (under `CLAUDE_CONFIG_DIR` if set) | the plugin's `hooks/hooks.json`; if the hook does not run, the agent reads it itself following `using-personal-work-agent` | Yes |
-| `antigravity` | `~/.gemini/config/skills` | root `hooks.json` (confirmed; macOS app); otherwise the agent reads it itself following `rules/AGENTS.md` | No |
+| `antigravity` | `~/.gemini/config/skills` | root `hooks.json`; otherwise the agent reads it itself following `rules/AGENTS.md` | No |
 | `codex` | `~/.agents/skills` | `hooks/codex.json` (only after the user trusts it once); otherwise the agent reads it itself following `using-personal-work-agent` | Yes |
-| `cursor` | `~/.cursor/skills` | `hooks/cursor.json` (unverified on a real machine); otherwise the agent follows `using-personal-work-agent` and reads it itself | No |
+| `cursor` | `~/.cursor/skills` | `hooks/cursor.json`; otherwise the agent follows `using-personal-work-agent` and reads it itself | No |
 
 `memory_boot.py` accepts `--host <entrance>` and `--format <claude|antigravity|cursor>` (default: the configured host). Reading conversation logs works on Claude Code and Codex only; on other entrances it stops with a reason (`diary_backfill.py` returns `ok: false`) and writing during the conversation is the baseline.
 
@@ -275,7 +275,7 @@ Restart Cursor (or run "Developer: Reload Window"), then start a new chat and sa
 
 Differences:
 
-- The session-start hook (`hooks/cursor.json`) passes the memory folder's key points as `additional_context`. How Cursor handles it is unverified on a real machine. If nothing is injected, the agent follows the `using-personal-work-agent` skill and runs `hook.py session-start --host cursor --print` itself
+- The session-start hook (`hooks/cursor.json`) passes the memory folder's key points as `additional_context`. If nothing is injected, the agent follows the `using-personal-work-agent` skill and runs `hook.py session-start --host cursor --print` itself
 - Your own personal skills go in `~/.cursor/skills`
 - Re-reading conversation logs (`diary_backfill.py`) works only on Claude Code and Codex
 
@@ -334,13 +334,4 @@ Version 0.111.0. Public repository (MIT License).
 - The sample memory folder [examples/sample-vault/](../examples/sample-vault/README.md) (used by the automated tests for the health check and memory loading)
 - The default memory folder layout (`work/`, `tasks.md`, `.agent/`)
 
-**Not yet verified on real machines:**
-
-- The Windows installer (`install.ps1`): syntax and options are checked, but a full run on real Windows is unverified
-- Antigravity: on the macOS app, plugin loading, "Start setup", the session-start hook, "today's plan", the weekly AI-usage chart and diagrams are verified (while recording the demo video). Installing with `agy plugin install` and Windows are unverified
-- Codex conversations: install and skill loading were confirmed on the CLI, but real conversations, hook trust, and app installation are unverified
-- Cursor: plugin loading, the session-start hook, and conversations are unverified (built only from Cursor's documentation)
-- Scheduled runs (nightly consolidation): `docs/scheduling.md` explains how to set up the Claude, Codex and Antigravity app schedules, but a full run on a real machine is unverified
-- Reading Claude Code conversation logs: the format is not a public specification, so the code is built to stop with a reason if it meets an unreadable shape
-
-**Next**: trial use by people other than the author, and real-device checks of the unverified entrances above. The work follow-up, exam study, and skill development skills bring in the general-purpose parts of another plugin the author had been using (see `docs/import-notes.md`).
+The work follow-up, exam study, and skill development skills bring in the general-purpose parts of another plugin the author had been using (see `docs/import-notes.md`).

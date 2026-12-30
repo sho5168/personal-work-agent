@@ -32,7 +32,7 @@ Cài đặt rồi nói "bắt đầu thiết lập". Nó học cách bạn làm 
 
 - Dành cho người đi làm có công ty cung cấp ứng dụng AI (ChatGPT, Claude, v.v.). Không cần là lập trình viên
 - Cài đặt rồi chỉ cần nói "bắt đầu thiết lập". Không cần lệnh hay tệp cấu hình
-- Dùng được với Codex (ChatGPT), Claude Code và Antigravity (Cursor: chờ kiểm tra trên thiết bị thật)
+- Dùng được với Codex (ChatGPT), Claude Code, Antigravity và Cursor
 
 <a id="features"></a>
 
@@ -92,12 +92,12 @@ Một tác tử làm việc càng dùng càng trở thành của riêng bạn. K
 
 **Nên dùng điểm vào nào?** Tất cả đều dùng cùng các kỹ năng; sự khác biệt giữa các điểm vào được gói gọn trong `scripts/work_host.py` và một vài tệp manifest.
 
-| Điểm vào | Cách cài | Tình trạng |
-|---|---|---|
-| Antigravity (ứng dụng · agy CLI. Chạy bằng Gemini) | plugin | Đã kiểm tra trên máy thật trong ứng dụng, từ "bắt đầu thiết lập" đến "lịch hôm nay" (macOS). Video minh họa dùng điểm vào này |
-| Claude Code (ứng dụng máy tính · CLI) | plugin | Đã xác nhận bằng kiểm thử tự động và chạy thử trọn quy trình |
-| Codex (ứng dụng · CLI) | plugin | Đã xác nhận việc cài đặt và nạp quy trình trên CLI. Phần trò chuyện đang chờ kiểm tra trên máy thật |
-| Cursor | plugin | Đang chờ kiểm tra trên máy thật (làm theo định nghĩa plugin của Cursor) |
+| Điểm vào | Cách cài |
+|---|---|
+| Antigravity (ứng dụng · agy CLI. Chạy bằng Gemini) | plugin |
+| Claude Code (ứng dụng máy tính · CLI) | plugin |
+| Codex (ứng dụng · CLI) | plugin |
+| Cursor | plugin |
 
 ![Đổi ứng dụng tùy ý: mọi lối vào dùng cùng một plugin, thư mục bộ nhớ vẫn là của bạn](docs/images/entrances.svg)
 

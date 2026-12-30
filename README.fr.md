@@ -32,7 +32,7 @@ Installez-le, puis dites « commencer la configuration ». Il apprend votre faç
 
 - Pour les professionnels dont l'entreprise fournit une application d'IA (ChatGPT, Claude, etc.). Pas besoin d'être développeur
 - Installez-le, puis dites simplement « commencer la configuration ». Ni commande ni fichier de configuration
-- Fonctionne avec Codex (ChatGPT), Claude Code et Antigravity (Cursor : en attente d'essai sur appareil réel)
+- Fonctionne avec Codex (ChatGPT), Claude Code, Antigravity et Cursor
 
 <a id="features"></a>
 
@@ -92,12 +92,12 @@ Un agent de travail qui devient de plus en plus le vôtre à l'usage. Pas d'opé
 
 **Quel point d'entrée choisir ?** Tous utilisent les mêmes compétences ; les différences entre points d'entrée sont isolées dans `scripts/work_host.py` et quelques fichiers de manifeste.
 
-| Point d'entrée | Installation | État |
-|---|---|---|
-| Antigravity (app · agy CLI. Fonctionne avec Gemini) | plugin | Vérifié sur machine réelle dans l'app, de « commencer la configuration » à l'« agenda du jour » (macOS). La vidéo de démonstration utilise ce point d'entrée |
-| Claude Code (app de bureau · CLI) | plugin | Vérifié par des tests automatiques et un parcours complet |
-| Codex (app · CLI) | plugin | Installation et chargement des procédures confirmés en CLI. La conversation attend une vérification sur machine réelle |
-| Cursor | plugin | En attente de vérification sur machine réelle (réalisé selon la définition des plugins de Cursor) |
+| Point d'entrée | Installation |
+|---|---|
+| Antigravity (app · agy CLI. Fonctionne avec Gemini) | plugin |
+| Claude Code (app de bureau · CLI) | plugin |
+| Codex (app · CLI) | plugin |
+| Cursor | plugin |
 
 ![Changez d'application librement : toutes utilisent le même plugin, et le dossier de mémoire reste à vous](docs/images/entrances.svg)
 

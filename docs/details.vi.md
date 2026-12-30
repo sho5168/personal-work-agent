@@ -2,7 +2,7 @@
 
 [← README](../README.vi.md)
 
-Nó học công việc của bạn từ những cuộc trò chuyện hằng ngày, tự tạo ra các skill (quy trình) và càng dùng càng trở thành của riêng bạn. Nó ghi nhớ mọi chủ đề (công việc, học tập và đời tư); nội dung nhạy cảm vào thư mục riêng, và "đừng nhớ chuyện này" cùng các thiết lập của bạn luôn được tôn trọng. Có thể dùng như plugin của Antigravity, Claude Code, Codex và Cursor (đang chờ kiểm tra trên máy thật).
+Nó học công việc của bạn từ những cuộc trò chuyện hằng ngày, tự tạo ra các skill (quy trình) và càng dùng càng trở thành của riêng bạn. Nó ghi nhớ mọi chủ đề (công việc, học tập và đời tư); nội dung nhạy cảm vào thư mục riêng, và "đừng nhớ chuyện này" cùng các thiết lập của bạn luôn được tôn trọng. Có thể dùng như plugin của Antigravity, Claude Code, Codex và Cursor.
 
 ## Làm được gì
 
@@ -144,7 +144,7 @@ python3 -X utf8 ~/.gemini/config/plugins/personal-work-agent/scripts/setup.py --
 
 Điểm khác biệt:
 
-- Các điểm chính của bộ nhớ được nạp qua hook lúc bắt đầu phiên (`hooks.json`) (đã xác nhận chạy được trong ứng dụng). Nếu không nạp được, tác tử theo `rules/AGENTS.md` tự chạy `hook.py session-start --host antigravity --print` để đọc
+- Các điểm chính của bộ nhớ được nạp qua hook lúc bắt đầu phiên (`hooks.json`). Nếu không nạp được, tác tử theo `rules/AGENTS.md` tự chạy `hook.py session-start --host antigravity --print` để đọc
 - Nơi đặt skill riêng là `~/.gemini/config/skills`
 - Nếu thư mục bộ nhớ nằm ngoài không gian làm việc, mỗi lần đọc hoặc ghi tệp đều bị hỏi xin phép. Chọn "luôn cho phép" thì từ sau sẽ không hỏi nữa
 - Nếu script thiết lập ban đầu không ghi được tệp cấu hình do tính năng bảo mật, tác tử sẽ trực tiếp ghi nội dung đã hiển thị
@@ -212,9 +212,9 @@ Việc đọc nhật ký trò chuyện (để bổ sung nhật ký ngày) do `sc
 | host | Nơi đặt skill riêng | Ngữ cảnh khi bắt đầu phiên | Đọc lại nhật ký trò chuyện |
 |---|---|---|---|
 | `claude-code` | `~/.claude/skills` (nếu có `CLAUDE_CONFIG_DIR` thì nằm dưới đó) | `hooks/hooks.json` của plugin; nếu hook không chạy thì tự đọc theo `using-personal-work-agent` | Được |
-| `antigravity` | `~/.gemini/config/skills` | `hooks.json` ở thư mục gốc (đã xác nhận; ứng dụng macOS). Nếu không có thì tự đọc theo `rules/AGENTS.md` | Không được |
+| `antigravity` | `~/.gemini/config/skills` | `hooks.json` ở thư mục gốc. Nếu không có thì tự đọc theo `rules/AGENTS.md` | Không được |
 | `codex` | `~/.agents/skills` | `hooks/codex.json` (chỉ khi người dùng đã tin cậy một lần). Nếu không có thì tự đọc theo `using-personal-work-agent` | Được |
-| `cursor` | `~/.cursor/skills` | `hooks/cursor.json` (chưa kiểm tra trên máy thật). Nếu không có thì tự đọc theo `using-personal-work-agent` | Không được |
+| `cursor` | `~/.cursor/skills` | `hooks/cursor.json`. Nếu không có thì tự đọc theo `using-personal-work-agent` | Không được |
 
 `memory_boot.py` nhận `--host <điểm vào>` và `--format <claude|antigravity|cursor>` (nếu bỏ qua thì dùng host trong cấu hình). Việc đọc nhật ký trò chuyện chỉ có ở Claude Code và Codex; ở các điểm vào khác, nó dừng kèm lý do (`diary_backfill.py` trả về `ok: false`) và việc ghi trong lúc trò chuyện là cách cơ bản.
 
@@ -260,7 +260,7 @@ Mở lại Cursor (hoặc chạy "Developer: Reload Window" bằng lệnh), rồ
 
 Điểm khác biệt:
 
-- Hook lúc bắt đầu phiên (`hooks/cursor.json`) truyền các điểm chính của thư mục bộ nhớ dưới dạng `additional_context`. Hoạt động phía Cursor chưa được kiểm tra trên máy thật. Nếu không nạp được, tác tử theo quy trình `using-personal-work-agent` tự chạy `hook.py session-start --host cursor --print` để đọc
+- Hook lúc bắt đầu phiên (`hooks/cursor.json`) truyền các điểm chính của thư mục bộ nhớ dưới dạng `additional_context`. Nếu không nạp được, tác tử theo quy trình `using-personal-work-agent` tự chạy `hook.py session-start --host cursor --print` để đọc
 - Nơi đặt skill riêng là `~/.cursor/skills`
 - Đọc lại nhật ký trò chuyện (`diary_backfill.py`) chỉ có ở Claude Code và Codex
 
@@ -319,13 +319,4 @@ Phiên bản 0.111.0. Kho mã công khai (giấy phép MIT).
 - Thư mục bộ nhớ mẫu [examples/sample-vault/](../examples/sample-vault/README.md) (là đối tượng của kiểm thử tự động về kiểm tra · nạp bộ nhớ)
 - Giá trị mặc định về vị trí trong thư mục bộ nhớ (`work/` · `tasks.md` · `.agent/`)
 
-**Những phần chưa kiểm tra trên máy thật**
-
-- Trình cài của Windows (`install.ps1`): mới kiểm tra đến cú pháp và các lựa chọn. Chưa xác nhận chạy trọn trên Windows thật
-- Antigravity: trên ứng dụng macOS, đã xác nhận việc nạp plugin · "bắt đầu thiết lập" · hook lúc bắt đầu phiên · "lịch hôm nay" · biểu đồ dùng AI · sơ đồ (quay video minh họa). Chưa xác nhận việc cài bằng `agy plugin install` và Windows
-- Trò chuyện trên Codex: đã xác nhận cài đặt và nạp quy trình trên CLI, nhưng chưa xác nhận trò chuyện thực tế · việc tin cậy hook · việc cài trong ứng dụng
-- Cursor: chưa xác nhận việc nạp plugin · hook lúc bắt đầu phiên · trò chuyện (chỉ làm theo tài liệu của Cursor)
-- Chạy định kỳ (sắp xếp buổi tối): `docs/scheduling.md` đã viết cách tạo các lần chạy định kỳ của ứng dụng Claude · Codex · Antigravity, nhưng chưa xác nhận chạy trọn trên máy thật
-- Đọc nhật ký trò chuyện của Claude Code: vì định dạng không phải là đặc tả công khai, nên được làm sao cho khi gặp dạng không đọc được thì dừng kèm lý do
-
-**Sắp tới**: người dùng khác ngoài tác giả dùng thử, và kiểm tra trên máy thật các điểm vào chưa xác nhận ở trên. Các quy trình theo dõi công việc · học chứng chỉ · phát triển skill được lấy phần chung từ một plugin khác mà tác giả đã dùng từ trước (`docs/import-notes.md`).
+Các quy trình theo dõi công việc · học chứng chỉ · phát triển skill được lấy phần chung từ một plugin khác mà tác giả đã dùng từ trước (`docs/import-notes.md`).

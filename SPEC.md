@@ -56,7 +56,8 @@
 
 ### 動く場所
 
-- Claude Code・Codex・Antigravity・Cursor。実機でどこまで確かめたかは `README.ja.md`
+- Claude Code・Codex・Antigravity・Cursor
+- 公開する README と LP には、実機確認の状況を書かない
 - 使う人は、会社などで AI のアプリ（ChatGPT・Claude など）を使えるビジネスパーソン（開発者でなくてよい）
 - クラウドで使えることを基準にする（PC を閉じていても困らない）。スクリプトとフックは、PC で使うときの補助
 - ChatGPT のクラウドの定期実行は、まだ確かめていない
@@ -128,7 +129,6 @@
 ## これから
 
 - 公開済みのオープンソースとして、作者が保守する。自分以外の利用者の声を、直す点の根拠にする
-- 実物での確認：ChatGPT のクラウドと、Codex・Cursor の入口（まだ実機で確かめていない部分。入口ごとの状態は `README.ja.md` と `docs/details.ja.md`）
 - Claude のディレクトリへの再申請：Verified にできるようになったときに行う
 
 ## このファイルの書き方

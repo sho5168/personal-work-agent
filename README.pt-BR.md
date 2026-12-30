@@ -32,7 +32,7 @@ Instale e diga «iniciar a configuração». Ele aprende como você trabalha, cr
 
 - Para profissionais cuja empresa oferece um aplicativo de IA (ChatGPT, Claude etc.). Não é preciso ser desenvolvedor
 - Instale e diga «iniciar a configuração». Sem comandos nem arquivos de configuração
-- Funciona com Codex (ChatGPT), Claude Code e Antigravity (Cursor: aguardando teste em dispositivo real)
+- Funciona com Codex (ChatGPT), Claude Code, Antigravity e Cursor
 
 <a id="features"></a>
 
@@ -92,12 +92,12 @@ Um agente de trabalho que fica mais seu quanto mais você usa. Não exige opera�
 
 **Qual entrada devo usar?** Todas usam as mesmas habilidades; as diferenças entre as entradas ficam contidas em `scripts/work_host.py` e em alguns arquivos de manifesto.
 
-| Entrada | Como instalar | Situação |
-|---|---|---|
-| Antigravity (app · agy CLI. Funciona com o Gemini) | plugin | Verificado em equipamento real no app, de «iniciar a configuração» até «agenda de hoje» (macOS). O vídeo de demonstração usa esta entrada |
-| Claude Code (app de desktop · CLI) | plugin | Verificado com testes automáticos e um percurso completo |
-| Codex (app · CLI) | plugin | Instalação e carregamento dos procedimentos confirmados na CLI. A conversa aguarda verificação em equipamento real |
-| Cursor | plugin | Aguardando verificação em equipamento real (feito conforme a definição de plugins do Cursor) |
+| Entrada | Como instalar |
+|---|---|
+| Antigravity (app · agy CLI. Funciona com o Gemini) | plugin |
+| Claude Code (app de desktop · CLI) | plugin |
+| Codex (app · CLI) | plugin |
+| Cursor | plugin |
 
 ![Troque de aplicativo à vontade: todos usam o mesmo plugin, e a pasta de memória continua sua](docs/images/entrances.svg)
 

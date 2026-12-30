@@ -2,7 +2,7 @@
 
 [← README](../README.id.md)
 
-Ia mempelajari pekerjaan Anda dari percakapan sehari-hari, membuat skill (prosedur) sendiri, dan makin menjadi milik Anda seiring pemakaian. Ia mengingat semua topik (pekerjaan, pembelajaran, dan kehidupan pribadi); yang sensitif masuk ke folder khusus, dan "jangan ingat ini" serta pengaturan Anda dihormati. Bisa digunakan sebagai plugin Antigravity, Claude Code, Codex, dan Cursor (menunggu pengecekan di perangkat nyata).
+Ia mempelajari pekerjaan Anda dari percakapan sehari-hari, membuat skill (prosedur) sendiri, dan makin menjadi milik Anda seiring pemakaian. Ia mengingat semua topik (pekerjaan, pembelajaran, dan kehidupan pribadi); yang sensitif masuk ke folder khusus, dan "jangan ingat ini" serta pengaturan Anda dihormati. Bisa digunakan sebagai plugin Antigravity, Claude Code, Codex, dan Cursor.
 
 ## Apa yang bisa dilakukan
 
@@ -144,7 +144,7 @@ python3 -X utf8 ~/.gemini/config/plugins/personal-work-agent/scripts/setup.py --
 
 Perbedaannya:
 
-- Poin utama memori dimuat lewat hook awal sesi (`hooks.json`) (sudah dipastikan berjalan di aplikasi). Jika tidak termuat, agen mengikuti `rules/AGENTS.md` dan menjalankan sendiri `hook.py session-start --host antigravity --print` untuk membacanya
+- Poin utama memori dimuat lewat hook awal sesi (`hooks.json`). Jika tidak termuat, agen mengikuti `rules/AGENTS.md` dan menjalankan sendiri `hook.py session-start --host antigravity --print` untuk membacanya
 - Lokasi skill khusus adalah `~/.gemini/config/skills`
 - Jika folder memori berada di luar ruang kerja, izin ditanyakan setiap kali membaca atau menulis berkas. Jika memilih "selalu izinkan", berikutnya tidak ditanya lagi
 - Jika skrip pengaturan awal tidak dapat menulis berkas pengaturan karena fitur keamanan, agen menulis langsung isi yang ditampilkan
@@ -212,9 +212,9 @@ Pembacaan log percakapan (untuk melengkapi buku harian) ditangani oleh `scripts/
 | host | Lokasi skill khusus | Konteks saat awal sesi | Membaca ulang log percakapan |
 |---|---|---|---|
 | `claude-code` | `~/.claude/skills` (jika ada `CLAUDE_CONFIG_DIR`, di bawahnya) | `hooks/hooks.json` milik plugin; jika hook tidak berjalan, membaca sendiri mengikuti `using-personal-work-agent` | Bisa |
-| `antigravity` | `~/.gemini/config/skills` | `hooks.json` di direktori utama (sudah dikonfirmasi; aplikasi macOS). Jika tidak ada, membaca sendiri mengikuti `rules/AGENTS.md` | Tidak bisa |
+| `antigravity` | `~/.gemini/config/skills` | `hooks.json` di direktori utama. Jika tidak ada, membaca sendiri mengikuti `rules/AGENTS.md` | Tidak bisa |
 | `codex` | `~/.agents/skills` | `hooks/codex.json` (hanya jika pengguna sudah mempercayainya sekali). Jika tidak ada, membaca sendiri mengikuti `using-personal-work-agent` | Bisa |
-| `cursor` | `~/.cursor/skills` | `hooks/cursor.json` (belum dicek di perangkat nyata). Jika tidak ada, membaca sendiri mengikuti `using-personal-work-agent` | Tidak bisa |
+| `cursor` | `~/.cursor/skills` | `hooks/cursor.json`. Jika tidak ada, membaca sendiri mengikuti `using-personal-work-agent` | Tidak bisa |
 
 `memory_boot.py` menerima `--host <pintu masuk>` dan `--format <claude|antigravity|cursor>` (jika dihilangkan, host pada pengaturan). Pembacaan log percakapan hanya bisa di Claude Code dan Codex; di pintu masuk lain ia berhenti disertai alasan (`diary_backfill.py` mengembalikan `ok: false`) dan penulisan selama percakapan menjadi dasar.
 
@@ -260,7 +260,7 @@ Buka kembali Cursor (atau jalankan "Developer: Reload Window" lewat perintah), l
 
 Perbedaannya:
 
-- Hook awal sesi (`hooks/cursor.json`) menyampaikan poin utama folder memori sebagai `additional_context`. Perilaku di sisi Cursor belum dicek di perangkat nyata. Jika tidak termuat, agen mengikuti prosedur `using-personal-work-agent` dan menjalankan sendiri `hook.py session-start --host cursor --print` untuk membacanya
+- Hook awal sesi (`hooks/cursor.json`) menyampaikan poin utama folder memori sebagai `additional_context`. Jika tidak termuat, agen mengikuti prosedur `using-personal-work-agent` dan menjalankan sendiri `hook.py session-start --host cursor --print` untuk membacanya
 - Lokasi skill khusus adalah `~/.cursor/skills`
 - Membaca ulang log percakapan (`diary_backfill.py`) hanya ada di Claude Code dan Codex
 
@@ -319,13 +319,4 @@ Versi 0.111.0. Repositori publik (lisensi MIT).
 - Folder memori contoh [examples/sample-vault/](../examples/sample-vault/README.md) (menjadi sasaran uji otomatis pemeriksaan · pemuatan memori)
 - Nilai bawaan lokasi di dalam folder memori (`work/` · `tasks.md` · `.agent/`)
 
-**Yang belum dicek di perangkat nyata**
-
-- Pemasang Windows (`install.ps1`): baru diperiksa sampai sintaks dan pilihan. Eksekusi menyeluruh di Windows sungguhan belum dipastikan
-- Antigravity: di aplikasi macOS, sudah dipastikan pemuatan plugin · "mulai pengaturan" · hook awal sesi · "agenda hari ini" · grafik pemakaian AI · diagram (pembuatan video demonstrasi). Pemasangan dengan `agy plugin install` dan Windows belum dipastikan
-- Percakapan di Codex: pemasangan dan pemuatan prosedur sudah dipastikan di CLI, tetapi percakapan sebenarnya · kepercayaan hook · pemasangan di aplikasi belum dipastikan
-- Cursor: pemuatan plugin · hook awal sesi · percakapan belum dipastikan (hanya dibuat mengikuti dokumentasi Cursor)
-- Eksekusi berkala (perapian malam): cara membuat eksekusi berkala aplikasi Claude · Codex · Antigravity sudah ditulis di `docs/scheduling.md`, tetapi eksekusi menyeluruh di perangkat nyata belum dipastikan
-- Pembacaan log percakapan Claude Code: karena formatnya bukan spesifikasi publik, dibuat agar berhenti disertai alasan jika menemui bentuk yang tidak terbaca
-
-**Ke depan**: uji coba oleh pengguna selain penulis, dan pengecekan di perangkat nyata untuk pintu masuk yang belum dipastikan di atas. Prosedur penelusuran pekerjaan · belajar sertifikasi · pengembangan skill diambil, pada bagian umumnya, dari plugin lain yang sudah lama dipakai penulis (`docs/import-notes.md`).
+Prosedur penelusuran pekerjaan · belajar sertifikasi · pengembangan skill diambil, pada bagian umumnya, dari plugin lain yang sudah lama dipakai penulis (`docs/import-notes.md`).

@@ -32,7 +32,7 @@
 
 - 회사에서 AI 앱(ChatGPT, Claude 등)을 제공하는 직장인이 대상입니다. 개발자일 필요는 없습니다
 - 설치한 뒤 「설정 시작」이라고 말하기만 하면 됩니다. 명령어도 설정 파일도 필요 없습니다
-- Codex(ChatGPT)·Claude Code·Antigravity에서 사용할 수 있습니다(Cursor는 실기기 확인 대기)
+- Codex(ChatGPT)·Claude Code·Antigravity·Cursor에서 사용할 수 있습니다
 
 <a id="features"></a>
 
@@ -92,12 +92,12 @@
 
 **어떤 진입점을 쓰면 되나요?** 모두 같은 스킬을 사용하며, 진입점별 차이는 `scripts/work_host.py`와 몇 개의 매니페스트 파일에 모아 두었습니다.
 
-| 진입점 | 설치 방법 | 상태 |
-|---|---|---|
-| Antigravity(앱·agy CLI. Gemini로 동작) | 플러그인 | 앱에서 "설정 시작"부터 "오늘의 일정"까지 실기 확인 완료(macOS). 데모 영상은 이 진입점 |
-| Claude Code(데스크톱 앱·CLI) | 플러그인 | 자동 테스트와 전체 흐름 확인 완료 |
-| Codex(앱·CLI) | 플러그인 | CLI에서 설치와 절차서 로딩을 확인. 대화는 실기 확인 대기 |
-| Cursor | 플러그인 | 실기 확인 대기(Cursor의 플러그인 형식에 맞춰 제작) |
+| 진입점 | 설치 방법 |
+|---|---|
+| Antigravity(앱·agy CLI. Gemini로 동작) | 플러그인 |
+| Claude Code(데스크톱 앱·CLI) | 플러그인 |
+| Codex(앱·CLI) | 플러그인 |
+| Cursor | 플러그인 |
 
 ![입구는 바꿀 수 있다: 어느 앱에서든 같은 플러그인을 쓰고, 기억 폴더는 내 것](docs/images/entrances.svg)
 

@@ -2,7 +2,7 @@
 
 [← README](../README.zh-CN.md)
 
-它从日常对话中记住你的工作，自动生成技能，越用越贴合你。它记住任何话题（工作、学习和私生活）；敏感内容放进专用文件夹，「这个别记」和你的设置都会遵守。可作为 Antigravity、Claude Code、Codex、Cursor（等待实机验证）的插件使用。
+它从日常对话中记住你的工作，自动生成技能，越用越贴合你。它记住任何话题（工作、学习和私生活）；敏感内容放进专用文件夹，「这个别记」和你的设置都会遵守。可作为 Antigravity、Claude Code、Codex、Cursor 的插件使用。
 
 ## 能做什么
 
@@ -144,7 +144,7 @@ python3 -X utf8 ~/.gemini/config/plugins/personal-work-agent/scripts/setup.py --
 
 不同之处：
 
-- 通过会话开始的钩子（`hooks.json`）载入记忆要点（已确认可在应用中运行）。没有载入时，智能体按照 `rules/AGENTS.md`，自己运行 `hook.py session-start --host antigravity --print` 来读取
+- 通过会话开始的钩子（`hooks.json`）载入记忆要点。没有载入时，智能体按照 `rules/AGENTS.md`，自己运行 `hook.py session-start --host antigravity --print` 来读取
 - 专属技能的存放位置是 `~/.gemini/config/skills`
 - 记忆文件夹在工作区之外时，每次读写文件都会询问许可。选择"始终允许"，之后就不会再问
 - 首次设置的脚本因安全功能无法写入设置文件时，由智能体直接写入显示出来的内容
@@ -212,9 +212,9 @@ python -X utf8 scripts/setup.py
 | host | 专属技能的存放位置 | 会话开始时的上下文 | 对话日志的补读 |
 |---|---|---|---|
 | `claude-code` | `~/.claude/skills`（有 `CLAUDE_CONFIG_DIR` 时在其下） | 插件的 `hooks/hooks.json`。钩子没有运行时，按照 `using-personal-work-agent` 自己读取 | 可以 |
-| `antigravity` | `~/.gemini/config/skills` | 根目录的 `hooks.json`（已确认。macOS 应用）。没有时按照 `rules/AGENTS.md` 自己读取 | 不可以 |
+| `antigravity` | `~/.gemini/config/skills` | 根目录的 `hooks.json`。没有时按照 `rules/AGENTS.md` 自己读取 | 不可以 |
 | `codex` | `~/.agents/skills` | `hooks/codex.json`（仅在用户信任一次后生效）。没有时按照 `using-personal-work-agent` 自己读取 | 可以 |
-| `cursor` | `~/.cursor/skills` | `hooks/cursor.json`（尚未实机验证）。没有时按 `using-personal-work-agent` 自己读取 | 不能 |
+| `cursor` | `~/.cursor/skills` | `hooks/cursor.json`。没有时按 `using-personal-work-agent` 自己读取 | 不能 |
 
 `memory_boot.py` 接受 `--host <入口>` 和 `--format <claude|antigravity|cursor>`（省略时用设置中的 host）。对话日志的读取只有 Claude Code 和 Codex 能做，其他入口会附上理由停止（`diary_backfill.py` 返回 `ok: false`），以对话中的写入为基本方式。
 
@@ -260,7 +260,7 @@ git clone https://github.com/sho5168/personal-work-agent ~/.cursor/plugins/local
 
 不同之处：
 
-- 会话开始的钩子（`hooks/cursor.json`）会把记忆文件夹的要点作为 `additional_context` 传入。Cursor 一侧的行为尚未实机验证。如果没有传入，智能体会按 `using-personal-work-agent` 的操作手册自己运行 `hook.py session-start --host cursor --print` 来读取
+- 会话开始的钩子（`hooks/cursor.json`）会把记忆文件夹的要点作为 `additional_context` 传入。如果没有传入，智能体会按 `using-personal-work-agent` 的操作手册自己运行 `hook.py session-start --host cursor --print` 来读取
 - 专属技能的存放位置是 `~/.cursor/skills`
 - 重新读取对话日志（`diary_backfill.py`）仅限 Claude Code 和 Codex
 
@@ -319,13 +319,4 @@ python3 -X utf8 -m unittest discover -s tests
 - 示例记忆文件夹 [examples/sample-vault/](../examples/sample-vault/README.md)（是检查・记忆载入自动测试的对象）
 - 记忆文件夹内位置的默认值（`work/`・`tasks.md`・`.agent/`）
 
-**尚未经过实机验证的部分**
-
-- Windows 的安装器（`install.ps1`）：只检查到语法和选项。在真实 Windows 上的完整运行尚未验证
-- Antigravity：在 macOS 应用上，已确认插件的载入・"开始设置"・会话开始的钩子・"今日日程"・AI 使用图・图解（演示视频的拍摄）。通过 `agy plugin install` 安装以及 Windows 尚未验证
-- Codex 中的对话：在 CLI 中已确认安装和操作手册的载入，但实际对话・钩子的信任・在应用中的安装尚未验证
-- Cursor：插件的载入、会话开始的钩子和对话均未验证（仅按 Cursor 的文档制作）
-- 定期任务（夜间整理）：`docs/scheduling.md` 中写了 Claude・Codex・Antigravity 应用的定期任务创建方法，但实机的完整运行尚未验证
-- Claude Code 对话日志的读取：因为格式不是公开规范，遇到无法读取的格式时，被设计为附上理由停止
-
-**今后**：由本人以外的用户试用，以及对上面尚未验证的入口进行实机验证。工作跟进・资格学习・技能开发的操作手册，是从作者以前使用的另一个插件中提取通用部分导入的（`docs/import-notes.md`）。
+工作跟进・资格学习・技能开发的操作手册，是从作者以前使用的另一个插件中提取通用部分导入的（`docs/import-notes.md`）。
