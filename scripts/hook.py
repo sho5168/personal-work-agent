@@ -12,7 +12,7 @@
 - pre-tool: PreToolUse（Cursor は beforeMCPExecution）。MCP の道具の実行の直前の点検（business_guard。部品の仕組みは使わない。
   入口: claude-code・codex・cursor。Antigravity には無い）。決めないときは何も出さない（cursor は {}）。どの失敗でも通す
 - stop: Stop。部品は外側のプラグインのものだけ（副作用だけ）。そのあと、Web を調べた答えに出典が無いときの点検（source_check。入口: claude-code・codex）が、
-  差し戻すときだけ {"decision": "block", "reason": 理由} を出す。どの失敗でも通す
+  差し戻すときだけ {"decision": "block", "reason": 理由} を出す。出典の点検が差し戻さなければ、覚え忘れの点検（memory_check。入口: claude-code・codex）。どの失敗でも通す
 - それ以外の名前（interrupt など）: 部品は外側のプラグインのものだけ。何も出さない（副作用だけ）
 
 部品は上の順に1回ずつ動く。1つ失敗しても、ほかの部品は動く（例外は飲み込む）。外側のプラグインは、memory_extension.hook_components(event, host)
@@ -242,6 +242,9 @@ def main(argv=None):
         if event == 'stop':   # 部品（副作用だけ）のあと、出典の点検
             import source_check
             output = source_check.hook_output(host, payload)
+            if not output:   # 差し戻しは1回だけなので、出典の点検が先
+                import memory_check
+                output = memory_check.hook_output(host, payload)
         if output:
             sys.stdout.write(output + '\n')
             sys.stdout.flush()

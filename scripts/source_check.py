@@ -40,9 +40,9 @@ def tail_rows(path):
 
 
 def claude_turn(rows):
-    """(この回に Web を調べたか, この回の依頼)。回の始まりが読んだ範囲の外なら、範囲の全部をこの回とみなす。"""
+    """(この回の道具の呼び出し [(名前, 入力)], この回の依頼)。回の始まりが読んだ範囲の外なら、範囲の全部をこの回とみなす。"""
     import session_log
-    searched, prompt, prompt_id = False, None, None
+    calls, prompt, prompt_id = [], None, None
     for row in rows:
         if row.get('isSidechain'):
             continue
@@ -53,17 +53,17 @@ def claude_turn(rows):
                 continue
             if prompt_id and row.get('promptId') == prompt_id:   # 回の途中で足された言葉
                 continue
-            searched, prompt, prompt_id = False, text, row.get('promptId')
+            calls, prompt, prompt_id = [], text, row.get('promptId')
         elif row.get('type') == 'assistant' and isinstance(message, dict) and isinstance(message.get('content'), list):
             for block in message['content']:
-                if isinstance(block, dict) and block.get('name') in RESEARCH_TOOLS.get(block.get('type'), ()):
-                    searched = True
-    return searched, prompt
+                if isinstance(block, dict) and block.get('type') in ('tool_use', 'server_tool_use'):
+                    calls.append((str(block.get('name')), block.get('input')))
+    return calls, prompt
 
 
 def codex_turn(rows, turn_id):
-    """(この回に Web を調べたか, この回の依頼)。この回の番号が記録に無ければ (False, None)（知らない形は推し量らない）。"""
-    searched, prompt, inside = False, None, False
+    """(この回の道具の呼び出し [(種類や名前, 中身)], この回の依頼)。この回の番号が記録に無ければ ([], None)（知らない形は推し量らない）。"""
+    calls, prompt, inside = [], None, False
     for row in rows:
         data = row.get('payload')
         if not isinstance(data, dict):
@@ -74,14 +74,27 @@ def codex_turn(rows, turn_id):
         item = item if isinstance(item, dict) else {}
         if not inside:
             continue
-        if item.get('type') == 'WebSearch' and data.get('turn_id') == turn_id or data.get('type') == 'web_search_call':
-            searched = True
-        if prompt is None and item.get('type') == 'UserMessage':
-            import session_log
-            prompt = session_log.prompt_text(item)
+        if item.get('type') == 'UserMessage':
+            if prompt is None:
+                import session_log
+                prompt = session_log.prompt_text(item)
         elif prompt is None and data.get('type') == 'user_message' and isinstance(data.get('message'), str):
             prompt = data['message']
-    return searched, prompt
+        elif item and (item.get('type') != 'WebSearch' or data.get('turn_id') == turn_id):
+            calls.append((str(item.get('tool') or item.get('type')), item))
+        elif str(data.get('type')).endswith('_call'):
+            calls.append((str(data.get('name') or data.get('type')), data))
+    return calls, prompt
+
+
+def turn(host, payload):
+    rows = tail_rows(payload['transcript_path'])
+    return claude_turn(rows) if host == 'claude-code' else codex_turn(rows, payload['turn_id'])
+
+
+def searched(calls):
+    names = RESEARCH_TOOLS['tool_use'] + RESEARCH_TOOLS['server_tool_use'] + ('WebSearch', 'web_search_call')
+    return any(name in names for name, _ in calls)
 
 
 def hook_output(host, payload):
@@ -92,9 +105,8 @@ def hook_output(host, payload):
         answer = payload.get('last_assistant_message')
         if not isinstance(answer, str) or len(answer.strip()) < MIN_ANSWER or SOURCE.search(answer):
             return None
-        rows = tail_rows(payload['transcript_path'])
-        searched, prompt = claude_turn(rows) if host == 'claude-code' else codex_turn(rows, payload['turn_id'])
-        if not searched:
+        calls, prompt = turn(host, payload)
+        if not searched(calls):
             return None
         import session_log
         if session_log.match_schedule(prompt) is not None:

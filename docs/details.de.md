@@ -224,7 +224,7 @@ Das Lesen der Gesprächsprotokolle (zum Nachtragen des Tagebuchs) übernimmt `sc
 
 - `SessionStart`: Bei jedem Sitzungsstart lädt er das Wichtigste aus dem Gedächtnisordner (Konfigurationsdatei, Inhaltsverzeichnis, neueste Zeilen des Entscheidungsprotokolls, ungeklärte Prüfnotizen, ob es ein Tagebuch gibt), die Schreibregeln für das Gedächtnis und die Regeln zum Ausgabeformat (maßgeblich ist `scripts/memory_boot.py`) gebündelt (`scripts/hook.py`). Steht der Gedächtnisordner nicht fest, fügt er eine Zeile hinzu, die anweist, zu Gesprächsbeginn die Ersteinrichtung (die setup-Anleitung) zu starten; bei einer Konfiguration über Konnektor lädt er die Lese- und Schreibregeln. Die Ausgabe umfasst höchstens etwa 6000 Zeichen. Mit der Umgebungsvariable `WORK_AGENT_MEMORY_BOOT=0` lässt sich nur der Gedächtnisteil stoppen (die Regeln zum Ausgabeformat werden trotzdem geladen)
 - Es gibt ein `timeout`, und das Skript fängt Ausnahmen ab und endet immer normal, sodass das Gespräch auch bei einem Fehler nicht angehalten wird
-- `Stop`: Wurde am Ende einer Antwort in dieser Runde im Web gesucht, die Antwort enthält aber weder eine Quelle (Link) noch „未確認“/"unverified", wird sie einmal zurückgegeben (`scripts/source_check.py`; speichert nichts; ob die Quelle stimmt, lässt sich damit nicht erkennen; Recherchen in Dateien oder Mails und Suchen innerhalb von Subagenten werden nicht geprüft)
+- `Stop`: Wurde am Ende einer Antwort in dieser Runde im Web gesucht, die Antwort enthält aber weder eine Quelle (Link) noch „未確認“/"unverified", wird sie einmal zurückgegeben (`scripts/source_check.py`; speichert nichts; ob die Quelle stimmt, lässt sich damit nicht erkennen; Recherchen in Dateien oder Mails und Suchen innerhalb von Subagenten werden nicht geprüft) Wurde sie nicht wegen Quellen zurückgegeben, enthält die Anfrage dieser Runde aber offenbar eine Entscheidung, Vorliebe, Korrektur oder „merk dir“, ohne dass etwas in den Gedächtnisordner geschrieben wurde, wird sie einmal zurückgegeben, damit der Agent das Behaltenswerte festhält (`scripts/memory_check.py`).
 
 Der Name der Kennzahl für die verstrichene Zeit und der Name der Tagesnotiz unterscheiden sich je host (die Aufzeichnungen werden nicht vermischt). Die Umsetzung steht in `scripts/work_host.py`. Das Format der Gesprächsprotokolle von Claude Code ist keine öffentliche Spezifikation; stößt er auf eine nicht lesbare Form, hält er mit Begründung an.
 
@@ -308,7 +308,7 @@ python3 -X utf8 -m unittest discover -s tests
 
 ## Stand (Funktionsprüfung)
 
-Version 0.104.0. Öffentliches Repository (MIT-Lizenz).
+Version 0.105.0. Öffentliches Repository (MIT-Lizenz).
 
 **Was funktioniert** (durch automatische Tests bestätigt. Die Tests laufen unter Linux mit Python 3.9 und 3.13 und unter Windows mit Python 3.13)
 
