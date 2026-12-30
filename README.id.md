@@ -67,7 +67,7 @@ jika Anda berulang kali meminta hal yang sama, ia mengusulkan prosedur (skill); 
 
 ### 🧠 Memori
 
-mengingat keputusan, preferensi, dan cara kerja Anda di folder milik Anda sendiri, sehingga tidak perlu menjelaskan ulang setiap kali
+mengingat keputusan, preferensi, dan cara kerja Anda di folder milik Anda sendiri, sehingga tidak perlu menjelaskan ulang setiap kali. Di Claude Code dan Codex pada komputer, di akhir tiap jawaban juga diperiksa apakah ada hal yang tidak Anda minta diingat tetapi terlewat dicatat. Sebelum memberi saran, ia membaca tujuan Anda dan patokan keputusan yang sudah Anda setujui
 
 </td>
 </tr>
@@ -162,7 +162,7 @@ Di akhir pengaturan awal, daftar di bawah ditampilkan dengan nomor. Anda cukup m
 
 | Eksekusi berkala | Hari dan jam bawaan | Yang dilakukan |
 |---|---|---|
-| Rapikan memori | Setiap hari 3:00 (cloud saja) | Memindahkan hal yang dipelajari dari buku harian, memeriksa duplikat dan kontradiksi, menyusun ulang daftar isi. Seminggu sekali juga mengusulkan satu skill milik Anda dari hal yang berulang kali diminta (usulan skill). Keputusan yang sudah usang juga dicatat untuk dikonfirmasi |
+| Rapikan memori | Setiap hari 3:00 (cloud saja) | Memindahkan hal yang dipelajari dari buku harian, memeriksa duplikat dan kontradiksi, menyusun ulang daftar isi. Seminggu sekali juga mengusulkan satu skill milik Anda dari hal yang berulang kali diminta (usulan skill). Keputusan yang sudah usang juga dicatat untuk dikonfirmasi. Bila cara memutuskan yang sama berulang, patokan keputusan diusulkan di catatan konfirmasi (hanya ditambahkan bila Anda setujui) |
 | Rencana hari ini | Hari kerja 8:30 | Memilih dari agenda dan tugas di memori hanya yang Anda perlukan hari ini, lalu mengirimkannya. Juga menyebut surel yang perlu ditindak (hanya membaca) |
 | Laporan aktivitas mingguan | Jumat 17:00 | Mengubah penggunaan AI minggu ini menjadi satu halaman HTML, beserta daftar hal yang diputuskan dan diselesaikan |
 
@@ -198,7 +198,7 @@ Ini tata letak bawaan yang dibuat oleh pengaturan awal. Namanya bisa diubah pada
 | `goal.md` | Daftar tujuan (sumber acuan angka dan tenggat) |
 | `tasks.md` | Tugas pengguna (agen tidak menulis ulang sembarangan) |
 | `diary/` | Catatan per hari (ringkasan dan bagian "Log"). Menjadi dasar hal yang dipelajari |
-| `profile/` | Hal tentang pekerjaan pribadi (cara kerja, preferensi, gaya kerja, orang yang terlibat) |
+| `profile/` | Hal tentang pekerjaan pribadi (cara kerja, preferensi, gaya kerja, orang yang terlibat); patokan keputusan yang disetujui ada di `principles.md` |
 | `work/` | Pelajaran kerja, perkara, rapat (catatan belajar sertifikasi juga di sini). Setiap perkara punya `projects/<nama>/` berisi `context.md` (konteks) dan `rules.md` (aturan perkara itu) |
 | `research/` | Riset |
 | `.agent/` | Berkas di balik layar yang dibuat oleh alat (cadangan, status perapian, dan lain-lain). Folder tersembunyi yang tidak perlu disentuh pengguna. Dibuat saat digunakan |

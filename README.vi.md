@@ -67,7 +67,7 @@ khi bạn cứ nhờ cùng một việc, nó đề xuất một quy trình (skil
 
 ### 🧠 Bộ nhớ
 
-ghi nhớ các quyết định, sở thích và cách làm việc của bạn trong thư mục riêng, để không phải giải thích lại mỗi lần
+ghi nhớ các quyết định, sở thích và cách làm việc của bạn trong thư mục riêng, để không phải giải thích lại mỗi lần. Trong Claude Code và Codex trên máy tính, cuối mỗi câu trả lời còn kiểm tra xem có bỏ sót điều bạn không dặn phải nhớ hay không. Trước khi đề xuất, nó đọc mục tiêu của bạn và các tiêu chí quyết định bạn đã duyệt
 
 </td>
 </tr>
@@ -162,7 +162,7 @@ Cuối phần thiết lập ban đầu, danh sách dưới đây được hiện
 
 | Lần chạy định kỳ | Ngày và giờ mặc định | Việc làm |
 |---|---|---|
-| Dọn dẹp bộ nhớ | Hằng ngày 3:00 (chỉ đám mây) | Chuyển những điều học được từ nhật ký, kiểm tra trùng lặp và mâu thuẫn, dựng lại mục lục. Mỗi tuần một lần còn đề xuất một skill riêng từ những việc bạn nhờ lặp lại (đề xuất skill). Các quyết định đã cũ cũng được ghi lại để xác nhận |
+| Dọn dẹp bộ nhớ | Hằng ngày 3:00 (chỉ đám mây) | Chuyển những điều học được từ nhật ký, kiểm tra trùng lặp và mâu thuẫn, dựng lại mục lục. Mỗi tuần một lần còn đề xuất một skill riêng từ những việc bạn nhờ lặp lại (đề xuất skill). Các quyết định đã cũ cũng được ghi lại để xác nhận. Khi cùng một cách quyết định lặp lại, một tiêu chí quyết định được đề xuất trong ghi chú xác nhận (chỉ thêm khi bạn duyệt) |
 | Kế hoạch hôm nay | Ngày làm việc 8:30 | Chọn từ lịch và các việc trong bộ nhớ chỉ những gì cần hôm nay rồi gửi đến. Cũng nêu các thư cần xử lý (chỉ đọc) |
 | Báo cáo hoạt động hằng tuần | Thứ Sáu 17:00 | Biến việc dùng AI của tuần này thành một trang HTML, kèm danh sách việc đã quyết và đã làm xong |
 
@@ -198,7 +198,7 @@ Nguồn gốc của các quy tắc là `rules/AGENTS.md`.
 | `goal.md` | Danh sách mục tiêu (nguồn gốc của số liệu và thời hạn) |
 | `tasks.md` | Công việc của người dùng (tác tử không tự ý sửa) |
 | `diary/` | Ghi chép theo ngày (tóm tắt và mục "Nhật ký"). Là nguồn của những điều học được |
-| `profile/` | Những điều về công việc của bản thân (cách làm việc, sở thích, thói quen làm việc, những người liên quan) |
+| `profile/` | Những điều về công việc của bản thân (cách làm việc, sở thích, thói quen làm việc, những người liên quan); tiêu chí quyết định đã duyệt nằm trong `principles.md` |
 | `work/` | Điều học được trong công việc, vụ việc, cuộc họp (cả ghi chép học chứng chỉ cũng ở đây). Mỗi vụ việc có `projects/<tên>/` gồm `context.md` (bối cảnh) và `rules.md` (quy tắc của vụ việc đó) |
 | `research/` | Tìm hiểu, nghiên cứu |
 | `.agent/` | Các tệp hậu trường do công cụ tạo ra (sao lưu, trạng thái sắp xếp, v.v.). Là thư mục ẩn, người dùng không cần chạm vào. Được tạo khi dùng đến |

@@ -67,7 +67,7 @@ si pides lo mismo una y otra vez, propone un procedimiento (skill); una vez apro
 
 ### 🧠 Memoria
 
-recuerda decisiones, preferencias y tu forma de trabajar en tu propia carpeta, para que no tengas que explicarte cada vez
+recuerda decisiones, preferencias y tu forma de trabajar en tu propia carpeta, para que no tengas que explicarte cada vez. En Claude Code y Codex en un ordenador, al final de cada respuesta también revisa si quedó sin guardar algo que no pediste recordar. Antes de proponer algo, lee tus objetivos y los criterios de decisión que hayas aprobado
 
 </td>
 </tr>
@@ -162,7 +162,7 @@ Al final de la configuración inicial se muestra esta lista con números. Solo e
 
 | Ejecución programada | Día y hora por defecto | Qué hace |
 |---|---|---|
-| Orden de la memoria | Cada día 3:00 (solo en la nube) | Traslada lo aprendido del diario, revisa duplicados y contradicciones y reconstruye el índice. Además, una vez por semana propone una habilidad propia a partir de lo que pides una y otra vez (propuestas de habilidades). También señala las decisiones que han quedado desfasadas |
+| Orden de la memoria | Cada día 3:00 (solo en la nube) | Traslada lo aprendido del diario, revisa duplicados y contradicciones y reconstruye el índice. Además, una vez por semana propone una habilidad propia a partir de lo que pides una y otra vez (propuestas de habilidades). También señala las decisiones que han quedado desfasadas. Cuando se repite la misma forma de decidir, propone un criterio de decisión en las notas de revisión (solo se añade si lo apruebas) |
 | Plan de hoy | Días laborables 8:30 | Elige solo lo que necesitas hoy del calendario y de las tareas en memoria, y lo entrega. También lista los correos que piden acción (solo lectura) |
 | Informe semanal de actividad | Viernes 17:00 | Convierte el uso de IA de esta semana en una página HTML, con listas de lo decidido y lo terminado |
 
@@ -198,7 +198,7 @@ Es la estructura por defecto que crea la configuración inicial. Los nombres se 
 | `goal.md` | Lista de objetivos (fuente de referencia de cifras y plazos) |
 | `tasks.md` | Tareas del usuario (el agente no las reescribe por su cuenta) |
 | `diary/` | Registro por días (resumen y sección «Registro»). Es la base de lo que se aprende |
-| `profile/` | Lo relativo al trabajo de la persona (forma de trabajar, preferencias, cómo trabaja, personas con las que se relaciona) |
+| `profile/` | Lo relativo al trabajo de la persona (forma de trabajar, preferencias, cómo trabaja, personas con las que se relaciona); los criterios de decisión aprobados van en `principles.md` |
 | `work/` | Aprendizajes del trabajo, casos, reuniones (también el registro de estudio de certificaciones). Cada caso tiene `projects/<nombre>/` con `context.md` (contexto) y `rules.md` (reglas del caso) |
 | `research/` | Investigaciones |
 | `.agent/` | Archivos internos que crean las herramientas (copias de seguridad, estado del orden, etc.). Es una carpeta oculta que el usuario no necesita tocar. Se crea cuando se usa |

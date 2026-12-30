@@ -67,7 +67,7 @@ Wenn Sie immer wieder dasselbe verlangen, schlägt er eine Anleitung (Skill) vor
 
 ### 🧠 Gedächtnis
 
-merkt sich Entscheidungen, Vorlieben und Ihre Arbeitsweise in Ihrem eigenen Ordner, sodass Sie nicht jedes Mal von vorn erklären müssen
+merkt sich Entscheidungen, Vorlieben und Ihre Arbeitsweise in Ihrem eigenen Ordner, sodass Sie nicht jedes Mal von vorn erklären müssen. In Claude Code und Codex am Computer wird außerdem am Ende jeder Antwort geprüft, ob etwas nicht notiert wurde, das Sie nicht ausdrücklich zu merken gebeten haben. Vor Vorschlägen werden Ihre Ziele und die von Ihnen bestätigten Entscheidungskriterien gelesen
 
 </td>
 </tr>
@@ -162,7 +162,7 @@ Am Ende der Ersteinrichtung wird die folgende Liste mit Nummern angezeigt. Sie w
 
 | Regelmäßiger Lauf | Standardtag und -zeit | Was er tut |
 |---|---|---|
-| Gedächtnis aufräumen | Täglich 3:00 (nur Cloud) | Überträgt Gelerntes aus dem Tagebuch, prüft Doppeltes und Widersprüche und baut das Inhaltsverzeichnis neu. Schlägt außerdem einmal pro Woche aus wiederholten Bitten einen eigenen Skill vor (Skill-Vorschläge). Veraltete Entscheidungen werden zur Prüfung notiert |
+| Gedächtnis aufräumen | Täglich 3:00 (nur Cloud) | Überträgt Gelerntes aus dem Tagebuch, prüft Doppeltes und Widersprüche und baut das Inhaltsverzeichnis neu. Schlägt außerdem einmal pro Woche aus wiederholten Bitten einen eigenen Skill vor (Skill-Vorschläge). Veraltete Entscheidungen werden zur Prüfung notiert. Wiederholt sich dieselbe Art zu entscheiden, wird in den Prüfnotizen ein Entscheidungskriterium vorgeschlagen (nur mit Ihrer Zustimmung übernommen) |
 | Plan für heute | Werktage 8:30 | Wählt aus Kalender und Aufgaben im Gedächtnis nur aus, was Sie heute brauchen, und liefert es. Nennt auch Mails, die eine Handlung brauchen (nur lesend) |
 | Wöchentlicher Aktivitätsbericht | Freitags 17:00 | Macht aus der KI-Nutzung dieser Woche eine HTML-Seite, mit Listen, was entschieden und was erledigt wurde |
 
@@ -198,7 +198,7 @@ Das ist die Standardaufteilung, die die Ersteinrichtung anlegt. Die Namen lassen
 | `goal.md` | Liste der Ziele (maßgeblich für Zahlen und Fristen) |
 | `tasks.md` | Aufgaben der Nutzerin oder des Nutzers (der Agent schreibt sie nicht eigenmächtig um) |
 | `diary/` | Aufzeichnung pro Tag (Zusammenfassung und Abschnitt „Protokoll“). Quelle des Gelernten |
-| `profile/` | Arbeitsbezogenes über die Person (Arbeitsweise, Vorlieben, Arbeitsstil, beteiligte Personen) |
+| `profile/` | Arbeitsbezogenes über die Person (Arbeitsweise, Vorlieben, Arbeitsstil, beteiligte Personen); bestätigte Entscheidungskriterien stehen in `principles.md` |
 | `work/` | Erkenntnisse aus der Arbeit, Vorgänge, Besprechungen (auch das Lernprotokoll für Zertifizierungen). Jeder Vorgang hat `projects/<Name>/` mit `context.md` (Kontext) und `rules.md` (Regeln des Vorgangs) |
 | `research/` | Recherchen |
 | `.agent/` | Interne Dateien, die die Werkzeuge anlegen (Sicherungen, Zustand des Aufräumens usw.). Ein versteckter Ordner, den man nicht anfassen muss. Wird bei Bedarf angelegt |
