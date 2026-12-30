@@ -30,7 +30,7 @@ personal-work-agent（このプラグイン。外側）⊃ [one-memory](https://
 5. 日記の不満・訂正の印（行の頭の `[不満] `・`[訂正] `）と、週1回のスキル提案（`skills/skill-proposal`）
 6. 業務フォルダの上書き（設定の `paths.business_root`。差し込み口 `business_root`）。案件の想起（`scripts/recall_project.py`・`project_note_format.py`・`checked_storage.py`）は、0.26.0 から one-memory の写し（ここでは直さない）
 7. フックの部品（差し込み口 `hook_components`）: セッション開始の案件の手順文（データの区切りの外）。フックの定義ファイル（`hooks/hooks.json`・`codex.json`・`cursor.json`・ルートの `hooks.json`）は、イベントごとに one-memory の `scripts/hook.py` を1つだけ呼ぶ。手で読むときは `hook.py session-start --host <入口> --print`（素の文。案件の手順文を先頭に付ける）
-8. 決まりは記憶フォルダに置かない。誰にでも共通の決まりは `rules/AGENTS.md` と手順書、利用者ごとの決まりはアプリの好み設定。道具を使う直前の点検（`scripts/business_guard.py`。`hook.py pre-tool`。Claude Code・Codex の `PreToolUse`、Cursor の `beforeMCPExecution`。Antigravity には無い）は、プラグインの既定（`DEFAULT_RULES`）に `~/.work-agent/config.json` の `guard` を重ねて判定する。点検は手すりで、安全の境界のすべてではない（どの失敗でも通す）。別に、応答の終わりの点検（`scripts/source_check.py`。`hook.py stop`。Claude Code・Codex の `Stop`）が、Web を調べた答えに出典も「未確認」も無いとき、1回だけ差し戻す（これも手すり）
+8. 決まりは記憶フォルダに置かない。誰にでも共通の決まりは `rules/AGENTS.md` と手順書、利用者ごとの決まりはアプリの好み設定。道具を使う直前の点検（`scripts/business_guard.py`。`hook.py pre-tool`。Claude Code・Codex の `PreToolUse`、Cursor の `beforeMCPExecution`。Antigravity には無い）は、プラグインの既定（`DEFAULT_RULES`）に `~/.work-agent/config.json` の `guard` を重ねて判定する。点検は手すりで、安全の境界のすべてではない（どの失敗でも通す）。別に、応答の終わりの点検（`scripts/source_check.py`。`hook.py stop`。Claude Code・Codex の `Stop`）が、Web を調べた答えに出典も「未確認」も無いとき、1回だけ差し戻す（これも手すり）。差し戻さなかった回は、覚え忘れの点検（`scripts/memory_check.py`）が、決定・好み・訂正らしい依頼で記憶フォルダに書いた跡が無いとき、1回だけ差し戻す
 
 仕事のエージェント向けの追加の設定は `skills/work-setup`（記憶の `setup` のあとに続けて行う）、役割と約束は `rules/AGENTS.md`（指揮の1枚）が持つ。
 

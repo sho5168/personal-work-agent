@@ -271,7 +271,7 @@ Yes. Your memory is files in your own folder, so you can keep using the same mem
 
 ## Status
 
-Version 0.104.0. Public repository (MIT License).
+Version 0.105.0. Public repository (MIT License).
 
 ## License
 
