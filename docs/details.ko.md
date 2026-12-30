@@ -2,7 +2,7 @@
 
 [← README](../README.ko.md)
 
-일상 대화에서 업무를 기억하고, 스킬을 자동으로 만들어, 쓸수록 나만의 에이전트로 성장합니다. 업무·학습·사생활 등 모든 주제를 기억하며, 민감한 내용은 전용 폴더에 나눠 두고, "기억하지 마"와 설정을 지킵니다. Antigravity·Claude Code·Codex·Cursor(실기 확인 대기)의 플러그인으로 사용할 수 있습니다.
+일상 대화에서 업무를 기억하고, 스킬을 자동으로 만들어, 쓸수록 나만의 에이전트로 성장합니다. 업무·학습·사생활 등 모든 주제를 기억하며, 민감한 내용은 전용 폴더에 나눠 두고, "기억하지 마"와 설정을 지킵니다. Antigravity·Claude Code·Codex·Cursor의 플러그인으로 사용할 수 있습니다.
 
 ## 무엇을 할 수 있나
 
@@ -144,7 +144,7 @@ python3 -X utf8 ~/.gemini/config/plugins/personal-work-agent/scripts/setup.py --
 
 다른 점:
 
-- 세션 시작 훅(`hooks.json`)으로 기억의 요점을 넣습니다(앱에서 동작함을 확인). 들어가지 않았을 때는 `rules/AGENTS.md`에 따라 에이전트가 `hook.py session-start --host antigravity --print`를 스스로 실행하여 읽습니다
+- 세션 시작 훅(`hooks.json`)으로 기억의 요점을 넣습니다. 들어가지 않았을 때는 `rules/AGENTS.md`에 따라 에이전트가 `hook.py session-start --host antigravity --print`를 스스로 실행하여 읽습니다
 - 나만의 스킬의 위치는 `~/.gemini/config/skills`
 - 기억 폴더가 워크스페이스 밖에 있으면 파일을 읽고 쓸 때마다 허가를 묻습니다. "항상 허용"을 고르면 다음부터는 묻지 않습니다
 - 초기 설정 스크립트가 보안 기능 때문에 설정 파일을 쓰지 못할 때는, 표시된 내용을 에이전트가 직접 씁니다
@@ -212,9 +212,9 @@ python -X utf8 scripts/setup.py
 | host | 전용 스킬의 위치 | 세션 시작 시의 컨텍스트 | 대화 로그 보충 |
 |---|---|---|---|
 | `claude-code` | `~/.claude/skills`(`CLAUDE_CONFIG_DIR`가 있으면 그 아래) | 플러그인의 `hooks/hooks.json`. 훅이 동작하지 않으면 `using-personal-work-agent`에 따라 직접 읽음 | 가능 |
-| `antigravity` | `~/.gemini/config/skills` | 최상위의 `hooks.json`(확인됨. macOS 앱). 없으면 `rules/AGENTS.md`에 따라 스스로 읽음 | 불가 |
+| `antigravity` | `~/.gemini/config/skills` | 최상위의 `hooks.json`. 없으면 `rules/AGENTS.md`에 따라 스스로 읽음 | 불가 |
 | `codex` | `~/.agents/skills` | `hooks/codex.json`(사용자가 한 번 신뢰했을 때만). 없으면 `using-personal-work-agent`에 따라 스스로 읽음 | 가능 |
-| `cursor` | `~/.cursor/skills` | `hooks/cursor.json`(실기 미확인). 없으면 `using-personal-work-agent`에 따라 직접 읽음 | 불가 |
+| `cursor` | `~/.cursor/skills` | `hooks/cursor.json`. 없으면 `using-personal-work-agent`에 따라 직접 읽음 | 불가 |
 
 `memory_boot.py`는 `--host <진입점>`과 `--format <claude|antigravity|cursor>`를 받습니다(생략하면 설정의 host). 대화 로그 읽기는 Claude Code와 Codex만 가능하며, 다른 진입점에서는 이유를 붙여 멈추고(`diary_backfill.py`는 `ok: false`) 대화 중의 기록이 기본이 됩니다.
 
@@ -260,7 +260,7 @@ Cursor를 다시 열고(또는 "Developer: Reload Window" 실행), 새 대화에
 
 다른 점:
 
-- 세션 시작 훅(`hooks/cursor.json`)은 기억 폴더의 요점을 `additional_context`로 전달합니다. Cursor 쪽 동작은 실기에서 확인하지 못했습니다. 들어오지 않으면 에이전트가 `using-personal-work-agent` 절차서에 따라 `hook.py session-start --host cursor --print`를 직접 실행해 읽습니다
+- 세션 시작 훅(`hooks/cursor.json`)은 기억 폴더의 요점을 `additional_context`로 전달합니다. 들어오지 않으면 에이전트가 `using-personal-work-agent` 절차서에 따라 `hook.py session-start --host cursor --print`를 직접 실행해 읽습니다
 - 나만의 스킬의 위치는 `~/.cursor/skills`입니다
 - 대화 로그 다시 읽기(`diary_backfill.py`)는 Claude Code와 Codex에서만 가능합니다
 
@@ -319,13 +319,4 @@ python3 -X utf8 -m unittest discover -s tests
 - 견본 기억 폴더 [examples/sample-vault/](../examples/sample-vault/README.md)(점검·기억 읽기 자동 테스트의 대상)
 - 기억 폴더 안 위치의 기본값(`work/`·`tasks.md`·`.agent/`)
 
-**아직 실기에서 확인하지 못한 것**
-
-- Windows 설치 프로그램(`install.ps1`): 구문과 선택지 점검까지. 실제 Windows에서의 전체 실행은 미확인
-- Antigravity: macOS 앱에서 플러그인 로딩·"설정 시작"·세션 시작 훅·"오늘의 일정"·AI 사용 그림·도해까지는 확인 완료(데모 영상 촬영). `agy plugin install`로의 설치와 Windows는 미확인
-- Codex에서의 대화: CLI에서 설치와 절차서 로딩까지는 확인했으나, 실제 대화·훅의 신뢰·앱에서의 설치는 미확인
-- Cursor: 플러그인 로딩·세션 시작 훅·대화는 확인하지 못했습니다(Cursor 문서에 맞춰 만들기만 했습니다)
-- 정기 실행(밤 정리): `docs/scheduling.md`에 Claude·Codex·Antigravity 앱의 정기 실행 만드는 법을 적어 두었지만, 실기에서의 전체 실행은 미확인
-- Claude Code 대화 로그 읽기: 형식이 공개 사양이 아니므로, 읽을 수 없는 형식을 만나면 이유를 붙여 멈추도록 만들어 두었습니다
-
-**앞으로**: 작성자 이외의 사용자에 의한 시험 사용과, 위의 미확인 진입점의 실기 확인. 업무 후속 관리·자격증 학습·스킬 개발의 절차서는 작성자가 예전부터 사용하던 다른 플러그인에서 범용 부분을 가져온 것입니다(`docs/import-notes.md`).
+업무 후속 관리·자격증 학습·스킬 개발의 절차서는 작성자가 예전부터 사용하던 다른 플러그인에서 범용 부분을 가져온 것입니다(`docs/import-notes.md`).

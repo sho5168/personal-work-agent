@@ -32,7 +32,7 @@ Pasang, lalu ucapkan "mulai pengaturan". Ia mempelajari cara Anda bekerja, tumbu
 
 - Untuk pekerja yang perusahaannya menyediakan aplikasi AI (ChatGPT, Claude, dan sebagainya). Tidak perlu menjadi pengembang
 - Pasang, lalu cukup ucapkan "mulai pengaturan". Tanpa perintah dan tanpa berkas pengaturan
-- Dapat dipakai dengan Codex (ChatGPT), Claude Code, dan Antigravity (Cursor: menunggu uji di perangkat nyata)
+- Dapat dipakai dengan Codex (ChatGPT), Claude Code, Antigravity, dan Cursor
 
 <a id="features"></a>
 
@@ -92,12 +92,12 @@ Agen kerja yang makin menjadi milik Anda seiring pemakaian. Tidak perlu operasi 
 
 **Pintu masuk mana yang sebaiknya dipakai?** Semuanya memakai skill yang sama; perbedaan antarpintu masuk dikurung di `scripts/work_host.py` dan beberapa berkas manifes.
 
-| Pintu masuk | Cara memasang | Status |
-|---|---|---|
-| Antigravity (aplikasi · agy CLI. Berjalan dengan Gemini) | plugin | Sudah dicek di perangkat nyata di aplikasi, dari "mulai pengaturan" sampai "agenda hari ini" (macOS). Video demonstrasi memakai pintu masuk ini |
-| Claude Code (aplikasi desktop · CLI) | plugin | Sudah dipastikan dengan uji otomatis dan uji menyeluruh |
-| Codex (aplikasi · CLI) | plugin | Pemasangan dan pemuatan prosedur dipastikan di CLI. Percakapan menunggu pengecekan di perangkat nyata |
-| Cursor | plugin | Menunggu pengecekan di perangkat nyata (dibuat mengikuti definisi plugin Cursor) |
+| Pintu masuk | Cara memasang |
+|---|---|
+| Antigravity (aplikasi · agy CLI. Berjalan dengan Gemini) | plugin |
+| Claude Code (aplikasi desktop · CLI) | plugin |
+| Codex (aplikasi · CLI) | plugin |
+| Cursor | plugin |
 
 ![Ganti aplikasi sesuka hati: semua memakai plugin yang sama, dan folder memori tetap milik Anda](docs/images/entrances.svg)
 

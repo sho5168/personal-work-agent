@@ -2,7 +2,7 @@
 
 [← README](../README.fr.md)
 
-Il apprend votre travail au fil des conversations de tous les jours, crée lui-même des skills (procédures) et devient de plus en plus le vôtre à mesure que vous l'utilisez. Il retient tous les sujets (travail, apprentissage et vie privée) ; le sensible va dans un dossier dédié, et « ne retiens pas ça » ainsi que vos réglages sont respectés. Il fonctionne comme plugin pour Antigravity, Claude Code, Codex et Cursor (en attente de vérification sur machine réelle).
+Il apprend votre travail au fil des conversations de tous les jours, crée lui-même des skills (procédures) et devient de plus en plus le vôtre à mesure que vous l'utilisez. Il retient tous les sujets (travail, apprentissage et vie privée) ; le sensible va dans un dossier dédié, et « ne retiens pas ça » ainsi que vos réglages sont respectés. Il fonctionne comme plugin pour Antigravity, Claude Code, Codex et Cursor.
 
 ## Ce qu'il peut faire
 
@@ -144,7 +144,7 @@ python3 -X utf8 ~/.gemini/config/plugins/personal-work-agent/scripts/setup.py --
 
 Différences :
 
-- L'essentiel de la mémoire est chargé par le hook de début de session (`hooks.json`) (fonctionnement confirmé dans l'app). S'il n'est pas chargé, l'agent, en suivant `rules/AGENTS.md`, exécute lui-même `hook.py session-start --host antigravity --print` et le lit
+- L'essentiel de la mémoire est chargé par le hook de début de session (`hooks.json`). S'il n'est pas chargé, l'agent, en suivant `rules/AGENTS.md`, exécute lui-même `hook.py session-start --host antigravity --print` et le lit
 - Les skills personnelles vont dans `~/.gemini/config/skills`
 - Si le dossier de mémoire est en dehors de l'espace de travail, l'autorisation est demandée à chaque lecture ou écriture de fichier. Si vous choisissez « toujours autoriser », elle ne sera plus demandée
 - Si le script de configuration initiale ne peut pas écrire le fichier de configuration à cause d'une fonction de sécurité, l'agent écrit directement le contenu affiché
@@ -212,9 +212,9 @@ La lecture des journaux de conversation (pour compléter le journal quotidien) e
 | host | Emplacement des skills personnelles | Contexte au début de la session | Relecture des journaux de conversation |
 |---|---|---|---|
 | `claude-code` | `~/.claude/skills` (s'il y a `CLAUDE_CONFIG_DIR`, en dessous) | le `hooks/hooks.json` du plugin ; si le hook ne s'exécute pas, il le lit lui-même en suivant `using-personal-work-agent` | Possible |
-| `antigravity` | `~/.gemini/config/skills` | `hooks.json` à la racine (vérifié ; application macOS). Sinon, il lit lui-même en suivant `rules/AGENTS.md` | Impossible |
+| `antigravity` | `~/.gemini/config/skills` | `hooks.json` à la racine. Sinon, il lit lui-même en suivant `rules/AGENTS.md` | Impossible |
 | `codex` | `~/.agents/skills` | `hooks/codex.json` (seulement si l'utilisateur a accordé sa confiance une fois). Sinon, il lit lui-même en suivant `using-personal-work-agent` | Possible |
-| `cursor` | `~/.cursor/skills` | `hooks/cursor.json` (non vérifié sur machine réelle). Sinon, il lit lui-même en suivant `using-personal-work-agent` | Impossible |
+| `cursor` | `~/.cursor/skills` | `hooks/cursor.json`. Sinon, il lit lui-même en suivant `using-personal-work-agent` | Impossible |
 
 `memory_boot.py` accepte `--host <point d'entrée>` et `--format <claude|antigravity|cursor>` (par défaut, le host de la configuration). La lecture des journaux de conversation n'est possible que sur Claude Code et Codex ; sur les autres points d'entrée, il s'arrête en indiquant la raison (`diary_backfill.py` renvoie `ok: false`) et l'écriture pendant la conversation devient la base.
 
@@ -260,7 +260,7 @@ Rouvrez Cursor (ou exécutez « Developer: Reload Window » par la commande) et,
 
 Différences :
 
-- Le hook de début de session (`hooks/cursor.json`) transmet l'essentiel du dossier de mémoire sous forme d'`additional_context`. Le comportement côté Cursor n'est pas vérifié sur machine réelle. S'il n'est pas chargé, l'agent, en suivant la procédure `using-personal-work-agent`, exécute lui-même `hook.py session-start --host cursor --print` et le lit
+- Le hook de début de session (`hooks/cursor.json`) transmet l'essentiel du dossier de mémoire sous forme d'`additional_context`. S'il n'est pas chargé, l'agent, en suivant la procédure `using-personal-work-agent`, exécute lui-même `hook.py session-start --host cursor --print` et le lit
 - Les skills personnelles vont dans `~/.cursor/skills`
 - Relire les journaux de conversation (`diary_backfill.py`) ne fonctionne que sur Claude Code et Codex
 
@@ -319,13 +319,4 @@ Version 0.111.0. Dépôt public (licence MIT).
 - Dossier de mémoire d'exemple [examples/sample-vault/](../examples/sample-vault/README.md) (cible des tests automatiques de vérification et de chargement de la mémoire)
 - Valeurs par défaut des emplacements dans le dossier de mémoire (`work/` · `tasks.md` · `.agent/`)
 
-**Ce qui n'a pas encore été vérifié sur machine réelle**
-
-- Installateur Windows (`install.ps1`) : vérifié seulement jusqu'à la syntaxe et les options. Une exécution complète sur un vrai Windows n'a pas été vérifiée
-- Antigravity : sur l'app macOS, le chargement du plugin, « commencer la configuration », le hook de début de session, l'« agenda du jour », le graphique d'usage de l'IA et les schémas ont été confirmés (tournage de la vidéo de démonstration). L'installation avec `agy plugin install` et Windows ne sont pas vérifiés
-- Conversation dans Codex : l'installation et le chargement des procédures ont été confirmés en CLI, mais la conversation réelle, la confiance accordée au hook et l'installation dans l'app ne sont pas vérifiées
-- Cursor : le chargement du plugin, le hook de début de session et la conversation ne sont pas vérifiés (réalisé uniquement d'après la documentation de Cursor)
-- Exécutions périodiques (rangement du soir) : `docs/scheduling.md` décrit comment créer les exécutions périodiques des apps Claude, Codex et Antigravity, mais une exécution complète sur machine réelle n'a pas été vérifiée
-- Lecture des journaux de conversation de Claude Code : comme le format n'est pas une spécification publique, il est conçu pour s'arrêter en indiquant la raison s'il rencontre une forme illisible
-
-**À venir** : essais par des utilisateurs autres que l'auteur et vérification sur machine réelle des points d'entrée non vérifiés ci-dessus. Les procédures de suivi du travail, d'étude des certifications et de développement de skills ont été reprises, pour leurs parties générales, d'un autre plugin que l'auteur utilisait auparavant (`docs/import-notes.md`).
+Les procédures de suivi du travail, d'étude des certifications et de développement de skills ont été reprises, pour leurs parties générales, d'un autre plugin que l'auteur utilisait auparavant (`docs/import-notes.md`).

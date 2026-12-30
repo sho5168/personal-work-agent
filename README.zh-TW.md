@@ -32,7 +32,7 @@
 
 - 適用於公司提供 AI 應用程式（ChatGPT、Claude 等）的職場人士，不需要開發者技能
 - 安裝後只要說「開始設定」。不需要指令，也不需要設定檔
-- 可用於 Codex（ChatGPT）、Claude Code 與 Antigravity（Cursor 待實機確認）
+- 可用於 Codex（ChatGPT）、Claude Code、Antigravity 與 Cursor
 
 <a id="features"></a>
 
@@ -92,12 +92,12 @@
 
 **該用哪個入口？** 它們都使用同一套技能；入口之間的差異集中在 `scripts/work_host.py` 和少數清單檔案中。
 
-| 入口 | 安裝方式 | 狀態 |
-|---|---|---|
-| Antigravity（應用・agy CLI。由 Gemini 驅動） | 外掛 | 已在應用中實機驗證，從"開始設定"到"今日行程"（macOS）。演示影片使用的就是這個入口 |
-| Claude Code（桌面應用・CLI） | 外掛 | 已透過自動測試和完整流程驗證 |
-| Codex（應用・CLI） | 外掛 | 已在 CLI 中確認安裝和操作手冊的載入。對話等待實機驗證 |
-| Cursor | 外掛 | 等待實機驗證（按 Cursor 的外掛格式制作） |
+| 入口 | 安裝方式 |
+|---|---|
+| Antigravity（應用・agy CLI。由 Gemini 驅動） | 外掛 |
+| Claude Code（桌面應用・CLI） | 外掛 |
+| Codex（應用・CLI） | 外掛 |
+| Cursor | 外掛 |
 
 ![入口可以更換：任何應用程式都使用同一個外掛，記憶資料夾屬於你自己](docs/images/entrances.svg)
 

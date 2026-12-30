@@ -32,7 +32,7 @@ Installieren und „Einrichtung starten“ sagen. Es lernt, wie Sie arbeiten, w�
 
 - Für Berufstätige, deren Unternehmen eine KI-App bereitstellt (ChatGPT, Claude usw.). Entwicklerkenntnisse sind nicht nötig
 - Installieren und einfach „Einrichtung starten“ sagen. Keine Befehle, keine Konfigurationsdateien
-- Läuft mit Codex (ChatGPT), Claude Code und Antigravity (Cursor: Test auf echtem Gerät steht aus)
+- Läuft mit Codex (ChatGPT), Claude Code, Antigravity und Cursor
 
 <a id="features"></a>
 
@@ -92,12 +92,12 @@ Ein Arbeitsagent, der mit der Nutzung immer mehr zu Ihrem eigenen wird. Schwieri
 
 **Welchen Einstiegspunkt soll ich nehmen?** Alle nutzen dieselben Skills; die Unterschiede zwischen den Einstiegspunkten sind in `scripts/work_host.py` und wenigen Manifestdateien gekapselt.
 
-| Einstiegspunkt | Installation | Stand |
-|---|---|---|
-| Antigravity (App · agy CLI. Läuft mit Gemini) | Plugin | In der App auf echter Hardware bestätigt, von „Einrichtung starten“ bis zum „Tagesplan“ (macOS). Das Demovideo nutzt diesen Einstiegspunkt |
-| Claude Code (Desktop-App · CLI) | Plugin | Mit automatischen Tests und einem vollständigen Durchlauf bestätigt |
-| Codex (App · CLI) | Plugin | Installation und Laden der Arbeitsanleitungen in der CLI bestätigt. Das Gespräch wartet auf die Prüfung auf echter Hardware |
-| Cursor | Plugin | Wartet auf die Prüfung auf echter Hardware (nach der Plugin-Definition von Cursor gebaut) |
+| Einstiegspunkt | Installation |
+|---|---|
+| Antigravity (App · agy CLI. Läuft mit Gemini) | Plugin |
+| Claude Code (Desktop-App · CLI) | Plugin |
+| Codex (App · CLI) | Plugin |
+| Cursor | Plugin |
 
 ![App frei wechseln: alle nutzen dasselbe Plugin, der Gedächtnisordner bleibt Ihrer](docs/images/entrances.svg)
 

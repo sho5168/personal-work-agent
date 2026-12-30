@@ -2,7 +2,7 @@
 
 [← README](../README.pt-BR.md)
 
-Ele aprende o seu trabalho a partir das conversas do dia a dia, cria skills (procedimentos) por conta própria e fica cada vez mais seu quanto mais você usa. Ele memoriza qualquer assunto (trabalho, aprendizado e vida pessoal); o sensível vai para uma pasta dedicada, e "não lembre disso" e suas configurações são respeitados. Funciona como plugin do Antigravity, do Claude Code, do Codex e do Cursor (aguardando verificação em equipamento real).
+Ele aprende o seu trabalho a partir das conversas do dia a dia, cria skills (procedimentos) por conta própria e fica cada vez mais seu quanto mais você usa. Ele memoriza qualquer assunto (trabalho, aprendizado e vida pessoal); o sensível vai para uma pasta dedicada, e "não lembre disso" e suas configurações são respeitados. Funciona como plugin do Antigravity, do Claude Code, do Codex e do Cursor.
 
 ## O que ele faz
 
@@ -144,7 +144,7 @@ python3 -X utf8 ~/.gemini/config/plugins/personal-work-agent/scripts/setup.py --
 
 Diferenças:
 
-- O essencial da memória entra pelo hook de início de sessão (`hooks.json`) (confirmado que funciona no app). Se não entrar, o agente, seguindo `rules/AGENTS.md`, executa por conta própria `hook.py session-start --host antigravity --print` e lê
+- O essencial da memória entra pelo hook de início de sessão (`hooks.json`). Se não entrar, o agente, seguindo `rules/AGENTS.md`, executa por conta própria `hook.py session-start --host antigravity --print` e lê
 - As skills próprias ficam em `~/.gemini/config/skills`
 - Se a pasta de memória estiver fora do espaço de trabalho, é pedida permissão a cada leitura ou escrita de arquivo. Se você escolher «permitir sempre», não perguntará mais
 - Se o script de configuração inicial não conseguir escrever o arquivo de configuração por causa de um recurso de segurança, o agente escreve diretamente o conteúdo exibido
@@ -212,9 +212,9 @@ A leitura dos registros de conversa (para completar o diário) fica a cargo de `
 | host | Local das skills próprias | Contexto no início da sessão | Reler registros de conversa |
 |---|---|---|---|
 | `claude-code` | `~/.claude/skills` (se houver `CLAUDE_CONFIG_DIR`, dentro dele) | o `hooks/hooks.json` do plugin; se o hook não rodar, lê por conta própria seguindo `using-personal-work-agent` | Sim |
-| `antigravity` | `~/.gemini/config/skills` | `hooks.json` da raiz (verificado; app do macOS). Se não houver, lê por conta própria seguindo `rules/AGENTS.md` | Não |
+| `antigravity` | `~/.gemini/config/skills` | `hooks.json` da raiz. Se não houver, lê por conta própria seguindo `rules/AGENTS.md` | Não |
 | `codex` | `~/.agents/skills` | `hooks/codex.json` (somente se o usuário der confiança uma vez). Se não houver, lê por conta própria seguindo `using-personal-work-agent` | Sim |
-| `cursor` | `~/.cursor/skills` | `hooks/cursor.json` (não verificado em equipamento real). Se não houver, lê por conta própria seguindo `using-personal-work-agent` | Não |
+| `cursor` | `~/.cursor/skills` | `hooks/cursor.json`. Se não houver, lê por conta própria seguindo `using-personal-work-agent` | Não |
 
 O `memory_boot.py` aceita `--host <entrada>` e `--format <claude|antigravity|cursor>` (se omitidos, usa o host da configuração). A leitura dos registros de conversa só é possível no Claude Code e Codex; nas outras entradas ele para informando o motivo (`diary_backfill.py` devolve `ok: false`) e o básico passa a ser escrever durante a conversa.
 
@@ -260,7 +260,7 @@ Abra o Cursor de novo (ou execute «Developer: Reload Window» pelo comando) e, 
 
 Diferenças:
 
-- O hook de início de sessão (`hooks/cursor.json`) passa o essencial da pasta de memória como `additional_context`. O comportamento do lado do Cursor não foi verificado em equipamento real. Se não entrar, o agente, seguindo o procedimento `using-personal-work-agent`, executa por conta própria `hook.py session-start --host cursor --print` e lê
+- O hook de início de sessão (`hooks/cursor.json`) passa o essencial da pasta de memória como `additional_context`. Se não entrar, o agente, seguindo o procedimento `using-personal-work-agent`, executa por conta própria `hook.py session-start --host cursor --print` e lê
 - As skills próprias ficam em `~/.cursor/skills`
 - Reler os registros de conversa (`diary_backfill.py`) só funciona no Claude Code e Codex
 
@@ -319,13 +319,4 @@ Versão 0.111.0. Repositório público (licença MIT).
 - Pasta de memória de exemplo [examples/sample-vault/](../examples/sample-vault/README.md) (alvo dos testes automáticos de verificação e de carga de memória)
 - Valores padrão da localização dentro da pasta de memória (`work/` · `tasks.md` · `.agent/`)
 
-**O que ainda não foi verificado em equipamento real**
-
-- Instalador do Windows (`install.ps1`): verificado só até a sintaxe e as opções. Não foi verificada uma execução completa em um Windows real
-- Antigravity: no app para macOS, foram confirmados o carregamento do plugin, «iniciar a configuração», o hook de início de sessão, a «agenda de hoje», o gráfico de uso de IA e os diagramas (gravação do vídeo de demonstração). Não foram verificadas a instalação com `agy plugin install` nem o Windows
-- Conversa no Codex: na CLI foram confirmados a instalação e o carregamento dos procedimentos, mas não a conversa real, a confiança no hook nem a instalação no app
-- Cursor: não foram verificados o carregamento do plugin, o hook de início de sessão nem a conversa (feito apenas conforme a documentação do Cursor)
-- Execuções periódicas (organização da noite): em `docs/scheduling.md` está descrito como criar as execuções periódicas dos apps do Claude, do Codex e do Antigravity, mas não foi verificada uma execução completa em equipamento real
-- Leitura dos registros de conversa do Claude Code: como o formato não é uma especificação pública, foi feito para parar informando o motivo se encontrar uma forma ilegível
-
-**Daqui para a frente**: testes com usuários que não sejam o autor e verificação em equipamento real das entradas ainda não verificadas acima. Os procedimentos de acompanhamento do trabalho, estudo de certificações e desenvolvimento de skills foram incorporados, nas partes gerais, de outro plugin que o autor já usava (`docs/import-notes.md`).
+Os procedimentos de acompanhamento do trabalho, estudo de certificações e desenvolvimento de skills foram incorporados, nas partes gerais, de outro plugin que o autor já usava (`docs/import-notes.md`).

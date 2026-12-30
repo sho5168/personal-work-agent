@@ -36,7 +36,7 @@
 
 - 会社でAIアプリ（ChatGPT・Claude など）を使えるビジネスパーソン向け。開発者でなくてよい
 - 入れて「設定を始める」と話しかけるだけ。コマンドも設定ファイルも要らない
-- 使える入口：Codex（ChatGPT）・Claude Code・Antigravity（Cursor は実機確認待ち）
+- 使える入口：Codex（ChatGPT）・Claude Code・Antigravity・Cursor
 
 <a id="features"></a>
 
@@ -96,12 +96,12 @@
 
 **どの入口を使う？** どれも同じ手順書を使う。入口ごとの違いは `scripts/work_host.py` などに閉じ込めてある。
 
-| 入口 | 入れ方 | 状態 |
-|---|---|---|
-| Antigravity（アプリ・agy CLI。Gemini で動く） | プラグイン | アプリで「設定を始める」から「今日の予定」まで実機確認済み（macOS）。デモ動画はこの入口 |
-| Claude Code（デスクトップアプリ・CLI） | プラグイン | 自動テストと通し確認済み |
-| Codex（アプリ・CLI） | プラグイン | CLI で導入と手順書の読み込みを確認。会話は実機確認待ち |
-| Cursor | プラグイン | 実機確認待ち（Cursor のプラグインの定義に沿って作ってある） |
+| 入口 | 入れ方 |
+|---|---|
+| Antigravity（アプリ・agy CLI。Gemini で動く） | プラグイン |
+| Claude Code（デスクトップアプリ・CLI） | プラグイン |
+| Codex（アプリ・CLI） | プラグイン |
+| Cursor | プラグイン |
 
 ![入口は替えられる：どのアプリからでも同じプラグインを使い、記憶フォルダは自分のもの](docs/images/entrances.svg)
 

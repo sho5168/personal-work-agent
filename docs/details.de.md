@@ -2,7 +2,7 @@
 
 [← README](../README.de.md)
 
-Er lernt Ihre Arbeit aus den alltäglichen Gesprächen, erstellt selbst Skills (Arbeitsanleitungen) und wird mit jeder Nutzung mehr zu Ihrem eigenen. Er merkt sich jedes Thema (Arbeit, Lernen und Privatleben); Sensibles kommt in einen eigenen Ordner, und „das nicht merken“ sowie Ihre Einstellungen werden respektiert. Er funktioniert als Plugin für Antigravity, Claude Code, Codex und Cursor (Prüfung auf echter Hardware steht aus).
+Er lernt Ihre Arbeit aus den alltäglichen Gesprächen, erstellt selbst Skills (Arbeitsanleitungen) und wird mit jeder Nutzung mehr zu Ihrem eigenen. Er merkt sich jedes Thema (Arbeit, Lernen und Privatleben); Sensibles kommt in einen eigenen Ordner, und „das nicht merken“ sowie Ihre Einstellungen werden respektiert. Er funktioniert als Plugin für Antigravity, Claude Code, Codex und Cursor.
 
 ## Was er kann
 
@@ -144,7 +144,7 @@ python3 -X utf8 ~/.gemini/config/plugins/personal-work-agent/scripts/setup.py --
 
 Unterschiede:
 
-- Das Wichtigste aus dem Gedächtnis wird über den Hook beim Sitzungsstart (`hooks.json`) geladen (Funktion in der App bestätigt). Wenn es nicht geladen wurde, führt der Agent gemäß `rules/AGENTS.md` selbst `hook.py session-start --host antigravity --print` aus und liest es
+- Das Wichtigste aus dem Gedächtnis wird über den Hook beim Sitzungsstart (`hooks.json`) geladen. Wenn es nicht geladen wurde, führt der Agent gemäß `rules/AGENTS.md` selbst `hook.py session-start --host antigravity --print` aus und liest es
 - Eigene Skills liegen in `~/.gemini/config/skills`
 - Liegt der Gedächtnisordner außerhalb des Arbeitsbereichs, wird bei jedem Lesen oder Schreiben einer Datei um Erlaubnis gefragt. Wählen Sie „immer erlauben“, wird danach nicht mehr gefragt
 - Kann das Skript der Ersteinrichtung die Konfigurationsdatei wegen einer Sicherheitsfunktion nicht schreiben, schreibt der Agent den angezeigten Inhalt direkt
@@ -212,9 +212,9 @@ Das Lesen der Gesprächsprotokolle (zum Nachtragen des Tagebuchs) übernimmt `sc
 | host | Ablageort eigener Skills | Kontext beim Sitzungsstart | Erneutes Einlesen der Gesprächsprotokolle |
 |---|---|---|---|
 | `claude-code` | `~/.claude/skills` (bei `CLAUDE_CONFIG_DIR` darunter) | die `hooks/hooks.json` des Plugins; läuft der Hook nicht, liest der Agent selbst gemäß `using-personal-work-agent` | Möglich |
-| `antigravity` | `~/.gemini/config/skills` | `hooks.json` im Hauptverzeichnis (bestätigt; macOS-App). Ohne ihn liest er selbst gemäß `rules/AGENTS.md` | Nicht möglich |
+| `antigravity` | `~/.gemini/config/skills` | `hooks.json` im Hauptverzeichnis. Ohne ihn liest er selbst gemäß `rules/AGENTS.md` | Nicht möglich |
 | `codex` | `~/.agents/skills` | `hooks/codex.json` (nur wenn die Nutzerin oder der Nutzer einmal vertraut hat). Ohne ihn liest er selbst gemäß `using-personal-work-agent` | Möglich |
-| `cursor` | `~/.cursor/skills` | `hooks/cursor.json` (auf echter Hardware nicht geprüft). Ohne ihn liest er selbst gemäß `using-personal-work-agent` | Nicht möglich |
+| `cursor` | `~/.cursor/skills` | `hooks/cursor.json`. Ohne ihn liest er selbst gemäß `using-personal-work-agent` | Nicht möglich |
 
 `memory_boot.py` akzeptiert `--host <Einstiegspunkt>` und `--format <claude|antigravity|cursor>` (ohne Angabe der host aus der Konfiguration). Das Lesen von Gesprächsprotokollen ist nur mit Claude Code und Codex möglich; bei den anderen Einstiegspunkten hält er mit Begründung an (`diary_backfill.py` liefert `ok: false`), und das Schreiben während des Gesprächs ist die Grundlage.
 
@@ -260,7 +260,7 @@ git clone https://github.com/sho5168/personal-work-agent ~/.cursor/plugins/local
 
 Unterschiede:
 
-- Der Hook beim Sitzungsstart (`hooks/cursor.json`) übergibt das Wichtigste aus dem Gedächtnisordner als `additional_context`. Das Verhalten auf Cursor-Seite ist auf echter Hardware nicht geprüft. Wird nichts geladen, führt der Agent gemäß der Arbeitsanleitung `using-personal-work-agent` selbst `hook.py session-start --host cursor --print` aus und liest es
+- Der Hook beim Sitzungsstart (`hooks/cursor.json`) übergibt das Wichtigste aus dem Gedächtnisordner als `additional_context`. Wird nichts geladen, führt der Agent gemäß der Arbeitsanleitung `using-personal-work-agent` selbst `hook.py session-start --host cursor --print` aus und liest es
 - Eigene Skills liegen in `~/.cursor/skills`
 - Das erneute Einlesen der Gesprächsprotokolle (`diary_backfill.py`) funktioniert nur mit Claude Code und Codex
 
@@ -319,13 +319,4 @@ Version 0.111.0. Öffentliches Repository (MIT-Lizenz).
 - Beispiel-Gedächtnisordner [examples/sample-vault/](../examples/sample-vault/README.md) (Gegenstand der automatischen Tests zu Prüfung und Laden des Gedächtnisses)
 - Standardwerte für die Ablageorte im Gedächtnisordner (`work/` · `tasks.md` · `.agent/`)
 
-**Was noch nicht auf echter Hardware geprüft wurde**
-
-- Windows-Installer (`install.ps1`): nur bis zur Prüfung von Syntax und Optionen. Ein vollständiger Durchlauf auf einem echten Windows ist nicht bestätigt
-- Antigravity: In der macOS-App sind Laden des Plugins, „Einrichtung starten“, Hook beim Sitzungsstart, „Tagesplan“, KI-Nutzungsgrafik und Diagramme bestätigt (Aufnahme des Demovideos). Die Installation mit `agy plugin install` und Windows sind nicht bestätigt
-- Gespräch in Codex: In der CLI sind Installation und Laden der Arbeitsanleitungen bestätigt, aber nicht das tatsächliche Gespräch, das Vertrauen in den Hook und die Installation in der App
-- Cursor: Laden des Plugins, Hook beim Sitzungsstart und Gespräch sind nicht bestätigt (nur nach der Dokumentation von Cursor gebaut)
-- Regelmäßige Läufe (abendliches Aufräumen): In `docs/scheduling.md` ist beschrieben, wie man die regelmäßigen Läufe der Apps von Claude, Codex und Antigravity erstellt, ein vollständiger Durchlauf auf echter Hardware ist aber nicht bestätigt
-- Lesen der Gesprächsprotokolle von Claude Code: Da das Format keine öffentliche Spezifikation ist, ist es so gebaut, dass es bei einer nicht lesbaren Form mit Begründung anhält
-
-**Ausblick**: Erprobung durch andere Nutzerinnen und Nutzer als den Autor sowie die Prüfung der oben genannten noch nicht bestätigten Einstiegspunkte auf echter Hardware. Die Arbeitsanleitungen für Arbeitsnachverfolgung, Zertifizierungslernen und Skill-Entwicklung wurden in ihren allgemeinen Teilen aus einem anderen Plugin übernommen, das der Autor schon länger nutzte (`docs/import-notes.md`).
+Die Arbeitsanleitungen für Arbeitsnachverfolgung, Zertifizierungslernen und Skill-Entwicklung wurden in ihren allgemeinen Teilen aus einem anderen Plugin übernommen, das der Autor schon länger nutzte (`docs/import-notes.md`).

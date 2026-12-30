@@ -260,12 +260,15 @@ class ReadmeAndDocs(unittest.TestCase):
         # 端末なしの方法が、端末の方法より先
         self.assertLess(text.index('/plugin marketplace add'), details.index('curl -fsSL'))
 
-    def test_readme_state_section_lists_unverified_items(self):
+    def test_readme_state_section_has_no_real_device_notes(self):
         readme = (ROOT / 'README.ja.md').read_text(encoding='utf-8')
         text = (ROOT / 'docs' / 'details.ja.md').read_text(encoding='utf-8')
         state = text[text.index('## 状態'):]
-        for phrase in ('動くもの', 'まだ実機で確かめていない', 'install.ps1', 'Antigravity', '定期実行'):
+        for phrase in ('動くもの', '初回設定'):
             self.assertIn(phrase, state)
+        # 実機確認の状況は公開の文書に書かない（SPEC.md）
+        for doc in (readme, state):
+            self.assertNotIn('実機', doc)
         self.assertNotIn('2026-11-21', state)
         self.assertIn('## 記憶フォルダの中身', readme)
 

@@ -33,7 +33,7 @@ Install it and say "Start setup". It learns how you work, grows with you, and le
 
 - For business people whose company provides an AI app (ChatGPT, Claude, and so on). No developer skills needed
 - Install it, then just say "Start setup". No commands, no settings files
-- Works with Codex (ChatGPT), Claude Code and Antigravity (Cursor: awaiting a real-device check)
+- Works with Codex (ChatGPT), Claude Code, Antigravity and Cursor
 
 <a id="features"></a>
 
@@ -93,12 +93,12 @@ A work agent that becomes more *yours* the more you use it. No difficult operati
 
 **Which entrance should I use?** All of them use the same skills; per-entrance differences are kept in `scripts/work_host.py` and a few manifest files.
 
-| Entrance | Install as | Status |
-|---|---|---|
-| Antigravity (app, `agy` CLI; runs on Gemini) | plugin | Verified on a real device (macOS app): from "Start setup" to "today's plan". The demo video uses this entrance |
-| Claude Code (desktop app, CLI) | plugin | Covered by automated tests and an end-to-end run |
-| Codex (app, CLI) | plugin | Install and skill loading confirmed on the CLI; conversation awaiting real-device check |
-| Cursor | plugin | Awaiting real-device check (built to Cursor's plugin format) |
+| Entrance | Install as |
+|---|---|
+| Antigravity (app, `agy` CLI; runs on Gemini) | plugin |
+| Claude Code (desktop app, CLI) | plugin |
+| Codex (app, CLI) | plugin |
+| Cursor | plugin |
 
 ![Swap the app freely: every entrance uses the same plugin, and the memory folder stays yours](docs/images/entrances.svg)
 

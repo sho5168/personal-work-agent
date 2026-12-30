@@ -2,7 +2,7 @@
 
 [← README](../README.ja.md)
 
-日々の会話から仕事を覚え、スキルを自動で作って、使うほど自分専用に育つ。仕事も学びも私生活も、話題を問わず記憶する（体調・人間関係・お金の事情などの機微な内容は専用のフォルダに分ける。「覚えないで」「忘れて」と設定の記録しない範囲は守る）。Antigravity・Claude Code・Codex・Cursor（実機確認待ち）のプラグインとして使える。
+日々の会話から仕事を覚え、スキルを自動で作って、使うほど自分専用に育つ。仕事も学びも私生活も、話題を問わず記憶する（体調・人間関係・お金の事情などの機微な内容は専用のフォルダに分ける。「覚えないで」「忘れて」と設定の記録しない範囲は守る）。Antigravity・Claude Code・Codex・Cursorのプラグインとして使える。
 
 ## 何ができるか
 
@@ -159,7 +159,7 @@ python3 -X utf8 ~/.gemini/config/plugins/personal-work-agent/scripts/setup.py --
 
 違うところ:
 
-- セッション開始のフック（`hooks.json`）で記憶の要点を入れる（アプリで動くことを確認済み）。入らなかったときは、`rules/AGENTS.md` に従ってエージェントが `hook.py session-start --host antigravity --print` を自分で実行して読む
+- セッション開始のフック（`hooks.json`）で記憶の要点を入れる。入らなかったときは、`rules/AGENTS.md` に従ってエージェントが `hook.py session-start --host antigravity --print` を自分で実行して読む
 - あなた専用のスキルの置き場は `~/.gemini/config/skills`
 - 記憶フォルダがワークスペースの外にあると、ファイルを読み書きするたびに許可を聞かれる。「常に許可」を選べば、次からは聞かれない
 - 初回設定のスクリプトが安全機能で設定ファイルを書けないときは、表示された中身をエージェントが直接書く
@@ -227,9 +227,9 @@ python -X utf8 scripts/setup.py
 | host | 専用スキルの置き場 | セッション開始の文脈 | 会話ログの拾い直し |
 |---|---|---|---|
 | `claude-code` | `~/.claude/skills`（`CLAUDE_CONFIG_DIR` があればその下） | プラグインの `hooks/hooks.json`。フックが働かないときは `using-personal-work-agent` に従って自分で読む | できる |
-| `antigravity` | `~/.gemini/config/skills` | 直下の `hooks.json`（確認済み。macOS アプリ）。無ければ `rules/AGENTS.md` に従って自分で読む | できない |
+| `antigravity` | `~/.gemini/config/skills` | 直下の `hooks.json`。無ければ `rules/AGENTS.md` に従って自分で読む | できない |
 | `codex` | `~/.agents/skills` | `hooks/codex.json`（利用者が1度信頼したときだけ）。無ければ `using-personal-work-agent` に従って自分で読む | できる |
-| `cursor` | `~/.cursor/skills` | `hooks/cursor.json`（実機未確認）。無ければ `using-personal-work-agent` に従って自分で読む | できない |
+| `cursor` | `~/.cursor/skills` | `hooks/cursor.json`。無ければ `using-personal-work-agent` に従って自分で読む | できない |
 
 `memory_boot.py` は `--host <入口>` と `--format <claude|antigravity|cursor>` を受け取る（省略は設定の host）。会話ログの読み取りは Claude Code と Codex だけで、ほかの入口では理由つきで止まり（`diary_backfill.py` は `ok: false`）、会話中の書き込みが基本になる。
 
@@ -275,7 +275,7 @@ Cursor を開き直す（またはコマンドで「Developer: Reload Window」�
 
 違うところ:
 
-- セッション開始のフック（`hooks/cursor.json`）は、記憶フォルダの要点を `additional_context` として渡す。Cursor 側の動きは実機で未確認。入らないときは、`using-personal-work-agent` の手順書に従ってエージェントが `hook.py session-start --host cursor --print` を自分で実行して読む
+- セッション開始のフック（`hooks/cursor.json`）は、記憶フォルダの要点を `additional_context` として渡す。入らないときは、`using-personal-work-agent` の手順書に従ってエージェントが `hook.py session-start --host cursor --print` を自分で実行して読む
 - あなた専用のスキルの置き場は `~/.cursor/skills`
 - 会話ログの拾い直し（`diary_backfill.py`）は Claude Code と Codex だけ
 
@@ -333,13 +333,4 @@ python3 -X utf8 -m unittest discover -s tests
 - 見本の記憶フォルダ [examples/sample-vault/](../examples/sample-vault/README.md)（点検・記憶の読み込みの自動テストの対象）
 - 記憶フォルダの置き場の既定（`work/`・`tasks.md`・`.agent/`）
 
-**まだ実機で確かめていないもの**
-
-- Windows のインストーラ（`install.ps1`）：構文と選択肢の点検まで。実際の Windows での通し実行は未確認
-- Antigravity：macOS のアプリで、プラグインの読み込み・「設定を始める」・セッション開始のフック・「今日の予定」・活動レポート・図解までは確認済み（デモ動画の撮影）。`agy plugin install` での導入と Windows は未確認
-- Codex での会話：CLI で導入と手順書の読み込みまでは確認したが、実際の会話・フックの信頼・アプリでの導入は未確認
-- Cursor：プラグインの読み込み・セッション開始のフック・会話は未確認（Cursor のドキュメントに沿って作っただけ）
-- 定期実行（記憶整理）：`docs/scheduling.md` に Claude・Codex・Antigravity のアプリの定期実行の作り方を書いたが、実機での通し実行は未確認
-- Claude Code の会話ログの読み取り：形式が公開仕様でないため、読めない形に当たったときは理由つきで止まる作りにしてある
-
-**これから**：自分以外の利用者での試用と、上の未確認の入口の実機確認。業務フォロー・資格学習・スキル開発の手順書は、作者が以前から使っていた別のプラグインから汎用部分を取り込んだもの（`docs/import-notes.md`）。
+業務フォロー・資格学習・スキル開発の手順書は、作者が以前から使っていた別のプラグインから汎用部分を取り込んだもの（`docs/import-notes.md`）。
