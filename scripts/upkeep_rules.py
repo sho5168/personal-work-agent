@@ -241,6 +241,7 @@ NO_RULE = {
     'vault-goal-lowercase': '目標の一覧の既定の名前を goal.md にした（旧い既定は GOAL.md）。既にある記憶フォルダの GOAL.md は利用者のファイルなので、自動では改名しない（設定の「起点ファイルの実名」の名前を使う）',
     'removed-boot-file': '記憶の要点の写し（.agent/boot.md）をなくした。目次に2節を足して、自動で作った boot.md を案内に置き換えるのは移行の段 0007-entry-in-index が行う。手書きの boot.md は利用者のものなので変えない',
     'removed-old-version-cleanup': '旧い台帳（ledger/）の引き上げと、business-rules.md の読み取りを外した。どちらも記憶フォルダの中の利用者のファイルなので、動かさない・消さない（読まないだけ）',
+    'merged-memory-entry': '手順書 memory-bootstrap を memory-core にまとめた（0.111.0）。定期実行も設定もこの名前を持たないので、直す規則は無い。専用スキルに旧い名前が残っていても、利用者の文章なので書き換えない',
     'removed-archive-folder': '記憶フォルダの archive/ を既定の構成から外した。すでにある archive/ は利用者のデータなので、動かさない・消さない（想起や点検からは、今までどおり外す）',
     'removed-vault-skills': '記憶フォルダの skills/ は利用者のファイルなので、自動では動かさない・消さない。版が変わった最初の会話で、移すかを尋ねる（work_skills.move_notice）',
     'removed-old-autoload': '利用者の settings.json は書き換えない。公開前の数日だけあった方式で、残っていても会話は止まらない（二重に読み込まれることはある）',
