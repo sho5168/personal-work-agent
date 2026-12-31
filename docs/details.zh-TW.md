@@ -286,7 +286,7 @@ git clone https://github.com/sho5168/personal-work-agent ~/.cursor/plugins/local
   - 工作跟進（聊天・郵件・行程的連接目標在設定中選擇。Slack・Outlook 只是例子之一，也可以選 Google Chat・Gmail・Google 日歷等）：`work`
   - 資格學習：`study`
   - 技能提案：`skill-proposal`（每週整理記憶時提出一個新技能或一處修改）
-  - 技能開發：`skill-structure`・`skill-harness`・`skill-test`，範本 `skill-template`
+  - 技能開發：`skill-structure`・`skill-test`，範本 `skill-template`
   - 其他：`visualize`
 - `scripts/` — 首次設定（`setup.py`）・會話開始的載入（`memory_boot.py`）・日記補讀（`diary_backfill.py`）・每週 AI 使用圖（`ai_usage.py`）・搜索等 Python。記憶資料夾的位置和資料夾名稱由 `scripts/work_config.py` 從設定中讀取
 - `scripts/` 裡還有：專案記憶的檢索與矛盾確認（`recall_project.py`）、專案資料夾（`context.md`・`rules.md`）的建立與列表（`project_folder.py`）
@@ -308,7 +308,7 @@ python3 -X utf8 -m unittest discover -s tests
 
 ## 狀態（執行驗證）
 
-版本 0.112.0。公開儲存庫（MIT 許可證）。
+版本 0.113.0。公開儲存庫（MIT 許可證）。
 
 **可以執行的部分**（由自動測試驗證。測試在 Linux 的 Python 3.9・3.13 和 Windows 的 Python 3.13 上執行）
 

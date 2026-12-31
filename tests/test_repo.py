@@ -631,8 +631,8 @@ class SelfImprovementLoop(unittest.TestCase):
         text = (ROOT / 'skills' / 'skill-proposal' / 'SKILL.md').read_text(encoding='utf-8')
         self.assertNotIn('## 試験の片付け', text)
 
-    def test_skill_harness_judges_strength_not_business_rules(self):
-        harness = (ROOT / 'skills' / 'skill-harness' / 'SKILL.md').read_text(encoding='utf-8')
+    def test_skill_structure_judges_strength_not_business_rules(self):
+        harness = (ROOT / 'skills' / 'skill-structure' / 'SKILL.md').read_text(encoding='utf-8')
         for word in ('業務ルール', 'モデル', '強すぎる', '弱すぎる'):
             self.assertIn(word, harness)
 

@@ -286,7 +286,7 @@ Unterschiede:
   - Arbeitsnachverfolgung (das Verbindungsziel für Chat, E-Mail und Termine wird in der Konfiguration gewählt. Slack und Outlook sind nur ein Beispiel; auch Google Chat, Gmail, Google Kalender usw. sind wählbar): `work`
   - Zertifizierungslernen: `study`
   - Skill-Vorschläge: `skill-proposal` (einmal pro Woche beim Aufräumen: ein neuer Skill oder eine Korrektur)
-  - Skill-Entwicklung: `skill-structure` · `skill-harness` · `skill-test`, Vorlage `skill-template`
+  - Skill-Entwicklung: `skill-structure` · `skill-test`, Vorlage `skill-template`
   - Sonstiges: `visualize`
 - `scripts/` — Python für die Ersteinrichtung (`setup.py`), das Laden beim Sitzungsstart (`memory_boot.py`), das Nachtragen des Tagebuchs (`diary_backfill.py`), die wöchentliche KI-Nutzungsgrafik (`ai_usage.py`), Suche usw. Ort und Ordnernamen des Gedächtnisordners liest `scripts/work_config.py` aus der Konfiguration
 - Ebenfalls in `scripts/`: Suche im Projektgedächtnis und Widerspruchsprüfung (`recall_project.py`), Anlegen und Auflisten von Vorgangsordnern mit `context.md` und `rules.md` (`project_folder.py`)
@@ -308,7 +308,7 @@ python3 -X utf8 -m unittest discover -s tests
 
 ## Stand (Funktionsprüfung)
 
-Version 0.112.0. Öffentliches Repository (MIT-Lizenz).
+Version 0.113.0. Öffentliches Repository (MIT-Lizenz).
 
 **Was funktioniert** (durch automatische Tests bestätigt. Die Tests laufen unter Linux mit Python 3.9 und 3.13 und unter Windows mit Python 3.13)
 
