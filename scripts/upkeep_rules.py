@@ -246,6 +246,7 @@ NO_RULE = {
     'merged-skill-harness': '手順書 skill-harness を skill-structure にまとめた（0.113.0）。定期実行も設定もこの名前を持たないので、直す規則は無い。専用スキルに旧い名前が残っていても、利用者の文章なので書き換えない',
     'removed-meeting-flow': '仕事の手順（work）の会議の準備と記録を外した（0.112.0）。定期実行も設定もこの名前を持たないので、直す規則は無い。会議の記録は利用者のファイルなので、動かさない・消さない',
     'merged-memory-entry': '手順書 memory-bootstrap を memory-core にまとめた（0.111.0）。定期実行も設定もこの名前を持たないので、直す規則は無い。専用スキルに旧い名前が残っていても、利用者の文章なので書き換えない',
+    'merged-memory-core': '手順書 memory-core を memory-conventions にまとめた（0.117.0）。定期実行も設定もこの名前を持たないので、直す規則は無い。専用スキルに旧い名前が残っていても、利用者の文章なので書き換えない',
     'removed-archive-folder': '記憶フォルダの archive/ を既定の構成から外した。すでにある archive/ は利用者のデータなので、動かさない・消さない（想起や点検からは、今までどおり外す）',
     'removed-vault-skills': '記憶フォルダの skills/ は利用者のファイルなので、自動では動かさない・消さない。版が変わった最初の会話で、移すかを尋ねる（work_skills.move_notice）',
     'removed-old-autoload': '利用者の settings.json は書き換えない。公開前の数日だけあった方式で、残っていても会話は止まらない（二重に読み込まれることはある）',

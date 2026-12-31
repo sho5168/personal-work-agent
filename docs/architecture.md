@@ -19,7 +19,7 @@
 
 ## 入れ子（one-memory とは別のリポジトリ）
 
-personal-work-agent（このプラグイン。外側）⊃ [one-memory](https://github.com/sho5168/one-memory)。one-memory は独立したリポジトリで、利用者は別々にダウンロードして使える。このプラグインは、記憶の部分（`scripts/` のうち one-memory と同系統のもの・`skills/` の `memory-core`・`memory-conventions`・`setup`・`dreaming`・雛形 `templates/`）を、自分の写しとして同梱する。写しは別々に保守する（書き出しの仕組みは無い）。2つのうち1つだけ入れる（重ねると `dreaming` が2つ並ぶ）。
+personal-work-agent（このプラグイン。外側）⊃ [one-memory](https://github.com/sho5168/one-memory)。one-memory は独立したリポジトリで、利用者は別々にダウンロードして使える。このプラグインは、記憶の部分（`scripts/` のうち one-memory と同系統のもの・`skills/` の `memory-conventions`・`setup`・`dreaming`・雛形 `templates/`）を、自分の写しとして同梱する。写しは別々に保守する（書き出しの仕組みは無い）。2つのうち1つだけ入れる（重ねると `dreaming` が2つ並ぶ）。
 
 このプラグインだけの機能は、共有の写しに書かず、このプラグイン自身のファイルに置き、`scripts/memory_extension.py` から差し込み口（契約は `docs/extension.md`）で差し込む。持つのは次の8つだけ。
 
