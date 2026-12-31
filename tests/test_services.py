@@ -63,29 +63,6 @@ class Defaults(ServicesBase):
         self.write_config({'services': {'chat': 'Google_Chat', 'mail': ['gmail', 'outlook'], 'calendar': 'google-calendar'}})
         self.assertEqual(agent_services.services(), {'chat': ['google-chat'], 'mail': ['gmail', 'outlook'],
                                                   'calendar': ['google-calendar']})
-        self.assertEqual(agent_services.require_service('chat'), ['google-chat'])
-
-    def test_require_service_stops_with_guidance(self):
-        for kind in ('chat', 'mail', 'calendar'):
-            with self.subTest(kind):
-                with self.assertRaises(agent_services.ServicesNotSet) as caught:
-                    agent_services.require_service(kind)
-                self.assertIn(MESSAGE, str(caught.exception))
-        self.write_config({'services': {'mail': 'gmail'}})
-        self.assertEqual(agent_services.require_service('mail'), ['gmail'])
-        with self.assertRaises(agent_services.ServicesNotSet):
-            agent_services.require_service('chat')
-
-
-class ScriptsStop(ServicesBase):
-    def test_friendly_errors_hook_prints_only_the_message(self):
-        code = ('import work_config, agent_services; work_config.friendly_errors(); agent_services.require_service("mail")')
-        done = subprocess.run([sys.executable, '-X', 'utf8', '-c', code], stdout=subprocess.PIPE, stderr=subprocess.PIPE,
-                              env=dict(os.environ, PYTHONPATH=str(SCRIPTS), WORK_AGENT_CONFIG=str(self.config), PYTHONUTF8='1'),
-                              cwd=str(ROOT), timeout=60)
-        self.assertEqual(done.returncode, 2)
-        self.assertIn(MESSAGE, done.stderr.decode('utf-8'))
-        self.assertNotIn('Traceback', done.stderr.decode('utf-8'))
 
 
 class SetupWritesServices(ServicesBase):

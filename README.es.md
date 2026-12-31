@@ -191,7 +191,7 @@ Es la estructura por defecto que crea la configuración inicial. Los nombres se 
 
 | Ruta | Qué contiene |
 |---|---|
-| `settings.md` | Lo que distingue a cada persona: cómo llamarla, tono, permisos, destinos de conexión. Los procedimientos lo leen primero (también se lee el nombre antiguo `設定.md`) |
+| `settings.md` | Lo que distingue a cada persona: cómo llamarla, tono, destinos de conexión. Los procedimientos lo leen primero (también se lee el nombre antiguo `設定.md`) |
 | `index.md` | Índice de la carpeta de memoria. Se lee al empezar la conversación y solo se abren los archivos necesarios |
 | `decisions.md` (y `decisions/` por meses) | Una línea por cada decisión, preferencia o «recuerda esto». Las más nuevas primero. Las líneas antiguas pasan a los archivos mensuales en el orden nocturno |
 | `review-notes.md` | Contradicciones, comprobaciones y propuestas que ha encontrado el orden nocturno. Por la mañana se pregunta lo que está sin resolver |
@@ -270,7 +270,7 @@ Sí. Tu memoria son archivos en tu propia carpeta, así que puedes seguir usando
 
 ## Estado (comprobación de funcionamiento)
 
-Versión 0.119.0. Repositorio público (licencia MIT).
+Versión 0.120.0. Repositorio público (licencia MIT).
 
 ## Licencia
 

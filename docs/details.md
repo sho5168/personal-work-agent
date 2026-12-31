@@ -216,7 +216,7 @@ In an environment that cannot open the folder directly and can only read/write t
 
 #### The settings file
 
-In the settings file at the top of the memory folder (`settings.md`, created from `templates/settings.md` at setup), fill in your tone, calendar and email permissions, and other fields. The skills read this file first.
+In the settings file at the top of the memory folder (`settings.md`, created from `templates/settings.md` at setup), fill in your tone, connections, and other fields. The skills read this file first. What the agent may do with your calendar and email goes in your app preferences, not in this file.
 
 What the scripts use — memory folder location, folder names, the runtime environment (`host`), and connections (`services`) — is set in `~/.work-agent/config.json` (created at setup; template: `examples/config.example.json`). Locations can also be given by environment variables (`WORK_AGENT_CONFIG`, or `WORK_AGENT_VAULT` for just the memory folder). The memory folder location has no default and must always be chosen; anything you don't write uses defaults. Folder names used by scripts (work under `work/…`, tasks in `tasks.md`, working files in the hidden `.agent/…`) have defaults under `paths` in the settings and can be adapted to your memory folder. Connections (`services`) are unset by default. Core files such as the index, decision log, and diary are shared between the skills (via connector) and the scripts (local).
 
@@ -310,7 +310,7 @@ Differences:
 - `hooks/` — hook definitions. `codex.json` (for Codex) and `cursor.json` (for Cursor). `hooks.json` (for Claude Code; read automatically when the plugin is installed). The Antigravity hook is the root `hooks.json`
 - `examples/` — a sample script config (`config.example.json`) and a sample grown memory folder ([sample-vault/](../examples/sample-vault/README.md) — five days of a fictional person)
 - `templates/` — templates for memory files (index, decision log, review notes, diary, goals, settings, plus a `README.md` per folder). The `settings.md` template combines memory/domain settings and work-follow-up/script settings in one file
-- `docs/` — how to use work follow-up and exam study (`work-follow.md`), how to schedule the runs (`scheduling.md`), automated rollout for cloud and teams (`cloud.md`), an architecture diagram (`images/architecture.png`), the model of the current default shape (`defaults.md`), the map of parts (`components.md`), how settings are kept in shape after an update (`upkeep.md`), and import notes (`import-notes.md`)
+- `docs/` — how to use work follow-up and exam study (`work-follow.md`), how to schedule the runs (`scheduling.md`), automated rollout for cloud and teams (`cloud.md`), an architecture diagram (`images/architecture.png`), the model of the current default shape (`defaults.md`), the map of parts (`components.md`), how settings are kept in shape after an update (`upkeep.md`)
 
 ### Tests
 
@@ -322,7 +322,7 @@ python3 -X utf8 -m unittest discover -s tests
 
 ## Status
 
-Version 0.119.0. Public repository (MIT License).
+Version 0.120.0. Public repository (MIT License).
 
 **Working** (verified by automated tests, which run on Linux with Python 3.9 and 3.13, and on Windows with Python 3.13):
 
@@ -332,5 +332,3 @@ Version 0.119.0. Public repository (MIT License).
 - Work follow-up and exam study records (connections are chosen in settings; unset by default)
 - The sample memory folder [examples/sample-vault/](../examples/sample-vault/README.md) (used by the automated tests for the health check and memory loading)
 - The default memory folder layout (`work/`, `tasks.md`, `.agent/`)
-
-The work follow-up, exam study, and skill development skills bring in the general-purpose parts of another plugin the author had been using (see `docs/import-notes.md`).

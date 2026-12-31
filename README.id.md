@@ -191,7 +191,7 @@ Ini tata letak bawaan yang dibuat oleh pengaturan awal. Namanya bisa diubah pada
 
 | Jalur | Isinya |
 |---|---|
-| `settings.md` | Perbedaan tiap orang: sebutan, nada bicara, wewenang, tujuan koneksi. Prosedur membacanya lebih dulu (nama lama `設定.md` juga dibaca) |
+| `settings.md` | Perbedaan tiap orang: sebutan, nada bicara, tujuan koneksi. Prosedur membacanya lebih dulu (nama lama `設定.md` juga dibaca) |
 | `index.md` | Daftar isi folder memori. Dibaca di awal percakapan dan hanya berkas yang diperlukan yang dibuka |
 | `decisions.md` (dan `decisions/` per bulan) | Satu baris untuk tiap keputusan, preferensi, atau "tolong ingat ini". Yang terbaru di atas. Baris lama dipindahkan ke berkas bulanan saat perapian malam |
 | `review-notes.md` | Kontradiksi, hal yang perlu dipastikan, dan usulan yang ditemukan perapian malam. Yang belum selesai ditanyakan pada pagi hari |
@@ -270,7 +270,7 @@ Bisa. Memori Anda berupa berkas di folder Anda sendiri, jadi Anda dapat terus me
 
 ## Status (pemeriksaan operasi)
 
-Versi 0.119.0. Repositori publik (lisensi MIT).
+Versi 0.120.0. Repositori publik (lisensi MIT).
 
 ## Lisensi
 

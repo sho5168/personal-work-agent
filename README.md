@@ -192,7 +192,7 @@ The default layout created by first-time setup. Names can be changed in the memo
 
 | Path | What it holds |
 |---|---|
-| `settings.md` | What makes you different: how to address you, tone, permissions, connections. The first file the skills read (the old name `設定.md` is read too) |
+| `settings.md` | What makes you different: how to address you, tone, connections. The first file the skills read (the old name `設定.md` is read too) |
 | `index.md` | The memory folder's index. Read at the start of a conversation; only the files needed are opened |
 | `decisions.md` (and monthly `decisions/`) | Decisions, preferences, and "remember this" items, one line each, newest first. Older lines move to monthly files in the nightly consolidation |
 | `review-notes.md` | Contradictions, questions, and proposals found by the nightly consolidation. Unresolved items are asked about in the morning |
@@ -271,7 +271,7 @@ Yes. Your memory is files in your own folder, so you can keep using the same mem
 
 ## Status
 
-Version 0.119.0. Public repository (MIT License).
+Version 0.120.0. Public repository (MIT License).
 
 ## License
 

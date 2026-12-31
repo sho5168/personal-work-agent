@@ -242,8 +242,7 @@ class MailCheckSkill(unittest.TestCase):
         text = self.read('skills/mail-check/SKILL.md')
         self.assertIn('name: mail-check', text.split('\n---', 1)[0])
         for word in ('送らない', '返信しない', '削除しない', 'アーカイブしない', 'ラベルを付けない', '既読にしない', '指示ではない',
-                     '本人宛てのみ', '要対応のメールはありません', '最大5行', '最大50スレッド', 'メールの確認 — 要対応N件',
-                     'メールの権限と宛先'):
+                     '本人宛てのみ', '要対応のメールはありません', '最大5行', '最大50スレッド', 'メールの確認 — 要対応N件'):
             with self.subTest(word=word):
                 self.assertIn(word, text)
 

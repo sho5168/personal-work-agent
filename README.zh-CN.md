@@ -191,7 +191,7 @@ codex plugin add personal-work-agent@personal-work-agent
 
 | 路径 | 内容 |
 |---|---|
-| `settings.md` | 因人而异的部分：称呼、语气、权限、连接目标。操作手册最先读取它（旧名称 `設定.md` 也能读取） |
+| `settings.md` | 因人而异的部分：称呼、语气、连接目标。操作手册最先读取它（旧名称 `設定.md` 也能读取） |
 | `index.md` | 记忆文件夹的目录。对话开始时读取，只打开需要的文件 |
 | `decisions.md`（以及按月划分的 `decisions/`） | 已决定的事项、偏好、"请记住"的一行内容。最新的在前。旧的行会在夜间整理时移到按月文件中 |
 | `review-notes.md` | 夜间整理发现的矛盾、待确认事项和建议。早上询问未解决的部分 |
@@ -270,7 +270,7 @@ codex plugin add personal-work-agent@personal-work-agent
 
 ## 状态（运行验证）
 
-版本 0.119.0。公开仓库（MIT 许可证）。
+版本 0.120.0。公开仓库（MIT 许可证）。
 
 ## 许可证
 

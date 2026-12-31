@@ -216,7 +216,7 @@ python -X utf8 scripts/setup.py
 
 #### 設定ファイルを置く
 
-記憶フォルダの直下の設定ファイル（`settings.md`。初回設定で `templates/settings.md` から作られる）に、口調、予定とメールの権限などの欄を自分の値で埋める。手順書はこのファイルを最初に読む。
+記憶フォルダの直下の設定ファイル（`settings.md`。初回設定で `templates/settings.md` から作られる）に、口調や接続先などの欄を自分の値で埋める。手順書はこのファイルを最初に読む。予定やメールで許す操作は、このファイルではなく、アプリの好み設定に書く。
 
 スクリプト（`scripts/`）が使う記憶フォルダの場所・フォルダ名・実行環境（`host`）・接続先（`services`）は、`~/.work-agent/config.json`（初回設定で作られる。雛形は `examples/config.example.json`）で直す（置き場は環境変数 `WORK_AGENT_CONFIG`、記憶フォルダだけなら `WORK_AGENT_VAULT` でも指定できる）。記憶フォルダの場所だけは既定値が無く、必ず決める。それ以外の書かない項目は既定値で動く。スクリプトが使うフォルダ名（仕事は `work/…`、タスクは `tasks.md`、バックアップ・一括保存・整理の状態などの裏方は隠しフォルダ `.agent/…`）は、この設定の `paths` の既定値で、記憶フォルダに合わせて変えられる。接続先（`services`）は既定で未設定。目次・決定ログ・日記などの核になるファイルは、手順書（コネクタ経由）とスクリプト（ローカル）で共通。
 
@@ -309,7 +309,7 @@ Cursor を開き直す（またはコマンドで「Developer: Reload Window」�
 - `hooks/` — フックの定義。`hooks.json`（Claude Code 用。プラグインを入れると自動で読まれる）・`codex.json`（Codex 用）・`cursor.json`（Cursor 用）。Antigravity 用は直下の `hooks.json`
 - `examples/` — スクリプト用の設定の雛形（`config.example.json`）、育った記憶フォルダの見本（[sample-vault/](../examples/sample-vault/README.md)。架空の人物の5日分）
 - `templates/` — 記憶ファイルの雛形（目次・決定ログ・確認メモ・日記・目標・設定、フォルダごとの `README.md`）。設定の雛形 `settings.md` は、記憶・分野別の設定と業務フォロー・スクリプトの設定を1本にまとめてある
-- `docs/` — 業務フォロー・資格学習の使い方（`work-follow.md`）、定期実行の起こし方（`scheduling.md`）、クラウド・チームでの自動導入（`cloud.md`）、全体構成図（`images/architecture.png`）、いまの既定の形の手本（`defaults.md`）、部品の地図（`components.md`）、更新のあとに設定を保つしくみ（`upkeep.md`）、取り込みメモ（`import-notes.md`）
+- `docs/` — 業務フォロー・資格学習の使い方（`work-follow.md`）、定期実行の起こし方（`scheduling.md`）、クラウド・チームでの自動導入（`cloud.md`）、全体構成図（`images/architecture.png`）、いまの既定の形の手本（`defaults.md`）、部品の地図（`components.md`）、更新のあとに設定を保つしくみ（`upkeep.md`）
 
 ### テスト
 
@@ -321,7 +321,7 @@ python3 -X utf8 -m unittest discover -s tests
 
 ## 状態（動作確認）
 
-バージョン 0.119.0。公開リポジトリ（MIT ライセンス）。
+バージョン 0.120.0。公開リポジトリ（MIT ライセンス）。
 
 **動くもの**（自動テストで確かめている。テストは Linux の Python 3.9・3.13 と Windows の Python 3.13 で動く）
 
@@ -331,5 +331,3 @@ python3 -X utf8 -m unittest discover -s tests
 - 業務フォロー・資格学習の記録（接続先は設定で選ぶ。既定は未設定）
 - 見本の記憶フォルダ [examples/sample-vault/](../examples/sample-vault/README.md)（点検・記憶の読み込みの自動テストの対象）
 - 記憶フォルダの置き場の既定（`work/`・`tasks.md`・`.agent/`）
-
-業務フォロー・資格学習・スキル開発の手順書は、作者が以前から使っていた別のプラグインから汎用部分を取り込んだもの（`docs/import-notes.md`）。

@@ -191,7 +191,7 @@ A fonte de referência das regras é `rules/AGENTS.md`.
 
 | Caminho | O que contém |
 |---|---|
-| `settings.md` | O que diferencia cada pessoa: como chamá-la, tom, permissões, destinos de conexão. Os procedimentos o leem primeiro (o nome antigo `設定.md` também é lido) |
+| `settings.md` | O que diferencia cada pessoa: como chamá-la, tom, destinos de conexão. Os procedimentos o leem primeiro (o nome antigo `設定.md` também é lido) |
 | `index.md` | Índice da pasta de memória. É lido no começo da conversa e só os arquivos necessários são abertos |
 | `decisions.md` (e `decisions/` por mês) | Uma linha para cada decisão, preferência ou «lembre-se disto». As mais novas primeiro. As linhas antigas passam para os arquivos mensais na organização da noite |
 | `review-notes.md` | Contradições, verificações e propostas encontradas pela organização da noite. O que está sem resolução é perguntado de manhã |
@@ -270,7 +270,7 @@ Sim. Sua memória são arquivos na sua própria pasta, então você pode continu
 
 ## Situação (verificação de funcionamento)
 
-Versão 0.119.0. Repositório público (licença MIT).
+Versão 0.120.0. Repositório público (licença MIT).
 
 ## Licença
 

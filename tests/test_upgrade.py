@@ -149,13 +149,13 @@ class UpgradeFromOldVersions(Base):
 
                 # タスク一覧の読み書き（見本の tasks.md は、その版の task_memory が書いたもの）
                 tasks_path = self.vault / 'tasks.md'
-                tasks = task_memory.read_tasks(tasks_path)
+                tasks = task_memory.parse_tasks(tasks_path.read_text(encoding='utf-8-sig'))
                 self.assertEqual(len(tasks), 2)
                 _, current = task_memory.snapshot(tasks_path)
                 saved = task_memory.save_task(tasks_path, self.vault / '.agent' / 'backups' / 'tasks', dict(
                     version=current['version'], title='移行後に足したタスク（試験）', status='todo', priority='normal', due=None, project=None, source='試験'))
                 self.assertIn('task', saved)
-                self.assertEqual(len(task_memory.read_tasks(tasks_path)), 3)
+                self.assertEqual(len(task_memory.parse_tasks(tasks_path.read_text(encoding='utf-8-sig'))), 3)
 
                 # 案件の検索（0.22.0 の見本だけ案件フォルダの構成）
                 project = self.vault / 'work' / 'sample-project'

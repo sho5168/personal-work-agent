@@ -201,7 +201,7 @@ En entornos donde no se puede abrir la carpeta directamente y solo se lee y escr
 
 #### Colocar el archivo de configuración
 
-En el archivo de configuración que está en la raíz de la carpeta de memoria (`settings.md`; se crea en la configuración inicial a partir de `templates/settings.md`), rellena con tus valores el tono, los permisos de agenda y correo y demás campos. Los procedimientos leen primero este archivo.
+En el archivo de configuración que está en la raíz de la carpeta de memoria (`settings.md`; se crea en la configuración inicial a partir de `templates/settings.md`), rellena con tus valores el tono, los destinos de conexión y demás campos. Los procedimientos leen primero este archivo. Lo que el agente puede hacer con la agenda y el correo no va en este archivo, sino en las preferencias de la aplicación.
 
 La ubicación de la carpeta de memoria, los nombres de carpetas, el entorno de ejecución (`host`) y los destinos de conexión (`services`) que usan los scripts (`scripts/`) se ajustan en `~/.work-agent/config.json` (se crea en la configuración inicial; plantilla: `examples/config.example.json`) (la ubicación se puede indicar con la variable de entorno `WORK_AGENT_CONFIG`, y si es solo la carpeta de memoria, también con `WORK_AGENT_VAULT`). Solo la ubicación de la carpeta de memoria no tiene valor por defecto y siempre hay que decidirla. Lo demás que no escribas funciona con los valores por defecto. Los nombres de carpetas que usan los scripts (trabajo en `work/…`, tareas en `tasks.md`, y lo interno como copias de seguridad, guardado por lotes y estado del orden en la carpeta oculta `.agent/…`) son los valores por defecto de `paths` en esta configuración y se pueden cambiar para adaptarlos a tu carpeta de memoria. Los destinos de conexión (`services`) están sin definir por defecto. Los archivos centrales, como el índice, el registro de decisiones y el diario, son comunes a los procedimientos (mediante conector) y a los scripts (locales).
 
@@ -295,7 +295,7 @@ Diferencias:
 - `hooks/` — definición de los hooks. `codex.json` (para Codex) y `cursor.json` (para Cursor). `hooks.json` (para Claude Code; se lee automáticamente al instalar el plugin). El de Antigravity es el `hooks.json` de la raíz
 - `examples/` — plantilla de configuración para los scripts (`config.example.json`) y un ejemplo de carpeta de memoria ya crecida ([sample-vault/](../examples/sample-vault/README.md). 5 días de una persona ficticia)
 - `templates/` — plantillas de los archivos de memoria (índice, registro de decisiones, notas de revisión, diario, objetivos, configuración y el `README.md` de cada carpeta). La plantilla de configuración `settings.md` reúne en uno solo los ajustes de memoria y de cada ámbito con los del seguimiento del trabajo y los scripts
-- `docs/` — uso del seguimiento del trabajo y del estudio de certificaciones (`work-follow.md`), cómo activar las tareas periódicas de noche y de mañana (`scheduling.md`), instalación automática en la nube y en equipos (`cloud.md`), diagrama de la estructura general (`images/architecture.png`), notas de incorporación (`import-notes.md`) Además: el modelo de la forma por defecto actual (`defaults.md`), el mapa de piezas (`components.md`) y cómo se mantienen los ajustes tras una actualización (`upkeep.md`).
+- `docs/` — uso del seguimiento del trabajo y del estudio de certificaciones (`work-follow.md`), cómo activar las tareas periódicas de noche y de mañana (`scheduling.md`), instalación automática en la nube y en equipos (`cloud.md`), diagrama de la estructura general (`images/architecture.png`) Además: el modelo de la forma por defecto actual (`defaults.md`), el mapa de piezas (`components.md`) y cómo se mantienen los ajustes tras una actualización (`upkeep.md`).
 
 ### Pruebas
 
@@ -307,7 +307,7 @@ python3 -X utf8 -m unittest discover -s tests
 
 ## Estado (comprobación de funcionamiento)
 
-Versión 0.119.0. Repositorio público (licencia MIT).
+Versión 0.120.0. Repositorio público (licencia MIT).
 
 **Lo que funciona** (verificado con pruebas automáticas. Las pruebas se ejecutan en Python 3.9 y 3.13 en Linux y en Python 3.13 en Windows)
 
@@ -317,5 +317,3 @@ Versión 0.119.0. Repositorio público (licencia MIT).
 - Registro del seguimiento del trabajo y del estudio de certificaciones (el destino de conexión se elige en la configuración. Por defecto, sin definir)
 - Carpeta de memoria de ejemplo [examples/sample-vault/](../examples/sample-vault/README.md) (objeto de las pruebas automáticas de comprobación y de carga de memoria)
 - Valores por defecto de la ubicación dentro de la carpeta de memoria (`work/` · `tasks.md` · `.agent/`)
-
-Los procedimientos de seguimiento del trabajo, estudio de certificaciones y desarrollo de skills se han tomado, en sus partes generales, de otro plugin que el autor usaba desde antes (`docs/import-notes.md`).

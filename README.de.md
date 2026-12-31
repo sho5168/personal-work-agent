@@ -191,7 +191,7 @@ Das ist die Standardaufteilung, die die Ersteinrichtung anlegt. Die Namen lassen
 
 | Pfad | Was darin liegt |
 |---|---|
-| `settings.md` | Was jede Person unterscheidet: Anrede, Tonfall, Berechtigungen, Verbindungsziele. Die Arbeitsanleitungen lesen sie zuerst (der alte Name `設定.md` wird ebenfalls gelesen) |
+| `settings.md` | Was jede Person unterscheidet: Anrede, Tonfall, Verbindungsziele. Die Arbeitsanleitungen lesen sie zuerst (der alte Name `設定.md` wird ebenfalls gelesen) |
 | `index.md` | Inhaltsverzeichnis des Gedächtnisordners. Wird zu Gesprächsbeginn gelesen, danach werden nur die nötigen Dateien geöffnet |
 | `decisions.md` (und monatliche `decisions/`) | Eine Zeile pro Entscheidung, Vorliebe oder „merk dir das“. Neueste zuerst. Alte Zeilen wandern beim abendlichen Aufräumen in die Monatsdateien |
 | `review-notes.md` | Widersprüche, Prüfpunkte und Vorschläge, die das abendliche Aufräumen gefunden hat. Ungeklärtes wird morgens erfragt |
@@ -270,7 +270,7 @@ Ja. Ihr Gedächtnis besteht aus Dateien in Ihrem eigenen Ordner, also können Si
 
 ## Stand (Funktionsprüfung)
 
-Version 0.119.0. Öffentliches Repository (MIT-Lizenz).
+Version 0.120.0. Öffentliches Repository (MIT-Lizenz).
 
 ## Lizenz
 
