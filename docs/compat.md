@@ -33,6 +33,7 @@
 
 | 外したもの | 利用者の設定に残っていたとき | 外した版 |
 |---|---|---|
+| 要約カード（md 以外の原本の横の `<原本名>.md` を記憶整理が作る機能と、`vault_check.py` の `cards_*`） （upkeep: removed-summary-cards） | 記憶フォルダの資料と作成済みのカードは残る。設定の「要約カードを作る原本の上限（MB）」の行は読まれないだけ | 0.118.0 |
 | チャットの記録漏れの確認（Codex だけ。`scripts/chat_memory.py`・`chat_events.py`・`chat_queue.py`・`chat_review.py`・`chat_weekly.py`、`hooks/codex.json` の Stop・Interrupt、`hook.py` の部品 `chat_record`、`dreaming` の Codex の手順、`docs/scheduling.md` の手順、旧い日次点検の定期実行） （upkeep: daily-check） | 記憶フォルダの `.agent/chat-changes/` と、Codex の設定フォルダの `work-followup-memory.json` は、使われなくなるだけで、消してよい（害はない）。旧い Codex のフックの定義が `hook.py stop` や `hook.py interrupt` を呼んでいても、何もせず静かに終わる（終了コード 0）。旧い日次点検の定期実行（`定期実行ガイドの日次点検に従い、チャットの記録漏れを確認して`）は、日記の拾い直しだけを行うので害はなく、`setup` の「古い登録の見直し」が消す案を出す | 0.31.0 |
 | ニュース（`briefing` のニュースの節・`scripts/news_freshness.py`・設定の「今日の予定」欄のニュースの指定）。`briefing` は、カレンダーと記憶のタスクから今日必要なものだけを届ける （upkeep: removed-news） | 設定に残ったニュースの欄は読まないだけ（消さなくてよい） | 0.31.0 |
 | 定期のタスク完了確認（`work-organize` の `references/completion.md`）。タスク管理（`task_board.py`）は残り、朝の今日の予定に今日のタスクを渡す役になる （upkeep: task-completion-check） | 承認済みの定期完了確認の定期実行が残っていても、手順が無いので、消してよい | 0.31.0 |
