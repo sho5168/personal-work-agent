@@ -96,8 +96,7 @@ front matter に `disable-model-invocation: true` を書いたスキルは、人
 |---|---|---|
 | using-personal-work-agent | 入口 | 指揮の1枚（rules/AGENTS.md）から作る、フックが働かない入口向けの手順（生成物） |
 | setup | 入口 | 初回設定（記憶フォルダ・仕事の設定）と定期実行の設定の手順 |
-| memory-core | 記憶関連 | 会話の最初に記憶フォルダを読み、決まったことを書く土台の手順 |
-| memory-conventions | 記憶関連 | 記憶の読み書きのルール（何をどこへ書くか） |
+| memory-conventions | 記憶関連 | 会話の最初に記憶フォルダを読み、何をどこへ書くかを決める記憶の読み書きのルール |
 | dreaming | 記憶関連 | 記憶フォルダの整理（記憶整理）の手順 |
 | work | 記憶関連 | 仕事の記録・案件の手順 |
 | briefing | 定期実行 | 朝の「今日の予定」をまとめる手順 |
