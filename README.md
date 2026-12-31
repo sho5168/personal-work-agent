@@ -159,7 +159,7 @@ Whatever the entrance, a single session-start hook reads your memory folder, and
 
 ### Default scheduled runs
 
-At the end of first-time setup, the list below is shown with numbers. You only pick numbers; times and frequency can be changed later (ask "change my scheduled runs"). If your app has cloud scheduled runs, they are registered there first (they run with the PC closed; the memory tidy at 2:00, Tuesday to Saturday). For runs registered on this PC, the app must stay open and the PC awake. The memory tidy is registered in the cloud only; if it cannot be, it does not run automatically, so ask "記憶整理をして" ("tidy my memory").
+At the end of first-time setup, the list below is shown with numbers. You only pick numbers; times and frequency can be changed later (ask "change my scheduled runs"). If your app has cloud scheduled runs, they are registered there first (they run with the PC closed; the memory tidy at 2:00, Tuesday to Saturday). For runs registered on this PC, the app must stay open and the PC awake. The memory tidy is registered in the cloud only; if it cannot be, it does not run automatically, so ask "記憶整理をして" ("tidy my memory"). In ChatGPT and Codex, every run arrives in the same chat.
 
 | Scheduled run | Default day and time | What it does |
 |---|---|---|
@@ -175,7 +175,7 @@ At the end of first-time setup, the list below is shown with numbers. You only p
 - **Never blocks the conversation**: the session-start hook and the scripts are built so that no failure stops the conversation
 - **Every topic is remembered**: work, learning and private life alike. Sensitive content goes into a dedicated folder such as `private/`; "don't remember this" / "forget it" and the settings' not-to-record folders and words are respected
 - **Rules stay out of memory, and risky operations are checked right before a tool runs**: the plugin carries the rules common to everyone, such as confirming before irreversible actions. Your own rules, such as who mail may go to, belong in the app's preferences (custom instructions). On a PC, a pre-tool hook blocks or asks for confirmation before an MCP tool (mail, calendar, etc.) runs (Claude Code, Codex, Cursor; a guardrail, not a full security boundary)
-- **Only records and documents go in the memory folder**: no code (scripts or programs). Skills you create also stay out of it, in your PC's skill location
+- **Only records and documents go in the memory folder**: no code (scripts or programs). Skills you create also stay out of it, in your PC's skill location. Materials such as Excel or PDF files are not put there; only where they are is remembered
 
 The canonical rules are in `rules/AGENTS.md`.
 
@@ -198,9 +198,9 @@ The default layout created by first-time setup. Names can be changed in the memo
 | `review-notes.md` | Contradictions, questions, and proposals found by the nightly consolidation. Unresolved items are asked about in the morning |
 | `goal.md` | Your goals (the source of truth for numbers and deadlines) |
 | `tasks.md` | Your tasks (the agent does not rewrite this on its own) |
-| `diary/` | Daily records (a summary and a "log" section). The source of learnings |
+| `diary/YYYY/MM/` | Daily records (a summary and a "log" section). The source of learnings |
 | `profile/` | About you at work (working style, preferences, people you work with); approved decision principles go in `principles.md` |
-| `work/` | Work learnings, projects, meetings (exam study records live here too). Each project gets `projects/<name>/` with `context.md` (background) and `rules.md` (that project's rules) |
+| `work/` | Work learnings, projects, meetings (exam study records live here too). Each project gets `projects/<name>/` with `context.md` (current state), `history/` (what happened before) and `rules.md` (that project's rules) |
 | `research/` | Research |
 | `.agent/` | Working files created by tools (backups, consolidation state). A hidden folder; you don't need to touch it. Created when needed |
 

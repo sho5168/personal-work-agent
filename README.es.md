@@ -158,7 +158,7 @@ Sea cual sea la entrada, un único hook de inicio de sesión lee tu carpeta de m
 
 ### Ejecuciones programadas por defecto
 
-Al final de la configuración inicial se muestra esta lista con números. Solo eliges números; los horarios y la frecuencia se pueden cambiar después (di «cambia mis ejecuciones programadas»). Si tu aplicación tiene ejecuciones programadas en la nube, se registran primero allí (funcionan con el PC apagado; el orden de la memoria, de martes a sábado a las 2:00). Para las registradas en este PC, la aplicación debe seguir abierta y el PC despierto. El orden de la memoria se registra solo en la nube; si no es posible, no se ejecuta solo: pídelo con «記憶整理をして» («ordena la memoria»).
+Al final de la configuración inicial se muestra esta lista con números. Solo eliges números; los horarios y la frecuencia se pueden cambiar después (di «cambia mis ejecuciones programadas»). Si tu aplicación tiene ejecuciones programadas en la nube, se registran primero allí (funcionan con el PC apagado; el orden de la memoria, de martes a sábado a las 2:00). Para las registradas en este PC, la aplicación debe seguir abierta y el PC despierto. El orden de la memoria se registra solo en la nube; si no es posible, no se ejecuta solo: pídelo con «記憶整理をして» («ordena la memoria»). En ChatGPT y Codex, cada ejecución llega al mismo chat.
 
 | Ejecución programada | Día y hora por defecto | Qué hace |
 |---|---|---|
@@ -174,7 +174,7 @@ Al final de la configuración inicial se muestra esta lista con números. Solo e
 - **No interrumpe la conversación**: los hooks de inicio de sesión y los scripts están hechos para no detener la conversación ante ningún fallo
 - **Se recuerda cualquier tema**: trabajo, aprendizaje y vida privada por igual. Lo sensible va a una carpeta aparte como `private/`; se respetan «no recuerdes esto» / «olvídalo» y los ajustes de carpetas y palabras que no se registran
 - **Las reglas no se guardan en la memoria, y las operaciones de riesgo se comprueban justo antes de ejecutar una herramienta**: el plugin trae las reglas comunes a todos, como confirmar antes de acciones irreversibles. Tus propias reglas, como a quién se puede enviar correo, van en las preferencias (instrucciones) de la aplicación. En un PC, un hook previo bloquea o pide confirmación antes de ejecutar una herramienta MCP (correo, calendario, etc.) (Claude Code, Codex, Cursor; es una barandilla, no una frontera de seguridad completa)
-- **En la carpeta de memoria solo hay registros y documentos**: nada de código (scripts o programas). Las skills que crees tampoco van ahí, sino en la ubicación de skills de tu PC
+- **En la carpeta de memoria solo hay registros y documentos**: nada de código (scripts o programas). Las skills que crees tampoco van ahí, sino en la ubicación de skills de tu PC. Los materiales como Excel o PDF no se guardan ahí; solo se recuerda dónde están
 
 La fuente de referencia de las reglas es `rules/AGENTS.md`.
 
@@ -197,9 +197,9 @@ Es la estructura por defecto que crea la configuración inicial. Los nombres se 
 | `review-notes.md` | Contradicciones, comprobaciones y propuestas que ha encontrado el orden nocturno. Por la mañana se pregunta lo que está sin resolver |
 | `goal.md` | Lista de objetivos (fuente de referencia de cifras y plazos) |
 | `tasks.md` | Tareas del usuario (el agente no las reescribe por su cuenta) |
-| `diary/` | Registro por días (resumen y sección «Registro»). Es la base de lo que se aprende |
+| `diary/YYYY/MM/` | Registro por días (resumen y sección «Registro»). Es la base de lo que se aprende |
 | `profile/` | Lo relativo al trabajo de la persona (forma de trabajar, preferencias, cómo trabaja, personas con las que se relaciona); los criterios de decisión aprobados van en `principles.md` |
-| `work/` | Aprendizajes del trabajo, casos, reuniones (también el registro de estudio de certificaciones). Cada caso tiene `projects/<nombre>/` con `context.md` (contexto) y `rules.md` (reglas del caso) |
+| `work/` | Aprendizajes del trabajo, casos, reuniones (también el registro de estudio de certificaciones). Cada caso tiene `projects/<nombre>/` con `context.md` (estado actual), `history/` (lo ocurrido) y `rules.md` (reglas del caso) |
 | `research/` | Investigaciones |
 | `.agent/` | Archivos internos que crean las herramientas (copias de seguridad, estado del orden, etc.). Es una carpeta oculta que el usuario no necesita tocar. Se crea cuando se usa |
 
