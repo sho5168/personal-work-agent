@@ -167,19 +167,14 @@ def build(root, today, weeks=4, topics=False):
     repeat_first = today - timedelta(days=REPEAT_DAYS - 1)
     oldest = min(first, repeat_first)   # 日記は、週の数えと3か月の繰り返しの、両方に足りる所まで読む
     diary_by_day = {}
-    folder = root / names['diary']
-    try:
-        files = sorted(folder.glob('*.md'))
-    except OSError:
-        files = []
-    for path in files:
+    for stamp, _rel, path in vault_names.diary_files(root, names):
         try:
-            day = vault_tools.parse_date(path.stem)
+            day = vault_tools.parse_date(stamp)
         except ValueError:
             continue
         if oldest <= day <= today:
             try:
-                diary_by_day[day] = vault_tools.log_lines(vault_tools.read_doc(path)[0])
+                diary_by_day.setdefault(day, []).extend(vault_tools.log_lines(vault_tools.read_doc(path)[0]))
             except OSError:
                 continue
     decisions = decision_lines(root, names)

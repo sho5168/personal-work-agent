@@ -5,6 +5,7 @@
 
 | 何を読むか | どこ | 入った版 | 外す予定 |
 |---|---|---|---|
+| 日記の旧い置き場（日記フォルダの直下の `YYYY-MM-DD.md`）。既定は `YYYY/MM/YYYY-MM-DD.md` になった。直下の日記も読み、記憶整理が移す （upkeep: diary-year-month） | `scripts/vault_names.py`（`diary_files`・`diary_path`）・`skills/dreaming/SKILL.md` | 0.119.0 | 未定（直下の日記が残らなくなってから） |
 | 旧名の設定ファイル `設定.md`（`settings.md` が先、無ければ読む） | `scripts/vault_names.py`（`SETTINGS_NAMES`）・`vault_settings.py`・`setup.py`（あれば設定ファイルを作らない）、`skills/memory-conventions` | 0.1.0（最初から） | 未定（移行の道具へ移したあと。`settings.md` へ名前を変える段として） |
 | 旧いプラグイン名 `agent-memory-dreaming`（入っているとみなす・導入先の探索） | `scripts/plugin_identity.py`（`LEGACY`）・`doctor.py`・`work_host.py`・`setup.py`（`OLD_AUTOLOAD_DIR_NAMES`） | 0.9.0 | 未定（旧名の利用者がいなくなってから） |
 | 日記のログの古い形の行（`- HH:MM 内容`。`--time` で書ける） | `scripts/memory_append.py` | 0.1.0（最初から） | 未定（記憶フォルダの古い行は書き換えないので、読む処理は残す） |

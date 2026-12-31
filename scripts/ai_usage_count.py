@@ -126,16 +126,15 @@ def collect(start_day, days=7, vault=None, user_rules=None, private_words=None, 
     blocks = []
     if root is not None:
         names = vault_names.load(root)
-        diary_dir = root / names['diary']
         for offset in range(days):
             day = start_day + timedelta(days=offset)
-            path = diary_dir / (day.isoformat() + '.md')
-            try:
-                text = path.read_text(encoding='utf-8-sig', errors='replace') if path.is_file() else ''
-            except OSError:
-                notes.append('日記を読めない日があります（%s）' % day.isoformat())
-                continue
-            blocks.extend(build_diary_blocks(day, diary_lines(text), user_rules, private_words, known))
+            lines = []
+            for path in vault_names.diary_day_files(root, names, day):
+                try:
+                    lines += diary_lines(path.read_text(encoding='utf-8-sig', errors='replace'))
+                except OSError:
+                    notes.append('日記を読めない日があります（%s）' % day.isoformat())
+            blocks.extend(build_diary_blocks(day, lines, user_rules, private_words, known))
     blocks = [b for b in blocks if counts(b, uncounted)]
     if cut_hour is not None:      # 最初の日の cut_hour 時から、最後の日の cut_hour 時の前まで（始まりの時刻で分ける）
         low = day_start(start_day) + cut_hour * 3600
