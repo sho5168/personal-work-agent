@@ -158,11 +158,11 @@ Egal welcher Einstiegspunkt: Ein einziger Hook beim Sitzungsstart liest Ihren Ge
 
 ### Standardmäßige regelmäßige Läufe
 
-Am Ende der Ersteinrichtung wird die folgende Liste mit Nummern angezeigt. Sie wählen nur Nummern; Zeiten und Häufigkeit lassen sich später ändern (sagen Sie „ändere meine regelmäßigen Läufe“). Bietet Ihre App regelmäßige Läufe in der Cloud, werden sie zuerst dort eingerichtet (sie laufen auch bei ausgeschaltetem PC; das Aufräumen des Gedächtnisses täglich um 3:00). Für auf diesem PC eingerichtete Läufe muss die App geöffnet und der PC wach bleiben. Das Aufräumen des Gedächtnisses wird nur in der Cloud eingerichtet; geht das nicht, läuft es nicht von selbst: Bitten Sie mit „記憶整理をして“ („räume das Gedächtnis auf“).
+Am Ende der Ersteinrichtung wird die folgende Liste mit Nummern angezeigt. Sie wählen nur Nummern; Zeiten und Häufigkeit lassen sich später ändern (sagen Sie „ändere meine regelmäßigen Läufe“). Bietet Ihre App regelmäßige Läufe in der Cloud, werden sie zuerst dort eingerichtet (sie laufen auch bei ausgeschaltetem PC; das Aufräumen des Gedächtnisses Di–Sa um 2:00). Für auf diesem PC eingerichtete Läufe muss die App geöffnet und der PC wach bleiben. Das Aufräumen des Gedächtnisses wird nur in der Cloud eingerichtet; geht das nicht, läuft es nicht von selbst: Bitten Sie mit „記憶整理をして“ („räume das Gedächtnis auf“).
 
 | Regelmäßiger Lauf | Standardtag und -zeit | Was er tut |
 |---|---|---|
-| Gedächtnis aufräumen | Täglich 3:00 (nur Cloud) | Überträgt Gelerntes aus dem Tagebuch, prüft Doppeltes und Widersprüche und baut das Inhaltsverzeichnis neu. Schlägt außerdem einmal pro Woche aus wiederholten Bitten einen eigenen Skill vor (Skill-Vorschläge). Veraltete Entscheidungen werden zur Prüfung notiert. Wiederholt sich dieselbe Art zu entscheiden, wird in den Prüfnotizen ein Entscheidungskriterium vorgeschlagen (nur mit Ihrer Zustimmung übernommen) |
+| Gedächtnis aufräumen | Di–Sa 2:00 (nur Cloud) | Überträgt Gelerntes aus dem Tagebuch, prüft Doppeltes und Widersprüche und baut das Inhaltsverzeichnis neu. Schlägt außerdem einmal pro Woche aus wiederholten Bitten einen eigenen Skill vor (Skill-Vorschläge). Veraltete Entscheidungen werden zur Prüfung notiert. Wiederholt sich dieselbe Art zu entscheiden, wird in den Prüfnotizen ein Entscheidungskriterium vorgeschlagen (nur mit Ihrer Zustimmung übernommen) |
 | Plan für heute | Werktage 8:30 | Wählt aus Kalender und Aufgaben im Gedächtnis nur aus, was Sie heute brauchen, und liefert es. Nennt auch Mails, die eine Handlung brauchen (nur lesend) |
 | Wöchentlicher Aktivitätsbericht | Freitags 17:00 | Macht aus der KI-Nutzung dieser Woche eine HTML-Seite, mit Listen, was entschieden und was erledigt wurde |
 
@@ -270,7 +270,7 @@ Ja. Ihr Gedächtnis besteht aus Dateien in Ihrem eigenen Ordner, also können Si
 
 ## Stand (Funktionsprüfung)
 
-Version 0.114.0. Öffentliches Repository (MIT-Lizenz).
+Version 0.115.0. Öffentliches Repository (MIT-Lizenz).
 
 ## Lizenz
 
