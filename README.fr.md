@@ -132,7 +132,7 @@ Rouvrez l'app, ouvrez **Customizations → Installed → Personal Work Agent** e
 - L'agent crée le dossier et les premiers fichiers
 - Vous choisissez votre agenda professionnel et il affiche aussitôt un premier programme du jour. Ensuite, il suffit de choisir des numéros dans une liste d'exécutions planifiées avec des horaires par défaut (horaires et fréquence modifiables ensuite ; l'agent les enregistre dans la conversation et ne manipule jamais l'écran), puis il demande comment vous appeler. Cinq questions au plus ; ce que vous préférez passer peut rester pour « plus tard »
 - Il écrit vos réponses dans vos réglages et vos notes de travail
-- Il va jusqu'au bout en un seul enchaînement (configuration initiale `setup`, puis `work-setup`), sans s'arrêter entre les deux
+- Il va jusqu'au bout en un seul enchaînement (configuration initiale `setup`), sans s'arrêter entre les deux
 - Enfin, avec « souviens-toi : … », vous vérifiez sur-le-champ que la mémoire fonctionne
 
 </details>
@@ -270,7 +270,7 @@ Oui. Votre mémoire est faite de fichiers dans votre propre dossier : vous pouve
 
 ## État (vérification du fonctionnement)
 
-Version 0.115.0. Dépôt public (licence MIT).
+Version 0.116.0. Dépôt public (licence MIT).
 
 ## Licence
 

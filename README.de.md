@@ -132,7 +132,7 @@ git clone https://github.com/sho5168/personal-work-agent ~/.gemini/config/plugin
 - Der Agent legt den Ordner und die ersten Dateien an
 - Sie wählen Ihren Arbeitskalender, und er zeigt sofort einen ersten Tagesplan. Dann wählen Sie nur Nummern aus einer Liste regelmäßiger Läufe mit Standardzeiten (Zeiten und Häufigkeit lassen sich später ändern; der Agent legt sie im Chat an und bedient nie den Bildschirm), und zuletzt fragt er, wie er Sie ansprechen soll. Höchstens fünf Fragen; was Sie überspringen möchten, kann auf „später“ bleiben
 - Er schreibt Ihre Antworten in die Einstellungen und die Arbeitsnotizen
-- Er läuft als ein durchgehender Ablauf (Ersteinrichtung `setup`, dann `work-setup`), ohne dazwischen anzuhalten
+- Er läuft als ein durchgehender Ablauf (Ersteinrichtung `setup`), ohne dazwischen anzuhalten
 - Zum Schluss prüfen Sie mit „merk dir: …“ sofort, dass das Gedächtnis arbeitet
 
 </details>
@@ -270,7 +270,7 @@ Ja. Ihr Gedächtnis besteht aus Dateien in Ihrem eigenen Ordner, also können Si
 
 ## Stand (Funktionsprüfung)
 
-Version 0.115.0. Öffentliches Repository (MIT-Lizenz).
+Version 0.116.0. Öffentliches Repository (MIT-Lizenz).
 
 ## Lizenz
 

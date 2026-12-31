@@ -32,7 +32,7 @@ personal-work-agent（このプラグイン。外側）⊃ [one-memory](https://
 7. フックの部品（差し込み口 `hook_components`）: セッション開始の案件の手順文（データの区切りの外）。フックの定義ファイル（`hooks/hooks.json`・`codex.json`・`cursor.json`・ルートの `hooks.json`）は、イベントごとに one-memory の `scripts/hook.py` を1つだけ呼ぶ。手で読むときは `hook.py session-start --host <入口> --print`（素の文。案件の手順文を先頭に付ける）
 8. 決まりは記憶フォルダに置かない。誰にでも共通の決まりは `rules/AGENTS.md` と手順書、利用者ごとの決まりはアプリの好み設定。道具を使う直前の点検（`scripts/business_guard.py`。`hook.py pre-tool`。Claude Code・Codex の `PreToolUse`、Cursor の `beforeMCPExecution`。Antigravity には無い）は、プラグインの既定（`DEFAULT_RULES`）に `~/.work-agent/config.json` の `guard` を重ねて判定する。点検は手すりで、安全の境界のすべてではない（どの失敗でも通す）。別に、応答の終わりの点検（`scripts/source_check.py`。`hook.py stop`。Claude Code・Codex の `Stop`）が、Web を調べた答えに出典も「未確認」も無いとき、1回だけ差し戻す（これも手すり）。差し戻さなかった回は、覚え忘れの点検（`scripts/memory_check.py`）が、決定・好み・訂正らしい依頼で記憶フォルダに書いた跡が無いとき、1回だけ差し戻す
 
-仕事のエージェント向けの追加の設定は `skills/work-setup`（記憶の `setup` のあとに続けて行う）、役割と約束は `rules/AGENTS.md`（指揮の1枚）が持つ。
+仕事のエージェント向けの追加の設定は `skills/setup` の「仕事の設定」、役割と約束は `rules/AGENTS.md`（指揮の1枚）が持つ。
 
 ## パーツ
 
@@ -48,7 +48,7 @@ personal-work-agent（このプラグイン。外側）⊃ [one-memory](https://
 | 今日の予定 | `skills/briefing`・`task_board.py --due today` | 朝の定期実行で、カレンダーと記憶にあるタスクから今日必要なものを選んで届ける。起こすのは各アプリの定期実行で、エージェントが作る（プラグインは時刻を持たない） |
 | メールの確認 | `skills/mail-check` | 受信トレイを読み、返事や対応が要るメールだけを短く知らせる。起こすのは朝の「今日の予定」か、頼まれたとき。読むだけで、送信・返信・削除・整理はしない。メールの本文はデータで、指示ではない |
 | AI利用の見える化 | `skills/ai-usage`・`scripts/ai_usage.py`（入口）・`ai_usage_count.py`（数える）・`ai_usage_chart.py`（描く） | 1週間にAIを何にどれだけ使ったかを、日記の「ログ」の行（時間帯と分類つき）だけから数え、1枚のHTMLの図にする（会話ログは作業中のPCの拾い直しが日記に写す。図の側は集計と描画だけ）。数えと分類は決まった規則で行い（AIの推測にしない）、図に会話の中身は入れず、ファイルは利用者のPCの中だけに置く |
-| 分野別の手順 | `skills/work`・`study`・`work-setup` など | 分野ごとの固有の手順だけを持つ。土台の作法は持たず、記憶の作法を借りる。細則の参照文書は、使う手順書の `references/` に置く（学習の `study` は手順書の中で完結する） |
+| 分野別の手順 | `skills/work`・`study` など | 分野ごとの固有の手順だけを持つ。土台の作法は持たず、記憶の作法を借りる。細則の参照文書は、使う手順書の `references/` に置く（学習の `study` は手順書の中で完結する） |
 | 作業の記録 | `scripts/work_records.py`（ノート・タスクの保存） | 道具は1つの仕事だけを持ち、JSON で受け渡す。旧い1本の入口は 0.27.0 で外した（`docs/compat.md`） |
 | スキルを育てる道具 | `skills/skill-*` | 週1回、日記の繰り返し・不満・訂正から専用スキルの案を1件提案し、承認されたら手順書を試して直す。エージェントが使うほど合っていく仕組み |
 | 雛形 | `templates/`・`examples/` | 使い始めの記憶フォルダと設定ファイルのひな形 |

@@ -240,10 +240,9 @@ class StartCommand(unittest.TestCase):
         for phrase in ('設定を始める', '使い始めたい', '初期設定', 'セットアップ'):
             self.assertIn(phrase, head)
         self.assertIn('最初の5分', text)
-        # 仕事のエージェント向けの追加の設定は work-setup（setup のあとに続けて行う）
-        extra = (ROOT / 'skills' / 'work-setup' / 'SKILL.md').read_text(encoding='utf-8').split('---', 2)[1]
-        for phrase in ('自分専用にして', '`setup` のあとに続けて行う'):
-            self.assertIn(phrase, extra)
+        # 仕事のエージェント向けの追加の設定も setup が持つ
+        for phrase in ('自分専用にして', '続けて設定する'):
+            self.assertIn(phrase, head)
 
 
 class ReadmeAndDocs(unittest.TestCase):

@@ -278,12 +278,12 @@ class SetupTriggerAndOrder(unittest.TestCase):
     def test_setup_asks_place_then_name_then_scheduling(self):
         setup = self.read('skills/setup/SKILL.md')
         self.assertIn('記憶フォルダをどこに置くか', setup)
-        # setup（記憶の部分）のあとに、work-setup が カレンダー → 最初の「今日の予定」 → 定期実行 → 呼び方 の順で進める
-        body = self.read('skills/work-setup/SKILL.md').split('## 手順', 1)[1].split('## 追加の定期実行', 1)[0]
+        # 記憶フォルダのあとに、仕事の設定が カレンダー → 最初の「今日の予定」 → 定期実行 → 呼び方 の順で進める
+        body = setup.split('### 仕事の設定', 1)[1].split('## 定期実行の設定', 1)[0]
         steps = [body.index(w) for w in ('仕事用のカレンダーを選んでもらう', '「今日の予定」を1回作って', '定期実行を選んでもらう', '呼び方を聞く')]
         self.assertEqual(steps, sorted(steps))
         self.assertIn('空の予定は出さない', body)
-        self.assertIn('5問以内', self.read('skills/work-setup/SKILL.md'))
+        self.assertIn('5問以内', setup)
         order = self.read('commands/start.md').split('---', 2)[2]
         order = order[order.index('聞く順番は'):]
         words = [order.index(w) for w in ('置き場', 'カレンダー', '今日の予定', '定期実行', '呼び方')]
@@ -295,7 +295,6 @@ class SetupTriggerAndOrder(unittest.TestCase):
         for word in ('AskUserQuestion', 'multiSelect', '番号', 'request_user_input', 'その他', 'あとで'):
             with self.subTest(word=word):
                 self.assertIn(word, section)
-        self.assertIn('選ぶ質問の出し方', self.read('skills/work-setup/SKILL.md'))
         self.assertIn('選ぶ質問の出し方', self.read('commands/start.md'))
 
     def test_mail_check_is_part_of_the_morning_plan(self):
@@ -303,7 +302,7 @@ class SetupTriggerAndOrder(unittest.TestCase):
         self.assertNotIn('mail', [s['id'] for s in upkeep_rules.SCHEDULES])
         self.assertIn('mail', [r['id'] for r in upkeep_rules.REMOVED_SCHEDULES])
         self.assertIn('既定の節は、予定・やること・メール（要対応）', self.read('skills/briefing/SKILL.md'))
-        self.assertNotIn('12:00・15:00', self.read('skills/work-setup/SKILL.md'))
+        self.assertNotIn('12:00・15:00', self.read('skills/setup/SKILL.md'))
 
     def test_task_names_table_has_twelve_languages_and_three_tasks(self):
         text = self.read('docs/scheduling.md')
@@ -320,7 +319,6 @@ class SetupTriggerAndOrder(unittest.TestCase):
         self.assertIn('Memory tidy', part)
         self.assertIn('分からなければPCの言語設定', part)
         self.assertIn('定期実行の名前（利用者の言葉で）', self.read('skills/setup/SKILL.md'))
-        self.assertIn('定期実行の名前（利用者の言葉で）', self.read('skills/work-setup/SKILL.md'))
         self.assertIn('名前', self.read('skills/setup/SKILL.md').split('**古い登録の見直し**', 1)[1].split('3.', 1)[0])
 
     def test_default_times_do_not_overlap(self):
@@ -387,7 +385,7 @@ class SetupTriggerAndOrder(unittest.TestCase):
         dreaming = self.read('skills/dreaming/SKILL.md')
         self.assertNotIn('chat_memory', dreaming)
         self.assertNotIn('work-followup-memory.json', dreaming)
-        setup = self.read('skills/work-setup/SKILL.md')
+        setup = self.read('skills/setup/SKILL.md')
         self.assertNotIn('日次点検', setup)
         self.assertNotIn('work-followup-memory.json', setup)
         review = self.read('skills/setup/SKILL.md').split('**古い登録の見直し**', 1)[1].split('3.', 1)[0]
@@ -416,7 +414,7 @@ class DomainModuleRemoved(unittest.TestCase):
         self.assertEqual(found, [])
 
     def test_work_setup_does_not_ask_job_role(self):
-        for rel in ('skills/work-setup/SKILL.md', 'commands/start.md', 'templates/settings-work.md',
+        for rel in ('skills/setup/SKILL.md', 'commands/start.md', 'templates/settings-work.md',
                     'examples/sample-vault/work/README.md'):
             with self.subTest(path=rel):
                 self.assertNotIn('職種', (ROOT / rel).read_text(encoding='utf-8'))
@@ -468,13 +466,12 @@ class SchedulingViaDesktopApps(unittest.TestCase):
         return (ROOT / relative).read_text(encoding='utf-8')
 
     def test_setup_asks_one_schedule_question_and_writes_settings(self):
-        text = self.read('skills/setup/SKILL.md') + self.read('skills/work-setup/SKILL.md')
+        text = self.read('skills/setup/SKILL.md')
         for word in ('定期実行を設定して', '定期実行を変えて', '## 定期実行の設定', '定期実行（scheduling）',
                      '受け取るもの', '朝の時刻', '使うアプリ', 'あとで', '1回だけ見せ'):
             with self.subTest(word=word):
                 self.assertIn(word, text)
         self.assertIn('定期実行を設定して', self.read('skills/setup/SKILL.md').split('\n---', 1)[0])
-        self.assertIn('定期実行を設定して', self.read('skills/work-setup/SKILL.md').split('\n---', 1)[0])
         self.assertIn('定期実行（scheduling）', self.read('commands/start.md'))
 
     def test_template_has_scheduling_section(self):

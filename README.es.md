@@ -132,7 +132,7 @@ Vuelve a abrir la app, abre **Customizations → Installed → Personal Work Age
 - El agente crea la carpeta y los primeros archivos
 - Eliges tu calendario de trabajo y muestra enseguida un primer plan de hoy. Después solo eliges números de una lista de ejecuciones programadas con horarios por defecto (horarios y frecuencia se pueden cambiar después; el agente las registra dentro del chat y nunca maneja la pantalla), y al final pregunta cómo llamarte. Cinco preguntas como máximo; lo que prefieras saltar puede quedar para «más tarde»
 - Escribe tus respuestas en tus ajustes y notas de trabajo
-- Va de principio a fin como un solo flujo (configuración inicial `setup`, luego `work-setup`), sin detenerse en medio
+- Va de principio a fin como un solo flujo (configuración inicial `setup`), sin detenerse en medio
 - Por último, con «recuerda: …» compruebas en el momento que la memoria funciona
 
 </details>
@@ -270,7 +270,7 @@ Sí. Tu memoria son archivos en tu propia carpeta, así que puedes seguir usando
 
 ## Estado (comprobación de funcionamiento)
 
-Versión 0.115.0. Repositorio público (licencia MIT).
+Versión 0.116.0. Repositorio público (licencia MIT).
 
 ## Licencia
 

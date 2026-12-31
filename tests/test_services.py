@@ -139,7 +139,7 @@ class SetupWritesServices(ServicesBase):
         self.assertEqual(data['services']['chat'], 'teams')
 
     def test_setup_skill_mentions_the_options(self):
-        text = (ROOT / 'skills' / 'work-setup' / 'SKILL.md').read_text(encoding='utf-8')
+        text = (ROOT / 'skills' / 'setup' / 'SKILL.md').read_text(encoding='utf-8')
         for word in ('--chat', '--mail', '--calendar', 'services', MESSAGE):
             self.assertIn(word, text)
 

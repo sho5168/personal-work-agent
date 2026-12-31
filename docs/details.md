@@ -203,7 +203,7 @@ python -X utf8 scripts/setup.py
   - Templates live in `templates/` (folder READMEs in `templates/folders/<name>/`)
 - Non-interactive: `python -X utf8 scripts/setup.py --vault <path> --host claude-code --yes`. With `--yes` alone and no `--vault`, it stops instead of choosing a location (you decide where)
 
-Afterwards, say "Start setup" to the agent and the `setup` skill confirms the memory folder, and the `work-setup` skill that follows asks about how to address you, tone, scheduled runs, the tools you use, and how calendar and email may be handled, and writes them to the settings file and `decisions.md`.
+Afterwards, say "Start setup" to the agent and the `setup` skill confirms the memory folder, then goes straight on to ask about how to address you, tone, scheduled runs, the tools you use, and how calendar and email may be handled, and writes them to the settings file and `decisions.md`.
 
 #### When the memory folder is in a cloud drive
 
@@ -295,8 +295,7 @@ Differences:
   - `briefing` — builds the morning "today's plan" from the memory folder and settings and delivers it. The scheduled run that wakes it is set up by the entry point (`docs/scheduling.md`)
   - `mail-check` — reads the inbox and reports only the mails that need your action, in at most 5 lines (read-only: never sends, replies, deletes, or files). It runs from the morning plan or on request, and has no schedule of its own
   - `ai-usage` — turns a week of AI use into one HTML figure: a calendar-style week view and a per-category pie chart (`scripts/ai_usage.py`; no conversation content in the figure, and the file is saved in the memory folder's `reports/` (or on this PC if there is none) and is not sent anywhere)
-  - `setup` — first-time setup (the initial interview). The user picks the memory folder location (a cloud location is recommended), the initial structure is created, and the memory-tidying schedule is chosen (a new folder is named `Agent Memory`)
-  - `work-setup` — the setup that follows `setup` (how to address you, the numbered list of scheduled runs, tools, how calendar and email are handled). It continues from `setup` without stopping
+  - `setup` — first-time setup (the initial interview). The user picks the memory folder location (a cloud location is recommended), the initial structure is created, and the memory-tidying schedule is chosen (a new folder is named `Agent Memory`), then it continues without stopping to how to address you, the numbered list of scheduled runs, tools, and how calendar and email are handled
   - `work` — domain procedures (keeping work records). Names and places specific to you come from the settings file. It also searches project memory and checks for conflicts.
   - Work follow-up (chat, email, and calendar connections are chosen in settings — Slack and Outlook are just examples; Google Chat, Gmail, and Google Calendar work too): `work`
   - Exam study: `study`
@@ -323,7 +322,7 @@ python3 -X utf8 -m unittest discover -s tests
 
 ## Status
 
-Version 0.115.0. Public repository (MIT License).
+Version 0.116.0. Public repository (MIT License).
 
 **Working** (verified by automated tests, which run on Linux with Python 3.9 and 3.13, and on Windows with Python 3.13):
 

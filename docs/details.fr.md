@@ -188,7 +188,7 @@ python -X utf8 scripts/setup.py
   - Les modèles sont dans `templates/` (le `README.md` de chaque dossier, dans `templates/folders/<nom>/`)
 - Pour le faire sans interaction : `python -X utf8 scripts/setup.py --vault <chemin> --host claude-code --yes`. Avec `--yes` sans `--vault`, il s'arrête au lieu de choisir un emplacement (c'est vous qui décidez)
 
-Ensuite, quand vous dites à l'agent « commencer la configuration », la procédure `setup` confirme le dossier de mémoire ; la procédure `work-setup` qui suit demande comment vous appeler, le ton, les exécutions planifiées, les outils utilisés et le traitement de l'agenda et des e-mails, et écrit le tout dans le fichier de réglages et `decisions.md`.
+Ensuite, quand vous dites à l'agent « commencer la configuration », la procédure `setup` confirme le dossier de mémoire ; puis elle demande comment vous appeler, le ton, les exécutions planifiées, les outils utilisés et le traitement de l'agenda et des e-mails, et écrit le tout dans le fichier de réglages et `decisions.md`.
 
 #### Quand le dossier de mémoire est sur un lecteur cloud
 
@@ -280,8 +280,7 @@ Différences :
   - `briefing` — compose et remet l'« agenda du jour » du matin à partir du dossier de mémoire et de la configuration. Le déclenchement est assuré par l'exécution périodique du point d'entrée (`docs/scheduling.md`)
   - `mail-check` — lit la boîte de réception et signale, en 5 lignes au plus, seulement les e-mails qui demandent une réponse ou une action (lecture seule. N'envoie, ne répond, ne supprime ni ne classe). Il s'exécute depuis l'« agenda du jour » du matin ou sur demande, sans planification propre
   - `ai-usage` — transforme en une seule page HTML, sous forme d'agenda et de diagrammes circulaires par catégorie, à quoi et combien l'IA a été utilisée pendant une semaine (`scripts/ai_usage.py`. Ne contient pas le contenu des conversations, le fichier est enregistré dans `reports/` du dossier mémoire (sinon sur ce PC) et n'est envoyé nulle part)
-  - `setup` — configuration initiale (entretien de départ). Confirme si le dossier de mémoire est nouveau ou existant, l'utilisateur choisit l'emplacement (le cloud est recommandé), l'organisation initiale est créée et l'exécution planifiée de rangement de la mémoire est choisie
-  - `work-setup` — la configuration qui suit `setup` (comment vous appeler, la liste numérotée des exécutions planifiées, outils, traitement de l'agenda et des e-mails). Elle enchaîne depuis `setup` sans s'arrêter
+  - `setup` — configuration initiale (entretien de départ). Confirme si le dossier de mémoire est nouveau ou existant, l'utilisateur choisit l'emplacement (le cloud est recommandé), l'organisation initiale est créée et l'exécution planifiée de rangement de la mémoire est choisie ; elle enchaîne ensuite sans s'arrêter sur la façon de vous appeler, la liste numérotée des exécutions planifiées, les outils et le traitement de l'agenda et des e-mails
   - `work` — procédures par domaine (enregistrement du travail). Les noms et lieux propres se décident dans le fichier de configuration. Il cherche aussi dans la mémoire du projet et vérifie les contradictions.
   - Suivi du travail (la destination de connexion du chat, de l'e-mail et de l'agenda se choisit dans la configuration. Slack et Outlook ne sont qu'un exemple ; on peut aussi choisir Google Chat, Gmail, Google Agenda, etc.) : `work`
   - Étude des certifications : `study`
@@ -308,7 +307,7 @@ python3 -X utf8 -m unittest discover -s tests
 
 ## État (vérification du fonctionnement)
 
-Version 0.115.0. Dépôt public (licence MIT).
+Version 0.116.0. Dépôt public (licence MIT).
 
 **Ce qui fonctionne** (vérifié par des tests automatiques. Les tests s'exécutent avec Python 3.9 et 3.13 sous Linux et Python 3.13 sous Windows)
 

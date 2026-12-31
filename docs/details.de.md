@@ -188,7 +188,7 @@ python -X utf8 scripts/setup.py
   - Die Vorlagen liegen in `templates/` (die `README.md` der Ordner in `templates/folders/<Name>/`)
 - Ohne Dialog: `python -X utf8 scripts/setup.py --vault <Pfad> --host claude-code --yes`. Mit `--yes` ohne `--vault` bricht es ab, statt einen Ort zu wählen (Sie entscheiden)
 
-Wenn Sie danach dem Agenten „Einrichtung starten“ sagen, bestätigt die Arbeitsanleitung `setup` den Gedächtnisordner; die folgende Arbeitsanleitung `work-setup` fragt nach Anrede und Tonfall, den regelmäßigen Läufen, den genutzten Werkzeugen und dem Umgang mit Kalender und E-Mail und schreibt alles in die Einstellungsdatei und `decisions.md`.
+Wenn Sie danach dem Agenten „Einrichtung starten“ sagen, bestätigt die Arbeitsanleitung `setup` den Gedächtnisordner; anschließend fragt sie nach Anrede und Tonfall, den regelmäßigen Läufen, den genutzten Werkzeugen und dem Umgang mit Kalender und E-Mail und schreibt alles in die Einstellungsdatei und `decisions.md`.
 
 #### Wenn der Gedächtnisordner auf einem Cloud-Laufwerk liegt
 
@@ -280,8 +280,7 @@ Unterschiede:
   - `briefing` — stellt den „Tagesplan“ am Morgen aus Gedächtnisordner und Konfiguration zusammen und liefert ihn. Er läuft aus dem „Tagesplan“ heraus oder auf Wunsch und hat keinen eigenen Zeitplan (`docs/scheduling.md`)
   - `mail-check` — liest den Posteingang und meldet in höchstens 5 Zeilen nur die E-Mails, die eine Antwort oder Maßnahme erfordern (nur lesen. Es wird nicht gesendet, geantwortet, gelöscht oder sortiert). Er läuft aus dem „Tagesplan“ heraus oder auf Wunsch und hat keinen eigenen Zeitplan
   - `ai-usage` — macht daraus, wofür und wie viel die KI innerhalb einer Woche genutzt wurde, eine einzige HTML-Seite in Form eines Terminplans mit Kreisdiagrammen je Kategorie (`scripts/ai_usage.py`. Der Inhalt der Gespräche ist nicht enthalten, die Datei wird in `reports/` im Gedächtnisordner gespeichert (sonst auf diesem PC) und nirgendwohin gesendet)
-  - `setup` — Ersteinrichtung (Eingangsinterview). Klärt, ob der Gedächtnisordner neu ist oder schon existiert, die Nutzerin oder der Nutzer wählt den Ort (empfohlen wird ein Ort in der Cloud), der Grundaufbau wird angelegt und der regelmäßige Lauf zum Aufräumen des Gedächtnisses wird gewählt
-  - `work-setup` — die Einrichtung im Anschluss an `setup` (Anrede, nummerierte Liste der regelmäßigen Läufe, Werkzeuge, Umgang mit Kalender und E-Mail). Sie schließt ohne Halt an `setup` an
+  - `setup` — Ersteinrichtung (Eingangsinterview). Klärt, ob der Gedächtnisordner neu ist oder schon existiert, die Nutzerin oder der Nutzer wählt den Ort (empfohlen wird ein Ort in der Cloud), der Grundaufbau wird angelegt und der regelmäßige Lauf zum Aufräumen des Gedächtnisses wird gewählt; danach geht es ohne Halt weiter mit Anrede, nummerierter Liste der regelmäßigen Läufe, Werkzeugen und dem Umgang mit Kalender und E-Mail
   - `work` — Arbeitsanleitungen je Bereich (Arbeitsaufzeichnung). Eigennamen und Orte werden in der Konfigurationsdatei bestimmt. Es durchsucht auch das Projektgedächtnis und prüft auf Widersprüche.
   - Arbeitsnachverfolgung (das Verbindungsziel für Chat, E-Mail und Termine wird in der Konfiguration gewählt. Slack und Outlook sind nur ein Beispiel; auch Google Chat, Gmail, Google Kalender usw. sind wählbar): `work`
   - Zertifizierungslernen: `study`
@@ -308,7 +307,7 @@ python3 -X utf8 -m unittest discover -s tests
 
 ## Stand (Funktionsprüfung)
 
-Version 0.115.0. Öffentliches Repository (MIT-Lizenz).
+Version 0.116.0. Öffentliches Repository (MIT-Lizenz).
 
 **Was funktioniert** (durch automatische Tests bestätigt. Die Tests laufen unter Linux mit Python 3.9 und 3.13 und unter Windows mit Python 3.13)
 

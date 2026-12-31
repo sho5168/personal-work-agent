@@ -133,7 +133,7 @@ Restart the app. Open **Customizations → Installed → Personal Work Agent** a
 - It creates the folder and the first files for you
 - You pick your work calendar and it shows a first "Today's plan" right away. Then you just pick numbers from one list of scheduled runs with default times (times and frequency can be changed later; the agent registers them inside the chat and never operates the screen), and last it asks what to call you. Five questions at most, and anything you'd rather skip can be "later"
 - It writes your answers into your settings and work notes
-- It runs straight through as one flow (first-time setup `setup`, then `work-setup`), without stopping in between
+- It runs straight through as one flow (first-time setup, `setup`), without stopping in between
 - Finally, with an "I'll remember: …" exchange, you see the memory working on the spot
 
 </details>
@@ -271,7 +271,7 @@ Yes. Your memory is files in your own folder, so you can keep using the same mem
 
 ## Status
 
-Version 0.115.0. Public repository (MIT License).
+Version 0.116.0. Public repository (MIT License).
 
 ## License
 

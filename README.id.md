@@ -132,7 +132,7 @@ Buka kembali aplikasi, buka **Customizations → Installed → Personal Work Age
 - Agen membuat folder dan berkas pertama
 - Anda memilih kalender kerja, lalu ia langsung menampilkan "rencana hari ini" yang pertama. Setelah itu cukup memilih nomor dari daftar eksekusi berkala dengan jam bawaan (jam dan frekuensi bisa diubah nanti; agen mendaftarkannya di dalam obrolan dan tidak pernah mengoperasikan layar), dan terakhir ia menanyakan cara menyapa Anda. Paling banyak lima pertanyaan; yang ingin dilewati boleh dijawab "nanti"
 - Menuliskan jawaban Anda ke pengaturan dan catatan pekerjaan
-- Berjalan sekaligus sebagai satu alur (pengaturan awal `setup`, lalu `work-setup`), tanpa berhenti di tengah
+- Berjalan sekaligus sebagai satu alur (pengaturan awal `setup`), tanpa berhenti di tengah
 - Terakhir, dengan "ingat: …", Anda memastikan saat itu juga bahwa memori bekerja
 
 </details>
@@ -270,7 +270,7 @@ Bisa. Memori Anda berupa berkas di folder Anda sendiri, jadi Anda dapat terus me
 
 ## Status (pemeriksaan operasi)
 
-Versi 0.115.0. Repositori publik (lisensi MIT).
+Versi 0.116.0. Repositori publik (lisensi MIT).
 
 ## Lisensi
 

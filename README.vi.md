@@ -132,7 +132,7 @@ Mở lại ứng dụng, mở **Customizations → Installed → Personal Work A
 - Tác tử tạo thư mục và các tệp đầu tiên
 - Bạn chọn lịch công việc và nó hiện ngay "kế hoạch hôm nay" đầu tiên. Sau đó chỉ cần chọn số trong danh sách các lần chạy định kỳ kèm giờ mặc định (giờ và tần suất có thể đổi sau; agent đăng ký ngay trong cuộc trò chuyện, không thao tác màn hình), cuối cùng nó hỏi cách xưng hô. Tối đa năm câu hỏi; mục nào không muốn trả lời thì để "để sau"
 - Ghi câu trả lời của bạn vào cấu hình và ghi chú công việc
-- Chạy liền một mạch như một luồng (thiết lập ban đầu `setup`, rồi `work-setup`), không dừng giữa chừng
+- Chạy liền một mạch như một luồng (thiết lập ban đầu `setup`), không dừng giữa chừng
 - Cuối cùng, bằng "hãy nhớ: …" bạn xác nhận ngay tại chỗ rằng bộ nhớ đang hoạt động
 
 </details>
@@ -270,7 +270,7 @@ Các lần chạy đăng ký trên đám mây vẫn chạy. Các lần chạy đ
 
 ## Tình trạng (xác nhận hoạt động)
 
-Phiên bản 0.115.0. Kho mã công khai (giấy phép MIT).
+Phiên bản 0.116.0. Kho mã công khai (giấy phép MIT).
 
 ## Giấy phép
 

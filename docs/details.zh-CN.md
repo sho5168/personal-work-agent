@@ -188,7 +188,7 @@ python -X utf8 scripts/setup.py
   - 模板在 `templates/`（文件夹的 `README.md` 在 `templates/folders/<名称>/`）
 - 不使用交互方式时，运行 `python -X utf8 scripts/setup.py --vault <路径> --host claude-code --yes`。只加 `--yes` 而不加 `--vault`，则会停下而不是替你选位置（位置由你决定）
 
-之后对智能体说“开始设置”，`setup` 操作手册会确认记忆文件夹，接着 `work-setup` 操作手册会询问称呼・语气、定期任务、使用的工具、日程和邮件的处理方式，并写入设置文件和 `decisions.md`。
+之后对智能体说“开始设置”，`setup` 操作手册会确认记忆文件夹，接着会询问称呼・语气、定期任务、使用的工具、日程和邮件的处理方式，并写入设置文件和 `decisions.md`。
 
 #### 记忆文件夹在云盘上时
 
@@ -280,8 +280,7 @@ git clone https://github.com/sho5168/personal-work-agent ~/.cursor/plugins/local
   - `briefing` — 根据记忆文件夹和设置，生成并送达早上的"今日日程"。唤醒由入口的定期任务负责（`docs/scheduling.md`）
   - `mail-check` — 读取收件箱，只用最多 5 行告知需要回复或处理的邮件（只读。不发送・回复・删除・整理）。由早上的"今日日程"或对话中的请求启动，没有单独的定期任务
   - `ai-usage` — 把一周内在什么事上花了多少 AI 的情况，做成日程表形式加按类别的饼图的一页 HTML（`scripts/ai_usage.py`。不包含对话内容，文件保存在记忆文件夹的 `reports/`（没有时保存在本机），不会向外发送）
-  - `setup` — 首次设置（初始访谈）。确认记忆文件夹是"新建"还是"已有"，由用户选择位置（推荐放在云端），创建最初的结构，并选择记忆整理的定期任务
-  - `work-setup` — 接在 `setup` 之后的设置（称呼・定期任务清单・工具・日程和邮件的处理方式）。从 `setup` 不停顿地接续
+  - `setup` — 首次设置（初始访谈）。确认记忆文件夹是"新建"还是"已有"，由用户选择位置（推荐放在云端），创建最初的结构，并选择记忆整理的定期任务；然后不停顿地继续到称呼、定期任务清单、工具、日程和邮件的处理方式
   - `work` — 按领域划分的操作手册（工作记录）。专有名称和位置由设置文件决定。还会检索项目的记忆，并确认有没有矛盾。
   - 工作跟进（聊天・邮件・日程的连接目标在设置中选择。Slack・Outlook 只是例子之一，也可以选 Google Chat・Gmail・Google 日历等）：`work`
   - 资格学习：`study`
@@ -308,7 +307,7 @@ python3 -X utf8 -m unittest discover -s tests
 
 ## 状态（运行验证）
 
-版本 0.115.0。公开仓库（MIT 许可证）。
+版本 0.116.0。公开仓库（MIT 许可证）。
 
 **可以运行的部分**（由自动测试验证。测试在 Linux 的 Python 3.9・3.13 和 Windows 的 Python 3.13 上运行）
 
