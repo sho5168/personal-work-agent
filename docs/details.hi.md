@@ -286,7 +286,7 @@ Cursor को दोबारा खोलें (या कमांड से 
   - कार्य-अनुवर्तन (चैट · ईमेल · एजेंडा का कनेक्शन-ठिकाना सेटिंग में चुना जाता है। Slack · Outlook केवल एक उदाहरण हैं; Google Chat · Gmail · Google कैलेंडर आदि भी चुने जा सकते हैं): `work`
   - प्रमाणपत्र की पढ़ाई: `study`
   - स्किल सुझाव: `skill-proposal` (हफ़्ते में एक बार मेमोरी-सफ़ाई के दौरान एक नई स्किल या एक सुधार)
-  - स्किल विकास: `skill-structure` · `skill-harness` · `skill-test`, टेम्पलेट `skill-template`
+  - स्किल विकास: `skill-structure` · `skill-test`, टेम्पलेट `skill-template`
   - अन्य: `visualize`
 - `scripts/` — शुरुआती सेटअप (`setup.py`), सत्र-आरंभ का लोड (`memory_boot.py`), डायरी की भरपाई (`diary_backfill.py`), साप्ताहिक AI-उपयोग का चित्र (`ai_usage.py`), खोज आदि के Python। मेमोरी फ़ोल्डर की जगह और फ़ोल्डर के नाम `scripts/work_config.py` सेटिंग से पढ़ता है
 - `scripts/` में ये भी: परियोजना की मेमोरी की खोज और विरोधाभास की जाँच (`recall_project.py`), `context.md` और `rules.md` वाले प्रकरण-फ़ोल्डर बनाना व सूची (`project_folder.py`)

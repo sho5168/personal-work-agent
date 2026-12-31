@@ -46,6 +46,7 @@
 | 業務スキルの監査（`audit-skill-run`・監査係 `pwa-auditor`・監査のフックと `audit_gate.py`・`audit_skills.py`・`audit_agent.py`）。代わりに、複雑なタスクは役割ごとのスキルに分ける（`skill-template`） （upkeep: removed-audit） | 設定の節「監査する業務スキル（audit）」とスキルの `audit` の印は、読まないだけで残ってよい。Codex に写した監査係は、写したままなら控え（`<Codex の場所>/personal-work-agent/backups/`）へ移し、自分で直したものは残す。専用スキルに `audit-skill-run` を呼ぶ行が残っていれば、版が変わった最初の会話で知らせる（自動では書き換えない） | 0.72.0 |
 | 手順書 `study-input`・`study-practice`・`memory-index`・`work-organize`。代わりに `study`・`memory-conventions`・`work` （upkeep: merged-skills） | 旧い名前で頼んでも、同じ中身の手順書を使えばよい。専用スキルの文章は書き換えない | 0.78.0 |
 | 手順書 `skill-architecture`。代わりに `skill-structure` （upkeep: renamed-skill-structure） | 旧い名前で頼んでも、同じ中身の手順書を使えばよい。専用スキルの文章は書き換えない | 0.79.0 |
+| 手順書 `skill-harness`。縛りの強さの見直しは `skill-structure` が持つ （upkeep: merged-skill-harness） | 専用スキルに旧い名前が残っていても、そのままでよい（読み込みに影響しない） | 0.113.0 |
 | 手順書 `agent-core`。約束は指揮（`rules/AGENTS.md`）の「守ること」、日記の不満・訂正の印の付け方は `memory-conventions` （upkeep: removed-agent-core） | 専用スキルや設定の見出しに旧い名前が残っていても、そのままでよい（読み込みに影響しない） | 0.100.0 |
 | 前の版の `archive/`（記憶フォルダの退避先）。作るのはやめた。すでにあるものは、想起・点検・競合の確認から今までどおり外し、`archive/skill-tests/` の試験の記録は読み続ける（upkeep: removed-archive-folder） | `scripts/vault_names.py`（`アーカイブフォルダ`） | 0.94.0 | 未定（利用者の `archive/` が残らなくなってから） |
 | 記憶整理の最後の「古い定期実行の会話の片づけ」（Claude デスクトップの Code タブ。記憶整理がクラウドだけになり、ほぼ動かなくなった） （upkeep: removed-run-chat-cleanup） | 設定の欄「古い定期実行の会話のアーカイブ」「残す日数」は読まないだけで残ってよい。古い実行の会話は、アプリで手でアーカイブする | 0.95.0 |

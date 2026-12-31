@@ -286,7 +286,7 @@ Mở lại Cursor (hoặc chạy "Developer: Reload Window" bằng lệnh), rồ
   - Theo dõi công việc (nơi kết nối chat · thư · lịch được chọn trong cấu hình. Slack · Outlook chỉ là một ví dụ, cũng có thể chọn Google Chat · Gmail · Google Lịch, v.v.): `work`
   - Học chứng chỉ: `study`
   - Đề xuất skill: `skill-proposal` (mỗi tuần một lần khi dọn bộ nhớ: một skill mới hoặc một chỗ sửa)
-  - Phát triển skill: `skill-structure` · `skill-harness` · `skill-test`, mẫu `skill-template`
+  - Phát triển skill: `skill-structure` · `skill-test`, mẫu `skill-template`
   - Khác: `visualize`
 - `scripts/` — Python cho thiết lập ban đầu (`setup.py`), nạp lúc bắt đầu phiên (`memory_boot.py`), bổ sung nhật ký (`diary_backfill.py`), biểu đồ dùng AI hằng tuần (`ai_usage.py`), tìm kiếm, v.v. Vị trí thư mục bộ nhớ và tên thư mục do `scripts/work_config.py` đọc từ cấu hình
 - Cũng trong `scripts/`: tìm kiếm bộ nhớ dự án và kiểm tra mâu thuẫn (`recall_project.py`), tạo và liệt kê thư mục vụ việc với `context.md` và `rules.md` (`project_folder.py`)

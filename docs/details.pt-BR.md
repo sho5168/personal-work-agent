@@ -286,7 +286,7 @@ Diferenças:
   - Acompanhamento do trabalho (o destino de conexão do chat, do e-mail e da agenda é escolhido na configuração. Slack e Outlook são apenas um exemplo; também é possível escolher Google Chat, Gmail, Google Agenda etc.): `work`
   - Estudo de certificações: `study`
   - Propostas de habilidades: `skill-proposal` (uma vez por semana ao organizar a memória: uma habilidade nova ou um conserto)
-  - Desenvolvimento de skills: `skill-structure` · `skill-harness` · `skill-test`, modelo `skill-template`
+  - Desenvolvimento de skills: `skill-structure` · `skill-test`, modelo `skill-template`
   - Outros: `visualize`
 - `scripts/` — Python para a configuração inicial (`setup.py`), a carga no início da sessão (`memory_boot.py`), a recuperação do diário (`diary_backfill.py`), o gráfico semanal de uso de IA (`ai_usage.py`), a busca etc. A localização da pasta de memória e os nomes das pastas são lidos da configuração por `scripts/work_config.py`
 - Também em `scripts/`: busca na memória do projeto e verificação de contradições (`recall_project.py`), criação e listagem de pastas de caso com `context.md` e `rules.md` (`project_folder.py`)

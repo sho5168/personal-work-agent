@@ -286,7 +286,7 @@ Perbedaannya:
   - Penelusuran pekerjaan (tujuan koneksi obrolan · surel · agenda dipilih di pengaturan. Slack · Outlook hanyalah salah satu contoh, Google Chat · Gmail · Google Kalender dan lainnya juga dapat dipilih): `work`
   - Belajar sertifikasi: `study`
   - Usulan skill: `skill-proposal` (seminggu sekali saat merapikan memori: satu skill baru atau satu perbaikan)
-  - Pengembangan skill: `skill-structure` · `skill-harness` · `skill-test`, templat `skill-template`
+  - Pengembangan skill: `skill-structure` · `skill-test`, templat `skill-template`
   - Lainnya: `visualize`
 - `scripts/` — Python untuk pengaturan awal (`setup.py`), pemuatan saat awal sesi (`memory_boot.py`), pengisian ulang buku harian (`diary_backfill.py`), grafik pemakaian AI mingguan (`ai_usage.py`), pencarian, dan lainnya. Lokasi folder memori dan nama folder dibaca dari pengaturan oleh `scripts/work_config.py`
 - Juga di `scripts/`: pencarian memori proyek dan pemeriksaan pertentangan (`recall_project.py`), pembuatan dan daftar folder perkara dengan `context.md` dan `rules.md` (`project_folder.py`)

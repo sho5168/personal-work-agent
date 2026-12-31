@@ -301,7 +301,7 @@ Cursor を開き直す（またはコマンドで「Developer: Reload Window」�
   - 業務フォロー（チャット・メール・予定の接続先は設定で選ぶ。Slack・Outlook は例の1つで、Google Chat・Gmail・Google カレンダーなども選べる）：`work`
   - 資格学習：`study`
   - スキル提案：`skill-proposal`（記憶整理の中で週1回、専用スキルの新規作成か手直しを1件提案する）
-  - スキル開発：`skill-structure`・`skill-harness`・`skill-test`、雛形 `skill-template`、整理・リファクタリング `tidy-refactor`
+  - スキル開発：`skill-structure`・`skill-test`、雛形 `skill-template`、整理・リファクタリング `tidy-refactor`
   - その他：`visualize`
 - `scripts/` — 初回設定（`setup.py`）・セッション開始の読み込み（`memory_boot.py`）・日記の拾い直し（`diary_backfill.py`）・週次活動レポート（`ai_usage.py`）・案件の記憶検索と矛盾確認（`recall_project.py`）・案件のフォルダ（`context.md`・`rules.md`）の作成と一覧（`project_folder.py`）・検索などの Python。記憶フォルダの場所・フォルダ名は `scripts/work_config.py` が設定から読む
 - `skills/*/references/` — 手順書から参照する細則（記憶の整理・学習など）

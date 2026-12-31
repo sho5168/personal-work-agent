@@ -301,7 +301,7 @@ Differences:
   - Work follow-up (chat, email, and calendar connections are chosen in settings — Slack and Outlook are just examples; Google Chat, Gmail, and Google Calendar work too): `work`
   - Exam study: `study`
   - Skill proposals: `skill-proposal` (once a week inside memory tidying, proposes one new skill or one fix to a skill)
-  - Skill development: `skill-structure`, `skill-harness`, `skill-test`, and the `skill-template` template
+  - Skill development: `skill-structure`, `skill-test`, and the `skill-template` template
   - Other: `visualize`
 - `scripts/` — Python for first-time setup (`setup.py`), session-start loading (`memory_boot.py`), diary backfill (`diary_backfill.py`), the weekly AI-use figure (`ai_usage.py`), search, and more. The memory folder location and folder names are read from settings by `scripts/work_config.py`
 - Also in `scripts/`: project memory search and conflict check (`recall_project.py`), creating and listing project folders with `context.md` and `rules.md` (`project_folder.py`)
