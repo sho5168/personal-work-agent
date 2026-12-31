@@ -159,11 +159,11 @@ Whatever the entrance, a single session-start hook reads your memory folder, and
 
 ### Default scheduled runs
 
-At the end of first-time setup, the list below is shown with numbers. You only pick numbers; times and frequency can be changed later (ask "change my scheduled runs"). If your app has cloud scheduled runs, they are registered there first (they run with the PC closed; the memory tidy at 3:00 every day). For runs registered on this PC, the app must stay open and the PC awake. The memory tidy is registered in the cloud only; if it cannot be, it does not run automatically, so ask "記憶整理をして" ("tidy my memory").
+At the end of first-time setup, the list below is shown with numbers. You only pick numbers; times and frequency can be changed later (ask "change my scheduled runs"). If your app has cloud scheduled runs, they are registered there first (they run with the PC closed; the memory tidy at 2:00, Tuesday to Saturday). For runs registered on this PC, the app must stay open and the PC awake. The memory tidy is registered in the cloud only; if it cannot be, it does not run automatically, so ask "記憶整理をして" ("tidy my memory").
 
 | Scheduled run | Default day and time | What it does |
 |---|---|---|
-| Memory tidy | Every day 3:00 (cloud only) | Moves learnings from the diary, checks for duplicates and contradictions, rebuilds the index. Once a week it also proposes one skill of your own from things you asked for repeatedly (skill proposals). It also flags decisions that have gone stale. When the same kind of decision keeps recurring, it proposes a decision principle in the review notes (added only if you approve) |
+| Memory tidy | Tue–Sat 2:00 (cloud only) | Moves learnings from the diary, checks for duplicates and contradictions, rebuilds the index. Once a week it also proposes one skill of your own from things you asked for repeatedly (skill proposals). It also flags decisions that have gone stale. When the same kind of decision keeps recurring, it proposes a decision principle in the review notes (added only if you approve) |
 | Today's plan | Weekdays 8:30 | Picks only what you need today from your calendar and the tasks in memory, and delivers it. Mail that needs action is listed too (read-only) |
 | Weekly activity report | Fridays 17:00 | Turns this week's AI use into one HTML page, with lists of what was decided and what got done |
 
@@ -271,7 +271,7 @@ Yes. Your memory is files in your own folder, so you can keep using the same mem
 
 ## Status
 
-Version 0.114.0. Public repository (MIT License).
+Version 0.115.0. Public repository (MIT License).
 
 ## License
 

@@ -158,11 +158,11 @@ Seja qual for a entrada, um único hook de início de sessão lê a sua pasta de
 
 ### Execuções periódicas padrão
 
-No fim da configuração inicial, a lista abaixo é mostrada com números. Você só escolhe números; horários e frequência podem ser mudados depois (diga «mude minhas execuções periódicas»). Se o seu app tiver execuções periódicas na nuvem, elas são registradas lá primeiro (rodam com o PC desligado; a organização da memória todo dia às 3:00). Para as registradas neste PC, o app precisa ficar aberto e o PC acordado. A organização da memória é registrada só na nuvem; se não for possível, ela não roda sozinha: peça "記憶整理をして" ("arrume a memória").
+No fim da configuração inicial, a lista abaixo é mostrada com números. Você só escolhe números; horários e frequência podem ser mudados depois (diga «mude minhas execuções periódicas»). Se o seu app tiver execuções periódicas na nuvem, elas são registradas lá primeiro (rodam com o PC desligado; a organização da memória de terça a sábado às 2:00). Para as registradas neste PC, o app precisa ficar aberto e o PC acordado. A organização da memória é registrada só na nuvem; se não for possível, ela não roda sozinha: peça "記憶整理をして" ("arrume a memória").
 
 | Execução periódica | Dia e horário padrão | O que faz |
 |---|---|---|
-| Organização da memória | Todo dia 3:00 (só na nuvem) | Move o aprendido do diário, verifica duplicados e contradições e refaz o índice. Uma vez por semana também propõe uma habilidade sua a partir do que você pede repetidamente (propostas de habilidades). Também aponta decisões que ficaram desatualizadas. Quando o mesmo tipo de decisão se repete, propõe um critério de decisão nas notas de revisão (só entra se você aprovar) |
+| Organização da memória | Ter–sáb 2:00 (só na nuvem) | Move o aprendido do diário, verifica duplicados e contradições e refaz o índice. Uma vez por semana também propõe uma habilidade sua a partir do que você pede repetidamente (propostas de habilidades). Também aponta decisões que ficaram desatualizadas. Quando o mesmo tipo de decisão se repete, propõe um critério de decisão nas notas de revisão (só entra se você aprovar) |
 | Plano de hoje | Dias úteis 8:30 | Escolhe só o que você precisa hoje da agenda e das tarefas na memória e entrega. Também lista os e-mails que pedem ação (somente leitura) |
 | Relatório semanal de atividades | Sextas 17:00 | Transforma o uso de IA desta semana em uma página HTML, com listas do que foi decidido e do que foi concluído |
 
@@ -270,7 +270,7 @@ Sim. Sua memória são arquivos na sua própria pasta, então você pode continu
 
 ## Situação (verificação de funcionamento)
 
-Versão 0.114.0. Repositório público (licença MIT).
+Versão 0.115.0. Repositório público (licença MIT).
 
 ## Licença
 

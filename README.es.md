@@ -158,11 +158,11 @@ Sea cual sea la entrada, un único hook de inicio de sesión lee tu carpeta de m
 
 ### Ejecuciones programadas por defecto
 
-Al final de la configuración inicial se muestra esta lista con números. Solo eliges números; los horarios y la frecuencia se pueden cambiar después (di «cambia mis ejecuciones programadas»). Si tu aplicación tiene ejecuciones programadas en la nube, se registran primero allí (funcionan con el PC apagado; el orden de la memoria, cada día a las 3:00). Para las registradas en este PC, la aplicación debe seguir abierta y el PC despierto. El orden de la memoria se registra solo en la nube; si no es posible, no se ejecuta solo: pídelo con «記憶整理をして» («ordena la memoria»).
+Al final de la configuración inicial se muestra esta lista con números. Solo eliges números; los horarios y la frecuencia se pueden cambiar después (di «cambia mis ejecuciones programadas»). Si tu aplicación tiene ejecuciones programadas en la nube, se registran primero allí (funcionan con el PC apagado; el orden de la memoria, de martes a sábado a las 2:00). Para las registradas en este PC, la aplicación debe seguir abierta y el PC despierto. El orden de la memoria se registra solo en la nube; si no es posible, no se ejecuta solo: pídelo con «記憶整理をして» («ordena la memoria»).
 
 | Ejecución programada | Día y hora por defecto | Qué hace |
 |---|---|---|
-| Orden de la memoria | Cada día 3:00 (solo en la nube) | Traslada lo aprendido del diario, revisa duplicados y contradicciones y reconstruye el índice. Además, una vez por semana propone una habilidad propia a partir de lo que pides una y otra vez (propuestas de habilidades). También señala las decisiones que han quedado desfasadas. Cuando se repite la misma forma de decidir, propone un criterio de decisión en las notas de revisión (solo se añade si lo apruebas) |
+| Orden de la memoria | Mar–sáb 2:00 (solo en la nube) | Traslada lo aprendido del diario, revisa duplicados y contradicciones y reconstruye el índice. Además, una vez por semana propone una habilidad propia a partir de lo que pides una y otra vez (propuestas de habilidades). También señala las decisiones que han quedado desfasadas. Cuando se repite la misma forma de decidir, propone un criterio de decisión en las notas de revisión (solo se añade si lo apruebas) |
 | Plan de hoy | Días laborables 8:30 | Elige solo lo que necesitas hoy del calendario y de las tareas en memoria, y lo entrega. También lista los correos que piden acción (solo lectura) |
 | Informe semanal de actividad | Viernes 17:00 | Convierte el uso de IA de esta semana en una página HTML, con listas de lo decidido y lo terminado |
 
@@ -270,7 +270,7 @@ Sí. Tu memoria son archivos en tu propia carpeta, así que puedes seguir usando
 
 ## Estado (comprobación de funcionamiento)
 
-Versión 0.114.0. Repositorio público (licencia MIT).
+Versión 0.115.0. Repositorio público (licencia MIT).
 
 ## Licencia
 
