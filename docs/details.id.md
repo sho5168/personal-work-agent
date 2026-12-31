@@ -188,7 +188,7 @@ python -X utf8 scripts/setup.py
   - Templat ada di `templates/` (`README.md` tiap folder di `templates/folders/<nama>/`)
 - Jika dilakukan tanpa interaksi: `python -X utf8 scripts/setup.py --vault <jalur> --host claude-code --yes`. Jika hanya `--yes` tanpa `--vault`, berhenti, tidak memilih lokasi (Anda yang menentukan)
 
-Setelah itu, jika Anda mengatakan "mulai pengaturan" kepada agen, prosedur `setup` memastikan folder memori; lalu prosedur `work-setup` menanyakan sebutan · nada bicara, eksekusi berkala, alat yang dipakai, dan penanganan agenda dan surel, kemudian menuliskannya ke berkas pengaturan dan `decisions.md`.
+Setelah itu, jika Anda mengatakan "mulai pengaturan" kepada agen, prosedur `setup` memastikan folder memori; lalu menanyakan sebutan · nada bicara, eksekusi berkala, alat yang dipakai, dan penanganan agenda dan surel, kemudian menuliskannya ke berkas pengaturan dan `decisions.md`.
 
 #### Jika folder memori ada di penyimpanan cloud
 
@@ -280,8 +280,7 @@ Perbedaannya:
   - `briefing` — menyusun dan mengirim "agenda hari ini" pagi hari dari folder memori dan pengaturan. Pemicunya adalah eksekusi berkala pintu masuk (`docs/scheduling.md`)
   - `mail-check` — membaca kotak masuk dan memberi tahu dalam paling banyak 5 baris hanya surel yang perlu dibalas atau ditangani (hanya dibaca. Tidak mengirim, membalas, menghapus, maupun merapikan). Dijalankan dari "agenda hari ini" pagi hari atau atas permintaan, tanpa jadwal sendiri
   - `ai-usage` — menjadikan pemakaian AI untuk apa dan seberapa banyak dalam seminggu sebagai satu halaman HTML berbentuk jadwal dan diagram lingkaran per kategori (`scripts/ai_usage.py`. Isi percakapan tidak dimasukkan, berkas disimpan di `reports/` dalam folder memori (atau di PC ini jika tidak ada) dan tidak dikirim ke mana pun)
-  - `setup` — pengaturan awal (wawancara awal). Memastikan folder memori baru atau sudah ada, pengguna memilih lokasi (disarankan di cloud), susunan awal dibuat, dan eksekusi berkala merapikan memori dipilih
-  - `work-setup` — pengaturan lanjutan setelah `setup` (sebutan, daftar bernomor eksekusi berkala, alat, penanganan agenda dan surel). Menyambung dari `setup` tanpa berhenti
+  - `setup` — pengaturan awal (wawancara awal). Memastikan folder memori baru atau sudah ada, pengguna memilih lokasi (disarankan di cloud), susunan awal dibuat, dan eksekusi berkala merapikan memori dipilih, kemudian langsung lanjut ke sebutan, daftar bernomor eksekusi berkala, alat, serta penanganan agenda dan surel
   - `work` — prosedur per bidang (catatan pekerjaan). Nama dan tempat khusus ditentukan di berkas pengaturan. Ia juga mencari di memori proyek dan memeriksa pertentangan.
   - Penelusuran pekerjaan (tujuan koneksi obrolan · surel · agenda dipilih di pengaturan. Slack · Outlook hanyalah salah satu contoh, Google Chat · Gmail · Google Kalender dan lainnya juga dapat dipilih): `work`
   - Belajar sertifikasi: `study`
@@ -308,7 +307,7 @@ python3 -X utf8 -m unittest discover -s tests
 
 ## Status (pemeriksaan operasi)
 
-Versi 0.115.0. Repositori publik (lisensi MIT).
+Versi 0.116.0. Repositori publik (lisensi MIT).
 
 **Yang berjalan** (dipastikan dengan uji otomatis. Uji berjalan di Python 3.9 dan 3.13 pada Linux dan Python 3.13 pada Windows)
 

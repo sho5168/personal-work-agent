@@ -188,7 +188,7 @@ python -X utf8 scripts/setup.py
   - Las plantillas están en `templates/` (el `README.md` de cada carpeta, en `templates/folders/<nombre>/`)
 - Para hacerlo sin interacción: `python -X utf8 scripts/setup.py --vault <ruta> --host claude-code --yes`. Con `--yes` sin `--vault`, se detiene en lugar de elegir una ubicación (decides tú)
 
-Después, dile al agente «iniciar la configuración» y la habilidad `setup` confirma la carpeta de memoria; a continuación la habilidad `work-setup` pregunta cómo llamarte, el tono, las ejecuciones programadas, las herramientas que usas y cómo tratar calendario y correo, y lo escribe en el archivo de ajustes y en `decisions.md`.
+Después, dile al agente «iniciar la configuración» y la habilidad `setup` confirma la carpeta de memoria; a continuación pregunta cómo llamarte, el tono, las ejecuciones programadas, las herramientas que usas y cómo tratar calendario y correo, y lo escribe en el archivo de ajustes y en `decisions.md`.
 
 #### Cuando la carpeta de memoria está en una unidad en la nube
 
@@ -280,8 +280,7 @@ Diferencias:
   - `briefing` — arma y entrega la «agenda de hoy» de la mañana a partir de la carpeta de memoria y la configuración. Lo activa la tarea periódica de la entrada (`docs/scheduling.md`)
   - `mail-check` — lee la bandeja de entrada y avisa, en 5 líneas como máximo, solo de los correos que requieren respuesta o atención (solo lectura. No envía, responde, borra ni clasifica). Se ejecuta desde la «agenda de hoy» de la mañana o cuando lo pides, y no tiene programación propia
   - `ai-usage` — convierte en una sola página HTML, con forma de calendario y gráficos circulares por categoría, en qué y cuánto se ha usado la IA durante una semana (`scripts/ai_usage.py`. No incluye el contenido de las conversaciones el archivo se guarda en `reports/` de la carpeta de memoria (o en este PC si no existe) y no se envía a ningún sitio)
-  - `setup` — configuración inicial (la primera entrevista). Confirma si la carpeta de memoria es nueva o ya existe, la persona elige el lugar (se recomienda la nube), se crea la estructura inicial y se elige la ejecución programada de ordenar la memoria
-  - `work-setup` — la configuración que sigue a `setup` (cómo llamarte, la lista numerada de ejecuciones programadas, herramientas, trato de calendario y correo). Continúa desde `setup` sin detenerse
+  - `setup` — configuración inicial (la primera entrevista). Confirma si la carpeta de memoria es nueva o ya existe, la persona elige el lugar (se recomienda la nube), se crea la estructura inicial y se elige la ejecución programada de ordenar la memoria; después continúa sin detenerse con cómo llamarte, la lista numerada de ejecuciones programadas, las herramientas y el trato de calendario y correo
   - `work` — procedimientos por ámbito (registro del trabajo). Los nombres y lugares propios se deciden en el archivo de configuración. También busca en la memoria del proyecto y comprueba si hay contradicciones.
   - Seguimiento del trabajo (el destino de conexión del chat, el correo y la agenda se elige en la configuración. Slack y Outlook son solo un ejemplo; también se pueden elegir Google Chat, Gmail, Google Calendar, etc.): `work`
   - Estudio de certificaciones: `study`
@@ -308,7 +307,7 @@ python3 -X utf8 -m unittest discover -s tests
 
 ## Estado (comprobación de funcionamiento)
 
-Versión 0.115.0. Repositorio público (licencia MIT).
+Versión 0.116.0. Repositorio público (licencia MIT).
 
 **Lo que funciona** (verificado con pruebas automáticas. Las pruebas se ejecutan en Python 3.9 y 3.13 en Linux y en Python 3.13 en Windows)
 

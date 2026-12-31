@@ -1,6 +1,6 @@
 """形を保つ部品（upkeep。scripts/upkeep.py・scripts/upkeep_rules.py・移行の段 0003-schedule-labels）の確認（標準ライブラリだけ）。
 
-- 規則（upkeep_rules）と、docs/scheduling.md・docs/compat.md・手順書（setup・work-setup）が食い違わない（変更の PR が規則を足し忘れると落ちる）
+- 規則（upkeep_rules）と、docs/scheduling.md・docs/compat.md・手順書（setup）が食い違わない（変更の PR が規則を足し忘れると落ちる）
 - 自動の直し: 控えを取ってから直す・何度でも同じ・利用者が自分で変えたものは直さない・フックは例外を出さず短く終わる
 - 仮の HOME・設定・記憶フォルダだけを使い、本物の ~/.work-agent・~/.claude には触れない
 """
@@ -175,19 +175,15 @@ class RulesAgreeWithDocs(unittest.TestCase):
             self.assertIn(rule_id, tagged, 'compat に規則 %s を指す行が無い' % rule_id)
 
     def test_skills_use_the_current_requests(self):
-        """setup・work-setup の手順書に書かれた「…の手順で…」の依頼文は、今の依頼文だけ（旧い形は upkeep.py schedules が出す）。"""
+        """setup の手順書に書かれた「…の手順で…」の依頼文は、今の依頼文だけ（旧い形は upkeep.py schedules が出す）。"""
         current = {s['request'] for s in upkeep_rules.SCHEDULES}
-        for relative in ('skills/setup/SKILL.md', 'skills/work-setup/SKILL.md'):
-            if not (ROOT / relative).is_file():
-                continue
-            for quoted in re.findall(r'`([^`]*[a-z-]+ の手順で[^`]*)`', read(relative)):
-                self.assertIn(quoted, current, '%s に今の依頼文でないものがある: %s' % (relative, quoted))
-        self.assertIn(upkeep_rules.SCHEDULES[0]['request'], read('skills/setup/SKILL.md'))
-        self.assertIn('upkeep.py', read('skills/setup/SKILL.md').split('**古い登録の見直し**', 1)[1].split('3.', 1)[0])
-        if (ROOT / 'skills' / 'work-setup' / 'SKILL.md').is_file():
-            text = read('skills/work-setup/SKILL.md')
-            weekly = [s for s in upkeep_rules.SCHEDULES if s['id'] == 'weekly-report'][0]
-            self.assertIn(weekly['request'], text)
+        text = read('skills/setup/SKILL.md')
+        for quoted in re.findall(r'`([^`]*[a-z-]+ の手順で[^`]*)`', text):
+            self.assertIn(quoted, current, '今の依頼文でないものがある: %s' % quoted)
+        self.assertIn(upkeep_rules.SCHEDULES[0]['request'], text)
+        self.assertIn('upkeep.py', text.split('**古い登録の見直し**', 1)[1].split('3.', 1)[0])
+        weekly = [s for s in upkeep_rules.SCHEDULES if s['id'] == 'weekly-report'][0]
+        self.assertIn(weekly['request'], text)
 
 
 class Base(unittest.TestCase):

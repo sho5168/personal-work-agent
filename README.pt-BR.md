@@ -132,7 +132,7 @@ Abra o app de novo, abra **Customizations → Installed → Personal Work Agent*
 - O agente cria a pasta e os primeiros arquivos
 - Você escolhe o calendário de trabalho e ele já mostra um primeiro plano do dia. Depois é só escolher números numa lista de execuções periódicas com horários padrão (horários e frequência podem ser mudados depois; o agente as registra dentro do chat e nunca opera a tela), e por último ele pergunta como chamar você. No máximo cinco perguntas; o que preferir pular pode ficar para «depois»
 - Escreve as suas respostas nas configurações e nas notas de trabalho
-- Vai do início ao fim num só fluxo (configuração inicial `setup`, depois `work-setup`), sem parar no meio
+- Vai do início ao fim num só fluxo (configuração inicial `setup`), sem parar no meio
 - Por fim, com «lembre-se: …», você confirma na hora que a memória funciona
 
 </details>
@@ -270,7 +270,7 @@ Sim. Sua memória são arquivos na sua própria pasta, então você pode continu
 
 ## Situação (verificação de funcionamento)
 
-Versão 0.115.0. Repositório público (licença MIT).
+Versão 0.116.0. Repositório público (licença MIT).
 
 ## Licença
 
