@@ -191,7 +191,7 @@ codex plugin add personal-work-agent@personal-work-agent
 
 | 경로 | 들어 있는 것 |
 |---|---|
-| `settings.md` | 사람마다 다른 부분: 호칭·말투·권한·연결 대상. 절차서가 가장 먼저 읽음(예전 이름 `設定.md`도 읽습니다) |
+| `settings.md` | 사람마다 다른 부분: 호칭·말투·연결 대상. 절차서가 가장 먼저 읽음(예전 이름 `設定.md`도 읽습니다) |
 | `index.md` | 기억 폴더의 목차. 대화 처음에 읽고 필요한 파일만 엶 |
 | `decisions.md`(및 월별 `decisions/`) | 결정한 일·취향·"기억해줘"의 한 줄. 최신 순. 오래된 줄은 밤 정리에서 월별 파일로 이동 |
 | `review-notes.md` | 밤 정리가 발견한 모순·확인·제안. 미해결 항목은 아침에 물음 |
@@ -270,7 +270,7 @@ codex plugin add personal-work-agent@personal-work-agent
 
 ## 상태(동작 확인)
 
-버전 0.119.0. 공개 저장소(MIT 라이선스).
+버전 0.120.0. 공개 저장소(MIT 라이선스).
 
 ## 라이선스
 

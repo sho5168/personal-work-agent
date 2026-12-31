@@ -191,7 +191,7 @@ C'est l'organisation par défaut créée par la configuration initiale. Les noms
 
 | Chemin | Contenu |
 |---|---|
-| `settings.md` | Ce qui distingue chaque personne : comment l'appeler, ton, autorisations, destinations de connexion. Les procédures le lisent en premier (l'ancien nom `設定.md` est lu aussi) |
+| `settings.md` | Ce qui distingue chaque personne : comment l'appeler, ton, destinations de connexion. Les procédures le lisent en premier (l'ancien nom `設定.md` est lu aussi) |
 | `index.md` | Index du dossier de mémoire. Lu au début de la conversation ; seuls les fichiers nécessaires sont ouverts |
 | `decisions.md` (et `decisions/` par mois) | Une ligne par décision, préférence ou « souviens-toi de ceci ». Les plus récentes d'abord. Les anciennes lignes passent dans les fichiers mensuels lors du rangement du soir |
 | `review-notes.md` | Contradictions, points à vérifier et propositions trouvés par le rangement du soir. Ce qui reste non résolu est demandé le matin |
@@ -270,7 +270,7 @@ Oui. Votre mémoire est faite de fichiers dans votre propre dossier : vous pouve
 
 ## État (vérification du fonctionnement)
 
-Version 0.119.0. Dépôt public (licence MIT).
+Version 0.120.0. Dépôt public (licence MIT).
 
 ## Licence
 

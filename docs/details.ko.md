@@ -201,7 +201,7 @@ python -X utf8 scripts/setup.py
 
 #### 설정 파일 두기
 
-기억 폴더 최상위의 설정 파일(`settings.md`. 초기 설정에서 `templates/settings.md`로부터 만들어짐)에 말투, 일정과 메일의 권한 등의 항목을 자신의 값으로 채웁니다. 절차서는 이 파일을 가장 먼저 읽습니다.
+기억 폴더 최상위의 설정 파일(`settings.md`. 초기 설정에서 `templates/settings.md`로부터 만들어짐)에 말투, 연결 대상 등의 항목을 자신의 값으로 채웁니다. 절차서는 이 파일을 가장 먼저 읽습니다. 일정과 메일에서 허용할 작업은 이 파일이 아니라 앱의 개인 설정에 적습니다.
 
 스크립트(`scripts/`)가 사용하는 기억 폴더의 위치·폴더 이름·실행 환경(`host`)·연결 대상(`services`)은 `~/.work-agent/config.json`(초기 설정에서 만들어짐. 틀은 `examples/config.example.json`)에서 고칩니다(위치는 환경 변수 `WORK_AGENT_CONFIG`, 기억 폴더만이라면 `WORK_AGENT_VAULT`로도 지정할 수 있음). 기억 폴더의 위치만은 기본값이 없어 반드시 정해야 합니다. 그 외에 쓰지 않은 항목은 기본값으로 동작합니다. 스크립트가 사용하는 폴더 이름(업무는 `work/…`, 작업은 `tasks.md`, 백업·일괄 저장·정리 상태 등의 뒷단은 숨김 폴더 `.agent/…`)은 이 설정의 `paths` 기본값이며, 기억 폴더에 맞춰 바꿀 수 있습니다. 연결 대상(`services`)은 기본적으로 미설정입니다. 목차·결정 로그·일기 같은 핵심 파일은 절차서(커넥터 경유)와 스크립트(로컬)에서 공통입니다.
 
@@ -295,7 +295,7 @@ Cursor를 다시 열고(또는 "Developer: Reload Window" 실행), 새 대화에
 - `hooks/` — 훅의 정의. `codex.json`(Codex용)과 `cursor.json`(Cursor용). `hooks.json`(Claude Code용. 플러그인을 설치하면 자동으로 읽힘). Antigravity용은 최상위의 `hooks.json`
 - `examples/` — 스크립트용 설정의 틀(`config.example.json`), 성장한 기억 폴더의 견본([sample-vault/](../examples/sample-vault/README.md). 가상 인물의 5일치)
 - `templates/` — 기억 파일의 틀(목차·결정 로그·확인 메모·일기·목표·설정, 폴더별 `README.md`). 설정의 틀 `settings.md`는 기억·분야별 설정과 업무 후속 관리·스크립트의 설정을 한 파일로 합쳐 두었습니다
-- `docs/` — 업무 후속 관리·자격증 학습의 사용법(`work-follow.md`), 밤·아침 정기 실행의 실행 방법(`scheduling.md`), 클라우드·팀에서의 자동 도입(`cloud.md`), 전체 구성도(`images/architecture.png`), 도입 메모(`import-notes.md`) 그 밖에: 현재 기본 형태의 본보기(`defaults.md`), 부품 지도(`components.md`), 업데이트 뒤 설정을 유지하는 방식(`upkeep.md`).
+- `docs/` — 업무 후속 관리·자격증 학습의 사용법(`work-follow.md`), 밤·아침 정기 실행의 실행 방법(`scheduling.md`), 클라우드·팀에서의 자동 도입(`cloud.md`), 전체 구성도(`images/architecture.png`) 그 밖에: 현재 기본 형태의 본보기(`defaults.md`), 부품 지도(`components.md`), 업데이트 뒤 설정을 유지하는 방식(`upkeep.md`).
 
 ### 테스트
 
@@ -307,7 +307,7 @@ python3 -X utf8 -m unittest discover -s tests
 
 ## 상태(동작 확인)
 
-버전 0.119.0. 공개 저장소(MIT 라이선스).
+버전 0.120.0. 공개 저장소(MIT 라이선스).
 
 **동작하는 것**(자동 테스트로 확인. 테스트는 Linux의 Python 3.9·3.13과 Windows의 Python 3.13에서 실행됨)
 
@@ -317,5 +317,3 @@ python3 -X utf8 -m unittest discover -s tests
 - 업무 후속 관리·자격증 학습 기록(연결 대상은 설정에서 고름. 기본은 미설정)
 - 견본 기억 폴더 [examples/sample-vault/](../examples/sample-vault/README.md)(점검·기억 읽기 자동 테스트의 대상)
 - 기억 폴더 안 위치의 기본값(`work/`·`tasks.md`·`.agent/`)
-
-업무 후속 관리·자격증 학습·스킬 개발의 절차서는 작성자가 예전부터 사용하던 다른 플러그인에서 범용 부분을 가져온 것입니다(`docs/import-notes.md`).

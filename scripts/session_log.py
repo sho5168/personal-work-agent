@@ -45,21 +45,3 @@ def prompt_text(message):
             return None   # ツールの結果は、利用者の依頼ではない
         return '\n'.join(b['text'] for b in content if isinstance(b, dict) and b.get('type') == 'text' and isinstance(b.get('text'), str))
     return None
-
-
-def json_lines(path):
-    """JSON の行を1つずつ流す（壊れた行・辞書でない行は読み飛ばす）。読めないファイルは何も出さない。"""
-    try:
-        with path.open(encoding='utf-8', errors='replace') as stream:
-            for line in stream:
-                line = line.strip()
-                if not line.startswith('{'):
-                    continue
-                try:
-                    value = json.loads(line)
-                except ValueError:
-                    continue
-                if isinstance(value, dict):
-                    yield value
-    except OSError:
-        return

@@ -191,7 +191,7 @@ Nguồn gốc của các quy tắc là `rules/AGENTS.md`.
 
 | Đường dẫn | Chứa gì |
 |---|---|
-| `settings.md` | Phần khác nhau giữa mỗi người: cách xưng hô, giọng điệu, quyền hạn, nơi kết nối. Các quy trình đọc nó đầu tiên (tên cũ `設定.md` cũng được đọc) |
+| `settings.md` | Phần khác nhau giữa mỗi người: cách xưng hô, giọng điệu, nơi kết nối. Các quy trình đọc nó đầu tiên (tên cũ `設定.md` cũng được đọc) |
 | `index.md` | Mục lục của thư mục bộ nhớ. Đọc lúc đầu cuộc trò chuyện và chỉ mở các tệp cần thiết |
 | `decisions.md` (và `decisions/` theo tháng) | Một dòng cho mỗi điều đã quyết, sở thích hoặc "hãy nhớ điều này". Mới nhất ở trên. Các dòng cũ chuyển sang tệp theo tháng khi sắp xếp buổi tối |
 | `review-notes.md` | Mâu thuẫn, điều cần xác nhận và đề xuất mà bước sắp xếp buổi tối tìm thấy. Phần chưa giải quyết được hỏi vào buổi sáng |
@@ -270,7 +270,7 @@ Các lần chạy đăng ký trên đám mây vẫn chạy. Các lần chạy đ
 
 ## Tình trạng (xác nhận hoạt động)
 
-Phiên bản 0.119.0. Kho mã công khai (giấy phép MIT).
+Phiên bản 0.120.0. Kho mã công khai (giấy phép MIT).
 
 ## Giấy phép
 

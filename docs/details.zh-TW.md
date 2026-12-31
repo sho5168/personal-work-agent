@@ -201,7 +201,7 @@ python -X utf8 scripts/setup.py
 
 #### 放置設定檔案
 
-在記憶資料夾根目錄的設定檔案（`settings.md`。首次設定時由 `templates/settings.md` 生成）中，填入你自己的語氣、行程和郵件的權限等欄目。操作手冊最先讀取這個檔案。
+在記憶資料夾根目錄的設定檔案（`settings.md`。首次設定時由 `templates/settings.md` 生成）中，填入你自己的語氣、連接目標等欄目。操作手冊最先讀取這個檔案。允許對行程和郵件做哪些操作，不寫在這個檔案裡，而是寫在應用程式的偏好設定中。
 
 腳本（`scripts/`）使用的記憶資料夾位置、資料夾名稱、執行環境（`host`）、連接目標（`services`），在 `~/.work-agent/config.json`（首次設定時創建。範本是 `examples/config.example.json`）中修改（存放位置可用環境變量 `WORK_AGENT_CONFIG` 指定，只指定記憶資料夾的話也可以用 `WORK_AGENT_VAULT`）。只有記憶資料夾的位置沒有預設值，必須決定。其他不寫的項目按預設值執行。腳本使用的資料夾名稱（工作是 `work/…`，任務是 `tasks.md`，備份・批量保存・整理狀態等幕後檔案放在隱藏資料夾 `.agent/…`）是此設定中 `paths` 的預設值，可以配合記憶資料夾更改。連接目標（`services`）預設未設定。目錄・決定日誌・日記等核心檔案，由操作手冊（透過連接器）和腳本（本地）共用。
 
@@ -295,7 +295,7 @@ git clone https://github.com/sho5168/personal-work-agent ~/.cursor/plugins/local
 - `hooks/` — 掛鉤的定義。`codex.json`（Codex 用）和 `cursor.json`（Cursor 用）。`hooks.json`（Claude Code 用，安裝外掛後會自動讀取）。Antigravity 用的是根目錄的 `hooks.json`
 - `examples/` — 腳本用的設定範本（`config.example.json`），以及成長之後的記憶資料夾範例（[sample-vault/](../examples/sample-vault/README.md)。虛構人物的 5 天記錄）
 - `templates/` — 記憶檔案的範本（目錄・決定日誌・確認備忘・日記・目標・設定，以及各資料夾的 `README.md`）。設定的範本 `settings.md`，把記憶・各領域的設定和工作跟進・腳本的設定合並成了一份
-- `docs/` — 工作跟進・資格學習的用法（`work-follow.md`），夜間・早晨定期任務的喚醒方式（`scheduling.md`），雲端・團隊的自動部署（`cloud.md`），整體結構圖（`images/architecture.png`），導入筆記（`import-notes.md`） 另有：現行預設形態的範本（`defaults.md`）、部件地圖（`components.md`）、更新後維持設定的機制（`upkeep.md`）。
+- `docs/` — 工作跟進・資格學習的用法（`work-follow.md`），夜間・早晨定期任務的喚醒方式（`scheduling.md`），雲端・團隊的自動部署（`cloud.md`），整體結構圖（`images/architecture.png`） 另有：現行預設形態的範本（`defaults.md`）、部件地圖（`components.md`）、更新後維持設定的機制（`upkeep.md`）。
 
 ### 測試
 
@@ -307,7 +307,7 @@ python3 -X utf8 -m unittest discover -s tests
 
 ## 狀態（執行驗證）
 
-版本 0.119.0。公開儲存庫（MIT 許可證）。
+版本 0.120.0。公開儲存庫（MIT 許可證）。
 
 **可以執行的部分**（由自動測試驗證。測試在 Linux 的 Python 3.9・3.13 和 Windows 的 Python 3.13 上執行）
 
@@ -317,5 +317,3 @@ python3 -X utf8 -m unittest discover -s tests
 - 工作跟進・資格學習的記錄（連接目標在設定中選擇。預設未設定）
 - 範例記憶資料夾 [examples/sample-vault/](../examples/sample-vault/README.md)（是檢查・記憶載入自動測試的對象）
 - 記憶資料夾內位置的預設值（`work/`・`tasks.md`・`.agent/`）
-
-工作跟進・資格學習・技能開發的操作手冊，是從作者以前使用的另一個外掛中提取通用部分導入的（`docs/import-notes.md`）。

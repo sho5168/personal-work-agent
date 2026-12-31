@@ -245,7 +245,7 @@ class MemoryBoot(BootBase):
 
     def test_settings_tables_become_key_value_pairs(self):
         import memory_boot
-        (self.vault / '設定.md').write_text(
+        (self.vault / 'settings.md').write_text(
             '## 起点ファイルの実名\n\n| 役割 | 実名 |\n|---|---|\n| 目次 | index.md |\n| 決定ログ | decisions.md |\n',
             encoding='utf-8')
         text = memory_boot.settings_summary(self.vault)

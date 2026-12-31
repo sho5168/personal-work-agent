@@ -201,7 +201,7 @@ python -X utf8 scripts/setup.py
 
 #### 放置设置文件
 
-在记忆文件夹根目录的设置文件（`settings.md`。首次设置时由 `templates/settings.md` 生成）中，填入你自己的语气、日程和邮件的权限等栏目。操作手册最先读取这个文件。
+在记忆文件夹根目录的设置文件（`settings.md`。首次设置时由 `templates/settings.md` 生成）中，填入你自己的语气、连接目标等栏目。操作手册最先读取这个文件。允许对日程和邮件做哪些操作，不写在这个文件里，而是写在应用的偏好设置中。
 
 脚本（`scripts/`）使用的记忆文件夹位置、文件夹名称、运行环境（`host`）、连接目标（`services`），在 `~/.work-agent/config.json`（首次设置时创建。模板是 `examples/config.example.json`）中修改（存放位置可用环境变量 `WORK_AGENT_CONFIG` 指定，只指定记忆文件夹的话也可以用 `WORK_AGENT_VAULT`）。只有记忆文件夹的位置没有默认值，必须决定。其他不写的项目按默认值运行。脚本使用的文件夹名称（工作是 `work/…`，任务是 `tasks.md`，备份・批量保存・整理状态等幕后文件放在隐藏文件夹 `.agent/…`）是此设置中 `paths` 的默认值，可以配合记忆文件夹更改。连接目标（`services`）默认未设置。目录・决定日志・日记等核心文件，由操作手册（通过连接器）和脚本（本地）共用。
 
@@ -295,7 +295,7 @@ git clone https://github.com/sho5168/personal-work-agent ~/.cursor/plugins/local
 - `hooks/` — 钩子的定义。`codex.json`（Codex 用）和 `cursor.json`（Cursor 用）。`hooks.json`（Claude Code 用，安装插件后会自动读取）。Antigravity 用的是根目录的 `hooks.json`
 - `examples/` — 脚本用的设置模板（`config.example.json`），以及成长之后的记忆文件夹示例（[sample-vault/](../examples/sample-vault/README.md)。虚构人物的 5 天记录）
 - `templates/` — 记忆文件的模板（目录・决定日志・确认备忘・日记・目标・设置，以及各文件夹的 `README.md`）。设置的模板 `settings.md`，把记忆・各领域的设置和工作跟进・脚本的设置合并成了一份
-- `docs/` — 工作跟进・资格学习的用法（`work-follow.md`），夜间・早晨定期任务的唤醒方式（`scheduling.md`），云端・团队的自动部署（`cloud.md`），整体结构图（`images/architecture.png`），导入笔记（`import-notes.md`） 另有：现行默认形态的范本（`defaults.md`）、部件地图（`components.md`）、更新后保持设置的机制（`upkeep.md`）。
+- `docs/` — 工作跟进・资格学习的用法（`work-follow.md`），夜间・早晨定期任务的唤醒方式（`scheduling.md`），云端・团队的自动部署（`cloud.md`），整体结构图（`images/architecture.png`） 另有：现行默认形态的范本（`defaults.md`）、部件地图（`components.md`）、更新后保持设置的机制（`upkeep.md`）。
 
 ### 测试
 
@@ -307,7 +307,7 @@ python3 -X utf8 -m unittest discover -s tests
 
 ## 状态（运行验证）
 
-版本 0.119.0。公开仓库（MIT 许可证）。
+版本 0.120.0。公开仓库（MIT 许可证）。
 
 **可以运行的部分**（由自动测试验证。测试在 Linux 的 Python 3.9・3.13 和 Windows 的 Python 3.13 上运行）
 
@@ -317,5 +317,3 @@ python3 -X utf8 -m unittest discover -s tests
 - 工作跟进・资格学习的记录（连接目标在设置中选择。默认未设置）
 - 示例记忆文件夹 [examples/sample-vault/](../examples/sample-vault/README.md)（是检查・记忆载入自动测试的对象）
 - 记忆文件夹内位置的默认值（`work/`・`tasks.md`・`.agent/`）
-
-工作跟进・资格学习・技能开发的操作手册，是从作者以前使用的另一个插件中提取通用部分导入的（`docs/import-notes.md`）。

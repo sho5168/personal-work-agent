@@ -195,7 +195,7 @@ codex plugin add personal-work-agent@personal-work-agent
 
 | パス | 何が入っているか |
 |---|---|
-| `settings.md` | その人の違い：呼び名・口調・権限・接続先。手順書が最初に読む（旧名の `設定.md` も読む） |
+| `settings.md` | その人の違い：呼び名・口調・接続先。手順書が最初に読む（旧名の `設定.md` も読む） |
 | `index.md` | 記憶フォルダの目次。会話の最初に読み、必要なファイルだけ開く |
 | `decisions.md`（と月別の `decisions/`） | 決めたこと・好み・「覚えて」の1行。新しい順。古い行は記憶整理で月別へ移る |
 | `review-notes.md` | 記憶整理が見つけた矛盾・確認・提案。未解決を朝に聞く |
@@ -274,7 +274,7 @@ codex plugin add personal-work-agent@personal-work-agent
 
 ## 状態（動作確認）
 
-バージョン 0.119.0。公開リポジトリ（MIT ライセンス）。
+バージョン 0.120.0。公開リポジトリ（MIT ライセンス）。
 
 ## ライセンス
 

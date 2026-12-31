@@ -201,7 +201,7 @@ Trong môi trường không mở trực tiếp được thư mục mà chỉ đ�
 
 #### Đặt tệp cấu hình
 
-Trong tệp cấu hình ở thư mục gốc của thư mục bộ nhớ (`settings.md`; được tạo từ `templates/settings.md` khi thiết lập ban đầu), hãy điền giá trị của bạn cho giọng điệu, quyền về lịch và thư, và các mục khác. Các quy trình đọc tệp này đầu tiên.
+Trong tệp cấu hình ở thư mục gốc của thư mục bộ nhớ (`settings.md`; được tạo từ `templates/settings.md` khi thiết lập ban đầu), hãy điền giá trị của bạn cho giọng điệu, nơi kết nối, và các mục khác. Các quy trình đọc tệp này đầu tiên. Những gì tác tử được làm với lịch và thư không ghi trong tệp này mà ghi trong phần tùy chọn của ứng dụng.
 
 Vị trí thư mục bộ nhớ, tên thư mục, môi trường chạy (`host`) và nơi kết nối (`services`) mà các script (`scripts/`) dùng được chỉnh trong `~/.work-agent/config.json` (được tạo khi thiết lập ban đầu; mẫu là `examples/config.example.json`) (nơi đặt có thể chỉ định bằng biến môi trường `WORK_AGENT_CONFIG`, nếu chỉ là thư mục bộ nhớ thì cũng có thể dùng `WORK_AGENT_VAULT`). Chỉ riêng vị trí thư mục bộ nhớ là không có giá trị mặc định và nhất định phải quyết định. Các mục khác không ghi thì chạy theo giá trị mặc định. Tên thư mục mà script dùng (công việc là `work/…`, tác vụ là `tasks.md`, phần hậu trường như sao lưu, lưu hàng loạt, trạng thái sắp xếp nằm trong thư mục ẩn `.agent/…`) là giá trị mặc định của `paths` trong cấu hình này, có thể đổi cho khớp với thư mục bộ nhớ. Nơi kết nối (`services`) mặc định là chưa đặt. Các tệp cốt lõi như mục lục, nhật ký quyết định, nhật ký ngày dùng chung giữa quy trình (qua trình kết nối) và script (cục bộ).
 
@@ -295,7 +295,7 @@ Mở lại Cursor (hoặc chạy "Developer: Reload Window" bằng lệnh), rồ
 - `hooks/` — định nghĩa hook. `codex.json` (cho Codex) và `cursor.json` (cho Cursor). `hooks.json` (cho Claude Code; được đọc tự động khi cài plugin). Của Antigravity là `hooks.json` ở thư mục gốc
 - `examples/` — mẫu cấu hình cho script (`config.example.json`) và ví dụ thư mục bộ nhớ đã lớn lên ([sample-vault/](../examples/sample-vault/README.md). 5 ngày của một nhân vật hư cấu)
 - `templates/` — mẫu của các tệp bộ nhớ (mục lục, nhật ký quyết định, ghi chú kiểm tra, nhật ký ngày, mục tiêu, cấu hình và `README.md` của từng thư mục). Mẫu cấu hình `settings.md` gộp cài đặt bộ nhớ · theo lĩnh vực với cài đặt theo dõi công việc · script thành một tệp
-- `docs/` — cách dùng theo dõi công việc và học chứng chỉ (`work-follow.md`), cách khởi chạy các lần chạy định kỳ buổi tối và buổi sáng (`scheduling.md`), triển khai tự động trên đám mây và cho nhóm (`cloud.md`), sơ đồ cấu trúc tổng thể (`images/architecture.png`), ghi chú tiếp nhận (`import-notes.md`) Ngoài ra: bản mẫu của dạng mặc định hiện tại (`defaults.md`), bản đồ các bộ phận (`components.md`), và cách giữ cấu hình đúng dạng sau khi cập nhật (`upkeep.md`).
+- `docs/` — cách dùng theo dõi công việc và học chứng chỉ (`work-follow.md`), cách khởi chạy các lần chạy định kỳ buổi tối và buổi sáng (`scheduling.md`), triển khai tự động trên đám mây và cho nhóm (`cloud.md`), sơ đồ cấu trúc tổng thể (`images/architecture.png`) Ngoài ra: bản mẫu của dạng mặc định hiện tại (`defaults.md`), bản đồ các bộ phận (`components.md`), và cách giữ cấu hình đúng dạng sau khi cập nhật (`upkeep.md`).
 
 ### Kiểm thử
 
@@ -307,7 +307,7 @@ python3 -X utf8 -m unittest discover -s tests
 
 ## Tình trạng (xác nhận hoạt động)
 
-Phiên bản 0.119.0. Kho mã công khai (giấy phép MIT).
+Phiên bản 0.120.0. Kho mã công khai (giấy phép MIT).
 
 **Những phần chạy được** (đã xác nhận bằng kiểm thử tự động. Kiểm thử chạy trên Python 3.9 và 3.13 của Linux và Python 3.13 của Windows)
 
@@ -317,5 +317,3 @@ Phiên bản 0.119.0. Kho mã công khai (giấy phép MIT).
 - Ghi chép theo dõi công việc và học chứng chỉ (nơi kết nối chọn trong cấu hình. Mặc định chưa đặt)
 - Thư mục bộ nhớ mẫu [examples/sample-vault/](../examples/sample-vault/README.md) (là đối tượng của kiểm thử tự động về kiểm tra · nạp bộ nhớ)
 - Giá trị mặc định về vị trí trong thư mục bộ nhớ (`work/` · `tasks.md` · `.agent/`)
-
-Các quy trình theo dõi công việc · học chứng chỉ · phát triển skill được lấy phần chung từ một plugin khác mà tác giả đã dùng từ trước (`docs/import-notes.md`).

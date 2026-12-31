@@ -54,14 +54,6 @@ class Helpers(unittest.TestCase):
         self.assertIsNone(session_log.prompt_text({'content': [{'type': 'tool_result'}]}))
 
 
-class JsonLines(Base):
-    def test_broken_lines_and_missing_files_are_skipped(self):
-        path = self.home / 'a.jsonl'
-        jl(path, [{'a': 1}, {'a': 2}])
-        self.assertEqual([e['a'] for e in session_log.json_lines(path)], [1, 2])
-        self.assertEqual(list(session_log.json_lines(self.home / 'none.jsonl')), [])
-
-
 class Report(Base):
     def test_activity_report_has_no_token_section(self):
         import ai_usage

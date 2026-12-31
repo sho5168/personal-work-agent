@@ -201,7 +201,7 @@ Di lingkungan yang tidak dapat membuka folder secara langsung dan hanya membaca 
 
 #### Menaruh berkas pengaturan
 
-Pada berkas pengaturan di direktori utama folder memori (`settings.md`; dibuat dari `templates/settings.md` saat pengaturan awal), isi dengan nilai Anda sendiri untuk nada bicara, wewenang agenda dan surel, dan kolom lainnya. Prosedur membaca berkas ini lebih dulu.
+Pada berkas pengaturan di direktori utama folder memori (`settings.md`; dibuat dari `templates/settings.md` saat pengaturan awal), isi dengan nilai Anda sendiri untuk nada bicara, tujuan koneksi, dan kolom lainnya. Prosedur membaca berkas ini lebih dulu. Apa yang boleh dilakukan agen pada agenda dan surel tidak ditulis di berkas ini, melainkan di preferensi aplikasi.
 
 Lokasi folder memori, nama folder, lingkungan eksekusi (`host`), dan tujuan koneksi (`services`) yang dipakai skrip (`scripts/`) diubah di `~/.work-agent/config.json` (dibuat saat pengaturan awal; templat: `examples/config.example.json`) (lokasinya dapat ditentukan dengan variabel lingkungan `WORK_AGENT_CONFIG`, dan jika hanya folder memori, dapat juga dengan `WORK_AGENT_VAULT`). Hanya lokasi folder memori yang tidak punya nilai bawaan dan harus selalu ditentukan. Butir lain yang tidak ditulis berjalan dengan nilai bawaan. Nama folder yang dipakai skrip (pekerjaan di `work/…`, tugas di `tasks.md`, dan bagian di balik layar seperti cadangan, penyimpanan massal, dan status perapian di folder tersembunyi `.agent/…`) adalah nilai bawaan `paths` pada pengaturan ini dan dapat diubah menyesuaikan folder memori. Tujuan koneksi (`services`) secara bawaan belum diatur. Berkas inti seperti daftar isi, log keputusan, dan buku harian dipakai bersama oleh prosedur (lewat konektor) dan skrip (lokal).
 
@@ -295,7 +295,7 @@ Perbedaannya:
 - `hooks/` — definisi hook. `codex.json` (untuk Codex) dan `cursor.json` (untuk Cursor). `hooks.json` (untuk Claude Code; dibaca otomatis saat plugin dipasang). Untuk Antigravity adalah `hooks.json` di direktori utama
 - `examples/` — templat pengaturan untuk skrip (`config.example.json`) dan contoh folder memori yang sudah berkembang ([sample-vault/](../examples/sample-vault/README.md). 5 hari dari tokoh fiktif)
 - `templates/` — templat berkas memori (daftar isi · log keputusan · catatan pemeriksaan · buku harian · tujuan · pengaturan, dan `README.md` tiap folder). Templat pengaturan `settings.md` menyatukan pengaturan memori · per bidang dengan pengaturan penelusuran pekerjaan · skrip menjadi satu
-- `docs/` — cara memakai penelusuran pekerjaan dan belajar sertifikasi (`work-follow.md`), cara memicu eksekusi berkala malam dan pagi (`scheduling.md`), pemasangan otomatis di cloud dan tim (`cloud.md`), diagram struktur keseluruhan (`images/architecture.png`), catatan penyerapan (`import-notes.md`) Selain itu: contoh bentuk bawaan saat ini (`defaults.md`), peta bagian-bagian (`components.md`), dan cara pengaturan dijaga tetap sesuai setelah pembaruan (`upkeep.md`).
+- `docs/` — cara memakai penelusuran pekerjaan dan belajar sertifikasi (`work-follow.md`), cara memicu eksekusi berkala malam dan pagi (`scheduling.md`), pemasangan otomatis di cloud dan tim (`cloud.md`), diagram struktur keseluruhan (`images/architecture.png`) Selain itu: contoh bentuk bawaan saat ini (`defaults.md`), peta bagian-bagian (`components.md`), dan cara pengaturan dijaga tetap sesuai setelah pembaruan (`upkeep.md`).
 
 ### Pengujian
 
@@ -307,7 +307,7 @@ python3 -X utf8 -m unittest discover -s tests
 
 ## Status (pemeriksaan operasi)
 
-Versi 0.119.0. Repositori publik (lisensi MIT).
+Versi 0.120.0. Repositori publik (lisensi MIT).
 
 **Yang berjalan** (dipastikan dengan uji otomatis. Uji berjalan di Python 3.9 dan 3.13 pada Linux dan Python 3.13 pada Windows)
 
@@ -317,5 +317,3 @@ Versi 0.119.0. Repositori publik (lisensi MIT).
 - Catatan penelusuran pekerjaan dan belajar sertifikasi (tujuan koneksi dipilih di pengaturan. Bawaannya belum diatur)
 - Folder memori contoh [examples/sample-vault/](../examples/sample-vault/README.md) (menjadi sasaran uji otomatis pemeriksaan · pemuatan memori)
 - Nilai bawaan lokasi di dalam folder memori (`work/` · `tasks.md` · `.agent/`)
-
-Prosedur penelusuran pekerjaan · belajar sertifikasi · pengembangan skill diambil, pada bagian umumnya, dari plugin lain yang sudah lama dipakai penulis (`docs/import-notes.md`).

@@ -23,8 +23,6 @@ DEFAULT_PATHS = {
     'task_backups': '.agent/backups/tasks',
     'memory_backups': '.agent/backups/memory',
     'memory_batch': '.agent/batch',
-    'memory_review': '.agent/review',
-    'memory_search': '.agent/search',
 }
 
 # 既定の置き場が business_root の下にあるもの（business_root を変えたら一緒に動く）

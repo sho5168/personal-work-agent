@@ -201,7 +201,7 @@ Dans les environnements où l'on ne peut pas ouvrir le dossier directement et o�
 
 #### Placer le fichier de configuration
 
-Dans le fichier de configuration situé à la racine du dossier de mémoire (`settings.md` ; créé lors de la configuration initiale à partir de `templates/settings.md`), remplissez avec vos valeurs le ton, les autorisations d'agenda et d'e-mail et les autres champs. Les procédures lisent ce fichier en premier.
+Dans le fichier de configuration situé à la racine du dossier de mémoire (`settings.md` ; créé lors de la configuration initiale à partir de `templates/settings.md`), remplissez avec vos valeurs le ton, les destinations de connexion et les autres champs. Les procédures lisent ce fichier en premier. Ce que l'agent peut faire avec l'agenda et les e-mails ne va pas dans ce fichier, mais dans les préférences de l'application.
 
 L'emplacement du dossier de mémoire, les noms de dossiers, l'environnement d'exécution (`host`) et les destinations de connexion (`services`) utilisés par les scripts (`scripts/`) se modifient dans `~/.work-agent/config.json` (créé lors de la configuration initiale ; modèle : `examples/config.example.json`) (l'emplacement peut être indiqué par la variable d'environnement `WORK_AGENT_CONFIG` et, s'il s'agit seulement du dossier de mémoire, aussi par `WORK_AGENT_VAULT`). Seul l'emplacement du dossier de mémoire n'a pas de valeur par défaut et doit toujours être décidé. Ce que vous n'écrivez pas fonctionne avec les valeurs par défaut. Les noms de dossiers utilisés par les scripts (travail dans `work/…`, tâches dans `tasks.md`, et les éléments internes comme les sauvegardes, l'enregistrement groupé et l'état du rangement dans le dossier caché `.agent/…`) sont les valeurs par défaut de `paths` dans cette configuration et peuvent être modifiés pour s'adapter à votre dossier de mémoire. Les destinations de connexion (`services`) ne sont pas définies par défaut. Les fichiers centraux, comme l'index, le journal des décisions et le journal quotidien, sont communs aux procédures (via connecteur) et aux scripts (en local).
 
@@ -295,7 +295,7 @@ Différences :
 - `hooks/` — définition des hooks. `codex.json` (pour Codex) et `cursor.json` (pour Cursor). `hooks.json` (pour Claude Code ; lu automatiquement à l'installation du plugin). Celui d'Antigravity est le `hooks.json` de la racine
 - `examples/` — modèle de configuration pour les scripts (`config.example.json`) et exemple de dossier de mémoire développé ([sample-vault/](../examples/sample-vault/README.md). 5 jours d'une personne fictive)
 - `templates/` — modèles des fichiers de mémoire (index, journal des décisions, notes de vérification, journal quotidien, objectifs, configuration, et `README.md` de chaque dossier). Le modèle de configuration `settings.md` réunit en un seul les réglages de la mémoire et de chaque domaine avec ceux du suivi du travail et des scripts
-- `docs/` — utilisation du suivi du travail et de l'étude des certifications (`work-follow.md`), déclenchement des exécutions périodiques du soir et du matin (`scheduling.md`), déploiement automatique dans le cloud et en équipe (`cloud.md`), schéma de la structure d'ensemble (`images/architecture.png`), notes d'import (`import-notes.md`) En plus : le modèle de la forme par défaut actuelle (`defaults.md`), la carte des composants (`components.md`) et la façon dont les réglages sont maintenus après une mise à jour (`upkeep.md`).
+- `docs/` — utilisation du suivi du travail et de l'étude des certifications (`work-follow.md`), déclenchement des exécutions périodiques du soir et du matin (`scheduling.md`), déploiement automatique dans le cloud et en équipe (`cloud.md`), schéma de la structure d'ensemble (`images/architecture.png`) En plus : le modèle de la forme par défaut actuelle (`defaults.md`), la carte des composants (`components.md`) et la façon dont les réglages sont maintenus après une mise à jour (`upkeep.md`).
 
 ### Tests
 
@@ -307,7 +307,7 @@ python3 -X utf8 -m unittest discover -s tests
 
 ## État (vérification du fonctionnement)
 
-Version 0.119.0. Dépôt public (licence MIT).
+Version 0.120.0. Dépôt public (licence MIT).
 
 **Ce qui fonctionne** (vérifié par des tests automatiques. Les tests s'exécutent avec Python 3.9 et 3.13 sous Linux et Python 3.13 sous Windows)
 
@@ -317,5 +317,3 @@ Version 0.119.0. Dépôt public (licence MIT).
 - Enregistrement du suivi du travail et de l'étude des certifications (la destination de connexion se choisit dans la configuration. Non défini par défaut)
 - Dossier de mémoire d'exemple [examples/sample-vault/](../examples/sample-vault/README.md) (cible des tests automatiques de vérification et de chargement de la mémoire)
 - Valeurs par défaut des emplacements dans le dossier de mémoire (`work/` · `tasks.md` · `.agent/`)
-
-Les procédures de suivi du travail, d'étude des certifications et de développement de skills ont été reprises, pour leurs parties générales, d'un autre plugin que l'auteur utilisait auparavant (`docs/import-notes.md`).

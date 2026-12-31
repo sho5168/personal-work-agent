@@ -201,7 +201,7 @@ Em ambientes onde não é possível abrir a pasta diretamente e só se lê e esc
 
 #### Colocar o arquivo de configuração
 
-No arquivo de configuração que fica na raiz da pasta de memória (`settings.md`; criado na configuração inicial a partir de `templates/settings.md`), preencha com seus valores o tom, as permissões de agenda e e-mail e os demais campos. Os procedimentos leem este arquivo primeiro.
+No arquivo de configuração que fica na raiz da pasta de memória (`settings.md`; criado na configuração inicial a partir de `templates/settings.md`), preencha com seus valores o tom, os destinos de conexão e os demais campos. Os procedimentos leem este arquivo primeiro. O que o agente pode fazer com a agenda e o e-mail não vai neste arquivo, e sim nas preferências do aplicativo.
 
 A localização da pasta de memória, os nomes das pastas, o ambiente de execução (`host`) e os destinos de conexão (`services`) que os scripts (`scripts/`) usam são ajustados em `~/.work-agent/config.json` (criado na configuração inicial; modelo: `examples/config.example.json`) (a localização pode ser indicada pela variável de ambiente `WORK_AGENT_CONFIG` e, se for só a pasta de memória, também por `WORK_AGENT_VAULT`). Apenas a localização da pasta de memória não tem valor padrão e sempre precisa ser decidida. O que mais você não escrever funciona com os valores padrão. Os nomes de pastas usados pelos scripts (trabalho em `work/…`, tarefas em `tasks.md` e o que é interno, como backup, salvamento em lote e estado da organização, na pasta oculta `.agent/…`) são os valores padrão de `paths` nesta configuração e podem ser alterados para se ajustar à sua pasta de memória. Os destinos de conexão (`services`) vêm não definidos por padrão. Os arquivos centrais, como o índice, o registro de decisões e o diário, são comuns aos procedimentos (via conector) e aos scripts (locais).
 
@@ -295,7 +295,7 @@ Diferenças:
 - `hooks/` — definição dos hooks. `codex.json` (para o Codex) e `cursor.json` (para o Cursor). `hooks.json` (para o Claude Code; lido automaticamente ao instalar o plugin). O do Antigravity é o `hooks.json` da raiz
 - `examples/` — modelo de configuração para os scripts (`config.example.json`) e um exemplo de pasta de memória já crescida ([sample-vault/](../examples/sample-vault/README.md). 5 dias de uma pessoa fictícia)
 - `templates/` — modelos dos arquivos de memória (índice, registro de decisões, notas de revisão, diário, metas, configuração e o `README.md` de cada pasta). O modelo de configuração `settings.md` reúne em um só os ajustes de memória e de cada área com os do acompanhamento do trabalho e dos scripts
-- `docs/` — uso do acompanhamento do trabalho e do estudo de certificações (`work-follow.md`), como acionar as execuções periódicas da noite e da manhã (`scheduling.md`), instalação automática na nuvem e em equipes (`cloud.md`), diagrama da estrutura geral (`images/architecture.png`), notas de incorporação (`import-notes.md`) Além disso: o modelo da forma padrão atual (`defaults.md`), o mapa das peças (`components.md`) e como as configurações são mantidas após uma atualização (`upkeep.md`).
+- `docs/` — uso do acompanhamento do trabalho e do estudo de certificações (`work-follow.md`), como acionar as execuções periódicas da noite e da manhã (`scheduling.md`), instalação automática na nuvem e em equipes (`cloud.md`), diagrama da estrutura geral (`images/architecture.png`) Além disso: o modelo da forma padrão atual (`defaults.md`), o mapa das peças (`components.md`) e como as configurações são mantidas após uma atualização (`upkeep.md`).
 
 ### Testes
 
@@ -307,7 +307,7 @@ python3 -X utf8 -m unittest discover -s tests
 
 ## Situação (verificação de funcionamento)
 
-Versão 0.119.0. Repositório público (licença MIT).
+Versão 0.120.0. Repositório público (licença MIT).
 
 **O que funciona** (verificado por testes automáticos. Os testes são executados em Python 3.9 e 3.13 no Linux e em Python 3.13 no Windows)
 
@@ -317,5 +317,3 @@ Versão 0.119.0. Repositório público (licença MIT).
 - Registro do acompanhamento do trabalho e do estudo de certificações (o destino de conexão é escolhido na configuração. Por padrão, não definido)
 - Pasta de memória de exemplo [examples/sample-vault/](../examples/sample-vault/README.md) (alvo dos testes automáticos de verificação e de carga de memória)
 - Valores padrão da localização dentro da pasta de memória (`work/` · `tasks.md` · `.agent/`)
-
-Os procedimentos de acompanhamento do trabalho, estudo de certificações e desenvolvimento de skills foram incorporados, nas partes gerais, de outro plugin que o autor já usava (`docs/import-notes.md`).

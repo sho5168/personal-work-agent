@@ -53,8 +53,7 @@ class NewDefaults(PathsBase):
         expected = {
             'business_root': 'work', 'task_list': 'tasks.md',
             'exam_records': 'work/exams/records', 'task_backups': '.agent/backups/tasks',
-            'memory_backups': '.agent/backups/memory', 'memory_batch': '.agent/batch', 'memory_review': '.agent/review',
-            'memory_search': '.agent/search'
+            'memory_backups': '.agent/backups/memory', 'memory_batch': '.agent/batch'
         }
         self.assertEqual(sorted(expected), sorted(agent_paths.DEFAULT_PATHS))
         self.write_config({'vault': str(self.vault)})
@@ -147,7 +146,7 @@ class NewDefaults(PathsBase):
         self.assertEqual(agent_paths.rel('task_list'), 'Tasks/やること.md')
         self.assertEqual(agent_paths.rel('business_root'), 'Work')
         self.assertEqual(agent_paths.rel('exam_records'), 'Work/exams/records')
-        self.assertEqual(agent_paths.rel('memory_review'), '.agent/review')
+        self.assertEqual(agent_paths.rel('memory_batch'), '.agent/batch')
 
 
 class DefaultNames(PathsBase):
@@ -164,7 +163,7 @@ class DefaultNames(PathsBase):
         self.touch('添付/記憶整理/状態.json', '{}')
         self.assertEqual(agent_paths.rel('task_list'), 'tasks.md')
         self.assertEqual(agent_paths.rel('business_root'), 'work')
-        self.assertEqual(agent_paths.rel('memory_review'), '.agent/review')
+        self.assertEqual(agent_paths.rel('memory_batch'), '.agent/batch')
 
     def test_unset_vault_object_gives_new_defaults(self):
         self.assertEqual(agent_paths.rel('task_list', agent_paths.UnsetPath()), 'tasks.md')
@@ -173,10 +172,10 @@ class DefaultNames(PathsBase):
 class ConfigOverride(PathsBase):
     def test_explicit_paths_win_over_everything(self):
         self.touch('tasks.md')
-        self.write_config({'vault': str(self.vault), 'paths': {'task_list': 'マイタスク.md', 'memory_review': 'ops/review',
+        self.write_config({'vault': str(self.vault), 'paths': {'task_list': 'マイタスク.md', 'memory_batch': 'ops/batch',
                                                                'business_root': '  '}})
         self.assertEqual(agent_paths.rel('task_list'), 'マイタスク.md')
-        self.assertEqual(agent_paths.rel('memory_review'), 'ops/review')
+        self.assertEqual(agent_paths.rel('memory_batch'), 'ops/batch')
         self.assertEqual(agent_paths.rel('business_root'), 'work')  # 空白だけの値は書いていないのと同じ
 
     def test_explicit_business_root_moves_the_derived_defaults(self):

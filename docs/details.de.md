@@ -201,7 +201,7 @@ In Umgebungen, in denen man den Ordner nicht direkt öffnen kann und nur über e
 
 #### Konfigurationsdatei ablegen
 
-In der Konfigurationsdatei im Hauptverzeichnis des Gedächtnisordners (`settings.md`; bei der Ersteinrichtung aus `templates/settings.md` erstellt) tragen Sie mit Ihren eigenen Werten Tonfall, Berechtigungen für Termine und E-Mails und weitere Felder ein. Die Arbeitsanleitungen lesen diese Datei zuerst.
+In der Konfigurationsdatei im Hauptverzeichnis des Gedächtnisordners (`settings.md`; bei der Ersteinrichtung aus `templates/settings.md` erstellt) tragen Sie mit Ihren eigenen Werten Tonfall, Verbindungsziele und weitere Felder ein. Die Arbeitsanleitungen lesen diese Datei zuerst. Was der Agent mit Terminen und E-Mails tun darf, gehört nicht in diese Datei, sondern in die Einstellungen (Anweisungen) Ihrer App.
 
 Ort des Gedächtnisordners, Ordnernamen, Ausführungsumgebung (`host`) und Verbindungsziele (`services`), die die Skripte (`scripts/`) verwenden, werden in `~/.work-agent/config.json` angepasst (bei der Ersteinrichtung erstellt; Vorlage: `examples/config.example.json`) (der Speicherort lässt sich über die Umgebungsvariable `WORK_AGENT_CONFIG` angeben, nur der Gedächtnisordner auch über `WORK_AGENT_VAULT`). Nur für den Ort des Gedächtnisordners gibt es keinen Standardwert; er muss immer festgelegt werden. Alles andere, was Sie nicht eintragen, läuft mit den Standardwerten. Die von den Skripten verwendeten Ordnernamen (Arbeit unter `work/…`, Aufgaben in `tasks.md`, Internes wie Sicherungen, Sammelspeichern und der Zustand des Aufräumens im versteckten Ordner `.agent/…`) sind die Standardwerte von `paths` in dieser Konfiguration und lassen sich an Ihren Gedächtnisordner anpassen. Die Verbindungsziele (`services`) sind standardmäßig nicht gesetzt. Die Kerndateien wie Inhaltsverzeichnis, Entscheidungsprotokoll und Tagebuch sind für die Arbeitsanleitungen (über Konnektor) und die Skripte (lokal) gemeinsam.
 
@@ -295,7 +295,7 @@ Unterschiede:
 - `hooks/` — Definition der Hooks. `codex.json` (für Codex) und `cursor.json` (für Cursor). `hooks.json` (für Claude Code; wird bei der Installation des Plugins automatisch gelesen). Der für Antigravity ist die `hooks.json` im Hauptverzeichnis
 - `examples/` — Konfigurationsvorlage für die Skripte (`config.example.json`) und ein Muster eines gewachsenen Gedächtnisordners ([sample-vault/](../examples/sample-vault/README.md). 5 Tage einer fiktiven Person)
 - `templates/` — Vorlagen für die Gedächtnisdateien (Inhaltsverzeichnis, Entscheidungsprotokoll, Prüfnotizen, Tagebuch, Ziele, Konfiguration und die `README.md` je Ordner). Die Konfigurationsvorlage `settings.md` fasst die Einstellungen für Gedächtnis und Bereiche mit denen der Arbeitsnachverfolgung und der Skripte in einer Datei zusammen
-- `docs/` — Nutzung der Arbeitsnachverfolgung und des Zertifizierungslernens (`work-follow.md`), Anstoßen der regelmäßigen Läufe am Abend und Morgen (`scheduling.md`), automatische Einführung in der Cloud und im Team (`cloud.md`), Gesamtstrukturdiagramm (`images/architecture.png`), Importnotizen (`import-notes.md`) Außerdem: das Muster der aktuellen Standardform (`defaults.md`), die Karte der Teile (`components.md`) und wie Einstellungen nach einem Update in Form gehalten werden (`upkeep.md`).
+- `docs/` — Nutzung der Arbeitsnachverfolgung und des Zertifizierungslernens (`work-follow.md`), Anstoßen der regelmäßigen Läufe am Abend und Morgen (`scheduling.md`), automatische Einführung in der Cloud und im Team (`cloud.md`), Gesamtstrukturdiagramm (`images/architecture.png`) Außerdem: das Muster der aktuellen Standardform (`defaults.md`), die Karte der Teile (`components.md`) und wie Einstellungen nach einem Update in Form gehalten werden (`upkeep.md`).
 
 ### Tests
 
@@ -307,7 +307,7 @@ python3 -X utf8 -m unittest discover -s tests
 
 ## Stand (Funktionsprüfung)
 
-Version 0.119.0. Öffentliches Repository (MIT-Lizenz).
+Version 0.120.0. Öffentliches Repository (MIT-Lizenz).
 
 **Was funktioniert** (durch automatische Tests bestätigt. Die Tests laufen unter Linux mit Python 3.9 und 3.13 und unter Windows mit Python 3.13)
 
@@ -317,5 +317,3 @@ Version 0.119.0. Öffentliches Repository (MIT-Lizenz).
 - Aufzeichnung der Arbeitsnachverfolgung und des Zertifizierungslernens (das Verbindungsziel wird in der Konfiguration gewählt. Standardmäßig nicht gesetzt)
 - Beispiel-Gedächtnisordner [examples/sample-vault/](../examples/sample-vault/README.md) (Gegenstand der automatischen Tests zu Prüfung und Laden des Gedächtnisses)
 - Standardwerte für die Ablageorte im Gedächtnisordner (`work/` · `tasks.md` · `.agent/`)
-
-Die Arbeitsanleitungen für Arbeitsnachverfolgung, Zertifizierungslernen und Skill-Entwicklung wurden in ihren allgemeinen Teilen aus einem anderen Plugin übernommen, das der Autor schon länger nutzte (`docs/import-notes.md`).

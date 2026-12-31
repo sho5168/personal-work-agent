@@ -73,11 +73,6 @@ def task_revision(task):
     return hashlib.sha256(json.dumps(values, ensure_ascii=False).encode('utf-8')).hexdigest()
 
 
-def read_tasks(path):
-    text = Path(path).read_text(encoding='utf-8-sig')
-    return parse_tasks(text, path)
-
-
 def parse_tasks(text, path='タスク一覧', *, annotations=False):
     if not text.startswith(MARKER):
         raise ValueError('タスク一覧の識別子がありません')
