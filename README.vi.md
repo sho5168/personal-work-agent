@@ -158,7 +158,7 @@ Dù vào từ điểm vào nào, một hook duy nhất lúc bắt đầu phiên 
 
 ### Các lần chạy định kỳ mặc định
 
-Cuối phần thiết lập ban đầu, danh sách dưới đây được hiện kèm số. Bạn chỉ chọn số; giờ và tần suất có thể đổi sau (hãy nói "đổi các lần chạy định kỳ của tôi"). Nếu ứng dụng có chạy định kỳ trên đám mây, việc đăng ký được làm ở đó trước (vẫn chạy khi máy tính tắt; dọn dẹp bộ nhớ lúc 2:00 từ thứ Ba đến thứ Bảy). Với các lần chạy đăng ký trên máy này, ứng dụng phải còn mở và máy tính phải thức. Việc dọn dẹp bộ nhớ chỉ được đăng ký trên đám mây; nếu không được thì nó không tự chạy, hãy nhờ "記憶整理をして" ("hãy dọn dẹp bộ nhớ").
+Cuối phần thiết lập ban đầu, danh sách dưới đây được hiện kèm số. Bạn chỉ chọn số; giờ và tần suất có thể đổi sau (hãy nói "đổi các lần chạy định kỳ của tôi"). Nếu ứng dụng có chạy định kỳ trên đám mây, việc đăng ký được làm ở đó trước (vẫn chạy khi máy tính tắt; dọn dẹp bộ nhớ lúc 2:00 từ thứ Ba đến thứ Bảy). Với các lần chạy đăng ký trên máy này, ứng dụng phải còn mở và máy tính phải thức. Việc dọn dẹp bộ nhớ chỉ được đăng ký trên đám mây; nếu không được thì nó không tự chạy, hãy nhờ "記憶整理をして" ("hãy dọn dẹp bộ nhớ"). Trong ChatGPT và Codex, lần chạy nào cũng đến cùng một cuộc trò chuyện.
 
 | Lần chạy định kỳ | Ngày và giờ mặc định | Việc làm |
 |---|---|---|
@@ -174,7 +174,7 @@ Cuối phần thiết lập ban đầu, danh sách dưới đây được hiện
 - **Không làm gián đoạn trò chuyện**: các hook lúc bắt đầu phiên và các script được làm sao cho dù lỗi ở đâu cũng không làm dừng cuộc trò chuyện
 - **Mọi chủ đề đều được ghi nhớ**: công việc, học tập và đời tư. Nội dung nhạy cảm vào thư mục riêng như `private/`; lệnh "đừng nhớ chuyện này" / "quên đi" và các thiết lập thư mục, từ không ghi lại được tôn trọng
 - **Quy tắc không nằm trong bộ nhớ, và thao tác rủi ro được kiểm tra ngay trước khi công cụ chạy**: plugin mang sẵn các quy tắc chung cho mọi người, như xác nhận trước thao tác không thể hoàn tác. Quy tắc riêng của bạn, như được gửi email cho ai, hãy ghi trong tùy chọn (chỉ dẫn) của ứng dụng. Trên máy tính, hook chặn hoặc yêu cầu xác nhận trước khi công cụ MCP (email, lịch, v.v.) chạy (Claude Code, Codex, Cursor; đây là rào chắn, không phải ranh giới bảo mật đầy đủ)
-- **Thư mục bộ nhớ chỉ chứa ghi chép và tài liệu**: không đặt mã (script, chương trình). Skill tự tạo cũng không để ở đó mà để ở nơi chứa skill của máy
+- **Thư mục bộ nhớ chỉ chứa ghi chép và tài liệu**: không đặt mã (script, chương trình). Skill tự tạo cũng không để ở đó mà để ở nơi chứa skill của máy. Tài liệu như Excel hay PDF không đặt vào đó; chỉ nhớ vị trí của chúng
 
 Nguồn gốc của các quy tắc là `rules/AGENTS.md`.
 
@@ -197,9 +197,9 @@ Nguồn gốc của các quy tắc là `rules/AGENTS.md`.
 | `review-notes.md` | Mâu thuẫn, điều cần xác nhận và đề xuất mà bước sắp xếp buổi tối tìm thấy. Phần chưa giải quyết được hỏi vào buổi sáng |
 | `goal.md` | Danh sách mục tiêu (nguồn gốc của số liệu và thời hạn) |
 | `tasks.md` | Công việc của người dùng (tác tử không tự ý sửa) |
-| `diary/` | Ghi chép theo ngày (tóm tắt và mục "Nhật ký"). Là nguồn của những điều học được |
+| `diary/YYYY/MM/` | Ghi chép theo ngày (tóm tắt và mục "Nhật ký"). Là nguồn của những điều học được |
 | `profile/` | Những điều về công việc của bản thân (cách làm việc, sở thích, thói quen làm việc, những người liên quan); tiêu chí quyết định đã duyệt nằm trong `principles.md` |
-| `work/` | Điều học được trong công việc, vụ việc, cuộc họp (cả ghi chép học chứng chỉ cũng ở đây). Mỗi vụ việc có `projects/<tên>/` gồm `context.md` (bối cảnh) và `rules.md` (quy tắc của vụ việc đó) |
+| `work/` | Điều học được trong công việc, vụ việc, cuộc họp (cả ghi chép học chứng chỉ cũng ở đây). Mỗi vụ việc có `projects/<tên>/` gồm `context.md` (trạng thái hiện tại), `history/` (diễn biến) và `rules.md` (quy tắc của vụ việc đó) |
 | `research/` | Tìm hiểu, nghiên cứu |
 | `.agent/` | Các tệp hậu trường do công cụ tạo ra (sao lưu, trạng thái sắp xếp, v.v.). Là thư mục ẩn, người dùng không cần chạm vào. Được tạo khi dùng đến |
 

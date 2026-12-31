@@ -158,7 +158,7 @@ Egal welcher Einstiegspunkt: Ein einziger Hook beim Sitzungsstart liest Ihren Ge
 
 ### Standardmäßige regelmäßige Läufe
 
-Am Ende der Ersteinrichtung wird die folgende Liste mit Nummern angezeigt. Sie wählen nur Nummern; Zeiten und Häufigkeit lassen sich später ändern (sagen Sie „ändere meine regelmäßigen Läufe“). Bietet Ihre App regelmäßige Läufe in der Cloud, werden sie zuerst dort eingerichtet (sie laufen auch bei ausgeschaltetem PC; das Aufräumen des Gedächtnisses Di–Sa um 2:00). Für auf diesem PC eingerichtete Läufe muss die App geöffnet und der PC wach bleiben. Das Aufräumen des Gedächtnisses wird nur in der Cloud eingerichtet; geht das nicht, läuft es nicht von selbst: Bitten Sie mit „記憶整理をして“ („räume das Gedächtnis auf“).
+Am Ende der Ersteinrichtung wird die folgende Liste mit Nummern angezeigt. Sie wählen nur Nummern; Zeiten und Häufigkeit lassen sich später ändern (sagen Sie „ändere meine regelmäßigen Läufe“). Bietet Ihre App regelmäßige Läufe in der Cloud, werden sie zuerst dort eingerichtet (sie laufen auch bei ausgeschaltetem PC; das Aufräumen des Gedächtnisses Di–Sa um 2:00). Für auf diesem PC eingerichtete Läufe muss die App geöffnet und der PC wach bleiben. Das Aufräumen des Gedächtnisses wird nur in der Cloud eingerichtet; geht das nicht, läuft es nicht von selbst: Bitten Sie mit „記憶整理をして“ („räume das Gedächtnis auf“). In ChatGPT und Codex landet jeder Lauf im selben Chat.
 
 | Regelmäßiger Lauf | Standardtag und -zeit | Was er tut |
 |---|---|---|
@@ -174,7 +174,7 @@ Am Ende der Ersteinrichtung wird die folgende Liste mit Nummern angezeigt. Sie w
 - **Das Gespräch wird nicht angehalten**: Die Hooks beim Sitzungsstart und die Skripte sind so gebaut, dass sie das Gespräch bei keinem Fehler anhalten
 - **Jedes Thema wird gemerkt**: Arbeit, Lernen und Privatleben gleichermaßen. Sensibles kommt in einen eigenen Ordner wie `private/`; „das nicht merken“ / „vergiss es“ und die Einstellungen für nicht aufzuzeichnende Ordner und Wörter werden respektiert
 - **Regeln gehören nicht ins Gedächtnis, und riskante Aktionen werden direkt vor dem Ausführen eines Werkzeugs geprüft**: Die für alle geltenden Regeln, etwa Rückfrage vor unumkehrbaren Aktionen, bringt das Plugin mit. Ihre eigenen Regeln, etwa an wen E-Mails gehen dürfen, gehören in die Einstellungen (Anweisungen) der App. Auf einem PC blockiert ein Hook oder fragt nach, bevor ein MCP-Werkzeug (E-Mail, Kalender usw.) läuft (Claude Code, Codex, Cursor; eine Leitplanke, keine vollständige Sicherheitsgrenze)
-- **Im Gedächtnisordner liegen nur Aufzeichnungen und Dokumente**: kein Code (Skripte oder Programme). Auch selbst erstellte Skills gehören nicht hinein, sondern an den Skill-Speicherort Ihres PCs
+- **Im Gedächtnisordner liegen nur Aufzeichnungen und Dokumente**: kein Code (Skripte oder Programme). Auch selbst erstellte Skills gehören nicht hinein, sondern an den Skill-Speicherort Ihres PCs. Unterlagen wie Excel- oder PDF-Dateien kommen nicht hinein; nur ihr Speicherort wird gemerkt
 
 Maßgeblich für die Regeln ist `rules/AGENTS.md`.
 
@@ -197,9 +197,9 @@ Das ist die Standardaufteilung, die die Ersteinrichtung anlegt. Die Namen lassen
 | `review-notes.md` | Widersprüche, Prüfpunkte und Vorschläge, die das abendliche Aufräumen gefunden hat. Ungeklärtes wird morgens erfragt |
 | `goal.md` | Liste der Ziele (maßgeblich für Zahlen und Fristen) |
 | `tasks.md` | Aufgaben der Nutzerin oder des Nutzers (der Agent schreibt sie nicht eigenmächtig um) |
-| `diary/` | Aufzeichnung pro Tag (Zusammenfassung und Abschnitt „Protokoll“). Quelle des Gelernten |
+| `diary/YYYY/MM/` | Aufzeichnung pro Tag (Zusammenfassung und Abschnitt „Protokoll“). Quelle des Gelernten |
 | `profile/` | Arbeitsbezogenes über die Person (Arbeitsweise, Vorlieben, Arbeitsstil, beteiligte Personen); bestätigte Entscheidungskriterien stehen in `principles.md` |
-| `work/` | Erkenntnisse aus der Arbeit, Vorgänge, Besprechungen (auch das Lernprotokoll für Zertifizierungen). Jeder Vorgang hat `projects/<Name>/` mit `context.md` (Kontext) und `rules.md` (Regeln des Vorgangs) |
+| `work/` | Erkenntnisse aus der Arbeit, Vorgänge, Besprechungen (auch das Lernprotokoll für Zertifizierungen). Jeder Vorgang hat `projects/<Name>/` mit `context.md` (aktueller Stand), `history/` (Verlauf) und `rules.md` (Regeln des Vorgangs) |
 | `research/` | Recherchen |
 | `.agent/` | Interne Dateien, die die Werkzeuge anlegen (Sicherungen, Zustand des Aufräumens usw.). Ein versteckter Ordner, den man nicht anfassen muss. Wird bei Bedarf angelegt |
 

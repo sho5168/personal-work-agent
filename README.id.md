@@ -158,7 +158,7 @@ Apa pun pintu masuknya, satu hook saat sesi dimulai membaca folder memori Anda, 
 
 ### Eksekusi berkala bawaan
 
-Di akhir pengaturan awal, daftar di bawah ditampilkan dengan nomor. Anda cukup memilih nomor; jam dan frekuensi bisa diubah nanti (katakan "ubah eksekusi berkala saya"). Jika aplikasi Anda punya eksekusi berkala di cloud, pendaftaran dilakukan di sana lebih dulu (tetap berjalan meski PC mati; perapian memori Selasa–Sabtu pukul 2:00). Untuk yang didaftarkan di PC ini, aplikasi harus tetap terbuka dan PC tetap menyala. Perapian memori hanya didaftarkan di cloud; jika tidak bisa, ia tidak berjalan otomatis, jadi mintalah "記憶整理をして" ("rapikan memori").
+Di akhir pengaturan awal, daftar di bawah ditampilkan dengan nomor. Anda cukup memilih nomor; jam dan frekuensi bisa diubah nanti (katakan "ubah eksekusi berkala saya"). Jika aplikasi Anda punya eksekusi berkala di cloud, pendaftaran dilakukan di sana lebih dulu (tetap berjalan meski PC mati; perapian memori Selasa–Sabtu pukul 2:00). Untuk yang didaftarkan di PC ini, aplikasi harus tetap terbuka dan PC tetap menyala. Perapian memori hanya didaftarkan di cloud; jika tidak bisa, ia tidak berjalan otomatis, jadi mintalah "記憶整理をして" ("rapikan memori"). Di ChatGPT dan Codex, setiap kali jalan hasilnya masuk ke chat yang sama.
 
 | Eksekusi berkala | Hari dan jam bawaan | Yang dilakukan |
 |---|---|---|
@@ -174,7 +174,7 @@ Di akhir pengaturan awal, daftar di bawah ditampilkan dengan nomor. Anda cukup m
 - **Tidak menghentikan percakapan**: hook awal sesi dan skrip dibuat agar tidak menghentikan percakapan pada kegagalan apa pun
 - **Semua topik diingat**: pekerjaan, pembelajaran, dan kehidupan pribadi. Yang sensitif masuk ke folder khusus seperti `private/`; "jangan ingat ini" / "lupakan" dan pengaturan folder serta kata yang tidak dicatat dihormati
 - **Aturan tidak disimpan di memori, dan operasi berisiko diperiksa tepat sebelum alat dijalankan**: plugin membawa aturan yang berlaku untuk semua orang, seperti konfirmasi sebelum tindakan yang tidak bisa dibatalkan. Aturan pribadi Anda, seperti siapa yang boleh dikirimi email, ditulis di preferensi (instruksi) aplikasi. Di PC, hook memblokir atau meminta konfirmasi sebelum alat MCP (email, kalender, dll.) berjalan (Claude Code, Codex, Cursor; ini pagar pengaman, bukan batas keamanan penuh)
-- **Folder memori hanya berisi catatan dan dokumen**: tanpa kode (skrip atau program). Skill buatan sendiri juga tidak disimpan di sana, melainkan di lokasi skill pada PC Anda
+- **Folder memori hanya berisi catatan dan dokumen**: tanpa kode (skrip atau program). Skill buatan sendiri juga tidak disimpan di sana, melainkan di lokasi skill pada PC Anda. Bahan seperti Excel atau PDF tidak ditaruh di sana; hanya lokasinya yang diingat
 
 Sumber acuan aturan adalah `rules/AGENTS.md`.
 
@@ -197,9 +197,9 @@ Ini tata letak bawaan yang dibuat oleh pengaturan awal. Namanya bisa diubah pada
 | `review-notes.md` | Kontradiksi, hal yang perlu dipastikan, dan usulan yang ditemukan perapian malam. Yang belum selesai ditanyakan pada pagi hari |
 | `goal.md` | Daftar tujuan (sumber acuan angka dan tenggat) |
 | `tasks.md` | Tugas pengguna (agen tidak menulis ulang sembarangan) |
-| `diary/` | Catatan per hari (ringkasan dan bagian "Log"). Menjadi dasar hal yang dipelajari |
+| `diary/YYYY/MM/` | Catatan per hari (ringkasan dan bagian "Log"). Menjadi dasar hal yang dipelajari |
 | `profile/` | Hal tentang pekerjaan pribadi (cara kerja, preferensi, gaya kerja, orang yang terlibat); patokan keputusan yang disetujui ada di `principles.md` |
-| `work/` | Pelajaran kerja, perkara, rapat (catatan belajar sertifikasi juga di sini). Setiap perkara punya `projects/<nama>/` berisi `context.md` (konteks) dan `rules.md` (aturan perkara itu) |
+| `work/` | Pelajaran kerja, perkara, rapat (catatan belajar sertifikasi juga di sini). Setiap perkara punya `projects/<nama>/` berisi `context.md` (keadaan sekarang), `history/` (riwayat) dan `rules.md` (aturan perkara itu) |
 | `research/` | Riset |
 | `.agent/` | Berkas di balik layar yang dibuat oleh alat (cadangan, status perapian, dan lain-lain). Folder tersembunyi yang tidak perlu disentuh pengguna. Dibuat saat digunakan |
 

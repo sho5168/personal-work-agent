@@ -158,7 +158,7 @@ Quel que soit le point d'entrée, un seul hook de démarrage de session lit votr
 
 ### Exécutions planifiées par défaut
 
-À la fin de la configuration initiale, la liste ci-dessous est affichée avec des numéros. Vous ne choisissez que des numéros ; les horaires et la fréquence peuvent être modifiés ensuite (dites « modifie mes exécutions planifiées »). Si votre application propose des exécutions planifiées dans le cloud, elles y sont enregistrées en premier (elles tournent même PC éteint ; le rangement de la mémoire du mardi au samedi à 2:00). Pour celles enregistrées sur ce PC, l'application doit rester ouverte et le PC éveillé. Le rangement de la mémoire est enregistré uniquement dans le cloud ; si ce n’est pas possible, il ne s’exécute pas tout seul : demandez « 記憶整理をして » (« range la mémoire »).
+À la fin de la configuration initiale, la liste ci-dessous est affichée avec des numéros. Vous ne choisissez que des numéros ; les horaires et la fréquence peuvent être modifiés ensuite (dites « modifie mes exécutions planifiées »). Si votre application propose des exécutions planifiées dans le cloud, elles y sont enregistrées en premier (elles tournent même PC éteint ; le rangement de la mémoire du mardi au samedi à 2:00). Pour celles enregistrées sur ce PC, l'application doit rester ouverte et le PC éveillé. Le rangement de la mémoire est enregistré uniquement dans le cloud ; si ce n’est pas possible, il ne s’exécute pas tout seul : demandez « 記憶整理をして » (« range la mémoire »). Dans ChatGPT et Codex, chaque exécution arrive dans la même conversation.
 
 | Exécution planifiée | Jour et heure par défaut | Ce qu'elle fait |
 |---|---|---|
@@ -174,7 +174,7 @@ Quel que soit le point d'entrée, un seul hook de démarrage de session lit votr
 - **Il n'interrompt pas la conversation** : les hooks de début de session et les scripts sont conçus pour ne pas arrêter la conversation, quelle que soit la panne
 - **Tous les sujets sont mémorisés** : travail, apprentissage et vie privée. Le sensible va dans un dossier dédié comme `private/` ; « ne retiens pas ça » / « oublie » et les réglages de dossiers et de mots à ne pas enregistrer sont respectés
 - **Les règles restent hors de la mémoire, et les opérations risquées sont vérifiées juste avant l'exécution d'un outil** : le plugin contient les règles communes à tous, comme demander confirmation avant une action irréversible. Vos propres règles, comme les destinataires autorisés, vont dans les préférences (instructions) de l'application. Sur un PC, un hook bloque ou demande confirmation avant l'exécution d'un outil MCP (e-mail, agenda, etc.) (Claude Code, Codex, Cursor ; un garde-fou, pas une frontière de sécurité complète)
-- **Le dossier mémoire ne contient que des notes et des documents** : pas de code (scripts ou programmes). Vos propres skills n'y vont pas non plus, mais dans l'emplacement des skills de votre PC
+- **Le dossier mémoire ne contient que des notes et des documents** : pas de code (scripts ou programmes). Vos propres skills n'y vont pas non plus, mais dans l'emplacement des skills de votre PC. Les documents comme Excel ou PDF n’y sont pas placés ; seul leur emplacement est mémorisé
 
 La référence des règles est `rules/AGENTS.md`.
 
@@ -197,9 +197,9 @@ C'est l'organisation par défaut créée par la configuration initiale. Les noms
 | `review-notes.md` | Contradictions, points à vérifier et propositions trouvés par le rangement du soir. Ce qui reste non résolu est demandé le matin |
 | `goal.md` | Liste des objectifs (référence pour les chiffres et les échéances) |
 | `tasks.md` | Tâches de l'utilisateur (l'agent ne les réécrit pas de lui-même) |
-| `diary/` | Enregistrement jour par jour (résumé et section « Journal »). Base de ce qui est appris |
+| `diary/YYYY/MM/` | Enregistrement jour par jour (résumé et section « Journal »). Base de ce qui est appris |
 | `profile/` | Ce qui concerne le travail de la personne (façon de travailler, préférences, habitudes, personnes concernées) ; les critères de décision approuvés vont dans `principles.md` |
-| `work/` | Enseignements du travail, dossiers, réunions (le suivi d'étude des certifications s'y trouve aussi). Chaque dossier a `projects/<nom>/` avec `context.md` (contexte) et `rules.md` (règles du dossier) |
+| `work/` | Enseignements du travail, dossiers, réunions (le suivi d'étude des certifications s'y trouve aussi). Chaque dossier a `projects/<nom>/` avec `context.md` (état actuel), `history/` (l’historique) et `rules.md` (règles du dossier) |
 | `research/` | Recherches |
 | `.agent/` | Fichiers internes créés par les outils (sauvegardes, état du rangement, etc.). Dossier caché que l'utilisateur n'a pas besoin de toucher. Créé quand on l'utilise |
 

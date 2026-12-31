@@ -158,7 +158,7 @@ Seja qual for a entrada, um único hook de início de sessão lê a sua pasta de
 
 ### Execuções periódicas padrão
 
-No fim da configuração inicial, a lista abaixo é mostrada com números. Você só escolhe números; horários e frequência podem ser mudados depois (diga «mude minhas execuções periódicas»). Se o seu app tiver execuções periódicas na nuvem, elas são registradas lá primeiro (rodam com o PC desligado; a organização da memória de terça a sábado às 2:00). Para as registradas neste PC, o app precisa ficar aberto e o PC acordado. A organização da memória é registrada só na nuvem; se não for possível, ela não roda sozinha: peça "記憶整理をして" ("arrume a memória").
+No fim da configuração inicial, a lista abaixo é mostrada com números. Você só escolhe números; horários e frequência podem ser mudados depois (diga «mude minhas execuções periódicas»). Se o seu app tiver execuções periódicas na nuvem, elas são registradas lá primeiro (rodam com o PC desligado; a organização da memória de terça a sábado às 2:00). Para as registradas neste PC, o app precisa ficar aberto e o PC acordado. A organização da memória é registrada só na nuvem; se não for possível, ela não roda sozinha: peça "記憶整理をして" ("arrume a memória"). No ChatGPT e no Codex, cada execução chega no mesmo chat.
 
 | Execução periódica | Dia e horário padrão | O que faz |
 |---|---|---|
@@ -174,7 +174,7 @@ No fim da configuração inicial, a lista abaixo é mostrada com números. Você
 - **Não interrompe a conversa**: os hooks de início de sessão e os scripts são feitos para não interromper a conversa em nenhuma falha
 - **Qualquer assunto é memorizado**: trabalho, aprendizado e vida pessoal. O sensível vai para uma pasta dedicada como `private/`; "não lembre disso" / "esqueça" e as configurações de pastas e palavras que não se registram são respeitadas
 - **As regras ficam fora da memória, e operações arriscadas são verificadas logo antes de uma ferramenta rodar**: o plugin traz as regras comuns a todos, como confirmar antes de ações irreversíveis. Suas próprias regras, como para quem se pode enviar e-mail, vão nas preferências (instruções) do aplicativo. Em um PC, um hook bloqueia ou pede confirmação antes de uma ferramenta MCP (e-mail, agenda etc.) rodar (Claude Code, Codex, Cursor; é uma proteção, não uma fronteira de segurança completa)
-- **Na pasta de memória só entram registros e documentos**: nada de código (scripts ou programas). As skills que você criar também não ficam nela, e sim no local de skills do seu PC
+- **Na pasta de memória só entram registros e documentos**: nada de código (scripts ou programas). As skills que você criar também não ficam nela, e sim no local de skills do seu PC. Materiais como Excel ou PDF não ficam lá; só se lembra onde estão
 
 A fonte de referência das regras é `rules/AGENTS.md`.
 
@@ -197,9 +197,9 @@ A fonte de referência das regras é `rules/AGENTS.md`.
 | `review-notes.md` | Contradições, verificações e propostas encontradas pela organização da noite. O que está sem resolução é perguntado de manhã |
 | `goal.md` | Lista de metas (fonte de referência de números e prazos) |
 | `tasks.md` | Tarefas do usuário (o agente não as reescreve por conta própria) |
-| `diary/` | Registro por dia (resumo e seção «Registro»). É a base do que se aprende |
+| `diary/YYYY/MM/` | Registro por dia (resumo e seção «Registro»). É a base do que se aprende |
 | `profile/` | O que diz respeito ao trabalho da pessoa (jeito de trabalhar, preferências, rotina, pessoas com quem se relaciona); os critérios de decisão aprovados ficam em `principles.md` |
-| `work/` | Aprendizados do trabalho, casos, reuniões (o registro de estudo de certificações também fica aqui). Cada caso tem `projects/<nome>/` com `context.md` (contexto) e `rules.md` (regras do caso) |
+| `work/` | Aprendizados do trabalho, casos, reuniões (o registro de estudo de certificações também fica aqui). Cada caso tem `projects/<nome>/` com `context.md` (estado atual), `history/` (o que já aconteceu) e `rules.md` (regras do caso) |
 | `research/` | Pesquisas |
 | `.agent/` | Arquivos internos criados pelas ferramentas (backup, estado da organização etc.). É uma pasta oculta que o usuário não precisa tocar. É criada quando usada |
 
