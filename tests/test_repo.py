@@ -207,7 +207,8 @@ class BriefingSkill(unittest.TestCase):
         for name in ('skill-proposal',):
             with self.subTest(name=name):
                 self.assertIn(guide, self.read('skills/%s/SKILL.md' % name))
-        self.assertIn('手順5（入れたあと）か手順4（見送り）', self.read('skills/briefing/SKILL.md'))
+        self.assertIn('`skill-dev` の「スキル提案から来たとき」', self.read('skills/briefing/SKILL.md'))
+        self.assertIn('## スキル提案から来たとき', self.read('skills/skill-dev/SKILL.md'))
         self.assertIn('`[不満]` か `[訂正]`', self.read('rules/AGENTS.md'))
         self.assertIn('[不満]', self.read('scripts/memory_extension.py'))
         self.assertIn('briefing の手順で今日の予定を作って届けて', self.read('docs/scheduling.md'))
