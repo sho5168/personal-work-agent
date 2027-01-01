@@ -288,7 +288,7 @@ Diferenças:
   - Desenvolvimento de skills: `skill-dev`, `skill-review` · `skill-test`, modelo `skill-create`
   - Outros: `visualize`
 - `scripts/` — Python para a configuração inicial (`setup.py`), a carga no início da sessão (`memory_boot.py`), a recuperação do diário (`diary_backfill.py`), o gráfico semanal de uso de IA (`ai_usage.py`), a busca etc. A localização da pasta de memória e os nomes das pastas são lidos da configuração por `scripts/work_config.py`
-- Também em `scripts/`: busca na memória do projeto e verificação de contradições (`recall_project.py`), criação e listagem de pastas de caso com `context.md` e `rules.md` (`project_folder.py`)
+- Também em `scripts/`: busca na memória do projeto e verificação de contradições (`recall_project.py`), criação e listagem de pastas de caso com `context.md`, `goal.md` e `principles.md` (`project_folder.py`)
 - `skills/*/references/` — normas detalhadas às quais os procedimentos remetem (organização da memória, aprendizado etc.)
 - `commands/start.md` — comando de barra `/personal-work-agent:start` (iniciar a configuração inicial)
 - `install.sh` · `install.ps1` — instalador de uma linha pelo terminal (adicionar o plugin, configuração inicial, verificação). `scripts/doctor.py` é a verificação
@@ -307,7 +307,7 @@ python3 -X utf8 -m unittest discover -s tests
 
 ## Situação (verificação de funcionamento)
 
-Versão 0.129.0. Repositório público (licença MIT).
+Versão 0.130.0. Repositório público (licença MIT).
 
 **O que funciona** (verificado por testes automáticos. Os testes são executados em Python 3.9 e 3.13 no Linux e em Python 3.13 no Windows)
 

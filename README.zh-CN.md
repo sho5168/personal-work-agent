@@ -199,7 +199,7 @@ codex plugin add personal-work-agent@personal-work-agent
 | `tasks.md` | 用户的任务（智能体不会擅自改写） |
 | `diary/YYYY/MM/` | 每日记录（摘要和"日志"一节）。是学习内容的来源 |
 | `profile/` | 本人的工作情况（做事方式、偏好、工作习惯、相关人员）；认可过的判断标准写在 `principles.md` |
-| `work/` | 工作中的收获、项目、会议（资格证学习记录也在这里）。每个项目有 `projects/<名称>/`，放 `context.md`（当前状态）、`history/`（经过）和 `rules.md`（该项目的规则） |
+| `work/` | 工作中的收获、项目、会议（资格证学习记录也在这里）。每个项目有 `projects/<名称>/`，放 `context.md`（当前状态）、`history/`（经过）、`goal.md`（目标）和 `principles.md`（该项目的规则与取舍） |
 | `research/` | 调研资料 |
 | `.agent/` | 工具生成的幕后文件（备份、整理状态等）。是隐藏文件夹，用户无需触碰。使用时才会创建 |
 
@@ -270,7 +270,7 @@ codex plugin add personal-work-agent@personal-work-agent
 
 ## 状态（运行验证）
 
-版本 0.129.0。公开仓库（MIT 许可证）。
+版本 0.130.0。公开仓库（MIT 许可证）。
 
 ## 许可证
 

@@ -2,7 +2,7 @@
 
 - 業務フォルダは vault_names.business_folder（外側のプラグインの差し込み口 business_root → 表のキー business → ラベルの推定 → work）
 - 案件のフォルダ（<業務フォルダ>/<案件名>/。既定の置き場は <業務フォルダ>/projects/<案件名>/。作るのは project_folder.py）の下の Lessons/（学びノート）と Source-Cards/（原本カード。source_cards.py）が対象
-- 案件のフォルダの context.md（案件の文脈）と rules.md（案件のルール）は、このスクリプトでは引かない。エージェントが直接読む（project_rules の手順文）
+- 案件のフォルダの context.md・goal.md・principles.md は、このスクリプトでは引かない。エージェントが直接読む（project_rules の手順文）
 - search・ask・resolve の JSON の名札は "recall_project/1"（変えない）
 """
 import argparse
@@ -178,14 +178,14 @@ def shell_quote(value):
 def has_projects(vault):
     """案件のフォルダが1つでもあるか。最初の1つで止める。失敗は False。
     - 業務フォルダの直下に、Lessons/ を持つフォルダ
-    - 業務フォルダの projects/<案件名>/ に、context.md か rules.md（既定の案件のフォルダ。scripts/project_folder.py）か、Lessons/ を持つフォルダ"""
+    - 業務フォルダの projects/<案件名>/ に、context.md・goal.md・principles.md（前の版は rules.md）のどれか（既定の案件のフォルダ。scripts/project_folder.py）か、Lessons/ を持つフォルダ"""
     try:
         business = Path(vault) / vault_names.business_folder(Path(vault))
         for child in business.iterdir():
             if child.is_dir() and (child / 'Lessons').is_dir():
                 return True
         for child in (business / 'projects').iterdir():
-            if child.is_dir() and (any((child / name).is_file() for name in ('context.md', 'rules.md'))
+            if child.is_dir() and (any((child / name).is_file() for name in ('context.md', 'goal.md', 'principles.md', 'rules.md'))
                                    or (child / 'Lessons').is_dir()):
                 return True
     except Exception:
@@ -201,7 +201,7 @@ def project_rules():
         text = '%s -X utf8 %s' % (shell_quote(sys.executable or 'python3'), shell_quote(Path(__file__).resolve().with_name(script)))
         return '& ' + text if os.name == 'nt' else text
     command, folder = build('recall_project.py'), build('project_folder.py')
-    return (f'案件が特定できたら、まず <案件>/rules.md（その案件のルール。利用者の決まりの次に従う）と context.md を読む。'
+    return (f'案件が特定できたら、まず <案件>/principles.md（前の版は rules.md。利用者の決まりの次に従う）・goal.md・context.md を読む。'
             f'案件の一覧は {folder} list --json。'
             f'続けて {command} search '
             '--project 案件の相対パス --query 作業名 を実行する。別案件の記憶は混ぜない。'

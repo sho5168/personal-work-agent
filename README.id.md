@@ -199,7 +199,7 @@ Ini tata letak bawaan yang dibuat oleh pengaturan awal. Namanya bisa diubah pada
 | `tasks.md` | Tugas pengguna (agen tidak menulis ulang sembarangan) |
 | `diary/YYYY/MM/` | Catatan per hari (ringkasan dan bagian "Log"). Menjadi dasar hal yang dipelajari |
 | `profile/` | Hal tentang pekerjaan pribadi (cara kerja, preferensi, gaya kerja, orang yang terlibat); patokan keputusan yang disetujui ada di `principles.md` |
-| `work/` | Pelajaran kerja, perkara, rapat (catatan belajar sertifikasi juga di sini). Setiap perkara punya `projects/<nama>/` berisi `context.md` (keadaan sekarang), `history/` (riwayat) dan `rules.md` (aturan perkara itu) |
+| `work/` | Pelajaran kerja, perkara, rapat (catatan belajar sertifikasi juga di sini). Setiap perkara punya `projects/<nama>/` berisi `context.md` (keadaan sekarang), `history/` (riwayat), `goal.md` (tujuan) dan `principles.md` (aturan dan prioritas perkara itu) |
 | `research/` | Riset |
 | `.agent/` | Berkas di balik layar yang dibuat oleh alat (cadangan, status perapian, dan lain-lain). Folder tersembunyi yang tidak perlu disentuh pengguna. Dibuat saat digunakan |
 
@@ -270,7 +270,7 @@ Bisa. Memori Anda berupa berkas di folder Anda sendiri, jadi Anda dapat terus me
 
 ## Status (pemeriksaan operasi)
 
-Versi 0.129.0. Repositori publik (lisensi MIT).
+Versi 0.130.0. Repositori publik (lisensi MIT).
 
 ## Lisensi
 

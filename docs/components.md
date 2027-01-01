@@ -72,7 +72,7 @@
 | vault_check | 記憶関連 | 記憶フォルダの構造の点検（読み取り専用） |
 | vault_frontmatter | 記憶関連 | テーマ別ファイルの冒頭の枠から、種類と関係を読む |
 | vault_graph | 記憶関連 | 関係の地図（graph.json・map.md）を作る |
-| project_folder | 記憶関連 | 案件のフォルダ（context.md・rules.md）を作る・一覧する |
+| project_folder | 記憶関連 | 案件のフォルダ（context.md・goal.md・principles.md）を作る・一覧する |
 | recall_project | 記憶関連 | 案件内の学びと確認事項を探す |
 | project_note_format | 記憶関連 | 案件ノートの書式 |
 | usage_categories | 記憶関連 | 日記のログの分類と、行の読み取り・定期実行の行の見分け（日記を読む部品が共有する） |

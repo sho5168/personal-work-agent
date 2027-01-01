@@ -288,7 +288,7 @@ git clone https://github.com/sho5168/personal-work-agent ~/.cursor/plugins/local
   - 技能開發：`skill-dev`・`skill-review`・`skill-test`，範本 `skill-create`
   - 其他：`visualize`
 - `scripts/` — 首次設定（`setup.py`）・會話開始的載入（`memory_boot.py`）・日記補讀（`diary_backfill.py`）・每週 AI 使用圖（`ai_usage.py`）・搜索等 Python。記憶資料夾的位置和資料夾名稱由 `scripts/work_config.py` 從設定中讀取
-- `scripts/` 裡還有：專案記憶的檢索與矛盾確認（`recall_project.py`）、專案資料夾（`context.md`・`rules.md`）的建立與列表（`project_folder.py`）
+- `scripts/` 裡還有：專案記憶的檢索與矛盾確認（`recall_project.py`）、專案資料夾（`context.md`・`goal.md`・`principles.md`）的建立與列表（`project_folder.py`）
 - `skills/*/references/` — 操作手冊引用的細則（記憶整理・學習等）
 - `commands/start.md` — 斜槓指令 `/personal-work-agent:start`（開始首次設定）
 - `install.sh`・`install.ps1` — 從終端機安裝的一行安裝器（添加外掛・首次設定・檢查）。`scripts/doctor.py` 用於檢查
@@ -307,7 +307,7 @@ python3 -X utf8 -m unittest discover -s tests
 
 ## 狀態（執行驗證）
 
-版本 0.129.0。公開儲存庫（MIT 許可證）。
+版本 0.130.0。公開儲存庫（MIT 許可證）。
 
 **可以執行的部分**（由自動測試驗證。測試在 Linux 的 Python 3.9・3.13 和 Windows 的 Python 3.13 上執行）
 

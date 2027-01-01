@@ -199,7 +199,7 @@ C'est l'organisation par défaut créée par la configuration initiale. Les noms
 | `tasks.md` | Tâches de l'utilisateur (l'agent ne les réécrit pas de lui-même) |
 | `diary/YYYY/MM/` | Enregistrement jour par jour (résumé et section « Journal »). Base de ce qui est appris |
 | `profile/` | Ce qui concerne le travail de la personne (façon de travailler, préférences, habitudes, personnes concernées) ; les critères de décision approuvés vont dans `principles.md` |
-| `work/` | Enseignements du travail, dossiers, réunions (le suivi d'étude des certifications s'y trouve aussi). Chaque dossier a `projects/<nom>/` avec `context.md` (état actuel), `history/` (l’historique) et `rules.md` (règles du dossier) |
+| `work/` | Enseignements du travail, dossiers, réunions (le suivi d'étude des certifications s'y trouve aussi). Chaque dossier a `projects/<nom>/` avec `context.md` (état actuel), `history/` (l’historique), `goal.md` (objectif) et `principles.md` (règles et priorités du dossier) |
 | `research/` | Recherches |
 | `.agent/` | Fichiers internes créés par les outils (sauvegardes, état du rangement, etc.). Dossier caché que l'utilisateur n'a pas besoin de toucher. Créé quand on l'utilise |
 
@@ -270,7 +270,7 @@ Oui. Votre mémoire est faite de fichiers dans votre propre dossier : vous pouve
 
 ## État (vérification du fonctionnement)
 
-Version 0.129.0. Dépôt public (licence MIT).
+Version 0.130.0. Dépôt public (licence MIT).
 
 ## Licence
 
