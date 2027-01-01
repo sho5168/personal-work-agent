@@ -60,14 +60,14 @@ hält Lernstoff und Übungen für Prüfungen fest, damit Sie dort weitermachen, 
 
 ### 🛠️ Skill-Entwicklung
 
-Wenn Sie immer wieder dasselbe verlangen, schlägt er eine Anleitung (Skill) vor; nach Ihrer Freigabe erstellt und testet er sie und nutzt nur, was besteht
+Wenn Sie immer wieder dasselbe verlangen, schlägt er eine Anleitung (Skill) vor; nach Ihrer Freigabe erstellt, prüft und testet er sie und nutzt nur, was besteht
 
 </td>
 <td width="50%" valign="top">
 
 ### 🧠 Gedächtnis
 
-merkt sich Entscheidungen, Vorlieben und Ihre Arbeitsweise in Ihrem eigenen Ordner, sodass Sie nicht jedes Mal von vorn erklären müssen. In Claude Code und Codex am Computer wird außerdem am Ende jeder Antwort geprüft, ob etwas nicht notiert wurde, das Sie nicht ausdrücklich zu merken gebeten haben. Vor Vorschlägen werden Ihre Ziele und die von Ihnen bestätigten Entscheidungskriterien gelesen
+merkt sich Entscheidungen, Vorlieben und Ihre Arbeitsweise in Ihrem eigenen Ordner, sodass Sie nicht jedes Mal von vorn erklären müssen. In Claude Code und Codex am Computer wird außerdem am Ende jeder Antwort geprüft, ob etwas nicht notiert wurde, das Sie nicht ausdrücklich zu merken gebeten haben. Vor Vorschlägen werden Ihre Ziele und die von Ihnen bestätigten Entscheidungskriterien gelesen. Geht es um einen Vorgang, liest er zuerst dessen Ziel und Regeln.
 
 </td>
 </tr>
