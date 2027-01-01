@@ -5,6 +5,7 @@
 ## 0.125.0
 
 - 同梱のスキルを見直して短くした（`tidy-refactor`・`skill-review`・`skill-test`・`work`・`briefing`・`mail-check`・`ai-usage`）。`tidy-refactor` の参照資料（手法の一覧・雛形）は外した。
+- `skill-review` は、書き方の決まりを自分でも持ち、単独で使えるようにした。
 - 既存ユーザーへの影響: なし
 
 ## 0.124.0
