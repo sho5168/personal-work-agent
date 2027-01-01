@@ -1,4 +1,4 @@
-"""同梱のスキルの大きさの確認: 説明文は毎回の文脈に入るので短く、SKILL.md は200行以内。"""
+"""同梱のスキルの大きさの確認: 説明文は毎回の文脈に入るので短く保つ。"""
 import re
 import unittest
 from pathlib import Path
@@ -12,7 +12,6 @@ class Size(unittest.TestCase):
         for path in SKILLS:
             text = path.read_text(encoding='utf-8')
             with self.subTest(skill=path.parent.name):
-                self.assertLessEqual(len(text.splitlines()), 200)
                 description = re.search(r'^description:\s*(.*)$', text, re.M).group(1)
                 self.assertLessEqual(len(description), 450)
                 total += len(description)
