@@ -47,6 +47,7 @@
 | 本人の進め方・好み・働き方・暮らし | `profile/<theme>.md` |
 | 関わる人 | `profile/people.md`（分けるときは `profile/people/<人名>.md`） |
 | 仕事の学び・キャリア | `work/<theme>.md` |
+| 定例・締切 | `work/routine.md` |
 | 案件 | `work/projects/<案件名>/`（`context.md`・`goal.md`・`principles.md`・`history/`・`meetings/`・`Lessons/`） |
 | 会議 | `meetings/YYYY-MM-DD-<題>.md`（案件があれば案件フォルダの中、無ければ `work/` の中） |
 | 調べもの・学びのテーマ | `research/<theme>.md` |
