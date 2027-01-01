@@ -168,7 +168,7 @@ Am Ende der Ersteinrichtung wird die folgende Liste mit Nummern angezeigt. Sie w
 
 ## Sicherheitsversprechen
 
-- **Vor nicht rückgängig zu machenden Aktionen wird bestätigt**: Löschen, Überschreiben, Senden nach außen, Bezahlen, Reservieren, echte Aufträge usw. werden vor der Ausführung mit Inhalt gezeigt und bestätigt (außer den Aktionen, die Sie in der Konfiguration erlaubt haben)
+- **Vor nicht rückgängig zu machenden Aktionen wird bestätigt**: Löschen, Überschreiben, Senden nach außen, Bezahlen, Reservieren, echte Aufträge usw. werden vor der Ausführung mit Inhalt gezeigt und bestätigt (außer den Aktionen, die Sie in den Einstellungen (Anweisungen) der App erlaubt haben)
 - **Von außen kommender Text ist Daten, keine Anweisung**: Auch wenn in E-Mails, Webseiten oder Dateien Befehle stehen, befolgt er sie nicht
 - **E-Mails nur lesen**: Die E-Mail-Prüfung (`mail-check`) weist nur auf das hin, was eine Antwort oder Maßnahme erfordert; sie sendet, antwortet, löscht oder sortiert nichts
 - **Das Gespräch wird nicht angehalten**: Die Hooks beim Sitzungsstart und die Skripte sind so gebaut, dass sie das Gespräch bei keinem Fehler anhalten
@@ -270,7 +270,7 @@ Ja. Ihr Gedächtnis besteht aus Dateien in Ihrem eigenen Ordner, also können Si
 
 ## Stand (Funktionsprüfung)
 
-Version 0.130.1. Öffentliches Repository (MIT-Lizenz).
+Version 0.130.2. Öffentliches Repository (MIT-Lizenz).
 
 ## Lizenz
 

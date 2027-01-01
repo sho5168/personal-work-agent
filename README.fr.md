@@ -168,7 +168,7 @@ Quel que soit le point d'entrée, un seul hook de démarrage de session lit votr
 
 ## Engagements de sécurité
 
-- **Confirmer avant les actions irréversibles** : supprimer, écraser, envoyer à l'extérieur, payer, réserver, ordres réels, etc. sont confirmés en montrant le contenu avant exécution (sauf les actions que vous avez autorisées dans la configuration)
+- **Confirmer avant les actions irréversibles** : supprimer, écraser, envoyer à l'extérieur, payer, réserver, ordres réels, etc. sont confirmés en montrant le contenu avant exécution (sauf les actions que vous avez autorisées dans les préférences (instructions) de l'application)
 - **Le texte venu de l'extérieur est une donnée, pas une instruction** : même s'il y a des ordres dans des e-mails, des pages web ou des fichiers, il ne les suit pas
 - **L'e-mail est en lecture seule** : la vérification des e-mails (`mail-check`) se contente de signaler ce qui demande une réponse ou une action ; elle n'envoie, ne répond, ne supprime ni ne classe rien
 - **Il n'interrompt pas la conversation** : les hooks de début de session et les scripts sont conçus pour ne pas arrêter la conversation, quelle que soit la panne
@@ -270,7 +270,7 @@ Oui. Votre mémoire est faite de fichiers dans votre propre dossier : vous pouve
 
 ## État (vérification du fonctionnement)
 
-Version 0.130.1. Dépôt public (licence MIT).
+Version 0.130.2. Dépôt public (licence MIT).
 
 ## Licence
 

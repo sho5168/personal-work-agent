@@ -34,14 +34,14 @@ Wie die Läufe am Abend und am Morgen angestoßen werden (regelmäßige Ausführ
 
 ![Wie er sich selbst korrigiert: aus Unzufriedenheit werden Vorschläge, und eine genehmigte Fähigkeit wird erst nach bestandenem Test genutzt](images/self-improvement.svg)
 
-Einmal pro Woche durchsucht `skill-proposal` beim nächtlichen Aufräumen die letzten 7 Tage von Tagebuch, Entscheidungsprotokoll und Prüfnotizen nach wiederholten Bitten, Korrekturen und Beschwerden und schlägt genau eines vor: einen neuen eigenen Skill oder eine Korrektur. Wiederholte Bitten werden über die letzten drei Monate gezählt, auch wenn sie anders formuliert sind. Er schlägt nie nur auf Verdacht etwas vor: nur bei etwas, das mindestens zweimal vorkam oder worüber Sie sich deutlich beschwert haben. Der Vorschlag erreicht Sie zu Beginn des nächsten Gesprächs. In Wochen ohne Vorschlag bleibt er still und hält im Tagebuch nur eine Zeile fest, dass er gelaufen ist. In Claude Code und Codex liest er auch die Gesprächsprotokolle auf diesem PC.
+Einmal pro Woche durchsucht `skill-proposal` beim nächtlichen Aufräumen die letzten 7 Tage von Tagebuch und Prüfnotizen nach wiederholten Bitten, Korrekturen und Beschwerden und schlägt genau eines vor: einen neuen eigenen Skill oder eine Korrektur. Wiederholte Bitten werden über die letzten drei Monate gezählt, auch wenn sie anders formuliert sind. Er schlägt nie nur auf Verdacht etwas vor: nur bei etwas, das mindestens zweimal vorkam oder worüber Sie sich deutlich beschwert haben. Der Vorschlag erreicht Sie zu Beginn des nächsten Gesprächs. In Wochen ohne Vorschlag bleibt er still und hält im Tagebuch nur eine Zeile fest, dass er gelaufen ist.
 
-Nach der Genehmigung geht es in dieser Reihenfolge weiter. **Bis der Test bestanden ist, kommt nichts in die Version, die Sie täglich nutzen.**
+Nach der Genehmigung geht es in dieser Reihenfolge weiter. **Ein Skill, der den Test nicht besteht, bleibt nicht.**
 
-1. **Zuerst die Bestehensbedingungen festlegen**: Aus dem Vorfall, der den Vorschlag ausgelöst hat, werden 2 bis 5 Bedingungen der Art „wenn er in dieser Lage so handelt, ist es bestanden“ geschrieben
+1. **Zuerst die Bestehensbedingungen festlegen**: 2 bis 3 Fälle (Anfrage, erfundene Eingabe, erwartetes Ergebnis) werden Ihnen gezeigt, und Sie geben Ihr OK
 2. **Skill erstellen**: Er wird im persönlichen Skill-Ordner dieses PCs unter `<Name>/SKILL.md` erstellt (`skill-create` · `skill-review`)
 3. **Testen**: Er wird einmal mit fiktiven Daten und einem unbenutzten Ausgabeziel ausgeführt, und jede Bedingung wird als bestanden oder nicht bestanden bewertet (`skill-test`). Besteht er nicht, wird nachgebessert und bis zu 2-mal wiederholt; klappt es dann immer noch nicht, wird er verworfen
-4. **In Gebrauch nehmen**: Bei Bestehen kommt er in die tägliche Version und wird im Entscheidungsprotokoll festgehalten
+4. **In Gebrauch nehmen**: Bei Bestehen bleibt er und wird im Entscheidungsprotokoll festgehalten
 5. **Wirkung prüfen**: Ab der folgenden Woche wird im Tagebuch geprüft, ob Beschwerden derselben Art weniger geworden sind. Ändert sich 2 Wochen in Folge nichts, wird vorgeschlagen, ihn zurückzunehmen oder nachzubessern
 
 ### Eigene Skills
@@ -307,7 +307,7 @@ python3 -X utf8 -m unittest discover -s tests
 
 ## Stand (Funktionsprüfung)
 
-Version 0.130.1. Öffentliches Repository (MIT-Lizenz).
+Version 0.130.2. Öffentliches Repository (MIT-Lizenz).
 
 **Was funktioniert** (durch automatische Tests bestätigt. Die Tests laufen unter Linux mit Python 3.9 und 3.13 und unter Windows mit Python 3.13)
 

@@ -34,14 +34,14 @@ Cách kích hoạt các lần chạy buổi tối và buổi sáng (chạy đị
 
 ![Cơ chế tự sửa: phàn nàn thành đề xuất, kỹ năng được duyệt chỉ dùng khi đã qua kiểm thử](images/self-improvement.svg)
 
-Mỗi tuần một lần, trong lúc dọn bộ nhớ ban đêm, `skill-proposal` xem 7 ngày gần nhất của nhật ký, nhật ký quyết định và ghi chú rà soát để tìm yêu cầu lặp lại, chỉnh sửa và phàn nàn, rồi chỉ đề xuất một việc: một skill riêng mới hoặc sửa một skill. Yêu cầu lặp lại được đếm trong ba tháng gần nhất, và cùng một việc nói bằng lời khác được đếm chung. Nó không đề xuất chỉ dựa vào phỏng đoán: chỉ khi việc đó xảy ra ít nhất hai lần, hoặc bạn đã phàn nàn rõ ràng. Đề xuất đến với bạn khi bắt đầu cuộc trò chuyện kế tiếp. Tuần nào không có gì để đề xuất, nó im lặng và để lại một dòng trong nhật ký cho biết đã chạy. Trên Claude Code và Codex, nó còn đọc nhật ký trò chuyện trên máy tính này.
+Mỗi tuần một lần, trong lúc dọn bộ nhớ ban đêm, `skill-proposal` xem 7 ngày gần nhất của nhật ký và ghi chú rà soát để tìm yêu cầu lặp lại, chỉnh sửa và phàn nàn, rồi chỉ đề xuất một việc: một skill riêng mới hoặc sửa một skill. Yêu cầu lặp lại được đếm trong ba tháng gần nhất, và cùng một việc nói bằng lời khác được đếm chung. Nó không đề xuất chỉ dựa vào phỏng đoán: chỉ khi việc đó xảy ra ít nhất hai lần, hoặc bạn đã phàn nàn rõ ràng. Đề xuất đến với bạn khi bắt đầu cuộc trò chuyện kế tiếp. Tuần nào không có gì để đề xuất, nó im lặng và để lại một dòng trong nhật ký cho biết đã chạy.
 
-Sau khi được duyệt, quy trình tiến hành theo thứ tự sau. **Cho đến khi vượt qua kiểm thử, nó không được đưa vào phiên bản bạn dùng hằng ngày.**
+Sau khi được duyệt, quy trình tiến hành theo thứ tự sau. **Skill không vượt qua kiểm thử thì không được giữ lại.**
 
-1. **Định ra điều kiện đạt trước**: từ sự việc làm nảy sinh đề xuất, viết 2 đến 5 điều kiện dạng "trong tình huống này nếu hoạt động như thế này thì đạt"
+1. **Định ra điều kiện đạt trước**: đưa bạn xem 2–3 trường hợp (yêu cầu, dữ liệu đầu vào giả, kết quả mong đợi) để bạn đồng ý
 2. **Tạo skill**: tạo trong thư mục skill cá nhân của máy này, tại `<tên>/SKILL.md` (`skill-create` · `skill-review`)
 3. **Kiểm thử**: chạy một lần với dữ liệu giả và nơi xuất chưa dùng, rồi chấm từng điều kiện là đạt hay không đạt (`skill-test`). Nếu không đạt thì sửa và làm lại tối đa 2 lần, vẫn không được thì bỏ qua
-4. **Bắt đầu dùng**: nếu đạt thì đưa vào phiên bản dùng hằng ngày và ghi vào nhật ký quyết định
+4. **Bắt đầu dùng**: nếu đạt thì giữ lại để dùng và ghi vào nhật ký quyết định
 5. **Kiểm tra xem có hiệu quả không**: từ tuần sau, xem trong nhật ký những phàn nàn cùng loại có giảm không. Nếu 2 tuần liền không đổi, đề xuất khôi phục hoặc sửa lại
 
 ### Skill riêng của bạn
@@ -307,7 +307,7 @@ python3 -X utf8 -m unittest discover -s tests
 
 ## Tình trạng (xác nhận hoạt động)
 
-Phiên bản 0.130.1. Kho mã công khai (giấy phép MIT).
+Phiên bản 0.130.2. Kho mã công khai (giấy phép MIT).
 
 **Những phần chạy được** (đã xác nhận bằng kiểm thử tự động. Kiểm thử chạy trên Python 3.9 và 3.13 của Linux và Python 3.13 của Windows)
 

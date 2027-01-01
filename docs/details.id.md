@@ -34,14 +34,14 @@ Cara memicu eksekusi malam dan pagi (eksekusi berkala aplikasi desktop Claude, C
 
 ![Cara memperbaiki diri: keluhan menjadi usulan, dan skill yang disetujui baru dipakai setelah lulus tes](images/self-improvement.svg)
 
-Seminggu sekali, saat merapikan memori di malam hari, `skill-proposal` memeriksa buku harian, log keputusan, dan catatan tinjauan 7 hari terakhir untuk mencari permintaan berulang, koreksi, dan keluhan, lalu mengusulkan satu hal saja: skill baru milik Anda atau perbaikan sebuah skill. Permintaan berulang dihitung dalam tiga bulan terakhir, dan pekerjaan yang sama dengan kata berbeda dihitung bersama. Ia tidak mengusulkan hanya dari dugaan: hanya untuk hal yang terjadi minimal dua kali, atau yang jelas Anda keluhkan. Usulan sampai di awal percakapan berikutnya. Pada minggu tanpa usulan ia diam dan menulis satu baris di buku harian bahwa ia sudah berjalan. Di Claude Code dan Codex ia juga membaca log percakapan di PC ini.
+Seminggu sekali, saat merapikan memori di malam hari, `skill-proposal` memeriksa buku harian dan catatan tinjauan 7 hari terakhir untuk mencari permintaan berulang, koreksi, dan keluhan, lalu mengusulkan satu hal saja: skill baru milik Anda atau perbaikan sebuah skill. Permintaan berulang dihitung dalam tiga bulan terakhir, dan pekerjaan yang sama dengan kata berbeda dihitung bersama. Ia tidak mengusulkan hanya dari dugaan: hanya untuk hal yang terjadi minimal dua kali, atau yang jelas Anda keluhkan. Usulan sampai di awal percakapan berikutnya. Pada minggu tanpa usulan ia diam dan menulis satu baris di buku harian bahwa ia sudah berjalan.
 
-Setelah disetujui, proses berjalan dengan urutan berikut. **Sebelum lolos uji, tidak dimasukkan ke versi yang Anda pakai sehari-hari.**
+Setelah disetujui, proses berjalan dengan urutan berikut. **Skill yang tidak lolos uji tidak disimpan.**
 
-1. **Tentukan dulu syarat lolos**: dari kejadian yang melatarbelakangi usulan, ditulis 2 sampai 5 syarat berbentuk "dalam situasi ini, jika bertindak seperti ini maka lolos"
+1. **Tentukan dulu syarat lolos**: 2–3 kasus (permintaan, masukan fiktif, hasil yang diharapkan) ditunjukkan kepada Anda untuk disetujui
 2. **Membuat skill**: dibuat di folder skill pribadi PC ini, pada `<nama>/SKILL.md` (`skill-create` · `skill-review`)
 3. **Menguji**: dijalankan sekali dengan data fiktif dan tujuan keluaran yang tidak dipakai, lalu setiap syarat diberi nilai lolos atau tidak lolos (`skill-test`). Jika tidak lolos, diperbaiki dan diulang paling banyak 2 kali; jika tetap gagal, dilewatkan
-4. **Mulai dipakai**: jika lolos, dimasukkan ke versi pemakaian sehari-hari dan dicatat di log keputusan
+4. **Mulai dipakai**: jika lolos, skill tetap dipakai dan dicatat di log keputusan
 5. **Memastikan efeknya**: mulai minggu berikutnya, dicek di buku harian apakah keluhan sejenis berkurang. Jika 2 minggu berturut-turut tidak berubah, diusulkan untuk mengembalikan atau memperbaikinya
 
 ### Skill khusus milik Anda
@@ -307,7 +307,7 @@ python3 -X utf8 -m unittest discover -s tests
 
 ## Status (pemeriksaan operasi)
 
-Versi 0.130.1. Repositori publik (lisensi MIT).
+Versi 0.130.2. Repositori publik (lisensi MIT).
 
 **Yang berjalan** (dipastikan dengan uji otomatis. Uji berjalan di Python 3.9 dan 3.13 pada Linux dan Python 3.13 pada Windows)
 

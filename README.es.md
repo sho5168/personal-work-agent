@@ -168,7 +168,7 @@ Al final de la configuración inicial se muestra esta lista con números. Solo e
 
 ## Promesas de seguridad
 
-- **Confirmar antes de acciones irreversibles**: borrar, sobrescribir, enviar al exterior, pagar, reservar, órdenes reales, etc. se confirman mostrando el contenido antes de ejecutarlas (salvo las acciones que permitas en la configuración)
+- **Confirmar antes de acciones irreversibles**: borrar, sobrescribir, enviar al exterior, pagar, reservar, órdenes reales, etc. se confirman mostrando el contenido antes de ejecutarlas (salvo las acciones que permitas en las preferencias (instrucciones) de la aplicación)
 - **El texto que viene de fuera es dato, no instrucción**: aunque haya órdenes dentro de correos, páginas web o archivos, no las sigue
 - **El correo es solo de lectura**: la revisión de correo (`mail-check`) solo avisa de lo que requiere respuesta o atención; no envía, responde, borra ni clasifica
 - **No interrumpe la conversación**: los hooks de inicio de sesión y los scripts están hechos para no detener la conversación ante ningún fallo
@@ -270,7 +270,7 @@ Sí. Tu memoria son archivos en tu propia carpeta, así que puedes seguir usando
 
 ## Estado (comprobación de funcionamiento)
 
-Versión 0.130.1. Repositorio público (licencia MIT).
+Versión 0.130.2. Repositorio público (licencia MIT).
 
 ## Licencia
 

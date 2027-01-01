@@ -46,17 +46,17 @@
 | 案件の原本カード（`scripts/source_cards.py` と、案件の検索の `source_cards`）。登録する手順がどのスキルにも無かった。原本の横の要約カード（記憶整理が作る）は残る （upkeep: removed-source-cards） | 案件の `Source-Cards/` に自分で置いたファイルは残る。案件の検索の結果には出なくなる | 0.69.0 |
 | タスク一覧（`tasks.md`）が記憶フォルダに無い状態を、読むときは「タスク0件」として扱う（`task_board.py --list`・`--query`・`--due today`。何も作らない）。0.40.0 より前の版は初回設定で作らなかったため、既存の記憶フォルダには無いことがある。無いときだけ、更新のあとの自動の直し（移行の段 `0004-starter-files`）が空の一覧を作る（既にあるファイルは読みも書きもしない。エージェントが利用者の一覧を書き換えない約束は、この作成には当たらない。空の新規作成だけ） （upkeep: task-list-created） | `scripts/task_memory.py`（`snapshot` の `missing_ok`・`EMPTY_TEXT`）・`scripts/memory_extension.py`（`starter_files`）・`scripts/migrate.py` | 0.40.0 | 未定（既存の記憶フォルダに空の一覧が行き渡ってから。読む側の「無いときは0件」は残してよい） |
 | 記憶フォルダの `skills/` に残る自作スキル（0.87 までの置き場）。自動では動かさず、移すかを尋ねる（upkeep: removed-vault-skills） | `scripts/work_skills.py`（`move_notice`） | 0.88.0 | 未定（残っている人がいなくなってから） |
-| 業務スキルの監査（`audit-skill-run`・監査係 `pwa-auditor`・監査のフックと `audit_gate.py`・`audit_skills.py`・`audit_agent.py`）。代わりに、複雑なタスクは役割ごとのスキルに分ける（`skill-template`） （upkeep: removed-audit） | 設定の節「監査する業務スキル（audit）」とスキルの `audit` の印は、読まないだけで残ってよい。Codex に写した監査係は、写したままなら控え（`<Codex の場所>/personal-work-agent/backups/`）へ移し、自分で直したものは残す。専用スキルに `audit-skill-run` を呼ぶ行が残っていれば、版が変わった最初の会話で知らせる（自動では書き換えない） | 0.72.0 |
+| 業務スキルの監査（`audit-skill-run`・監査係 `pwa-auditor`・監査のフックと `audit_gate.py`・`audit_skills.py`・`audit_agent.py`）。代わりに、複雑なタスクは役割ごとのスキルに分ける（`skill-create`） （upkeep: removed-audit） | 設定の節「監査する業務スキル（audit）」とスキルの `audit` の印は、読まないだけで残ってよい。Codex に写した監査係は、写したままなら控え（`<Codex の場所>/personal-work-agent/backups/`）へ移し、自分で直したものは残す。専用スキルに `audit-skill-run` を呼ぶ行が残っていれば、版が変わった最初の会話で知らせる（自動では書き換えない） | 0.72.0 |
 | 手順書 `study-input`・`study-practice`・`memory-index`・`work-organize`。代わりに `study`・`memory-conventions`・`work` （upkeep: merged-skills） | 旧い名前で頼んでも、同じ中身の手順書を使えばよい。専用スキルの文章は書き換えない | 0.78.0 |
 | 手順書 `skill-architecture`。代わりに `skill-structure` （upkeep: renamed-skill-structure） | 旧い名前で頼んでも、同じ中身の手順書を使えばよい。専用スキルの文章は書き換えない | 0.79.0 |
-| 手順書 `skill-harness`。縛りの強さの見直しは `skill-structure` が持つ （upkeep: merged-skill-harness） | 専用スキルに旧い名前が残っていても、そのままでよい（読み込みに影響しない） | 0.113.0 |
+| 手順書 `skill-harness`。縛りの強さの見直しは `skill-review` が持つ （upkeep: merged-skill-harness） | 専用スキルに旧い名前が残っていても、そのままでよい（読み込みに影響しない） | 0.113.0 |
 | 手順書 `skill-template`・`skill-structure`。代わりに `skill-create`・`skill-review` （upkeep: renamed-skill-create） | 旧い名前で頼んでも、新しい名前の手順書を使えばよい。専用スキルの文章は書き換えない | 0.122.0 |
 | 手順書 `agent-core`。約束は指揮（`rules/AGENTS.md`）の「守ること」、日記の不満・訂正の印の付け方は `memory-conventions` （upkeep: removed-agent-core） | 専用スキルや設定の見出しに旧い名前が残っていても、そのままでよい（読み込みに影響しない） | 0.100.0 |
 | 前の版の `archive/`（記憶フォルダの退避先）。作るのはやめた。すでにあるものは、想起・点検・競合の確認から今までどおり外し、`archive/skill-tests/` の試験の記録は読み続ける（upkeep: removed-archive-folder） | `scripts/vault_names.py`（`アーカイブフォルダ`） | 0.94.0 | 未定（利用者の `archive/` が残らなくなってから） |
 | 記憶整理の最後の「古い定期実行の会話の片づけ」（Claude デスクトップの Code タブ。記憶整理がクラウドだけになり、ほぼ動かなくなった） （upkeep: removed-run-chat-cleanup） | 設定の欄「古い定期実行の会話のアーカイブ」「残す日数」は読まないだけで残ってよい。古い実行の会話は、アプリで手でアーカイブする | 0.95.0 |
 | 記憶フォルダの設定ファイル（`settings.md`）で許可を増やすこと（予定の権限・メールの権限と宛先・タスク管理ファイルの例外ルール） （upkeep: removed-settings-permissions） | 利用者ごとの決まりはアプリの好み設定に書く。設定に残った節は読まないだけで消さない | 0.120.0 |
 | 記憶の要点を写した `.agent/boot.md`（フックの無い入口向け）と `memory_boot.py --write-file`。入口は目次の先頭の2節にした。自動で作った `boot.md` は、移行の段 `0007-entry-in-index` が控えを取って目次への案内に置き換える（古い好み設定の一行でも目次にたどり着く） （upkeep: removed-boot-file） | 手書きの `boot.md` は変えない（読まれ続けるので、要らなければ利用者が消すか、好み設定の一行を直す） | 0.96.0 |
-| 手順書 `work-setup`。代わりに `setup` の「仕事の設定」 （upkeep: merged-work-setup） | 「続けて設定する」などの言い方は `setup` が受ける。専用スキルに旧い名前が残っていても、そのままでよい | 0.117.0 |
+| 手順書 `work-setup`。代わりに `setup` の「仕事の設定」 （upkeep: merged-work-setup） | 「続けて設定する」などの言い方は `setup` が受ける。専用スキルに旧い名前が残っていても、そのままでよい | 0.116.0 |
 
 ## 外した入口
 

@@ -168,7 +168,7 @@ No fim da configuração inicial, a lista abaixo é mostrada com números. Você
 
 ## Promessas de segurança
 
-- **Confirmar antes de ações irreversíveis**: apagar, sobrescrever, enviar para fora, pagar, reservar, ordens reais etc. são confirmados mostrando o conteúdo antes de executar (exceto as ações que você permitir na configuração)
+- **Confirmar antes de ações irreversíveis**: apagar, sobrescrever, enviar para fora, pagar, reservar, ordens reais etc. são confirmados mostrando o conteúdo antes de executar (exceto as ações que você permitir nas preferências (instruções) do aplicativo)
 - **Texto que vem de fora é dado, não instrução**: mesmo que haja ordens dentro de e-mails, páginas da web ou arquivos, ele não as segue
 - **E-mail só de leitura**: a verificação de e-mail (`mail-check`) apenas avisa o que exige resposta ou providência; não envia, não responde, não apaga nem organiza
 - **Não interrompe a conversa**: os hooks de início de sessão e os scripts são feitos para não interromper a conversa em nenhuma falha
@@ -270,7 +270,7 @@ Sim. Sua memória são arquivos na sua própria pasta, então você pode continu
 
 ## Situação (verificação de funcionamento)
 
-Versão 0.130.1. Repositório público (licença MIT).
+Versão 0.130.2. Repositório público (licença MIT).
 
 ## Licença
 
