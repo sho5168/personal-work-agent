@@ -2,6 +2,11 @@
 
 新しい版が上。各版に「既存ユーザーへの影響」を1行書く（`なし` / `自動で移行` / `操作が必要（…）`）。書き方は `CONTRIBUTING.md`、形式を変えたときの移行は `docs/migrations.md`）。0.22.0 以前は git の履歴から短くまとめ直したもの。
 
+## 0.126.0
+
+- 記憶の読み書き（`memory-conventions`）と初回設定の手順書から、重なる説明を省いた。
+- 既存ユーザーへの影響: なし
+
 ## 0.125.0
 
 - 同梱のスキルを見直して短くした（`tidy-refactor`・`skill-review`・`skill-test`・`work`・`briefing`・`mail-check`・`ai-usage`）。`tidy-refactor` の参照資料（手法の一覧・雛形）は外した。
