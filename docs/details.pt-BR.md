@@ -39,7 +39,7 @@ Uma vez por semana, ao organizar a memória à noite, o `skill-proposal` revisa 
 Depois de aprovada, o processo segue nesta ordem. **Até passar no teste, não entra na versão que você usa no dia a dia.**
 
 1. **Definir antes os critérios de aprovação**: a partir do ocorrido que originou a proposta, são escritos de 2 a 5 critérios do tipo «se nesta situação ele agir assim, está aprovado»
-2. **Criar a skill**: é criada na pasta de skills pessoais deste PC, em `<nome>/SKILL.md` (`skill-template` · `skill-structure`)
+2. **Criar a skill**: é criada na pasta de skills pessoais deste PC, em `<nome>/SKILL.md` (`skill-create` · `skill-review`)
 3. **Testar**: executa-se uma vez com dados fictícios e um destino de saída que não esteja em uso, e cada critério é marcado como aprovado ou reprovado (`skill-test`). Se não passar, corrige-se e repete-se até 2 vezes; se mesmo assim não passar, é descartada
 4. **Começar a usar**: se for aprovada, entra na versão de uso diário e é registrada no registro de decisões
 5. **Verificar se funcionou**: a partir da semana seguinte, verifica-se no diário se as reclamações do mesmo tipo diminuíram. Se não houver mudança por 2 semanas seguidas, propõe-se reverter ou corrigir
@@ -285,7 +285,7 @@ Diferenças:
   - Acompanhamento do trabalho (o destino de conexão do chat, do e-mail e da agenda é escolhido na configuração. Slack e Outlook são apenas um exemplo; também é possível escolher Google Chat, Gmail, Google Agenda etc.): `work`
   - Estudo de certificações: `study`
   - Propostas de habilidades: `skill-proposal` (uma vez por semana ao organizar a memória: uma habilidade nova ou um conserto)
-  - Desenvolvimento de skills: `skill-structure` · `skill-test`, modelo `skill-template`
+  - Desenvolvimento de skills: `skill-review` · `skill-test`, modelo `skill-create`
   - Outros: `visualize`
 - `scripts/` — Python para a configuração inicial (`setup.py`), a carga no início da sessão (`memory_boot.py`), a recuperação do diário (`diary_backfill.py`), o gráfico semanal de uso de IA (`ai_usage.py`), a busca etc. A localização da pasta de memória e os nomes das pastas são lidos da configuração por `scripts/work_config.py`
 - Também em `scripts/`: busca na memória do projeto e verificação de contradições (`recall_project.py`), criação e listagem de pastas de caso com `context.md` e `rules.md` (`project_folder.py`)
@@ -307,7 +307,7 @@ python3 -X utf8 -m unittest discover -s tests
 
 ## Situação (verificação de funcionamento)
 
-Versão 0.121.0. Repositório público (licença MIT).
+Versão 0.122.0. Repositório público (licença MIT).
 
 **O que funciona** (verificado por testes automáticos. Os testes são executados em Python 3.9 e 3.13 no Linux e em Python 3.13 no Windows)
 

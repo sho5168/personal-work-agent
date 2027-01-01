@@ -39,7 +39,7 @@ Une fois par semaine, pendant le rangement de nuit, `skill-proposal` passe en re
 Une fois approuvée, la démarche suit cet ordre. **Tant qu'elle n'a pas réussi le test, elle n'entre pas dans la version que vous utilisez au quotidien.**
 
 1. **Fixer d'abord les critères de réussite** : à partir de l'événement à l'origine de la proposition, on écrit de 2 à 5 critères du type « si, dans cette situation, il agit ainsi, c'est réussi »
-2. **Créer la skill** : elle est créée dans le dossier de skills personnelles de ce PC, sous `<nom>/SKILL.md` (`skill-template` · `skill-structure`)
+2. **Créer la skill** : elle est créée dans le dossier de skills personnelles de ce PC, sous `<nom>/SKILL.md` (`skill-create` · `skill-review`)
 3. **Tester** : on l'exécute une fois avec des données fictives et une destination de sortie inutilisée, et on note chaque critère comme réussi ou échoué (`skill-test`). En cas d'échec, on corrige et on recommence jusqu'à 2 fois ; si cela échoue encore, on abandonne
 4. **Commencer à l'utiliser** : en cas de réussite, elle entre dans la version d'usage quotidien et est consignée dans le journal des décisions
 5. **Vérifier que cela a fonctionné** : à partir de la semaine suivante, on vérifie dans le journal quotidien si les plaintes du même type ont diminué. Si rien ne change pendant 2 semaines de suite, on propose de revenir en arrière ou de corriger
@@ -285,7 +285,7 @@ Différences :
   - Suivi du travail (la destination de connexion du chat, de l'e-mail et de l'agenda se choisit dans la configuration. Slack et Outlook ne sont qu'un exemple ; on peut aussi choisir Google Chat, Gmail, Google Agenda, etc.) : `work`
   - Étude des certifications : `study`
   - Propositions de compétences : `skill-proposal` (une fois par semaine pendant le rangement : une nouvelle compétence ou la correction d'une)
-  - Développement de skills : `skill-structure` · `skill-test`, modèle `skill-template`
+  - Développement de skills : `skill-review` · `skill-test`, modèle `skill-create`
   - Autres : `visualize`
 - `scripts/` — Python pour la configuration initiale (`setup.py`), le chargement au début de la session (`memory_boot.py`), la récupération du journal quotidien (`diary_backfill.py`), le graphique hebdomadaire d'usage de l'IA (`ai_usage.py`), la recherche, etc. L'emplacement du dossier de mémoire et les noms de dossiers sont lus dans la configuration par `scripts/work_config.py`
 - Également dans `scripts/` : recherche dans la mémoire du projet et vérification des contradictions (`recall_project.py`), création et liste des dossiers de projet avec `context.md` et `rules.md` (`project_folder.py`)
@@ -307,7 +307,7 @@ python3 -X utf8 -m unittest discover -s tests
 
 ## État (vérification du fonctionnement)
 
-Version 0.121.0. Dépôt public (licence MIT).
+Version 0.122.0. Dépôt public (licence MIT).
 
 **Ce qui fonctionne** (vérifié par des tests automatiques. Les tests s'exécutent avec Python 3.9 et 3.13 sous Linux et Python 3.13 sous Windows)
 

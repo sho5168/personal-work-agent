@@ -39,7 +39,7 @@
 承認されると、次の順に進む。**テストに通るまで、普段使う版には入れない。**
 
 1. **合格の条件を先に決める**：提案の元になった出来事から、「この場面でこう動けば合格」という条件を2〜5個書く
-2. **スキルを作る**：このPCのスキルの置き場の `<名前>/SKILL.md` に作る（`skill-template`・`skill-structure`）
+2. **スキルを作る**：このPCのスキルの置き場の `<名前>/SKILL.md` に作る（`skill-create`・`skill-review`）
 3. **テストする**：架空のデータと使っていない出力先で1回動かし、条件ごとに合格・不合格を付ける（`skill-test`）。通らなければ直して2回までやり直し、それでも駄目なら見送る
 4. **使い始める**：合格したら普段使う版に入れ、決定ログに記録する
 5. **効いたかを確かめる**：次の週以降、同じ種類の不満が減ったかを日記で確かめる。2週続けて変わらなければ、元に戻すか直すかを提案する
@@ -300,7 +300,7 @@ Cursor を開き直す（またはコマンドで「Developer: Reload Window」�
   - 業務フォロー（チャット・メール・予定の接続先は設定で選ぶ。Slack・Outlook は例の1つで、Google Chat・Gmail・Google カレンダーなども選べる）：`work`
   - 資格学習：`study`
   - スキル提案：`skill-proposal`（記憶整理の中で週1回、専用スキルの新規作成か手直しを1件提案する）
-  - スキル開発：`skill-structure`・`skill-test`、雛形 `skill-template`、整理・リファクタリング `tidy-refactor`
+  - スキル開発：`skill-review`・`skill-test`、雛形 `skill-create`、整理・リファクタリング `tidy-refactor`
   - その他：`visualize`
 - `scripts/` — 初回設定（`setup.py`）・セッション開始の読み込み（`memory_boot.py`）・日記の拾い直し（`diary_backfill.py`）・週次活動レポート（`ai_usage.py`）・案件の記憶検索と矛盾確認（`recall_project.py`）・案件のフォルダ（`context.md`・`rules.md`）の作成と一覧（`project_folder.py`）・検索などの Python。記憶フォルダの場所・フォルダ名は `scripts/work_config.py` が設定から読む
 - `skills/*/references/` — 手順書から参照する細則（記憶の整理・学習など）
@@ -321,7 +321,7 @@ python3 -X utf8 -m unittest discover -s tests
 
 ## 状態（動作確認）
 
-バージョン 0.121.0。公開リポジトリ（MIT ライセンス）。
+バージョン 0.122.0。公開リポジトリ（MIT ライセンス）。
 
 **動くもの**（自動テストで確かめている。テストは Linux の Python 3.9・3.13 と Windows の Python 3.13 で動く）
 
