@@ -52,7 +52,7 @@
 | 仕事の手順・図で説明する | `work`・`visualize` |
 | 専用スキルを提案して育てる | `skill-proposal`・`skill-template`・`skill-test`・`skill-structure`・`tidy-refactor` |
 | 役割と指揮（どの会話でも） | `using-personal-work-agent`（正本は rules/AGENTS.md） |
-- スキルは知識を教えず、形を守らせる（進め方・出力と記録の形・守ること・完了の条件。基準は `skills/skill-template/SKILL.md`）
+- スキルは最低限の決まりだけを書き、あとは推論に任せる（30行ほどが目安。コードは、ミスできない単純作業と、決まりを守れたかの点検だけ。基準は `skills/skill-template/SKILL.md`）
 
 ### 動く場所
 
