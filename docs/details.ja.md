@@ -302,7 +302,7 @@ Cursor を開き直す（またはコマンドで「Developer: Reload Window」�
   - スキル提案：`skill-proposal`（記憶整理の中で週1回、専用スキルの新規作成か手直しを1件提案する）
   - スキル開発：`skill-dev`・`skill-review`・`skill-test`、雛形 `skill-create`、整理・リファクタリング `tidy-refactor`
   - その他：`visualize`
-- `scripts/` — 初回設定（`setup.py`）・セッション開始の読み込み（`memory_boot.py`）・日記の拾い直し（`diary_backfill.py`）・週次活動レポート（`ai_usage.py`）・案件の記憶検索と矛盾確認（`recall_project.py`）・案件のフォルダ（`context.md`・`rules.md`）の作成と一覧（`project_folder.py`）・検索などの Python。記憶フォルダの場所・フォルダ名は `scripts/work_config.py` が設定から読む
+- `scripts/` — 初回設定（`setup.py`）・セッション開始の読み込み（`memory_boot.py`）・日記の拾い直し（`diary_backfill.py`）・週次活動レポート（`ai_usage.py`）・案件の記憶検索と矛盾確認（`recall_project.py`）・案件のフォルダ（`context.md`・`goal.md`・`principles.md`）の作成と一覧（`project_folder.py`）・検索などの Python。記憶フォルダの場所・フォルダ名は `scripts/work_config.py` が設定から読む
 - `skills/*/references/` — 手順書から参照する細則（記憶の整理・学習など）
 - `commands/start.md` — スラッシュコマンド `/personal-work-agent:start`（初回設定を始める）
 - `install.sh`・`install.ps1` — 端末から入れる1行インストーラ（プラグインの追加・初回設定・点検）。`scripts/doctor.py` は点検
@@ -321,7 +321,7 @@ python3 -X utf8 -m unittest discover -s tests
 
 ## 状態（動作確認）
 
-バージョン 0.129.0。公開リポジトリ（MIT ライセンス）。
+バージョン 0.130.0。公開リポジトリ（MIT ライセンス）。
 
 **動くもの**（自動テストで確かめている。テストは Linux の Python 3.9・3.13 と Windows の Python 3.13 で動く）
 

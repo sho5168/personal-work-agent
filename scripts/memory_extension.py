@@ -238,7 +238,7 @@ def prepare_setup(args):
 # ---- setup.py: 雛形 ------------------------------------------------------------
 
 def starter_folders(names):
-    """作るフォルダ [(実名, 雛形のフォルダ名)]。案件のフォルダの置き場（<業務フォルダ>/projects/。案件ごとの context.md・rules.md は project_folder.py が作る）。"""
+    """作るフォルダ [(実名, 雛形のフォルダ名)]。案件のフォルダの置き場（<業務フォルダ>/projects/。案件ごとの md は project_folder.py が作る）。"""
     import vault_names
     try:
         return [('%s/projects' % vault_names.business_folder(None, names), 'projects')]

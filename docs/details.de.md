@@ -288,7 +288,7 @@ Unterschiede:
   - Skill-Entwicklung: `skill-dev`, `skill-review` · `skill-test`, Vorlage `skill-create`
   - Sonstiges: `visualize`
 - `scripts/` — Python für die Ersteinrichtung (`setup.py`), das Laden beim Sitzungsstart (`memory_boot.py`), das Nachtragen des Tagebuchs (`diary_backfill.py`), die wöchentliche KI-Nutzungsgrafik (`ai_usage.py`), Suche usw. Ort und Ordnernamen des Gedächtnisordners liest `scripts/work_config.py` aus der Konfiguration
-- Ebenfalls in `scripts/`: Suche im Projektgedächtnis und Widerspruchsprüfung (`recall_project.py`), Anlegen und Auflisten von Vorgangsordnern mit `context.md` und `rules.md` (`project_folder.py`)
+- Ebenfalls in `scripts/`: Suche im Projektgedächtnis und Widerspruchsprüfung (`recall_project.py`), Anlegen und Auflisten von Vorgangsordnern mit `context.md`, `goal.md` und `principles.md` (`project_folder.py`)
 - `skills/*/references/` — Detailregeln, auf die die Arbeitsanleitungen verweisen (Aufräumen des Gedächtnisses, Lernen usw.)
 - `commands/start.md` — Slash-Befehl `/personal-work-agent:start` (Ersteinrichtung starten)
 - `install.sh` · `install.ps1` — Einzeiler-Installer fürs Terminal (Plugin hinzufügen, Ersteinrichtung, Prüfung). `scripts/doctor.py` ist die Prüfung
@@ -307,7 +307,7 @@ python3 -X utf8 -m unittest discover -s tests
 
 ## Stand (Funktionsprüfung)
 
-Version 0.129.0. Öffentliches Repository (MIT-Lizenz).
+Version 0.130.0. Öffentliches Repository (MIT-Lizenz).
 
 **Was funktioniert** (durch automatische Tests bestätigt. Die Tests laufen unter Linux mit Python 3.9 und 3.13 und unter Windows mit Python 3.13)
 
