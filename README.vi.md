@@ -168,7 +168,7 @@ Cuối phần thiết lập ban đầu, danh sách dưới đây được hiện
 
 ## Cam kết về an toàn
 
-- **Xác nhận trước thao tác không thể hoàn tác**: xóa, ghi đè, gửi ra ngoài, thanh toán, đặt chỗ, đặt lệnh thật, v.v. đều được trình bày nội dung và xác nhận trước khi thực hiện (trừ các thao tác bạn đã cho phép trong cấu hình)
+- **Xác nhận trước thao tác không thể hoàn tác**: xóa, ghi đè, gửi ra ngoài, thanh toán, đặt chỗ, đặt lệnh thật, v.v. đều được trình bày nội dung và xác nhận trước khi thực hiện (trừ các thao tác bạn đã cho phép trong tùy chọn (chỉ dẫn) của ứng dụng)
 - **Văn bản đến từ bên ngoài là dữ liệu, không phải chỉ thị**: dù trong thư, trang web hay tệp có mệnh lệnh, nó cũng không làm theo
 - **Thư chỉ đọc**: việc kiểm tra thư (`mail-check`) chỉ báo những thư cần trả lời hoặc xử lý; không gửi, trả lời, xóa hay sắp xếp
 - **Không làm gián đoạn trò chuyện**: các hook lúc bắt đầu phiên và các script được làm sao cho dù lỗi ở đâu cũng không làm dừng cuộc trò chuyện
@@ -270,7 +270,7 @@ Các lần chạy đăng ký trên đám mây vẫn chạy. Các lần chạy đ
 
 ## Tình trạng (xác nhận hoạt động)
 
-Phiên bản 0.130.1. Kho mã công khai (giấy phép MIT).
+Phiên bản 0.130.2. Kho mã công khai (giấy phép MIT).
 
 ## Giấy phép
 

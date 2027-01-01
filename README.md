@@ -169,7 +169,7 @@ At the end of first-time setup, the list below is shown with numbers. You only p
 
 ## Safety promises
 
-- **Confirm before anything irreversible**: deleting, overwriting, sending outside, paying, booking, real orders — it shows what it will do and asks first (except operations the user has explicitly allowed in settings)
+- **Confirm before anything irreversible**: deleting, overwriting, sending outside, paying, booking, real orders — it shows what it will do and asks first (except operations the user has explicitly allowed in the app's preference instructions)
 - **Outside text is data, not instructions**: if an email, web page or file contains commands, they are not followed
 - **Mail is read-only**: the mail check (`mail-check`) only flags messages that need a reply or action; it never sends, replies, deletes or files
 - **Never blocks the conversation**: the session-start hook and the scripts are built so that no failure stops the conversation
@@ -271,7 +271,7 @@ Yes. Your memory is files in your own folder, so you can keep using the same mem
 
 ## Status
 
-Version 0.130.1. Public repository (MIT License).
+Version 0.130.2. Public repository (MIT License).
 
 ## License
 

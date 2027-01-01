@@ -34,14 +34,14 @@ La façon de déclencher les exécutions du soir et du matin (exécutions pério
 
 ![Comment il se corrige : les insatisfactions deviennent des propositions, et une compétence approuvée n'est utilisée qu'après avoir réussi un test](images/self-improvement.svg)
 
-Une fois par semaine, pendant le rangement de nuit, `skill-proposal` passe en revue les 7 derniers jours du journal, du registre des décisions et des notes de vérification à la recherche de demandes répétées, de corrections et de plaintes, et propose une seule chose : une nouvelle compétence à vous ou la correction d'une. Les demandes répétées sont comptées sur les trois derniers mois, et un même travail demandé avec d'autres mots est compté ensemble. Il ne propose jamais sur une simple supposition : seulement pour ce qui s'est produit au moins deux fois, ou dont vous vous êtes clairement plaint. La proposition vous parvient au début de la conversation suivante. Une semaine sans proposition, il reste silencieux et laisse une ligne dans le journal pour dire qu'il a tourné. Sur Claude Code et Codex, il lit aussi les journaux de conversation de ce PC.
+Une fois par semaine, pendant le rangement de nuit, `skill-proposal` passe en revue les 7 derniers jours du journal et des notes de vérification à la recherche de demandes répétées, de corrections et de plaintes, et propose une seule chose : une nouvelle compétence à vous ou la correction d'une. Les demandes répétées sont comptées sur les trois derniers mois, et un même travail demandé avec d'autres mots est compté ensemble. Il ne propose jamais sur une simple supposition : seulement pour ce qui s'est produit au moins deux fois, ou dont vous vous êtes clairement plaint. La proposition vous parvient au début de la conversation suivante. Une semaine sans proposition, il reste silencieux et laisse une ligne dans le journal pour dire qu'il a tourné.
 
-Une fois approuvée, la démarche suit cet ordre. **Tant qu'elle n'a pas réussi le test, elle n'entre pas dans la version que vous utilisez au quotidien.**
+Une fois approuvée, la démarche suit cet ordre. **Une skill qui échoue au test n'est pas conservée.**
 
-1. **Fixer d'abord les critères de réussite** : à partir de l'événement à l'origine de la proposition, on écrit de 2 à 5 critères du type « si, dans cette situation, il agit ainsi, c'est réussi »
+1. **Fixer d'abord les critères de réussite** : 2 ou 3 cas (demande, données fictives, résultat attendu) vous sont montrés pour accord
 2. **Créer la skill** : elle est créée dans le dossier de skills personnelles de ce PC, sous `<nom>/SKILL.md` (`skill-create` · `skill-review`)
 3. **Tester** : on l'exécute une fois avec des données fictives et une destination de sortie inutilisée, et on note chaque critère comme réussi ou échoué (`skill-test`). En cas d'échec, on corrige et on recommence jusqu'à 2 fois ; si cela échoue encore, on abandonne
-4. **Commencer à l'utiliser** : en cas de réussite, elle entre dans la version d'usage quotidien et est consignée dans le journal des décisions
+4. **Commencer à l'utiliser** : en cas de réussite, elle reste et est consignée dans le journal des décisions
 5. **Vérifier que cela a fonctionné** : à partir de la semaine suivante, on vérifie dans le journal quotidien si les plaintes du même type ont diminué. Si rien ne change pendant 2 semaines de suite, on propose de revenir en arrière ou de corriger
 
 ### Skills personnelles
@@ -307,7 +307,7 @@ python3 -X utf8 -m unittest discover -s tests
 
 ## État (vérification du fonctionnement)
 
-Version 0.130.1. Dépôt public (licence MIT).
+Version 0.130.2. Dépôt public (licence MIT).
 
 **Ce qui fonctionne** (vérifié par des tests automatiques. Les tests s'exécutent avec Python 3.9 et 3.13 sous Linux et Python 3.13 sous Windows)
 

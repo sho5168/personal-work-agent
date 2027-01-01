@@ -23,7 +23,7 @@ A memory folder is an ordinary folder of Markdown files. No special app is neede
 
 The flow by which conversations become memory, and memory grows, has the four stages in the diagram. The more you use it, the better the memory folder fits you.
 
-1. **Read**: when a session starts, the memory folder location, the key points of the settings file, the index, the newest decision-log lines, unresolved review notes, and the writing rules are loaded automatically (`scripts/memory_boot.py`; Claude Code loads it through the plugin's `hooks/hooks.json`, and Antigravity, Codex, and Cursor load it through their own hooks). When the memory folder is connector-based, connector read/write rules are loaded instead. On top of that, for each request, up to 3 lines of possibly related memory are handed over in advance from an index that `scripts/memory_compile.py` builds incrementally (at night and after each append) into a per-device SQLite file under `~/.work-agent/index/` — outside the memory folder, so it is never synced; falls back to `.agent/build/index.json` if SQLite is unusable (`scripts/memory_recall.py`; they are only candidates, so wrong ones are ignored; set the environment variable `WORK_AGENT_RECALL=0` to stop it)
+1. **Read**: when a session starts, the memory folder location, the key points of the settings file, the index, the newest decision-log lines, unresolved review notes, and the writing rules are loaded automatically (`scripts/memory_boot.py`; Claude Code loads it through the plugin's `hooks/hooks.json`, and Antigravity, Codex, and Cursor load it through their own hooks). When the memory folder is connector-based, connector read/write rules are loaded instead. On top of that, for each request, up to 3 lines of possibly related memory are handed over in advance from an index that `scripts/memory_compile.py` builds incrementally (at session start and after each append) into a per-device SQLite file under `~/.work-agent/index/` — outside the memory folder, so it is never synced; falls back to `.agent/build/index.json` if SQLite is unusable (`scripts/memory_recall.py`; they are only candidates, so wrong ones are ignored; set the environment variable `WORK_AGENT_RECALL=0` to stop it)
 2. **Write**: during a conversation, decisions, preferences, and anything you say "remember" go to the top of `decisions.md`; facts about you go to `profile/`; and at the end of a turn, a log line goes into that day's `diary/` — all written on the spot. Conversations whose writing was missed are found in the local conversation logs and added to the diary (`scripts/diary_backfill.py`; Claude Code and Codex only; full conversation text is never stored)
 3. **Tidy memory (night, `dreaming`)**: moves learnings from diary logs into `profile/` and elsewhere, checks for duplication, bloat, and contradictions, and rebuilds the index. Contradictions between records go into the review notes and are asked about in the next morning's "today's plan".
 4. **Grow (skill proposals, weekly, `skill-proposal`)**: once a week, inside memory tidying, proposes one new skill or one fix to a skill; once approved, it builds it, tests it, and starts using it only if it passes (see "Skill proposals" below)
@@ -34,14 +34,14 @@ How to schedule the runs (the desktop apps' schedules: Claude, Codex, Antigravit
 
 ![How it fixes itself: complaints become proposals, and an approved skill is not used until it passes a test](images/self-improvement.svg)
 
-Once a week, during the nightly memory tidy, `skill-proposal` looks through the last 7 days of diary, decision log and review notes for repeated requests, corrections and complaints, and proposes one thing: a new skill of your own or a fix to one. Repeated requests are counted over the last three months, and the same work asked in different words is counted together. It never proposes on a guess alone: only for something that happened at least twice, or that you clearly complained about. The proposal reaches you at the start of your next conversation. In a week with nothing to propose, it stays quiet and leaves one line in the diary saying it ran. On Claude Code and Codex it also reads the conversation logs on this PC.
+Once a week, during the nightly memory tidy, `skill-proposal` looks through the last 7 days of diary and review notes for repeated requests, corrections and complaints, and proposes one thing: a new skill of your own or a fix to one. Repeated requests are counted over the last three months, and the same work asked in different words is counted together. It never proposes on a guess alone: only for something that happened at least twice, or that you clearly complained about. The proposal reaches you at the start of your next conversation. In a week with nothing to propose, it stays quiet and leaves one line in the diary saying it ran.
 
-Once approved, it proceeds in this order. **Nothing enters the version you use every day until it passes its tests.**
+Once approved, it proceeds in this order. **A skill that fails its tests is not kept.**
 
-1. **Define passing criteria first**: from the events behind the proposal, write 2–5 conditions of the form "in this situation, behaving like this passes"
+1. **Define passing criteria first**: 2–3 cases (request, input with made-up data, expected result), shown to you for your OK
 2. **Build the skill**: in this PC's personal skills folder, at `<name>/SKILL.md` (`skill-create`, `skill-review`)
 3. **Test it**: run it once with fictional data and an unused output location, and mark each condition pass/fail (`skill-test`). If it fails, fix and retry up to twice; if it still fails, it is set aside
-4. **Start using it**: once it passes, it goes into everyday use and is recorded in the decision log
+4. **Start using it**: once it passes, it stays and is recorded in the decision log
 5. **Check that it worked**: in the following weeks, check the diary for whether the same kind of complaint went down. If nothing changes for two weeks in a row, it proposes reverting or fixing it
 
 ### Your own personal skills
@@ -322,7 +322,7 @@ python3 -X utf8 -m unittest discover -s tests
 
 ## Status
 
-Version 0.130.1. Public repository (MIT License).
+Version 0.130.2. Public repository (MIT License).
 
 **Working** (verified by automated tests, which run on Linux with Python 3.9 and 3.13, and on Windows with Python 3.13):
 

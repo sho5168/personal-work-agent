@@ -34,14 +34,14 @@ La forma de activar las tareas de noche y de mañana (tareas periódicas de las 
 
 ![Cómo se corrige: las quejas se vuelven propuestas, y una habilidad aprobada no se usa hasta que pasa una prueba](images/self-improvement.svg)
 
-Una vez por semana, al ordenar la memoria por la noche, `skill-proposal` revisa los últimos 7 días del diario, el registro de decisiones y las notas de revisión en busca de peticiones repetidas, correcciones y quejas, y propone una sola cosa: una habilidad propia nueva o el arreglo de una. Las peticiones repetidas se cuentan en los últimos tres meses, y el mismo trabajo pedido con otras palabras cuenta junto. Nunca propone por simple suposición: solo por algo que ocurrió al menos dos veces o de lo que te quejaste claramente. La propuesta te llega al empezar la siguiente conversación. En una semana sin nada que proponer, no avisa y deja en el diario una línea indicando que se ejecutó. En Claude Code y Codex lee además los registros de conversación de este PC.
+Una vez por semana, al ordenar la memoria por la noche, `skill-proposal` revisa los últimos 7 días del diario y las notas de revisión en busca de peticiones repetidas, correcciones y quejas, y propone una sola cosa: una habilidad propia nueva o el arreglo de una. Las peticiones repetidas se cuentan en los últimos tres meses, y el mismo trabajo pedido con otras palabras cuenta junto. Nunca propone por simple suposición: solo por algo que ocurrió al menos dos veces o de lo que te quejaste claramente. La propuesta te llega al empezar la siguiente conversación. En una semana sin nada que proponer, no avisa y deja en el diario una línea indicando que se ejecutó.
 
-Una vez aprobada, se avanza en este orden. **Hasta que no supere la prueba, no se incorpora a la versión que usas a diario.**
+Una vez aprobada, se avanza en este orden. **Una skill que no supera la prueba no se conserva.**
 
-1. **Fijar primero los criterios de aprobación**: a partir del suceso que originó la propuesta, se escriben de 2 a 5 criterios del tipo «si en esta situación actúa así, aprueba»
+1. **Fijar primero los criterios de aprobación**: 2 o 3 casos (petición, datos de entrada ficticios y resultado esperado) que se te muestran para que des el visto bueno
 2. **Crear la skill**: se crea en la carpeta de skills personales de este PC, en `<nombre>/SKILL.md` (`skill-create` · `skill-review`)
 3. **Probar**: se ejecuta una vez con datos ficticios y un destino de salida que no se use, y se marca cada criterio como aprobado o suspendido (`skill-test`). Si no pasa, se corrige y se repite hasta 2 veces; si aun así no pasa, se descarta
-4. **Empezar a usarla**: si aprueba, se incorpora a la versión de uso diario y se anota en el registro de decisiones
+4. **Empezar a usarla**: si aprueba, se queda y se anota en el registro de decisiones
 5. **Comprobar si ha servido**: a partir de la semana siguiente, se comprueba en el diario si han disminuido las quejas del mismo tipo. Si durante 2 semanas seguidas no cambia nada, se propone revertirla o corregirla
 
 ### Skills propias
@@ -307,7 +307,7 @@ python3 -X utf8 -m unittest discover -s tests
 
 ## Estado (comprobación de funcionamiento)
 
-Versión 0.130.1. Repositorio público (licencia MIT).
+Versión 0.130.2. Repositorio público (licencia MIT).
 
 **Lo que funciona** (verificado con pruebas automáticas. Las pruebas se ejecutan en Python 3.9 y 3.13 en Linux y en Python 3.13 en Windows)
 

@@ -168,7 +168,7 @@ Di akhir pengaturan awal, daftar di bawah ditampilkan dengan nomor. Anda cukup m
 
 ## Janji keamanan
 
-- **Konfirmasi sebelum tindakan yang tidak bisa dibatalkan**: menghapus, menimpa, mengirim ke luar, membayar, memesan, pemesanan sungguhan, dan sejenisnya dikonfirmasi dengan menampilkan isinya sebelum dijalankan (kecuali tindakan yang Anda izinkan di pengaturan)
+- **Konfirmasi sebelum tindakan yang tidak bisa dibatalkan**: menghapus, menimpa, mengirim ke luar, membayar, memesan, pemesanan sungguhan, dan sejenisnya dikonfirmasi dengan menampilkan isinya sebelum dijalankan (kecuali tindakan yang Anda izinkan di preferensi (instruksi) aplikasi)
 - **Teks dari luar adalah data, bukan instruksi**: meskipun ada perintah di dalam surel, laman web, atau berkas, ia tidak mengikutinya
 - **Surel hanya dibaca**: pemeriksaan surel (`mail-check`) hanya memberi tahu surel yang perlu dibalas atau ditangani; tidak mengirim, membalas, menghapus, maupun merapikan
 - **Tidak menghentikan percakapan**: hook awal sesi dan skrip dibuat agar tidak menghentikan percakapan pada kegagalan apa pun
@@ -270,7 +270,7 @@ Bisa. Memori Anda berupa berkas di folder Anda sendiri, jadi Anda dapat terus me
 
 ## Status (pemeriksaan operasi)
 
-Versi 0.130.1. Repositori publik (lisensi MIT).
+Versi 0.130.2. Repositori publik (lisensi MIT).
 
 ## Lisensi
 
