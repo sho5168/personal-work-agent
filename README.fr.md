@@ -60,14 +60,14 @@ enregistre l'étude et les exercices pour une certification, pour reprendre là 
 
 ### 🛠️ Développement de skills
 
-si vous demandez souvent la même chose, il propose une procédure (skill) ; une fois approuvée, il la crée et la teste, et n'utilise que ce qui réussit
+si vous demandez souvent la même chose, il propose une procédure (skill) ; une fois approuvée, il la crée, la relit et la teste, et n'utilise que ce qui réussit
 
 </td>
 <td width="50%" valign="top">
 
 ### 🧠 Mémoire
 
-retient décisions, préférences et façon de travailler dans votre propre dossier, pour ne plus tout réexpliquer. Dans Claude Code et Codex sur ordinateur, il vérifie aussi à la fin de chaque réponse qu'on n'a pas oublié de noter ce que vous n'avez pas demandé de retenir. Avant de proposer quoi que ce soit, il lit vos objectifs et les critères de décision que vous avez approuvés
+retient décisions, préférences et façon de travailler dans votre propre dossier, pour ne plus tout réexpliquer. Dans Claude Code et Codex sur ordinateur, il vérifie aussi à la fin de chaque réponse qu'on n'a pas oublié de noter ce que vous n'avez pas demandé de retenir. Avant de proposer quoi que ce soit, il lit vos objectifs et les critères de décision que vous avez approuvés. Quand il est question d'un dossier, il en lit d'abord l'objectif et les règles.
 
 </td>
 </tr>

@@ -60,14 +60,14 @@ mencatat belajar dan latihan untuk ujian sertifikasi agar Anda bisa melanjutkan 
 
 ### 🛠️ Pengembangan skill
 
-jika Anda berulang kali meminta hal yang sama, ia mengusulkan prosedur (skill); setelah disetujui, ia membuat dan mengujinya, lalu hanya memakai yang lulus
+jika Anda berulang kali meminta hal yang sama, ia mengusulkan prosedur (skill); setelah disetujui, ia membuat, meninjau, dan mengujinya, lalu hanya memakai yang lulus
 
 </td>
 <td width="50%" valign="top">
 
 ### 🧠 Memori
 
-mengingat keputusan, preferensi, dan cara kerja Anda di folder milik Anda sendiri, sehingga tidak perlu menjelaskan ulang setiap kali. Di Claude Code dan Codex pada komputer, di akhir tiap jawaban juga diperiksa apakah ada hal yang tidak Anda minta diingat tetapi terlewat dicatat. Sebelum memberi saran, ia membaca tujuan Anda dan patokan keputusan yang sudah Anda setujui
+mengingat keputusan, preferensi, dan cara kerja Anda di folder milik Anda sendiri, sehingga tidak perlu menjelaskan ulang setiap kali. Di Claude Code dan Codex pada komputer, di akhir tiap jawaban juga diperiksa apakah ada hal yang tidak Anda minta diingat tetapi terlewat dicatat. Sebelum memberi saran, ia membaca tujuan Anda dan patokan keputusan yang sudah Anda setujui. Saat membahas suatu perkara, ia lebih dulu membaca tujuan dan aturan perkara itu.
 
 </td>
 </tr>

@@ -61,14 +61,14 @@ Records exam-study input and practice, so you can pick up where you left off.
 
 ### 🛠️ Skill building
 
-When you keep asking for the same thing, it proposes a procedure (skill). Once approved, it builds and tests it and uses only what passes.
+When you keep asking for the same thing, it proposes a procedure (skill). Once approved, it builds, reviews and tests it and uses only what passes.
 
 </td>
 <td width="50%" valign="top">
 
 ### 🧠 Memory
 
-Remembers decisions, preferences and how you work in your own folder, so you stop re-explaining every time. In Claude Code and Codex on a computer, a check at the end of each reply also catches things you never said to remember. Before suggesting anything, it reads your goals and the decision principles you approved.
+Remembers decisions, preferences and how you work in your own folder, so you stop re-explaining every time. In Claude Code and Codex on a computer, a check at the end of each reply also catches things you never said to remember. Before suggesting anything, it reads your goals and the decision principles you approved. In a project conversation, it first reads that project's goal and rules.
 
 </td>
 </tr>

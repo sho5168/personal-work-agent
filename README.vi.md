@@ -60,14 +60,14 @@ ghi lại việc học và luyện tập cho kỳ thi chứng chỉ để bạn 
 
 ### 🛠️ Phát triển skill
 
-khi bạn cứ nhờ cùng một việc, nó đề xuất một quy trình (skill); sau khi bạn duyệt, nó tự tạo và kiểm thử, chỉ dùng cái nào đạt
+khi bạn cứ nhờ cùng một việc, nó đề xuất một quy trình (skill); sau khi bạn duyệt, nó tự tạo, rà soát và kiểm thử, chỉ dùng cái nào đạt
 
 </td>
 <td width="50%" valign="top">
 
 ### 🧠 Bộ nhớ
 
-ghi nhớ các quyết định, sở thích và cách làm việc của bạn trong thư mục riêng, để không phải giải thích lại mỗi lần. Trong Claude Code và Codex trên máy tính, cuối mỗi câu trả lời còn kiểm tra xem có bỏ sót điều bạn không dặn phải nhớ hay không. Trước khi đề xuất, nó đọc mục tiêu của bạn và các tiêu chí quyết định bạn đã duyệt
+ghi nhớ các quyết định, sở thích và cách làm việc của bạn trong thư mục riêng, để không phải giải thích lại mỗi lần. Trong Claude Code và Codex trên máy tính, cuối mỗi câu trả lời còn kiểm tra xem có bỏ sót điều bạn không dặn phải nhớ hay không. Trước khi đề xuất, nó đọc mục tiêu của bạn và các tiêu chí quyết định bạn đã duyệt. Khi nói về một vụ việc, nó đọc mục tiêu và quy tắc của vụ việc đó trước.
 
 </td>
 </tr>

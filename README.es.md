@@ -60,14 +60,14 @@ registra el estudio y la práctica para certificaciones, para retomarlos donde l
 
 ### 🛠️ Desarrollo de skills
 
-si pides lo mismo una y otra vez, propone un procedimiento (skill); una vez aprobado, lo crea y lo prueba, y solo usa los que pasan
+si pides lo mismo una y otra vez, propone un procedimiento (skill); una vez aprobado, lo crea, lo revisa y lo prueba, y solo usa los que pasan
 
 </td>
 <td width="50%" valign="top">
 
 ### 🧠 Memoria
 
-recuerda decisiones, preferencias y tu forma de trabajar en tu propia carpeta, para que no tengas que explicarte cada vez. En Claude Code y Codex en un ordenador, al final de cada respuesta también revisa si quedó sin guardar algo que no pediste recordar. Antes de proponer algo, lee tus objetivos y los criterios de decisión que hayas aprobado
+recuerda decisiones, preferencias y tu forma de trabajar en tu propia carpeta, para que no tengas que explicarte cada vez. En Claude Code y Codex en un ordenador, al final de cada respuesta también revisa si quedó sin guardar algo que no pediste recordar. Antes de proponer algo, lee tus objetivos y los criterios de decisión que hayas aprobado. Cuando se habla de un caso, primero lee el objetivo y las reglas de ese caso.
 
 </td>
 </tr>
