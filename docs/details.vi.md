@@ -39,7 +39,7 @@ Mỗi tuần một lần, trong lúc dọn bộ nhớ ban đêm, `skill-proposal
 Sau khi được duyệt, quy trình tiến hành theo thứ tự sau. **Cho đến khi vượt qua kiểm thử, nó không được đưa vào phiên bản bạn dùng hằng ngày.**
 
 1. **Định ra điều kiện đạt trước**: từ sự việc làm nảy sinh đề xuất, viết 2 đến 5 điều kiện dạng "trong tình huống này nếu hoạt động như thế này thì đạt"
-2. **Tạo skill**: tạo trong thư mục skill cá nhân của máy này, tại `<tên>/SKILL.md` (`skill-template` · `skill-structure`)
+2. **Tạo skill**: tạo trong thư mục skill cá nhân của máy này, tại `<tên>/SKILL.md` (`skill-create` · `skill-review`)
 3. **Kiểm thử**: chạy một lần với dữ liệu giả và nơi xuất chưa dùng, rồi chấm từng điều kiện là đạt hay không đạt (`skill-test`). Nếu không đạt thì sửa và làm lại tối đa 2 lần, vẫn không được thì bỏ qua
 4. **Bắt đầu dùng**: nếu đạt thì đưa vào phiên bản dùng hằng ngày và ghi vào nhật ký quyết định
 5. **Kiểm tra xem có hiệu quả không**: từ tuần sau, xem trong nhật ký những phàn nàn cùng loại có giảm không. Nếu 2 tuần liền không đổi, đề xuất khôi phục hoặc sửa lại
@@ -285,7 +285,7 @@ Mở lại Cursor (hoặc chạy "Developer: Reload Window" bằng lệnh), rồ
   - Theo dõi công việc (nơi kết nối chat · thư · lịch được chọn trong cấu hình. Slack · Outlook chỉ là một ví dụ, cũng có thể chọn Google Chat · Gmail · Google Lịch, v.v.): `work`
   - Học chứng chỉ: `study`
   - Đề xuất skill: `skill-proposal` (mỗi tuần một lần khi dọn bộ nhớ: một skill mới hoặc một chỗ sửa)
-  - Phát triển skill: `skill-structure` · `skill-test`, mẫu `skill-template`
+  - Phát triển skill: `skill-review` · `skill-test`, mẫu `skill-create`
   - Khác: `visualize`
 - `scripts/` — Python cho thiết lập ban đầu (`setup.py`), nạp lúc bắt đầu phiên (`memory_boot.py`), bổ sung nhật ký (`diary_backfill.py`), biểu đồ dùng AI hằng tuần (`ai_usage.py`), tìm kiếm, v.v. Vị trí thư mục bộ nhớ và tên thư mục do `scripts/work_config.py` đọc từ cấu hình
 - Cũng trong `scripts/`: tìm kiếm bộ nhớ dự án và kiểm tra mâu thuẫn (`recall_project.py`), tạo và liệt kê thư mục vụ việc với `context.md` và `rules.md` (`project_folder.py`)
@@ -307,7 +307,7 @@ python3 -X utf8 -m unittest discover -s tests
 
 ## Tình trạng (xác nhận hoạt động)
 
-Phiên bản 0.121.0. Kho mã công khai (giấy phép MIT).
+Phiên bản 0.122.0. Kho mã công khai (giấy phép MIT).
 
 **Những phần chạy được** (đã xác nhận bằng kiểm thử tự động. Kiểm thử chạy trên Python 3.9 và 3.13 của Linux và Python 3.13 của Windows)
 

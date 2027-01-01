@@ -39,7 +39,7 @@
 获批后，按以下顺序进行。**在通过测试之前，不会放进平时使用的版本。**
 
 1. **先确定合格条件**：根据提案所依据的事件，写出 2 到 5 条"在这种场景下这样做就算合格"的条件
-2. **创建技能**：在本机的个人技能文件夹中的 `<名称>/SKILL.md` 创建（`skill-template`・`skill-structure`）
+2. **创建技能**：在本机的个人技能文件夹中的 `<名称>/SKILL.md` 创建（`skill-create`・`skill-review`）
 3. **测试**：用虚构的数据和未被使用的输出位置运行一次，对每条条件判定合格或不合格（`skill-test`）。未通过则修改并最多重试 2 次，仍不行就放弃
 4. **开始使用**：合格后放进平时使用的版本，并记录到决定日志
 5. **确认是否有效**：从下周起，通过日记确认同类不满是否减少。连续两周没有变化，就提议还原或修改
@@ -285,7 +285,7 @@ git clone https://github.com/sho5168/personal-work-agent ~/.cursor/plugins/local
   - 工作跟进（聊天・邮件・日程的连接目标在设置中选择。Slack・Outlook 只是例子之一，也可以选 Google Chat・Gmail・Google 日历等）：`work`
   - 资格学习：`study`
   - 技能提案：`skill-proposal`（每周整理记忆时提出一个新技能或一处修改）
-  - 技能开发：`skill-structure`・`skill-test`，模板 `skill-template`
+  - 技能开发：`skill-review`・`skill-test`，模板 `skill-create`
   - 其他：`visualize`
 - `scripts/` — 首次设置（`setup.py`）・会话开始的载入（`memory_boot.py`）・日记补读（`diary_backfill.py`）・每周 AI 使用图（`ai_usage.py`）・搜索等 Python。记忆文件夹的位置和文件夹名称由 `scripts/work_config.py` 从设置中读取
 - `scripts/` 里还有：项目记忆的检索与矛盾确认（`recall_project.py`）、项目文件夹（`context.md`・`rules.md`）的创建与列表（`project_folder.py`）
@@ -307,7 +307,7 @@ python3 -X utf8 -m unittest discover -s tests
 
 ## 状态（运行验证）
 
-版本 0.121.0。公开仓库（MIT 许可证）。
+版本 0.122.0。公开仓库（MIT 许可证）。
 
 **可以运行的部分**（由自动测试验证。测试在 Linux 的 Python 3.9・3.13 和 Windows 的 Python 3.13 上运行）
 

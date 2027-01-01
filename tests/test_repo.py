@@ -613,10 +613,14 @@ class SelfImprovementLoop(unittest.TestCase):
     def test_propose_create_evaluate_and_follow_up(self):
         text = (ROOT / 'skills' / 'skill-proposal' / 'SKILL.md').read_text(encoding='utf-8')
         section = text.split('## 作る・直す（利用者の承認のあと）', 1)[1]
-        order = [section.index(w) for w in ('合格の条件を先に作る', '作る', '評価する', '落ちたとき', '入れる', '## 効いたかを確かめる')]
+        self.assertIn('`skill-create`', section)
+        order = [section.index(w) for w in ('合格の条件', '決定ログ', '教訓カード', '## 効いたかを確かめる')]
         self.assertEqual(order, sorted(order))
-        self.assertIn('2回まで', section)
-        self.assertIn('skill-test', section)
+        create = (ROOT / 'skills' / 'skill-create' / 'SKILL.md').read_text(encoding='utf-8')
+        flow = create.split('## 流れ', 1)[1].split('\n## ', 1)[0]
+        order = [flow.index(w) for w in ('1. 提案', '2. 作成', '3. レビュー', '4. 試験')]
+        self.assertEqual(order, sorted(order))
+        self.assertIn('2回まで', flow)
 
     def test_skill_tests_run_in_a_subagent_and_leave_nothing_to_clean_up(self):
         skill_test = (ROOT / 'skills' / 'skill-test' / 'SKILL.md').read_text(encoding='utf-8')
@@ -627,8 +631,8 @@ class SelfImprovementLoop(unittest.TestCase):
         text = (ROOT / 'skills' / 'skill-proposal' / 'SKILL.md').read_text(encoding='utf-8')
         self.assertNotIn('## 試験の片付け', text)
 
-    def test_skill_structure_judges_strength_not_business_rules(self):
-        harness = (ROOT / 'skills' / 'skill-structure' / 'SKILL.md').read_text(encoding='utf-8')
+    def test_skill_review_judges_strength_not_business_rules(self):
+        harness = (ROOT / 'skills' / 'skill-review' / 'SKILL.md').read_text(encoding='utf-8')
         for word in ('業務ルール', 'モデル', '強すぎる', '弱すぎる'):
             self.assertIn(word, harness)
 

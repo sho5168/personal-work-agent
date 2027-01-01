@@ -1,18 +1,18 @@
-"""skill-template が、本文を書く前に合格の条件を決める手順を持つことの確認。"""
+"""skill-create が、本文を書く前に合格の条件を決める手順を持つことの確認。"""
 import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-TEXT = (ROOT / 'skills' / 'skill-template' / 'SKILL.md').read_text(encoding='utf-8')
+TEXT = (ROOT / 'skills' / 'skill-create' / 'SKILL.md').read_text(encoding='utf-8')
 
 
-class SkillTemplateAcceptance(unittest.TestCase):
+class SkillCreateAcceptance(unittest.TestCase):
     def test_acceptance_step_exists_before_make_and_check_section(self):
         self.assertIn('合格の条件', TEXT)
         self.assertLess(TEXT.index('合格の条件を先に決める'), TEXT.index('## 複雑なタスクは、役割ごとにスキルを分ける'))
 
     def test_refers_to_existing_test_skills_and_location(self):
-        for word in ('skill-structure', 'skill-test', '.agent/skill-tests/'):
+        for word in ('skill-review', 'skill-test', '.agent/skill-tests/'):
             self.assertIn(word, TEXT)
 
     def test_case_fields_and_fix_skill_not_case(self):
