@@ -612,15 +612,15 @@ if __name__ == '__main__':
 class SelfImprovementLoop(unittest.TestCase):
     def test_propose_create_evaluate_and_follow_up(self):
         text = (ROOT / 'skills' / 'skill-proposal' / 'SKILL.md').read_text(encoding='utf-8')
-        section = text.split('## 作る・直す（利用者の承認のあと）', 1)[1]
-        self.assertIn('`skill-dev`', section)
-        order = [section.index(w) for w in ('合格の条件', '決定ログ', '教訓カード', '## 効いたかを確かめる')]
-        self.assertEqual(order, sorted(order))
+        self.assertIn('`skill-dev` に渡す', text)
+        self.assertNotIn('教訓カード: ', text)
         dev = (ROOT / 'skills' / 'skill-dev' / 'SKILL.md').read_text(encoding='utf-8')
         flow = dev.split('# スキル開発の流れ', 1)[1].split('\n## ', 1)[0]
         order = [flow.index(w) for w in ('1. 提案', '2. 作成', '3. レビュー', '4. 試験')]
         self.assertEqual(order, sorted(order))
         self.assertIn('2回まで', flow)
+        for word in ('決定ログ', 'スキル提案: スキル <名前>', '教訓カード', '見送り'):
+            self.assertIn(word, dev)
 
     def test_skill_tests_run_in_a_subagent_and_leave_nothing_to_clean_up(self):
         skill_test = (ROOT / 'skills' / 'skill-test' / 'SKILL.md').read_text(encoding='utf-8')
