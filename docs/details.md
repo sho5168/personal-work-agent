@@ -303,7 +303,7 @@ Differences:
   - Skill development: `skill-dev`, `skill-review`, `skill-test`, and the `skill-create` template
   - Other: `visualize`
 - `scripts/` — Python for first-time setup (`setup.py`), session-start loading (`memory_boot.py`), diary backfill (`diary_backfill.py`), the weekly AI-use figure (`ai_usage.py`), search, and more. The memory folder location and folder names are read from settings by `scripts/work_config.py`
-- Also in `scripts/`: project memory search and conflict check (`recall_project.py`), creating and listing project folders with `context.md` and `rules.md` (`project_folder.py`)
+- Also in `scripts/`: project memory search and conflict check (`recall_project.py`), creating and listing project folders with `context.md`, `goal.md` and `principles.md` (`project_folder.py`)
 - `skills/*/references/` — detailed rules referenced from the skills (memory consolidation, study, …)
 - `commands/start.md` — the slash command `/personal-work-agent:start` (starts first-time setup)
 - `install.sh` / `install.ps1` — one-line terminal installers (add the plugin, run setup, run the health check). `scripts/doctor.py` is the health check
