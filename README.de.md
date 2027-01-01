@@ -270,7 +270,7 @@ Ja. Ihr Gedächtnis besteht aus Dateien in Ihrem eigenen Ordner, also können Si
 
 ## Stand (Funktionsprüfung)
 
-Version 0.130.2. Öffentliches Repository (MIT-Lizenz).
+Version 0.130.3. Öffentliches Repository (MIT-Lizenz).
 
 ## Lizenz
 
