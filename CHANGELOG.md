@@ -2,6 +2,12 @@
 
 新しい版が上。各版に「既存ユーザーへの影響」を1行書く（`なし` / `自動で移行` / `操作が必要（…）`）。書き方は `CONTRIBUTING.md`、形式を変えたときの移行は `docs/migrations.md`）。0.22.0 以前は git の履歴から短くまとめ直したもの。
 
+## 0.125.0
+
+- 同梱のスキルを見直して短くした（`tidy-refactor`・`skill-review`・`skill-test`・`work`・`briefing`・`mail-check`・`ai-usage`）。`tidy-refactor` の参照資料（手法の一覧・雛形）は外した。
+- `skill-review` は、書き方の決まりを自分でも持ち、単独で使えるようにした。
+- 既存ユーザーへの影響: なし
+
 ## 0.124.0
 
 - スキル提案（`skill-proposal`）は案を出すだけにした。OKのあとの作成・記録は `skill-dev` が扱う。
