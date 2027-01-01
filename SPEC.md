@@ -50,7 +50,7 @@
 | 週次活動レポート（いつ・何に・どれだけAIを使ったか、決めたこと・片づけたこと） | `ai-usage` |
 | 学習支援 | `study` |
 | 仕事の手順・図で説明する | `work`・`visualize` |
-| 専用スキルを育てる（提案→OK→作成→レビュー→試験） | `skill-proposal`・`skill-create`・`skill-review`・`skill-test`・`tidy-refactor` |
+| 専用スキルを育てる（提案→OK→作成→レビュー→試験） | `skill-proposal`・`skill-dev`・`skill-create`・`skill-review`・`skill-test`・`tidy-refactor` |
 | 役割と指揮（どの会話でも） | `using-personal-work-agent`（正本は rules/AGENTS.md） |
 - スキルは最低限の決まりだけを書き、あとは推論に任せる（30行ほどが目安。コードは、ミスできない単純作業と、決まりを守れたかの点検だけ。基準は `skills/skill-create/SKILL.md`）
 

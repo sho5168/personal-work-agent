@@ -285,7 +285,7 @@ Cursor를 다시 열고(또는 "Developer: Reload Window" 실행), 새 대화에
   - 업무 후속 관리(채팅·메일·일정의 연결 대상은 설정에서 고릅니다. Slack·Outlook은 예시 중 하나이며 Google Chat·Gmail·Google 캘린더 등도 고를 수 있음): `work`
   - 자격증 학습: `study`
   - 스킬 제안: `skill-proposal`(기억 정리 중에 주 1회, 새 스킬 또는 수정 1건)
-  - 스킬 개발: `skill-review`·`skill-test`, 틀 `skill-create`
+  - 스킬 개발: `skill-dev`, `skill-review`·`skill-test`, 틀 `skill-create`
   - 기타: `visualize`
 - `scripts/` — 초기 설정(`setup.py`)·세션 시작 시 읽기(`memory_boot.py`)·일기 보충(`diary_backfill.py`)·주간 AI 사용 그림(`ai_usage.py`)·검색 등의 Python. 기억 폴더의 위치와 폴더 이름은 `scripts/work_config.py`가 설정에서 읽습니다
 - `scripts/`에는 프로젝트 기억 검색·모순 확인(`recall_project.py`), 안건 폴더(`context.md`·`rules.md`)의 생성·목록(`project_folder.py`)도 있습니다
@@ -307,7 +307,7 @@ python3 -X utf8 -m unittest discover -s tests
 
 ## 상태(동작 확인)
 
-버전 0.122.0. 공개 저장소(MIT 라이선스).
+버전 0.123.0. 공개 저장소(MIT 라이선스).
 
 **동작하는 것**(자동 테스트로 확인. 테스트는 Linux의 Python 3.9·3.13과 Windows의 Python 3.13에서 실행됨)
 
