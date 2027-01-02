@@ -159,7 +159,7 @@ def _conductor(ctx):
     if not ctx.valid or ctx.fmt == 'print':
         return None
     import conductor
-    return conductor.hook_text(ctx.host) or None
+    return conductor.hook_text() or None
 
 
 CONDUCTOR_HOSTS = ('claude-code', 'codex')   # Antigravity・Cursor は rules/ のファイルを自分で読むので、フックでは渡さない（二重にしない）
