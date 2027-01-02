@@ -199,7 +199,7 @@ codex plugin add personal-work-agent@personal-work-agent
 | `tasks.md` | 사용자의 작업(에이전트는 마음대로 고치지 않음) |
 | `diary/YYYY/MM/` | 날짜별 기록(요약과 "로그" 절). 학습의 바탕이 됨 |
 | `profile/` | 본인의 업무에 관한 것(진행 방식·취향·일하는 방식·관련된 사람). 승인한 판단 기준은 `principles.md` |
-| `work/` | 업무에서 배운 점·안건·회의(자격증 학습 기록도 여기). 안건마다 `projects/<이름>/`에 `context.md`(현재 상태), `history/`(경과), `goal.md`(목표), `principles.md`(그 안건의 규칙과 우선순위)를 둡니다 |
+| `work/` | 업무에서 배운 점·안건·회의(자격증 학습 기록도 여기). 안건마다 `projects/<이름>/`에 `context.md`(현재 상태), `history/`(경과), `goal.md`(목표), `principles.md`(그 안건의 규칙과 우선순위)를 둡니다. 고유한 목표나 규칙이 있는 작업은 그 안의 `tasks/<task>/`에 나눕니다 |
 | `research/` | 조사 자료 |
 | `.agent/` | 도구가 만드는 뒷단 파일(백업·정리 상태 등). 숨김 폴더이며 사용자가 만질 필요 없음. 사용할 때 만들어짐 |
 
@@ -270,7 +270,7 @@ codex plugin add personal-work-agent@personal-work-agent
 
 ## 상태(동작 확인)
 
-버전 0.131.1. 공개 저장소(MIT 라이선스).
+버전 0.132.0. 공개 저장소(MIT 라이선스).
 
 ## 라이선스
 

@@ -199,7 +199,7 @@ Es la estructura por defecto que crea la configuración inicial. Los nombres se 
 | `tasks.md` | Tareas del usuario (el agente no las reescribe por su cuenta) |
 | `diary/YYYY/MM/` | Registro por días (resumen y sección «Registro»). Es la base de lo que se aprende |
 | `profile/` | Lo relativo al trabajo de la persona (forma de trabajar, preferencias, cómo trabaja, personas con las que se relaciona); los criterios de decisión aprobados van en `principles.md` |
-| `work/` | Aprendizajes del trabajo, casos, reuniones (también el registro de estudio de certificaciones). Cada caso tiene `projects/<nombre>/` con `context.md` (estado actual), `history/` (lo ocurrido), `goal.md` (objetivo) y `principles.md` (reglas y prioridades del caso) |
+| `work/` | Aprendizajes del trabajo, casos, reuniones (también el registro de estudio de certificaciones). Cada caso tiene `projects/<nombre>/` con `context.md` (estado actual), `history/` (lo ocurrido), `goal.md` (objetivo) y `principles.md` (reglas y prioridades del caso). Una tarea con objetivo o reglas propios tiene dentro su `tasks/<task>/` |
 | `research/` | Investigaciones |
 | `.agent/` | Archivos internos que crean las herramientas (copias de seguridad, estado del orden, etc.). Es una carpeta oculta que el usuario no necesita tocar. Se crea cuando se usa |
 
@@ -270,7 +270,7 @@ Sí. Tu memoria son archivos en tu propia carpeta, así que puedes seguir usando
 
 ## Estado (comprobación de funcionamiento)
 
-Versión 0.131.1. Repositorio público (licencia MIT).
+Versión 0.132.0. Repositorio público (licencia MIT).
 
 ## Licencia
 
