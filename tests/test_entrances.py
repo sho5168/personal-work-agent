@@ -177,7 +177,7 @@ class AntigravityRules(unittest.TestCase):
         for phrase in ('[記憶のルール（personal-work-agent）]', 'hook.py session-start --host antigravity --print', '--host antigravity',
                        '~/.gemini/config/plugins/personal-work-agent/scripts/', '守ること'):
             self.assertIn(phrase, text)
-        for name in ('setup', 'briefing', 'memory-conventions'):
+        for name in ('setup', 'mail-check', 'memory-conventions'):
             self.assertIn(name, text)
 
 
