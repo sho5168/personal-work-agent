@@ -199,7 +199,7 @@ Nguồn gốc của các quy tắc là `rules/AGENTS.md`.
 | `tasks.md` | Công việc của người dùng (tác tử không tự ý sửa) |
 | `diary/YYYY/MM/` | Ghi chép theo ngày (tóm tắt và mục "Nhật ký"). Là nguồn của những điều học được |
 | `profile/` | Những điều về công việc của bản thân (cách làm việc, sở thích, thói quen làm việc, những người liên quan); tiêu chí quyết định đã duyệt nằm trong `principles.md` |
-| `work/` | Điều học được trong công việc, vụ việc, cuộc họp (cả ghi chép học chứng chỉ cũng ở đây). Mỗi vụ việc có `projects/<tên>/` gồm `context.md` (trạng thái hiện tại), `history/` (diễn biến), `goal.md` (mục tiêu) và `principles.md` (quy tắc và ưu tiên của vụ việc đó) |
+| `work/` | Điều học được trong công việc, vụ việc, cuộc họp (cả ghi chép học chứng chỉ cũng ở đây). Mỗi vụ việc có `projects/<tên>/` gồm `context.md` (trạng thái hiện tại), `history/` (diễn biến), `goal.md` (mục tiêu) và `principles.md` (quy tắc và ưu tiên của vụ việc đó). Công việc có mục tiêu hoặc quy tắc riêng được đặt trong `tasks/<task>/` bên trong |
 | `research/` | Tìm hiểu, nghiên cứu |
 | `.agent/` | Các tệp hậu trường do công cụ tạo ra (sao lưu, trạng thái sắp xếp, v.v.). Là thư mục ẩn, người dùng không cần chạm vào. Được tạo khi dùng đến |
 
@@ -270,7 +270,7 @@ Các lần chạy đăng ký trên đám mây vẫn chạy. Các lần chạy đ
 
 ## Tình trạng (xác nhận hoạt động)
 
-Phiên bản 0.131.1. Kho mã công khai (giấy phép MIT).
+Phiên bản 0.132.0. Kho mã công khai (giấy phép MIT).
 
 ## Giấy phép
 

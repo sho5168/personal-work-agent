@@ -203,7 +203,7 @@ codex plugin add personal-work-agent@personal-work-agent
 | `tasks.md` | 利用者のタスク（エージェントは勝手に書き換えない） |
 | `diary/YYYY/MM/` | 日ごとの記録（要約と「ログ」節）。学びの元になる |
 | `profile/` | 本人の仕事のこと（進め方・好み・働き方・関わる人）。承認した判断の基準は `principles.md` |
-| `work/` | 仕事の学び・案件・会議（資格の学習記録もここ）。案件は `projects/<案件名>/` に、今の状態の `context.md`、経緯の `history/`、目標の `goal.md`、決まりと判断の軸の `principles.md` を置く |
+| `work/` | 仕事の学び・案件・会議（資格の学習記録もここ）。案件は `projects/<案件名>/` に、今の状態の `context.md`、経緯の `history/`、目標の `goal.md`、決まりと判断の軸の `principles.md` を置く。固有のゴールや決まりがあるタスクは、その中の `tasks/<タスク名>/` に分ける。 |
 | `research/` | 調べもの |
 | `.agent/` | 道具が作る裏方のファイル（バックアップ・整理の状態など）。隠しフォルダで、利用者は触らなくてよい。使うときに作られる |
 
@@ -274,7 +274,7 @@ codex plugin add personal-work-agent@personal-work-agent
 
 ## 状態（動作確認）
 
-バージョン 0.131.1。公開リポジトリ（MIT ライセンス）。
+バージョン 0.132.0。公開リポジトリ（MIT ライセンス）。
 
 ## ライセンス
 

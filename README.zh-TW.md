@@ -199,7 +199,7 @@ codex plugin add personal-work-agent@personal-work-agent
 | `tasks.md` | 使用者的任務（智慧代理不會擅自改寫） |
 | `diary/YYYY/MM/` | 每日記錄（摘要和"日誌"一節）。是學習內容的來源 |
 | `profile/` | 本人的工作情況（做事方式、偏好、工作習慣、相關人員）；認可過的判斷準則寫在 `principles.md` |
-| `work/` | 工作中的收獲、項目、會議（資格證學習記錄也在這裡）。每個項目有 `projects/<名稱>/`，放 `context.md`（目前狀態）、`history/`（經過）、`goal.md`（目標）和 `principles.md`（該項目的規則與取捨） |
+| `work/` | 工作中的收獲、項目、會議（資格證學習記錄也在這裡）。每個項目有 `projects/<名稱>/`，放 `context.md`（目前狀態）、`history/`（經過）、`goal.md`（目標）和 `principles.md`（該項目的規則與取捨）。有自己目標或規則的任務，另外放在其中的 `tasks/<task>/`。 |
 | `research/` | 調查資料 |
 | `.agent/` | 工具生成的幕後檔案（備份、整理狀態等）。是隱藏資料夾，使用者無需觸碰。使用時才會創建 |
 
@@ -270,7 +270,7 @@ codex plugin add personal-work-agent@personal-work-agent
 
 ## 狀態（執行驗證）
 
-版本 0.131.1。公開儲存庫（MIT 許可證）。
+版本 0.132.0。公開儲存庫（MIT 許可證）。
 
 ## 許可證
 

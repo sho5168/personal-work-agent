@@ -199,7 +199,7 @@ Das ist die Standardaufteilung, die die Ersteinrichtung anlegt. Die Namen lassen
 | `tasks.md` | Aufgaben der Nutzerin oder des Nutzers (der Agent schreibt sie nicht eigenmächtig um) |
 | `diary/YYYY/MM/` | Aufzeichnung pro Tag (Zusammenfassung und Abschnitt „Protokoll“). Quelle des Gelernten |
 | `profile/` | Arbeitsbezogenes über die Person (Arbeitsweise, Vorlieben, Arbeitsstil, beteiligte Personen); bestätigte Entscheidungskriterien stehen in `principles.md` |
-| `work/` | Erkenntnisse aus der Arbeit, Vorgänge, Besprechungen (auch das Lernprotokoll für Zertifizierungen). Jeder Vorgang hat `projects/<Name>/` mit `context.md` (aktueller Stand), `history/` (Verlauf), `goal.md` (Ziel) und `principles.md` (Regeln und Prioritäten des Vorgangs) |
+| `work/` | Erkenntnisse aus der Arbeit, Vorgänge, Besprechungen (auch das Lernprotokoll für Zertifizierungen). Jeder Vorgang hat `projects/<Name>/` mit `context.md` (aktueller Stand), `history/` (Verlauf), `goal.md` (Ziel) und `principles.md` (Regeln und Prioritäten des Vorgangs). Eine Aufgabe mit eigenem Ziel oder eigenen Regeln bekommt darin `tasks/<task>/` |
 | `research/` | Recherchen |
 | `.agent/` | Interne Dateien, die die Werkzeuge anlegen (Sicherungen, Zustand des Aufräumens usw.). Ein versteckter Ordner, den man nicht anfassen muss. Wird bei Bedarf angelegt |
 
@@ -270,7 +270,7 @@ Ja. Ihr Gedächtnis besteht aus Dateien in Ihrem eigenen Ordner, also können Si
 
 ## Stand (Funktionsprüfung)
 
-Version 0.131.1. Öffentliches Repository (MIT-Lizenz).
+Version 0.132.0. Öffentliches Repository (MIT-Lizenz).
 
 ## Lizenz
 

@@ -199,7 +199,7 @@ A fonte de referência das regras é `rules/AGENTS.md`.
 | `tasks.md` | Tarefas do usuário (o agente não as reescreve por conta própria) |
 | `diary/YYYY/MM/` | Registro por dia (resumo e seção «Registro»). É a base do que se aprende |
 | `profile/` | O que diz respeito ao trabalho da pessoa (jeito de trabalhar, preferências, rotina, pessoas com quem se relaciona); os critérios de decisão aprovados ficam em `principles.md` |
-| `work/` | Aprendizados do trabalho, casos, reuniões (o registro de estudo de certificações também fica aqui). Cada caso tem `projects/<nome>/` com `context.md` (estado atual), `history/` (o que já aconteceu), `goal.md` (objetivo) e `principles.md` (regras e prioridades do caso) |
+| `work/` | Aprendizados do trabalho, casos, reuniões (o registro de estudo de certificações também fica aqui). Cada caso tem `projects/<nome>/` com `context.md` (estado atual), `history/` (o que já aconteceu), `goal.md` (objetivo) e `principles.md` (regras e prioridades do caso). Uma tarefa com objetivo ou regras próprios ganha `tasks/<task>/` dentro dela |
 | `research/` | Pesquisas |
 | `.agent/` | Arquivos internos criados pelas ferramentas (backup, estado da organização etc.). É uma pasta oculta que o usuário não precisa tocar. É criada quando usada |
 
@@ -270,7 +270,7 @@ Sim. Sua memória são arquivos na sua própria pasta, então você pode continu
 
 ## Situação (verificação de funcionamento)
 
-Versão 0.131.1. Repositório público (licença MIT).
+Versão 0.132.0. Repositório público (licença MIT).
 
 ## Licença
 

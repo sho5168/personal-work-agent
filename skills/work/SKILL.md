@@ -11,14 +11,14 @@ description: 仕事に関すること（仕事上の学び・キャリア・案�
 
 ## 答える前に読む
 
-案件が特定できたら、まず `work/projects/<案件名>/` の `principles.md`（利用者の決まりの次に従う）・`goal.md`・`context.md`（今の状態）を読む。全体の目標・基準とぶつかるときは案件を優先する。過去の経緯や決めた理由が要るときだけ、同じフォルダの `history/` を開く。旧い形の `projects/<案件名>.md`（1ファイル）なら、それを読む。案件の一覧は同梱の [project_folder.py](../../scripts/project_folder.py) の `list`。
+案件が特定できたら、まず `work/projects/<案件名>/` の `principles.md`（利用者の決まりの次に従う）・`goal.md`・`context.md`（今の状態）を読む。全体の目標・基準とぶつかるときは案件を優先する。過去の経緯や決めた理由が要るときだけ、同じフォルダの `history/` を開く。旧い形の `projects/<案件名>.md`（1ファイル）なら、それを読む。タスクに `tasks/<タスク名>/` があれば、その `goal.md`・`principles.md` も読む（目的と迷ったときの優先はタスクが先。案件の「守ること」はそのまま守る）。案件の一覧は同梱の [project_folder.py](../../scripts/project_folder.py) の `list`。
 続けて、同梱の [recall_project.py](../../scripts/recall_project.py) で `search --project <記憶フォルダから見た案件パス> --query <作業名・対象>` を実行する。学びの根拠・後継を1段たどり、今回の条件に合う内容を回答に使う。
-`scripts/` を実行できない環境では、`work/projects/` のフォルダ一覧から案件を探し、その案件の `principles.md`・`goal.md`・`context.md`・`meetings/` と決定ログから、作業名・対象に関わる行を自分で探して使う。下の `ask`・`resolve` の代わりに、本人の回答と適用条件を `context.md` に日付つきで書く。
+`scripts/` を実行できない環境では、`work/projects/` のフォルダ一覧から案件を探し、その案件の `principles.md`・`goal.md`・`context.md`・`tasks/`（該当するタスク）・`meetings/` と決定ログから、作業名・対象に関わる行を自分で探して使う。下の `ask`・`resolve` の代わりに、本人の回答と適用条件を `context.md` に日付つきで書く。
 
 判断に必要な矛盾は `ask --project ... --note ... --id ...` で項目を指定し、初回だけ本人に尋ねる。明示回答は同じ項目を `resolve` で更新し、`--answer` と `--condition` に回答と適用条件を残す。別の会話では保存した条件が合えば、その回答を使う。
 
 1. `work/README.md`（案内。ここで読むファイルを見つける）
-2. 話題に関係するファイルだけ（`projects/<案件名>/`の`principles.md`・`goal.md`・`context.md`・`meetings/`、旧い形の`projects/<案件名>.md`、`work/meetings/`・`learnings.md`・`career.md`、関わる人は `profile/people.md`。旧い `work/people.md` があればそれも）
+2. 話題に関係するファイルだけ（`projects/<案件名>/`の`principles.md`・`goal.md`・`context.md`・`tasks/<タスク名>/`・`meetings/`、旧い形の`projects/<案件名>.md`、`work/meetings/`・`learnings.md`・`career.md`、関わる人は `profile/people.md`。旧い `work/people.md` があればそれも）
 3. 必要なら決定ログ・日記の直近分（memory-conventions の読む順）
 
 ## work/ の構成
@@ -32,6 +32,7 @@ description: 仕事に関すること（仕事上の学び・キャリア・案�
 | `projects/<案件名>/history/YYYY-MM.md` | 過去の経緯と、決めたこと・その理由 | 先頭に「- YYYY-MM-DD 内容」を足す。新しい順。無ければ作る |
 | `projects/<案件名>/goal.md` | 目的と成功の条件 | 会話で決まったら、その場で日付つきで書く。推測は書かない |
 | `projects/<案件名>/principles.md` | 「守ること」（提出の形式・使ってはいけない表現・確認が要る相手など）と「迷ったときの優先」 | 利用者が言った・OKしたものだけ。「守ること」の書き換え・削除は本人の指示があるときだけ |
+| `projects/<案件名>/tasks/<タスク名>/` の `goal.md`・`principles.md` | そのタスクだけのゴールと決まり | あるタスクだけ作る。書き方は案件の同じ名前のファイルと同じ |
 | `profile/people.md`（`work/` の外） | 仕事の関係者（旧い `work/people.md` は残したまま読む） | 追記 |
 
 ## 流れ
@@ -40,6 +41,7 @@ description: 仕事に関すること（仕事上の学び・キャリア・案�
 - キャリアの出来事（異動・昇進・評価・転機など）：`career.md` に日付つきで書く
 - **新しい案件**：案件の話が始まり、まだ案件のフォルダが無いときは、`project_folder.py new <案件名>` で作る（`context.md`・`goal.md`・`principles.md` が雛形から出来る。既にあるファイルは上書きされない）。作ったら、聞いた範囲で `goal.md` の目的、`context.md` の関係者などを埋める。前からある案件に無いファイルは、書くことが出たときに足す。旧い形の `projects/<案件名>.md` があれば、`new` がその本文を `context.md` へ写す（元のファイルは残る）。旧い形は、そのまま読み書きしてもよい
 - **案件の目標と原則**：会話で目的・成功の条件・決まり・判断の軸が決まったら、その案件の `goal.md`・`principles.md` に足し、足した内容を1行で伝える。推測で足さない。優先順位は、利用者の決まり（好み設定）、案件の `principles.md`、このプラグインの進め方の順。ぶつかるときは高いほうに従い、利用者に一言伝える
+- **タスクのゴールと決まり**：与えられたタスクに固有の目的・成功の条件・決まりがあれば、案件ではなく `tasks/<タスク名>/` に書き、足した内容を1行で伝える。その会話で終わる小さな依頼には作らない（作り方は [置き場所・名前・作り方の決まり](../memory-conventions/references/naming.md)）
 - 前の版の `rules.md` が残っていれば、`principles.md` の「守ること」と同じに扱う
 - **まとめ**：頼まれたときに `learnings.md` をテーマごとにまとめる
 

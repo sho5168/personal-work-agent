@@ -200,7 +200,7 @@ The default layout created by first-time setup. Names can be changed in the memo
 | `tasks.md` | Your tasks (the agent does not rewrite this on its own) |
 | `diary/YYYY/MM/` | Daily records (a summary and a "log" section). The source of learnings |
 | `profile/` | About you at work (working style, preferences, people you work with); approved decision principles go in `principles.md` |
-| `work/` | Work learnings, projects, meetings (exam study records live here too). Each project gets `projects/<name>/` with `context.md` (current state), `history/` (what happened before), `goal.md` (goal) and `principles.md` (that project's rules and priorities) |
+| `work/` | Work learnings, projects, meetings (exam study records live here too). Each project gets `projects/<name>/` with `context.md` (current state), `history/` (what happened before), `goal.md` (goal) and `principles.md` (that project's rules and priorities). A task with its own goal or rules gets `tasks/<task>/` inside that folder |
 | `research/` | Research |
 | `.agent/` | Working files created by tools (backups, consolidation state). A hidden folder; you don't need to touch it. Created when needed |
 
@@ -271,7 +271,7 @@ Yes. Your memory is files in your own folder, so you can keep using the same mem
 
 ## Status
 
-Version 0.131.1. Public repository (MIT License).
+Version 0.132.0. Public repository (MIT License).
 
 ## License
 
