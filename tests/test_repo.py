@@ -637,12 +637,11 @@ class SelfImprovementLoop(unittest.TestCase):
         for word in ('業務ルール', 'モデル', '強すぎる', '弱すぎる'):
             self.assertIn(word, harness)
 
-    def test_skill_review_repeats_the_writing_rules(self):
-        """skill-review は単独で使えるように、skill-create の決まりを自分でも持つ。片方だけ直したら落ちる。"""
-        texts = [(ROOT / 'skills' / name / 'SKILL.md').read_text(encoding='utf-8') for name in ('skill-create', 'skill-review')]
-        for word in ('完了の条件', '取り消せない操作', 'モデルが知りようのない事実', 'ミスできない単純作業', '仕上げの点検', '役割1つに成果物1つ', '記憶フォルダの中', 'SKILL.md 1つ', '100行を超え'):
-            for text in texts:
-                self.assertIn(word, text)
+    def test_skill_review_reads_the_writing_rules(self):
+        """書き方の決まりは skill-create だけが持つ。skill-review はそれを読んで比べる。"""
+        review = (ROOT / 'skills' / 'skill-review' / 'SKILL.md').read_text(encoding='utf-8')
+        self.assertIn('](../skill-create/SKILL.md)', review)
+        self.assertTrue((ROOT / 'skills' / 'skill-create' / 'SKILL.md').is_file())
 
 
 class EveryTopicMemory(unittest.TestCase):
