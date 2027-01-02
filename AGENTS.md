@@ -10,6 +10,7 @@ Claude Code・Codex・Cursor・Antigravity 向けの、仕事の記憶を自分�
 - Python 3.9 互換・標準ライブラリだけ。Windows でも動く（パスは `pathlib`、書くときは `utf-8`・LF）
 - 個人の値（メールアドレス・ID・実名・実際のパスなど）をコード・テスト・文書に書かない。テストは仮の HOME・仮の設定で動かし、本物の `~/.claude`・`~/.work-agent` に触れない
 - フックやスクリプトは、どの失敗でも会話を止めない
+- 不具合は、その場しのぎで避けず、根本の原因を直す
 - 版は `.claude-plugin/plugin.json` が正本。ほかの定義ファイル・README の版の行・`docs/details.*.md`・`docs/defaults.md`・`tests/test_setup_needed.py` と揃える。版を上げたら `CHANGELOG.md` に「既存ユーザーへの影響」の行を書く
 - 既定を変える・機能を外す・名前を変えるときは `scripts/upkeep_rules.py` に規則を足し、`python -X utf8 scripts/upkeep.py defaults --write` で `docs/defaults.md` を作り直す
 - `rules/AGENTS.md` を直したら `python -X utf8 scripts/conductor.py --write`。生成物（`rules/personal-work-agent.mdc`・`skills/using-personal-work-agent/SKILL.md`）は手で直さない
